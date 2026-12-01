@@ -86,9 +86,13 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 }
 
 /// The refractive index of formula 4:
-/// `n^2 = C1 + C2 lambda^C3 / (lambda^2 - C4^C5)
+///
+/// ```text
+/// n^2 = C1 + C2 lambda^C3 / (lambda^2 - C4^C5)
 /// + C6 lambda^C7 / (lambda^2 - C8^C9)
-/// + C10 lambda^C11 + C12 lambda^C13 + C14 lambda^C15 + C16 lambda^C17`.
+/// + C10 lambda^C11 + C12 lambda^C13 + C14 lambda^C15 + C16 lambda^C17
+/// ```
+///
 /// Array `c` holds `C1` through `C17` in order.
 ///
 /// `lambda` must be finite and positive. All coefficients must be finite;
