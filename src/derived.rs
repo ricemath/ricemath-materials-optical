@@ -68,6 +68,16 @@ const NO_SPREAD: &str = "n_f equals n_c: the Abbe number has no value";
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use with the index and its first derivative from the same model. `lambda` and
+/// `dn_dlambda` must use the same length unit.
+///
+/// # See also
+///
+/// - [`group_velocity_dispersion`]: the second-derivative quantity in ps^2/km.
+/// - [`abbe_number`]: a dispersion measure from three indices.
 pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let n = check("n", n, Rule::Positive)?;
@@ -84,6 +94,24 @@ pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use for fibre or waveguide dispersion from the second derivative of the index. `lambda`
+/// is in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::derived::group_velocity_dispersion;
+/// // Test numbers: a zero second derivative gives zero dispersion.
+/// assert_eq!(group_velocity_dispersion(1.0_f64, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dispersion_parameter`]: the same derivative in ps/(nm km).
+/// - [`group_index`]: the first-derivative quantity.
 pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -99,6 +127,24 @@ pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use for the telecom dispersion parameter from the second derivative of the index.
+/// `lambda` is in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::derived::dispersion_parameter;
+/// // Test numbers: a zero second derivative gives zero dispersion.
+/// assert_eq!(dispersion_parameter(1.0_f64, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`group_velocity_dispersion`]: the same derivative in ps^2/km.
+/// - [`abbe_number`]: a dispersion measure from three indices.
 pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -114,6 +160,23 @@ pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, E
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when `n_f - n_c` is zero or the result is not finite.
+///
+/// # Usage
+///
+/// Use for glass classification. The caller gives the indices at the three lines.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::derived::abbe_number;
+/// // Test numbers: (2 - 1) / (1.5 - 1) = 2.
+/// assert_eq!(abbe_number(2.0_f64, 1.5, 1.0).unwrap(), 2.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dispersion_parameter`]: dispersion from a second derivative.
+/// - [`group_index`]: the group index.
 pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
     let n_d = check("n_d", n_d, Rule::Positive)?;
     let n_f = check("n_f", n_f, Rule::Positive)?;
