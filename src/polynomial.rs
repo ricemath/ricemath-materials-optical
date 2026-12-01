@@ -114,6 +114,26 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// [`Error::InvalidInput`] names the first invalid argument (`lambda` or `c`).
 /// [`Error::NoValue`] means a nonzero term is at a pole, or `n^2` is nonfinite
 /// or not positive.
+///
+/// # Usage
+///
+/// Use for formula 4 coefficients. `lambda` is in the unit of the coefficients.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::polynomial::formula4;
+/// // Test numbers: only C1 = 2.25 is not zero, so n = 1.5.
+/// let mut c = [0.0_f64; 17];
+/// c[0] = 2.25;
+/// let n = formula4(1.0, &c).unwrap();
+/// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`polynomial`]: formula 3.
+/// - [`crate::formula::evaluate`]: dispatch by formula number.
 pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for (i, &value) in c.iter().enumerate() {
