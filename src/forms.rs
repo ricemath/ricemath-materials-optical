@@ -118,6 +118,23 @@ pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 /// [`Error::InvalidInput`] names the first invalid argument (`lambda` or `c`).
 /// [`Error::NoValue`] indicates a zero denominator, a right-hand side at least 1,
 /// or a nonfinite or nonpositive `n^2`.
+///
+/// # Usage
+///
+/// Use for formula 8 coefficients. `lambda` is in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::forms::retro;
+/// // Test numbers: all coefficients zero, so n^2 = 1 and n = 1.
+/// assert_eq!(retro(1.0_f64, &[0.0; 4]).unwrap(), 1.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gas`]: formula 6.
+/// - [`exotic`]: formula 9.
 pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows("c", core::slice::from_ref(c), [Rule::Finite; 4])?;
@@ -145,6 +162,24 @@ pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] names the first invalid argument (`lambda` or `c`).
 /// [`Error::NoValue`] indicates either zero denominator or nonfinite or nonpositive `n^2`.
+///
+/// # Usage
+///
+/// Use for formula 9 coefficients. `lambda` is in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::forms::exotic;
+/// // Test numbers: C2 = C4 = 0, so n^2 = C1 = 2.25 and n = 1.5.
+/// let n = exotic(1.0_f64, &[2.25, 0.0, 0.0, 0.0, 0.0, 1.0]).unwrap();
+/// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`gas`]: formula 6.
+/// - [`retro`]: formula 8.
 pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows("c", core::slice::from_ref(c), [Rule::Finite; 6])?;
