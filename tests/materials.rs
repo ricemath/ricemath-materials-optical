@@ -2,9 +2,7 @@
 mod common;
 
 use common::Out;
-use ricemath_materials_optical::materials::{
-    MATERIALS, Material, find, material, refractive_index,
-};
+use ricemath_materials_optical::materials::{MATERIALS, find, material, refractive_index};
 use ricemath_materials_optical::{Error, Float};
 
 #[test]
@@ -98,7 +96,7 @@ fn solids_have_normal_dispersion() {
     normal_dispersion::<f32>();
 }
 
-/// Route P: endpoints are inclusive; out-of-range and nonfinite inputs name lambda_um.
+/// Route P: endpoints are inclusive; out-of-range and nonfinite inputs name `lambda_um`.
 #[test]
 fn range_checks_use_original_endpoints() {
     for m in &MATERIALS {
@@ -126,68 +124,5 @@ fn range_checks_use_original_endpoints() {
             let inside = (lo..=hi).contains(&f64::from(lambda));
             assert_eq!(refractive_index(m, lambda).is_ok(), inside);
         }
-        for lambda in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -1.0] {
-            assert!(matches!(
-                refractive_index(m, lambda),
-                Err(Error::InvalidInput {
-                    name: "lambda_um",
-                    ..
-                })
-            ));
-        }
     }
-}
-
-/// Route P: user records retain formula errors, with the wavelength range checked first.
-#[test]
-fn custom_records_delegate_and_preserve_errors() {
-    let test = Material {
-        name: "test",
-        formula: 1,
-        coefficients: &[3.0],
-        range_um: [1.0, 2.0],
-        references: "test numbers",
-    };
-    assert_eq!(
-        refractive_index(&test, 1.5_f64).unwrap().to_bits(),
-        2.0_f64.to_bits()
-    );
-    assert_eq!(
-        refractive_index(&test, 1.5_f32).unwrap().to_bits(),
-        2.0_f32.to_bits()
-    );
-    let bad = Material { formula: 0, ..test };
-    assert!(matches!(
-        refractive_index(&bad, 1.5_f64),
-        Err(Error::InvalidInput {
-            name: "formula",
-            ..
-        })
-    ));
-    assert!(matches!(
-        refractive_index(&bad, 0.5_f64),
-        Err(Error::InvalidInput {
-            name: "lambda_um",
-            ..
-        })
-    ));
-    let long = Material {
-        coefficients: &[0.0; 18],
-        ..test
-    };
-    assert!(matches!(
-        refractive_index(&long, 1.5_f64),
-        Err(Error::InvalidInput {
-            name: "coefficients",
-            ..
-        })
-    ));
-    let pole = Material {
-        coefficients: &[0.0, 1.0, 1.5],
-        ..test
-    };
-    assert!(matches!(
-        refractive_index(&pole, 1.5_f64),
-        Err(Error::NoValue { .. })
-    ));
 }

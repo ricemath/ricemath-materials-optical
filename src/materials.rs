@@ -79,7 +79,6 @@
 
 use crate::error::{Error, Rule, check, invalid};
 use crate::float::Float;
-
 /// Paper coefficients and the valid wavelength range of one material model.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Material {
@@ -94,7 +93,6 @@ pub struct Material {
     /// The paper reporting the coefficients.
     pub references: &'static str,
 }
-
 /// The 13 paper-coefficient records in the CC0 refractiveindex.info database layout.
 ///
 /// Values and references follow the table in the module documentation. Their check
@@ -258,20 +256,17 @@ pub const MATERIALS: [Material; 13] = [
         references: "E. R. Peck and K. Reeder. Dispersion of air, J. Opt. Soc. Am. 62, 958-962 (1972)",
     },
 ];
-
 /// Return the built-in record at `index`, or `None` past the end of [`MATERIALS`].
 #[must_use]
 pub fn material(index: usize) -> Option<&'static Material> {
     MATERIALS.get(index)
 }
-
 /// Find a built-in record by its exact name; case and spaces count.
 /// Returns `None` when the name is absent.
 #[must_use]
 pub fn find(name: &str) -> Option<&'static Material> {
     MATERIALS.iter().find(|record| record.name == name)
 }
-
 /// Evaluate the record's refractiveindex.info formula at `lambda_um` in micrometres.
 ///
 /// Checks that the wavelength is finite and inside the inclusive `range_um` using
