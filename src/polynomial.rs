@@ -72,6 +72,15 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 /// let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]]).unwrap();
 /// assert_eq!(n.to_bits(), 3.0_f64.to_bits());
 /// ```
+///
+/// # Usage
+///
+/// Use for formula 3 coefficients. `lambda` is in the unit of the coefficients.
+///
+/// # See also
+///
+/// - [`formula4`]: formula 4.
+/// - [`crate::sellmeier::sellmeier`]: formula 1.
 pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let mut s = check("a", a, Rule::Finite)?;
@@ -105,6 +114,26 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// [`Error::InvalidInput`] names the first invalid argument (`lambda` or `c`).
 /// [`Error::NoValue`] means a nonzero term is at a pole, or `n^2` is nonfinite
 /// or not positive.
+///
+/// # Usage
+///
+/// Use for formula 4 coefficients. `lambda` is in the unit of the coefficients.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::polynomial::formula4;
+/// // Test numbers: only C1 = 2.25 is not zero, so n = 1.5.
+/// let mut c = [0.0_f64; 17];
+/// c[0] = 2.25;
+/// let n = formula4(1.0, &c).unwrap();
+/// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`polynomial`]: formula 3.
+/// - [`crate::formula::evaluate`]: dispatch by formula number.
 pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for (i, &value) in c.iter().enumerate() {

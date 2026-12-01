@@ -60,6 +60,27 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 /// [`Error::InvalidInput`] with the name `lambda` when `lambda` breaks its rule or is outside
 /// the table; with the name `table` when a row breaks its rule, the table has fewer than 2 rows
 /// or the wavelengths do not increase strictly.
+///
+/// # Usage
+///
+/// Use with rows `[lambda, n, k]` that you loaded yourself, for example with
+/// [`crate::loader::parse_tabulated`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::tabulated::interpolate_nk;
+/// // Test numbers: the midpoint of two rows.
+/// let table = [[1.0_f64, 1.5, 0.0], [2.0, 2.5, 0.5]];
+/// let z = interpolate_nk(1.5, &table).unwrap();
+/// assert!((z.re - 2.0).abs() <= 4.0 * f64::EPSILON);
+/// assert!((z.im - 0.25).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`crate::loader::parse_tabulated`]: reads the rows from text.
+/// - [`crate::optical::absorption_coefficient`]: absorption from `k`.
 pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows(
