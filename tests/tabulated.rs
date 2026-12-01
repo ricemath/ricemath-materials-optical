@@ -104,10 +104,7 @@ fn outside_the_table_is_invalid_lambda() {
 /// Route P (d): a table of 1 row (or none) is `table`, also at its own wavelength.
 #[test]
 fn short_table_is_invalid_table() {
-    assert_eq!(
-        name(interpolate_nk(0.5_f64, &[[0.5, 1.5, 0.0]])),
-        "table"
-    );
+    assert_eq!(name(interpolate_nk(0.5_f64, &[[0.5, 1.5, 0.0]])), "table");
     assert_eq!(name(interpolate_nk(0.5_f32, &[[0.5, 1.5, 0.0]])), "table");
     assert_eq!(name(interpolate_nk(0.5_f64, &[])), "table");
 }
