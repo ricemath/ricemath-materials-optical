@@ -13,7 +13,7 @@ FN_RE = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 HEADING_RE = re.compile(r"^\s*///\s*#+\s*(.+?)\s*$")
 
 
-def signature(lines, start):
+def signature(lines: list[str], start: int) -> str:
     """Return the signature text from the fn line up to the body or the semicolon."""
     parts = []
     for line in lines[start:]:
@@ -23,7 +23,7 @@ def signature(lines, start):
     return " ".join(parts)
 
 
-def doc_headings(lines, start):
+def doc_headings(lines: list[str], start: int) -> set[str]:
     """Return the set of headings in the /// block above line index start."""
     found = set()
     i = start - 1
@@ -42,7 +42,7 @@ def doc_headings(lines, start):
     return found
 
 
-def check_file(path):
+def check_file(path: pathlib.Path) -> list[str]:
     """Return a list of problem strings for one file."""
     lines = path.read_text(encoding="utf-8").splitlines()
     problems = []
@@ -61,7 +61,7 @@ def check_file(path):
     return problems
 
 
-def main():
+def main() -> int:
     """Scan src and report."""
     root = pathlib.Path(__file__).resolve().parents[2] / "src"
     problems = []
