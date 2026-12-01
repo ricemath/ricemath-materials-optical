@@ -35,16 +35,12 @@ fn main() -> Result<(), Error> {
 
 ## Inputs and units
 
-### Look up a built-in material
-
 | Input | Unit | Valid range |
 |---|---|---|
 | `name`; `index` | Exact record name; array index | Case and spaces count; valid index into MATERIALS |
 | `material`; `lambda_um` | Record; um | Finite wavelength inside inclusive range_um |
 
 The 13 records include Malitson fused silica, crystal axes, silicon, diamond, YAG, and Ciddor and Peck–Reeder air. Use MATERIALS for exact names, references and ranges. No temperature, pressure or humidity correction is applied.
-
-### Interpolate tabulated optical constants
 
 | Input | Unit | Valid range |
 |---|---|---|
@@ -55,21 +51,13 @@ The endpoints are included. Exact nodes return their stored n and k. Use microme
 
 ## Handle errors and pitfalls
 
-### Look up a built-in material
-
 `find` and `material` return `None` for absent records. `refractive_index` returns `InvalidInput` for an out-of-range wavelength, or the model’s error. Propagate with `?`. Coefficients were recalled from sources and await the pre-publication provenance check; fixture agreement does not verify experimental accuracy. Both f32 and f64 work; nonfinite inputs are invalid and nonfinite results give `NoValue`.
-
-### Interpolate tabulated optical constants
 
 `InvalidInput` names `lambda` or `table`. Duplicate or unordered wavelengths are invalid. `NoValue` means a nonfinite interpolation result. Propagate with `?`; interpolation does not model a resonance between nodes. Both f32 and f64 work; nonfinite inputs are invalid and nonfinite results give `NoValue`.
 
 ## Check accuracy
 
-### Look up a built-in material
-
 No aggregate validation report exists yet. See [the spec](../../spec/materials.yaml) and [Rust validation tests](../../tests/materials.rs) for route coverage. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) check the formulas, not experimental fit accuracy. Citation text remains unread (`read: none`).
-
-### Interpolate tabulated optical constants
 
 No aggregate validation report exists yet. See [the spec](../../spec/tabulated.yaml) and [Rust validation tests](../../tests/tabulated.rs) for route coverage. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) check the formulas, not experimental fit accuracy. Citation text remains unread (`read: none`).
 

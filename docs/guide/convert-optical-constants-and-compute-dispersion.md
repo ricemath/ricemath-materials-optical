@@ -39,16 +39,12 @@ fn main() -> Result<(), Error> {
 
 ## Inputs and units
 
-### Convert optical constants
-
 | Input | Unit | Valid range |
 |---|---|---|
 | `eps.re`; `eps.im`, `n`, `k` | 1 | Finite; imaginary part, n and k >= 0 |
 | `lambda`; `lambda_um`; `energy_ev` | Coefficient wavelength unit; um; eV | Finite, > 0 |
 
 `nk_from_permittivity` returns the root with nonnegative n and k. The sign convention is exp(-i omega t). Absorption is 4 pi k / lambda; use um for an answer in um⁻¹.
-
-### Compute group index, GVD, dispersion and Abbe number
 
 | Input | Unit | Valid range |
 |---|---|---|
@@ -59,21 +55,13 @@ Use derivatives of the same model at the same wavelength. The Abbe number is (n_
 
 ## Handle errors and pitfalls
 
-### Convert optical constants
-
 `InvalidInput` names the first invalid argument (`eps` for either component). Negative loss is rejected. `NoValue` means a nonfinite result. Propagate with `?`; avoid mixing wavelength units. Both f32 and f64 work; nonfinite inputs are invalid and nonfinite results give `NoValue`.
-
-### Compute group index, GVD, dispersion and Abbe number
 
 `InvalidInput` names the first invalid argument. `NoValue` means equal F and C indices or a nonfinite result. Propagate with `?`. Derivatives in other wavelength units give wrong dispersion units. Both f32 and f64 work; nonfinite inputs are invalid and nonfinite results give `NoValue`.
 
 ## Check accuracy
 
-### Convert optical constants
-
 No aggregate validation report exists yet. See [the spec](../../spec/optical.yaml) and [Rust validation tests](../../tests/optical.rs) for route coverage. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) check the formulas, not experimental fit accuracy. Citation text remains unread (`read: none`).
-
-### Compute group index, GVD, dispersion and Abbe number
 
 No aggregate validation report exists yet. See [the spec](../../spec/derived.yaml) and [Rust validation tests](../../tests/derived.rs) for route coverage. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) check the formulas, not experimental fit accuracy. Citation text remains unread (`read: none`).
 
