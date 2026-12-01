@@ -4,9 +4,25 @@
 //! files. The helper panics on a failed row, so a written report means that every row passed.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "the fixture helper of the tests panics on a bad row and indexes fixed columns"
+)]
 mod common;
 
-use common::{Out, Report};
+fn main() {
+    cases::run();
+}
+
+#[expect(
+    clippy::indexing_slicing,
+    clippy::expect_used,
+    clippy::unnecessary_wraps,
+    reason = "the closures copy the test files: fixed argument slots, a panic on a bad row"
+)]
+mod cases {
+use crate::common::{self, Out, Report};
 use ricemath_materials_optical::{
     Complex, Error, Float, MATERIALS, abbe_number, absorption_coefficient, brendel_bormann, cauchy,
     conrady, dispersion_parameter, drude, drude_lorentz, evaluate, exotic, find, formula4, gas,
