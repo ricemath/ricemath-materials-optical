@@ -8,3 +8,4 @@ Source inspection corrects stale README status: remaining modules are implemente
 The new index test failed as expected before the index existed. Six remaining guides, their copied example tests, and the index are now written; next run formatting and focused tests.
 Focused tests caught two ambiguous float types, now explicitly f64, and one rustfmt block mismatch, now synchronized. Next run the focused tests and full offline gate.
 All 18 focused tests pass, including every Markdown link and copied Rust block. The full gate passed clippy and both Rust test modes; I am keeping the documentation and test additions within the row line budget.
+Complete: six new task guides and the index cover every task group; link and example checks pass. The final tools/gate.sh run ended GATE GREEN, including no_std and microcontroller checks; git diff --check passed.
