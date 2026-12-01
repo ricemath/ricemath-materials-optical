@@ -1,2 +1,4 @@
 - Plan: re-export all public fns at crate root, write examples/validation_report.rs, docs/validation-report.json, add gate step after cargo test.
 - Read test closures of every tests/<module>.rs; the example copies them.
+- Done: lib.rs re-exports, example (item-level expects, 5 in baseline.txt), 60-line report, gate step. Clippy, lint v1, all tests pass except doc_examples.
+- Blocked: doc_examples needs README rows for the new root names; README is forbidden. Wrote NEEDS_OWNER.json. I cannot run tools/gate.sh here (approval needed), so the failing-gate try (item 7) is not done.
