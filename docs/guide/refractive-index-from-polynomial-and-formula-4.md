@@ -4,63 +4,47 @@ Compute dimensionless refractive index from a polynomial in wavelength (formula 
 
 ## Run the example
 
-Use the local dependency setup in the [README](../../README.md#install-and-compute-a-refractive-index).
-Save this complete example as `src/main.rs` in your application and run `cargo run --offline`.
-These are test numbers, not material coefficients. All arguments in a call use the same float type.
+Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
-use ricemath_materials_optical::{
-    Error,
-    polynomial::{formula4, polynomial},
-};
+use ricemath_materials_optical::{Error, polynomial::{formula4, polynomial}};
 fn main() -> Result<(), Error> {
-    let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // Test n^2 = 9.
-    let mut c = [0.0_f64; 17];
+    let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // lambda in um.
+    let mut c = [0.0; 17];
     c[0] = 1.0;
-    c[9] = 2.0;
-    c[10] = 2.0; // C10 lambda^C11.
-    assert_eq!(n.to_bits(), 3.0_f64.to_bits());
-    assert_eq!(formula4(2.0, &c)?.to_bits(), n.to_bits());
-    assert!(matches!(
-        polynomial(2.0, -1.0, &[]),
-        Err(Error::NoValue { .. })
-    ));
-    c[3] = -1.0;
-    assert!(matches!(formula4(2.0, &c), Err(Error::InvalidInput { .. })));
+    c[9] = 2.0; // C10 in um^-2.
+    c[10] = 2.0; // C11, dimensionless exponent.
+    let n4 = formula4(2.0, &c)?;
+    assert_eq!(n.to_bits(), n4.to_bits());
+    println!("Polynomial n={n}, formula 4 n={n4}");
     Ok(())
 }
 ```
 
-The same block runs in [`tests/doc_examples.rs`](../../tests/doc_examples.rs), test `guide_polynomial_example`.
-From this checkout, run `cargo test --offline --locked -j 2 --test doc_examples guide_polynomial_example`.
-
 ## Inputs and units
 
-`lambda` must be finite and greater than zero. All coefficients and exponents must be finite.
-Formula 3 uses `n² = a + sum c lambda^p`, rows `[c, p]`: `a` and `p` are dimensionless; `c` is in um⁻ᵖ.
-Formula 4 takes `[C1, ..., C17]`, with `C4 >= 0` and `C8 >= 0`.
-It sums `C1`, rational terms `(k,e,r,f) = (C2,C3,C4,C5)` and `(C6,C7,C8,C9)`, and power pairs `(C10,C11)` through `(C16,C17)`.
-Each rational term is `k lambda^e/(lambda²-r^f)`; `r^f` must be in um² and `k` in um²⁻ᵉ.
-Each power term is `k lambda^e`, with `k` in um⁻ᵉ. Exponents and `C1` are dimensionless.
-Use the coefficient wavelength unit and its fitted range; the API does not enforce a material interval.
+| Input | Unit | Valid range | Outside range |
+|---|---|---|---|
+| `lambda` | um | Finite, > 0 | `InvalidInput` |
+| Polynomial `a`, rows `[c,p]` | 1, [um⁻ᵖ, 1] | All finite | `InvalidInput` |
+| Formula 4 `[C1,...,C17]` | See below | All finite; C4,C8 >= 0 | `InvalidInput` |
 
-## Handle errors
+Formula 3 fits `n² = a + sum c lambda^p`. Formula 4 sums C1, rational terms `(k,e,r,f)` from C2–C5 and C6–C9, and power pairs C10–C17.
+Rational terms are `k lambda^e/(lambda²-r^f)`: `r^f` uses um² and `k` uses um²⁻ᵉ. Power terms use `k` in um⁻ᵉ; exponents and C1 are dimensionless.
+Use the fit's wavelength unit and interval; no material interval is enforced.
 
-`InvalidInput` names `lambda`, `a`, `terms` or `c`. Even inactive coefficients must pass input checks.
-`NoValue` means a nonzero rational term is at a pole, or `n²` is nonpositive or nonfinite.
-Zero coefficients skip their terms, including unused formula 4 poles.
-Match `Error` with a fallback arm because it is non-exhaustive.
+## Handle errors and pitfalls
+
+`InvalidInput` names the first bad argument, including inactive coefficients. `NoValue` means an active rational pole or nonpositive/nonfinite `n²`.
+Zero coefficients skip their terms, including unused formula 4 poles. Both models return the positive square root.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
+Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 
-Formula 4 uses fused multiply-add for resonance denominators. Both functions return the positive square root of `n²`.
-Both `f32` and `f64` are supported. Fixture checks use `|y-o| <= k (eps scale + tiny)`,
-with row-specific scales and bounds, not a fixed decimal accuracy guarantee.
-Route O uses high-precision mpmath; route S checks another form; route X uses NumPy/SciPy;
-route P checks Rust properties. This validates calculation, not experimental fit accuracy.
-No aggregate validation report is present in this checkout.
-See the [spec](../../spec/polynomial.yaml), [rustdoc source](../../src/polynomial.rs),
-[replay tests](../../tests/polynomial.rs) and [validation rules](../../PLAN.md#sources-and-validation-routes).
-Citations in the spec remain `read: none`, with `locator: missing`; no source review is claimed here.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
+See the [spec](../../spec/polynomial.yaml) and [oracle/property tests](../../tests/polynomial.rs). Citation status remains `read: none`.
 
-[Choose another model](../../README.md#what-you-can-compute).
+## Related
+
+Compare [forms functions](refractive-index-from-gas-retro-exotic.md); [all models](../../README.md#what-you-can-compute).
