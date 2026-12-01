@@ -1,7 +1,6 @@
 # Find an optical-materials function
 
 Choose a Rust function for refractive index n, extinction coefficient k, dielectric permittivity, absorption, photon energy or optical dispersion, with wavelengths in micrometres (um) where specified.
-
 ## What you can compute
 
 - [Sellmeier refractive index and derivatives](refractive-index-from-sellmeier.md): Compute n and wavelength derivatives with W. Sellmeier formulas 1 and 2.
@@ -10,7 +9,6 @@ Choose a Rust function for refractive index n, extinction coefficient k, dielect
 - [Gas, Lorentz-Lorenz and exotic refractive index](refractive-index-from-gas-retro-exotic.md): Evaluate formulas 6, 8 and 9.
 - [Drude and Lorentz permittivity](permittivity-from-drude-lorentz.md): Compute dielectric functions with Drude, Lorentz and Rakic Drude-Lorentz models.
 - [Brendel-Bormann permittivity](permittivity-from-brendel-bormann.md): Compute dielectric functions with Gaussian resonance broadening.
-
 ## Convert, derive and load optical constants
 
 These modules are implemented through public module paths in this checkout. The README's planned-module status paragraph predates their implementation. Only the Sellmeier functions have direct function re-exports at the crate root.
@@ -21,7 +19,6 @@ These modules are implemented through public module paths in this checkout. The 
 - [Read refractiveindex.info YAML](read-refractiveindex-info-yaml.md): Parse formula coefficients or tabulated optical constants into caller-owned storage.
 - [Evaluate a refractiveindex.info formula by number](evaluate-refractiveindex-info-formula-number.md): Dispatch formulas 1–9 from C1 through C17.
 - [Look up a built-in material](refractive-index-from-built-in-material.md): Find one of the 13 records and evaluate n inside its recorded interval.
-
 ## Which function do I need?
 
 | Question or synonym | Function and guide |
