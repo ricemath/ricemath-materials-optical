@@ -109,3 +109,37 @@ fn exact_capacity_and_text_before_out() {
         [[9.0_f64.to_bits(); 3]; 1]
     );
 }
+
+#[test]
+fn grammar_selects_first_keys_items_and_data_section() {
+    let text = "REFERENCES: \"test reference\"\nREFERENCES: ignored\nDATA:  \n- type: tabulated k\n  data: |\n    1 9\n- type: formula 5\n  wavelength_range: 1 2\n  wavelength_range: bad\n  coefficients: -0 3\n  coefficients: bad\n- type: formula 1\n  coefficients: bad\n";
+    let entry = parse_formula::<f64>(text).unwrap();
+    assert_eq!(entry.formula, 5);
+    assert_eq!(entry.count, 2);
+    assert_eq!(entry.references, "test reference");
+    assert_eq!(entry.coefficients[0].to_bits(), (-0.0_f64).to_bits());
+    let table = "DATA:\n- type: tabulated n\n  data: |\n    -1 -2\n    0 3\n  ignored: value\n- type: tabulated nk\n  data: |\n    bad\n";
+    let mut out = [[9.0_f64; 3]; 3];
+    assert_eq!(parse_tabulated(table, &mut out).unwrap(), 2);
+    assert_eq!(
+        out.map(|r| r.map(f64::to_bits)),
+        [[-1.0_f64, -2.0, 0.0], [0.0, 3.0, 0.0], [9.0; 3]].map(|r| r.map(f64::to_bits))
+    );
+    for reference in ["|", "> folded"] {
+        let text = format!(
+            "REFERENCES: {reference}\nDATA:\n- type: formula 1\n  wavelength_range: 1 2\n  coefficients: 3\n"
+        );
+        assert!(parse_formula::<f64>(&text).unwrap().references.is_empty());
+    }
+    for text in [
+        "DATA:\nNEXT:\n- type: formula 1\n  wavelength_range: 1 2\n  coefficients: 3\n",
+        " DATA:\n- type: formula 1\n  wavelength_range: 1 2\n  coefficients: 3\n",
+        "DATA:\n- type: formula 01\n  wavelength_range: 1 2\n  coefficients: 3\n",
+        "DATA:\n- type: formula 1\n  wavelength_range: 1 2\n- type: formula 2\n  coefficients: 3\n",
+    ] {
+        assert!(matches!(
+            parse_formula::<f64>(text),
+            Err(Error::InvalidInput { name: "text", .. })
+        ));
+    }
+}
