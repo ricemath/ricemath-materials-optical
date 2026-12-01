@@ -77,6 +77,15 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 /// // Test numbers: no dispersive terms, so n = 1 + a exactly.
 /// assert_eq!(gas(2.0_f64, 0.25, &[]).unwrap().to_bits(), 1.25_f64.to_bits());
 /// ```
+///
+/// # Usage
+///
+/// Use for formula 6 (gas) coefficients. `lambda` is in the unit of the coefficients.
+///
+/// # See also
+///
+/// - [`retro`]: formula 8.
+/// - [`exotic`]: formula 9.
 pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;

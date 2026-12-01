@@ -71,7 +71,8 @@ fn positive_index<T: Float>(n: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule
-/// (`terms` for a term); [`Error::NoValue`] when `n` is not finite or not greater than 0.///
+/// (`terms` for a term); [`Error::NoValue`] when `n` is not finite or not greater than 0.
+///
 /// # Usage
 ///
 /// Use for refractiveindex.info formula 5 (power series in `lambda`). `lambda` is in the
@@ -107,7 +108,8 @@ pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when `n` is not finite or not greater than 0.///
+/// [`Error::NoValue`] when `n` is not finite or not greater than 0.
+///
 /// # Usage
 ///
 /// Use for glass data given as the three Conrady coefficients. `lambda` is in micrometres.
@@ -144,7 +146,8 @@ pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when the denominator of `L` is 0, or when `n` is not finite or not
-/// greater than 0.///
+/// greater than 0.
+///
 /// # Usage
 ///
 /// Use for formula 7 coefficients. `lambda` is in micrometres.
