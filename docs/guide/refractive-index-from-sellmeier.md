@@ -4,61 +4,45 @@ Compute dimensionless refractive index and wavelength derivatives with W. Sellme
 
 ## Run the example
 
-Use the local dependency setup in the [README](../../README.md#install-and-compute-a-refractive-index).
-Save this complete example as `src/main.rs` in your application and run `cargo run --offline`.
-These are test numbers, not material coefficients. All arguments in a call use the same float type.
+Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
 use ricemath_materials_optical::{Error, sellmeier, sellmeier_derivatives, sellmeier2};
 fn main() -> Result<(), Error> {
-    let terms = [[1.25, 1.0]]; // Test strength and resonance wavelength in um.
+    let terms = [[1.25, 1.0]]; // Strength (dimensionless), resonance (um).
     let n = sellmeier(2.0_f64, 0.0, &terms)?;
-    let [same_n, dn, d2n] = sellmeier_derivatives(2.0, 0.0, &terms)?;
-    let n2 = sellmeier2(2.0, 0.0, &[[1.25, 1.0]])?; // Squared resonance: um^2.
-    assert_eq!(n.to_bits(), same_n.to_bits());
-    assert!((n - n2).abs() <= 4.0 * f64::EPSILON);
-    assert!(dn < 0.0 && d2n.is_finite());
-    assert!(matches!(
-        sellmeier(1.0, 0.0, &terms),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        sellmeier(0.0, 0.0, &terms),
-        Err(Error::InvalidInput { .. })
-    ));
+    let derivatives = sellmeier_derivatives(2.0, 0.0, &terms)?;
+    let n2 = sellmeier2(2.0, 0.0, &[[1.25, 1.0]])?; // Resonance squared (um^2).
+    assert_eq!(n.to_bits(), derivatives[0].to_bits());
+    println!("n={n}, formula 2 n={n2}, [n, dn/um, d2n/um^2]={derivatives:?}");
     Ok(())
 }
 ```
 
-The same block runs in [`tests/doc_examples.rs`](../../tests/doc_examples.rs), test `guide_sellmeier_example`.
-From this checkout, run `cargo test --offline --locked -j 2 --test doc_examples guide_sellmeier_example`.
-
 ## Inputs and units
 
-`lambda` must be finite and greater than zero. `a` and each strength `b` must be finite.
-Rows are `[b, c]`: formula 1 requires finite `c >= 0` in um; formula 2 allows any finite `c` in um².
-`a` and `b` are dimensionless. Empty terms are allowed.
-The result is `n`; derivatives return `[n, dn/dlambda, d²n/dlambda²]` in dimensionless, um⁻¹ and um⁻² units.
-Other wavelength units work when coefficients use those units. Use the fit’s validity interval; the API does not enforce a material range.
+| Input | Unit | Valid range | Outside range |
+|---|---|---|---|
+| `lambda` | um | Finite, > 0 | `InvalidInput` |
+| `a`, row strength `b` | 1 | Finite | `InvalidInput` |
+| Row resonance `c`, formula 1 and derivatives | um | Finite, >= 0 | `InvalidInput` |
+| Row resonance `c`, formula 2 | um² | Finite | `InvalidInput` |
 
-## Handle errors
+Rows are `[b,c]`; empty slices are allowed. Derivatives return `[n, dn/dlambda, d²n/dlambda²]` in 1, um⁻¹, um⁻².
+Use the coefficient wavelength unit and fitted interval; no material interval is enforced.
 
-`InvalidInput` names the first invalid argument; a bad row names `terms`.
-`NoValue` means a pole, nonpositive or nonfinite `n²`, or a nonfinite derivative.
-Do not evaluate at a resonance or interpret a real-index fit inside an absorption band.
-Match `Error` with a fallback arm because it is non-exhaustive.
+## Handle errors and pitfalls
+
+`InvalidInput` names the first bad argument (`terms` for rows). `NoValue` means a pole, nonpositive/nonfinite `n²`, or nonfinite derivatives.
+Keep away from resonances and absorption bands. Formula 2 takes squared resonances, not formula 1 wavelengths.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
+Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 
-The factored formula 1 denominator limits cancellation near resonances; formula 2 uses fused multiply-add.
-The derivative result’s `n` matches formula 1 bit for bit.
-Both `f32` and `f64` are supported. Fixture checks use `|y-o| <= k (eps scale + tiny)`,
-with row-specific scales and bounds, not a fixed decimal accuracy guarantee.
-Route O uses high-precision mpmath; route S checks another form; route X uses NumPy/SciPy;
-route P checks Rust properties. This validates calculation, not experimental fit accuracy.
-No aggregate validation report is present in this checkout.
-See the [spec](../../spec/sellmeier.yaml), [rustdoc source](../../src/sellmeier.rs),
-[replay tests](../../tests/sellmeier.rs) and [validation rules](../../PLAN.md#sources-and-validation-routes).
-Citations in the spec remain `read: none`, with `locator: missing`; no source review is claimed here.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
+See the [spec](../../spec/sellmeier.yaml) and [oracle/property tests](../../tests/sellmeier.rs). Citation status remains `read: none`.
 
-[Choose another model](../../README.md#what-you-can-compute).
+## Related
+
+Compare [cauchy functions](refractive-index-from-cauchy-conrady-herzberger.md); [all models](../../README.md#what-you-can-compute).

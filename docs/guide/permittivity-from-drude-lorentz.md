@@ -4,66 +4,44 @@ Compute dimensionless complex relative permittivity (dielectric function) with P
 
 ## Run the example
 
-Use the local dependency setup in the [README](../../README.md#install-and-compute-a-refractive-index).
-Save this complete example as `src/main.rs` in your application and run `cargo run --offline`.
-These are test numbers, not material coefficients. All arguments in a call use the same float type.
+Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
-use ricemath_materials_optical::{
-    Error,
-    oscillator::{drude, drude_lorentz, lorentz},
-};
+use ricemath_materials_optical::{Error, oscillator::{drude, drude_lorentz, lorentz}};
 fn main() -> Result<(), Error> {
-    let eps = drude(1.0_f64, 1.0, 2.0, 1.0)?; // Test energy parameters in eV.
-    assert_eq!(eps.re.to_bits(), (-1.0_f64).to_bits());
-    assert_eq!(eps.im.to_bits(), 2.0_f64.to_bits());
-    assert!(lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?.im > 0.0);
-    let combined = drude_lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
-    assert_eq!(combined.re.to_bits(), eps.re.to_bits());
-    assert!(matches!(
-        lorentz(2.0, 1.0, &[[1.0, 2.0, 0.0]]),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        drude(0.0, 1.0, 2.0, 1.0),
-        Err(Error::InvalidInput { .. })
-    ));
+    let eps = drude(1.0_f64, 1.0, 2.0, 1.0)?; // Energy parameters in eV.
+    let el = lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?;
+    let edl = drude_lorentz(1.0, 2.0, 1.0, 1.0, &[])?;
+    assert_eq!(eps.re.to_bits(), edl.re.to_bits());
+    println!("Drude eps={eps:?}, Lorentz eps={el:?}, Drude-Lorentz eps={edl:?}");
     Ok(())
 }
 ```
 
-The same block runs in [`tests/doc_examples.rs`](../../tests/doc_examples.rs), test `guide_oscillator_example`.
-From this checkout, run `cargo test --offline --locked -j 2 --test doc_examples guide_oscillator_example`.
-
 ## Inputs and units
 
-`omega` must be finite and greater than zero. All inputs must be finite.
-Use one frequency unit throughout, such as rad/s, or eV for every energy equivalent; never mix them.
-Drude takes dimensionless `eps_inf`, nonnegative plasma frequency `omega_p` and damping `gamma`.
-Lorentz rows are `[A,w,g]`: strength `A` has squared frequency units; resonance `w` and damping `g` are nonnegative frequencies.
-Rakic Drude-Lorentz rows are `[f,w,g]`, with dimensionless `f`; `omega_p`, dimensionless `f0` and `gamma0` must be nonnegative.
-Both row strengths `A` and `f` may have either sign. `eps_inf` may have either sign.
-No universal upper frequency bound is enforced; use the fitted model’s interval.
-The output `Complex { re, im }` is `eps1 + i eps2`. Nonnegative strengths and damping give the passive sign `eps2 >= 0`.
+| Input | Unit | Valid range | Outside range |
+|---|---|---|---|
+| `omega` | eV or rad/s | Finite, > 0 | `InvalidInput` |
+| `eps_inf`; strengths `A` (Lorentz), `f` (Rakic) | 1; eV² or (rad/s)², 1 | Finite, either sign | `InvalidInput` |
+| `omega_p`, `gamma`/`gamma0`, row resonance `w`, damping `g` | eV or rad/s | Finite, >= 0 | `InvalidInput` |
+| `f0` | 1 | Finite, >= 0 | `InvalidInput` |
 
-## Handle errors
+Rows are `[A,w,g]` for Lorentz and `[f,w,g]` for Rakic Drude-Lorentz. Use one frequency unit throughout, including energy equivalents.
+No upper bound or fitted interval is enforced. Output is `eps1 + i eps2`, not `n + i k`; nonnegative strengths and damping give passive `eps2 >= 0`.
 
-`InvalidInput` names the first invalid argument; bad rows name `oscillators`.
-`NoValue` means either result component is nonfinite or an oscillator has an undamped pole.
-Even a zero-strength Lorentz oscillator at an undamped pole returns `NoValue`.
-Match `Error` with a fallback arm because it is non-exhaustive.
+## Handle errors and pitfalls
+
+`InvalidInput` names the first bad argument (`oscillators` for rows). `NoValue` means a nonfinite component or undamped oscillator pole.
+Even zero-strength Lorentz rows fail at undamped poles. Do not mix eV and rad/s in one call.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
+Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 
-Oscillator denominators use `(w-omega)(w+omega)` near resonance and Smith complex division.
-The imaginary component follows the crate’s `n + i k` convention; these results are permittivity, not `n` and `k`.
-Both `f32` and `f64` are supported. Fixture checks use `|y-o| <= k (eps scale + tiny)`,
-with row-specific scales and bounds, not a fixed decimal accuracy guarantee.
-Route O uses high-precision mpmath; route S checks another form; route X uses NumPy/SciPy;
-route P checks Rust properties. This validates calculation, not experimental fit accuracy.
-No aggregate validation report is present in this checkout.
-See the [spec](../../spec/oscillator.yaml), [rustdoc source](../../src/oscillator.rs),
-[replay tests](../../tests/oscillator.rs) and [validation rules](../../PLAN.md#sources-and-validation-routes).
-Citations in the spec remain `read: none`, with `locator: missing`; no source review is claimed here.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
+See the [spec](../../spec/oscillator.yaml) and [oracle/property tests](../../tests/oscillator.rs). Citation status remains `read: none`.
 
-[Choose another model](../../README.md#what-you-can-compute).
+## Related
+
+Compare [brendel_bormann functions](permittivity-from-brendel-bormann.md); [all models](../../README.md#what-you-can-compute).
