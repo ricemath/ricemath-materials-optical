@@ -108,7 +108,7 @@ fn validation_precedes_computation() {
         brendel_bormann(1.0, f64::MAX, 1.0, 0.0, &[]),
         Err(Error::NoValue { .. })
     ));
-    let eps = brendel_bormann(1.0, 1.0, 0.0, 0.0, &[[0.0, 1.0, 0.0, 0.1]]).unwrap();
+    let eps = brendel_bormann(1.0_f64, 1.0, 0.0, 0.0, &[[0.0, 1.0, 0.0, 0.1]]).unwrap();
     assert_eq!(eps.re.to_bits(), 1.0_f64.to_bits());
     assert_eq!(eps.im.to_bits(), 0);
 }
