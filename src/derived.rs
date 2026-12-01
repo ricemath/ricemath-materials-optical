@@ -1,11 +1,8 @@
 //! The group index, the group velocity dispersion, the dispersion parameter and the Abbe number.
 //!
-//! Status: planned. Row `GROUP-INDEX-AND-DISPERSION` writes this module and its test file
-//! `tests/derived.rs`, and sets `status: implemented` in `spec/derived.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. The test file is `tests/derived.rs`.
 //!
-//! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
-//! the citations and the routes):
+//! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!
 //! ```text
 //! pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
@@ -14,7 +11,7 @@
 //! pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4 of `PLAN.md`):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -42,7 +39,88 @@
 //!
 //! All: a result that is not finite is NoValue.
 //! ```
-//!
-//! Errors and values: `crate::error::no_value(reason)` and `crate::error::finite(v)` give
-//! `Error::NoValue`. Copy the docs and tests of `crate::sellmeier` (seed): each public item has a
-//! doc comment with the formula, the rules and an `# Errors` section.
+
+use crate::error::{Error, Rule, check, finite, no_value};
+use crate::float::Float;
+
+/// `1e9 / (2 pi c^2)` with `c = 299.792458` um/ps: beta2 in ps^2/km.
+const K_GVD: f64 = 1_770.837_563_524_078;
+/// `1e6 / c` with `c = 299.792458` um/ps: D in ps/(nm km).
+const K_D: f64 = 3_335.640_951_981_520_6;
+const NO_SPREAD: &str = "n_f equals n_c: the Abbe number has no value";
+
+/// The group index `n_g = n - lambda dn/dlambda`, with `lambda` in um and `dn_dlambda` in
+/// 1/um.
+///
+/// Rules: `lambda` P (finite, greater than 0), `n` P, `dn_dlambda` F (finite). The method is
+/// `fma(-lambda, dn_dlambda, n)` (one rounding).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::derived::group_index;
+/// // Test numbers: 1.5 - 2 * (-0.25) = 2.
+/// let n_g = group_index(2.0_f64, 1.5, -0.25).unwrap();
+/// assert_eq!(n_g.to_bits(), 2.0_f64.to_bits());
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite.
+pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    let n = check("n", n, Rule::Positive)?;
+    let dn_dlambda = check("dn_dlambda", dn_dlambda, Rule::Finite)?;
+    finite((-lambda).fma(dn_dlambda, n))
+}
+
+/// The group velocity dispersion `beta2 = lambda^3 d2n / (2 pi c^2)` in ps^2/km, with
+/// `lambda` in um, `d2n_dlambda2` in 1/um^2 and `c = 299.792458` um/ps.
+///
+/// Rules: `lambda` P (finite, greater than 0), `d2n_dlambda2` F (finite).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite.
+pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
+    finite((((lambda * lambda) * lambda) * d2n) * T::from_f64(K_GVD))
+}
+
+/// The dispersion parameter `D = -(lambda / c) d2n` in ps/(nm km), with `lambda` in um,
+/// `d2n_dlambda2` in 1/um^2 and `c = 299.792458` um/ps.
+///
+/// Rules: `lambda` P (finite, greater than 0), `d2n_dlambda2` F (finite).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite.
+pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
+    finite(-((lambda * d2n) * T::from_f64(K_D)))
+}
+
+/// The Abbe number `V = (n_d - 1) / (n_f - n_c)` from the indices at the d, F and C lines
+/// that the caller chooses.
+///
+/// Rules: `n_d`, `n_f` and `n_c` P (finite, greater than 0).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
+/// [`Error::NoValue`] when `n_f - n_c` is zero or the result is not finite.
+pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
+    let n_d = check("n_d", n_d, Rule::Positive)?;
+    let n_f = check("n_f", n_f, Rule::Positive)?;
+    let n_c = check("n_c", n_c, Rule::Positive)?;
+    let d = n_f - n_c;
+    if d.abs() <= T::ZERO {
+        return Err(no_value(NO_SPREAD));
+    }
+    finite((n_d - T::ONE) / d)
+}
