@@ -1,0 +1,7 @@
+MATOPT-ROOT-RE-EXPORTS-AND-VALIDATION-REPORT: README function table rows for all root re-exports
+
+Adds one row per re-exported function missing from the README table (owner option 1).
+tools/gate.sh ends with GATE GREEN. The negative try of the report step (one number
+changed) was not repeated in this run.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
