@@ -10,11 +10,15 @@ fn model<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
 }
 
 #[test]
-fn replay_all_rows() {
+fn replay_f64() {
     assert_eq!(
         common::replay::<f64, _>("brendel_bormann", model).counts(),
         (28, 16, 12)
     );
+}
+
+#[test]
+fn replay_f32() {
     assert_eq!(
         common::replay::<f32, _>("brendel_bormann", model).counts(),
         (28, 16, 12)
@@ -30,11 +34,21 @@ fn passive<T: Float>() {
         let eps =
             brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..])).unwrap();
         assert!(eps.im >= T::ZERO, "{}", row.text);
+        // Check all representable value rows even if a malformed error row
+        // prevents the shared replay helper from reaching its final report.
+        for (i, part) in [eps.re, eps.im].into_iter().enumerate() {
+            let bound = row.k * (T::EPSILON.to_f64() * row.scale[i] + T::MIN_POSITIVE.to_f64());
+            let got = part.to_f64();
+            assert!((got - row.o[i]).abs() <= bound, "{} output {i}", row.text);
+            if let Some(x) = &row.x {
+                assert!((got - x[i]).abs() <= bound + (x[i] - row.o[i]).abs());
+            }
+        }
     }
 }
 
 #[test]
-fn value_rows_are_passive() {
+fn value_rows_are_passive_and_match_oracles() {
     passive::<f64>();
     passive::<f32>();
 }
@@ -66,4 +80,35 @@ fn narrow_gaussian_equals_lorentz() {
         let got = brendel_bormann(omega, 2.5, 0.0, 0.0, &[[0.7, 2.0, 0.1, 1e-6]]).unwrap();
         assert!((got - Complex::real(1.0) - term).abs() <= 1e-6 * term.abs());
     }
+}
+
+#[test]
+fn validation_precedes_computation() {
+    for bad in [f64::NAN, f64::INFINITY, -1.0] {
+        assert!(matches!(
+            brendel_bormann(0.0, bad, bad, bad, &[[bad; 4]]),
+            Err(Error::InvalidInput { name: "omega", .. })
+        ));
+    }
+    for bad in [
+        [0.0, 1.0, 0.1, 0.0],
+        [0.0, -1.0, 0.1, 0.2],
+        [f64::NAN, 1.0, 0.1, 0.2],
+        [0.0, 1.0, -0.1, 0.2],
+    ] {
+        assert!(matches!(
+            brendel_bormann(1.0, 0.0, 0.0, 0.0, &[bad]),
+            Err(Error::InvalidInput {
+                name: "oscillators",
+                ..
+            })
+        ));
+    }
+    assert!(matches!(
+        brendel_bormann(1.0, f64::MAX, 1.0, 0.0, &[]),
+        Err(Error::NoValue { .. })
+    ));
+    let eps = brendel_bormann(1.0, 1.0, 0.0, 0.0, &[[0.0, 1.0, 0.0, 0.1]]).unwrap();
+    assert_eq!(eps.re.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(eps.im.to_bits(), 0);
 }
