@@ -256,3 +256,89 @@ fn documentation_links_resolve_and_rust_blocks_have_tests() {
         }
     }
 }
+
+#[test]
+fn guide_convert_permittivity_nk_absorption_and_photon_energy_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, optical};
+    fn main() -> Result<(), Error> {
+        let eps = optical::permittivity_from_nk(2.0_f64, 0.25)?;
+        let nk = optical::nk_from_permittivity(eps)?;
+        let alpha = optical::absorption_coefficient(nk.im, 2.0)?; // um^-1.
+        let energy = optical::photon_energy_ev(2.0)?; // eV.
+        let lambda = optical::wavelength_um(energy)?; // um.
+        assert!((lambda - 2.0).abs() < 1e-12);
+        println!("n+ik={nk:?}, alpha={alpha}, E={energy}, lambda={lambda}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_group_index_gvd_dispersion_and_abbe_number_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, derived, sellmeier_derivatives};
+    fn main() -> Result<(), Error> {
+        let [n, dn, d2n] = sellmeier_derivatives(2.0_f64, 0.0, &[[1.25, 1.0]])?;
+        let ng = derived::group_index(2.0, n, dn)?;
+        let gvd = derived::group_velocity_dispersion(2.0, d2n)?;
+        let d = derived::dispersion_parameter(2.0, d2n)?;
+        let abbe = derived::abbe_number(1.5_f64, 1.6, 1.4)?;
+        println!("ng={ng}, beta2={gvd}, D={d}, V={abbe}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_interpolate_tabulated_refractive_index_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, tabulated};
+    fn main() -> Result<(), Error> {
+        let table = [[1.0_f64, 1.5, 0.0], [3.0, 2.5, 0.2]];
+        let nk = tabulated::interpolate_nk(2.0, &table)?;
+        assert!((nk.re - 2.0).abs() < 1e-12);
+        println!("Interpolated n+ik={nk:?}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_read_refractiveindex_info_yaml_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, loader};
+    fn main() -> Result<(), Error> {
+        let text = "DATA:\n  - type: formula 1\n    wavelength_range: 1 3\n    coefficients: 0 1.25 1\n";
+        let entry = loader::parse_formula::<f64>(text)?;
+        let table_text = "DATA:\n  - type: tabulated n\n    data: |\n      1 1.5\n      3 2.5\n";
+        let mut out = [[0.0_f64; 3]; 2];
+        let count = loader::parse_tabulated(table_text, &mut out)?;
+        println!("Formula={}, table={:?}", entry.formula, &out[..count]);
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_evaluate_refractiveindex_info_formula_number_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, formula, sellmeier};
+    fn main() -> Result<(), Error> {
+        let n = formula::evaluate(1, &[0.0_f64, 1.25, 1.0], 2.0)?;
+        let direct = sellmeier(2.0, 0.0, &[[1.25, 1.0]])?;
+        assert_eq!(n.to_bits(), direct.to_bits());
+        println!("Formula 1 n={n}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_refractive_index_from_built_in_material_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, materials};
+    fn main() -> Result<(), Error> {
+        let record = materials::find("fused_silica").expect("built-in record");
+        let n = materials::refractive_index(record, 1.0_f64)?;
+        assert!(materials::material(0).is_some());
+        assert!(materials::find("unknown").is_none());
+        println!("{}: n={n}, range={:?}", record.name, record.range_um);
+        Ok(())
+    }
+    main()
+}
