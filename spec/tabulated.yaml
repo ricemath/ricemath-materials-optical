@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: tabulated
 module: tabulated
-status: planned
+status: implemented
 row: TABULATED-NK
 functions: [interpolate_nk]
 signatures: |

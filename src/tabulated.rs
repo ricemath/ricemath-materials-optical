@@ -1,10 +1,8 @@
 //! Linear interpolation of a table of n and k over the wavelength.
 //!
-//! Status: planned. Row `TABULATED-NK` writes this module and its test file `tests/tabulated.rs`,
-//! and sets `status: implemented` in `spec/tabulated.yaml`. Nothing else is in this file yet.
+//! Status: implemented (row `TABULATED-NK`); tests in `tests/tabulated.rs`.
 //!
-//! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
-//! the citations and the routes):
+//! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!
 //! ```text
 //! pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
@@ -29,6 +27,69 @@
 //! Iterate with windows or zip, no indexing.
 //! ```
 //!
-//! Errors and values: `crate::error::no_value(reason)` and `crate::error::finite(v)` give
-//! `Error::NoValue`. Copy the docs and tests of `crate::sellmeier` (seed): each public item has a
-//! doc comment with the formula, the rules and an `# Errors` section.
+//! Errors and values: the function has no `Error::NoValue` case. With the rules above, `t` is in
+//! `[0, 1)` and the difference of two values that are finite and not negative is finite, so the
+//! result is always finite.
+
+use crate::complex::Complex;
+use crate::error::{Error, Rule, check, check_rows, invalid};
+use crate::float::Float;
+
+const OUTSIDE: &str = "must be inside the wavelength range of the table";
+
+/// The complex refractive index `n + i k` at `lambda`, by linear interpolation in the
+/// wavelength of a table with the rows `[lambda_i, n_i, k_i]`:
+/// `n = n_i + t (n_i+1 - n_i)`, `k` likewise, `t = (lambda - lambda_i) / (lambda_i+1 -
+/// lambda_i)`, for the interval `lambda_i <= lambda < lambda_i+1`. The last wavelength gives the
+/// last row. A node gives its own row. `lambda` and the table use the same unit.
+///
+/// Rules, in this order: `lambda` P (finite, greater than 0); each row `[P, N, N]` (N: finite,
+/// not negative); at least 2 rows; `lambda_i` strictly increasing; `lambda` from the first to
+/// the last wavelength (no extrapolation).
+///
+/// ```
+/// use ricemath_materials_optical::tabulated::interpolate_nk;
+/// // Test numbers (not a material): the midpoint of one interval.
+/// let table = [[1.0_f64, 1.5, 0.25], [2.0, 2.5, 0.75]];
+/// let z = interpolate_nk(1.5, &table).unwrap();
+/// assert_eq!((z.re, z.im), (2.0, 0.5));
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `lambda` when `lambda` breaks its rule or is outside
+/// the table; with the name `table` when a row breaks its rule, the table has fewer than 2 rows
+/// or the wavelengths do not increase strictly.
+pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    check_rows(
+        "table",
+        table,
+        [Rule::Positive, Rule::NonNegative, Rule::NonNegative],
+    )?;
+    let &[[first, ..], .., [last, n_last, k_last]] = table else {
+        return Err(invalid("table", "needs at least 2 rows"));
+    };
+    let increasing = table
+        .iter()
+        .zip(table.iter().skip(1))
+        .all(|(&[a, ..], &[b, ..])| a < b);
+    if !increasing {
+        return Err(invalid("table", "the wavelengths must increase strictly"));
+    }
+    if lambda < first || lambda > last {
+        return Err(invalid("lambda", OUTSIDE));
+    }
+    if lambda >= last {
+        return Ok(Complex::new(n_last, k_last));
+    }
+    table
+        .iter()
+        .zip(table.iter().skip(1))
+        .find(|&(_, &[upper, ..])| lambda < upper)
+        .map(|(&[l0, n0, k0], &[l1, n1, k1])| {
+            let t = (lambda - l0) / (l1 - l0);
+            Complex::new((n1 - n0).fma(t, n0), (k1 - k0).fma(t, k0))
+        })
+        .ok_or(invalid("lambda", OUTSIDE))
+}
