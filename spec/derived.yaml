@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: derived
 module: derived
-status: planned
+status: implemented
 row: GROUP-INDEX-AND-DISPERSION
 functions: [group_index, group_velocity_dispersion, dispersion_parameter, abbe_number]
 signatures: |
