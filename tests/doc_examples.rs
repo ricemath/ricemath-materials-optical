@@ -1,4 +1,4 @@
-//! Executable README examples and checks of the README and package metadata.
+//! Executable documentation examples and checks of guide coverage, links and package metadata.
 
 use ricemath_materials_optical::Error;
 
@@ -207,4 +207,52 @@ fn guide_brendel_bormann_example() -> Result<(), Error> {
         Ok(())
     }
     main()
+}
+
+// Given README task groups, when the index is read, then each guide has a question mapping.
+#[test]
+fn guide_index_covers_task_groups_and_questions() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
+    let (_, questions) = index.split_once("## Which function do I need?").expect("question map");
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_name().expect("file name").to_str().expect("UTF-8");
+            if name != "index.md" {
+                assert!(index.contains(&format!("]({name})")), "{name}");
+                assert!(questions.contains(&format!("]({name})")), "question for {name}");
+            }
+        }
+    }
+    for module in ["optical", "derived", "tabulated", "loader", "formula", "materials"] {
+        let spec = std::fs::read_to_string(root.join(format!("spec/{module}.yaml"))).expect("spec");
+        let functions = spec.lines().find_map(|line| line.strip_prefix("functions: [")).expect("functions");
+        for name in functions.trim_end_matches(']').split(',').map(str::trim) {
+            assert!(questions.contains(&format!("`{name}`")), "{name}");
+        }
+    }
+}
+
+// Given README and all guides, when links and Rust blocks are checked, then files and tests exist.
+#[test]
+fn documentation_links_resolve_and_rust_blocks_have_tests() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    paths.extend(std::fs::read_dir(root.join("docs/guide")).expect("guides").map(|entry| entry.expect("entry").path()));
+    let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let source = normalize(include_str!("doc_examples.rs"));
+    for path in paths {
+        let text = std::fs::read_to_string(&path).expect("documentation");
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().expect("link target").split('#').next().expect("path");
+            assert!(!target.contains("://"), "unexpected external link: {target}");
+            let resolved = path.parent().expect("parent").join(target).canonicalize().expect("link resolves");
+            assert!(resolved.starts_with(root), "link outside repository: {target}");
+        }
+        for block in text.split("```rust\n").skip(1) {
+            let body = normalize(block.split("```").next().expect("Rust block"));
+            assert!(source.contains(&body), "{}: untested Rust block", path.display());
+        }
+    }
 }
