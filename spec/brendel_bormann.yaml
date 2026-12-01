@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: brendel_bormann
 module: brendel_bormann
-status: planned
+status: implemented
 row: BRENDEL-BORMANN
 functions: [brendel_bormann]
 signatures: |
