@@ -12,10 +12,9 @@
 //! the layout of the CC0 refractiveindex.info database. Every float function is generic over
 //! the sealed trait [`Float`] and returns a value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`mod@sellmeier`] is written. Each other module holds the description of
-//! the items that a row writes; functions are called by their module path, for example
-//! `ricemath_materials_optical::sellmeier::sellmeier`.
+//! Every public function is in its own module and is also re-exported at the crate root, for
+//! example `ricemath_materials_optical::sellmeier::sellmeier` and
+//! `ricemath_materials_optical::sellmeier`.
 //!
 //! Wavelengths are in the unit of the coefficients: micrometres for the coefficients of
 //! refractiveindex.info and of the built-in records. Frequencies of the permittivity models
@@ -56,9 +55,23 @@ pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of the public functions and items of the modules, in the order of the
+// modules above.
+pub use brendel_bormann::brendel_bormann;
+pub use cauchy::{cauchy, conrady, herzberger};
+pub use derived::{abbe_number, dispersion_parameter, group_index, group_velocity_dispersion};
+pub use forms::{exotic, gas, retro};
+pub use formula::evaluate;
+pub use loader::{FormulaEntry, parse_formula, parse_tabulated};
+pub use materials::{MATERIALS, Material, find, material, refractive_index};
+pub use optical::{
+    absorption_coefficient, nk_from_permittivity, permittivity_from_nk, photon_energy_ev,
+    wavelength_um,
+};
+pub use oscillator::{drude, drude_lorentz, lorentz};
+pub use polynomial::{formula4, polynomial};
 pub use sellmeier::{sellmeier, sellmeier_derivatives, sellmeier2};
+pub use tabulated::interpolate_nk;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
