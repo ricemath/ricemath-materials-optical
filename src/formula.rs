@@ -70,6 +70,15 @@ use crate::float::Float;
 /// `coefficients` for more than 17 entries, checked in that order. All errors from
 /// the model are returned unchanged: invalid `lambda`, `a`, `terms` or `c`, and
 /// [`Error::NoValue`] at a pole, outside the real-index domain, or on overflow.
+///
+/// # Usage
+///
+/// Use when the formula number comes from data, such as a parsed refractiveindex.info file.
+///
+/// # See also
+///
+/// - [`crate::loader::parse_formula`]: reads the number and coefficients from text.
+/// - [`crate::sellmeier::sellmeier`]: formula 1 called directly.
 pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error> {
     if !(1..=9).contains(&formula) {
         return Err(invalid("formula", "must be in 1 to 9"));

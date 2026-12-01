@@ -79,6 +79,15 @@ use crate::float::Float;
 /// assert_eq!(eps.im.to_bits(), 0.0_f64.to_bits());
 /// # Ok::<(), ricemath_materials_optical::Error>(())
 /// ```
+///
+/// # Usage
+///
+/// Use for the permittivity of a metal or dielectric with broadened (Gaussian-distributed)
+/// oscillators. `omega` is finite and positive; all frequencies use one unit.
+///
+/// # See also
+///
+/// - [`crate::oscillator::drude_lorentz`]: the same family without the Gaussian broadening.
 pub fn brendel_bormann<T: Float>(
     omega: T,
     omega_p: T,

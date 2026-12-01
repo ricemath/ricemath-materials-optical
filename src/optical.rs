@@ -72,6 +72,15 @@ const HC: f64 = 1.239_841_984_332_002_5;
 ///
 /// [`Error::InvalidInput`] if a component breaks its rule; [`Error::NoValue`] if
 /// either result component is not finite.
+///
+/// # Usage
+///
+/// Use to turn a model permittivity into the complex index `n + i k`.
+///
+/// # See also
+///
+/// - [`permittivity_from_nk`]: the inverse conversion.
+/// - [`absorption_coefficient`]: the absorption from `k`.
 pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
     let re = check("eps", eps.re, Rule::Finite)?;
     let im = check("eps", eps.im, Rule::NonNegative)?;
@@ -98,6 +107,24 @@ pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Err
 ///
 /// [`Error::InvalidInput`] names the first argument that breaks its rule;
 /// [`Error::NoValue`] if either result component is not finite.
+///
+/// # Usage
+///
+/// Use to turn a measured `n` and `k` into the permittivity.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::optical::permittivity_from_nk;
+/// // Test numbers: n = 2, k = 0 gives eps = 4.
+/// let eps = permittivity_from_nk(2.0_f64, 0.0).unwrap();
+/// assert_eq!((eps.re, eps.im), (4.0, 0.0));
+/// ```
+///
+/// # See also
+///
+/// - [`nk_from_permittivity`]: the inverse conversion.
+/// - [`absorption_coefficient`]: the absorption from `k`.
 pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
     let n = check("n", n, Rule::NonNegative)?;
     let k = check("k", k, Rule::NonNegative)?;
@@ -115,6 +142,23 @@ pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
 ///
 /// [`Error::InvalidInput`] names the first argument that breaks its rule;
 /// [`Error::NoValue`] if the result is not finite.
+///
+/// # Usage
+///
+/// Use with `k` and `lambda` in the same unit; the result is per that unit of length.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::optical::absorption_coefficient;
+/// // Test numbers: a medium with k = 0 does not absorb.
+/// assert_eq!(absorption_coefficient(0.0_f64, 1.0).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`nk_from_permittivity`]: get `k` from a permittivity.
+/// - [`photon_energy_ev`]: the energy of the same wavelength.
 pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
     let k = check("k", k, Rule::NonNegative)?;
     let lambda = check("lambda", lambda, Rule::Positive)?;
@@ -129,6 +173,24 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] if `lambda_um` breaks its rule;
 /// [`Error::NoValue`] if the result is not finite.
+///
+/// # Usage
+///
+/// Use to convert a vacuum wavelength in micrometres to a photon energy in eV.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::optical::{photon_energy_ev, wavelength_um};
+/// // Test numbers: the round trip returns the wavelength.
+/// let lambda = wavelength_um(photon_energy_ev(1.0_f64).unwrap()).unwrap();
+/// assert!((lambda - 1.0).abs() <= 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`wavelength_um`]: the inverse conversion.
+/// - [`absorption_coefficient`]: absorption at a wavelength.
 pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(HC) / lambda_um)
@@ -142,6 +204,24 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] if `energy_ev` breaks its rule;
 /// [`Error::NoValue`] if the result is not finite.
+///
+/// # Usage
+///
+/// Use to convert a photon energy in eV to a vacuum wavelength in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::optical::{photon_energy_ev, wavelength_um};
+/// // Test numbers: the round trip returns the energy.
+/// let energy = photon_energy_ev(wavelength_um(2.0_f64).unwrap()).unwrap();
+/// assert!((energy - 2.0).abs() <= 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`photon_energy_ev`]: the inverse conversion.
+/// - [`absorption_coefficient`]: absorption at a wavelength.
 pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
     let energy_ev = check("energy_ev", energy_ev, Rule::Positive)?;
     finite(T::from_f64(HC) / energy_ev)

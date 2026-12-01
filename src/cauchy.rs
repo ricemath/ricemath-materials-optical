@@ -72,6 +72,24 @@ fn positive_index<T: Float>(n: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule
 /// (`terms` for a term); [`Error::NoValue`] when `n` is not finite or not greater than 0.
+///
+/// # Usage
+///
+/// Use for refractiveindex.info formula 5 (power series in `lambda`). `lambda` is in the
+/// unit of the coefficients.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::cauchy::cauchy;
+/// // Test numbers: no terms, so n = a.
+/// assert_eq!(cauchy(1.0_f64, 1.5, &[]).unwrap().to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`conrady`]: the Conrady formula.
+/// - [`herzberger`]: formula 7.
 pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -91,6 +109,24 @@ pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when `n` is not finite or not greater than 0.
+///
+/// # Usage
+///
+/// Use for glass data given as the three Conrady coefficients. `lambda` is in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::cauchy::conrady;
+/// // Test numbers: b = c = 0, so n = a.
+/// let n = conrady(1.0_f64, 1.5, 0.0, 0.0).unwrap();
+/// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`cauchy`]: the general power series.
+/// - [`herzberger`]: formula 7.
 pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -111,6 +147,24 @@ pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
 /// [`Error::NoValue`] when the denominator of `L` is 0, or when `n` is not finite or not
 /// greater than 0.
+///
+/// # Usage
+///
+/// Use for formula 7 coefficients. `lambda` is in micrometres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::cauchy::herzberger;
+/// // Test numbers: only C1 is not zero, so n = C1.
+/// let n = herzberger(1.0_f64, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap();
+/// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`cauchy`]: formula 5.
+/// - [`conrady`]: the Conrady formula.
 pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for &v in c {

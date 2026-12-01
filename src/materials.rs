@@ -258,12 +258,47 @@ pub const MATERIALS: [Material; 13] = [
 ];
 /// Return the built-in record at `index`, or `None` past the end of [`MATERIALS`].
 #[must_use]
+///
+/// # Usage
+///
+/// Use to walk the 13 built-in records by position.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::material;
+/// assert!(material(0).is_some());
+/// assert!(material(13).is_none());
+/// ```
+///
+/// # See also
+///
+/// - [`find`]: look up a record by name.
+/// - [`refractive_index`]: evaluate a record.
 pub fn material(index: usize) -> Option<&'static Material> {
     MATERIALS.get(index)
 }
 /// Find a built-in record by its exact name; case and spaces count.
 /// Returns `None` when the name is absent.
 #[must_use]
+///
+/// # Usage
+///
+/// Use when you know the exact name of a built-in record.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::{find, material};
+/// let first = material(0).unwrap();
+/// assert!(find(first.name).is_some());
+/// assert!(find("no such material").is_none());
+/// ```
+///
+/// # See also
+///
+/// - [`material`]: look up a record by position.
+/// - [`refractive_index`]: evaluate a record.
 pub fn find(name: &str) -> Option<&'static Material> {
     MATERIALS.iter().find(|record| record.name == name)
 }
@@ -279,6 +314,27 @@ pub fn find(name: &str) -> Option<&'static Material> {
 /// wavelength. The formula evaluator's errors are returned unchanged, including
 /// invalid formula numbers or coefficients and [`Error::NoValue`] at a pole,
 /// outside the real-index domain, or on overflow.
+///
+/// # Usage
+///
+/// Use to get `n` of a built-in record. `lambda_um` is in micrometres and inside the
+/// `range_um` of the record.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::{material, refractive_index};
+/// let record = material(0).unwrap();
+/// let lambda = 0.5 * (record.range_um[0] + record.range_um[1]);
+/// let n = refractive_index(record, lambda)?;
+/// assert!(n.is_finite() && n > 0.0);
+/// # Ok::<(), ricemath_materials_optical::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`find`]: look up a record by name.
+/// - [`crate::formula::evaluate`]: evaluate your own coefficients.
 pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Finite)?;
     let [lo, hi] = material.range_um;

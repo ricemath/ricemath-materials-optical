@@ -175,6 +175,16 @@ fn references(text: &str) -> &str {
 /// assert_eq!(entry.coefficients[0].to_bits(), 3.0_f64.to_bits());
 /// # Ok::<(), ricemath_materials_optical::Error>(())
 /// ```
+///
+/// # Usage
+///
+/// Use on the text of a refractiveindex.info file that you loaded yourself; pass the
+/// formula number and coefficients to [`crate::formula::evaluate`].
+///
+/// # See also
+///
+/// - [`parse_tabulated`]: the reader for tabulated n or nk data.
+/// - [`crate::formula::evaluate`]: evaluates the parsed entry.
 pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error> {
     let (kind, body) = item(text, true)?;
     let formula = match kind.strip_prefix("formula ").map(str::trim) {
@@ -238,6 +248,29 @@ fn table_row(line: &str, nk: bool) -> Result<[f64; 3], Error> {
 /// Returns [`Error::InvalidInput`] naming `text` for malformed input, including
 /// missing rows or non-increasing wavelengths, or `out` for insufficient capacity.
 /// Text errors take precedence over capacity errors.
+///
+/// # Usage
+///
+/// Use on the text of a refractiveindex.info file that you loaded yourself. The return
+/// value is the number of rows written to `out`; pass that part to
+/// [`crate::tabulated::interpolate_nk`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::loader::parse_tabulated;
+/// let text = "DATA:\n- type: tabulated n\n  data: |\n    0.5 1.5\n    0.6 1.75\n";
+/// let mut rows = [[0.0_f64; 3]; 4];
+/// let count = parse_tabulated(text, &mut rows)?;
+/// assert_eq!(count, 2);
+/// assert_eq!(rows[1][1].to_bits(), 1.75_f64.to_bits());
+/// # Ok::<(), ricemath_materials_optical::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`parse_formula`]: the reader for formula entries.
+/// - [`crate::tabulated::interpolate_nk`]: interpolates the rows.
 pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error> {
     let (kind, body) = item(text, false)?;
     let nk = kind == "tabulated nk";
