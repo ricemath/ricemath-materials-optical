@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: formula
 module: formula
-status: planned
+status: implemented
 row: FORMULA-DISPATCH
 functions: [evaluate]
 signatures: |
