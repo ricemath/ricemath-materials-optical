@@ -95,6 +95,16 @@ fn finite_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
 /// assert_eq!(eps.re.to_bits(), (-1.0_f64).to_bits());
 /// assert_eq!(eps.im.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # Usage
+///
+/// Use for a free-electron metal with one plasma frequency and one damping rate. All
+/// frequencies use one unit.
+///
+/// # See also
+///
+/// - [`lorentz`]: bound oscillators.
+/// - [`drude_lorentz`]: both together.
 pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Complex<T>, Error> {
     let omega = check("omega", omega, Rule::Positive)?;
     let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
@@ -116,6 +126,24 @@ pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Com
 /// Returns [`Error::InvalidInput`] naming the first invalid argument (a bad row names
 /// `oscillators`), or [`Error::NoValue`] at an undamped pole, including a zero-strength
 /// pole, or when either result component is not finite.
+///
+/// # Usage
+///
+/// Use for a dielectric with bound oscillators. All frequencies use one unit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::oscillator::lorentz;
+/// // Test numbers: no oscillators, so eps = eps_inf.
+/// let eps = lorentz(1.0_f64, 2.0, &[]).unwrap();
+/// assert_eq!((eps.re, eps.im), (2.0, 0.0));
+/// ```
+///
+/// # See also
+///
+/// - [`drude`]: free electrons.
+/// - [`drude_lorentz`]: both together.
 pub fn lorentz<T: Float>(
     omega: T,
     eps_inf: T,
@@ -150,6 +178,25 @@ pub fn lorentz<T: Float>(
 /// Returns [`Error::InvalidInput`] naming the first invalid argument (a bad row names
 /// `oscillators`), or [`Error::NoValue`] at an undamped oscillator pole or when either
 /// result component is not finite.
+///
+/// # Usage
+///
+/// Use for the Rakic metal model: a Drude term and bound oscillators. All frequencies use
+/// one unit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::oscillator::drude_lorentz;
+/// // Test numbers: omega_p = 0 and no oscillators, so eps = 1.
+/// let eps = drude_lorentz(1.0_f64, 0.0, 0.0, 0.0, &[]).unwrap();
+/// assert_eq!((eps.re, eps.im), (1.0, 0.0));
+/// ```
+///
+/// # See also
+///
+/// - [`drude`]: free electrons only.
+/// - [`lorentz`]: bound oscillators only.
 pub fn drude_lorentz<T: Float>(
     omega: T,
     omega_p: T,

@@ -72,6 +72,15 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 /// let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]]).unwrap();
 /// assert_eq!(n.to_bits(), 3.0_f64.to_bits());
 /// ```
+///
+/// # Usage
+///
+/// Use for formula 3 coefficients. `lambda` is in the unit of the coefficients.
+///
+/// # See also
+///
+/// - [`formula4`]: formula 4.
+/// - [`crate::sellmeier::sellmeier`]: formula 1.
 pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let mut s = check("a", a, Rule::Finite)?;
