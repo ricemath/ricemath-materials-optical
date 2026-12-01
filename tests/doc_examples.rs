@@ -226,7 +226,16 @@ fn guide_index_covers_task_groups_and_questions() {
         if name != "index.md" {
             assert!(index.contains(&format!("]({name})")), "{name}");
             assert!(questions.contains(&format!("]({name})")), "{name}");
-            assert_eq!(index.split("## Which function do I need?").next().expect("list").matches(&format!("]({name})")).count(), 1, "one summary per page: {name}");
+            assert_eq!(
+                index
+                    .split("## Which function do I need?")
+                    .next()
+                    .expect("list")
+                    .matches(&format!("]({name})"))
+                    .count(),
+                1,
+                "one summary per page: {name}"
+            );
         }
     }
 }
@@ -258,7 +267,7 @@ fn documentation_links_resolve_and_rust_blocks_have_tests() {
 }
 
 #[test]
-fn guide_convert_permittivity_nk_absorption_and_photon_energy_block_1() -> Result<(), Error> {
+fn guide_convert_optical_constants_and_compute_dispersion_block_1() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, optical};
     fn main() -> Result<(), Error> {
         let eps = optical::permittivity_from_nk(2.0_f64, 0.25)?;
@@ -274,7 +283,7 @@ fn guide_convert_permittivity_nk_absorption_and_photon_energy_block_1() -> Resul
 }
 
 #[test]
-fn guide_group_index_gvd_dispersion_and_abbe_number_block_1() -> Result<(), Error> {
+fn guide_convert_optical_constants_and_compute_dispersion_block_2() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, derived, sellmeier_derivatives};
     fn main() -> Result<(), Error> {
         let [n, dn, d2n] = sellmeier_derivatives(2.0_f64, 0.0, &[[1.25, 1.0]])?;
@@ -289,7 +298,7 @@ fn guide_group_index_gvd_dispersion_and_abbe_number_block_1() -> Result<(), Erro
 }
 
 #[test]
-fn guide_interpolate_tabulated_refractive_index_block_1() -> Result<(), Error> {
+fn guide_refractive_index_from_materials_and_tables_block_2() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, tabulated};
     fn main() -> Result<(), Error> {
         let table = [[1.0_f64, 1.5, 0.0], [3.0, 2.5, 0.2]];
@@ -302,7 +311,7 @@ fn guide_interpolate_tabulated_refractive_index_block_1() -> Result<(), Error> {
 }
 
 #[test]
-fn guide_read_refractiveindex_info_yaml_block_1() -> Result<(), Error> {
+fn guide_read_and_evaluate_refractiveindex_info_yaml_block_1() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, loader};
     fn main() -> Result<(), Error> {
         let text =
@@ -318,7 +327,7 @@ fn guide_read_refractiveindex_info_yaml_block_1() -> Result<(), Error> {
 }
 
 #[test]
-fn guide_evaluate_refractiveindex_info_formula_number_block_1() -> Result<(), Error> {
+fn guide_read_and_evaluate_refractiveindex_info_yaml_block_2() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, formula, sellmeier};
     fn main() -> Result<(), Error> {
         let n = formula::evaluate(1, &[0.0_f64, 1.25, 1.0], 2.0)?;
@@ -331,7 +340,7 @@ fn guide_evaluate_refractiveindex_info_formula_number_block_1() -> Result<(), Er
 }
 
 #[test]
-fn guide_refractive_index_from_built_in_material_block_1() -> Result<(), Error> {
+fn guide_refractive_index_from_materials_and_tables_block_1() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, materials};
     fn main() -> Result<(), Error> {
         let record = materials::find("fused_silica").expect("built-in record");
