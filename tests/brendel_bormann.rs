@@ -6,22 +6,29 @@ use ricemath_materials_optical::brendel_bormann::brendel_bormann;
 use ricemath_materials_optical::{Complex, Error, Float};
 
 fn model<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
-    brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..]))
-        .map(common::pair)
+    brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..])).map(common::pair)
 }
 
 #[test]
 fn replay_all_rows() {
-    assert_eq!(common::replay::<f64, _>("brendel_bormann", model).counts(), (28, 16, 12));
-    assert_eq!(common::replay::<f32, _>("brendel_bormann", model).counts(), (28, 16, 12));
+    assert_eq!(
+        common::replay::<f64, _>("brendel_bormann", model).counts(),
+        (28, 16, 12)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("brendel_bormann", model).counts(),
+        (28, 16, 12)
+    );
 }
 
 fn passive<T: Float>() {
-    for row in common::rows::<T>().into_iter().filter(|r| {
-        r.function == "brendel_bormann" && r.error.is_none()
-    }) {
+    for row in common::rows::<T>()
+        .into_iter()
+        .filter(|r| r.function == "brendel_bormann" && r.error.is_none())
+    {
         let a: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
-        let eps = brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..])).unwrap();
+        let eps =
+            brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..])).unwrap();
         assert!(eps.im >= T::ZERO, "{}", row.text);
     }
 }
