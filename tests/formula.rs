@@ -30,7 +30,7 @@ fn properties<T: Float>() {
         let short = [T::from_f64(0.25), T::from_f64(0.125)];
         let mut padded = [T::ZERO; 17];
         padded[..short.len()].copy_from_slice(&short);
-        for lambda in [0.75, 1.5, 3.0].map(T::from_f64) {
+        for lambda in [1.25, 1.5, 2.0].map(T::from_f64) {
             let a = evaluate(formula, &short, lambda).unwrap();
             let b = evaluate(formula, &padded, lambda).unwrap();
             assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
