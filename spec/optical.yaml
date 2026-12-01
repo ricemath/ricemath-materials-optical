@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: optical
 module: optical
-status: planned
+status: implemented
 row: NK-AND-ENERGY-CONVERSIONS
 functions: [nk_from_permittivity, permittivity_from_nk, absorption_coefficient, photon_energy_ev, wavelength_um]
 signatures: |
