@@ -9,7 +9,7 @@ Use the [local dependency setup](../../README.md#install-and-compute-a-refractiv
 ```rust
 use ricemath_materials_optical::{Error, cauchy};
 fn main() -> Result<(), Error> {
-    let n = cauchy::cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
+    let n = cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
     let nc = cauchy::conrady(2.0, 1.5, 0.25, 0.0)?;
     let nh = cauchy::herzberger(2.0, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0])?;
     println!("Cauchy n={n}, Conrady n={nc}, Herzberger n={nh}");
