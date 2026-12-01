@@ -1,8 +1,0 @@
-MATOPT-FN-DOCS-LINT-CHECK: check_fn_docs.py, split gate && line, docs for 32 functions
-
-- tools/lint/check_fn_docs.py: every pub fn needs Usage, Examples, See also (and Errors for Result).
-- tools/gate.sh: the lint step is now two lines (no && list); new step runs check_fn_docs.py;
-  the cargo doc -D warnings step already existed.
-- Added the missing rustdoc sections (with doctests) to the public functions it named.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
