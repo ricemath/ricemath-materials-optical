@@ -1,8 +1,8 @@
 //! A reader for refractiveindex.info YAML files: the first formula entry and the first tabulated n
 //! or nk entry.
 //!
-//! Status: planned. Row `RII-YAML-READER` writes this module and its test file `tests/loader.rs`,
-//! and sets `status: implemented` in `spec/loader.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `RII-YAML-READER` writes this module and its test file `tests/loader.rs`,
+//! and sets `status: implemented` in `spec/loader.yaml`. The reader follows the grammar below.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -69,3 +69,197 @@
 //! Errors and values: `crate::error::no_value(reason)` and `crate::error::finite(v)` give
 //! `Error::NoValue`. Copy the docs and tests of `crate::sellmeier` (seed): each public item has a
 //! doc comment with the formula, the rules and an `# Errors` section.
+
+use crate::error::{Rule, check, invalid};
+use crate::{Error, Float};
+
+/// The first formula entry, with zero-padded coefficients C1 through C17.
+///
+/// The reader requires a formula number from 1 to 9, a positive increasing range,
+/// and 1 to 17 finite coefficients. References borrow the original text.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FormulaEntry<'a, T> {
+    /// The refractiveindex.info formula number, 1 through 9.
+    pub formula: u8,
+    /// The wavelength interval in micrometres, lo < hi.
+    pub range_um: [T; 2],
+    /// C1 through C17, padded with zeros after the supplied coefficients.
+    pub coefficients: [T; 17],
+    /// The number of supplied coefficients.
+    pub count: usize,
+    /// The first inline REFERENCES value, borrowed from the input.
+    pub references: &'a str,
+}
+
+fn lines(text: &str) -> impl Iterator<Item = &str> + Clone {
+    text.split('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+}
+
+fn item_start(line: &str) -> Option<&str> {
+    line.trim().strip_prefix("- type: ").map(str::trim)
+}
+
+fn item(text: &str, formula: bool) -> Result<(&str, impl Iterator<Item = &str> + Clone), Error> {
+    let mut all = lines(text);
+    all.find(|line| line.trim_end() == "DATA:")
+        .ok_or_else(|| invalid("text", "missing DATA"))?;
+    let mut data = all.take_while(|line| {
+        line.is_empty() || line.starts_with(char::is_whitespace) || line.starts_with('-')
+    });
+    let kind = data
+        .find_map(|line| {
+            item_start(line).filter(|kind| {
+                if formula {
+                    kind.starts_with("formula ")
+                } else {
+                    matches!(*kind, "tabulated n" | "tabulated nk")
+                }
+            })
+        })
+        .ok_or_else(|| invalid("text", "missing matching item"))?;
+    Ok((kind, data.take_while(|line| item_start(line).is_none())))
+}
+
+fn key<'a>(mut body: impl Iterator<Item = &'a str>, name: &str) -> Result<&'a str, Error> {
+    body.find_map(|line| line.trim().strip_prefix(name))
+        .ok_or_else(|| invalid("text", "missing key"))
+}
+
+fn numbers<const N: usize>(text: &str) -> Result<([f64; N], usize), Error> {
+    let mut out = [0.0; N];
+    let mut count = 0;
+    for word in text.split_whitespace() {
+        let slot = out
+            .get_mut(count)
+            .ok_or_else(|| invalid("text", "too many numbers"))?;
+        let value = word
+            .parse::<f64>()
+            .map_err(|_| invalid("text", "bad number"))?;
+        *slot = check("text", value, Rule::Finite)?;
+        count += 1;
+    }
+    Ok((out, count))
+}
+
+fn references(text: &str) -> &str {
+    let value = lines(text)
+        .find_map(|line| line.strip_prefix("REFERENCES:"))
+        .unwrap_or("")
+        .trim();
+    if value.starts_with(['|', '>']) {
+        ""
+    } else {
+        value
+            .strip_prefix('"')
+            .and_then(|v| v.strip_suffix('"'))
+            .unwrap_or(value)
+    }
+}
+
+/// Read the first formula entry using the module's YAML subset grammar.
+///
+/// Numbers are parsed as finite f64 values and converted to `T`; the formula
+/// number must be 1 through 9, the range positive and increasing, and the
+/// coefficient count 1 through 17. Remaining coefficients are zero.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming `text` for malformed or missing fields.
+///
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::loader::parse_formula;
+/// let text = "DATA:\n- type: formula 5\n  wavelength_range: 1 2\n  coefficients: 3\n";
+/// let entry = parse_formula::<f64>(text)?;
+/// assert_eq!(entry.count, 1);
+/// assert_eq!(entry.coefficients[0].to_bits(), 3.0_f64.to_bits());
+/// # Ok::<(), ricemath_materials_optical::Error>(())
+/// ```
+pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error> {
+    let (kind, body) = item(text, true)?;
+    let formula = match kind.strip_prefix("formula ").map(str::trim) {
+        Some("1") => 1,
+        Some("2") => 2,
+        Some("3") => 3,
+        Some("4") => 4,
+        Some("5") => 5,
+        Some("6") => 6,
+        Some("7") => 7,
+        Some("8") => 8,
+        Some("9") => 9,
+        _ => return Err(invalid("text", "bad formula number")),
+    };
+    let (range, n) = numbers::<2>(key(body.clone(), "wavelength_range:")?)?;
+    if n != 2 || range[0] <= 0.0 || range[1] <= range[0] {
+        return Err(invalid("text", "bad wavelength range"));
+    }
+    let (coefficients, count) = numbers::<17>(key(body, "coefficients:")?)?;
+    if count == 0 {
+        return Err(invalid("text", "no coefficients"));
+    }
+    Ok(FormulaEntry {
+        formula,
+        range_um: range.map(T::from_f64),
+        coefficients: coefficients.map(T::from_f64),
+        count,
+        references: references(text),
+    })
+}
+
+fn indentation(line: &str) -> usize {
+    line.chars().take_while(|c| c.is_whitespace()).count()
+}
+
+fn table_rows<'a>(
+    mut body: impl Iterator<Item = &'a str> + Clone,
+) -> Result<impl Iterator<Item = &'a str> + Clone, Error> {
+    let header = body
+        .find(|line| line.trim().starts_with("data:"))
+        .ok_or_else(|| invalid("text", "missing data"))?;
+    let indent = indentation(header);
+    Ok(body.take_while(move |line| !line.trim().is_empty() && indentation(line) > indent))
+}
+
+fn table_row(line: &str, nk: bool) -> Result<[f64; 3], Error> {
+    let (row, count) = numbers::<3>(line)?;
+    if count != if nk { 3 } else { 2 } {
+        return Err(invalid("text", "wrong column count"));
+    }
+    Ok(row)
+}
+
+/// Read the first tabulated n or nk item into caller-provided rows `[lambda, n, k]`.
+///
+/// Every row has exactly two (n) or three (nk) finite numbers. Wavelengths
+/// strictly increase; at least one row is required. For n tables, k is zero.
+/// The whole text is validated before any output is written.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming `text` for malformed input, including
+/// missing rows or non-increasing wavelengths, or `out` for insufficient capacity.
+/// Text errors take precedence over capacity errors.
+pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error> {
+    let (kind, body) = item(text, false)?;
+    let nk = kind == "tabulated nk";
+    let rows = table_rows(body)?;
+    let mut previous = None;
+    let mut count = 0;
+    for line in rows.clone() {
+        let row = table_row(line, nk)?;
+        if previous.is_some_and(|last| row[0] <= last) {
+            return Err(invalid("text", "wavelengths must increase"));
+        }
+        previous = Some(row[0]);
+        count += 1;
+    }
+    if count == 0 {
+        return Err(invalid("text", "no rows"));
+    }
+    if out.len() < count {
+        return Err(invalid("out", "buffer too short"));
+    }
+    for (line, slot) in rows.zip(out.iter_mut()) {
+        *slot = table_row(line, nk)?.map(T::from_f64);
+    }
+    Ok(count)
+}
