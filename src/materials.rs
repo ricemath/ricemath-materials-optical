@@ -1,9 +1,7 @@
 //! The built-in material coefficients (13 records from papers, CC0 database layout) and their
 //! refractive index.
 //!
-//! Status: planned. Row `BUILT-IN-MATERIALS` writes this module and its test file
-//! `tests/materials.rs`, and sets `status: implemented` in `spec/materials.yaml` and
-//! `spec/material_table.yaml`. Nothing else is in this file yet.
+//! Status: implemented. The records are checked bit for bit by `tests/materials.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -78,3 +76,225 @@
 //! Errors and values: `crate::error::no_value(reason)` and `crate::error::finite(v)` give
 //! `Error::NoValue`. Copy the docs and tests of `crate::sellmeier` (seed): each public item has a
 //! doc comment with the formula, the rules and an `# Errors` section.
+
+use crate::error::{Error, Rule, check, invalid};
+use crate::float::Float;
+/// Paper coefficients and the valid wavelength range of one material model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Material {
+    /// The exact lookup name of the record.
+    pub name: &'static str,
+    /// The refractiveindex.info formula number.
+    pub formula: u8,
+    /// Coefficients C1, C2, ... as listed.
+    pub coefficients: &'static [f64],
+    /// The wavelength range of the record in micrometres, inclusive.
+    pub range_um: [f64; 2],
+    /// The paper reporting the coefficients.
+    pub references: &'static str,
+}
+/// The 13 paper-coefficient records in the CC0 refractiveindex.info database layout.
+///
+/// Values and references follow the table in the module documentation. Their check
+/// against the database files remains a release requirement described in `PLAN.md`.
+pub const MATERIALS: [Material; 13] = [
+    Material {
+        name: "fused_silica",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            0.696_166_3,
+            0.068_404_3,
+            0.407_942_6,
+            0.116_241_4,
+            0.897_479_4,
+            9.896_161,
+        ],
+        range_um: [0.21, 6.7],
+        references: "I. H. Malitson. Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1209 (1965)",
+    },
+    Material {
+        name: "sapphire_ordinary",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            1.431_349_3,
+            0.072_663_1,
+            0.650_547_13,
+            0.119_324_2,
+            5.341_402_1,
+            18.028_251,
+        ],
+        range_um: [0.2, 5.0],
+        references: "I. H. Malitson and M. J. Dodge. Refractive index and birefringence of synthetic sapphire, J. Opt. Soc. Am. 62, 1405 (1972)",
+    },
+    Material {
+        name: "sapphire_extraordinary",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            1.503_975_9,
+            0.074_028_8,
+            0.550_691_41,
+            0.121_652_9,
+            6.592_737_9,
+            20.072_248,
+        ],
+        range_um: [0.2, 5.0],
+        references: "I. H. Malitson and M. J. Dodge. Refractive index and birefringence of synthetic sapphire, J. Opt. Soc. Am. 62, 1405 (1972)",
+    },
+    Material {
+        name: "calcium_fluoride",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            0.567_588_8,
+            0.050_263_605,
+            0.471_091_4,
+            0.100_390_9,
+            3.848_472_3,
+            34.649_04,
+        ],
+        range_um: [0.23, 9.7],
+        references: "I. H. Malitson. A redetermination of some optical properties of calcium fluoride, Appl. Opt. 2, 1103-1107 (1963)",
+    },
+    Material {
+        name: "barium_fluoride",
+        formula: 1,
+        coefficients: &[
+            0.0, 0.643_356, 0.057_789, 0.506_762, 0.109_68, 3.8261, 46.3864,
+        ],
+        range_um: [0.27, 10.3],
+        references: "I. H. Malitson. Refractive properties of barium fluoride, J. Opt. Soc. Am. 54, 628-632 (1964)",
+    },
+    Material {
+        name: "magnesium_fluoride_ordinary",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            0.487_551_08,
+            0.043_384_08,
+            0.398_750_31,
+            0.094_614_42,
+            2.312_035_3,
+            23.793_604,
+        ],
+        range_um: [0.2, 7.0],
+        references: "M. J. Dodge. Refractive properties of magnesium fluoride, Appl. Opt. 23, 1980-1985 (1984)",
+    },
+    Material {
+        name: "magnesium_fluoride_extraordinary",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            0.413_440_23,
+            0.036_842_62,
+            0.504_974_99,
+            0.090_761_62,
+            2.490_486_2,
+            23.771_995,
+        ],
+        range_um: [0.2, 7.0],
+        references: "M. J. Dodge. Refractive properties of magnesium fluoride, Appl. Opt. 23, 1980-1985 (1984)",
+    },
+    Material {
+        name: "zinc_selenide",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            4.458_137_34,
+            0.200_859_853,
+            0.467_216_334,
+            0.391_371_166,
+            2.895_662_9,
+            47.136_210_8,
+        ],
+        range_um: [0.54, 18.2],
+        references: "J. Connolly, B. diBenedetto and R. Donadio. Specifications of Raytran material, Proc. SPIE 181, 141-144 (1979)",
+    },
+    Material {
+        name: "silicon",
+        formula: 1,
+        coefficients: &[
+            0.0,
+            10.668_429_3,
+            0.301_516_485,
+            0.003_043_474_8,
+            1.134_751_15,
+            1.541_334_08,
+            1104.0,
+        ],
+        range_um: [1.36, 11.0],
+        references: "C. D. Salzberg and J. J. Villa. Infrared refractive indexes of silicon, germanium and modified selenium glass, J. Opt. Soc. Am. 47, 244-246 (1957)",
+    },
+    Material {
+        name: "diamond",
+        formula: 1,
+        coefficients: &[0.0, 0.3306, 0.175, 4.3356, 0.106],
+        range_um: [0.225, 0.644],
+        references: "F. Peter. Ueber Brechungsindizes und Absorptionskonstanten des Diamanten zwischen 644 und 226 mu, Z. Phys. 15, 358-368 (1923)",
+    },
+    Material {
+        name: "yttrium_aluminium_garnet",
+        formula: 2,
+        coefficients: &[0.0, 2.282, 0.011_85, 3.276_44, 282.734],
+        range_um: [0.4, 5.0],
+        references: "D. E. Zelmon, D. L. Small and R. Page. Refractive-index measurements of undoped yttrium aluminum garnet from 0.4 to 5.0 um, Appl. Opt. 37, 4933-4935 (1998)",
+    },
+    Material {
+        name: "air_ciddor",
+        formula: 6,
+        coefficients: &[0.0, 0.057_921_05, 238.0185, 0.001_679_17, 57.362],
+        range_um: [0.23, 1.69],
+        references: "P. E. Ciddor. Refractive index of air: new equations for the visible and near infrared, Appl. Opt. 35, 1566-1573 (1996)",
+    },
+    Material {
+        name: "air_peck_reeder",
+        formula: 6,
+        coefficients: &[8.060_51e-05, 0.024_809_9, 132.274, 0.000_174_557, 39.329_57],
+        range_um: [0.23, 1.69],
+        references: "E. R. Peck and K. Reeder. Dispersion of air, J. Opt. Soc. Am. 62, 958-962 (1972)",
+    },
+];
+/// Return the built-in record at `index`, or `None` past the end of [`MATERIALS`].
+#[must_use]
+pub fn material(index: usize) -> Option<&'static Material> {
+    MATERIALS.get(index)
+}
+/// Find a built-in record by its exact name; case and spaces count.
+/// Returns `None` when the name is absent.
+#[must_use]
+pub fn find(name: &str) -> Option<&'static Material> {
+    MATERIALS.iter().find(|record| record.name == name)
+}
+/// Evaluate the record's refractiveindex.info formula at `lambda_um` in micrometres.
+///
+/// Checks that the wavelength is finite and inside the inclusive `range_um` using
+/// its exact f64 value, then converts the coefficients to `T` in a local buffer
+/// and calls [`crate::formula::evaluate`]. No extrapolation is performed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `lambda_um` for a nonfinite or out-of-range
+/// wavelength. The formula evaluator's errors are returned unchanged, including
+/// invalid formula numbers or coefficients and [`Error::NoValue`] at a pole,
+/// outside the real-index domain, or on overflow.
+pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error> {
+    let lambda_um = check("lambda_um", lambda_um, Rule::Finite)?;
+    let [lo, hi] = material.range_um;
+    if !(lo..=hi).contains(&lambda_um.to_f64()) {
+        return Err(invalid(
+            "lambda_um",
+            "must be inside the material wavelength range",
+        ));
+    }
+    let mut c = [T::ZERO; 17];
+    let len = material.coefficients.len();
+    let Some(coefficients) = c.get_mut(..len) else {
+        return Err(invalid("coefficients", "must have at most 17 entries"));
+    };
+    for (slot, &value) in coefficients.iter_mut().zip(material.coefficients) {
+        *slot = T::from_f64(value);
+    }
+    crate::formula::evaluate(material.formula, coefficients, lambda_um)
+}
