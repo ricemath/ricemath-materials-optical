@@ -103,7 +103,10 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
 fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
     let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let source = normalize(include_str!("doc_examples.rs"));
-    let links = include_str!("../README.md").split("](docs/guide/").skip(1);
+    let links = include_str!("../README.md")
+        .split("](docs/guide/")
+        .skip(1)
+        .filter(|link| !link.starts_with("index.md)"));
     assert_eq!(links.clone().count(), 6);
     for link in links {
         let path = link.split(')').next().unwrap_or_default();
@@ -214,20 +217,39 @@ fn guide_brendel_bormann_example() -> Result<(), Error> {
 fn guide_index_covers_task_groups_and_questions() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
-    let (_, questions) = index.split_once("## Which function do I need?").expect("question map");
+    let (_, questions) = index
+        .split_once("## Which function do I need?")
+        .expect("question map");
     for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
         let path = entry.expect("guide entry").path();
         if path.extension().is_some_and(|ext| ext == "md") {
-            let name = path.file_name().expect("file name").to_str().expect("UTF-8");
+            let name = path
+                .file_name()
+                .expect("file name")
+                .to_str()
+                .expect("UTF-8");
             if name != "index.md" {
                 assert!(index.contains(&format!("]({name})")), "{name}");
-                assert!(questions.contains(&format!("]({name})")), "question for {name}");
+                assert!(
+                    questions.contains(&format!("]({name})")),
+                    "question for {name}"
+                );
             }
         }
     }
-    for module in ["optical", "derived", "tabulated", "loader", "formula", "materials"] {
+    for module in [
+        "optical",
+        "derived",
+        "tabulated",
+        "loader",
+        "formula",
+        "materials",
+    ] {
         let spec = std::fs::read_to_string(root.join(format!("spec/{module}.yaml"))).expect("spec");
-        let functions = spec.lines().find_map(|line| line.strip_prefix("functions: [")).expect("functions");
+        let functions = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("functions: ["))
+            .expect("functions");
         for name in functions.trim_end_matches(']').split(',').map(str::trim) {
             assert!(questions.contains(&format!("`{name}`")), "{name}");
         }
@@ -239,20 +261,45 @@ fn guide_index_covers_task_groups_and_questions() {
 fn documentation_links_resolve_and_rust_blocks_have_tests() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut paths = vec![root.join("README.md")];
-    paths.extend(std::fs::read_dir(root.join("docs/guide")).expect("guides").map(|entry| entry.expect("entry").path()));
+    paths.extend(
+        std::fs::read_dir(root.join("docs/guide"))
+            .expect("guides")
+            .map(|entry| entry.expect("entry").path()),
+    );
     let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let source = normalize(include_str!("doc_examples.rs"));
     for path in paths {
         let text = std::fs::read_to_string(&path).expect("documentation");
         for link in text.split("](").skip(1) {
-            let target = link.split(')').next().expect("link target").split('#').next().expect("path");
-            assert!(!target.contains("://"), "unexpected external link: {target}");
-            let resolved = path.parent().expect("parent").join(target).canonicalize().expect("link resolves");
-            assert!(resolved.starts_with(root), "link outside repository: {target}");
+            let target = link
+                .split(')')
+                .next()
+                .expect("link target")
+                .split('#')
+                .next()
+                .expect("path");
+            assert!(
+                !target.contains("://"),
+                "unexpected external link: {target}"
+            );
+            let resolved = path
+                .parent()
+                .expect("parent")
+                .join(target)
+                .canonicalize()
+                .expect("link resolves");
+            assert!(
+                resolved.starts_with(root),
+                "link outside repository: {target}"
+            );
         }
         for block in text.split("```rust\n").skip(1) {
             let body = normalize(block.split("```").next().expect("Rust block"));
-            assert!(source.contains(&body), "{}: untested Rust block", path.display());
+            assert!(
+                source.contains(&body),
+                "{}: untested Rust block",
+                path.display()
+            );
         }
     }
 }
@@ -264,7 +311,7 @@ fn guide_convert_permittivity_nk_absorption_and_photon_energy_block_1() -> Resul
         let eps = optical::permittivity_from_nk(2.0_f64, 0.25)?;
         let nk = optical::nk_from_permittivity(eps)?;
         let alpha = optical::absorption_coefficient(nk.im, 2.0)?; // um^-1.
-        let energy = optical::photon_energy_ev(2.0)?; // eV.
+        let energy = optical::photon_energy_ev(2.0_f64)?; // eV.
         let lambda = optical::wavelength_um(energy)?; // um.
         assert!((lambda - 2.0).abs() < 1e-12);
         println!("n+ik={nk:?}, alpha={alpha}, E={energy}, lambda={lambda}");
@@ -305,7 +352,8 @@ fn guide_interpolate_tabulated_refractive_index_block_1() -> Result<(), Error> {
 fn guide_read_refractiveindex_info_yaml_block_1() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, loader};
     fn main() -> Result<(), Error> {
-        let text = "DATA:\n  - type: formula 1\n    wavelength_range: 1 3\n    coefficients: 0 1.25 1\n";
+        let text =
+            "DATA:\n  - type: formula 1\n    wavelength_range: 1 3\n    coefficients: 0 1.25 1\n";
         let entry = loader::parse_formula::<f64>(text)?;
         let table_text = "DATA:\n  - type: tabulated n\n    data: |\n      1 1.5\n      3 2.5\n";
         let mut out = [[0.0_f64; 3]; 2];
@@ -321,7 +369,7 @@ fn guide_evaluate_refractiveindex_info_formula_number_block_1() -> Result<(), Er
     use ricemath_materials_optical::{Error, formula, sellmeier};
     fn main() -> Result<(), Error> {
         let n = formula::evaluate(1, &[0.0_f64, 1.25, 1.0], 2.0)?;
-        let direct = sellmeier(2.0, 0.0, &[[1.25, 1.0]])?;
+        let direct = sellmeier(2.0_f64, 0.0, &[[1.25, 1.0]])?;
         assert_eq!(n.to_bits(), direct.to_bits());
         println!("Formula 1 n={n}");
         Ok(())

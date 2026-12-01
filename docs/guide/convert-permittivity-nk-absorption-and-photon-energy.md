@@ -12,7 +12,7 @@ fn main() -> Result<(), Error> {
     let eps = optical::permittivity_from_nk(2.0_f64, 0.25)?;
     let nk = optical::nk_from_permittivity(eps)?;
     let alpha = optical::absorption_coefficient(nk.im, 2.0)?; // um^-1.
-    let energy = optical::photon_energy_ev(2.0)?; // eV.
+    let energy = optical::photon_energy_ev(2.0_f64)?; // eV.
     let lambda = optical::wavelength_um(energy)?; // um.
     assert!((lambda - 2.0).abs() < 1e-12);
     println!("n+ik={nk:?}, alpha={alpha}, E={energy}, lambda={lambda}");

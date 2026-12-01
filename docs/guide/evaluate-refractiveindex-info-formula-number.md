@@ -10,7 +10,7 @@ Use the [local dependency setup](../../README.md#install-and-compute-a-refractiv
 use ricemath_materials_optical::{Error, formula, sellmeier};
 fn main() -> Result<(), Error> {
     let n = formula::evaluate(1, &[0.0_f64, 1.25, 1.0], 2.0)?;
-    let direct = sellmeier(2.0, 0.0, &[[1.25, 1.0]])?;
+    let direct = sellmeier(2.0_f64, 0.0, &[[1.25, 1.0]])?;
     assert_eq!(n.to_bits(), direct.to_bits());
     println!("Formula 1 n={n}");
     Ok(())
