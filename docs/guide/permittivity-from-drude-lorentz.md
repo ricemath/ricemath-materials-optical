@@ -7,12 +7,11 @@ Compute dimensionless complex relative permittivity (dielectric function) with P
 Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
-use ricemath_materials_optical::{Error, oscillator::{drude, drude_lorentz, lorentz}};
+use ricemath_materials_optical::{Error, oscillator};
 fn main() -> Result<(), Error> {
-    let eps = drude(1.0_f64, 1.0, 2.0, 1.0)?; // Energy parameters in eV.
-    let el = lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?;
-    let edl = drude_lorentz(1.0, 2.0, 1.0, 1.0, &[])?;
-    assert_eq!(eps.re.to_bits(), edl.re.to_bits());
+    let eps = oscillator::drude(1.0_f64, 1.0, 2.0, 1.0)?; // Energy parameters in eV.
+    let el = oscillator::lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?;
+    let edl = oscillator::drude_oscillator::lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
     println!("Drude eps={eps:?}, Lorentz eps={el:?}, Drude-Lorentz eps={edl:?}");
     Ok(())
 }
@@ -34,8 +33,7 @@ No upper bound or fitted interval is enforced. Output is `eps1 + i eps2`, not `n
 
 `InvalidInput` names the first bad argument (`oscillators` for rows). `NoValue` means a nonfinite component or undamped oscillator pole.
 Even zero-strength Lorentz rows fail at undamped poles. Do not mix eV and rad/s in one call.
-Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
-Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm. Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 

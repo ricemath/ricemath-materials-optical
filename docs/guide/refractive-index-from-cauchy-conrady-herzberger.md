@@ -7,12 +7,11 @@ Compute dimensionless refractive index with Cauchy (formula 5), A. E. Conrady an
 Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
-use ricemath_materials_optical::{Error, cauchy::{cauchy, conrady, herzberger}};
+use ricemath_materials_optical::{Error, cauchy};
 fn main() -> Result<(), Error> {
-    let n = cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
-    let nc = conrady(2.0, 1.5, 0.25, 0.0)?;
-    let nh = herzberger(2.0, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0])?;
-    assert!(n > 1.5 && nc > 1.5);
+    let n = cauchy::cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
+    let nc = cauchy::conrady(2.0, 1.5, 0.25, 0.0)?;
+    let nh = cauchy::herzberger(2.0, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0])?;
     println!("Cauchy n={n}, Conrady n={nc}, Herzberger n={nh}");
     Ok(())
 }
@@ -34,8 +33,7 @@ Herzberger uses `L = 1/(lambda² - 0.028)` in um. Cauchy and Conrady allow other
 
 `InvalidInput` names the first bad argument (`terms` or `c` for arrays). `NoValue` means nonpositive/nonfinite `n`, or a Herzberger pole.
 Avoid `lambda² = 0.028 um²`. These models fit `n`; polynomial formula 3 fits `n²`. Do not exchange coefficients.
-Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
-Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm. Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 

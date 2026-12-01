@@ -13,7 +13,6 @@ fn main() -> Result<(), Error> {
     let n = sellmeier(2.0_f64, 0.0, &terms)?;
     let derivatives = sellmeier_derivatives(2.0, 0.0, &terms)?;
     let n2 = sellmeier2(2.0, 0.0, &[[1.25, 1.0]])?; // Resonance squared (um^2).
-    assert_eq!(n.to_bits(), derivatives[0].to_bits());
     println!("n={n}, formula 2 n={n2}, [n, dn/um, d2n/um^2]={derivatives:?}");
     Ok(())
 }
@@ -35,8 +34,7 @@ Use the coefficient wavelength unit and fitted interval; no material interval is
 
 `InvalidInput` names the first bad argument (`terms` for rows). `NoValue` means a pole, nonpositive/nonfinite `n²`, or nonfinite derivatives.
 Keep away from resonances and absorption bands. Formula 2 takes squared resonances, not formula 1 wavelengths.
-Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
-Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm. Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 

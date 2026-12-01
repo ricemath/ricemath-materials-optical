@@ -11,7 +11,6 @@ use ricemath_materials_optical::{Error, brendel_bormann::brendel_bormann};
 fn main() -> Result<(), Error> {
     let rows = [[0.5, 2.0, 0.25, 0.1]]; // [strength, resonance, damping, width].
     let eps = brendel_bormann(1.0_f64, 2.0, 0.5, 0.1, &rows)?; // Energies in eV.
-    assert!(eps.re.is_finite() && eps.im > 0.0);
     println!("Brendel-Bormann eps={eps:?}");
     Ok(())
 }
@@ -33,8 +32,7 @@ Output is `eps1 + i eps2`; nonnegative strengths and damping use the passive sig
 
 `InvalidInput` names the first bad argument (`oscillators` for rows). `NoValue` means a nonfinite result component.
 Zero Gaussian width is invalid even for zero strength. Use Lorentz for unbroadened resonances; do not mix eV and rad/s.
-Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
-Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm. Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 

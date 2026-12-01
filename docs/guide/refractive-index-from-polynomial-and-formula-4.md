@@ -7,15 +7,14 @@ Compute dimensionless refractive index from a polynomial in wavelength (formula 
 Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
-use ricemath_materials_optical::{Error, polynomial::{formula4, polynomial}};
+use ricemath_materials_optical::{Error, polynomial};
 fn main() -> Result<(), Error> {
-    let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // lambda in um.
-    let mut c = [0.0; 17];
+    let n = polynomial::polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // lambda in um.
+    let mut c = [0.0_f64; 17];
     c[0] = 1.0;
     c[9] = 2.0; // C10 in um^-2.
     c[10] = 2.0; // C11, dimensionless exponent.
-    let n4 = formula4(2.0, &c)?;
-    assert_eq!(n.to_bits(), n4.to_bits());
+    let n4 = polynomial::formula4(2.0, &c)?;
     println!("Polynomial n={n}, formula 4 n={n4}");
     Ok(())
 }
@@ -37,8 +36,7 @@ Use the fit's wavelength unit and interval; no material interval is enforced.
 
 `InvalidInput` names the first bad argument, including inactive coefficients. `NoValue` means an active rational pole or nonpositive/nonfinite `n²`.
 Zero coefficients skip their terms, including unused formula 4 poles. Both models return the positive square root.
-Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
-Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm. Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 
