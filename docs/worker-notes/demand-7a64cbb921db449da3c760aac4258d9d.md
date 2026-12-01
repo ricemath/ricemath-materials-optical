@@ -4,3 +4,5 @@ Keep changes to the loader module, its tests and status, plus this required work
 Run focused Rust tests and the declared gate; preserve fixtures and shared infrastructure.
 Replay and property tests are written; initial compile fails on missing parser imports. Corrected the pointer-range probe to operate on bytes; implementing the documented grammar next.
 Implemented line/item scanning, borrowed references, formula parsing, and two-pass table validation. All 40 replay rows and four property tests pass; running the full gate now.
+Gate lint and standard tests pass. Added grammar edge coverage for first-item/key selection, DATA boundaries, block references, signed zero, and untouched trailing buffer rows; checking the final test set.
+First full gate reached GATE GREEN, including the microcontroller build. Final added edge test passed but Clippy requested assert_eq for empty references; corrected it and rerunning the gate.

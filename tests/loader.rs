@@ -129,7 +129,7 @@ fn grammar_selects_first_keys_items_and_data_section() {
         let text = format!(
             "REFERENCES: {reference}\nDATA:\n- type: formula 1\n  wavelength_range: 1 2\n  coefficients: 3\n"
         );
-        assert!(parse_formula::<f64>(&text).unwrap().references.is_empty());
+        assert_eq!(parse_formula::<f64>(&text).unwrap().references, "");
     }
     for text in [
         "DATA:\nNEXT:\n- type: formula 1\n  wavelength_range: 1 2\n  coefficients: 3\n",
