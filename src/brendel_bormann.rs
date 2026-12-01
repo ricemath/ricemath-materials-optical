@@ -90,12 +90,20 @@ pub fn brendel_bormann<T: Float>(
     check("omega_p", omega_p, Rule::NonNegative)?;
     check("f0", f0, Rule::NonNegative)?;
     check("gamma0", gamma0, Rule::NonNegative)?;
-    check_rows("oscillators", oscillators, [Rule::Finite, Rule::NonNegative,
-        Rule::NonNegative, Rule::Positive])?;
+    check_rows(
+        "oscillators",
+        oscillators,
+        [
+            Rule::Finite,
+            Rule::NonNegative,
+            Rule::NonNegative,
+            Rule::Positive,
+        ],
+    )?;
     let mut eps = Complex::real(T::ONE);
     if f0 > T::ZERO && omega_p > T::ZERO {
-        eps = eps - Complex::real(f0 * omega_p * omega_p)
-            / Complex::new(omega * omega, omega * gamma0);
+        eps = eps
+            - Complex::real(f0 * omega_p * omega_p) / Complex::new(omega * omega, omega * gamma0);
     }
     for &[f, resonance, damping, sigma] in oscillators {
         if f.abs() <= T::ZERO || omega_p.abs() <= T::ZERO {
@@ -110,8 +118,10 @@ pub fn brendel_bormann<T: Float>(
         let width = T::TWO.sqrt() * sigma;
         let minus = Complex::new((a.re - resonance) / width, a.im / width);
         let plus = Complex::new((a.re + resonance) / width, a.im / width);
-        let prefactor = Complex::new(T::ZERO,
-            T::PI.sqrt() * f * omega_p * omega_p / (T::TWO * width)) / a;
+        let prefactor = Complex::new(
+            T::ZERO,
+            T::PI.sqrt() * f * omega_p * omega_p / (T::TWO * width),
+        ) / a;
         eps = eps + prefactor * (faddeeva(minus) + faddeeva(plus));
     }
     finite(eps.re)?;
@@ -147,7 +157,8 @@ fn faddeeva<T: Float>(z: Complex<T>) -> Complex<T> {
         let weight = (shift * shift - t * t).exp();
         let phase = T::TWO * t * shift;
         let numerator = Complex::new(weight * phase.cos(), weight * phase.sin());
-        sum = sum + numerator / (base - Complex::real(t))
+        sum = sum
+            + numerator / (base - Complex::real(t))
             + numerator.conj() / (base + Complex::real(t));
     }
     Complex::new(-sum.im, sum.re).scale(step / T::PI)
@@ -171,8 +182,15 @@ mod tests {
 
     #[test]
     fn differential_identity() {
-        for (x, y) in [(0.0_f64, 0.1), (1.0, 0.5), (-3.0, 0.01),
-            (6.0, 2.0), (11.99, 0.1), (12.01, 0.1), (30.0, 4.0)] {
+        for (x, y) in [
+            (0.0_f64, 0.1),
+            (1.0, 0.5),
+            (-3.0, 0.01),
+            (6.0, 2.0),
+            (11.99, 0.1),
+            (12.01, 0.1),
+            (30.0, 4.0),
+        ] {
             let z = Complex::new(x, y);
             let h = Complex::real(1e-5);
             let numerical = (faddeeva(z + h) - faddeeva(z - h)).scale(0.5 / h.re);
