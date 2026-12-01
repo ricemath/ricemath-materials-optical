@@ -1,0 +1,2 @@
+- Plan: re-export all public fns at crate root, write examples/validation_report.rs, docs/validation-report.json, add gate step after cargo test.
+- Read test closures of every tests/<module>.rs; the example copies them.
