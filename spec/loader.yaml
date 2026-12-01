@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: loader
 module: loader
-status: planned
+status: implemented
 row: RII-YAML-READER
 functions: [parse_formula, parse_tabulated]
 signatures: |
