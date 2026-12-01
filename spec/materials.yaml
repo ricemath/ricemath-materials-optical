@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: materials
 module: materials
-status: planned
+status: implemented
 row: BUILT-IN-MATERIALS
 functions: [refractive_index]
 signatures: |
