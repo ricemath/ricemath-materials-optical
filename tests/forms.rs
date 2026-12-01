@@ -60,10 +60,10 @@ fn constant_models<T: Float>() {
     for lambda in [0.25, 0.5, 2.0, 8.0].map(T::from_f64) {
         for a in [-0.5, 0.0, 0.25, 2.0].map(T::from_f64) {
             let n = gas(lambda, a, &[]).unwrap();
-            assert!(n.to_f64().to_bits() == (T::ONE + a).to_f64().to_bits());
+            assert_eq!(n.to_f64().to_bits(), (T::ONE + a).to_f64().to_bits());
         }
         let n = retro(lambda, &[T::ZERO; 4]).unwrap();
-        assert!(n.to_f64().to_bits() == T::ONE.to_f64().to_bits());
+        assert_eq!(n.to_f64().to_bits(), T::ONE.to_f64().to_bits());
         for r in [-0.25, 0.0, 0.25, 0.75].map(T::from_f64) {
             let n = retro(lambda, &[r, T::ZERO, T::ZERO, T::ZERO]).unwrap();
             let r = r.to_f64();
