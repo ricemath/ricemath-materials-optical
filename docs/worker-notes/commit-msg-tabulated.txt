@@ -1,0 +1,6 @@
+MATOPT-TABULATED-NK: linear interpolation of an n, k table
+
+Write interpolate_nk with its replay and property tests, and set the
+spec status to implemented.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
