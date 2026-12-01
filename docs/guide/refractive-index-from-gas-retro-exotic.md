@@ -26,9 +26,7 @@ fn main() -> Result<(), Error> {
 | Retro `[C1,...,C4]` | 1, 1, um², um⁻² | All finite | `InvalidInput` |
 | Exotic `[C1,...,C6]` | 1, um², um², um, um, um² | All finite | `InvalidInput` |
 
-Gas fits `n = 1 + a + sum b/(c-lambda^-2)`. Retro uses `r = C1 + C2 lambda²/(lambda²-C3) + C4 lambda²`, then `n² = (1+2r)/(1-r)`.
-Exotic uses `n² = C1 + C2/(lambda²-C3) + C4 (lambda-C5)/((lambda-C5)²+C6)`.
-Use consistent coefficient units and the fitted interval; no material interval is enforced. Gas is not a full humidity, temperature or pressure model.
+Gas fits `n = 1 + a + sum b/(c-lambda^-2)`. Retro uses `r = C1 + C2 lambda²/(lambda²-C3) + C4 lambda²`, then `n² = (1+2r)/(1-r)`. Exotic uses `n² = C1 + C2/(lambda²-C3) + C4 (lambda-C5)/((lambda-C5)²+C6)`. Use consistent coefficient units and the fitted interval; no material interval is enforced. Gas is not a full humidity, temperature or pressure model.
 
 ## Handle errors and pitfalls
 
@@ -38,8 +36,7 @@ Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fall
 
 ## Check accuracy
 
-No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
-See the [spec](../../spec/forms.yaml) and [oracle/property tests](../../tests/forms.rs). Citation status remains `read: none`.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy. See the [spec](../../spec/forms.yaml) and [oracle/property tests](../../tests/forms.rs). Citation status remains `read: none`.
 
 ## Related
 

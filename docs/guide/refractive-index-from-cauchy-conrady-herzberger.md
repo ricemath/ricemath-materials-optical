@@ -26,8 +26,7 @@ fn main() -> Result<(), Error> {
 | Conrady `a,b,c` | 1, um, um³⋅⁵ | All finite | `InvalidInput` |
 | Herzberger `[C1,...,C6]` | 1, um², um⁴, um⁻², um⁻⁴, um⁻⁶ | All finite | `InvalidInput` |
 
-Cauchy fits `n = a + sum c lambda^p`; Conrady fits `n = a + b/lambda + c/lambda^3.5`.
-Herzberger uses `L = 1/(lambda² - 0.028)` in um. Cauchy and Conrady allow other consistent units; no fitted interval is enforced.
+Cauchy fits `n = a + sum c lambda^p`; Conrady fits `n = a + b/lambda + c/lambda^3.5`. Herzberger uses `L = 1/(lambda² - 0.028)` in um. Cauchy and Conrady allow other consistent units; no fitted interval is enforced.
 
 ## Handle errors and pitfalls
 
@@ -37,8 +36,7 @@ Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fall
 
 ## Check accuracy
 
-No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
-See the [spec](../../spec/cauchy.yaml) and [oracle/property tests](../../tests/cauchy.rs). Citation status remains `read: none`.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy. See the [spec](../../spec/cauchy.yaml) and [oracle/property tests](../../tests/cauchy.rs). Citation status remains `read: none`.
 
 ## Related
 
