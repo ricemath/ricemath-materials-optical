@@ -1,2 +1,0 @@
-Scratch file of MATOPT-TABULATED-NK (a commit message), picked up by an interim snapshot.
-It is not part of the change and can be deleted.
