@@ -65,7 +65,11 @@ fn metadata_has_bounded_search_fields() {
     }
     let categories = entries(field(cargo, "categories"));
     assert!(!categories.is_empty());
-    assert!(categories.iter().all(|c| ["science", "mathematics", "no-std"].contains(c)));
+    assert!(
+        categories
+            .iter()
+            .all(|c| ["science", "mathematics", "no-std"].contains(c))
+    );
     assert!((10..=20).contains(&entries(field(metadata, "search_phrases")).len()));
 }
 
