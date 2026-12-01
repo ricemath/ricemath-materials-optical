@@ -146,7 +146,7 @@ fn guide_sellmeier_example() -> Result<(), Error> {
 fn guide_cauchy_example() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, cauchy};
     fn main() -> Result<(), Error> {
-        let n = cauchy::cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
+        let n = cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
         let nc = cauchy::conrady(2.0, 1.5, 0.25, 0.0)?;
         let nh = cauchy::herzberger(2.0, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0])?;
         println!("Cauchy n={n}, Conrady n={nc}, Herzberger n={nh}");
@@ -159,7 +159,7 @@ fn guide_cauchy_example() -> Result<(), Error> {
 fn guide_polynomial_example() -> Result<(), Error> {
     use ricemath_materials_optical::{Error, polynomial};
     fn main() -> Result<(), Error> {
-        let n = polynomial::polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // lambda in um.
+        let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // lambda in um.
         let mut c = [0.0_f64; 17];
         c[0] = 1.0;
         c[9] = 2.0; // C10 in um^-2.
