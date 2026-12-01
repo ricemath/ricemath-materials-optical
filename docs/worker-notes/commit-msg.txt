@@ -1,0 +1,12 @@
+MATOPT-ROOT-RE-EXPORTS-AND-VALIDATION-REPORT: root re-exports, validation report example, gate step
+
+Re-export every public function and item at the crate root, add examples/validation_report.rs
+(58 lines, JSON array), commit docs/validation-report.json, and add a cmp step to tools/gate.sh
+after cargo test. tests/common/mod.rs compiles in the example unchanged; the example uses
+item-level expects (5, in tools/lint/baseline.txt).
+
+Open: tests/doc_examples.rs needs README rows for the new root names (README is out of this
+row's file set); see NEEDS_OWNER.json. The failing-gate try was not run: tools/gate.sh cannot be
+started in this session.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
