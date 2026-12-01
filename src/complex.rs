@@ -68,6 +68,22 @@ impl<T: Float> Complex<T> {
 
     /// The complex conjugate `re - i im`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use to flip the sign of the imaginary part.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// let z = Complex::new(1.0_f64, 2.0).conj();
+    /// assert_eq!((z.re, z.im), (1.0, -2.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::abs`]: the modulus.
     pub fn conj(self) -> Self {
         Self {
             re: self.re,
@@ -77,18 +93,64 @@ impl<T: Float> Complex<T> {
 
     /// `re^2 + im^2`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use when the square of the modulus is enough: it needs no square root.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, -4.0).norm_sqr(), 25.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::abs`]: the modulus.
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
     /// The modulus `|z|`, computed with `hypot`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use for the size of a complex number without overflow of the intermediate squares.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, -4.0).abs(), 5.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::norm_sqr`]: the square of the modulus.
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The product with a real number: `(re s, im s)`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use to multiply both parts by one real factor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// let z = Complex::new(1.0_f64, 2.0).scale(2.0);
+    /// assert_eq!((z.re, z.im), (2.0, 4.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::new`]: build a number.
     pub fn scale(self, s: T) -> Self {
         Self {
             re: self.re * s,
@@ -98,6 +160,22 @@ impl<T: Float> Complex<T> {
 
     /// True when both parts are finite.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use to test a result before you use it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// assert!(Complex::new(1.0_f64, 2.0).is_finite());
+    /// assert!(!Complex::new(f64::NAN, 0.0).is_finite());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::abs`]: the modulus.
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }
