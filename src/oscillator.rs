@@ -1,7 +1,7 @@
 //! The Drude, Lorentz and Drude-Lorentz permittivity models.
 //!
-//! Status: planned. Row `DRUDE-LORENTZ` writes this module and its test file `tests/oscillator.rs`,
-//! and sets `status: implemented` in `spec/oscillator.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `DRUDE-LORENTZ` writes this module and its test file `tests/oscillator.rs`,
+//! and sets `status: implemented` in `spec/oscillator.yaml`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -53,3 +53,125 @@
 //! Errors and values: `crate::error::no_value(reason)` and `crate::error::finite(v)` give
 //! `Error::NoValue`. Copy the docs and tests of `crate::sellmeier` (seed): each public item has a
 //! doc comment with the formula, the rules and an `# Errors` section.
+
+use crate::complex::Complex;
+use crate::error::{Error, Rule, check, check_rows, finite, no_value};
+use crate::float::Float;
+
+/// The factored oscillator denominator, with a check for an undamped pole.
+fn denominator<T: Float>(omega: T, w: T, damping_product: T) -> Result<Complex<T>, Error> {
+    let q = Complex::new((w - omega) * (w + omega), -damping_product);
+    if q.re.abs() <= T::ZERO && q.im.abs() <= T::ZERO {
+        Err(no_value("the frequency is at an undamped resonance"))
+    } else {
+        Ok(q)
+    }
+}
+
+/// Checks both parts of the final permittivity.
+fn finite_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
+    finite(eps.re)?;
+    finite(eps.im)?;
+    Ok(eps)
+}
+
+/// Drude permittivity: `eps_inf - omega_p^2 / (omega (omega + i gamma))`.
+///
+/// All frequencies use one unit. `omega` must be finite and positive; `eps_inf` finite;
+/// `omega_p` and `gamma` finite and nonnegative. Uses Smith division with the scaled
+/// numerator `(omega_p / omega) * omega_p`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] naming the first argument that breaks its rule,
+/// or [`Error::NoValue`] when either result component is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::oscillator::drude;
+/// // Test numbers: eps = 1 - 4 / (1 + i) = -1 + 2i exactly.
+/// let eps = drude(1.0_f64, 1.0, 2.0, 1.0).unwrap();
+/// assert_eq!(eps.re.to_bits(), (-1.0_f64).to_bits());
+/// assert_eq!(eps.im.to_bits(), 2.0_f64.to_bits());
+/// ```
+pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Complex<T>, Error> {
+    let omega = check("omega", omega, Rule::Positive)?;
+    let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
+    let omega_p = check("omega_p", omega_p, Rule::NonNegative)?;
+    let gamma = check("gamma", gamma, Rule::NonNegative)?;
+    let z = Complex::real((omega_p / omega) * omega_p) / Complex::new(omega, gamma);
+    finite_permittivity(Complex::real(eps_inf) - z)
+}
+
+/// Lorentz permittivity: `eps_inf + sum A / (w^2 - omega^2 - i g omega)`.
+///
+/// Each oscillator is `[A, w, g]`. `omega` is finite and positive, `eps_inf` and
+/// strengths `A` finite, and resonances `w` and dampings `g` finite and nonnegative.
+/// All frequencies use one unit. Each denominator uses `(w - omega) * (w + omega)`
+/// to preserve accuracy near resonance, followed by Smith division.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] naming the first invalid argument (a bad row names
+/// `oscillators`), or [`Error::NoValue`] at an undamped pole, including a zero-strength
+/// pole, or when either result component is not finite.
+pub fn lorentz<T: Float>(
+    omega: T,
+    eps_inf: T,
+    oscillators: &[[T; 3]],
+) -> Result<Complex<T>, Error> {
+    let omega = check("omega", omega, Rule::Positive)?;
+    let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
+    check_rows(
+        "oscillators",
+        oscillators,
+        [Rule::Finite, Rule::NonNegative, Rule::NonNegative],
+    )?;
+    let mut eps = Complex::real(eps_inf);
+    for &[a, w, g] in oscillators {
+        let q = denominator(omega, w, g * omega)?;
+        eps = eps + Complex::real(a) / q;
+    }
+    finite_permittivity(eps)
+}
+
+/// Drude-Lorentz permittivity in the Rakic form:
+/// `1 - f0 omega_p^2 / (omega (omega + i gamma0))`
+/// `+ sum f omega_p^2 / (w^2 - omega^2 - i omega g)`.
+///
+/// Each oscillator is `[f, w, g]`. `omega` is finite and positive; `omega_p`, `f0`,
+/// `gamma0`, resonances `w` and dampings `g` are finite and nonnegative; strengths `f`
+/// are finite. All frequencies use one unit. The Drude numerator is scaled by
+/// `omega` first, and oscillator denominators are factored as in [`lorentz`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] naming the first invalid argument (a bad row names
+/// `oscillators`), or [`Error::NoValue`] at an undamped oscillator pole or when either
+/// result component is not finite.
+pub fn drude_lorentz<T: Float>(
+    omega: T,
+    omega_p: T,
+    f0: T,
+    gamma0: T,
+    oscillators: &[[T; 3]],
+) -> Result<Complex<T>, Error> {
+    let omega = check("omega", omega, Rule::Positive)?;
+    let omega_p = check("omega_p", omega_p, Rule::NonNegative)?;
+    let f0 = check("f0", f0, Rule::NonNegative)?;
+    let gamma0 = check("gamma0", gamma0, Rule::NonNegative)?;
+    check_rows(
+        "oscillators",
+        oscillators,
+        [Rule::Finite, Rule::NonNegative, Rule::NonNegative],
+    )?;
+    let z = Complex::real((f0 * (omega_p / omega)) * omega_p) / Complex::new(omega, gamma0);
+    let mut eps = Complex::real(T::ONE) - z;
+    let p2 = omega_p * omega_p;
+    for &[f, w, g] in oscillators {
+        let q = denominator(omega, w, omega * g)?;
+        eps = eps + Complex::real(f * p2) / q;
+    }
+    finite_permittivity(eps)
+}
