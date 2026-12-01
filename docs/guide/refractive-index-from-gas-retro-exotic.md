@@ -7,12 +7,11 @@ Compute dimensionless gas refractive index (formula 6), the Lorentz-Lorenz form 
 Use the [local dependency setup](../../README.md#install-and-compute-a-refractive-index), save as `src/main.rs`, then run `cargo run --offline`. These are test coefficients.
 
 ```rust
-use ricemath_materials_optical::{Error, forms::{exotic, gas, retro}};
+use ricemath_materials_optical::{Error, forms};
 fn main() -> Result<(), Error> {
-    let n = gas(2.0_f64, 0.0, &[[0.25, 1.0]])?; // lambda in um.
-    let nr = retro(2.0, &[0.0; 4])?;
-    let ne = exotic(2.0, &[4.0, 0.0, 0.0, 0.0, 0.0, 1.0])?;
-    assert!(n > 1.0);
+    let n = forms::gas(2.0_f64, 0.0, &[[0.25, 1.0]])?; // lambda in um.
+    let nr = forms::retro(2.0, &[0.0; 4])?;
+    let ne = forms::exotic(2.0, &[4.0, 0.0, 0.0, 0.0, 0.0, 1.0])?;
     println!("Gas n={n}, retro n={nr}, exotic n={ne}");
     Ok(())
 }
@@ -35,8 +34,7 @@ Use consistent coefficient units and the fitted interval; no material interval i
 
 `InvalidInput` names the first bad argument (`terms` or `c` for arrays). `NoValue` means a zero denominator, nonpositive/nonfinite `n` or `n²`, or retro's `r >= 1`.
 Retro and exotic check denominators even with zero numerator coefficients. Avoid poles.
-Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm.
-Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
+Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fallback arm. Both float types work; inputs overflowing `f32` give `InvalidInput`, nonfinite results give `NoValue`. Use `f64` when `f32` cannot resolve nearby inputs.
 
 ## Check accuracy
 
