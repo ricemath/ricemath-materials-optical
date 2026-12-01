@@ -1,4 +1,4 @@
-//! Executable README examples and checks of the README and package metadata.
+//! Executable documentation examples and checks of guide coverage, links and package metadata.
 
 use ricemath_materials_optical::Error;
 
@@ -103,7 +103,10 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
 fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
     let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let source = normalize(include_str!("doc_examples.rs"));
-    let links = include_str!("../README.md").split("](docs/guide/").skip(1);
+    let links = include_str!("../README.md")
+        .split("](docs/guide/")
+        .skip(1)
+        .filter(|link| !link.starts_with("index.md)"));
     assert_eq!(links.clone().count(), 6);
     for link in links {
         let path = link.split(')').next().unwrap_or_default();
@@ -204,6 +207,147 @@ fn guide_brendel_bormann_example() -> Result<(), Error> {
         let rows = [[0.5, 2.0, 0.25, 0.1]]; // [strength, resonance, damping, width].
         let eps = brendel_bormann(1.0_f64, 2.0, 0.5, 0.1, &rows)?; // Energies in eV.
         println!("Brendel-Bormann eps={eps:?}");
+        Ok(())
+    }
+    main()
+}
+
+// Given README task groups, when the index is read, then each guide has a question mapping.
+#[test]
+fn guide_index_covers_task_groups_and_questions() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("index");
+    let (_, questions) = index
+        .split_once("## Which function do I need?")
+        .expect("map");
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guides") {
+        let path = entry.expect("guide").path();
+        let name = path.file_name().expect("name").to_str().expect("UTF-8");
+        if name != "index.md" {
+            assert!(index.contains(&format!("]({name})")), "{name}");
+            assert!(questions.contains(&format!("]({name})")), "{name}");
+            assert_eq!(
+                index
+                    .split("## Which function do I need?")
+                    .next()
+                    .expect("list")
+                    .matches(&format!("]({name})"))
+                    .count(),
+                1,
+                "one summary per page: {name}"
+            );
+        }
+    }
+}
+
+// Given README and all guides, when links and Rust blocks are checked, then files and tests exist.
+#[test]
+fn documentation_links_resolve_and_rust_blocks_have_tests() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guides") {
+        paths.push(entry.expect("guide").path());
+    }
+    let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let source = normalize(include_str!("doc_examples.rs"));
+    for path in paths {
+        let text = std::fs::read_to_string(&path).expect("documentation");
+        for link in text.split("](").skip(1) {
+            let (target, _) = link.split_once(')').expect("link target");
+            let target = target.split('#').next().expect("path");
+            let resolved = path.parent().expect("parent").join(target);
+            let resolved = resolved.canonicalize().expect("link resolves");
+            assert!(resolved.starts_with(root), "outside repository: {target}");
+        }
+        for block in text.split("```rust\n").skip(1) {
+            let body = normalize(block.split("```").next().expect("Rust block"));
+            assert!(source.contains(&body), "untested block: {}", path.display());
+        }
+    }
+}
+
+#[test]
+fn guide_convert_optical_constants_and_compute_dispersion_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, optical};
+    fn main() -> Result<(), Error> {
+        let eps = optical::permittivity_from_nk(2.0_f64, 0.25)?;
+        let nk = optical::nk_from_permittivity(eps)?;
+        let alpha = optical::absorption_coefficient(nk.im, 2.0)?; // um^-1.
+        let energy = optical::photon_energy_ev(2.0_f64)?; // eV.
+        let lambda = optical::wavelength_um(energy)?; // um.
+        assert!((lambda - 2.0).abs() < 1e-12);
+        println!("n+ik={nk:?}, alpha={alpha}, E={energy}, lambda={lambda}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_convert_optical_constants_and_compute_dispersion_block_2() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, derived, sellmeier_derivatives};
+    fn main() -> Result<(), Error> {
+        let [n, dn, d2n] = sellmeier_derivatives(2.0_f64, 0.0, &[[1.25, 1.0]])?;
+        let ng = derived::group_index(2.0, n, dn)?;
+        let gvd = derived::group_velocity_dispersion(2.0, d2n)?;
+        let d = derived::dispersion_parameter(2.0, d2n)?;
+        let abbe = derived::abbe_number(1.5_f64, 1.6, 1.4)?;
+        println!("ng={ng}, beta2={gvd}, D={d}, V={abbe}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_refractive_index_from_materials_and_tables_block_2() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, tabulated};
+    fn main() -> Result<(), Error> {
+        let table = [[1.0_f64, 1.5, 0.0], [3.0, 2.5, 0.2]];
+        let nk = tabulated::interpolate_nk(2.0, &table)?;
+        assert!((nk.re - 2.0).abs() < 1e-12);
+        println!("Interpolated n+ik={nk:?}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_read_and_evaluate_refractiveindex_info_yaml_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, loader};
+    fn main() -> Result<(), Error> {
+        let text =
+            "DATA:\n  - type: formula 1\n    wavelength_range: 1 3\n    coefficients: 0 1.25 1\n";
+        let entry = loader::parse_formula::<f64>(text)?;
+        let table_text = "DATA:\n  - type: tabulated n\n    data: |\n      1 1.5\n      3 2.5\n";
+        let mut out = [[0.0_f64; 3]; 2];
+        let count = loader::parse_tabulated(table_text, &mut out)?;
+        println!("Formula={}, table={:?}", entry.formula, &out[..count]);
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_read_and_evaluate_refractiveindex_info_yaml_block_2() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, formula, sellmeier};
+    fn main() -> Result<(), Error> {
+        let n = formula::evaluate(1, &[0.0_f64, 1.25, 1.0], 2.0)?;
+        let direct = sellmeier(2.0_f64, 0.0, &[[1.25, 1.0]])?;
+        assert_eq!(n.to_bits(), direct.to_bits());
+        println!("Formula 1 n={n}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_refractive_index_from_materials_and_tables_block_1() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, materials};
+    fn main() -> Result<(), Error> {
+        let record = materials::find("fused_silica").expect("built-in record");
+        let n = materials::refractive_index(record, 1.0_f64)?;
+        assert!(materials::material(0).is_some());
+        assert!(materials::find("unknown").is_none());
+        println!("{}: n={n}, range={:?}", record.name, record.range_um);
         Ok(())
     }
     main()
