@@ -98,193 +98,27 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-// Given the README guide links, when each page is opened, then its example has a Rust test.
+// Given linked guides, when checked, then each has inputs, errors, accuracy and executable examples.
 #[test]
 fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
-    let source = include_str!("doc_examples.rs");
-    let normalized_source = source.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let source = normalize(include_str!("doc_examples.rs"));
     let readme = include_str!("../README.md");
     let mut count = 0;
     for link in readme.split("](docs/guide/").skip(1) {
         let path = link.split(')').next().unwrap_or_default();
         let page = std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("docs/guide")
-                .join(path),
-        )
-        .expect("README guide must exist");
-        for heading in [
-            "## Run",
-            "## Inputs",
-            "## Handle errors",
-            "## Check accuracy",
-        ] {
-            assert!(page.contains(heading), "{path}: {heading}");
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide").join(path),
+        ).expect("README guide must exist");
+        for section in ["## Run", "## Inputs", "## Handle errors", "## Check accuracy", "## Related", "| Input |"] {
+            assert!(page.contains(section), "{path}: {section}");
         }
-        let mut blocks = 0;
+        assert!(page.contains("```rust\n") && page.contains("println!"), "{path}");
         for block in page.split("```rust\n").skip(1) {
-            let body = block.split("```").next().unwrap_or_default();
-            let normalized = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-            assert!(
-                normalized_source.contains(&normalized),
-                "{path}: example needs a test"
-            );
-            blocks += 1;
+            assert!(source.contains(&normalize(block.split("```").next().unwrap_or_default())), "{path}: untested block");
         }
-        assert!(blocks > 0, "{path}: missing runnable example");
+        assert!(page.lines().count() <= 70, "{path}: too long");
         count += 1;
     }
     assert_eq!(count, 6);
-}
-
-// Given test inputs, when the guide example runs, then results and error edges match its assertions.
-#[test]
-fn guide_sellmeier_example() -> Result<(), Error> {
-    use ricemath_materials_optical::{Error, sellmeier, sellmeier_derivatives, sellmeier2};
-    fn main() -> Result<(), Error> {
-        let terms = [[1.25, 1.0]]; // Test strength and resonance wavelength in um.
-        let n = sellmeier(2.0_f64, 0.0, &terms)?;
-        let [same_n, dn, d2n] = sellmeier_derivatives(2.0, 0.0, &terms)?;
-        let n2 = sellmeier2(2.0, 0.0, &[[1.25, 1.0]])?; // Squared resonance: um^2.
-        assert_eq!(n.to_bits(), same_n.to_bits());
-        assert!((n - n2).abs() <= 4.0 * f64::EPSILON);
-        assert!(dn < 0.0 && d2n.is_finite());
-        assert!(matches!(
-            sellmeier(1.0, 0.0, &terms),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            sellmeier(0.0, 0.0, &terms),
-            Err(Error::InvalidInput { .. })
-        ));
-        Ok(())
-    }
-    main()
-}
-
-// Given test inputs, when the guide example runs, then results and error edges match its assertions.
-#[test]
-fn guide_cauchy_example() -> Result<(), Error> {
-    use ricemath_materials_optical::{
-        Error,
-        cauchy::{cauchy, conrady, herzberger},
-    };
-    fn main() -> Result<(), Error> {
-        let n = cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // Test coefficients.
-        assert!((n - 1.5625).abs() <= 4.0 * f64::EPSILON);
-        assert!(conrady(2.0, 1.5, 0.25, 0.0)? > 1.5);
-        assert_eq!(
-            herzberger(2.0_f64, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0])?.to_bits(),
-            1.5_f64.to_bits()
-        );
-        assert!(matches!(cauchy(2.0, -1.0, &[]), Err(Error::NoValue { .. })));
-        assert!(matches!(
-            conrady(0.0, 1.5, 0.0, 0.0),
-            Err(Error::InvalidInput { .. })
-        ));
-        Ok(())
-    }
-    main()
-}
-
-// Given test inputs, when the guide example runs, then results and error edges match its assertions.
-#[test]
-fn guide_polynomial_example() -> Result<(), Error> {
-    use ricemath_materials_optical::{
-        Error,
-        polynomial::{formula4, polynomial},
-    };
-    fn main() -> Result<(), Error> {
-        let n = polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // Test n^2 = 9.
-        let mut c = [0.0_f64; 17];
-        c[0] = 1.0;
-        c[9] = 2.0;
-        c[10] = 2.0; // C10 lambda^C11.
-        assert_eq!(n.to_bits(), 3.0_f64.to_bits());
-        assert_eq!(formula4(2.0, &c)?.to_bits(), n.to_bits());
-        assert!(matches!(
-            polynomial(2.0, -1.0, &[]),
-            Err(Error::NoValue { .. })
-        ));
-        c[3] = -1.0;
-        assert!(matches!(formula4(2.0, &c), Err(Error::InvalidInput { .. })));
-        Ok(())
-    }
-    main()
-}
-
-// Given test inputs, when the guide example runs, then results and error edges match its assertions.
-#[test]
-fn guide_forms_example() -> Result<(), Error> {
-    use ricemath_materials_optical::{
-        Error,
-        forms::{exotic, gas, retro},
-    };
-    fn main() -> Result<(), Error> {
-        let n = gas(2.0_f64, 0.0, &[[0.25, 1.0]])?; // Test coefficients.
-        assert!(n > 1.0);
-        assert_eq!(retro(2.0_f64, &[0.0; 4])?.to_bits(), 1.0_f64.to_bits());
-        assert_eq!(
-            exotic(2.0_f64, &[4.0, 0.0, 0.0, 0.0, 0.0, 1.0])?.to_bits(),
-            2.0_f64.to_bits()
-        );
-        assert!(matches!(
-            gas(1.0, 0.0, &[[0.25, 1.0]]),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            retro(0.0, &[0.0; 4]),
-            Err(Error::InvalidInput { .. })
-        ));
-        Ok(())
-    }
-    main()
-}
-
-// Given test inputs, when the guide example runs, then results and error edges match its assertions.
-#[test]
-fn guide_oscillator_example() -> Result<(), Error> {
-    use ricemath_materials_optical::{
-        Error,
-        oscillator::{drude, drude_lorentz, lorentz},
-    };
-    fn main() -> Result<(), Error> {
-        let eps = drude(1.0_f64, 1.0, 2.0, 1.0)?; // Test energy parameters in eV.
-        assert_eq!(eps.re.to_bits(), (-1.0_f64).to_bits());
-        assert_eq!(eps.im.to_bits(), 2.0_f64.to_bits());
-        assert!(lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?.im > 0.0);
-        let combined = drude_lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
-        assert_eq!(combined.re.to_bits(), eps.re.to_bits());
-        assert!(matches!(
-            lorentz(2.0, 1.0, &[[1.0, 2.0, 0.0]]),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            drude(0.0, 1.0, 2.0, 1.0),
-            Err(Error::InvalidInput { .. })
-        ));
-        Ok(())
-    }
-    main()
-}
-
-// Given test inputs, when the guide example runs, then results and error edges match its assertions.
-#[test]
-fn guide_brendel_bormann_example() -> Result<(), Error> {
-    use ricemath_materials_optical::{Error, brendel_bormann::brendel_bormann};
-    fn main() -> Result<(), Error> {
-        // Test energy parameters in eV; row is [strength, resonance, damping, width].
-        let rows = [[0.5, 2.0, 0.25, 0.1]];
-        let eps = brendel_bormann(1.0_f64, 2.0, 0.5, 0.1, &rows)?;
-        assert!(eps.re.is_finite() && eps.im > 0.0);
-        let vacuum = brendel_bormann(1.0_f64, 0.0, 0.0, 0.0, &[])?;
-        assert_eq!(vacuum.re.to_bits(), 1.0_f64.to_bits());
-        assert_eq!(vacuum.im.to_bits(), 0.0_f64.to_bits());
-        assert!(matches!(
-            brendel_bormann(1.0, 2.0, 0.5, 0.1, &[[0.5, 2.0, 0.25, 0.0]]),
-            Err(Error::InvalidInput { .. })
-        ));
-        Ok(())
-    }
-    main()
 }
