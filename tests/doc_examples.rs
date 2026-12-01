@@ -97,3 +97,114 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     assert!(d2n.is_finite());
     Ok::<(), Error>(())
 }
+
+// Given linked guides, when checked, then each has required sections and executable examples.
+#[test]
+fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
+    let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let source = normalize(include_str!("doc_examples.rs"));
+    let links = include_str!("../README.md").split("](docs/guide/").skip(1);
+    assert_eq!(links.clone().count(), 6);
+    for link in links {
+        let path = link.split(')').next().unwrap_or_default();
+        let root = env!("CARGO_MANIFEST_DIR");
+        let page =
+            std::fs::read_to_string(format!("{root}/docs/guide/{path}")).expect("guide exists");
+        for section in
+            "## Run,## Inputs,## Handle errors,## Check accuracy,## Related,| Input |".split(',')
+        {
+            assert!(page.contains(section), "{path}: {section}");
+        }
+        assert!(
+            page.contains("println!") && page.contains("```rust\n"),
+            "{path}"
+        );
+        assert!(page.lines().count() <= 70, "{path}: too long");
+        for block in page.split("```rust\n").skip(1) {
+            let body = normalize(block.split("```").next().unwrap_or_default());
+            assert!(source.contains(&body), "{path}: untested block");
+        }
+    }
+}
+
+// Given test coefficients, when each page example runs, then every call succeeds.
+#[test]
+fn guide_sellmeier_example() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, sellmeier, sellmeier_derivatives, sellmeier2};
+    fn main() -> Result<(), Error> {
+        let terms = [[1.25, 1.0]]; // Strength (dimensionless), resonance (um).
+        let n = sellmeier(2.0_f64, 0.0, &terms)?;
+        let derivatives = sellmeier_derivatives(2.0, 0.0, &terms)?;
+        let n2 = sellmeier2(2.0, 0.0, &[[1.25, 1.0]])?; // Resonance squared (um^2).
+        println!("n={n}, formula 2 n={n2}, [n, dn/um, d2n/um^2]={derivatives:?}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_cauchy_example() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, cauchy};
+    fn main() -> Result<(), Error> {
+        let n = cauchy::cauchy(2.0_f64, 1.5, &[[0.25, -2.0]])?; // lambda in um.
+        let nc = cauchy::conrady(2.0, 1.5, 0.25, 0.0)?;
+        let nh = cauchy::herzberger(2.0, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0])?;
+        println!("Cauchy n={n}, Conrady n={nc}, Herzberger n={nh}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_polynomial_example() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, polynomial};
+    fn main() -> Result<(), Error> {
+        let n = polynomial::polynomial(2.0_f64, 1.0, &[[2.0, 2.0]])?; // lambda in um.
+        let mut c = [0.0_f64; 17];
+        c[0] = 1.0;
+        c[9] = 2.0; // C10 in um^-2.
+        c[10] = 2.0; // C11, dimensionless exponent.
+        let n4 = polynomial::formula4(2.0, &c)?;
+        println!("Polynomial n={n}, formula 4 n={n4}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_forms_example() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, forms};
+    fn main() -> Result<(), Error> {
+        let n = forms::gas(2.0_f64, 0.0, &[[0.25, 1.0]])?; // lambda in um.
+        let nr = forms::retro(2.0, &[0.0; 4])?;
+        let ne = forms::exotic(2.0, &[4.0, 0.0, 0.0, 0.0, 0.0, 1.0])?;
+        println!("Gas n={n}, retro n={nr}, exotic n={ne}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_oscillator_example() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, oscillator};
+    fn main() -> Result<(), Error> {
+        let eps = oscillator::drude(1.0_f64, 1.0, 2.0, 1.0)?; // Energy parameters in eV.
+        let el = oscillator::lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?;
+        let edl = oscillator::drude_lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
+        println!("Drude eps={eps:?}, Lorentz eps={el:?}, Drude-Lorentz eps={edl:?}");
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn guide_brendel_bormann_example() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, brendel_bormann::brendel_bormann};
+    fn main() -> Result<(), Error> {
+        let rows = [[0.5, 2.0, 0.25, 0.1]]; // [strength, resonance, damping, width].
+        let eps = brendel_bormann(1.0_f64, 2.0, 0.5, 0.1, &rows)?; // Energies in eV.
+        println!("Brendel-Bormann eps={eps:?}");
+        Ok(())
+    }
+    main()
+}

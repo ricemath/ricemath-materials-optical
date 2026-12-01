@@ -11,7 +11,7 @@ Compute refractive index and complex relative permittivity in Rust for optical e
 - [Compute complex relative permittivity with Drude, Lorentz and Rakic Drude-Lorentz models](docs/guide/permittivity-from-drude-lorentz.md).
 - [Compute complex relative permittivity with Gaussian resonance broadening using Brendel-Bormann](docs/guide/permittivity-from-brendel-bormann.md).
 
-These guide paths are reserved for the next documentation rows; the pages do not exist yet.
+Each guide includes a runnable example, input units and ranges, error handling and validation limits.
 The implemented models are in `sellmeier`, `cauchy`, `polynomial`, `forms`, `oscillator` and
 `brendel_bormann`. Only the Sellmeier functions are currently re-exported at the crate root.
 Conversions, derived dispersion quantities, tabulated interpolation, the YAML loader, formula
