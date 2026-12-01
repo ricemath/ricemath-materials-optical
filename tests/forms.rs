@@ -22,20 +22,38 @@ fn exotic_row<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
 
 #[test]
 fn gas_replays() {
-    assert_eq!(common::replay::<f64, _>("gas", gas_row).counts(), (20, 9, 11));
-    assert_eq!(common::replay::<f32, _>("gas", gas_row).counts(), (20, 9, 11));
+    assert_eq!(
+        common::replay::<f64, _>("gas", gas_row).counts(),
+        (20, 9, 11)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("gas", gas_row).counts(),
+        (20, 9, 11)
+    );
 }
 
 #[test]
 fn retro_replays() {
-    assert_eq!(common::replay::<f64, _>("retro", retro_row).counts(), (18, 8, 10));
-    assert_eq!(common::replay::<f32, _>("retro", retro_row).counts(), (18, 8, 10));
+    assert_eq!(
+        common::replay::<f64, _>("retro", retro_row).counts(),
+        (18, 8, 10)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("retro", retro_row).counts(),
+        (18, 8, 10)
+    );
 }
 
 #[test]
 fn exotic_replays() {
-    assert_eq!(common::replay::<f64, _>("exotic", exotic_row).counts(), (18, 8, 10));
-    assert_eq!(common::replay::<f32, _>("exotic", exotic_row).counts(), (18, 7, 11));
+    assert_eq!(
+        common::replay::<f64, _>("exotic", exotic_row).counts(),
+        (18, 8, 10)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("exotic", exotic_row).counts(),
+        (18, 7, 11)
+    );
 }
 
 fn constant_models<T: Float>() {
@@ -75,27 +93,53 @@ fn constant_model_properties() {
 /// Validation precedes arithmetic, and the first invalid argument names its parameter.
 #[test]
 fn input_checks_precede_poles() {
-    assert!(matches!(gas(f64::NAN, f64::NAN, &[[f64::NAN, 1.0]]),
-        Err(Error::InvalidInput { name: "lambda", .. })));
-    assert!(matches!(gas(1.0, f64::NAN, &[[f64::NAN, 1.0]]),
-        Err(Error::InvalidInput { name: "a", .. })));
-    assert!(matches!(gas(1.0, 0.0, &[[1.0, 1.0], [f64::NAN, 0.0]]),
-        Err(Error::InvalidInput { name: "terms", .. })));
-    assert!(matches!(retro(f64::NAN, &[f64::NAN; 4]),
-        Err(Error::InvalidInput { name: "lambda", .. })));
-    assert!(matches!(retro(1.0, &[0.0, 1.0, 1.0, f64::NAN]),
-        Err(Error::InvalidInput { name: "c", .. })));
-    assert!(matches!(exotic(f64::NAN, &[f64::NAN; 6]),
-        Err(Error::InvalidInput { name: "lambda", .. })));
-    assert!(matches!(exotic(1.0, &[1.0, 1.0, 1.0, 0.0, 0.0, f64::NAN]),
-        Err(Error::InvalidInput { name: "c", .. })));
+    assert!(matches!(
+        gas(f64::NAN, f64::NAN, &[[f64::NAN, 1.0]]),
+        Err(Error::InvalidInput { name: "lambda", .. })
+    ));
+    assert!(matches!(
+        gas(1.0, f64::NAN, &[[f64::NAN, 1.0]]),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        gas(1.0, 0.0, &[[1.0, 1.0], [f64::NAN, 0.0]]),
+        Err(Error::InvalidInput { name: "terms", .. })
+    ));
+    assert!(matches!(
+        retro(f64::NAN, &[f64::NAN; 4]),
+        Err(Error::InvalidInput { name: "lambda", .. })
+    ));
+    assert!(matches!(
+        retro(1.0, &[0.0, 1.0, 1.0, f64::NAN]),
+        Err(Error::InvalidInput { name: "c", .. })
+    ));
+    assert!(matches!(
+        exotic(f64::NAN, &[f64::NAN; 6]),
+        Err(Error::InvalidInput { name: "lambda", .. })
+    ));
+    assert!(matches!(
+        exotic(1.0, &[1.0, 1.0, 1.0, 0.0, 0.0, f64::NAN]),
+        Err(Error::InvalidInput { name: "c", .. })
+    ));
 }
 
 /// Zero coefficients do not remove the poles specified by these three model contracts.
 #[test]
 fn zero_coefficients_at_poles_have_no_value() {
-    assert!(matches!(gas(1.0_f64, 0.0, &[[0.0, 1.0]]), Err(Error::NoValue { .. })));
-    assert!(matches!(retro(1.0_f64, &[0.0, 0.0, 1.0, 0.0]), Err(Error::NoValue { .. })));
-    assert!(matches!(exotic(1.0_f64, &[1.0, 0.0, 1.0, 0.0, 0.0, 1.0]), Err(Error::NoValue { .. })));
-    assert!(matches!(exotic(1.0_f64, &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gas(1.0_f64, 0.0, &[[0.0, 1.0]]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        retro(1.0_f64, &[0.0, 0.0, 1.0, 0.0]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        exotic(1.0_f64, &[1.0, 0.0, 1.0, 0.0, 0.0, 1.0]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        exotic(1.0_f64, &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0]),
+        Err(Error::NoValue { .. })
+    ));
 }

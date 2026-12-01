@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: forms
 module: forms
-status: planned
+status: implemented
 row: GAS-RETRO-EXOTIC
 functions: [gas, retro, exotic]
 signatures: |
