@@ -95,10 +95,7 @@ fn silica_dispersion_changes_sign() {
 #[test]
 fn group_index_without_dispersion_is_the_index() {
     for n in [1.0_f64, 1.444, 3.5] {
-        assert_eq!(
-            group_index(1.55, n, 0.0).map(f64::to_bits),
-            Ok(n.to_bits())
-        );
+        assert_eq!(group_index(1.55, n, 0.0).map(f64::to_bits), Ok(n.to_bits()));
     }
 }
 
