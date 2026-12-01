@@ -2,7 +2,9 @@
 mod common;
 
 use common::Out;
-use ricemath_materials_optical::materials::{MATERIALS, Material, find, material, refractive_index};
+use ricemath_materials_optical::materials::{
+    MATERIALS, Material, find, material, refractive_index,
+};
 use ricemath_materials_optical::{Error, Float};
 
 #[test]
@@ -10,8 +12,16 @@ fn material_replays() {
     let replay = common::replay::<f64, _>("material", |_, s| {
         let text = material(common::index(s)).map_or_else(
             || "none".to_string(),
-            |m| format!("{}|{}|{}|{}|{}", m.name, m.formula,
-                common::hex(m.coefficients), common::hex(&m.range_um), m.references),
+            |m| {
+                format!(
+                    "{}|{}|{}|{}|{}",
+                    m.name,
+                    m.formula,
+                    common::hex(m.coefficients),
+                    common::hex(&m.range_um),
+                    m.references
+                )
+            },
         );
         Ok(Out::Text(text))
     });
@@ -35,8 +45,14 @@ fn index_row<T: Float>(a: &[T], s: &str) -> Result<Out<T>, Error> {
 
 #[test]
 fn refractive_index_replays() {
-    assert_eq!(common::replay::<f64, _>("refractive_index", index_row).counts(), (105, 27, 78));
-    assert_eq!(common::replay::<f32, _>("refractive_index", index_row).counts(), (105, 33, 72));
+    assert_eq!(
+        common::replay::<f64, _>("refractive_index", index_row).counts(),
+        (105, 27, 78)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("refractive_index", index_row).counts(),
+        (105, 33, 72)
+    );
 }
 
 /// Route P: every name and index selects its record; spelling and whitespace count.
@@ -49,7 +65,13 @@ fn lookup_round_trips() {
         assert!(find(&m.name.to_uppercase()).is_none());
         assert!(find(&format!(" {}", m.name)).is_none());
         assert!(find(&format!("{} ", m.name)).is_none());
-        assert_eq!(MATERIALS.iter().filter(|other| other.name == m.name).count(), 1);
+        assert_eq!(
+            MATERIALS
+                .iter()
+                .filter(|other| other.name == m.name)
+                .count(),
+            1
+        );
     }
     assert!(material(MATERIALS.len()).is_none());
     assert!(material(usize::MAX).is_none());
@@ -83,18 +105,35 @@ fn range_checks_use_original_endpoints() {
         let [lo, hi] = m.range_um;
         assert!(refractive_index(m, lo).is_ok());
         assert!(refractive_index(m, hi).is_ok());
-        for lambda in [lo - f64::EPSILON * lo, hi + f64::EPSILON * hi,
-            f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0] {
-            assert!(matches!(refractive_index(m, lambda),
-                Err(Error::InvalidInput { name: "lambda_um", .. })));
+        for lambda in [
+            lo - f64::EPSILON * lo,
+            hi + f64::EPSILON * hi,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            0.0,
+            -1.0,
+        ] {
+            assert!(matches!(
+                refractive_index(m, lambda),
+                Err(Error::InvalidInput {
+                    name: "lambda_um",
+                    ..
+                })
+            ));
         }
         for lambda in [<f32 as Float>::from_f64(lo), <f32 as Float>::from_f64(hi)] {
             let inside = (lo..=hi).contains(&f64::from(lambda));
             assert_eq!(refractive_index(m, lambda).is_ok(), inside);
         }
         for lambda in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -1.0] {
-            assert!(matches!(refractive_index(m, lambda),
-                Err(Error::InvalidInput { name: "lambda_um", .. })));
+            assert!(matches!(
+                refractive_index(m, lambda),
+                Err(Error::InvalidInput {
+                    name: "lambda_um",
+                    ..
+                })
+            ));
         }
     }
 }
@@ -102,18 +141,53 @@ fn range_checks_use_original_endpoints() {
 /// Route P: user records retain formula errors, with the wavelength range checked first.
 #[test]
 fn custom_records_delegate_and_preserve_errors() {
-    let test = Material { name: "test", formula: 1, coefficients: &[3.0],
-        range_um: [1.0, 2.0], references: "test numbers" };
-    assert_eq!(refractive_index(&test, 1.5_f64).unwrap().to_bits(), 2.0_f64.to_bits());
-    assert_eq!(refractive_index(&test, 1.5_f32).unwrap().to_bits(), 2.0_f32.to_bits());
+    let test = Material {
+        name: "test",
+        formula: 1,
+        coefficients: &[3.0],
+        range_um: [1.0, 2.0],
+        references: "test numbers",
+    };
+    assert_eq!(
+        refractive_index(&test, 1.5_f64).unwrap().to_bits(),
+        2.0_f64.to_bits()
+    );
+    assert_eq!(
+        refractive_index(&test, 1.5_f32).unwrap().to_bits(),
+        2.0_f32.to_bits()
+    );
     let bad = Material { formula: 0, ..test };
-    assert!(matches!(refractive_index(&bad, 1.5_f64),
-        Err(Error::InvalidInput { name: "formula", .. })));
-    assert!(matches!(refractive_index(&bad, 0.5_f64),
-        Err(Error::InvalidInput { name: "lambda_um", .. })));
-    let long = Material { coefficients: &[0.0; 18], ..test };
-    assert!(matches!(refractive_index(&long, 1.5_f64),
-        Err(Error::InvalidInput { name: "coefficients", .. })));
-    let pole = Material { coefficients: &[0.0, 1.0, 1.5], ..test };
-    assert!(matches!(refractive_index(&pole, 1.5_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        refractive_index(&bad, 1.5_f64),
+        Err(Error::InvalidInput {
+            name: "formula",
+            ..
+        })
+    ));
+    assert!(matches!(
+        refractive_index(&bad, 0.5_f64),
+        Err(Error::InvalidInput {
+            name: "lambda_um",
+            ..
+        })
+    ));
+    let long = Material {
+        coefficients: &[0.0; 18],
+        ..test
+    };
+    assert!(matches!(
+        refractive_index(&long, 1.5_f64),
+        Err(Error::InvalidInput {
+            name: "coefficients",
+            ..
+        })
+    ));
+    let pole = Material {
+        coefficients: &[0.0, 1.0, 1.5],
+        ..test
+    };
+    assert!(matches!(
+        refractive_index(&pole, 1.5_f64),
+        Err(Error::NoValue { .. })
+    ));
 }
