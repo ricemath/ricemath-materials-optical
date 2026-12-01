@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: oscillator
+module: oscillator
+status: planned
+row: DRUDE-LORENTZ
+functions: [drude, lorentz, drude_lorentz]
+signatures: |
+  pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Complex<T>, Error>
+  pub fn lorentz<T: Float>(omega: T, eps_inf: T, oscillators: &[[T; 3]]) -> Result<Complex<T>, Error>
+  pub fn drude_lorentz<T: Float>(
+      omega: T,
+      omega_p: T,
+      f0: T,
+      gamma0: T,
+      oscillators: &[[T; 3]],
+  ) -> Result<Complex<T>, Error>
+summary: "the complex permittivity of the Drude, Lorentz and Drude-Lorentz (Rakic) models"
+fixture: values.tsv drude
+formula: "drude: eps_inf - omega_p^2 / (omega (omega + i gamma)); lorentz: eps_inf + sum A / (w^2 - omega^2 - i g omega); drude_lorentz: 1 - f0 omega_p^2 / (omega (omega + i gamma0)) + sum f omega_p^2 / (w^2 - omega^2 - i omega g)"
+range_note: "omega P; eps_inf F; omega_p, f0, damping and resonance N; strengths F; fixtures: sweeps, omega near a resonance (2^-30, 2^-20), a resonance with no damping (NoValue), very small and large omega, invalid arguments; the bound is norm-wise (scale = 1 or |eps_inf| plus the moduli of the terms)"
+citations:
+  - source: "P. Drude and H. A. Lorentz, the free-electron and oscillator models (textbook forms); A. D. Rakic, A. B. Djurisic, J. M. Elazar and M. L. Majewski, Optical properties of metallic films for vertical-cavity optoelectronic devices, Appl. Opt. 37, 5271 (1998)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: mpmath complex arithmetic of the defining forms at 100 digits), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/oscillator.rs
+  - route: X
+    what: "numpy complex128 of the defining forms, an independent calculation; kept where it agrees within 1e-9 of the scale"
+    test: tests/oscillator.rs
+  - route: P
+    what: "Re eps rises with omega in the sweep rows below the first resonance (column mono); eps2 >= 0 for damping >= 0; drude with gamma = 0 is real; drude_lorentz with no oscillator equals drude with eps_inf = 1 and omega_p sqrt(f0)"
+    test: tests/oscillator.rs
+types: [f32, f64]

@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: polynomial
+module: polynomial
+status: planned
+row: POLYNOMIAL-AND-FORMULA-4
+functions: [polynomial, formula4]
+signatures: |
+  pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+  pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
+summary: "the polynomial model n^2 = a + sum c lambda^p (formula 3) and the general model of formula 4"
+fixture: values.tsv polynomial
+formula: "polynomial: n^2 = a + sum c lambda^p; formula4: n^2 = C1 + two rational terms k lambda^e / (lambda^2 - r^f) + four power terms k lambda^e; n = sqrt(n^2)"
+range_note: "lambda P; coefficients F, C4 and C8 N; fixtures: sweeps, terms with zero coefficients, n^2 <= 0 (NoValue), a pole of formula 4 within 2^-25 (the condition of lambda^2 - r^f is in the scale), invalid arguments"
+citations:
+  - source: "refractiveindex.info database documentation of the formulas 1 to 9 (CC0 1.0, https://github.com/polyanskiy/refractiveindex.info-database, database/doc), as the seed author recalls it; not on disk, not read in this session"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: the powers as exp(p ln lambda) at 100 digits), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/polynomial.rs
+  - route: X
+    what: "numpy float64 of the plain form of the model, an independent calculation; kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/polynomial.rs
+  - route: P
+    what: "n falls with lambda in the polynomial sweep (column mono); formula4 with only C1 gives sqrt(C1); formula4 with only the power terms equals polynomial with the same pairs within a few roundings"
+    test: tests/polynomial.rs
+types: [f32, f64]

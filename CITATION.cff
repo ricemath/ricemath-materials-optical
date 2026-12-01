@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-materials-optical"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Optical dispersion of materials for Rust: the refractiveindex.info formulas 1 to 9, the Conrady formula, Drude, Lorentz, Drude-Lorentz and Brendel-Bormann permittivity, n and k conversions, group index and dispersion, a reader for refractiveindex.info YAML files, and a small set of material coefficients from papers. f32 and f64, no_std and no allocation."
+references:
+  - type: article
+    title: "Refractiveindex.info database of optical constants"
+    authors:
+      - family-names: "Polyanskiy"
+        given-names: "Mikhail N."
+    journal: "Scientific Data"
+    volume: 11
+    start: 94
+    year: 2024
+    doi: "10.1038/s41597-023-02898-2"

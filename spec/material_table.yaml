@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: material_table
+module: materials
+status: planned
+row: BUILT-IN-MATERIALS
+functions: [material, find]
+signatures: |
+  pub struct Material {
+      pub name: &'static str,
+      pub formula: u8,
+      pub coefficients: &'static [f64],
+      pub range_um: [f64; 2],
+      pub references: &'static str,
+  }
+  pub const MATERIALS: [Material; 13]
+  pub fn material(index: usize) -> Option<&'static Material>
+  pub fn find(name: &str) -> Option<&'static Material>
+summary: "the table of built-in records and the lookup by name"
+fixture: exact.tsv material
+formula: "the formula of the record (crate::formula::evaluate) inside its wavelength range"
+range_note: "lambda_um inside range_um; fixtures: 5 wavelengths across the range of each record, the recalled spot wavelength, just outside both ends (InvalidInput)"
+citations:
+  - source: "The paper of each record (MATERIALS, field references) and the CC0 refractiveindex.info database (M. N. Polyanskiy, refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024), doi:10.1038/s41597-023-02898-2); the values as the seed author recalls them"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: route S of the called model), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/materials.rs
+  - route: X
+    what: "numpy float64 of the formula of the record"
+    test: tests/materials.rs
+  - route: P
+    what: "the index falls with the wavelength inside the range of each solid record; find(name) of each record returns it; the generator checks each record against an index value near the spot wavelength (gross typing check)"
+    test: tests/materials.rs
+types: [f32, f64]

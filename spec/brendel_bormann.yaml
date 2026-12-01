@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: brendel_bormann
+module: brendel_bormann
+status: planned
+row: BRENDEL-BORMANN
+functions: [brendel_bormann]
+signatures: |
+  pub fn brendel_bormann<T: Float>(
+      omega: T,
+      omega_p: T,
+      f0: T,
+      gamma0: T,
+      oscillators: &[[T; 4]],
+  ) -> Result<Complex<T>, Error>
+summary: "the Brendel-Bormann model (Gaussian-broadened Lorentz oscillators) by the Faddeeva function"
+fixture: values.tsv brendel_bormann
+formula: "eps = 1 - f0 omega_p^2 / (omega (omega + i gamma0)) + sum i sqrt(pi) f omega_p^2 / (2 sqrt(2) a s) (w((a - w_j) / (sqrt 2 s)) + w((a + w_j) / (sqrt 2 s))), a = sqrt(omega^2 + i omega g)"
+range_note: "omega P; omega_p, f0, gamma0, w_j, g_j N; f_j F; s_j P; fixtures: a sweep over 0.3 to 6, small and large broadening, omega far above the oscillators, invalid arguments; norm-wise bound k 2^20 (f64), 2^8 (f32)"
+citations:
+  - source: "A. D. Rakic, A. B. Djurisic, J. M. Elazar and M. L. Majewski, Appl. Opt. 37, 5271 (1998); R. Brendel and D. Bormann, J. Appl. Phys. 71, 1 (1992); J. A. C. Weideman, SIAM J. Numer. Anal. 31, 1497 (1994)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: the Gaussian average of the Lorentz terms by mpmath.quad at 30 digits, agrees within 1e-20 of the scale), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/brendel_bormann.rs
+  - route: X
+    what: "scipy.special.wofz in complex128, an independent Faddeeva implementation; kept where it agrees within 1e-9 of the scale"
+    test: tests/brendel_bormann.rs
+  - route: P
+    what: "eps2 >= 0; with s_j small against g_j the oscillator equals a Lorentz oscillator within a stated bound; with no oscillator the result equals the Drude part"
+    test: tests/brendel_bormann.rs
+types: [f32, f64]

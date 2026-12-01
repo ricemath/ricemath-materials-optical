@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: loader
+module: loader
+status: planned
+row: RII-YAML-READER
+functions: [parse_formula, parse_tabulated]
+signatures: |
+  pub struct FormulaEntry<'a, T> {
+      pub formula: u8,
+      pub range_um: [T; 2],
+      pub coefficients: [T; 17],
+      pub count: usize,
+      pub references: &'a str,
+  }
+  pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error>
+  pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error>
+summary: "read the first formula entry or the first tabulated n or nk entry of a refractiveindex.info YAML file"
+fixture: exact.tsv parse_formula
+formula: "the line grammar of the module doc (a subset of YAML)"
+range_note: "texts of up to a few kB; fixtures: one own text per built-in material, CRLF line ends, a block REFERENCES, an item order with the table first, eleven malformed formula texts, tables in nk and n form, a short out, a k-only file, repeated wavelengths, wrong column counts, NaN"
+citations:
+  - source: "refractiveindex.info database documentation of the formulas 1 to 9 (CC0 1.0, https://github.com/polyanskiy/refractiveindex.info-database, database/doc), as the seed author recalls it; not on disk, not read in this session; the YAML layout of its data files as the seed author recalls it"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route O: a Python reader of the same grammar in the generator; route S: the parsed values equal the values the texts were made of), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/loader.rs
+  - route: X
+    what: "none: there is no independent YAML package in the oracle environment; the x column of exact.tsv is empty (the route X test of this spec checks that the f32 reader gives the f64 values rounded to f32)"
+    test: tests/loader.rs
+  - route: P
+    what: "parse_formula of the text of a built-in material gives its record; a CRLF text gives the same entry; parse_tabulated with an out of exactly the row count succeeds and one shorter fails with out"
+    test: tests/loader.rs
+types: [f32, f64]

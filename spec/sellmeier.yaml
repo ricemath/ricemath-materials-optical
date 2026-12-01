@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sellmeier
+module: sellmeier
+status: implemented
+row: seed
+functions: [sellmeier, sellmeier2, sellmeier_derivatives]
+signatures: |
+  pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+  pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+  pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error>
+summary: "the Sellmeier models of refractiveindex.info formulas 1 and 2, and n, dn/dlambda and d2n/dlambda2 of formula 1"
+fixture: values.tsv sellmeier
+formula: "formula 1: n^2 = 1 + a + sum b lambda^2 / (lambda^2 - c^2), stable form q = (lambda / (lambda - c)) (lambda / (lambda + c)); formula 2: n^2 = 1 + a + sum b lambda^2 / fma(lambda, lambda, -c); derivatives: s1 = sum -2 b w q / lambda, s2 = sum 2 b w (3 q + w) q / lambda^2, w = c^2 / (lambda^2 - c^2), n1 = s1 / (2 n), n2 = (s2 - 2 n1^2) / (2 n)"
+range_note: "lambda P, a F, b F, c N (formula 1) or F (formula 2); fixtures: a fused-silica sweep (n falls), lambda within 2^-30, 2^-20 and 2^-10 of a resonance on both sides, at a resonance and inside a band (NoValue), lambda = 1e30 and 5e-4, no term, c = 0, invalid arguments"
+citations:
+  - source: "refractiveindex.info database documentation of the formulas 1 to 9 (CC0 1.0, https://github.com/polyanskiy/refractiveindex.info-database, database/doc), as the seed author recalls it; not on disk, not read in this session"
+    locator: "missing"
+    read: none
+  - source: "W. Sellmeier, the dispersion formula (1871), textbook form; the derivatives are derived by the seed author"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: n^2 = 1 + a + sum b + sum b c^2 / (lambda^2 - c^2) at 100 digits, and mpmath.diff of it for the derivatives), values.tsv and its _f32 twin; the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/sellmeier.rs
+  - route: X
+    what: "the x column: numpy float64 of the plain forms (an independent calculation); kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/sellmeier.rs
+  - route: P
+    what: "n falls with lambda between the resonances (column mono); the n of the derivatives equals sellmeier bit for bit; formula 2 with c^2 equals formula 1; dn agrees with a central difference; the plain form fails the rows near a resonance (tests/replay_guard.rs)"
+    test: tests/sellmeier.rs
+types: [f32, f64]

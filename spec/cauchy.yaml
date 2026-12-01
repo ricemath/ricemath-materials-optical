@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cauchy
+module: cauchy
+status: planned
+row: CAUCHY-CONRADY-HERZBERGER
+functions: [cauchy, conrady, herzberger]
+signatures: |
+  pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+  pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error>
+  pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
+summary: "the Cauchy power series (formula 5), the Conrady formula and the Herzberger formula (formula 7)"
+fixture: values.tsv cauchy
+formula: "cauchy: n = a + sum c lambda^p; conrady: n = a + b / lambda + c / lambda^3.5; herzberger: n = C1 + C2 L + C3 L^2 + C4 lambda^2 + C5 lambda^4 + C6 lambda^6, L = 1 / (lambda^2 - 0.028)"
+range_note: "lambda P; coefficients F; fixtures: a sweep of lambda (n falls), a lambda of 1e-3, powers of any sign, n <= 0 (NoValue), lambda within 2^-20 of the pole of formula 7, invalid arguments"
+citations:
+  - source: "refractiveindex.info database documentation of the formulas 1 to 9 (CC0 1.0, https://github.com/polyanskiy/refractiveindex.info-database, database/doc), as the seed author recalls it; not on disk, not read in this session"
+    locator: "missing"
+    read: none
+  - source: "A. E. Conrady, Applied Optics and Optical Design (the Conrady formula)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: the powers as exp(p ln lambda) and Horner forms at 100 digits), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/cauchy.rs
+  - route: X
+    what: "numpy float64 of the plain form of the model, an independent calculation; kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/cauchy.rs
+  - route: P
+    what: "n falls with lambda in the sweep rows (column mono); a term with p = 0 adds c exactly; herzberger with only C1 gives C1 exactly; conrady with b = c = 0 gives a exactly"
+    test: tests/cauchy.rs
+types: [f32, f64]

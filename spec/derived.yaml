@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: derived
+module: derived
+status: planned
+row: GROUP-INDEX-AND-DISPERSION
+functions: [group_index, group_velocity_dispersion, dispersion_parameter, abbe_number]
+signatures: |
+  pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
+  pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error>
+  pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error>
+  pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error>
+summary: "group index, group velocity dispersion beta2 (ps^2/km), dispersion parameter D (ps/(nm km)) and the Abbe number"
+fixture: values.tsv group_index
+formula: "group_index: n - lambda dn/dlambda; group_velocity_dispersion: lambda^3 d2n / (2 pi c^2) 1e9; dispersion_parameter: -(lambda / c) d2n 1e6; abbe_number: (n_d - 1) / (n_f - n_c)"
+range_note: "lambda P, n P, derivatives F; fixtures: fibre-like test numbers, a cancellation in n - lambda dn, n_f = n_c (NoValue), invalid arguments"
+citations:
+  - source: "The definitions of group index, group velocity dispersion and the dispersion parameter of fibre optics, and of the Abbe number (textbook forms, for example G. P. Agrawal, Nonlinear Fiber Optics), as the seed author recalls them"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: other algebraic forms at 100 digits (n (1 - lambda dn / n); the constants from exact fractions)), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/derived.rs
+  - route: X
+    what: "numpy float64; scipy.constants.c for the dispersion constants; kept where within 1e-9 of the scale"
+    test: tests/derived.rs
+  - route: P
+    what: "D = -(2 pi c / lambda^2) beta2 within a few roundings (both from one d2n); the fused silica model of crate::sellmeier gives D > 0 at 1.55 um and D < 0 at 0.8 um"
+    test: tests/derived.rs
+types: [f32, f64]

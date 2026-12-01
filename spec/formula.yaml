@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: formula
+module: formula
+status: planned
+row: FORMULA-DISPATCH
+functions: [evaluate]
+signatures: |
+  pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error>
+summary: "evaluate a refractiveindex.info formula 1 to 9 from its number and coefficient list"
+fixture: values.tsv evaluate
+formula: "the model of the formula number with a = C1 and the nonzero pairs, or the fixed coefficient arrays"
+range_note: "formula 1 to 9; at most 17 coefficients; fixtures: each formula, trailing zeros, a zero pair at a pole (skipped), a short list, the errors of the models"
+citations:
+  - source: "refractiveindex.info database documentation of the formulas 1 to 9 (CC0 1.0, https://github.com/polyanskiy/refractiveindex.info-database, database/doc), as the seed author recalls it; not on disk, not read in this session"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: route S of the called model), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/formula.rs
+  - route: X
+    what: "numpy float64 of the called model (route X of that model)"
+    test: tests/formula.rs
+  - route: P
+    what: "evaluate with trailing zero coefficients equals evaluate without them; a zero pair does not change the result"
+    test: tests/formula.rs
+types: [f32, f64]
