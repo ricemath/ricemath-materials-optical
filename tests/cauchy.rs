@@ -103,6 +103,7 @@ fn name(r: Result<f64, Error>) -> &'static str {
     match r {
         Err(Error::InvalidInput { name, .. }) => name,
         Err(Error::NoValue { .. }) => "NoValue",
+        Err(_) => "other",
         Ok(_) => "none",
     }
 }

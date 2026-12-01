@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: cauchy
 module: cauchy
-status: planned
+status: implemented
 row: CAUCHY-CONRADY-HERZBERGER
 functions: [cauchy, conrady, herzberger]
 signatures: |
