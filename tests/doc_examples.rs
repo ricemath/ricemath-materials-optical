@@ -226,6 +226,7 @@ fn guide_index_covers_task_groups_and_questions() {
         if name != "index.md" {
             assert!(index.contains(&format!("]({name})")), "{name}");
             assert!(questions.contains(&format!("]({name})")), "{name}");
+            assert_eq!(index.split("## Which function do I need?").next().expect("list").matches(&format!("]({name})")).count(), 1, "one summary per page: {name}");
         }
     }
 }
