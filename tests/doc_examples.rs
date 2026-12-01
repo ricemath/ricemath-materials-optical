@@ -92,31 +92,38 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     let terms = [[1.25, 1.0]];
     let n = sellmeier(lambda_um, 0.0, &terms)?;
     let [same_n, dn, d2n] = sellmeier_derivatives(lambda_um, 0.0, &terms)?;
+    assert_eq!(n.to_bits(), same_n.to_bits());
+    assert!(n > 1.0 && dn < 0.0);
+    assert!(d2n.is_finite());
     Ok::<(), Error>(())
 }
 
-// Given linked guides, when checked, then each has inputs, errors, accuracy and executable examples.
+// Given linked guides, when checked, then each has required sections and executable examples.
 #[test]
 fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
     let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let source = normalize(include_str!("doc_examples.rs"));
-    let readme = include_str!("../README.md");
-    let mut count = 0;
-    for link in readme.split("](docs/guide/").skip(1) {
+    let links = include_str!("../README.md").split("](docs/guide/").skip(1);
+    assert_eq!(links.clone().count(), 6);
+    for link in links {
         let path = link.split(')').next().unwrap_or_default();
-        let page = std::fs::read_to_string(format!("{}/docs/guide/{path}", env!("CARGO_MANIFEST_DIR")))
-        .expect("README guide must exist");
-        for section in "## Run,## Inputs,## Handle errors,## Check accuracy,## Related,| Input |".split(',') {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let page =
+            std::fs::read_to_string(format!("{root}/docs/guide/{path}")).expect("guide exists");
+        for section in
+            "## Run,## Inputs,## Handle errors,## Check accuracy,## Related,| Input |".split(',')
+        {
+            assert!(page.contains(section), "{path}: {section}");
         }
-            page.contains("```rust\n") && page.contains("println!"),
+        assert!(
+            page.contains("println!") && page.contains("```rust\n"),
             "{path}"
         );
+        assert!(page.lines().count() <= 70, "{path}: too long");
         for block in page.split("```rust\n").skip(1) {
-                source.contains(&normalize(block.split("```").next().unwrap_or_default())),
-                "{path}: untested block"
-            );
+            let body = normalize(block.split("```").next().unwrap_or_default());
+            assert!(source.contains(&body), "{path}: untested block");
         }
-        count += 1;
     }
 }
 
@@ -183,7 +190,7 @@ fn guide_oscillator_example() -> Result<(), Error> {
     fn main() -> Result<(), Error> {
         let eps = oscillator::drude(1.0_f64, 1.0, 2.0, 1.0)?; // Energy parameters in eV.
         let el = oscillator::lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?;
-        let edl = oscillator::drude_oscillator::lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
+        let edl = oscillator::drude_lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
         println!("Drude eps={eps:?}, Lorentz eps={el:?}, Drude-Lorentz eps={edl:?}");
         Ok(())
     }

@@ -27,8 +27,7 @@ fn main() -> Result<(), Error> {
 | Row resonance `c`, formula 1 and derivatives | um | Finite, >= 0 | `InvalidInput` |
 | Row resonance `c`, formula 2 | um² | Finite | `InvalidInput` |
 
-Rows are `[b,c]`; empty slices are allowed. Derivatives return `[n, dn/dlambda, d²n/dlambda²]` in 1, um⁻¹, um⁻².
-Use the coefficient wavelength unit and fitted interval; no material interval is enforced.
+Rows are `[b,c]`; empty slices are allowed. Derivatives return `[n, dn/dlambda, d²n/dlambda²]` in 1, um⁻¹, um⁻². Use the coefficient wavelength unit and fitted interval; no material interval is enforced.
 
 ## Handle errors and pitfalls
 
@@ -38,8 +37,7 @@ Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fall
 
 ## Check accuracy
 
-No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
-See the [spec](../../spec/sellmeier.yaml) and [oracle/property tests](../../tests/sellmeier.rs). Citation status remains `read: none`.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy. See the [spec](../../spec/sellmeier.yaml) and [oracle/property tests](../../tests/sellmeier.rs). Citation status remains `read: none`.
 
 ## Related
 

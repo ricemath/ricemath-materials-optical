@@ -28,9 +28,7 @@ fn main() -> Result<(), Error> {
 | Polynomial `a`, rows `[c,p]` | 1, [um⁻ᵖ, 1] | All finite | `InvalidInput` |
 | Formula 4 `[C1,...,C17]` | See below | All finite; C4,C8 >= 0 | `InvalidInput` |
 
-Formula 3 fits `n² = a + sum c lambda^p`. Formula 4 sums C1, rational terms `(k,e,r,f)` from C2–C5 and C6–C9, and power pairs C10–C17.
-Rational terms are `k lambda^e/(lambda²-r^f)`: `r^f` uses um² and `k` uses um²⁻ᵉ. Power terms use `k` in um⁻ᵉ; exponents and C1 are dimensionless.
-Use the fit's wavelength unit and interval; no material interval is enforced.
+Formula 3 fits `n² = a + sum c lambda^p`. Formula 4 sums C1, rational terms `(k,e,r,f)` from C2–C5 and C6–C9, and power pairs C10–C17. Rational terms are `k lambda^e/(lambda²-r^f)`: `r^f` uses um² and `k` uses um²⁻ᵉ. Power terms use `k` in um⁻ᵉ; exponents and C1 are dimensionless. Use the fit's wavelength unit and interval; no material interval is enforced.
 
 ## Handle errors and pitfalls
 
@@ -40,8 +38,7 @@ Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fall
 
 ## Check accuracy
 
-No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
-See the [spec](../../spec/polynomial.yaml) and [oracle/property tests](../../tests/polynomial.rs). Citation status remains `read: none`.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy. See the [spec](../../spec/polynomial.yaml) and [oracle/property tests](../../tests/polynomial.rs). Citation status remains `read: none`.
 
 ## Related
 

@@ -25,8 +25,7 @@ fn main() -> Result<(), Error> {
 | `f0`; row strength `f` | 1 | Finite; f0 >= 0, f either sign | `InvalidInput` |
 | Row Gaussian width `s` | eV or rad/s | Finite, > 0 | `InvalidInput` |
 
-Rows are `[f,w,g,s]`. Use one frequency unit throughout, including energy equivalents; no universal upper bound is enforced.
-Output is `eps1 + i eps2`; nonnegative strengths and damping use the passive sign convention. The spec's sweep of 0.3 to 6 is not a material validity interval.
+Rows are `[f,w,g,s]`. Use one frequency unit throughout, including energy equivalents; no universal upper bound is enforced. Output is `eps1 + i eps2`; nonnegative strengths and damping use the passive sign convention. The spec's sweep of 0.3 to 6 is not a material validity interval.
 
 ## Handle errors and pitfalls
 
@@ -36,8 +35,7 @@ Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fall
 
 ## Check accuracy
 
-The spec gives a norm-wise fixture bound with `k = 2^20` for `f64`, `2^8` for `f32`. No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
-See the [spec](../../spec/brendel_bormann.yaml) and [oracle/property tests](../../tests/brendel_bormann.rs). Citation status remains `read: none`.
+The spec gives a norm-wise fixture bound with `k = 2^20` for `f64`, `2^8` for `f32`. No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy. See the [spec](../../spec/brendel_bormann.yaml) and [oracle/property tests](../../tests/brendel_bormann.rs). Citation status remains `read: none`.
 
 ## Related
 

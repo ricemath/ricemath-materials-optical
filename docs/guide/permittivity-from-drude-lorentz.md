@@ -11,7 +11,7 @@ use ricemath_materials_optical::{Error, oscillator};
 fn main() -> Result<(), Error> {
     let eps = oscillator::drude(1.0_f64, 1.0, 2.0, 1.0)?; // Energy parameters in eV.
     let el = oscillator::lorentz(1.0, 1.0, &[[1.0, 2.0, 0.25]])?;
-    let edl = oscillator::drude_oscillator::lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
+    let edl = oscillator::drude_lorentz(1.0_f64, 2.0, 1.0, 1.0, &[])?;
     println!("Drude eps={eps:?}, Lorentz eps={el:?}, Drude-Lorentz eps={edl:?}");
     Ok(())
 }
@@ -26,8 +26,7 @@ fn main() -> Result<(), Error> {
 | `omega_p`, `gamma`/`gamma0`, row resonance `w`, damping `g` | eV or rad/s | Finite, >= 0 | `InvalidInput` |
 | `f0` | 1 | Finite, >= 0 | `InvalidInput` |
 
-Rows are `[A,w,g]` for Lorentz and `[f,w,g]` for Rakic Drude-Lorentz. Use one frequency unit throughout, including energy equivalents.
-No upper bound or fitted interval is enforced. Output is `eps1 + i eps2`, not `n + i k`; nonnegative strengths and damping give passive `eps2 >= 0`.
+Rows are `[A,w,g]` for Lorentz and `[f,w,g]` for Rakic Drude-Lorentz. Use one frequency unit throughout, including energy equivalents. No upper bound or fitted interval is enforced. Output is `eps1 + i eps2`, not `n + i k`; nonnegative strengths and damping give passive `eps2 >= 0`.
 
 ## Handle errors and pitfalls
 
@@ -37,8 +36,7 @@ Propagate errors with `?`, as above, or match non-exhaustive `Error` with a fall
 
 ## Check accuracy
 
-No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy.
-See the [spec](../../spec/oscillator.yaml) and [oracle/property tests](../../tests/oscillator.rs). Citation status remains `read: none`.
+No `docs/validation-report.json` exists yet, so measured accuracy is unavailable. [Fixture bounds](../../PLAN.md#sources-and-validation-routes) use `|y-o| <= k (eps scale + tiny)` with row-specific scales; they do not establish experimental fit accuracy. See the [spec](../../spec/oscillator.yaml) and [oracle/property tests](../../tests/oscillator.rs). Citation status remains `read: none`.
 
 ## Related
 
