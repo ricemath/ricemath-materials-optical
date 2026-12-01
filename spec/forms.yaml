@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: forms
+module: forms
+status: planned
+row: GAS-RETRO-EXOTIC
+functions: [gas, retro, exotic]
+signatures: |
+  pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+  pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error>
+  pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
+summary: "the gas model (formula 6), the Lorentz-Lorenz form (formula 8) and the exotic model (formula 9)"
+fixture: values.tsv gas
+formula: "gas: n = 1 + a + sum b / (c - lambda^-2); retro: n^2 = (1 + 2 r) / (1 - r), r = C1 + C2 lambda^2 / (lambda^2 - C3) + C4 lambda^2; exotic: n^2 = C1 + C2 / (lambda^2 - C3) + C4 (lambda - C5) / ((lambda - C5)^2 + C6)"
+range_note: "lambda P; coefficients F; fixtures: an air-like sweep, a pole of formula 6 within 2^-20 (the condition of c - u is in the scale), r >= 1 and n^2 <= 0 (NoValue), the poles of formula 9, invalid arguments"
+citations:
+  - source: "refractiveindex.info database documentation of the formulas 1 to 9 (CC0 1.0, https://github.com/polyanskiy/refractiveindex.info-database, database/doc), as the seed author recalls it; not on disk, not read in this session"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: other algebraic forms at 100 digits (b lambda^2 / (c lambda^2 - 1); n^2 = 1 + 3 r / (1 - r); one common denominator)), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/forms.rs
+  - route: X
+    what: "numpy float64 of the plain form of the model, an independent calculation; kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/forms.rs
+  - route: P
+    what: "n falls with lambda in the gas and retro sweeps (column mono); gas with no term gives 1 + a; retro with r = 0 gives exactly 1; exotic with C2 = C4 = 0 gives sqrt(C1)"
+    test: tests/forms.rs
+types: [f32, f64]

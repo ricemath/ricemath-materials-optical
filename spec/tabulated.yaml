@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tabulated
+module: tabulated
+status: planned
+row: TABULATED-NK
+functions: [interpolate_nk]
+signatures: |
+  pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
+summary: "the complex index n + i k from a table by linear interpolation in the wavelength"
+fixture: values.tsv interpolate_nk
+formula: "n = n_i + t (n_i+1 - n_i), k likewise, t = (lambda - lambda_i) / (lambda_i+1 - lambda_i)"
+range_note: "lambda P inside the table; rows [P, N, N], at least 2, increasing wavelength; fixtures: nodes, midpoints, the ends, a point 2^-40 after a node, out of range and bad tables"
+citations:
+  - source: "Linear interpolation (textbook form)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: the weights of both nodes, (1 - t) y_i + t y_i+1, at 100 digits), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/tabulated.rs
+  - route: X
+    what: "numpy.interp in float64; kept where within 1e-9 of the scale"
+    test: tests/tabulated.rs
+  - route: P
+    what: "n rises in the sweep rows (column mono); each node returns its row exactly; the result lies between the two node values"
+    test: tests/tabulated.rs
+types: [f32, f64]

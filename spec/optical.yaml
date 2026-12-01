@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: optical
+module: optical
+status: planned
+row: NK-AND-ENERGY-CONVERSIONS
+functions: [nk_from_permittivity, permittivity_from_nk, absorption_coefficient, photon_energy_ev, wavelength_um]
+signatures: |
+  pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error>
+  pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error>
+  pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error>
+  pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error>
+summary: "n + i k from the permittivity and back, the absorption coefficient, photon energy and wavelength"
+fixture: values.tsv nk_from_permittivity
+formula: "nk_from_permittivity: n + i k = sqrt(eps1 + i eps2), k >= 0; permittivity_from_nk: (n + i k)^2; absorption_coefficient: 4 pi k / lambda; photon_energy_ev: hc / (e lambda); wavelength_um: hc / (e E)"
+range_note: "eps1 F, eps2 N, n N, k N, lambda P, energy P; fixtures: dielectrics, metals with |eps1| >> eps2, eps = 0, n near k, overflow (NoValue), tiny and huge wavelengths, invalid arguments"
+citations:
+  - source: "The SI defining constants h, c and e (BIPM, the SI brochure, 9th edition, 2019), as the seed author recalls them"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: the principal mpmath complex square root and complex square; k / (lambda / (4 pi)); exact Fraction hc / (e lambda)), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
+    test: tests/optical.rs
+  - route: X
+    what: "numpy complex128 square root and square; numpy float64; scipy.constants h, c and e for the photon energy; kept where within 1e-9 of the scale"
+    test: tests/optical.rs
+  - route: P
+    what: "permittivity_from_nk(nk_from_permittivity(eps)) equals eps within a few roundings of the scale; photon_energy_ev and wavelength_um are inverse; alpha rises with k (column mono)"
+    test: tests/optical.rs
+types: [f32, f64]
