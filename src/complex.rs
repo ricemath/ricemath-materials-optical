@@ -24,12 +24,44 @@ pub struct Complex<T> {
 impl<T: Float> Complex<T> {
     /// `re + i im`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Build a complex number from its two parts.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// let z = Complex::new(1.0_f64, 2.0);
+    /// assert_eq!((z.re, z.im), (1.0, 2.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::real`]: the case `im = 0`.
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
     /// The real number `re + i 0`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Lift a real value to a complex one.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_materials_optical::Complex;
+    /// let z = Complex::real(2.5_f64);
+    /// assert_eq!((z.re, z.im), (2.5, 0.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::new`]: two parts.
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
