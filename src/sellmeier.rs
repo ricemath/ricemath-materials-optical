@@ -71,19 +71,37 @@ fn factors<T: Float>(lambda: T, c: T) -> Result<(T, T), Error> {
 /// The refractive index `n` of the Sellmeier model, refractiveindex.info formula 1:
 /// `n^2 = 1 + a + sum b_i lambda^2 / (lambda^2 - c_i^2)` over the terms `[b_i, c_i]`.
 ///
-/// Rules: `lambda` P, `a` F, each term `b` F and `c` N. The stable form of the module doc.
+/// # Usage
+///
+/// Use for formula 1 coefficients; use [`sellmeier2`] for squared resonances,
+/// or [`sellmeier_derivatives`] when wavelength derivatives are also needed.
+/// `lambda` must be finite and positive, in the unit of `c` (micrometres for
+/// refractiveindex.info). `a` and each `b` are finite, dimensionless coefficients;
+/// each `c` is finite and nonnegative. Do not mix nanometres with micrometres
+/// or evaluate at a resonance, even for a zero-strength term.
+/// Both `f32` and `f64` are supported; prefer `f64` near resonances.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] if `lambda` is nonfinite or nonpositive, `a` or a `b`
+/// is nonfinite, or a `c` is nonfinite or negative. Checks follow signature order;
+/// a bad coefficient names `terms`.
+/// [`Error::NoValue`] at `lambda = c` for any term, or if the computed `n^2`
+/// is nonfinite or nonpositive (no real index).
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_materials_optical::sellmeier::sellmeier;
+/// use ricemath_materials_optical::sellmeier;
 /// // Test numbers: a glass-like model with one term, n^2 = 1 + 1.25 * 4 / (4 - 1) at 2 um.
 /// let n = sellmeier(2.0_f64, 0.0, &[[1.25, 1.0]]).unwrap();
 /// assert!((n - (1.0_f64 + 5.0 / 3.0).sqrt()).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] at a pole of a term, or when `n^2` is not finite or not greater than 0.
+/// - [`sellmeier2`]: formula 2, with squared resonance coefficients.
+/// - [`sellmeier_derivatives`]: formula 1 index and its first two derivatives.
 pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let (lambda, a) = check_formula1(lambda, a, terms)?;
     let mut s = T::ONE + a;
@@ -97,13 +115,38 @@ pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error
 /// The refractive index `n` of the Sellmeier model, refractiveindex.info formula 2:
 /// `n^2 = 1 + a + sum b_i lambda^2 / (lambda^2 - c_i)` over the terms `[b_i, c_i]`.
 ///
-/// Rules: `lambda` P, `a` F, each term `b` F and `c` F. The denominator is
-/// `fma(lambda, lambda, -c)` (one rounding).
+/// # Usage
+///
+/// Use for formula 2 coefficients; use [`sellmeier`] when `c` contains resonance
+/// wavelengths rather than their squares. `lambda` must be finite and positive;
+/// `a`, each `b`, and each `c` must be finite, with either sign permitted.
+/// `a` and `b` are dimensionless; `c` has the square of the wavelength unit
+/// (micrometres squared for refractiveindex.info). Do not pass unsquared formula 1
+/// resonances or evaluate where the denominator vanishes, even for a zero term.
+/// Both `f32` and `f64` are supported; prefer `f64` near resonances.
+/// The denominator is `fma(lambda, lambda, -c)` (one rounding).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] at a pole of a term, or when `n^2` is not finite or not greater than 0.
+/// [`Error::InvalidInput`] if `lambda` is nonfinite or nonpositive, or `a`, a `b`,
+/// or a `c` is nonfinite. Checks follow signature order; a bad coefficient names
+/// `terms`. Negative `c` is permitted.
+/// [`Error::NoValue`] if a term's `fma(lambda, lambda, -c)` denominator is zero,
+/// or if the computed `n^2` is nonfinite or nonpositive (no real index).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::sellmeier2;
+/// // Test numbers: lambda = 2 um, squared resonance c = 1 um^2.
+/// let n = sellmeier2(2.0_f64, 0.0, &[[1.25, 1.0]]).unwrap();
+/// assert!((n - (1.0_f64 + 5.0 / 3.0).sqrt()).abs() <= 4.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`sellmeier`]: formula 1, with resonance wavelengths instead of squares.
+/// - [`sellmeier_derivatives`]: derivatives of formula 1; convert coefficients first.
 pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -131,8 +174,29 @@ pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// `n = sqrt(s)`, `n1 = s1 / (2 n)`, `n2 = (s2 - 2 n1 n1) / (2 n)`. The value `n` has the
 /// same bits as the result of [`sellmeier`].
 ///
+/// # Usage
+///
+/// Use when formula 1 dispersion needs `[n, dn/dlambda, d2n/dlambda2]`;
+/// use [`sellmeier`] when only the index is needed. `lambda` is finite and positive;
+/// `a` and each `b` are finite and dimensionless; each `c` is finite and nonnegative.
+/// `lambda` and `c` share a unit (micrometres for refractiveindex.info), giving
+/// derivatives in inverse micrometres and inverse micrometres squared in that case.
+/// Do not supply squared formula 2 resonances or evaluate at `lambda = c`.
+/// Both `f32` and `f64` are supported; prefer `f64` near resonances, where
+/// derivatives can overflow even when the index is finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] if `lambda` is nonfinite or nonpositive, `a` or a `b`
+/// is nonfinite, or a `c` is nonfinite or negative. Checks follow signature order;
+/// a bad coefficient names `terms`.
+/// [`Error::NoValue`] at any term's `lambda = c` (even for zero strength), if
+/// `n^2` is nonfinite or nonpositive, or if either derivative is nonfinite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_materials_optical::sellmeier::{sellmeier, sellmeier_derivatives};
+/// use ricemath_materials_optical::{sellmeier, sellmeier_derivatives};
 /// let terms = [[0.7_f64, 0.07], [0.4, 0.12], [0.9, 9.9]];
 /// let [n, dn, d2n] = sellmeier_derivatives(1.55, 0.0, &terms).unwrap();
 /// assert_eq!(n.to_bits(), sellmeier(1.55, 0.0, &terms).unwrap().to_bits());
@@ -140,9 +204,10 @@ pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// assert!(d2n.is_finite());
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// As [`sellmeier`]; also [`Error::NoValue`] when a derivative is not finite.
+/// - [`sellmeier`]: formula 1 index alone, with the same bits as the returned `n`.
+/// - [`sellmeier2`]: index from formula 2, whose resonance coefficients are squared.
 pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let (lambda, a) = check_formula1(lambda, a, terms)?;
     let three = T::from_f64(3.0);
