@@ -6,6 +6,16 @@ use ricemath_materials_optical::Error;
 #[test]
 fn readme_indexes_root_functions_and_sections() {
     let readme = include_str!("../README.md");
+    let test_source = include_str!("doc_examples.rs")
+        .lines()
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join("\n");
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default();
+        let normalized = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+        assert!(test_source.contains(&normalized), "Rust block needs a test");
+    }
     let root = include_str!("../src/lib.rs");
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
@@ -64,7 +74,7 @@ fn metadata_has_bounded_search_fields() {
         assert!(term.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
     }
     let categories = entries(field(cargo, "categories"));
-    assert!(!categories.is_empty());
+    assert_ne!(categories, Vec::<&str>::new());
     assert!(
         categories
             .iter()
