@@ -97,3 +97,31 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     assert!(d2n.is_finite());
     Ok::<(), Error>(())
 }
+
+// Given the README guide links, when each page is opened, then its example has a Rust test.
+#[test]
+fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
+    let source = include_str!("doc_examples.rs");
+    let normalized_source = source.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let readme = include_str!("../README.md");
+    let mut count = 0;
+    for link in readme.split("](docs/guide/").skip(1) {
+        let path = link.split(')').next().unwrap_or_default();
+        let page = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide").join(path),
+        ).expect("README guide must exist");
+        for heading in ["## Run", "## Inputs", "## Handle errors", "## Check accuracy"] {
+            assert!(page.contains(heading), "{path}: {heading}");
+        }
+        let mut blocks = 0;
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split("```").next().unwrap_or_default();
+            let normalized = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+            assert!(normalized_source.contains(&normalized), "{path}: example needs a test");
+            blocks += 1;
+        }
+        assert!(blocks > 0, "{path}: missing runnable example");
+        count += 1;
+    }
+    assert_eq!(count, 6);
+}
