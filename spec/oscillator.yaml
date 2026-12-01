@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: oscillator
 module: oscillator
-status: planned
+status: implemented
 row: DRUDE-LORENTZ
 functions: [drude, lorentz, drude_lorentz]
 signatures: |
