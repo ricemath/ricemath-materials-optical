@@ -6,3 +6,4 @@ I will run the focused Rust tests and tools/gate.sh before handing in the change
 Index audit: all six linked README task pages already exist; remaining six module groups are planned, so the index will identify them as pages still to write.
 Source inspection corrects stale README status: remaining modules are implemented and public through module paths. I will write all six remaining guides, using root public modules like the existing guides.
 The new index test failed as expected before the index existed. Six remaining guides, their copied example tests, and the index are now written; next run formatting and focused tests.
+Focused tests caught two ambiguous float types, now explicitly f64, and one rustfmt block mismatch, now synchronized. Next run the focused tests and full offline gate.

@@ -9,7 +9,8 @@ Use the [local dependency setup](../../README.md#install-and-compute-a-refractiv
 ```rust
 use ricemath_materials_optical::{Error, loader};
 fn main() -> Result<(), Error> {
-    let text = "DATA:\n  - type: formula 1\n    wavelength_range: 1 3\n    coefficients: 0 1.25 1\n";
+    let text =
+        "DATA:\n  - type: formula 1\n    wavelength_range: 1 3\n    coefficients: 0 1.25 1\n";
     let entry = loader::parse_formula::<f64>(text)?;
     let table_text = "DATA:\n  - type: tabulated n\n    data: |\n      1 1.5\n      3 2.5\n";
     let mut out = [[0.0_f64; 3]; 2];
