@@ -58,6 +58,34 @@ All three functions return `Result<value, Error>` and accept either `f32` or `f6
 | `sellmeier` | Refractive index `n` (dimensionless) | `lambda` (U), `a` (dimensionless), `terms`: `[b, c]` (dimensionless, U) | Formula 1; factors the resonance denominator. |
 | `sellmeier2` | Refractive index `n` (dimensionless) | `lambda` (U), `a` (dimensionless), `terms`: `[b, c]` (dimensionless, U²) | Formula 2; uses a fused multiply-add in the denominator. |
 | `sellmeier_derivatives` | `[n, dn/dlambda, d²n/dlambda²]` (dimensionless, U⁻¹, U⁻²) | `lambda` (U), `a` (dimensionless), `terms`: `[b, c]` (dimensionless, U) | Formula 1; its `n` matches `sellmeier` bit for bit. |
+| `cauchy` | Refractive index `n` (dimensionless) | `lambda` (U), `a` (dimensionless), `terms`: `[c, p]` | Formula 5; power series `a + sum c * lambda^p`. |
+| `conrady` | Refractive index `n` (dimensionless) | `lambda` (U), `a`, `b`, `c` | Conrady formula `a + b / lambda + c / lambda^3.5`. |
+| `herzberger` | Refractive index `n` (dimensionless) | `lambda` (U), `c`: 6 coefficients | Formula 7. |
+| `polynomial` | Refractive index `n` (dimensionless) | `lambda` (U), `a`, `terms`: `[c, p]` | Formula 3; the square of `n` is a polynomial in `lambda`. |
+| `formula4` | Refractive index `n` (dimensionless) | `lambda` (U), `c`: 17 coefficients | The general formula 4. |
+| `gas` | Refractive index `n` (dimensionless) | `lambda` (U), `a`, `terms`: `[b, c]` | Formula 6 for gases. |
+| `retro` | Refractive index `n` (dimensionless) | `lambda` (U), `c`: 4 coefficients | Formula 8, the Lorentz-Lorenz form. |
+| `exotic` | Refractive index `n` (dimensionless) | `lambda` (U), `c`: 6 coefficients | Formula 9. |
+| `drude` | Complex permittivity | `omega`, `eps_inf`, `omega_p`, `gamma` (one frequency unit) | Drude free-electron model. |
+| `lorentz` | Complex permittivity | `omega`, `eps_inf`, `oscillators`: 3 values each | Sum of Lorentz oscillators. |
+| `drude_lorentz` | Complex permittivity | `omega`, `omega_p`, `f0`, `gamma0`, `oscillators`: 3 values each | Drude-Lorentz model in the Rakic form. |
+| `brendel_bormann` | Complex permittivity | `omega`, `omega_p`, `f0`, `gamma0`, `oscillators`: 4 values each | Brendel-Bormann model. |
+| `nk_from_permittivity` | Complex `n + i k` | `eps`: complex permittivity | Principal square root of the permittivity. |
+| `permittivity_from_nk` | Complex permittivity | `n`, `k` (dimensionless) | Square of `n + i k`. |
+| `absorption_coefficient` | Absorption coefficient (U⁻¹) | `k` (dimensionless), `lambda` (U) | `4 pi k / lambda`. |
+| `photon_energy_ev` | Photon energy (eV) | `lambda_um` (µm) | Energy from wavelength. |
+| `wavelength_um` | Wavelength (µm) | `energy_ev` (eV) | Wavelength from photon energy. |
+| `group_index` | Group index (dimensionless) | `lambda` (U), `n`, `dn_dlambda` (U⁻¹) | `n - lambda * dn/dlambda`. |
+| `group_velocity_dispersion` | Group velocity dispersion | `lambda` (U), `d2n_dlambda2` (U⁻²) | From the second derivative of `n`. |
+| `dispersion_parameter` | Dispersion parameter | `lambda` (U), `d2n_dlambda2` (U⁻²) | From the second derivative of `n`. |
+| `abbe_number` | Abbe number (dimensionless) | `n_d`, `n_f`, `n_c` (dimensionless) | `(n_d - 1) / (n_f - n_c)`. |
+| `interpolate_nk` | Complex `n + i k` | `lambda` (U), `table`: `[lambda, n, k]` rows | Linear interpolation over the wavelength. |
+| `parse_formula` | Formula entry | `text`: refractiveindex.info YAML | Reads the first formula entry; allocates nothing. |
+| `parse_tabulated` | Row count | `text`: YAML, `out`: rows | Reads the first tabulated entry into `out`. |
+| `evaluate` | Refractive index `n` (dimensionless) | `formula` (1 to 9), `coefficients`, `lambda` (U) | Dispatches to the formula by number. |
+| `material` | Built-in record or `None` | `index` | One of the 13 built-in records by index. |
+| `find` | Built-in record or `None` | `name` | One of the 13 built-in records by name. |
+| `refractive_index` | Refractive index `n` (dimensionless) | `material`, `lambda_um` (µm) | Evaluates a built-in record inside its range. |
 
 `Complex`, `Error` and the sealed `Float` trait are also re-exported; `VERSION` is a constant.
 Other implemented functions use their module paths; see the corresponding [`spec/`](spec/) files
