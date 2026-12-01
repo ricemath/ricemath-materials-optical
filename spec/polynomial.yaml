@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: polynomial
 module: polynomial
-status: planned
+status: implemented
 row: POLYNOMIAL-AND-FORMULA-4
 functions: [polynomial, formula4]
 signatures: |
