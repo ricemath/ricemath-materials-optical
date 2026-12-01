@@ -1,9 +1,9 @@
 # PLAN: ricemath-materials-optical
 
-Status: seeded. The seed holds the shared API (float trait, complex type, error type and input
-rules), the module `sellmeier`, the oracle fixtures of every planned function, the specs, the
-stubs and the gate. The SkyBuild factory writes the other modules row by row (section "Rows").
-Nothing is published; the crate has `publish = false`.
+Status: all implementation rows of release 0.1 are complete, including the 31 public functions,
+root re-exports, validation report and release documentation. Version 0.1.0 is ready for the owner's
+release review. The owner must complete the DATA CHECK in `docs/release-checklist-0.1.md` before
+publishing. Nothing is published; the crate retains `publish = false`.
 
 Plan row: WAVE-6 (`ricemathplan/domains/wave-acoustics-optics.md`): "Sellmeier/Cauchy/Drude-Lorentz
 dispersion models + a CC0 refractive-index dataset subset"; source "refractiveindex.info (CC0)"; size
@@ -155,7 +155,43 @@ The decoders are in `tests/common/mod.rs` (`rows_of`, `index`, `unescape`, `hex`
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+Measured route O errors from `docs/validation-report.json`, in units of `eps * scale + tiny`
+(not multiplied by the fixture bound `k`). Exact rows have no separate float measurement;
+their decoded values match exactly. These measurements cover the fixture inputs only.
+
+| Function | f64 | f32 | Exact |
+|---|---|---|---|
+| `brendel_bormann` | 4.258e0 | 2.439e0 | — |
+| `cauchy` | 6.638e-1 | 5.227e-1 | — |
+| `conrady` | 6.642e-1 | 2.600e-1 | — |
+| `herzberger` | 7.228e-1 | 6.610e-1 | — |
+| `group_index` | 0.000e0 | 2.312e-1 | — |
+| `group_velocity_dispersion` | 8.824e-1 | 4.404e-1 | — |
+| `dispersion_parameter` | 0.000e0 | 5.497e-1 | — |
+| `abbe_number` | 0.000e0 | 1.060e-3 | — |
+| `gas` | 1.359e-1 | 4.195e-1 | — |
+| `retro` | 3.587e-1 | 2.922e-1 | — |
+| `exotic` | 6.633e-1 | 6.032e-1 | — |
+| `evaluate` | 6.638e-1 | 4.959e-1 | — |
+| `parse_formula` | — | — | 0.000e0 |
+| `parse_tabulated` | — | — | 0.000e0 |
+| `material` | — | — | 0.000e0 |
+| `find` | — | — | 0.000e0 |
+| `refractive_index` | 8.219e-1 | 8.931e-1 | — |
+| `nk_from_permittivity` | 5.000e-1 | 2.358e-1 | — |
+| `permittivity_from_nk` | 0.000e0 | 1.371e-1 | — |
+| `absorption_coefficient` | 9.900e-1 | 5.547e-1 | — |
+| `photon_energy_ev` | 6.452e-1 | 3.133e-1 | — |
+| `wavelength_um` | 6.452e-1 | 3.133e-1 | — |
+| `drude` | 6.504e-1 | 4.566e-1 | — |
+| `lorentz` | 5.752e-1 | 9.437e-1 | — |
+| `drude_lorentz` | 8.830e-1 | 1.118e0 | — |
+| `polynomial` | 6.694e-1 | 4.081e-1 | — |
+| `formula4` | 6.313e-1 | 4.575e-1 | — |
+| `sellmeier` | 7.206e-1 | 8.165e-1 | — |
+| `sellmeier2` | 8.036e-1 | 3.684e-1 | — |
+| `sellmeier_derivatives` | 1.210e0 | 1.113e0 | — |
+| `interpolate_nk` | 0.000e0 | 1.090e-1 | — |
 
 ## Fixture rule for the rows
 
