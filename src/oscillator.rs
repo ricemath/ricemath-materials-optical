@@ -252,7 +252,12 @@ pub fn drude_lorentz<T: Float>(
 ///
 /// - [`lorentz`]: oscillators without an absorption gap.
 pub fn tauc_lorentz<T: Float>(
-    energy: T, eps_inf: T, a: T, e0: T, c: T, eg: T,
+    energy: T,
+    eps_inf: T,
+    a: T,
+    e0: T,
+    c: T,
+    eg: T,
 ) -> Result<Complex<T>, Error> {
     let energy = check("energy", energy, Rule::Positive)?;
     let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
@@ -273,7 +278,9 @@ pub fn tauc_lorentz<T: Float>(
     let re = eps_inf + T::TWO / T::PI * strength * tauc_integral(e, g, width, den);
     let im = if energy > eg {
         strength * (e - g) * (e - g) / (den * e)
-    } else { T::ZERO };
+    } else {
+        T::ZERO
+    };
     finite_permittivity(Complex::new(re, im))
 }
 
@@ -284,8 +291,7 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
     let h = c * c - T::TWO;
     let qp = g * g + alpha * g + T::ONE;
     let qm = (g - T::ONE) * (g - T::ONE) + (T::TWO - alpha) * g;
-    let angle = T::TWO / c * (c.atan2(T::TWO * g + alpha)
-        + c.atan2(T::TWO * g - alpha));
+    let angle = T::TWO / c * (c.atan2(T::TWO * g + alpha) + c.atan2(T::TWO * g - alpha));
     let log_ratio = qp.ln() - qm.ln();
     let i0 = (angle - log_ratio / alpha) / four;
     let i2 = (angle + log_ratio / alpha) / four;
@@ -294,10 +300,12 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
     let v = (e * e + g * g) / den;
     let minus = e - g;
     let plus = e + g;
-    let edge = if minus.abs() <= T::ZERO { T::ZERO }
-        else { minus * minus * minus.abs().ln() };
+    let edge = if minus.abs() <= T::ZERO {
+        T::ZERO
+    } else {
+        minus * minus * minus.abs().ln()
+    };
     let logs = (plus * plus * plus.ln() - edge) / (T::TWO * e * den)
         - g / (T::TWO * den) * (qp.ln() + qm.ln());
-    logs - v * i2 - u * (e * e + h * T::HALF) * i1
-        + (T::ONE - v * (e * e + h)) * i0
+    logs - v * i2 - u * (e * e + h * T::HALF) * i1 + (T::ONE - v * (e * e + h)) * i0
 }

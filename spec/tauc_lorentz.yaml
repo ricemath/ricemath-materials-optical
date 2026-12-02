@@ -1,0 +1,26 @@
+name: tauc_lorentz
+module: oscillator
+status: implemented
+row: MATOPT-TAUC-LORENTZ-PERMITTIVITY
+functions: [tauc_lorentz]
+signatures: |
+  pub fn tauc_lorentz<T: Float>(energy: T, eps_inf: T, a: T, e0: T, c: T, eg: T) -> Result<Complex<T>, Error>
+summary: "Tauc-Lorentz complex relative permittivity with a finite threshold limit"
+fixture: ../data/tauc_lorentz.tsv tauc_lorentz
+formula: "eps2 = a e0 c (E-eg)^2 / (E ((e0-E)^2 (e0+E)^2 + c^2 E^2)) above eg, otherwise zero; eps1 = eps_inf + (2/pi) PV integral_eg^infinity x eps2(x)/(x^2-E^2) dx, evaluated in closed partial fractions"
+range_note: "energy P, eps_inf F, a N, e0 P, c P, eg N; then c < 2 e0; nonfinite output gives NoValue; all energies use one unit; sign exp(-i omega t)"
+citations:
+  - source: "Jellison and Modine (1996), Tauc-Lorentz model"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "200-bit closed form; independently checked by a singularity-subtracted mpmath KK integral at 100 decimal digits to 1e-20 scale; rounded-operation mirror determines k"
+    test: tests/tauc_lorentz.rs
+  - route: X
+    what: "scipy.integrate.quad Cauchy weight with an infinite tail; retained within 1e-9 scale"
+    test: tests/tauc_lorentz.rs
+  - route: P
+    what: "zero absorption at and below gap, nonnegative absorption, finite continuous threshold, high-energy background limit"
+    test: tests/tauc_lorentz.rs
+types: [f32, f64]
