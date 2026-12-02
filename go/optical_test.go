@@ -56,15 +56,27 @@ func TestNkFromPermittivityReplays(t *testing.T) {
 }
 
 func TestPermittivityFromNkReplays(t *testing.T) {
-	f := func(a []float64, _ string) (out[float64], error) { z, e := PermittivityFromNk(a[0], a[1]); return pair(z), e }
-	g := func(a []float32, _ string) (out[float32], error) { z, e := PermittivityFromNk(a[0], a[1]); return pair(z), e }
+	f := func(a []float64, _ string) (out[float64], error) {
+		z, e := PermittivityFromNk(a[0], a[1])
+		return pair(z), e
+	}
+	g := func(a []float32, _ string) (out[float32], error) {
+		z, e := PermittivityFromNk(a[0], a[1])
+		return pair(z), e
+	}
 	replayFunction(t, "permittivity_from_nk", report{Rows: 13, ErrorRows: 7, XRows: 6}, f)
 	replayFunction(t, "permittivity_from_nk", report{Rows: 13, ErrorRows: 7, XRows: 6}, g)
 }
 
 func TestAbsorptionCoefficientReplays(t *testing.T) {
-	f := func(a []float64, _ string) (out[float64], error) { y, e := AbsorptionCoefficient(a[0], a[1]); return one(y), e }
-	g := func(a []float32, _ string) (out[float32], error) { y, e := AbsorptionCoefficient(a[0], a[1]); return one(y), e }
+	f := func(a []float64, _ string) (out[float64], error) {
+		y, e := AbsorptionCoefficient(a[0], a[1])
+		return one(y), e
+	}
+	g := func(a []float32, _ string) (out[float32], error) {
+		y, e := AbsorptionCoefficient(a[0], a[1])
+		return one(y), e
+	}
 	replayFunction(t, "absorption_coefficient", report{Rows: 15, ErrorRows: 7, XRows: 8}, f)
 	replayFunction(t, "absorption_coefficient", report{Rows: 15, ErrorRows: 8, XRows: 7}, g)
 }
