@@ -26,11 +26,8 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, 
     }
 }
 
-fn numbers(s: &str) -> Vec<f64> {
-    s.split(',').map(|v| v.parse().unwrap()).collect()
-}
-
 fn replay<T: Float>(text: &str) -> [[usize; 3]; 3] {
+    let numbers = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
     let mut counts = [[0; 3]; 3];
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(
@@ -83,19 +80,6 @@ fn replay<T: Float>(text: &str) -> [[usize; 3]; 3] {
             assert!(y[1] < 0.0, "route P: {line}");
         }
     }
-    counts
-}
-
-#[test]
-fn fixture_routes_f64_and_f32() {
-    let a = replay::<f64>(include_str!("data/cauchy_derivatives.tsv"));
-    let b = replay::<f32>(include_str!("data/cauchy_derivatives_f32.tsv"));
-    assert_eq!(a, [[31, 16, 15], [23, 11, 12], [30, 17, 13]]);
-    assert_eq!(b, [[31, 17, 14], [23, 11, 12], [30, 17, 13]]);
-}
-
-#[test]
-fn central_differences_agree() {
     for name in [
         "cauchy_derivatives",
         "conrady_derivatives",
@@ -119,30 +103,30 @@ fn central_differences_agree() {
             assert!(((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs());
         }
     }
+    for name in ["cauchy", "conrady", "herzberger"] {
+        let report = common::replay::<T, _>(name, |a, _| {
+            evaluate(&format!("{name}_derivatives"), a)
+                .0
+                .map(|y| common::one(y[0]))
+        });
+        assert!(report.counts().0 >= 20);
+    }
+    let d = cauchy_derivatives(
+        T::MIN_POSITIVE,
+        T::from_f64(1.5),
+        &[[T::from_f64(0.25), T::ZERO], [T::from_f64(0.5), T::ONE]],
+    )
+    .unwrap();
+    assert_eq!(d.map(Float::to_f64), [1.75, 0.5, 0.0]);
+    counts
 }
 
 mod common;
 
 #[test]
-fn original_fixtures_keep_their_index_values() {
-    fn check<T: Float>() {
-        for name in ["cauchy", "conrady", "herzberger"] {
-            let report = common::replay::<T, _>(name, |a, _| {
-                evaluate(&format!("{name}_derivatives"), a)
-                    .0
-                    .map(|y| common::one(y[0]))
-            });
-            assert!(report.counts().0 >= 20);
-        }
-    }
-    check::<f64>();
-    check::<f32>();
-}
-
-#[test]
-fn zero_and_unit_powers_do_not_evaluate_singular_derivative_powers() {
-    let d = cauchy_derivatives(f64::MIN_POSITIVE, 1.5, &[[0.25, 0.0], [0.5, 1.0]]).unwrap();
-    assert_eq!(d, [1.75, 0.5, 0.0]);
-    let d = cauchy_derivatives(f32::MIN_POSITIVE, 1.5, &[[0.25, 0.0], [0.5, 1.0]]).unwrap();
-    assert_eq!(d, [1.75, 0.5, 0.0]);
+fn fixture_routes_f64_and_f32() {
+    let a = replay::<f64>(include_str!("data/cauchy_derivatives.tsv"));
+    let b = replay::<f32>(include_str!("data/cauchy_derivatives_f32.tsv"));
+    assert_eq!(a, [[31, 16, 15], [23, 11, 12], [30, 17, 13]]);
+    assert_eq!(b, [[31, 17, 14], [23, 11, 12], [30, 17, 13]]);
 }
