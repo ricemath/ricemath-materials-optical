@@ -1,6 +1,7 @@
 package materialsoptical
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 	"unicode"
@@ -89,11 +90,7 @@ func loaderNumbers(text string, out []float64) (int, error) {
 			return 0, textError("bad number")
 		}
 		v, e := strconv.ParseFloat(word, 64)
-		if e != nil && !isFinite(v) {
-			if n, ok := e.(*strconv.NumError); !ok || n.Err != strconv.ErrRange {
-				return 0, textError("bad number")
-			}
-		} else if e != nil {
+		if e != nil && !errors.Is(e, strconv.ErrRange) {
 			return 0, textError("bad number")
 		}
 		if e = check("text", v, finiteRule); e != nil {
