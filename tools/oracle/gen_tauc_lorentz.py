@@ -55,7 +55,7 @@ def closed(args: list[mp.mpf]) -> tuple[list[mp.mpf], list[mp.mpf]]:
 
 
 def spectral(x: mp.mpf | float, g: mp.mpf | float, c: mp.mpf | float) -> mp.mpf | float:
-    """Normalized absorption numerator shared by the two numerical KK integrals."""
+    """Return the normalized absorption numerator for the two numerical KK integrals."""
     return (x - g) ** 2 / ((x * x - 1) ** 2 + c * c * x * x)
 
 
