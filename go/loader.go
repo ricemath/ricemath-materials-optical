@@ -28,11 +28,7 @@ func (p *loader) reject(bad bool, reason string) {
 }
 
 func loaderLines(text string) []string {
-	lines := strings.Split(text, "\n")
-	for i, s := range lines {
-		lines[i] = strings.TrimSuffix(s, "\r")
-	}
-	return lines
+	return strings.Split(strings.TrimSuffix(strings.ReplaceAll(text, "\r\n", "\n"), "\r"), "\n")
 }
 
 func loaderIndent(s string) int {
@@ -89,12 +85,7 @@ func (p *loader) numbers(text string, out []float64) int {
 		}
 		v, e := strconv.ParseFloat(word, 64)
 		p.reject(e != nil && !errors.Is(e, strconv.ErrRange), "bad number")
-		if p.err == nil {
-			p.err = check("text", v, finiteRule)
-		}
-		if p.err != nil {
-			return 0
-		}
+		p.reject(!isFinite(v), "must be finite")
 		out[i] = v
 	}
 	return len(words)
@@ -134,9 +125,7 @@ func ParseFormula[T Float](text string) (FormulaEntry[T], error) {
 		return entry, p.err
 	}
 	entry.Formula, entry.Count, entry.References = number[0]-'0', n, loaderReferences(text)
-	for i, v := range limits {
-		entry.RangeUm[i] = fromF64[T](v)
-	}
+	entry.RangeUm = [2]T{fromF64[T](limits[0]), fromF64[T](limits[1])}
 	for i, v := range c {
 		entry.Coefficients[i] = fromF64[T](v)
 	}
@@ -166,9 +155,6 @@ func ParseTabulated[T Float](text string, out [][3]T) (int, error) {
 		var row [3]float64
 		p.reject(p.numbers(s, row[:]) != columns, "wrong column count")
 		p.reject(len(rows) > 0 && row[0] <= rows[len(rows)-1][0], "wavelengths must increase")
-		if p.err != nil {
-			return 0, p.err
-		}
 		rows = append(rows, row)
 	}
 	p.reject(len(rows) == 0, "no rows")

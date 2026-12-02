@@ -8,30 +8,33 @@ import (
 	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
 )
 
-func formsEvaluate[T Float](name string, a []T) (T, [3]T, error) {
+func formsEvaluate[T Float](name string, a []T) (T, [3]T, error, error) {
 	var n T
 	var d [3]T
-	var e error
+	var base, e error
 	switch name {
 	case "gas":
-		n, _ = Gas(a[0], a[1], rowsOf[T, [2]T](a[2:]))
+		n, base = Gas(a[0], a[1], rowsOf[T, [2]T](a[2:]))
 		d, e = GasDerivatives(a[0], a[1], rowsOf[T, [2]T](a[2:]))
 	case "retro":
-		n, _ = Retro(a[0], [4]T(a[1:]))
+		n, base = Retro(a[0], [4]T(a[1:]))
 		d, e = RetroDerivatives(a[0], [4]T(a[1:]))
 	default:
-		n, _ = Exotic(a[0], [6]T(a[1:]))
+		n, base = Exotic(a[0], [6]T(a[1:]))
 		d, e = ExoticDerivatives(a[0], [6]T(a[1:]))
 	}
-	return n, d, e
+	return n, d, base, e
 }
 
 func replayForms[T Float](t *testing.T) {
 	t.Helper()
 	for _, name := range []string{"gas", "retro", "exotic"} {
 		r := replay[T](t, name, func(a []T, _ string) (out[T], error) {
-			n, d, e := formsEvaluate(name, a)
-			require(t, math.Float64bits(float64(n)) == math.Float64bits(float64(d[0])), name, a)
+			n, d, base, e := formsEvaluate(name, a)
+			require(t, (base == nil) == (e == nil) && math.Float64bits(float64(n)) == math.Float64bits(float64(d[0])), name, a)
+			if base != nil {
+				return one(n), base
+			}
 			return one(n), e
 		})
 		t.Logf("%s: %+v", name, r)
@@ -41,9 +44,9 @@ func replayForms[T Float](t *testing.T) {
 	s := replayState{last: make(map[string][2]float64)}
 	require(t, len(table.Rows) == 24, len(table.Rows))
 	for _, r := range table.Rows {
-		n, d, e := formsEvaluate(strings.TrimSuffix(r[0], "_derivatives"), arguments[T](r[1]))
+		n, d, base, e := formsEvaluate(strings.TrimSuffix(r[0], "_derivatives"), arguments[T](r[1]))
 		if r[2] != "-" {
-			require(t, errorMatches(r[2], e), r, e)
+			require(t, errorMatches(r[2], e) && errorMatches(r[2], base), r, e)
 			continue
 		}
 		require(t, e == nil && math.Float64bits(float64(n)) == math.Float64bits(float64(d[0])), r, e)
