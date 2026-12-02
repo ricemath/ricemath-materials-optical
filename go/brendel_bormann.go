@@ -10,12 +10,8 @@ import "math"
 // positive; omegaP, f0, gamma0, w, g nonnegative; all values finite.
 // Oscillator errors name oscillators. NoValueError means a nonfinite result.
 func BrendelBormann[T Float](omega, omegaP, f0, gamma0 T, oscillators [][4]T) (Complex[T], error) {
-	for _, v := range []struct {
-		name string
-		v    T
-		r    rule
-	}{{"omega", omega, positive}, {"omega_p", omegaP, nonNegative}, {"f0", f0, nonNegative}, {"gamma0", gamma0, nonNegative}} {
-		if err := check(v.name, v.v, v.r); err != nil {
+	for i, v := range []T{omega, omegaP, f0, gamma0} {
+		if err := check([...]string{"omega", "omega_p", "f0", "gamma0"}[i], v, [...]rule{positive, nonNegative, nonNegative, nonNegative}[i]); err != nil {
 			return Complex[T]{}, err
 		}
 	}
@@ -39,11 +35,8 @@ func BrendelBormann[T Float](omega, omegaP, f0, gamma0 T, oscillators [][4]T) (C
 		prefactor := NewComplex(T(0), sqrt(fromF64[T](math.Pi))*f*omegaP*omegaP/(2*width)).div(a)
 		eps = eps.add(prefactor.mul(faddeeva(minus).add(faddeeva(plus))))
 	}
-	if err := finite(eps.Re); err != nil {
-		return Complex[T]{}, err
-	}
-	if err := finite(eps.Im); err != nil {
-		return Complex[T]{}, err
+	if !eps.IsFinite() {
+		return Complex[T]{}, finite(fromF64[T](math.Inf(1)))
 	}
 	return eps, nil
 }
