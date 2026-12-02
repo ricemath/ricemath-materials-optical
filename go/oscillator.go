@@ -30,7 +30,7 @@ func Lorentz[T Float](omega T, epsInf T, oscillators [][3]T) (Complex[T], error)
 	if e := checkArguments([]string{"omega", "eps_inf"}, []T{omega, epsInf}, []rule{positive, finiteRule}); e != nil {
 		return Complex[T]{}, e
 	}
-	if e := checkRows("oscillators", oscillators, oscillatorRules); e != nil {
+	if e := checkRows[T]("oscillators", oscillators, oscillatorRules); e != nil {
 		return Complex[T]{}, e
 	}
 	eps := ComplexReal(epsInf)
@@ -49,10 +49,10 @@ func DrudeLorentz[T Float](omega T, omegaP T, f0 T, gamma0 T, oscillators [][3]T
 	if e := checkArguments([]string{"omega", "omega_p", "f0", "gamma0"}, []T{omega, omegaP, f0, gamma0}, []rule{positive, nonNegative, nonNegative, nonNegative}); e != nil {
 		return Complex[T]{}, e
 	}
-	if e := checkRows("oscillators", oscillators, oscillatorRules); e != nil {
+	if e := checkRows[T]("oscillators", oscillators, oscillatorRules); e != nil {
 		return Complex[T]{}, e
 	}
-	z := ComplexReal(T(f0*T(omegaP/omega)) * omegaP).div(NewComplex(omega, gamma0))
+	z :=ComplexReal(T(f0*T(omegaP/omega)) * omegaP).div(NewComplex(omega, gamma0))
 	eps := ComplexReal(T(1)).sub(z)
 	p2 := omegaP * omegaP
 	for _, o := range oscillators {
