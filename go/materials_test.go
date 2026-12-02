@@ -15,6 +15,7 @@ func materialRow[T Float](_ []T, s string) (out[T], error) {
 	}
 	return out[T]{Text: text}, nil
 }
+
 func findRow[T Float](_ []T, s string) (out[T], error) {
 	text := "none"
 	if m := Find(unescape(s)); m != nil {
@@ -26,10 +27,12 @@ func findRow[T Float](_ []T, s string) (out[T], error) {
 	}
 	return out[T]{Text: text}, nil
 }
+
 func refractiveIndexRow[T Float](a []T, s string) (out[T], error) {
 	v, e := RefractiveIndex(NewMaterial(index(s)), a[1])
 	return one(v), e
 }
+
 func materialReplays[T Float](t *testing.T) {
 	replayFunction(t, "material", report{Rows: 14}, materialRow[T])
 	replayFunction(t, "find", report{Rows: 18}, findRow[T])
@@ -61,6 +64,7 @@ func TestNewMaterialLookupRoundTrips(t *testing.T) {
 	}
 	require(t, Find("") == nil)
 }
+
 func materialDispersion[T Float](t *testing.T) {
 	for i := 0; i < 13; i++ {
 		m := NewMaterial(i)
@@ -76,6 +80,7 @@ func materialDispersion[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestMaterialSolidsHaveNormalDispersion(t *testing.T) {
 	materialDispersion[float64](t)
 	materialDispersion[float32](t)
@@ -101,6 +106,7 @@ func TestRefractiveIndexRangeChecksUseOriginalEndpoints(t *testing.T) {
 		}
 	}
 }
+
 func TestRefractiveIndexValidationAndModelErrors(t *testing.T) {
 	m := Material{Formula: 1, RangeUm: [2]float64{0, 2}, Coefficients: make([]float64, 18)}
 	_, e := RefractiveIndex(&m, math.NaN())
