@@ -120,3 +120,29 @@ fn central_differences_agree() {
         }
     }
 }
+
+mod common;
+
+#[test]
+fn original_fixtures_keep_their_index_values() {
+    fn check<T: Float>() {
+        for name in ["cauchy", "conrady", "herzberger"] {
+            let report = common::replay::<T, _>(name, |a, _| {
+                evaluate(&format!("{name}_derivatives"), a)
+                    .0
+                    .map(|y| common::one(y[0]))
+            });
+            assert!(report.counts().0 >= 20);
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}
+
+#[test]
+fn zero_and_unit_powers_do_not_evaluate_singular_derivative_powers() {
+    let d = cauchy_derivatives(f64::MIN_POSITIVE, 1.5, &[[0.25, 0.0], [0.5, 1.0]]).unwrap();
+    assert_eq!(d, [1.75, 0.5, 0.0]);
+    let d = cauchy_derivatives(f32::MIN_POSITIVE, 1.5, &[[0.25, 0.0], [0.5, 1.0]]).unwrap();
+    assert_eq!(d, [1.75, 0.5, 0.0]);
+}
