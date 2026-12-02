@@ -1,0 +1,24 @@
+name: forms_derivatives
+module: forms
+status: implemented
+row: MATOPT-FORMULA-6-8-9-DERIVATIVES
+functions: [gas_derivatives, retro_derivatives, exotic_derivatives]
+summary: "Formula 6, 8 and 9 index and first two wavelength derivatives; base validation and index bits preserved"
+fixture: ../data/forms_derivatives.tsv gas_derivatives
+formula: "Gas u=lambda^-2, u'=-2u/lambda, u''=6u/lambda^2, differentiate b/(c-u); retro differentiate r then s=(1+2r)/(1-r); exotic differentiate C2/d+C4*e/g; square-root chain dn=s'/(2n), d2n=(s''-2dn^2)/(2n)"
+range_note: "Test numbers, lambda 0.2 to 20, 2^-20 from poles, constants, invalid inputs, poles and derivative overflow; inverse wavelength units"
+citations:
+  - source: "refractiveindex.info formulas 6, 8 and 9 as recalled in the base spec; differentiated algebraically"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Explicit derivatives at 200 bits; S: independent base mpmath.diff at 100 digits within 1e-30 scale; k power of two >=16 and >=4 times float mirror error"
+    test: tests/forms_derivatives.rs
+  - route: X
+    what: "Independent numpy float64 rational derivatives within 1e-9 scale"
+    test: tests/forms_derivatives.rs
+  - route: P
+    what: "Given smooth models, when differentiated, then match base bits and central differences; given oracle rows and base errors, when replayed, then match O, X, input precedence and NoValue; derivative overflow returns NoValue"
+    test: tests/forms_derivatives.rs
+types: [f32, f64]
