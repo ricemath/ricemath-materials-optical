@@ -42,9 +42,7 @@ func TestNewMaterialLookupRoundTrips(t *testing.T) {
 		m := NewMaterial(i)
 		require(t, m != nil, i)
 		require(t, Find(m.Name) != nil && Find(m.Name).Name == m.Name, i)
-		for _, s := range []string{strings.ToUpper(m.Name), " " + m.Name, m.Name + " "} {
-			require(t, Find(s) == nil, s)
-		}
+		checkEach(t, []string{strings.ToUpper(m.Name), " " + m.Name, m.Name + " "}, func(s string) bool { return Find(s) == nil })
 		for j := 0; j < i; j++ {
 			require(t, NewMaterial(j).Name != m.Name, m.Name)
 		}
@@ -59,7 +57,7 @@ func materialProperties[T Float](t *testing.T) {
 	for i := 0; i < 13; i++ {
 		m := NewMaterial(i)
 		lo, hi := m.RangeUm[0], m.RangeUm[1]
-		for _, v := range []T{T(lo), T(hi), T(lo - 0x1p-22*lo), T(hi + 0x1p-22*hi), T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), 0, -1} {
+		for _, v := range []T{T(lo), T(hi), T(lo - forType[T](0x1p-22, 0x1p-52)*lo), T(hi + forType[T](0x1p-22, 0x1p-52)*hi), T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), 0, -1} {
 			_, e := RefractiveIndex(m, v)
 			inside := lo <= float64(v) && float64(v) <= hi
 			require(t, (e == nil) == inside && (inside || errorMatches("InvalidInput:lambda_um", e)), m.Name, v, e)

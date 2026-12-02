@@ -5,10 +5,9 @@ import (
 	"slices"
 )
 
-// InterpolateNk linearly interpolates n+i*k at lambda in the wavelength unit of
-// table rows [wavelength,n,k], using FMA. InvalidInputError names lambda for a
-// nonpositive, nonfinite, or exterior wavelength, or table for invalid rows,
-// fewer than two rows, or wavelengths that do not increase strictly.
+// InterpolateNk uses FMA to interpolate n+i*k in table rows [wavelength,n,k].
+// Lambda and table wavelengths share a unit. InvalidInputError names lambda for
+// invalid or exterior wavelengths, or table for invalid, short, or unordered rows.
 func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 	if err := check("lambda", lambda, positive); err != nil {
 		return Complex[T]{}, err

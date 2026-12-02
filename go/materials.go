@@ -1,7 +1,8 @@
 package materialsoptical
 
-// Material holds paper coefficients for a refractiveindex.info formula and its wavelength range.
-// RefractiveIndex reports InvalidInputError for wavelengths outside RangeUm or invalid coefficients.
+import "slices"
+
+// Material holds formula coefficients and a micrometre range; RefractiveIndex checks both.
 type Material struct {
 	Name         string     // Exact lookup name.
 	Formula      uint8      // Refractiveindex.info formula number (1 to 9).
@@ -34,19 +35,13 @@ func NewMaterial(index int) *Material {
 		return nil
 	}
 	m := materials[index]
-	m.Coefficients = append([]float64(nil), m.Coefficients...)
+	m.Coefficients = slices.Clone(m.Coefficients)
 	return &m
 }
 
-// Find returns a formula record by exact name, or nil if absent. RangeUm uses
-// micrometres. Returned records may be edited without changing the built-in data.
+// Find returns an independent formula record by exact name (micrometre range), or nil.
 func Find(name string) *Material {
-	for i := range materials {
-		if materials[i].Name == name {
-			return NewMaterial(i)
-		}
-	}
-	return nil
+	return NewMaterial(slices.IndexFunc(materials[:], func(m Material) bool { return m.Name == name }))
 }
 
 // RefractiveIndex evaluates the material formula at lambdaUm in micrometres.
