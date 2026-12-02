@@ -35,3 +35,14 @@ func TestEvaluateValidationOrderAndModelErrors(t *testing.T) {
 		require(t, errName(e1) == errName(e2) && bits(got) == bits(want), c, e1, e2)
 	}
 }
+
+func TestEvaluateNonfiniteTermWeights(t *testing.T) {
+	for _, f := range []uint8{1, 2, 3, 5, 6} {
+		for _, weight := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			_, e := Evaluate(f, []float64{1, weight, 0}, 1)
+			require(t, errName(e) == "terms", f, weight, e)
+			_, e = Evaluate(f, []float32{1, float32(weight), 0}, 1)
+			require(t, errName(e) == "terms", f, weight, e)
+		}
+	}
+}
