@@ -8,8 +8,7 @@ import (
 	"unicode"
 )
 
-// FormulaEntry holds formula 1–9, its um range, zero-padded C1–C17 and inline references.
-// ParseFormula reports malformed fields as InvalidInputError naming text.
+// FormulaEntry holds formula 1–9, its um range, zero-padded C1–C17 and inline references; ParseFormula rejects malformed text with InvalidInputError.
 type FormulaEntry[T Float] struct {
 	Formula      uint8  // Formula number, 1 through 9.
 	RangeUm      [2]T   // Positive increasing wavelength interval in micrometres.
@@ -18,7 +17,6 @@ type FormulaEntry[T Float] struct {
 	References   string // First inline REFERENCES value, borrowed from the input.
 }
 
-// loader keeps the first error while parsing independent fields in signature order.
 type loader struct{ err error }
 
 func (p *loader) reject(bad bool, reason string) {
@@ -107,18 +105,15 @@ func loaderReferences(text string) string {
 	return ""
 }
 
-// ParseFormula reads formula 1–9, a positive increasing um range and 1–17 finite f64 coefficients converted to T.
-// Malformed or missing fields return InvalidInputError naming text; unused coefficients are zero.
+// ParseFormula reads formula 1–9, a positive increasing um range and 1–17 finite f64 coefficients converted to T; malformed or missing fields return InvalidInputError naming text; unused coefficients are zero.
 func ParseFormula[T Float](text string) (FormulaEntry[T], error) {
-	var p loader
-	var entry FormulaEntry[T]
+	p, entry := loader{}, FormulaEntry[T]{}
 	kind, body := p.item(text, true)
 	number := strings.TrimSpace(strings.TrimPrefix(kind, "formula "))
 	p.reject(len(number) != 1 || number[0] < '1' || number[0] > '9', "bad formula number")
-	var limits [2]float64
+	limits, c := [2]float64{}, [17]float64{}
 	n := p.numbers(p.key(body, "wavelength_range:"), limits[:])
 	p.reject(n != 2 || limits[0] <= 0 || limits[1] <= limits[0], "bad wavelength range")
-	var c [17]float64
 	n = p.numbers(p.key(body, "coefficients:"), c[:])
 	p.reject(n == 0, "no coefficients")
 	if p.err != nil {
@@ -133,8 +128,7 @@ func ParseFormula[T Float](text string) (FormulaEntry[T], error) {
 }
 
 // ParseTabulated reads [wavelength,n,k] rows in um; n tables get k=0. Finite f64 numbers convert to T.
-// InvalidInputError names text for malformed rows or nonincreasing wavelengths, or out for insufficient capacity.
-// All text validation precedes writes and capacity checks.
+// InvalidInputError names text for malformed rows or nonincreasing wavelengths, or out for insufficient capacity; text validation precedes writes and capacity checks.
 func ParseTabulated[T Float](text string, out [][3]T) (int, error) {
 	var p loader
 	kind, body := p.item(text, false)

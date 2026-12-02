@@ -19,8 +19,7 @@ func formsSquare[T Float](s T) (T, error) {
 	return sqrt(s), e
 }
 
-// Gas returns formula 6, n=1+a+sum(b/(c-lambda^-2)), in coefficient wavelength units.
-// InvalidInputError names lambda (positive), a or terms (finite); NoValueError reports poles or a nonfinite/nonpositive index.
+// Gas returns formula 6, n=1+a+sum(b/(c-lambda^-2)), in coefficient wavelength units; InvalidInputError names lambda (positive), a/terms (finite), and NoValueError reports poles or nonfinite/nonpositive n.
 func Gas[T Float](lambda T, a T, terms [][2]T) (T, error) {
 	if e := checkArguments([]string{"lambda", "a"}, []T{lambda, a}, []rule{positive, finiteRule}); e != nil {
 		return 0, e
@@ -39,8 +38,7 @@ func Gas[T Float](lambda T, a T, terms [][2]T) (T, error) {
 	return positiveIndex(1 + m)
 }
 
-// Retro returns formula 8, n=sqrt((1+2*r)/(1-r)), r=c1+c2*lambda^2/(lambda^2-c3)+c4*lambda^2, in um.
-// InvalidInputError names lambda (positive) or c (finite); NoValueError reports poles, r>=1 or nonfinite/nonpositive n^2.
+// Retro returns formula 8, n=sqrt((1+2*r)/(1-r)), r=c1+c2*lambda^2/(lambda^2-c3)+c4*lambda^2, in um; InvalidInputError names lambda (positive) or c (finite), and NoValueError reports poles, r>=1 or nonfinite/nonpositive n^2.
 func Retro[T Float](lambda T, c [4]T) (T, error) {
 	if e := formsCheck(lambda, c[:]); e != nil {
 		return 0, e
@@ -56,8 +54,7 @@ func Retro[T Float](lambda T, c [4]T) (T, error) {
 	return formsSquare((1 + T(2*r)) / (1 - r))
 }
 
-// Exotic returns formula 9, n=sqrt(c1+c2/(lambda^2-c3)+c4*(lambda-c5)/((lambda-c5)^2+c6)), in um.
-// InvalidInputError names lambda (positive) or c (finite); NoValueError reports poles or nonfinite/nonpositive n^2.
+// Exotic returns formula 9, n=sqrt(c1+c2/(lambda^2-c3)+c4*(lambda-c5)/((lambda-c5)^2+c6)), in um; InvalidInputError names lambda (positive) or c (finite), and NoValueError reports poles or nonfinite/nonpositive n^2.
 func Exotic[T Float](lambda T, c [6]T) (T, error) {
 	if e := formsCheck(lambda, c[:]); e != nil {
 		return 0, e
@@ -80,10 +77,8 @@ func GasDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
 	if e != nil {
 		return [3]T{}, e
 	}
-	u := 1 / (lambda * lambda)
-	up := -2 * u / lambda
-	upp := 6 * (u / lambda) / lambda
-	var dn, d2n T
+	u, dn, d2n := 1/(lambda*lambda), T(0), T(0)
+	up, upp := -2*u/lambda, 6*(u/lambda)/lambda
 	for _, row := range terms {
 		if abs(row[0]) <= 0 {
 			continue
@@ -119,8 +114,7 @@ func ExoticDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	if err != nil {
 		return [3]T{}, err
 	}
-	d := fma(lambda, lambda, -c[2])
-	e := lambda - c[4]
+	d, e := fma(lambda, lambda, -c[2]), lambda-c[4]
 	g := T(e*e) + c[5]
 	q := (c[1] / d) / d
 	t := (c[3] / g) / g
