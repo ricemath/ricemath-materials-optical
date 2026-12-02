@@ -120,18 +120,15 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
 /// Adjacent logarithms are gathered at nodes; `(energy-x) ln|energy-x|` is zero at a node.
 ///
 /// # Usage
-///
 /// Supply at least two rows with positive, strictly increasing energies and nonnegative loss.
 /// `energy` must be positive and finite; `eps_inf` must be finite. Rules are checked in that
 /// order, then all rows, the row count, and strict ordering, before evaluation.
 ///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] naming `energy`, `eps_inf` or `table` for a broken rule.
 /// Returns [`Error::NoValue`] at a table endpoint with positive loss, or for a nonfinite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_materials_optical::tabulated::kk_eps1;
 /// let table = [[1.0_f64, 0.0], [2.0, 1.0], [3.0, 0.0]]; // Test numbers.
@@ -139,7 +136,6 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
 /// ```
 ///
 /// # See also
-///
 /// [`interpolate_nk`] interpolates refractive indices rather than transforming loss.
 pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, Error> {
     use crate::error::{finite, no_value};

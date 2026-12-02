@@ -25,26 +25,26 @@ CASES += [[1.0, math.nan, *TABLE], [1.0, 1.0], [1.0, 1.0, 1.0, 0.0],
           [1.0, 1.0, 1.0, 0.0, 1.0, 1.0],
           [1.0 + 2**-20, 0.0, 1.0, 1e308, 2.0, 1e308]]
 
-
 def nodes(args: list[Mpf]) -> tuple[Mpf, Mpf]:
     """Route O and rounded-operation mirror: gathered endpoint logarithms."""
     e, bg, *flat = args
     rows = list(zip(flat[::2], flat[1::2], strict=True))
     terms, previous = [rows[-1][1] - rows[0][1]], mp.mpf(0)
+    magnitude = abs(terms[0])
     for i, (x, y) in enumerate(rows):
         slope = ((rows[i+1][1] - y) / (rows[i+1][0] - x)) if i+1 < len(rows) else 0
         loss = -y if i == 0 else y if i+1 == len(rows) else 0
         change = previous - slope
         a, b = (loss + change * (e-x)) / 2, (loss - change * (x+e)) / 2
-        terms.append((a * mp.log(abs(x-e)) if a else 0) +
-                     (b * mp.log(x+e) if b else 0))
+        left, right = a * mp.log(abs(x-e)) if a else 0, b * mp.log(x+e) if b else 0
+        terms.append(left + right)
+        magnitude += abs(left) + abs(right)
         previous = slope
-    factor = 2 / mp.pi
+    factor = 2 / +mp.pi
     total = sum(terms)
     with mp.workprec(2 * mp.mp.prec):
         result = bg + factor * total
-    return +result, abs(bg) + abs(factor) * sum(map(abs, terms))
-
+    return +result, abs(bg) + abs(factor) * magnitude
 
 def integral(args: list[Mpf]) -> Mpf:
     """Route S: quadrature of the defining integrand, with its singularity removed."""
@@ -67,7 +67,6 @@ def integral(args: list[Mpf]) -> Mpf:
         value += ge * mp.log(abs((rows[-1][0]-e)/(rows[0][0]-e)))
     return bg + 2/mp.pi*value
 
-
 def external(args: list[float]) -> float:
     """Route X: per-segment quad; merge adjacent segments at an interior node pole."""
     e, bg, *flat = args
@@ -85,7 +84,6 @@ def external(args: list[float]) -> float:
         else:
             value += quad(lambda x: g(x)/(x-e), a, b, epsabs=1e-11)[0]
     return bg + 2/math.pi*value
-
 
 def generate(bits: int, date: str) -> str:
     """Validate routes and write per-row power-of-two bounds and ordered errors."""
@@ -131,7 +129,6 @@ def generate(bits: int, date: str) -> str:
                 values = [str(float(out)), str(float(scale)), str(k), str(x)]
         lines.append("\t".join(["kk_eps1", text, error or "-", *values, "-", "-"]))
     return "\n".join(lines) + "\n"
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
