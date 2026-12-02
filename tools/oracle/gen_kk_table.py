@@ -89,10 +89,10 @@ def external(args: list[float]) -> float:
 
 def generate(bits: int, date: str) -> str:
     """Validate routes and write per-row power-of-two bounds and ordered errors."""
-    lines = [f"# gen_kk_table.py v1; {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-             "# O:200 bits; S:quad/1e-20 scale; X:Cauchy quad/1e-8 scale; P:Rust; "
-             "k:pow2 >= max(16,4 mirror error); bound k(eps scale+tiny)",
+    lines = [(f"# gen_kk_table.py v1; {date}; Python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}"),
+             ("# O:200 bits; S:quad/1e-20 scale; X:Cauchy quad/1e-8 scale; P:Rust; "
+             "k:pow2 >= max(16,4 mirror error); bound k(eps scale+tiny)"),
              "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
     for raw in CASES:
         with np.errstate(over="ignore"):

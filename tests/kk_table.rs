@@ -19,7 +19,7 @@ fn replay<T: Float>(text: &str) {
             errors += 1;
             match result.unwrap_err() {
                 Error::InvalidInput { name, .. } => {
-                    assert_eq!(f[2], format!("InvalidInput:{name}"))
+                    assert_eq!(f[2], format!("InvalidInput:{name}"));
                 }
                 Error::NoValue { .. } => assert_eq!(f[2], "NoValue"),
                 other => panic!("unexpected error: {other}"),
@@ -47,6 +47,18 @@ fn replay<T: Float>(text: &str) {
 /// Given generated f64/f32 rows, when replayed, then every O/X bound and error holds.
 #[test]
 fn oracle_replays() {
+    // Replay the unchanged interpolation API as a control for the extended module.
+    assert_eq!(
+        common::replay::<f64, _>("interpolate_nk", |a, _| {
+            ricemath_materials_optical::tabulated::interpolate_nk(
+                a[0],
+                &common::rows_of::<_, 3>(&a[1..]),
+            )
+            .map(common::pair)
+        })
+        .counts(),
+        (21, 10, 11)
+    );
     replay::<f64>(include_str!("data/kk_table.tsv"));
     replay::<f32>(include_str!("data/kk_table_f32.tsv"));
 }
