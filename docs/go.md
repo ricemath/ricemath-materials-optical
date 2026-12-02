@@ -2,9 +2,8 @@
 
 ## Status
 
-The pure Go port covers every public Rust function. It is not published.
-The embedded material data has the same release checks as the Rust crate; see
-[the release checklist](release-checklist-0.1.md).
+Every public Rust function has a pure Go port. It is not published.
+Material data shares the Rust crate's [release checks](release-checklist-0.1.md).
 
 | Go row | Status |
 |---|---|
@@ -19,11 +18,9 @@ The embedded material data has the same release checks as the Rust crate; see
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-materials-optical-rust/go`
-and the package name is `materialsoptical`. Go 1.24 or newer is required.
-The module uses the standard library only, with no third-party dependencies.
-Use it from a local clone. In your application's `go.mod`, use a `replace`
-line pointing to the clone's `go` directory (adjust the relative path):
+Module `github.com/ricemath/ricemath-materials-optical-rust/go`, package `materialsoptical`,
+requires Go 1.24 or newer and uses the standard library only.
+Use a clone with a `replace` line in your application's `go.mod` (adjust the path):
 
 ```go
 module example.com/optics
@@ -43,17 +40,14 @@ import "github.com/ricemath/ricemath-materials-optical-rust/go"
 
 ## API
 
-Calculations support `float32` and `float64` through the generic type set
-`Float` (`~float32 | ~float64`), including named types with those underlying
-types. Use one precision for all numeric arguments in a call; for example,
-`Cauchy[float32](...)` selects single precision. Fallible functions return
-`(value, error)`; check the error before using the value.
+The type set `Float` (`~float32 | ~float64`) supports both precisions and named types.
+Use one precision per call; `Cauchy[float32](...)` selects single precision.
+Fallible functions return `(value, error)`; check the error before using the value.
 
-The following table follows the 46-function Rust-to-Go test map. U means the
-wavelength unit of the fitted coefficients, normally micrometres (um) for
-refractiveindex.info. Index n, extinction k and relative permittivity are
-dimensionless. Derivative triples are `[n, dn/dlambda, d2n/dlambda2]`, with
-units 1, U⁻¹ and U⁻². Coefficients carry the units required by their formula.
+The table follows the 46-function Rust-to-Go test map. U is the coefficient wavelength
+unit, normally micrometres (um) for refractiveindex.info. Index n, extinction k and
+relative permittivity are dimensionless. Derivative triples `[n, dn/dlambda, d2n/dlambda2]`
+have units 1, U⁻¹ and U⁻². Coefficients carry the units required by their formula.
 
 | Rust function | Go function | Units and result |
 |---|---|---|
@@ -125,51 +119,40 @@ units 1, U⁻¹ and U⁻². Coefficients carry the units required by their formu
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, materialsoptical.ErrInvalidInput)` or
-`errors.Is(err, materialsoptical.ErrNoValue)` to classify an error, including
-one wrapped with `%w`. Use `errors.As` with a `*InvalidInputError` or
-`*NoValueError` variable to read its details; the error example below shows this.
+Use `errors.Is(err, materialsoptical.ErrInvalidInput)` or
+`errors.Is(err, materialsoptical.ErrNoValue)` to classify errors, including those wrapped
+with `%w`. Use `errors.As` with a `*InvalidInputError` or `*NoValueError` variable for details.
 
-`InvalidInputError` identifies the first invalid argument in signature order,
-with a bad row naming its slice. `NoValueError` reports valid inputs for which
-the model has no finite value, such as a pole, a nonpositive squared real
-index, or a result that overflows the chosen precision.
+`InvalidInputError` names the first invalid argument in signature order; a bad row names
+its slice. `NoValueError` reports a pole, nonpositive squared real index, overflow, or
+another valid input for which the model has no finite value.
 
 The concrete error texts match the Rust `Display` templates exactly:
 
 - `invalid input {name}: {reason}`
 - `no value: {reason}`
 
-The sentinels themselves have the texts `invalid input` and `no value`.
-The detail fields supply the argument name and reason in concrete errors.
+The sentinels' texts are `invalid input` and `no value`.
 
 ## Results and bits
 
-Go functions follow the calculation steps of the Rust code. Go's `math`
-transcendental functions use different algorithms from Rust's `libm`.
-The Go wrappers also evaluate float32 math operations in float64 before
-narrowing to float32, which can introduce double rounding. A Go result can
-therefore differ from the Rust result in the last bits: results are not
+Go follows Rust's calculation steps, but Go's `math` transcendental algorithms differ
+from `libm`. The wrappers compute float32 transcendental operations in float64 before
+narrowing, which can double round. Results can differ in the last bits; they are not
 bit-identical to Rust.
 
-The Go tests hold every replayed result within each fixture row's tolerance,
-using the same bounds as the Rust tests:
-`abs(y - o) <= k * (eps * scale + tiny)`.
-These bounds apply to the tested inputs; they do not establish the experimental
-accuracy of a material fit or a bound for every possible input.
+Go tests hold every replayed result within each fixture row's tolerance, using the same
+bounds as Rust: `abs(y - o) <= k * (eps * scale + tiny)`. These bounds cover tested inputs,
+not experimental accuracy or every possible input.
 
-Products that feed a sum are written `T(x*y) + z` so no architecture fuses
-them into an FMA implicitly. Explicit fused operations use `math.FMA` through
-the type wrapper, matching the places where Rust requests an FMA.
+Products feeding a sum use `T(x*y) + z` to prevent implicit FMA on any architecture.
+Explicit fused operations use `math.FMA` through the type wrapper where Rust requests FMA.
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv`, `values_f32.tsv` and
-`exact.tsv` from the repository root's fixture directory. The first two cover
-float64 and float32 oracle values, errors and independent route X checks;
-exact rows cover text parsing and material lookup. Property tests cover
-identities, limits, validation order and interpolation nodes.
+Tests replay `tests/fixtures/values.tsv`, `values_f32.tsv` and `exact.tsv`: float64/float32
+oracle values, errors, independent route X checks, text parsing and material lookup.
+Property tests cover identities, limits, validation order and interpolation nodes.
 
 Run the complete project gate from the repository root:
 
@@ -177,9 +160,8 @@ Run the complete project gate from the repository root:
 nice -n 10 tools/gate.sh
 ```
 
-The gate uses local, offline Go tooling (`GOTOOLCHAIN=local`, `GOPROXY=off`,
-`GOWORK=off`). Its Go steps run these commands (from `go/` except the
-formatting commands, which run from the root):
+The gate uses offline tooling (`GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`).
+Run these commands from `go/`, except formatters, which run from the root:
 
 ```sh
 go build ./...
@@ -192,10 +174,9 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-`golangci-lint` uses `go/.golangci.yml`. Formatters must print no paths.
-Optional tools print SKIPPED when absent; without a C compiler the gate runs
-Go tests and benchmarks with `CGO_ENABLED=0` instead of the race detector.
-It also builds each of these targets with cgo disabled:
+`golangci-lint` uses `go/.golangci.yml`; formatters must print no paths.
+Missing optional tools print SKIPPED. Without a C compiler, tests and benchmarks use
+`CGO_ENABLED=0`. Cross builds also disable cgo:
 
 ```sh
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build ./...
@@ -206,20 +187,15 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./...
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The last target checks a big-endian architecture. Cross builds compile the
-library; the race test executes on the host. To run just examples and document
-checks from `go/`, use `go test -race -run 'Example|Docs' -v ./...`.
+linux/s390x checks big-endian compilation; race tests execute on the host.
+For examples and document checks, run `go test -race -run 'Example|Docs' -v ./...` from `go/`.
 
 ## Example
 
-These bodies run inside `ExampleBrendelBormann` and `Example_errors` in
-[`go/example_test.go`](../go/example_test.go). They use the import above,
-plus `fmt` and (for errors) `errors`. Inputs are the first good Brendel-Bormann
-row and the first Sellmeier `NoValue` row of the generated `values.tsv`.
-Values print to 10 significant digits. `ExampleCauchy`, `ExampleGas` and
-`ExampleNkFromPermittivity` in that file provide further checked examples.
-The tests keep both code blocks and their combined output below equal to the
-marked examples.
+[`go/example_test.go`](../go/example_test.go) checks these bodies and their combined output.
+They use the import above, `fmt` and `errors`, with the first good Brendel-Bormann row and
+first Sellmeier `NoValue` row of generated `values.tsv`. Values print to 10 significant digits.
+That file also checks `ExampleCauchy`, `ExampleGas` and `ExampleNkFromPermittivity`.
 
 Brendel-Bormann permittivity, with all frequency parameters in one common unit:
 
