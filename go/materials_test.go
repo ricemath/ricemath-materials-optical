@@ -26,23 +26,18 @@ func materialExact[T Float](function string, s string) out[T] {
 	return out[T]{Text: text}
 }
 
-func refractiveIndexRow[T Float](a []T, s string) (out[T], error) {
-	v, e := RefractiveIndex(NewMaterial(index(s)), a[1])
-	return one(v), e
-}
-
 func replayMaterials[T Float](t *testing.T) {
 	replayFunction(t, "material", report{Rows: 14}, func(_ []T, s string) (out[T], error) { return materialExact[T]("material", s), nil })
 	replayFunction(t, "find", report{Rows: 18}, func(_ []T, s string) (out[T], error) { return materialExact[T]("find", s), nil })
 	want := forType[T](report{Rows: 105, ErrorRows: 33, XRows: 72}, report{Rows: 105, ErrorRows: 27, XRows: 78})
-	replayFunction(t, "refractive_index", want, refractiveIndexRow[T])
+	replayFunction(t, "refractive_index", want, func(a []T, s string) (out[T], error) {
+		v, e := RefractiveIndex(NewMaterial(index(s)), a[1])
+		return one(v), e
+	})
 }
 
 // Given generated records and indices, when replayed, then exact records and O/X/P bounds hold.
-func TestMaterialReplays(t *testing.T) {
-	replayMaterials[float64](t)
-	replayMaterials[float32](t)
-}
+func TestMaterialReplays(t *testing.T) { replayMaterials[float64](t); replayMaterials[float32](t) }
 
 // Given all records, when looked up, then names are exact and invalid indices return nil.
 func TestNewMaterialLookupRoundTrips(t *testing.T) {

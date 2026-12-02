@@ -1,6 +1,9 @@
 package materialsoptical
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // InterpolateNk linearly interpolates n+i*k at lambda in the wavelength unit of
 // table rows [wavelength,n,k], using FMA. InvalidInputError names lambda for a
@@ -10,7 +13,7 @@ func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 	if err := check("lambda", lambda, positive); err != nil {
 		return Complex[T]{}, err
 	}
-	if err := checkTable(table, []rule{positive, nonNegative, nonNegative}, "wavelengths"); err != nil {
+	if err := checkTable[T](table, []rule{positive, nonNegative, nonNegative}, "wavelengths"); err != nil {
 		return Complex[T]{}, err
 	}
 	last := table[len(table)-1]
@@ -20,14 +23,10 @@ func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 	if lambda >= last[0] {
 		return NewComplex(last[1], last[2]), nil
 	}
-	for i := 1; i < len(table); i++ {
-		a, b := table[i-1], table[i]
-		if lambda < b[0] {
-			t := (lambda - a[0]) / (b[0] - a[0])
-			return NewComplex(fma(b[1]-a[1], t, a[1]), fma(b[2]-a[2], t, a[2])), nil
-		}
-	}
-	return Complex[T]{}, &InvalidInputError{Name: "lambda", Reason: "must be inside the wavelength range of the table"}
+	i := slices.IndexFunc(table, func(row [3]T) bool { return lambda < row[0] })
+	a, b := table[i-1], table[i]
+	t := (lambda - a[0]) / (b[0] - a[0])
+	return NewComplex(fma(b[1]-a[1], t, a[1]), fma(b[2]-a[2], t, a[2])), nil
 }
 
 // KkEps1 computes epsInf+(2/pi) PV integral x*eps2(x)/(x*x-energy*energy) dx.
@@ -43,20 +42,14 @@ func KkEps1[T Float](energy T, epsInf T, table [][2]T) (T, error) {
 	if err := check("eps_inf", epsInf, finiteRule); err != nil {
 		return 0, err
 	}
-	if err := checkTable(table, []rule{positive, nonNegative}, "energies"); err != nil {
+	if err := checkTable[T](table, []rule{positive, nonNegative}, "energies"); err != nil {
 		return 0, err
 	}
 	first, last := table[0], table[len(table)-1]
 	if (abs(energy-first[0]) <= 0 && first[1] > 0) || (abs(energy-last[0]) <= 0 && last[1] > 0) {
 		return 0, &NoValueError{Reason: "the endpoint integral diverges"}
 	}
-	allZero := true
-	for _, r := range table {
-		if abs(r[1]) > 0 {
-			allZero = false
-		}
-	}
-	if allZero {
+	if !slices.ContainsFunc(table, func(row [2]T) bool { return abs(row[1]) > 0 }) {
 		return epsInf, nil
 	}
 	sum, previous := last[1]-first[1], T(0)
