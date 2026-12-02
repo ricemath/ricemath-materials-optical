@@ -5,13 +5,7 @@ func sellmeierPole() error {
 }
 
 func checkSellmeier1[T Float](lambda, a T, terms [][2]T) error {
-	if e := check("lambda", lambda, positive); e != nil {
-		return e
-	}
-	if e := check("a", a, finiteRule); e != nil {
-		return e
-	}
-	return checkRows[T]("terms", terms, []rule{finiteRule, nonNegative})
+	return checkHead(lambda, a, terms, nonNegative)
 }
 
 func sellmeierFactors[T Float](lambda, c T) (T, T, error) {

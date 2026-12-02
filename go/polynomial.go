@@ -27,6 +27,10 @@ func checkFormula4[T Float](lambda T, c [17]T) error {
 }
 
 func checkPolynomial[T Float](lambda, a T, terms [][2]T) error {
+	return checkHead(lambda, a, terms, finiteRule)
+}
+
+func checkHead[T Float](lambda, a T, terms [][2]T, second rule) error {
 	if e := check("lambda", lambda, positive); e != nil {
 		return e
 	}
