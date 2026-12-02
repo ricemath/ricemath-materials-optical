@@ -7,16 +7,16 @@ import (
 	"testing"
 )
 
-func materialRow[T Float](_ []T, s string) (out[T], error) {
+func materialRow[T Float](s string) out[T] {
 	m := NewMaterial(index(s))
 	text := "none"
 	if m != nil {
 		text = fmt.Sprintf("%s|%d|%s|%s|%s", m.Name, m.Formula, hex(m.Coefficients), hex(m.RangeUm[:]), m.References)
 	}
-	return out[T]{Text: text}, nil
+	return out[T]{Text: text}
 }
 
-func findRow[T Float](_ []T, s string) (out[T], error) {
+func findRow[T Float](s string) out[T] {
 	text := "none"
 	if m := Find(unescape(s)); m != nil {
 		for i := 0; i < 13; i++ {
@@ -25,7 +25,7 @@ func findRow[T Float](_ []T, s string) (out[T], error) {
 			}
 		}
 	}
-	return out[T]{Text: text}, nil
+	return out[T]{Text: text}
 }
 
 func refractiveIndexRow[T Float](a []T, s string) (out[T], error) {
@@ -34,8 +34,8 @@ func refractiveIndexRow[T Float](a []T, s string) (out[T], error) {
 }
 
 func materialReplays[T Float](t *testing.T) {
-	replayFunction(t, "material", report{Rows: 14}, materialRow[T])
-	replayFunction(t, "find", report{Rows: 18}, findRow[T])
+	replayFunction(t, "material", report{Rows: 14}, func(_ []T, s string) (out[T], error) { return materialRow[T](s), nil })
+	replayFunction(t, "find", report{Rows: 18}, func(_ []T, s string) (out[T], error) { return findRow[T](s), nil })
 	want := forType[T](report{Rows: 105, ErrorRows: 33, XRows: 72}, report{Rows: 105, ErrorRows: 27, XRows: 78})
 	replayFunction(t, "refractive_index", want, refractiveIndexRow[T])
 }
