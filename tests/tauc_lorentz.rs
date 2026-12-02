@@ -5,7 +5,6 @@ use ricemath_materials_optical::{Error, Float};
 fn numbers(text: &str) -> Vec<f64> {
     text.split(',').map(|v| v.parse().unwrap()).collect()
 }
-
 fn replay<T: Float>(text: &str) {
     let (mut rows, mut errors, mut external) = (0, 0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -46,17 +45,15 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert_eq!(rows, 30);
-    assert!(errors >= 14);
-    assert!(external >= 14);
+    assert_eq!(errors, if T::MANTISSA_DIGITS == 53 { 14 } else { 15 });
+    assert_eq!(external, 30 - errors);
 }
-
 /// Given generated f64/f32 rows, when replayed, then O/X bounds, errors and passivity hold.
 #[test]
 fn oracle_replays() {
     replay::<f64>(include_str!("data/tauc_lorentz.tsv"));
     replay::<f32>(include_str!("data/tauc_lorentz_f32.tsv"));
 }
-
 /// Given the gap and its neighbors, when evaluated, then eps1 has a finite continuous limit.
 #[test]
 fn threshold_and_high_energy_limits() {

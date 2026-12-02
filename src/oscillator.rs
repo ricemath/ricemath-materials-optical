@@ -228,22 +228,17 @@ pub fn drude_lorentz<T: Float>(
 /// All inputs are finite: `energy`, `e0`, `c` positive; `a`, `eg` nonnegative;
 /// `c < 2 e0`. Uses closed partial fractions of the Jellison-Modine KK integral
 /// with a finite threshold limit. All energies use one unit.
-///
 /// # Usage
 /// Use for a gapped dielectric; absorption vanishes at and below `eg`.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] if a result is not finite in the input type.
-///
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::oscillator::tauc_lorentz;
 /// let eps = tauc_lorentz(1.0_f64, 2.0, 3.0, 4.0, 0.5, 1.0).unwrap();
-/// assert!(eps.re.is_finite());
-/// assert!(eps.im.abs() <= 0.0);
+/// assert!(eps.re.is_finite() && eps.im.abs() <= 0.0);
 /// ```
-///
 /// # See also
 /// - [`lorentz`]: oscillators without an absorption gap.
 pub fn tauc_lorentz<T: Float>(
