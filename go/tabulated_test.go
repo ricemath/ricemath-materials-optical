@@ -10,6 +10,7 @@ import (
 )
 
 func replayNk[T Float](t *testing.T) {
+	nkProperties[T](t)
 	want := forType[T](report{Rows: 21, ErrorRows: 11, XRows: 10}, report{Rows: 21, ErrorRows: 10, XRows: 11})
 	replayFunction(t, "interpolate_nk", want, func(a []T, _ string) (out[T], error) {
 		z, e := InterpolateNk(a[0], rowsOf[T, [3]T](a[1:]))
@@ -20,6 +21,7 @@ func replayNk[T Float](t *testing.T) {
 func TestInterpolateNkReplays(t *testing.T) { replayNk[float64](t); replayNk[float32](t) }
 
 func kkReplays[T Float](t *testing.T) {
+	kkSigns[T](t)
 	counts := replayCounts(t, forType[T]("kk_table_f32.tsv", "kk_table.tsv"), func(name string, a []T) (out[T], error) {
 		require(t, name == "kk_eps1", name)
 		y, e := KkEps1(a[0], a[1], rowsOf[T, [2]T](a[2:]))
@@ -47,8 +49,6 @@ func kkSigns[T Float](t *testing.T) {
 	_, err := KkEps1(T(0), T(math.MaxFloat32), nil)
 	require(t, errName(err) == "energy", err)
 }
-
-func TestKkEps1Signs(t *testing.T) { kkSigns[float64](t); kkSigns[float32](t) }
 
 // Given table nodes and interior wavelengths, when interpolated, then nodes are
 // exact and each component stays between its neighbours; invalid inputs name the first rule.
@@ -89,8 +89,6 @@ func nkProperties[T Float](t *testing.T) {
 		require(t, errName(e) == c.name, c, e)
 	}
 }
-
-func TestInterpolateNkProperties(t *testing.T) { nkProperties[float64](t); nkProperties[float32](t) }
 
 // Given public Rust modules, when function names are collected, then every name
 // has a compiled Go function value and no mapping names a missing Rust function.
