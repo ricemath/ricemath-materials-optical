@@ -37,7 +37,7 @@ func checkHead[T Float](lambda, a T, terms [][2]T, second rule) error {
 	if e := check("a", a, finiteRule); e != nil {
 		return e
 	}
-	return checkRows[T]("terms", terms, []rule{finiteRule, finiteRule})
+	return checkRows[T]("terms", terms, []rule{finiteRule, second})
 }
 
 // Polynomial returns n=sqrt(a+sum(c*lambda^p)) (formula 3), lambda in the unit of the coefficients. InvalidInputError names lambda (positive), a or terms (finite); NoValueError reports a nonfinite or nonpositive n^2.
@@ -80,10 +80,9 @@ func Formula4[T Float](lambda T, c [17]T) (T, error) {
 		}
 		s += t
 	}
-	for i := 9; i < 17; i += 2 {
-		if abs(c[i]) > 0 {
-			s += T(c[i] * powf(lambda, c[i+1]))
-		}
+	var store [8][2]T
+	for _, r := range pairsOf(c[9:], &store) {
+		s += T(r[0] * powf(lambda, r[1]))
 	}
 	return squareIndex(s)
 }
@@ -152,10 +151,9 @@ func Formula4Derivatives[T Float](lambda T, c [17]T) ([3]T, error) {
 		sums[1] += T(t * u)
 		sums[2] += T(t * q)
 	}
-	for i := 9; i < 17; i += 2 {
-		if abs(c[i]) > 0 {
-			addPower(&sums, lambda, c[i], c[i+1])
-		}
+	var store [8][2]T
+	for _, r := range pairsOf(c[9:], &store) {
+		addPower(&sums, lambda, r[0], r[1])
 	}
 	return fromSums(sums)
 }
