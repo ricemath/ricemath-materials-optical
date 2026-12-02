@@ -4,10 +4,11 @@ package materialsoptical
 func pairsOf[T Float](tail []T, store *[8][2]T) [][2]T {
 	count := 0
 	for i := 0; i+1 < len(tail); i += 2 {
-		if abs(tail[i]) > 0 {
-			store[count] = [2]T{tail[i], tail[i+1]}
-			count++
+		if abs(tail[i]) <= 0 {
+			continue
 		}
+		store[count] = [2]T{tail[i], tail[i+1]}
+		count++
 	}
 	return store[:count]
 }
