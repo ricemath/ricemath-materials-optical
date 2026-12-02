@@ -7,7 +7,7 @@ import (
 )
 
 func evaluateRow[T Float](a []T, s string) (out[T], error) {
-	y, e := Evaluate(uint8(index(s)), a[2:], a[1])
+	y, e := Evaluate(uint8(index(s)&0xff), a[2:], a[1])
 	return one(y), e
 }
 
