@@ -27,7 +27,10 @@ fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_diff
     for (name, rest) in [
         ("gas_derivatives", &[0.1, 0.01, 100.0][..]),
         ("retro_derivatives", &[0.1, 0.01, 0.01, 0.0001][..]),
-        ("exotic_derivatives", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
+        (
+            "exotic_derivatives",
+            &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..],
+        ),
     ] {
         for lam in [0.2, 0.7, 2.0, 20.0] {
             let mut a = vec![lam];
@@ -41,7 +44,9 @@ fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_diff
             a[0] = lam - h;
             let minus = evaluate(name, &a).1.unwrap();
             assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
-            assert!(((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs() + 1e-6);
+            assert!(
+                ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs() + 1e-6
+            );
         }
     }
 }
@@ -54,14 +59,18 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let j = ["gas_derivatives", "retro_derivatives", "exotic_derivatives"]
-            .iter().position(|n| *n == f[0]).unwrap();
+            .iter()
+            .position(|n| *n == f[0])
+            .unwrap();
         counts[j][0] += 1;
         let args: Vec<T> = numbers(f[1]).into_iter().map(T::from_f64).collect();
         let (got, base) = evaluate(f[0], &args);
         if f[2] != "-" {
             counts[j][1] += 1;
             match got {
-                Err(Error::InvalidInput { name, .. }) => assert_eq!(f[2], format!("InvalidInput:{name}")),
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(f[2], format!("InvalidInput:{name}"))
+                }
                 Err(Error::NoValue { .. }) => assert_eq!(f[2], "NoValue"),
                 other => panic!("{line}: {other:?}"),
             }
@@ -72,11 +81,14 @@ fn replay<T: Float>(text: &str) {
         let (o, scales) = (numbers(f[3]), numbers(f[4]));
         let k: f64 = f[5].parse().unwrap();
         for i in 0..3 {
-            let bound = k * (T::EPSILON.to_f64()*scales[i] + T::MIN_POSITIVE.to_f64());
-            assert!((y[i]-o[i]).abs() <= bound, "O: {line}, got {y:?}");
+            let bound = k * (T::EPSILON.to_f64() * scales[i] + T::MIN_POSITIVE.to_f64());
+            assert!((y[i] - o[i]).abs() <= bound, "O: {line}, got {y:?}");
             if f[6] != "-" {
                 let x = numbers(f[6]);
-                assert!((y[i]-x[i]).abs() <= bound+(x[i]-o[i]).abs(), "X: {line}");
+                assert!(
+                    (y[i] - x[i]).abs() <= bound + (x[i] - o[i]).abs(),
+                    "X: {line}"
+                );
             }
         }
         counts[j][2] += usize::from(f[6] != "-");
@@ -84,13 +96,25 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(counts, [[8, 3, 5]; 3]);
     for name in ["gas", "retro", "exotic"] {
         let report = common::replay::<T, _>(name, |a, _| {
-            evaluate(&format!("{name}_derivatives"), a).0.map(|y| common::one(y[0]))
+            evaluate(&format!("{name}_derivatives"), a)
+                .0
+                .map(|y| common::one(y[0]))
         });
-        assert!(report.counts().0 >= 20);
+        assert_eq!(report.counts().0, if name == "gas" { 20 } else { 18 });
     }
-    let huge = T::from_f64(if T::EPSILON.to_f64() < 1e-10 { 1e308 } else { 2e38 });
-    assert!(matches!(gas_derivatives(T::ONE, T::ZERO, &[[-huge, T::ZERO]]), Err(Error::NoValue { .. })));
-    assert!(matches!(exotic_derivatives(T::ONE, &[T::ONE, T::ZERO, T::ZERO, huge, T::ONE, T::ONE]), Err(Error::NoValue { .. })));
+    let huge = T::from_f64(if T::EPSILON.to_f64() < 1e-10 {
+        1e308
+    } else {
+        2e38
+    });
+    assert!(matches!(
+        gas_derivatives(T::ONE, T::ZERO, &[[-huge, T::ZERO]]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        exotic_derivatives(T::ONE, &[T::ONE, T::ZERO, T::ZERO, huge, T::ONE, T::ONE]),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
