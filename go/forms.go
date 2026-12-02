@@ -15,13 +15,8 @@ func formsCheck[T Float](lambda T, c []T) error {
 }
 
 func formsSquare[T Float](s T) (T, error) {
-	if e := finite(s); e != nil {
-		return 0, e
-	}
-	if s <= 0 {
-		return 0, &NoValueError{Reason: "n^2 is not greater than 0: no real refractive index"}
-	}
-	return sqrt(s), nil
+	s, e := positiveIndex(s)
+	return sqrt(s), e
 }
 
 // Gas returns formula 6, n=1+a+sum(b/(c-lambda^-2)), in coefficient wavelength units.
@@ -79,8 +74,7 @@ func Exotic[T Float](lambda T, c [6]T) (T, error) {
 	return formsSquare((c[0] + c[1]/d) + T(c[3]*e)/g)
 }
 
-// GasDerivatives returns formula 6 [n,n prime,n double prime], using u=lambda^-2 and d=c-u.
-// Units are index and inverse wavelength powers 1 and 2; errors are those of Gas plus nonfinite derivatives (NoValueError).
+// GasDerivatives returns formula 6 [n,n prime,n double prime] in index and inverse wavelength powers 1 and 2; errors are those of Gas plus nonfinite derivatives (NoValueError).
 func GasDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
 	n, e := Gas(lambda, a, terms)
 	if e != nil {
@@ -102,8 +96,7 @@ func GasDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
 	return derivativeResult(n, dn, d2n)
 }
 
-// RetroDerivatives returns formula 8 [n,n prime,n double prime], differentiating r then (1+2*r)/(1-r).
-// Units are index, 1/um and 1/um^2. Errors are those of Retro, plus NoValueError for nonfinite derivatives.
+// RetroDerivatives returns formula 8 [n,n prime,n double prime] in index, 1/um and 1/um^2; errors are those of Retro plus nonfinite derivatives (NoValueError).
 func RetroDerivatives[T Float](lambda T, c [4]T) ([3]T, error) {
 	n, e := Retro(lambda, c)
 	if e != nil {
@@ -120,8 +113,7 @@ func RetroDerivatives[T Float](lambda T, c [4]T) ([3]T, error) {
 	return formsSqrtDerivatives(n, sp, spp)
 }
 
-// ExoticDerivatives returns formula 9 [n,n prime,n double prime], differentiating s=n^2 then sqrt(s).
-// Units are index, 1/um and 1/um^2. Errors are those of Exotic, plus NoValueError for nonfinite derivatives.
+// ExoticDerivatives returns formula 9 [n,n prime,n double prime] in index, 1/um and 1/um^2; errors are those of Exotic plus nonfinite derivatives (NoValueError).
 func ExoticDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	n, err := Exotic(lambda, c)
 	if err != nil {
