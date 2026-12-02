@@ -49,10 +49,8 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 9);
         let index = NAMES.iter().position(|n| *n == f[0]).unwrap();
-        let a: Vec<_> = f[1]
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
+        let parse = |v: &str| T::from_f64(v.parse().unwrap());
+        let a: Vec<_> = f[1].split(',').map(parse).collect();
         let got = evaluate(f[0], &a);
         if f[2] != "-" {
             counts[index][1] += 1;
