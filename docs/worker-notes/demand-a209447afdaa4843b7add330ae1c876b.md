@@ -6,3 +6,4 @@ Tests first failed because go.mod was absent; added module, errors, reader, lint
 Race tests passed (1.044 s package runtime); lint found an if-chain, test complexity, and intentional caller-selected file access. Simplified control flow, split tests, and explained the gosec exception; use a writable lint cache for sandbox verification.
 Strict Go lint now reports zero issues. Simulated missing Go and verified five explicit skips followed by GATE GREEN; the full gate is passing existing Rust checks so far. Added CRLF and trailing-empty-field coverage.
 Gate exit 1; Go steps added 2.10 seconds on this run.
+The full Rust gate passed; staticcheck needed a writable cache. The lint baseline checker rejects any new exception, so removed the gosec exception and normalized the reader path instead. Simulated missing cc successfully ran non-race tests and benchmark discovery.
