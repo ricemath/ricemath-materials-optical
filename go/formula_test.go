@@ -2,7 +2,6 @@ package materialsoptical
 
 import (
 	"math"
-	"slices"
 	"testing"
 )
 
