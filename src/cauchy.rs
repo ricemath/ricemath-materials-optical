@@ -198,3 +198,111 @@ mod tests {
         }
     }
 }
+
+/// Cauchy index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
+/// A term `c lambda^p` contributes `c p lambda^(p-1)` and `c p (p-1) lambda^(p-2)`.
+///
+/// # Usage
+///
+/// Wavelength uses the coefficient unit; derivatives use its inverse and inverse square.
+/// Input rules and index bits are those of [`cauchy`].
+///
+/// # Errors
+///
+/// Returns the errors of [`cauchy`], or [`Error::NoValue`] for a nonfinite derivative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::cauchy::cauchy_derivatives;
+/// let [n, dn, d2n] = cauchy_derivatives(1.0_f64, 1.5, &[[0.01, -2.0]]).unwrap();
+/// assert!(n > 1.5 && dn < 0.0 && d2n > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cauchy`], [`conrady_derivatives`], [`herzberger_derivatives`].
+pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
+    let n = cauchy(lambda, a, terms)?;
+    let (mut dn, mut d2n) = (T::ZERO, T::ZERO);
+    for &[c, p] in terms {
+        if c.abs() <= T::ZERO || p.abs() <= T::ZERO {
+            continue;
+        }
+        dn = dn + c * p * lambda.powf(p - T::ONE);
+        if (p - T::ONE).abs() > T::ZERO {
+            d2n = d2n + c * p * (p - T::ONE) * lambda.powf(p - T::TWO);
+        }
+    }
+    Ok([n, finite(dn)?, finite(d2n)?])
+}
+
+/// Conrady index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
+/// The two powers are `-1` and `-3.5`.
+///
+/// # Usage
+///
+/// Wavelength uses the coefficient unit (usually um); derivatives use its inverse and
+/// inverse square. Input rules and index bits are those of [`conrady`].
+///
+/// # Errors
+///
+/// Returns the errors of [`conrady`], or [`Error::NoValue`] for a nonfinite derivative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::cauchy::conrady_derivatives;
+/// let [_, dn, d2n] = conrady_derivatives(1.0_f32, 1.5, 0.01, 0.001).unwrap();
+/// assert!(dn < 0.0 && d2n > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`conrady`], [`cauchy_derivatives`], [`herzberger_derivatives`].
+pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 3], Error> {
+    let n = conrady(lambda, a, b, c)?;
+    let [_, dn, d2n] = cauchy_derivatives(
+        lambda, a, &[[b, -T::ONE], [c, -T::from_f64(3.5)]],
+    )?;
+    Ok([n, dn, d2n])
+}
+
+/// Herzberger index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
+/// With `L = 1/(lambda^2-0.028)`, `L' = -2 lambda L^2` and
+/// `L'' = 8 lambda^2 L^3 - 2 L^2`; the polynomial terms are differentiated directly.
+///
+/// # Usage
+///
+/// Wavelength is in um; derivatives are in inverse um and inverse square um.
+/// Input rules and index bits are those of [`herzberger`].
+///
+/// # Errors
+///
+/// Returns the errors of [`herzberger`], or [`Error::NoValue`] for a nonfinite derivative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::cauchy::herzberger_derivatives;
+/// let [_, dn, _] = herzberger_derivatives(1.0_f64, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]).unwrap();
+/// assert!(dn < 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`herzberger`], [`cauchy_derivatives`], [`conrady_derivatives`].
+pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {
+    let n = herzberger(lambda, c)?;
+    let &[_, c2, c3, c4, c5, c6] = c;
+    let l = T::ONE / lambda.fma(lambda, -T::from_f64(0.028));
+    let l2 = lambda * lambda;
+    let lp = -T::TWO * lambda * l * l;
+    let lpp = T::from_f64(8.0) * l2 * l * l * l - T::TWO * l * l;
+    let dn = c2 * lp + T::TWO * c3 * l * lp + T::TWO * c4 * lambda
+        + T::from_f64(4.0) * c5 * l2 * lambda
+        + T::from_f64(6.0) * c6 * l2 * l2 * lambda;
+    let d2n = c2 * lpp + T::TWO * c3 * (lp * lp + l * lpp) + T::TWO * c4
+        + T::from_f64(12.0) * c5 * l2 + T::from_f64(30.0) * c6 * l2 * l2;
+    Ok([n, finite(dn)?, finite(d2n)?])
+}
