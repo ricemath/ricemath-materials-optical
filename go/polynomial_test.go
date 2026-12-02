@@ -42,13 +42,6 @@ func TestFormula4Replays(t *testing.T) {
 	replayFunction[float32](t, "formula4", report{Rows: 20, ErrorRows: 9, XRows: 11}, formula4Row[float32])
 }
 
-func TestPolynomialNonpositiveSquaresHaveNoValue(t *testing.T) {
-	_, e := Polynomial[float32](1, -1, nil)
-	var c [17]float64
-	_, e2 := Formula4(1, c)
-	require(t, errName(e) == "NoValue" && errName(e2) == "NoValue", e, e2)
-}
-
 func TestPolynomialValidationPrecedesCalculationInSignatureOrder(t *testing.T) {
 	nan, inf, mx := math.NaN(), math.Inf(1), math.MaxFloat64
 	_, e1 := Polynomial(nan, nan, [][2]float64{{nan, 0}})

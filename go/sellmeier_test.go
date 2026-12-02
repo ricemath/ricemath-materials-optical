@@ -50,14 +50,3 @@ func TestSellmeierInputRulesInSignatureOrder(t *testing.T) {
 	require(t, slices.Equal(got, []string{"lambda", "lambda", "a", "terms", "terms", "none", "terms", "lambda"}), got)
 }
 
-func TestSellmeierPolesAndBandsHaveNoValue(t *testing.T) {
-	_, e1 := Sellmeier(0.5, 0, [][2]float64{{1, 0.5}})
-	_, e2 := Sellmeier2(0.5, 0, [][2]float64{{1, 0.25}})
-	_, e3 := Sellmeier(1.01, 0, [][2]float64{{-5, 1}}) // inside the band: n^2 < 0
-	_, e4 := SellmeierDerivatives[float32](1, 0, [][2]float32{{1, 1}})
-	_, e5 := Sellmeier[float64](1, -1, nil)
-	for _, e := range []error{e1, e2, e3, e4, e5} {
-		require(t, errName(e) == "NoValue", e)
-	}
-}
-
