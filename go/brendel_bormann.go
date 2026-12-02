@@ -19,7 +19,7 @@ func BrendelBormann[T Float](omega, omegaP, f0, gamma0 T, oscillators [][4]T) (C
 			return Complex[T]{}, err
 		}
 	}
-	if err := checkRows("oscillators", oscillators, []rule{finiteRule, nonNegative, nonNegative, positive}); err != nil {
+	if err := checkRows[T]("oscillators", oscillators, []rule{finiteRule, nonNegative, nonNegative, positive}); err != nil {
 		return Complex[T]{}, err
 	}
 	eps := ComplexReal(T(1))
