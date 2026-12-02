@@ -33,3 +33,14 @@ func TestComplexDivisionBothBranchesAndNoOverflow(t *testing.T) {
 		t.Fatal(q)
 	}
 }
+
+func TestComplexFloatHelpers(t *testing.T) {
+	if powf(2.0, 10.0) != 1024 || ln(float32(1)) != 0 || atan2(1.0, 0.0) != math.Pi/2 {
+		t.Fatal("float wrappers")
+	}
+	x := 1 + 0x1p-30
+	y := float32(1 + 0x1p-12)
+	if fma(x, x, -1) != 0x1p-29+0x1p-60 || fma(y, y, -1) != float32(0x1p-11+0x1p-24) {
+		t.Fatal("fused rounding")
+	}
+}

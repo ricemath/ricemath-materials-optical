@@ -57,7 +57,7 @@ func passiveBB[T Float](t *testing.T) {
 			args[i] = fromF64[T](v)
 		}
 		z, e := bbModel(args, "")
-		if e != nil || !(z.Values[1] >= 0) {
+		if !(e == nil && z.Values[1] >= 0) {
 			t.Fatal(r, e)
 		}
 	}
@@ -76,7 +76,7 @@ func drudeBB[T Float](t *testing.T) {
 			term := ComplexReal(f * wp * wp).div(NewComplex(omega*omega, omega*gamma))
 			want := ComplexReal(T(1)).sub(term)
 			got, e := BrendelBormann(omega, wp, f, gamma, nil)
-			if e != nil || !(got.sub(want).Abs() <= 8*epsilon[T]()*(1+term.Abs())) {
+			if !(e == nil && got.sub(want).Abs() <= 8*epsilon[T]()*(1+term.Abs())) {
 				t.Fatal(got, e)
 			}
 		}

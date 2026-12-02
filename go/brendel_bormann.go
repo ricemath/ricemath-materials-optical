@@ -31,9 +31,9 @@ func BrendelBormann[T Float](omega, omegaP, f0, gamma0 T, oscillators [][4]T) (C
 		if abs(f) <= 0 || abs(omegaP) <= 0 {
 			continue
 		}
-		real, imag := omega*omega, omega*damping
-		ar := sqrt(T(hypot(real, imag)*T(0.5)) + T(real*T(0.5)))
-		a := NewComplex(ar, imag/(2*ar))
+		re, im := omega*omega, omega*damping
+		ar := sqrt(T(hypot(re, im)*T(0.5)) + T(re*T(0.5)))
+		a := NewComplex(ar, im/(2*ar))
 		width := sqrt(T(2)) * sigma
 		minus, plus := NewComplex((a.Re-resonance)/width, a.Im/width), NewComplex((a.Re+resonance)/width, a.Im/width)
 		prefactor := NewComplex(T(0), sqrt(fromF64[T](math.Pi))*f*omegaP*omegaP/(2*width)).div(a)

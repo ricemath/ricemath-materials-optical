@@ -25,6 +25,7 @@ func fileOf[T Float]() string {
 	}
 	return "values.tsv"
 }
+
 func readTable(name, header string) [][]string {
 	table, err := fixture.Read("../tests/fixtures/" + name)
 	if err != nil {
@@ -67,11 +68,11 @@ func rowsOf[T Float, R floatRow[T]](flat []T) []R {
 }
 
 func index(s string) int {
-	n, err := strconv.ParseUint(strings.Split(s, ",")[0], 10, 64)
+	n, err := strconv.Atoi(strings.Split(s, ",")[0])
 	if err != nil {
 		panic(err)
 	}
-	return int(n)
+	return n
 }
 
 func unescape(s string) string {
