@@ -30,7 +30,7 @@ def method(name: str, ctx: fo.Ctx, a: list) -> list:
 def alternate(name: str, a: list) -> list:
     """Route S via an absorption length, cm wavelength, or period in femtoseconds."""
     if name == NAMES[0]:
-        return [mp.mpf(0) if a[0] == 0 else a[1] / (8 * mp.atan(1) / a[0])]
+        return [mp.mpf(0) if a[0] == 0 else a[1] / (16 * mp.atan(1) / a[0])]
     if name in NAMES[1:3]:
         return [1 / (a[0] / 10000)]
     period_fs = a[0] * 10**9 / 299792458
