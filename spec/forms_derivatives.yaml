@@ -3,6 +3,10 @@ module: forms
 status: implemented
 row: MATOPT-FORMULA-6-8-9-DERIVATIVES
 functions: [gas_derivatives, retro_derivatives, exotic_derivatives]
+signatures: |
+  pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error>
+  pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Error>
+  pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error>
 summary: "Formula 6, 8 and 9 index and first two wavelength derivatives; base validation and index bits preserved"
 fixture: ../data/forms_derivatives.tsv gas_derivatives
 formula: "Gas u=lambda^-2, u'=-2u/lambda, u''=6u/lambda^2, differentiate b/(c-u); retro differentiate r then s=(1+2r)/(1-r); exotic differentiate C2/d+C4*e/g; square-root chain dn=s'/(2n), d2n=(s''-2dn^2)/(2n)"

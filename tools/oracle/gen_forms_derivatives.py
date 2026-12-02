@@ -17,12 +17,12 @@ mp = fo.mpmath
 
 
 def method(name: str, ctx: fo.Ctx, a: list) -> list:
-    """Closed forms at 200 bits, or Rust operation order at the type precision."""
+    """Compute closed forms at 200 bits or mirror Rust operations at type precision."""
     n = fo.FUNCS[name].method(ctx, a)[0]
     lam = a[0]
     if name == "gas":
         u = 1 / (lam * lam)
-        up, upp = -2 * u / lam, 6 * u / lam / lam
+        up, upp = -2 * u / lam, 6 * (u / lam) / lam
         dn, d2n = mp.mpf(0), mp.mpf(0)
         for b, c in fo.pairs(a, 2):
             if b == 0:
@@ -39,9 +39,9 @@ def method(name: str, ctx: fo.Ctx, a: list) -> list:
         r = (c1 + (c2 * l2) / d) + c4 * l2
         q = (c2 / d) * (c3 / d)
         rp = -2 * q * lam + 2 * c4 * lam
-        rpp = q * (8 * l2 / d - 2) + 2 * c4
+        rpp = q * (8 * (l2 / d) - 2) + 2 * c4
         sp = 3 * (rp / (1-r)) / (1-r)
-        spp = 3 * (rpp + 2 * rp * (rp / (1-r))) / (1-r) / (1-r)
+        spp = (3 / (1-r)) * ((rpp + 2 * rp * (rp / (1-r))) / (1-r))
     else:
         _, _, c2, c3, c4, c5, c6 = a
         d = fo.fma(lam, lam, -c3)
@@ -71,25 +71,25 @@ def scale(name: str, a: list, o: list) -> list:
 def route_x(name: str, a: list[float]) -> list[float]:
     """Independent numpy float64 rational derivatives in plain powers."""
     v = np.array(a, dtype=np.float64)
-    l = v[0]
+    lam = v[0]
     n = fo.FUNCS[name].x(a)[0]
     if name == "gas":
         t = v[2:].reshape(-1, 2)
         b, c = t[:, 0], t[:, 1]
-        return [n, float(np.sum(-2*b*l/(c*l**2-1)**2)),
-                float(np.sum(2*b*(3*c*l**2+1)/(c*l**2-1)**3))]
+        return [n, float(np.sum(-2*b*lam/(c*lam**2-1)**2)),
+                float(np.sum(2*b*(3*c*lam**2+1)/(c*lam**2-1)**3))]
     if name == "retro":
         _, c1, c2, c3, c4 = v
-        r = c1+c2*l**2/(l**2-c3)+c4*l**2
-        rp = -2*c2*c3*l/(l**2-c3)**2+2*c4*l
-        rpp = 2*c2*c3*(3*l**2+c3)/(l**2-c3)**3+2*c4
+        r = c1+c2*lam**2/(lam**2-c3)+c4*lam**2
+        rp = -2*c2*c3*lam/(lam**2-c3)**2+2*c4*lam
+        rpp = 2*c2*c3*(3*lam**2+c3)/(lam**2-c3)**3+2*c4
         sp = 3*rp/(1-r)**2
         spp = 3*rpp/(1-r)**2+6*rp**2/(1-r)**3
     else:
         _, _, b, c, h, j, k = v
-        e = l-j
-        sp = -2*b*l/(l**2-c)**2+h*(k-e**2)/(e**2+k)**2
-        spp = 2*b*(3*l**2+c)/(l**2-c)**3+2*h*e*(e**2-3*k)/(e**2+k)**3
+        e = lam-j
+        sp = -2*b*lam/(lam**2-c)**2+h*(k-e**2)/(e**2+k)**2
+        spp = 2*b*(3*lam**2+c)/(lam**2-c)**3+2*h*e*(e**2-3*k)/(e**2+k)**3
     return [n, float(sp/(2*n)), float(spp/(2*n)-sp**2/(4*n**3))]
 
 
@@ -120,8 +120,9 @@ def main() -> None:
             f.row(key, [0.0, *rest])
             f.row(key, [1.0, *rest[:-1], math.nan])
         rows, ks, _ = f.finish()
-        header = [f"# generator: tools/oracle/gen_forms_derivatives.py 1.0; {date}; {gen.versions()}",
-                  "# O: 200 bits; S: diff at 100 digits, agreement <=1e-30 scale; X: numpy <=1e-9 scale.",
+        header = [f"# generator: tools/oracle/gen_forms_derivatives.py 1.0; {date}; "
+                  f"{gen.versions()}",
+                  "# O: 200 bits; S: diff at 100 digits <=1e-30 scale; X: numpy <=1e-9 scale.",
                   f"# {ty}; rounded arguments; k >=16, power of two >=4x float mirror error: {ks}"]
         gen.write(gen.ROOT / "tests" / "data" / f"forms_derivatives{suffix}.tsv",
                   header, gen.COLUMNS, rows)

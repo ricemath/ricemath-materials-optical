@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_forms_derivatives.py 1.0; 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: 200 bits; S: diff at 100 digits, agreement <=1e-30 scale; X: numpy <=1e-9 scale.
+# O: 200 bits; S: diff at 100 digits <=1e-30 scale; X: numpy <=1e-9 scale.
 # f64; rounded arguments; k >=16, power of two >=4x float mirror error: {'gas_derivatives': 131072, 'retro_derivatives': 16, 'exotic_derivatives': 16}
 function	args	error	o	scale	k	x	mono	group
 gas_derivatives	0.2,0.1,0.01,100.0	-	1.1001333333333334,-0.00044444444444444436,0.009629629629629627	1.1002222222222222,5.50111111111111,27.505555555555553	131072	1.1001333333333334,-0.0004444444444444442,0.009629629629629623	-	-
