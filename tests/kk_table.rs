@@ -47,7 +47,6 @@ fn replay<T: Float>(text: &str) {
 /// Given generated f64/f32 rows, when replayed, then every O/X bound and error holds.
 #[test]
 fn oracle_replays() {
-    // Replay the unchanged interpolation API as a control for the extended module.
     assert_eq!(
         common::replay::<f64, _>("interpolate_nk", |a, _| {
             ricemath_materials_optical::tabulated::interpolate_nk(
