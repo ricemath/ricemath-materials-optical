@@ -57,7 +57,6 @@ def main() -> None:
                                lambda _a, o: list(map(abs, o)), partial(route_x, name),
                                alt_tol=1e-30)
     dest = gen.ROOT / "tests" / "data"
-    dest.mkdir(exist_ok=True)
     for ty, suffix in (("f64", ""), ("f32", "_f32")):
         f = gen.FloatFile(ty)
         for name in NAMES:
@@ -73,11 +72,11 @@ def main() -> None:
                     args[i] = bad
                     f.row(name, args)
         f.row(NAMES[0], [0.0, 1.0])
-        rows, ks, _ = f.finish()
+        rows, _, _ = f.finish()
         header = [f"# generator: {pathlib.Path(__file__).name} 1.0; {date}; {gen.versions()}",
-                  "# O: exact rationals and pi, 200 bits; S: second forms, stop >1e-30 relative.",
-                  "# X: numpy and scipy.constants.c, <=1e-12 relative; args rounded to type.",
-                  f"# {ty}: k >= 4x float mirror error and >=16; {ks}; bound k*(eps*scale+tiny)."]
+                  (f"# {ty}: O rationals/pi at 200 bits; S second forms, stop >1e-30 relative; "
+                  "X numpy/scipy.constants.c <=1e-12 relative; args rounded to type; "
+                  "k >=4x float mirror error and >=16; bound k*(eps*scale+tiny).")]
         gen.write(dest / f"optical_units{suffix}.tsv", header, gen.COLUMNS, rows)
 
 
