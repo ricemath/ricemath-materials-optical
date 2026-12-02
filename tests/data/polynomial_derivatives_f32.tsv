@@ -3,7 +3,7 @@
 # outputs: o, scale and x are comma lists n, dn, d2n
 # route O: the forms of the module doc at 200 bits, rounded to f64; route S: mpmath.diff of the base model at 100 digits agrees within 1e-30 of the scale
 # bound per output: |y - o| <= k * (eps * scale + tiny); eps = 2^-23; tiny = the smallest normal value of the type; scale = the sum of the moduli of the terms (a pole term times the condition of its denominator)
-# k: the smallest power of two at least 4 times the largest error of the method run at the precision of the type (mpmath rounds each operation), at least 16
+# k: smallest power of two >= 4 times the largest mirror error, at least 16; mpmath rounds each operation at the precision of the type
 # route X: x = numpy float64, quotient rule, kept where within 1e-9 * scale of o
 # route P: in tests/polynomial_derivatives.rs (n bits equal the base; central difference)
 # error: NoValue or InvalidInput:<argument name>
