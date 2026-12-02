@@ -23,7 +23,7 @@ func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 	}
 	last := table[len(table)-1]
 	if lambda < table[0][0] || lambda > last[0] {
-		return Complex[T]{}, &InvalidInputError{Name: "lambda", Reason: "must be inside the table wavelength range"}
+		return Complex[T]{}, &InvalidInputError{Name: "lambda", Reason: "must be inside the wavelength range of the table"}
 	}
 	if lambda >= last[0] {
 		return NewComplex(last[1], last[2]), nil
@@ -35,7 +35,7 @@ func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 			return NewComplex(fma(b[1]-a[1], t, a[1]), fma(b[2]-a[2], t, a[2])), nil
 		}
 	}
-	return Complex[T]{}, &InvalidInputError{Name: "lambda", Reason: "must be inside the table wavelength range"}
+	return Complex[T]{}, &InvalidInputError{Name: "lambda", Reason: "must be inside the wavelength range of the table"}
 }
 
 // KkEps1 computes epsInf+(2/pi) PV integral x*eps2(x)/(x*x-energy*energy) dx.
@@ -83,10 +83,10 @@ func KkEps1[T Float](energy T, epsInf T, table [][2]T) (T, error) {
 		if abs(a[0]-first[0]) <= 0 {
 			edge = -a[1]
 		}
-		sum = sum + kkNode(energy, a[0], edge, previous-slope)
+		sum += kkNode(energy, a[0], edge, previous-slope)
 		previous = slope
 	}
-	sum = sum + kkNode(energy, last[0], last[1], previous)
+	sum += kkNode(energy, last[0], last[1], previous)
 	y := fma(T(2)/T(math.Pi), sum, epsInf)
 	return y, finite(y)
 }
