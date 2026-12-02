@@ -100,7 +100,7 @@ def generate(bits: int, date: str) -> str:
         if not error and not mp.isfinite(bg):
             error = "InvalidInput:eps_inf"
         if not error and (len(flat) < 4 or any(not mp.isfinite(v) or v < 0 or
-                          (i % 2 == 0 and v == 0) for i, v in enumerate(flat)) or
+                          (i % 2 == 0 == v) for i, v in enumerate(flat)) or
                           any(b <= a for a, b in pairwise(flat[::2]))):
             error = "InvalidInput:table"
         if not error and ((e == flat[0] and flat[1] > 0) or
@@ -111,7 +111,7 @@ def generate(bits: int, date: str) -> str:
         if not error:
             with mp.workprec(200):
                 out, scale = nodes(args)
-            maximum = np.finfo(np.float32 if bits == 24 else np.float64).max
+            maximum = np.finfo("float32" if bits == 24 else "float64").max
             if abs(out) > float(maximum):
                 error = "NoValue"
             else:
