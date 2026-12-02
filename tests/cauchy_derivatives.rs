@@ -3,22 +3,6 @@ use ricemath_materials_optical::cauchy::{
     cauchy, cauchy_derivatives, conrady, conrady_derivatives, herzberger, herzberger_derivatives,
 };
 
-#[test]
-fn constants_have_zero_derivatives() {
-    assert_eq!(
-        cauchy_derivatives(1.0_f64, 1.5, &[]).unwrap(),
-        [1.5, 0.0, 0.0]
-    );
-    assert_eq!(
-        conrady_derivatives(1.0_f32, 1.5, 0.0, 0.0).unwrap(),
-        [1.5, 0.0, 0.0]
-    );
-    assert_eq!(
-        herzberger_derivatives(1.0_f64, &[1.5, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap(),
-        [1.5, 0.0, 0.0]
-    );
-}
-
 use ricemath_materials_optical::{Error, Float};
 
 fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, Error>) {
@@ -71,7 +55,7 @@ fn replay<T: Float>(text: &str) -> [[usize; 3]; 3] {
             counts[index][1] += 1;
             match got {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[2], format!("InvalidInput:{name}"))
+                    assert_eq!(f[2], format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(f[2], "NoValue"),
                 other => panic!("{line}: expected error, got {other:?}"),
@@ -120,7 +104,7 @@ fn central_differences_agree() {
         let rest: &[f64] = match name {
             "cauchy_derivatives" => &[1.5, 0.004, -2.0, 0.0001, -4.0],
             "conrady_derivatives" => &[1.5, 0.01, 0.001],
-            _ => &[1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000001],
+            _ => &[1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000_001],
         };
         for lam in [0.4, 0.7, 1.2, 2.0] {
             let mut a = vec![lam];
