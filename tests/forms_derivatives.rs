@@ -5,16 +5,16 @@ use ricemath_materials_optical::forms::{
 use ricemath_materials_optical::{Error, Float};
 
 fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, Error>) {
-    match name {
-        "gas_derivatives" => {
-            let terms: Vec<_> = a[2..].chunks_exact(2).map(|v| [v[0], v[1]]).collect();
+    match name.trim_end_matches("_derivatives") {
+        "gas" => {
+            let terms = common::rows_of::<T, 2>(&a[2..]);
             (gas_derivatives(a[0], a[1], &terms), gas(a[0], a[1], &terms))
         }
-        "retro_derivatives" => {
+        "retro" => {
             let c = core::array::from_fn(|i| a[i + 1]);
             (retro_derivatives(a[0], &c), retro(a[0], &c))
         }
-        "exotic_derivatives" => {
+        "exotic" => {
             let c = core::array::from_fn(|i| a[i + 1]);
             (exotic_derivatives(a[0], &c), exotic(a[0], &c))
         }
@@ -25,12 +25,9 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, 
 #[test]
 fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_differences() {
     for (name, rest) in [
-        ("gas_derivatives", &[0.1, 0.01, 100.0][..]),
-        ("retro_derivatives", &[0.1, 0.01, 0.01, 0.0001][..]),
-        (
-            "exotic_derivatives",
-            &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..],
-        ),
+        ("gas", &[0.1, 0.01, 100.0][..]),
+        ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
+        ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
     ] {
         for lam in [0.2, 0.7, 2.0, 20.0] {
             let mut a = vec![lam];
@@ -95,18 +92,11 @@ fn replay<T: Float>(text: &str) {
     }
     assert_eq!(counts, [[8, 3, 5]; 3]);
     for name in ["gas", "retro", "exotic"] {
-        let report = common::replay::<T, _>(name, |a, _| {
-            evaluate(&format!("{name}_derivatives"), a)
-                .0
-                .map(|y| common::one(y[0]))
-        });
+        let report =
+            common::replay::<T, _>(name, |a, _| evaluate(name, a).0.map(|y| common::one(y[0])));
         assert_eq!(report.counts().0, if name == "gas" { 20 } else { 18 });
     }
-    let huge = T::from_f64(if T::EPSILON.to_f64() < 1e-10 {
-        1e308
-    } else {
-        2e38
-    });
+    let huge = T::MAX * T::from_f64(0.75);
     assert!(matches!(
         gas_derivatives(T::ONE, T::ZERO, &[[-huge, T::ZERO]]),
         Err(Error::NoValue { .. })
