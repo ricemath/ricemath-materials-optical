@@ -5,3 +5,4 @@ Reduce generator complexity and function count, preserve independent oracle rout
 Reproduced all three pyright errors and confirmed the existing focused Rust test passes. Refactoring to eight total functions and reusing oracle error generation; adding infinity cases.
 Generator now passes pyright and ruff; regenerated both fixture files with independent O/S/X routes and infinity input errors. Corrected a delimiter introduced while consolidating test helpers.
 Focused optical_units Rust test passes with expanded counts; pyright reports zero errors, ruff and vulture pass. Eight task functions remain (five API, two test, one generator); running the full gate.
+Completed: focused Rust test, pyright, ruff and vulture pass; full tools/gate.sh ends GATE GREEN, including no_std and microcontroller builds. Function count reduced from 14 to 8; oracle data regenerated, no hand edits.
