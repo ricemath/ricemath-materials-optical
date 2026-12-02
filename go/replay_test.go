@@ -69,8 +69,8 @@ func rowsOf[T Float, R floatRow[T]](flat []T) []R {
 
 func index(s string) int {
 	n, err := strconv.Atoi(strings.Split(s, ",")[0])
-	if err != nil {
-		panic(err)
+	if err != nil || n < 0 {
+		panic("not an index: " + s)
 	}
 	return n
 }
@@ -186,7 +186,11 @@ func replayResult[T Float](function string, f func([]T, string) (out[T], error))
 	s := replayState{last: make(map[string][2]float64)}
 	all := rows[T]()
 	file := fileOf[T]()
-	if function == "parse_formula" || function == "parse_tabulated" || function == "material" || function == "find" {
+	found := false
+	for _, r := range all {
+		found = found || r[0] == function
+	}
+	if !found {
 		all = exactRows()
 		file = "exact.tsv"
 	}
@@ -258,4 +262,36 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	}
 	_, failure := replayResult("absent", bbModel[float64])
 	require(t, !(!strings.HasPrefix(failure, "failed rows")), "missing function accepted")
+}
+
+func TestReplayRejectsErrorKindNameAndNonfinite(t *testing.T) {
+	for _, change := range []func(out[float64], error) (out[float64], error){
+		func(o out[float64], e error) (out[float64], error) {
+			if e != nil {
+				e = &InvalidInputError{Name: "wrong"}
+			}
+			return o, e
+		},
+		func(o out[float64], e error) (out[float64], error) {
+			if e != nil {
+				e = &NoValueError{}
+			}
+			return o, e
+		},
+		func(o out[float64], e error) (out[float64], error) {
+			if e == nil {
+				o.Values[0] = math.NaN()
+			}
+			return o, e
+		},
+		func(o out[float64], e error) (out[float64], error) {
+			if e == nil {
+				o.Values = nil
+			}
+			return o, e
+		},
+	} {
+		_, failure := replayResult("brendel_bormann", func(a []float64, s string) (out[float64], error) { o, e := bbModel(a, s); return change(o, e) })
+		require(t, strings.HasPrefix(failure, "failed rows"), failure)
+	}
 }
