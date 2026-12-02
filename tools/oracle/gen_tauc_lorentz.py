@@ -18,12 +18,12 @@ def closed(args: list[mp.mpf]) -> tuple[list[mp.mpf], list[mp.mpf]]:
     alpha = mp.sqrt((2 - c) * (2 + c))
     h = c * c - 2
     qp = g * g + alpha * g + 1
-    qm = (g - 1) * (g - 1) + (2 - alpha) * g
+    qm = (g - 1) * (g - 1) + c * c / (2 + alpha) * g
     angle = 2 / c * (mp.atan2(c, 2 * g + alpha) + mp.atan2(c, 2 * g - alpha))
     ratio = mp.log(qp) - mp.log(qm)
     i0, i2 = (angle - ratio / alpha) / 4, (angle + ratio / alpha) / 4
     i1 = mp.atan2(alpha * c, 2 * g * g + h) / (alpha * c)
-    den = ((1 - e) * (1 + e)) ** 2 + c * c * e * e
+    den = (((resonance - energy) / resonance) * ((resonance + energy) / resonance)) ** 2 + c * c * e * e
     u, v = -2 * g / den, (e * e + g * g) / den
     minus, plus = e - g, e + g
     edge = minus * minus * mp.log(abs(minus)) if minus else mp.mpf(0)
@@ -31,7 +31,7 @@ def closed(args: list[mp.mpf]) -> tuple[list[mp.mpf], list[mp.mpf]]:
              -g / (2 * den) * (mp.log(qp) + mp.log(qm)), -v * i2,
              -u * (e * e + h / 2) * i1, (1 - v * (e * e + h)) * i0]
     terms = [2 / mp.pi * strength * term for term in terms]
-    loss = strength * (e - g) ** 2 / (den * e) if e > g else mp.mpf(0)
+    loss = strength * ((energy - gap) / resonance) ** 2 / (den * e) if e > g else mp.mpf(0)
     return [background + sum(terms), loss], [abs(background) + sum(map(abs, terms)), abs(loss)]
 
 
