@@ -200,25 +200,17 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
 /// Gas index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// With `u = lambda^-2`, each term contributes `b u'/d^2` and
 /// `b (u'' + 2 u'^2/d)/d^2`, where `d = c-u`.
-///
 /// # Errors
-///
 /// The rules and errors of [`gas`] apply, in the same order. A nonfinite derivative
 /// gives [`Error::NoValue`]. The index has exactly the bits returned by [`gas`].
-///
 /// # Usage
-///
-/// Derivatives use inverse powers of the wavelength unit of the coefficients.
-///
+/// Use the coefficient wavelength unit; derivatives have its inverse powers.
 /// # Examples
-///
 /// ```
 /// use ricemath_materials_optical::forms::gas_derivatives;
 /// assert_eq!(gas_derivatives(1.0_f64, 0.25, &[]).unwrap(), [1.25, 0.0, 0.0]);
 /// ```
-///
 /// # See also
-///
 /// [`gas`], [`retro_derivatives`], [`exotic_derivatives`].
 pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let n = gas(lambda, a, terms)?;
@@ -241,25 +233,17 @@ pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T
 /// Retro index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// Differentiate `r`, then `s=(1+2r)/(1-r)`: `s'=3r'/(1-r)^2`,
 /// `s''=3(r''+2r'^2/(1-r))/(1-r)^2`, and finally `n=sqrt(s)`.
-///
 /// # Errors
-///
 /// The rules and errors of [`retro`] apply, in the same order. A nonfinite derivative
 /// gives [`Error::NoValue`]. The index has exactly the bits returned by [`retro`].
-///
 /// # Usage
-///
-/// Derivatives use inverse powers of the wavelength unit of the coefficients.
-///
+/// Use the coefficient wavelength unit; derivatives have its inverse powers.
 /// # Examples
-///
 /// ```
 /// use ricemath_materials_optical::forms::retro_derivatives;
 /// assert_eq!(retro_derivatives(1.0_f64, &[0.0; 4]).unwrap(), [1.0, 0.0, 0.0]);
 /// ```
-///
 /// # See also
-///
 /// [`retro`], [`gas_derivatives`], [`exotic_derivatives`].
 pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Error> {
     let n = retro(lambda, c)?;
@@ -279,26 +263,18 @@ pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Erro
 /// Exotic index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// Differentiate `s=n^2` using `d=lambda^2-C3`, `e=lambda-C5`, `g=e^2+C6`.
 /// Then `dn=s'/(2n)` and `d2n=(s''-2dn^2)/(2n)`.
-///
 /// # Errors
-///
 /// The rules and errors of [`exotic`] apply, in the same order. A nonfinite derivative
 /// gives [`Error::NoValue`]. The index has exactly the bits returned by [`exotic`].
-///
 /// # Usage
-///
-/// Derivatives use inverse powers of the wavelength unit of the coefficients.
-///
+/// Use the coefficient wavelength unit; derivatives have its inverse powers.
 /// # Examples
-///
 /// ```
 /// use ricemath_materials_optical::forms::exotic_derivatives;
 /// let y = exotic_derivatives(1.0_f64, &[2.25, 0.0, 0.0, 0.0, 0.0, 1.0]).unwrap();
 /// assert_eq!(y, [1.5, 0.0, 0.0]);
 /// ```
-///
 /// # See also
-///
 /// [`exotic`], [`gas_derivatives`], [`retro_derivatives`].
 pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {
     let n = exotic(lambda, c)?;
