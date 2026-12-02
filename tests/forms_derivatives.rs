@@ -6,7 +6,10 @@ use ricemath_materials_optical::{Error, Float};
 
 mod common;
 
-fn replay<T: Float>(text: &str) {
+type Evaluation<T> = (Result<[T; 3], Error>, Result<T, Error>);
+
+// Return the evaluator so the property checks exercise the same calls as the replay.
+fn replay<T: Float>(text: &str) -> impl Fn(&str, &[T]) -> Evaluation<T> {
     let evaluate = |name: &str, a: &[T]| match name.trim_end_matches("_derivatives") {
         "gas" => {
             let terms = common::rows_of::<T, 2>(&a[2..]);
@@ -67,44 +70,6 @@ fn replay<T: Float>(text: &str) {
             common::replay::<T, _>(name, |a, _| evaluate(name, a).0.map(|y| common::one(y[0])));
         assert_eq!(report.counts().0, if name == "gas" { 20 } else { 18 });
     }
-    if T::MANTISSA_DIGITS == 53 {
-        for (name, rest) in [
-            ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
-            ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
-            ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
-        ] {
-            for lam in [0.2, 0.7, 2.0, 20.0] {
-                let mut a = vec![lam];
-                a.extend_from_slice(rest);
-                let args: Vec<T> = a.iter().copied().map(T::from_f64).collect();
-                let (d, base) = evaluate(name, &args);
-                let y = d.unwrap().map(Float::to_f64);
-                assert_eq!(y[0].to_bits(), base.unwrap().to_f64().to_bits());
-                let h = lam * 1e-4;
-                a[0] = lam + h;
-                let plus = evaluate(
-                    name,
-                    &a.iter().copied().map(T::from_f64).collect::<Vec<_>>(),
-                )
-                .1
-                .unwrap()
-                .to_f64();
-                a[0] = lam - h;
-                let minus = evaluate(
-                    name,
-                    &a.iter().copied().map(T::from_f64).collect::<Vec<_>>(),
-                )
-                .1
-                .unwrap()
-                .to_f64();
-                assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
-                assert!(
-                    ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs()
-                        <= 1e-4 * y[2].abs() + 1e-6
-                );
-            }
-        }
-    }
     let huge = T::MAX * T::from_f64(0.75);
     assert!(matches!(
         gas_derivatives(T::ONE, T::ZERO, &[[-huge, T::ZERO]]),
@@ -114,10 +79,33 @@ fn replay<T: Float>(text: &str) {
         exotic_derivatives(T::ONE, &[T::ONE, T::ZERO, T::ZERO, huge, T::ONE, T::ONE]),
         Err(Error::NoValue { .. })
     ));
+    evaluate
 }
 
 #[test]
 fn given_oracle_rows_when_replayed_then_match_o_x_errors_and_base_bits() {
-    replay::<f64>(include_str!("data/forms_derivatives.tsv"));
-    replay::<f32>(include_str!("data/forms_derivatives_f32.tsv"));
+    let evaluate = replay::<f64>(include_str!("data/forms_derivatives.tsv"));
+    let _ = replay::<f32>(include_str!("data/forms_derivatives_f32.tsv"));
+    for (name, rest) in [
+        ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
+        ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
+        ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
+    ] {
+        for lam in [0.2, 0.7, 2.0, 20.0] {
+            let mut a = vec![lam];
+            a.extend_from_slice(rest);
+            let (d, base) = evaluate(name, &a);
+            let y = d.unwrap();
+            assert_eq!(y[0].to_bits(), base.unwrap().to_bits());
+            let h = lam * 1e-4;
+            a[0] = lam + h;
+            let plus = evaluate(name, &a).1.unwrap();
+            a[0] = lam - h;
+            let minus = evaluate(name, &a).1.unwrap();
+            assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
+            assert!(
+                ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs() + 1e-6
+            );
+        }
+    }
 }
