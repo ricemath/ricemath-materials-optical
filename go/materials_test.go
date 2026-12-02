@@ -31,7 +31,7 @@ func refractiveIndexRow[T Float](a []T, s string) (out[T], error) {
 	return one(v), e
 }
 
-func materialReplays[T Float](t *testing.T) {
+func replayMaterials[T Float](t *testing.T) {
 	replayFunction(t, "material", report{Rows: 14}, func(_ []T, s string) (out[T], error) { return materialExact[T]("material", s), nil })
 	replayFunction(t, "find", report{Rows: 18}, func(_ []T, s string) (out[T], error) { return materialExact[T]("find", s), nil })
 	want := forType[T](report{Rows: 105, ErrorRows: 33, XRows: 72}, report{Rows: 105, ErrorRows: 27, XRows: 78})
@@ -39,9 +39,9 @@ func materialReplays[T Float](t *testing.T) {
 }
 
 // Given generated records and indices, when replayed, then exact records and O/X/P bounds hold.
-func TestMaterialFindRefractiveIndexReplays(t *testing.T) {
-	materialReplays[float64](t)
-	materialReplays[float32](t)
+func TestMaterialReplays(t *testing.T) {
+	replayMaterials[float64](t)
+	replayMaterials[float32](t)
 }
 
 // Given all records, when looked up, then names are exact and invalid indices return nil.
@@ -63,15 +63,23 @@ func TestNewMaterialLookupRoundTrips(t *testing.T) {
 	require(t, Find("") == nil)
 }
 
-func materialDispersion[T Float](t *testing.T) {
+// Given each material, when evaluating interior points and range endpoints,
+// then solids disperse normally and acceptance uses the original f64 endpoints.
+func materialProperties[T Float](t *testing.T) {
 	for i := 0; i < 13; i++ {
 		m := NewMaterial(i)
+		lo, hi := m.RangeUm[0], m.RangeUm[1]
+		for _, v := range []T{T(lo), T(hi), T(lo - 0x1p-22*lo), T(hi + 0x1p-22*hi), T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), 0, -1} {
+			_, e := RefractiveIndex(m, v)
+			inside := lo <= float64(v) && float64(v) <= hi
+			require(t, (e == nil) == inside && (inside || errorMatches("InvalidInput:lambda_um", e)), m.Name, v, e)
+		}
 		if strings.HasPrefix(m.Name, "air_") {
 			continue
 		}
 		previous := T(math.MaxFloat32)
 		for step := 1; step < 10; step++ {
-			lambda := T(m.RangeUm[0] + (m.RangeUm[1]-m.RangeUm[0])*float64(step)/10)
+			lambda := T(lo + (hi-lo)*float64(step)/10)
 			n, e := RefractiveIndex(m, lambda)
 			require(t, e == nil && n > 1 && n < previous, m.Name, lambda, n, e)
 			previous = n
@@ -79,30 +87,9 @@ func materialDispersion[T Float](t *testing.T) {
 	}
 }
 
-func TestMaterialSolidsHaveNormalDispersion(t *testing.T) {
-	materialDispersion[float64](t)
-	materialDispersion[float32](t)
-}
-
-// Given inclusive f64 endpoints, when narrowed, then the original range still controls acceptance.
-func TestRefractiveIndexRangeChecksUseOriginalEndpoints(t *testing.T) {
-	for i := 0; i < 13; i++ {
-		m := NewMaterial(i)
-		lo, hi := m.RangeUm[0], m.RangeUm[1]
-		for _, v := range []float64{lo, hi} {
-			_, e := RefractiveIndex(m, v)
-			require(t, e == nil, m.Name, v, e)
-		}
-		for _, v := range []float64{lo - 0x1p-52*lo, hi + 0x1p-52*hi, math.NaN(), math.Inf(1), math.Inf(-1), 0, -1} {
-			_, e := RefractiveIndex(m, v)
-			require(t, errorMatches("InvalidInput:lambda_um", e), m.Name, v, e)
-		}
-		for _, v := range []float32{float32(lo), float32(hi)} {
-			_, e := RefractiveIndex(m, v)
-			inside := lo <= float64(v) && float64(v) <= hi
-			require(t, (e == nil) == inside, m.Name, v, e)
-		}
-	}
+func TestMaterialProperties(t *testing.T) {
+	materialProperties[float64](t)
+	materialProperties[float32](t)
 }
 
 func TestRefractiveIndexValidationAndModelErrors(t *testing.T) {

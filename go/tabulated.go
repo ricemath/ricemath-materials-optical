@@ -10,16 +10,8 @@ func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 	if err := check("lambda", lambda, positive); err != nil {
 		return Complex[T]{}, err
 	}
-	if err := checkRows[T]("table", table, []rule{positive, nonNegative, nonNegative}); err != nil {
+	if err := checkTable(table, []rule{positive, nonNegative, nonNegative}, "wavelengths"); err != nil {
 		return Complex[T]{}, err
-	}
-	if len(table) < 2 {
-		return Complex[T]{}, &InvalidInputError{Name: "table", Reason: "needs at least 2 rows"}
-	}
-	for i := 1; i < len(table); i++ {
-		if table[i-1][0] >= table[i][0] {
-			return Complex[T]{}, &InvalidInputError{Name: "table", Reason: "the wavelengths must increase strictly"}
-		}
 	}
 	last := table[len(table)-1]
 	if lambda < table[0][0] || lambda > last[0] {
@@ -51,16 +43,8 @@ func KkEps1[T Float](energy T, epsInf T, table [][2]T) (T, error) {
 	if err := check("eps_inf", epsInf, finiteRule); err != nil {
 		return 0, err
 	}
-	if err := checkRows[T]("table", table, []rule{positive, nonNegative}); err != nil {
+	if err := checkTable(table, []rule{positive, nonNegative}, "energies"); err != nil {
 		return 0, err
-	}
-	if len(table) < 2 {
-		return 0, &InvalidInputError{Name: "table", Reason: "needs at least 2 rows"}
-	}
-	for i := 1; i < len(table); i++ {
-		if table[i-1][0] >= table[i][0] {
-			return 0, &InvalidInputError{Name: "table", Reason: "the energies must increase strictly"}
-		}
 	}
 	first, last := table[0], table[len(table)-1]
 	if (abs(energy-first[0]) <= 0 && first[1] > 0) || (abs(energy-last[0]) <= 0 && last[1] > 0) {
@@ -102,4 +86,19 @@ func kkLogTerm[T Float](coefficient, argument T) T {
 		return 0
 	}
 	return coefficient * ln(abs(argument))
+}
+
+func checkTable[T Float, R floatRow[T]](table []R, rules []rule, axis string) error {
+	if err := checkRows[T]("table", table, rules); err != nil {
+		return err
+	}
+	if len(table) < 2 {
+		return &InvalidInputError{Name: "table", Reason: "needs at least 2 rows"}
+	}
+	for i := 1; i < len(table); i++ {
+		if table[i-1][0] >= table[i][0] {
+			return &InvalidInputError{Name: "table", Reason: "the " + axis + " must increase strictly"}
+		}
+	}
+	return nil
 }
