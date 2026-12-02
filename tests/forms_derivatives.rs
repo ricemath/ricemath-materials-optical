@@ -4,8 +4,10 @@ use ricemath_materials_optical::forms::{
 };
 use ricemath_materials_optical::{Error, Float};
 
-fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, Error>) {
-    match name.trim_end_matches("_derivatives") {
+mod common;
+
+fn replay<T: Float>(text: &str) {
+    let evaluate = |name: &str, a: &[T]| match name.trim_end_matches("_derivatives") {
         "gas" => {
             let terms = common::rows_of::<T, 2>(&a[2..]);
             (gas_derivatives(a[0], a[1], &terms), gas(a[0], a[1], &terms))
@@ -19,12 +21,7 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, 
             (exotic_derivatives(a[0], &c), exotic(a[0], &c))
         }
         _ => panic!("unknown function"),
-    }
-}
-
-mod common;
-
-fn replay<T: Float>(text: &str) {
+    };
     let numbers = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
     let mut counts = [[0; 3]; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -70,6 +67,44 @@ fn replay<T: Float>(text: &str) {
             common::replay::<T, _>(name, |a, _| evaluate(name, a).0.map(|y| common::one(y[0])));
         assert_eq!(report.counts().0, if name == "gas" { 20 } else { 18 });
     }
+    if T::MANTISSA_DIGITS == 53 {
+        for (name, rest) in [
+            ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
+            ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
+            ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
+        ] {
+            for lam in [0.2, 0.7, 2.0, 20.0] {
+                let mut a = vec![lam];
+                a.extend_from_slice(rest);
+                let args: Vec<T> = a.iter().copied().map(T::from_f64).collect();
+                let (d, base) = evaluate(name, &args);
+                let y = d.unwrap().map(Float::to_f64);
+                assert_eq!(y[0].to_bits(), base.unwrap().to_f64().to_bits());
+                let h = lam * 1e-4;
+                a[0] = lam + h;
+                let plus = evaluate(
+                    name,
+                    &a.iter().copied().map(T::from_f64).collect::<Vec<_>>(),
+                )
+                .1
+                .unwrap()
+                .to_f64();
+                a[0] = lam - h;
+                let minus = evaluate(
+                    name,
+                    &a.iter().copied().map(T::from_f64).collect::<Vec<_>>(),
+                )
+                .1
+                .unwrap()
+                .to_f64();
+                assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
+                assert!(
+                    ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs()
+                        <= 1e-4 * y[2].abs() + 1e-6
+                );
+            }
+        }
+    }
     let huge = T::MAX * T::from_f64(0.75);
     assert!(matches!(
         gas_derivatives(T::ONE, T::ZERO, &[[-huge, T::ZERO]]),
@@ -83,29 +118,6 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn given_oracle_rows_when_replayed_then_match_o_x_errors_and_base_bits() {
-    for (name, rest) in [
-        ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
-        ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
-        ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
-    ] {
-        for lam in [0.2, 0.7, 2.0, 20.0] {
-            let mut a = vec![lam];
-            a.extend_from_slice(rest);
-            let (d, base) = evaluate::<f64>(name, &a);
-            let y = d.unwrap();
-            assert_eq!(y[0].to_bits(), base.unwrap().to_bits());
-            let h = lam * 1e-4;
-            a[0] = lam + h;
-            let plus = evaluate(name, &a).1.unwrap();
-            a[0] = lam - h;
-            let minus = evaluate(name, &a).1.unwrap();
-            assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
-            assert!(
-                ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs() + 1e-6
-            );
-        }
-    }
-
     replay::<f64>(include_str!("data/forms_derivatives.tsv"));
     replay::<f32>(include_str!("data/forms_derivatives_f32.tsv"));
 }
