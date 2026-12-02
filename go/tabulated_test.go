@@ -9,20 +9,15 @@ import (
 	"testing"
 )
 
-func interpolateRow[T Float](a []T, _ string) (out[T], error) {
-	z, e := InterpolateNk(a[0], rowsOf[T, [3]T](a[1:]))
-	return pair(z), e
-}
-
 func replayNk[T Float](t *testing.T) {
 	want := forType[T](report{Rows: 21, ErrorRows: 11, XRows: 10}, report{Rows: 21, ErrorRows: 10, XRows: 11})
-	replayFunction(t, "interpolate_nk", want, interpolateRow[T])
+	replayFunction(t, "interpolate_nk", want, func(a []T, _ string) (out[T], error) {
+		z, e := InterpolateNk(a[0], rowsOf[T, [3]T](a[1:]))
+		return pair(z), e
+	})
 }
 
-func TestInterpolateNkReplays(t *testing.T) {
-	replayNk[float64](t)
-	replayNk[float32](t)
-}
+func TestInterpolateNkReplays(t *testing.T) { replayNk[float64](t); replayNk[float32](t) }
 
 func kkReplays[T Float](t *testing.T) {
 	counts := replayCounts(t, forType[T]("kk_table_f32.tsv", "kk_table.tsv"), func(name string, a []T) (out[T], error) {
@@ -53,10 +48,7 @@ func kkSigns[T Float](t *testing.T) {
 	require(t, errName(err) == "energy", err)
 }
 
-func TestKkEps1Signs(t *testing.T) {
-	kkSigns[float64](t)
-	kkSigns[float32](t)
-}
+func TestKkEps1Signs(t *testing.T) { kkSigns[float64](t); kkSigns[float32](t) }
 
 // Given table nodes and interior wavelengths, when interpolated, then nodes are
 // exact and each component stays between its neighbours; invalid inputs name the first rule.
@@ -122,20 +114,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"interpolate_nk": InterpolateNk[float64], "kk_eps1": KkEps1[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	seen := make(map[string]bool)
+	require(t, len(ports) == 46, len(ports))
 	for _, module := range []string{"brendel_bormann", "cauchy", "derived", "forms", "formula", "loader", "materials", "optical", "oscillator", "polynomial", "sellmeier", "tabulated"} {
 		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		require(t, e == nil, e)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			require(t, !seen[name], "duplicate Rust function", name)
-			seen[name] = true
-			require(t, ports[name] != nil, "missing Go port", name)
+			require(t, ports[name] != nil, "missing or duplicate Go port", name)
+			delete(ports, name)
 		}
 	}
-	require(t, len(ports) == 46 && len(seen) == len(ports), len(ports), len(seen))
-	for name := range ports {
-		require(t, seen[name], "mapping without Rust function", name)
-	}
+	require(t, len(ports) == 0, "mapping without Rust function", ports)
 }
