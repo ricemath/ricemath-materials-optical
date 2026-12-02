@@ -6,11 +6,16 @@ import sys
 from functools import partial
 from importlib import import_module
 from pathlib import Path
+from typing import Any, TypeAlias
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.integrate import quad
+
+# Oracle-only dependencies are loaded at runtime in the oracle environment.
+mp = import_module("mpmath")
+scipy = import_module("scipy")
+quad = import_module("scipy.integrate").quad
+# mpmath scalars have no local type stubs outside the oracle environment.
+Mpf: TypeAlias = Any
 
 # Isolated Python needs the local oracle directory explicitly on its module path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,7 +33,7 @@ CASES += [[bad if j == i else v
 CASES += [[1.0, 1.0, 2.0, 3.0, 6.0, 1.0]]
 
 
-def closed(args: list[mp.mpf]) -> tuple[list[mp.mpf], list[mp.mpf]]:
+def closed(args: list[Mpf]) -> tuple[list[Mpf], list[Mpf]]:
     """Evaluate the closed PV form and its sum-of-moduli scale."""
     energy, background, a, resonance, width, gap = args
     e, g, c = energy / resonance, gap / resonance, width / resonance
@@ -54,18 +59,18 @@ def closed(args: list[mp.mpf]) -> tuple[list[mp.mpf], list[mp.mpf]]:
     return [background + sum(terms), loss], [abs(background) + sum(map(abs, terms)), abs(loss)]
 
 
-def spectral(x: mp.mpf | float, g: mp.mpf | float, c: mp.mpf | float) -> mp.mpf | float:
+def spectral(x: Mpf | float, g: Mpf | float, c: Mpf | float) -> Mpf | float:
     """Return the normalized absorption numerator for the two numerical KK integrals."""
     return (x - g) ** 2 / ((x * x - 1) ** 2 + c * c * x * x)
 
 
-def integral(args: list[mp.mpf]) -> mp.mpf:
+def integral(args: list[Mpf]) -> Mpf:
     """Route S: singularity-subtracted defining KK integral, at 100 decimal digits."""
     energy, background, a, resonance, width, gap = args
     e, g, c = energy / resonance, gap / resonance, width / resonance
     f = partial(spectral, g=g, c=c)
     fe = f(e) if e > g else mp.mpf(0)
-    def integrand(x: mp.mpf) -> mp.mpf:
+    def integrand(x: Mpf) -> Mpf:
         if x == e:
             return mp.diff(f, e) / (2 * e) if e > g else mp.mpf(0)
         return (f(x) - fe) / ((x - e) * (x + e))
