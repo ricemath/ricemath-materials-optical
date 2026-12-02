@@ -98,9 +98,8 @@ def generate(bits: int, date: str) -> str:
         tiny, maximum = mp.mpf(2)**-126, mp.mpf(float(np.finfo(np.float32).max))
     lines = [f"# gen_tauc_lorentz.py v1; date {date}; Python {platform.python_version()}",
              f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-             "# O: 200 bits; S: subtracted KK quad 100 dps, bound 1e-20 scale",
-             "# X: scipy Cauchy quad + tail, retained within 1e-9 scale; P: Rust properties",
-             "# k: power of two >= 16 and >= 4 mirror error; bound k (eps scale + tiny)",
+             "# O:200 bits; S:KK quad 100 dps/1e-20 scale; X:Cauchy quad+tail/1e-9 scale; "
+             "P:Rust; k:pow2 >= max(16,4 mirror error), bound k(eps scale+tiny)",
              "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
     for raw in cases():
         with np.errstate(over="ignore"):
