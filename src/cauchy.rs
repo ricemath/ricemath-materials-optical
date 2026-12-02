@@ -224,6 +224,11 @@ mod tests {
 /// [`cauchy`], [`conrady_derivatives`], [`herzberger_derivatives`].
 pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let n = cauchy(lambda, a, terms)?;
+    let (dn, d2n) = power_derivatives(lambda, terms);
+    Ok([n, finite(dn)?, finite(d2n)?])
+}
+
+fn power_derivatives<T: Float>(lambda: T, terms: &[[T; 2]]) -> (T, T) {
     let (mut dn, mut d2n) = (T::ZERO, T::ZERO);
     for &[c, p] in terms {
         if c.abs() <= T::ZERO || p.abs() <= T::ZERO {
@@ -234,7 +239,7 @@ pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result
             d2n = d2n + c * p * (p - T::ONE) * lambda.powf(p - T::TWO);
         }
     }
-    Ok([n, finite(dn)?, finite(d2n)?])
+    (dn, d2n)
 }
 
 /// Conrady index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
@@ -262,10 +267,8 @@ pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result
 /// [`conrady`], [`cauchy_derivatives`], [`herzberger_derivatives`].
 pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 3], Error> {
     let n = conrady(lambda, a, b, c)?;
-    let [_, dn, d2n] = cauchy_derivatives(
-        lambda, a, &[[b, -T::ONE], [c, -T::from_f64(3.5)]],
-    )?;
-    Ok([n, dn, d2n])
+    let (dn, d2n) = power_derivatives(lambda, &[[b, -T::ONE], [c, -T::from_f64(3.5)]]);
+    Ok([n, finite(dn)?, finite(d2n)?])
 }
 
 /// Herzberger index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
