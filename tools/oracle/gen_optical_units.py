@@ -30,7 +30,7 @@ def method(name: str, ctx: fo.Ctx, a: list) -> list:
 def alternate(name: str, a: list) -> list:
     """Route S via an absorption length, cm wavelength, or period in femtoseconds."""
     if name == NAMES[0]:
-        return [mp.mpf(0) if a[0] == 0 else a[1] / (2 * mp.tau / a[0])]
+        return [mp.mpf(0) if a[0] == 0 else a[1] / (8 * mp.atan(1) / a[0])]
     if name in NAMES[1:3]:
         return [1 / (a[0] / 10000)]
     period_fs = a[0] * 10**9 / 299792458
@@ -66,7 +66,7 @@ def main() -> None:
                 value = 1e4 / lam if name == NAMES[2] else 299.792458 / lam
                 f.row(name, [0.25, lam] if name == NAMES[0] else
                       [value if name in (NAMES[2], NAMES[4]) else lam])
-            f.row(name, [gen.TYPES[ty][3], 2.0] if name == NAMES[0] else
+            f.row(name, [gen.TYPES[ty][3], gen.TYPES[ty][3]] if name == NAMES[0] else
                   [float.fromhex("0x0.0000000000001p-1022") if ty == "f64" else 2.0**-149])
             gen.errors_fixed(f, name, [1.0, 1.0] if name == NAMES[0] else [1.0],
                              [fo.N, fo.P] if name == NAMES[0] else [fo.P])
