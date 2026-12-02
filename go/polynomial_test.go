@@ -80,6 +80,24 @@ func TestPolynomialDerivativesFixtureRoutesF64AndF32(t *testing.T) {
 	replayPolynomialDerivatives[float32](t, map[string][3]int{"polynomial_derivatives": {14, 14, 14}, "formula4_derivatives": {13, 25, 13}})
 }
 
+func derivativeIndexReplays[T Float](t *testing.T) {
+	for _, name := range []string{"polynomial", "formula4"} {
+		want := report{Rows: 19, ErrorRows: 9, XRows: 10}
+		if name == "formula4" {
+			want = report{Rows: 20, ErrorRows: forType[T](9, 8), XRows: forType[T](11, 12)}
+		}
+		replayFunction(t, name, want, func(a []T, _ string) (out[T], error) {
+			y, _, e := polyDerivModel(name+"_derivatives", a)
+			return one(y[0]), e
+		})
+	}
+}
+
+func TestPolynomialDerivativesIndexReplays(t *testing.T) {
+	derivativeIndexReplays[float64](t)
+	derivativeIndexReplays[float32](t)
+}
+
 func polynomialProperties[T Float](t *testing.T) {
 	c := [17]T{2.25}
 	terms := [][2]T{{0.3, -2}, {-0.05, 0.5}, {0.02, 2}, {0.001, 4}}
