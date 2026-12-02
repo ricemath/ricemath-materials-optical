@@ -38,6 +38,13 @@ func loaderItemStart(line string) (string, bool) {
 	return strings.TrimSpace(kind), ok
 }
 
+func loaderKindMatches(kind string, formula bool) bool {
+	if formula {
+		return strings.HasPrefix(kind, "formula ")
+	}
+	return kind == "tabulated n" || kind == "tabulated nk"
+}
+
 func loaderItem(text string, formula bool) (string, []string, error) {
 	lines := loaderLines(text)
 	start := -1
@@ -57,7 +64,7 @@ func loaderItem(text string, formula bool) (string, []string, error) {
 			break
 		}
 		kind, ok := loaderItemStart(line)
-		if !ok || !(formula && strings.HasPrefix(kind, "formula ") || !formula && (kind == "tabulated n" || kind == "tabulated nk")) {
+		if !ok || !loaderKindMatches(kind, formula) {
 			continue
 		}
 		end := i + 1
