@@ -8,3 +8,5 @@ Strict Go lint now reports zero issues. Simulated missing Go and verified five e
 Gate exit 1; Go steps added 2.10 seconds on this run.
 The full Rust gate passed; staticcheck needed a writable cache. The lint baseline checker rejects any new exception, so removed the gosec exception and normalized the reader path instead. Simulated missing cc successfully ran non-race tests and benchmark discovery.
 Full gate passed Rust, Go formatting/build/vet/staticcheck/golangci-lint (zero issues), race tests (1.019 s), and benchmark discovery; cross builds are running. Scope verified as 363 added lines plus subsequent notes, with no existing lines removed.
+Gate exit 0; Go steps added 53.10 seconds on this run (writable sandbox lint caches).
+Complete: all five cross builds and s390x vet passed; tools/gate.sh exited 0 with final line GATE GREEN. Go steps added 53.10 seconds; include that timing in the launcher commit message. No git writes or publishing performed.
