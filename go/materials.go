@@ -3,16 +3,11 @@ package materialsoptical
 // Material holds paper coefficients for a refractiveindex.info formula and its wavelength range.
 // RefractiveIndex reports InvalidInputError for wavelengths outside RangeUm or invalid coefficients.
 type Material struct {
-	// Name is the exact lookup name.
-	Name string
-	// Formula is the refractiveindex.info formula number (1 to 9).
-	Formula uint8
-	// Coefficients lists C1, C2, ... in the formula units.
-	Coefficients []float64
-	// RangeUm is the inclusive wavelength range in micrometres.
-	RangeUm [2]float64
-	// References identifies the paper reporting the coefficients.
-	References string
+	Name         string     // Exact lookup name.
+	Formula      uint8      // Refractiveindex.info formula number (1 to 9).
+	Coefficients []float64  // C1, C2, ... in the formula units.
+	RangeUm      [2]float64 // Inclusive wavelength range in micrometres.
+	References   string     // Paper reporting the coefficients.
 }
 
 // The 13 paper-coefficient records follow the Rust table without adding material data.

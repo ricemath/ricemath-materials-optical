@@ -14,14 +14,14 @@ func interpolateRow[T Float](a []T, _ string) (out[T], error) {
 	return pair(z), e
 }
 
-func interpolateReplays[T Float](t *testing.T) {
+func replayNk[T Float](t *testing.T) {
 	want := forType[T](report{Rows: 21, ErrorRows: 11, XRows: 10}, report{Rows: 21, ErrorRows: 10, XRows: 11})
 	replayFunction(t, "interpolate_nk", want, interpolateRow[T])
 }
 
 func TestInterpolateNkReplays(t *testing.T) {
-	interpolateReplays[float64](t)
-	interpolateReplays[float32](t)
+	replayNk[float64](t)
+	replayNk[float32](t)
 }
 
 func kkReplays[T Float](t *testing.T) {
@@ -36,7 +36,7 @@ func kkReplays[T Float](t *testing.T) {
 // Given generated loss tables, when transformed, then oracle bounds and error kinds hold.
 func TestKkEps1OracleReplays(t *testing.T) { kkReplays[float64](t); kkReplays[float32](t) }
 
-func kkProperties[T Float](t *testing.T) {
+func kkSigns[T Float](t *testing.T) {
 	zero := [][2]T{{1, 0}, {2, 0}}
 	for _, bg := range []T{-2, T(math.Copysign(0, -1))} {
 		for _, e := range []T{0.5, 1, 1.5, 2, 4} {
@@ -53,9 +53,9 @@ func kkProperties[T Float](t *testing.T) {
 	require(t, errName(err) == "energy", err)
 }
 
-func TestKkEps1BackgroundAndExteriorSigns(t *testing.T) {
-	kkProperties[float64](t)
-	kkProperties[float32](t)
+func TestKkEps1Signs(t *testing.T) {
+	kkSigns[float64](t)
+	kkSigns[float32](t)
 }
 
 // Given table nodes and interior wavelengths, when interpolated, then nodes are
