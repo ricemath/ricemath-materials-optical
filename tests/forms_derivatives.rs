@@ -25,29 +25,6 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, 
 mod common;
 
 fn replay<T: Float>(text: &str) {
-    for (name, rest) in [
-        ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
-        ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
-        ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
-    ] {
-        for lam in [0.2, 0.7, 2.0, 20.0] {
-            let mut a = vec![lam];
-            a.extend_from_slice(rest);
-            let (d, base) = evaluate::<f64>(name, &a);
-            let y = d.unwrap();
-            assert_eq!(y[0].to_bits(), base.unwrap().to_bits());
-            let h = lam * 1e-4;
-            a[0] = lam + h;
-            let plus = evaluate(name, &a).1.unwrap();
-            a[0] = lam - h;
-            let minus = evaluate(name, &a).1.unwrap();
-            assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
-            assert!(
-                ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs() + 1e-6
-            );
-        }
-    }
-
     let numbers = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
     let mut counts = [[0; 3]; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -106,6 +83,29 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn given_oracle_rows_when_replayed_then_match_o_x_errors_and_base_bits() {
+    for (name, rest) in [
+        ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
+        ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
+        ("exotic", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
+    ] {
+        for lam in [0.2, 0.7, 2.0, 20.0] {
+            let mut a = vec![lam];
+            a.extend_from_slice(rest);
+            let (d, base) = evaluate::<f64>(name, &a);
+            let y = d.unwrap();
+            assert_eq!(y[0].to_bits(), base.unwrap().to_bits());
+            let h = lam * 1e-4;
+            a[0] = lam + h;
+            let plus = evaluate(name, &a).1.unwrap();
+            a[0] = lam - h;
+            let minus = evaluate(name, &a).1.unwrap();
+            assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-6 * y[1].abs() + 1e-11);
+            assert!(
+                ((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs() + 1e-6
+            );
+        }
+    }
+
     replay::<f64>(include_str!("data/forms_derivatives.tsv"));
     replay::<f32>(include_str!("data/forms_derivatives_f32.tsv"));
 }
