@@ -16,7 +16,7 @@ type Table struct {
 
 // Read reads a fixture, skipping comment lines and rejecting malformed rows.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // The fixture reader intentionally accepts caller-selected paths.
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
@@ -27,11 +27,12 @@ func Read(path string) (*Table, error) {
 			continue
 		}
 		fields := strings.Split(line, "\t")
-		if table.Columns == nil && line != "" {
+		switch {
+		case table.Columns == nil && line != "":
 			table.Columns = fields
-		} else if table.Columns == nil || len(fields) != len(table.Columns) {
+		case table.Columns == nil || len(fields) != len(table.Columns):
 			return nil, fmt.Errorf("fixture line %d: invalid field count", i+1)
-		} else {
+		default:
 			table.Rows = append(table.Rows, fields)
 		}
 	}
