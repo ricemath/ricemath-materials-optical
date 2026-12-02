@@ -302,10 +302,15 @@ pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3],
     let l2 = lambda * lambda;
     let lp = -T::TWO * lambda * l * l;
     let lpp = T::from_f64(8.0) * l2 * l * l * l - T::TWO * l * l;
-    let dn = c2 * lp + T::TWO * c3 * l * lp + T::TWO * c4 * lambda
+    let dn = c2 * lp
+        + T::TWO * c3 * l * lp
+        + T::TWO * c4 * lambda
         + T::from_f64(4.0) * c5 * l2 * lambda
         + T::from_f64(6.0) * c6 * l2 * l2 * lambda;
-    let d2n = c2 * lpp + T::TWO * c3 * (lp * lp + l * lpp) + T::TWO * c4
-        + T::from_f64(12.0) * c5 * l2 + T::from_f64(30.0) * c6 * l2 * l2;
+    let d2n = c2 * lpp
+        + T::TWO * c3 * (lp * lp + l * lpp)
+        + T::TWO * c4
+        + T::from_f64(12.0) * c5 * l2
+        + T::from_f64(30.0) * c6 * l2 * l2;
     Ok([n, finite(dn)?, finite(d2n)?])
 }

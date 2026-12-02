@@ -1,0 +1,28 @@
+name: cauchy_derivatives
+module: cauchy
+status: implemented
+row: MATOPT-CAUCHY-CONRADY-HERZBERGER-DERIVATIVES
+functions: [cauchy_derivatives, conrady_derivatives, herzberger_derivatives]
+signatures: |
+  pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error>
+  pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 3], Error>
+  pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error>
+summary: "index and first two wavelength derivatives of the three models; index bits and input rules match the base"
+fixture: ../data/cauchy_derivatives.tsv cauchy_derivatives
+formula: "power term: c p lambda^(p-1), c p (p-1) lambda^(p-2); Conrady powers -1 and -3.5; Herzberger L'=-2 lambda L^2, L''=8 lambda^2 L^3-2 L^2, then chain rule"
+range_note: "lambda 0.2 to 20, 2^-20 from the Herzberger pole, fractional/zero/unit powers, nonfinite derivatives, invalid inputs and nonpositive indices; derivatives use inverse wavelength units"
+citations:
+  - source: "refractiveindex.info formula definitions and Conrady formula, as recalled in the base spec; differentiated algebraically"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "200-bit closed forms; S: mpmath.diff at 100 digits, stop above 1e-30 of sum moduli; k is a power of two >= 4 times float mirror error and >=16"
+    test: tests/cauchy_derivatives.rs
+  - route: X
+    what: "numpy float64 independent rational expressions within 1e-9 of scale"
+    test: tests/cauchy_derivatives.rs
+  - route: P
+    what: "base index bits, negative dn in normal dispersion, constants and central differences"
+    test: tests/cauchy_derivatives.rs
+types: [f32, f64]
