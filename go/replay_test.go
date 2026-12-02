@@ -261,7 +261,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		t.Logf("factor %.17g: rejected=%t", factor, failure != "")
 	}
 	_, failure := replayResult("absent", bbModel[float64])
-	require(t, !(!strings.HasPrefix(failure, "failed rows")), "missing function accepted")
+	require(t, strings.HasPrefix(failure, "failed rows"), "missing function accepted")
 }
 
 func TestReplayRejectsErrorKindNameAndNonfinite(t *testing.T) {

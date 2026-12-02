@@ -22,7 +22,7 @@ func replayBB[T Float](t *testing.T) {
 	t.Helper()
 	r := replay[T](t, "brendel_bormann", bbModel[T])
 	t.Logf("replay: %+v", r)
-	require(t, !(r.Rows != 28 || r.ErrorRows != 16 || r.XRows != 12), r)
+	require(t, r.Rows == 28 && r.ErrorRows == 16 && r.XRows == 12, r)
 }
 func TestBrendelBormannReplayF64(t *testing.T) { replayBB[float64](t) }
 func TestBrendelBormannReplayF32(t *testing.T) { replayBB[float32](t) }
@@ -32,7 +32,7 @@ func TestBrendelBormannInvalidRowLayoutPreservesOscillatorFields(t *testing.T) {
 		a := append([]float64{1, 2, 0, 0, 0.5}, bad[:]...)
 		_, err := bbModel(a, "")
 		var invalid *InvalidInputError
-		require(t, !(!errors.As(err, &invalid) || invalid.Name != "oscillators"), err)
+		require(t, errors.As(err, &invalid) && invalid.Name == "oscillators", err)
 	}
 	got, err := bbModel([]float64{1, 2, 0, 0, 0.5, 0.7, 2, 0.1, 0.3}, "")
 	want, e := BrendelBormann(1.0, 2, 0, 0, [][4]float64{{0.7, 2, 0.1, 0.3}})
@@ -51,7 +51,7 @@ func passiveBB[T Float](t *testing.T) {
 			args[i] = fromF64[T](v)
 		}
 		z, e := bbModel(args, "")
-		require(t, !(!(e == nil && z.Values[1] >= 0)), r, e)
+		require(t, (e == nil && z.Values[1] >= 0), r, e)
 	}
 }
 
@@ -68,7 +68,7 @@ func drudeBB[T Float](t *testing.T) {
 			term := ComplexReal(f * wp * wp).div(NewComplex(omega*omega, omega*gamma))
 			want := ComplexReal(T(1)).sub(term)
 			got, e := BrendelBormann(omega, wp, f, gamma, nil)
-			require(t, !(!(e == nil && got.sub(want).Abs() <= 8*epsilon[T]()*(1+term.Abs()))), got, e)
+			require(t, (e == nil && got.sub(want).Abs() <= 8*epsilon[T]()*(1+term.Abs())), got, e)
 		}
 	}
 }
@@ -90,15 +90,15 @@ func TestBrendelBormannValidationPrecedesComputation(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1), -1} {
 		_, e := BrendelBormann(0.0, bad, bad, bad, [][4]float64{{bad, bad, bad, bad}})
 		var invalid *InvalidInputError
-		require(t, !(!errors.As(e, &invalid) || invalid.Name != "omega"), e)
+		require(t, errors.As(e, &invalid) && invalid.Name == "omega", e)
 	}
 	for _, bad := range [][4]float64{{0, 1, 0.1, 0}, {0, -1, 0.1, 0.2}, {math.NaN(), 1, 0.1, 0.2}, {0, 1, -0.1, 0.2}} {
 		_, e := BrendelBormann(1.0, 0, 0, 0, [][4]float64{bad})
 		var invalid *InvalidInputError
-		require(t, !(!errors.As(e, &invalid) || invalid.Name != "oscillators"), e)
+		require(t, errors.As(e, &invalid) && invalid.Name == "oscillators", e)
 	}
 	_, e := BrendelBormann(1.0, math.MaxFloat64, 1, 0, nil)
-	require(t, !(!errors.Is(e, ErrNoValue)), e)
+	require(t, errors.Is(e, ErrNoValue), e)
 	z, e := BrendelBormann(1.0, 1, 0, 0, [][4]float64{{0, 1, 0, 0.1}})
 	require(t, !(e != nil || math.Float64bits(z.Re) != math.Float64bits(1) || math.Float64bits(z.Im) != 0), z, e)
 }
@@ -113,7 +113,7 @@ func TestBrendelBormannDifferentialIdentity(t *testing.T) {
 		z, h := NewComplex(v[0], v[1]), ComplexReal(1e-5)
 		numerical := faddeeva(z.add(h)).sub(faddeeva(z.sub(h))).Scale(0.5 / h.Re)
 		exact := z.mul(faddeeva(z)).Scale(-2).add(NewComplex(0.0, 2/math.Sqrt(math.Pi)))
-		require(t, !(!(numerical.sub(exact).Abs() <= 1e-6*exact.Abs())), z, numerical, exact)
+		require(t, (numerical.sub(exact).Abs() <= 1e-6*exact.Abs()), z, numerical, exact)
 	}
 }
 
