@@ -273,11 +273,11 @@ pub fn tauc_lorentz<T: Float>(
     }
     let (e, g, width) = (energy / e0, eg / e0, c / e0);
     let strength = (a / e0) * width;
-    let delta = (T::ONE - e) * (T::ONE + e);
+    let delta = ((e0 - energy) / e0) * ((e0 + energy) / e0);
     let den = delta * delta + width * width * e * e;
     let re = eps_inf + T::TWO / T::PI * strength * tauc_integral(e, g, width, den);
     let im = if energy > eg {
-        strength * (e - g) * (e - g) / (den * e)
+        strength * ((energy - eg) / e0) * ((energy - eg) / e0) / (den * e)
     } else {
         T::ZERO
     };
@@ -290,7 +290,7 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
     let alpha = ((T::TWO - c) * (T::TWO + c)).sqrt();
     let h = c * c - T::TWO;
     let qp = g * g + alpha * g + T::ONE;
-    let qm = (g - T::ONE) * (g - T::ONE) + (T::TWO - alpha) * g;
+    let qm = (g - T::ONE) * (g - T::ONE) + c * c / (T::TWO + alpha) * g;
     let angle = T::TWO / c * (c.atan2(T::TWO * g + alpha) + c.atan2(T::TWO * g - alpha));
     let log_ratio = qp.ln() - qm.ln();
     let i0 = (angle - log_ratio / alpha) / four;

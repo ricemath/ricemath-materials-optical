@@ -19,7 +19,7 @@ fn replay<T: Float>(text: &str) {
             errors += 1;
             match got.unwrap_err() {
                 Error::InvalidInput { name, .. } => {
-                    assert_eq!(f[2], format!("InvalidInput:{name}"))
+                    assert_eq!(f[2], format!("InvalidInput:{name}"));
                 }
                 Error::NoValue { .. } => assert_eq!(f[2], "NoValue"),
                 other => panic!("unexpected error: {other}"),
