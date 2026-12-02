@@ -17,6 +17,7 @@ func ExampleBrendelBormann() {
 	}
 	fmt.Printf("eps = %.10g %.10g\n", eps.Re, eps.Im)
 	// docs:end
+
 	// Output:
 	// eps = -693.5912291 119.1607215
 }
@@ -65,6 +66,7 @@ func Example_errors() {
 		fmt.Printf("error: %v\n", err)
 	}
 	// docs:end
+
 	// Output:
 	// no value: true
 	// reason: n^2 is not greater than 0: no real refractive index

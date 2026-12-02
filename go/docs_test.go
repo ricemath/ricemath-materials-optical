@@ -19,7 +19,7 @@ func readDocsFile(t *testing.T, path string) string {
 
 // docsExampleProblems checks the marked examples without changing either file.
 func docsExampleProblems(doc, source string) []string {
-	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\t// Output:\n((?:\t//[^\n]*\n)+)`)
+	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n((?:\t//[^\n]*\n)+)`)
 	examples := pattern.FindAllStringSubmatch(source, -1)
 	problems := make([]string, 0)
 	if len(examples) != 2 {
