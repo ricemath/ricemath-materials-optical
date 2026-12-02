@@ -169,7 +169,7 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 	s.last[r[8]] = [2]float64{float64(y[0]), bounds[0]}
 }
 
-// replayResult supports every flat argument shape and exact text results.
+// replay supports every flat argument shape and exact text results.
 // It collects failures, including wrong error kind/name and absent functions.
 func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f func([]T, string) (out[T], error)) report {
 	s := replayState{last: make(map[string][2]float64)}
