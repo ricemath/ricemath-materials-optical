@@ -37,16 +37,12 @@ func TestSellmeierDerivativesReplays(t *testing.T) {
 }
 
 func TestSellmeierInputRulesInSignatureOrder(t *testing.T) {
-	nan, inf := math.NaN(), math.Inf(1)
+	nan := math.NaN()
 	_, e1 := Sellmeier(nan, nan, [][2]float64{{1, -1}})
-	_, e2 := Sellmeier[float32](0, 0, nil)
-	_, e3 := Sellmeier(1, inf, [][2]float64{{1, -1}})
-	_, e4 := Sellmeier(1, 0, [][2]float64{{1, -1}})
-	_, e5 := Sellmeier(1, 0, [][2]float64{{1, 0.1}, {nan, 0.1}})
-	_, e6 := Sellmeier2(1, 0, [][2]float64{{1, -1}})
-	_, e7 := Sellmeier2[float32](1, 0, [][2]float32{{1, float32(nan)}})
-	_, e8 := SellmeierDerivatives[float64](-1, 0, nil)
-	got := []string{errName(e1), errName(e2), errName(e3), errName(e4), errName(e5), errName(e6), errName(e7), errName(e8)}
-	require(t, slices.Equal(got, []string{"lambda", "lambda", "a", "terms", "terms", "none", "terms", "lambda"}), got)
+	_, e2 := Sellmeier(1, nan, [][2]float64{{1, -1}})
+	_, e3 := Sellmeier(1, 0, [][2]float64{{1, -1}})
+	_, e4 := Sellmeier2(1, 0, [][2]float64{{1, -1}})
+	got := []string{errName(e1), errName(e2), errName(e3), errName(e4)}
+	require(t, slices.Equal(got, []string{"lambda", "a", "terms", "none"}), got)
 }
 

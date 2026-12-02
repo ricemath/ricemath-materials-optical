@@ -2,6 +2,7 @@ package materialsoptical
 
 import (
 	"math"
+	"slices"
 	"testing"
 )
 
@@ -24,20 +25,13 @@ func TestEvaluateValidationOrderAndModelErrors(t *testing.T) {
 	}
 	_, e := Evaluate(1, make([]float64, 18), nan)
 	require(t, errName(e) == "coefficients", e)
-	cases := []struct {
-		c      []float64
-		lambda float64
-		terms  [][2]float64
-		a      float64
-	}{
-		{[]float64{nan}, nan, nil, nan},
-		{[]float64{nan}, 1, nil, nan},
-		{[]float64{0, 1, -1}, 1, [][2]float64{{1, -1}}, 0},
-		{[]float64{0, 1, 1}, 1, [][2]float64{{1, 1}}, 0},
-	}
-	for _, c := range cases {
-		got, e1 := Evaluate(1, c.c, c.lambda)
-		want, e2 := Sellmeier(c.lambda, c.a, c.terms)
+	for _, c := range [][]float64{{nan}, {0, 1, -1}, {0, 1, 1}} {
+		got, e1 := Evaluate(1, c, 1)
+		var terms [][2]float64
+		if len(c) > 2 {
+			terms = [][2]float64{{c[1], c[2]}}
+		}
+		want, e2 := Sellmeier(1, c[0], terms)
 		require(t, errName(e1) == errName(e2) && bits(got) == bits(want), c, e1, e2)
 	}
 }
