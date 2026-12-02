@@ -3,6 +3,8 @@ package materialsoptical_test
 import (
 	"errors"
 	"fmt"
+
+	materialsoptical "github.com/ricemath/ricemath-materials-optical-rust/go"
 )
 
 // The inputs below are the first good rows of each function in values.tsv.
