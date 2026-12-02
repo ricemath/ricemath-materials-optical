@@ -153,6 +153,23 @@ func taucIntegral[T Float](e, g, c, den T) T {
 	u := T(T(-2*g) / den)
 	e2 := T(e * e)
 	v := T(T(e2+gg) / den)
+	logs := taucLogs(e, g, den, qp, qm)
+	vi2 := T(v * i2)
+	hh := T(h * T(0.5))
+	mid := T(u * T(e2+hh))
+	ui1 := T(mid * i1)
+	eh := T(e2 + h)
+	veh := T(v * eh)
+	coef := T(T(1) - veh)
+	tail := T(coef * i0)
+	r := T(logs - vi2)
+	r = T(r - ui1)
+	return T(r + tail)
+}
+
+// taucLogs evaluates the logarithmic terms of the reduced integral.
+func taucLogs[T Float](e, g, den, qp, qm T) T {
+	two := T(2)
 	minus := T(e - g)
 	plus := T(e + g)
 	var edge T
@@ -166,16 +183,5 @@ func taucIntegral[T Float](e, g, c, den T) T {
 	first := T(top / d2)
 	gd := T(g / T(two*den))
 	second := T(gd * T(ln(qp)+ln(qm)))
-	logs := T(first - second)
-	vi2 := T(v * i2)
-	hh := T(h * T(0.5))
-	mid := T(u * T(e2+hh))
-	ui1 := T(mid * i1)
-	eh := T(e2 + h)
-	veh := T(v * eh)
-	coef := T(T(1) - veh)
-	tail := T(coef * i0)
-	r := T(logs - vi2)
-	r = T(r - ui1)
-	return T(r + tail)
+	return T(first - second)
 }

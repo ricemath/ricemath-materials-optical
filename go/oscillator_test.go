@@ -95,7 +95,7 @@ func TestLimitingModelsAndPoles(t *testing.T) {
 	modelProperties[float32](t)
 }
 
-func taucRow[T Float](name string, a []T) (out[T], error) {
+func taucRow[T Float](_ string, a []T) (out[T], error) {
 	z, e := TaucLorentz(a[0], a[1], a[2], a[3], a[4], a[5])
 	if e == nil {
 		invariant(z.Im >= 0 && (a[0] > a[5] || abs(z.Im) <= 0))
