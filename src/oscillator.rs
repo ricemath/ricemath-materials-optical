@@ -222,3 +222,82 @@ pub fn drude_lorentz<T: Float>(
     }
     finite_permittivity(eps)
 }
+
+/// Tauc-Lorentz relative permittivity with the `exp(-i omega t)` sign convention.
+///
+/// Energies use one unit. `energy`, `e0`, `c` are positive, `a`, `eg` nonnegative,
+/// and `eps_inf` finite; all inputs are finite and `c < 2 e0`.
+/// The real part is the closed Kramers-Kronig form, evaluated by partial fractions
+/// of the Jellison-Modine model. The threshold logarithm uses its finite limit.
+///
+/// # Usage
+///
+/// Use for a gapped absorbing dielectric; absorption vanishes at and below `eg`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument, or
+/// [`Error::NoValue`] if a result is not finite in the input type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::oscillator::tauc_lorentz;
+/// let eps = tauc_lorentz(1.0_f64, 2.0, 3.0, 4.0, 0.5, 1.0).unwrap();
+/// assert!(eps.re.is_finite());
+/// assert!(eps.im.abs() <= 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`lorentz`]: oscillators without an absorption gap.
+pub fn tauc_lorentz<T: Float>(
+    energy: T, eps_inf: T, a: T, e0: T, c: T, eg: T,
+) -> Result<Complex<T>, Error> {
+    let energy = check("energy", energy, Rule::Positive)?;
+    let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
+    let a = check("a", a, Rule::NonNegative)?;
+    let e0 = check("e0", e0, Rule::Positive)?;
+    let c = check("c", c, Rule::Positive)?;
+    let eg = check("eg", eg, Rule::NonNegative)?;
+    if c / e0 >= T::TWO {
+        return Err(crate::error::invalid("c", "must be less than twice e0"));
+    }
+    if a.abs() <= T::ZERO {
+        return Ok(Complex::real(eps_inf));
+    }
+    let (e, g, width) = (energy / e0, eg / e0, c / e0);
+    let strength = (a / e0) * width;
+    let delta = (T::ONE - e) * (T::ONE + e);
+    let den = delta * delta + width * width * e * e;
+    let re = eps_inf + T::TWO / T::PI * strength * tauc_integral(e, g, width, den);
+    let im = if energy > eg {
+        strength * (e - g) * (e - g) / (den * e)
+    } else { T::ZERO };
+    finite_permittivity(Complex::new(re, im))
+}
+
+/// Integrals of 1, x, x² over the normalized quartic, followed by the PV terms.
+fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
+    let four = T::TWO * T::TWO;
+    let alpha = ((T::TWO - c) * (T::TWO + c)).sqrt();
+    let h = c * c - T::TWO;
+    let qp = g * g + alpha * g + T::ONE;
+    let qm = (g - T::ONE) * (g - T::ONE) + (T::TWO - alpha) * g;
+    let angle = T::TWO / c * (c.atan2(T::TWO * g + alpha)
+        + c.atan2(T::TWO * g - alpha));
+    let log_ratio = qp.ln() - qm.ln();
+    let i0 = (angle - log_ratio / alpha) / four;
+    let i2 = (angle + log_ratio / alpha) / four;
+    let i1 = (alpha * c).atan2(T::TWO * g * g + h) / (alpha * c);
+    let u = -T::TWO * g / den;
+    let v = (e * e + g * g) / den;
+    let minus = e - g;
+    let plus = e + g;
+    let edge = if minus.abs() <= T::ZERO { T::ZERO }
+        else { minus * minus * minus.abs().ln() };
+    let logs = (plus * plus * plus.ln() - edge) / (T::TWO * e * den)
+        - g / (T::TWO * den) * (qp.ln() + qm.ln());
+    logs - v * i2 - u * (e * e + h * T::HALF) * i1
+        + (T::ONE - v * (e * e + h)) * i0
+}
