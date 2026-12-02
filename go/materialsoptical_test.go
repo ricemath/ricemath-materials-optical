@@ -104,6 +104,13 @@ func TestFixtureReaderErrors(t *testing.T) {
 	if _, err := fixture.Read(filepath.Join(t.TempDir(), "absent")); err == nil {
 		t.Fatal("accepted missing file")
 	}
+	if err := os.WriteFile(path, []byte("# comment\r\na\tb\r\nx\t\r\n# tail\r\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	table, err := fixture.Read(path)
+	if err != nil || !reflect.DeepEqual(table.Rows, [][]string{{"x", ""}}) {
+		t.Fatalf("CRLF and trailing empty field: %v, %v", table, err)
+	}
 }
 
 func TestFixtureFloats(t *testing.T) {

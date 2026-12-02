@@ -4,3 +4,5 @@ Keep existing Rust, fixtures, and gate steps unchanged; only add the authorized 
 Run focused Go tests and the project gate, measuring the added Go steps for the launcher commit.
 Tests first failed because go.mod was absent; added module, errors, reader, lint config, gate steps, and quality rule. Running race tests and lint next.
 Race tests passed (1.044 s package runtime); lint found an if-chain, test complexity, and intentional caller-selected file access. Simplified control flow, split tests, and explained the gosec exception; use a writable lint cache for sandbox verification.
+Strict Go lint now reports zero issues. Simulated missing Go and verified five explicit skips followed by GATE GREEN; the full gate is passing existing Rust checks so far. Added CRLF and trailing-empty-field coverage.
+Gate exit 1; Go steps added 2.10 seconds on this run.
