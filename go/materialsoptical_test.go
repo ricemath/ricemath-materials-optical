@@ -127,6 +127,9 @@ func TestFixtureFloats(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureFloatLists(t *testing.T) {
 	values, err := fixture.Floats("1.25|2.5", "|")
 	if err != nil || !reflect.DeepEqual(values, []float64{1.25, 2.5}) {
 		t.Fatalf("list: %v, %v", values, err)
