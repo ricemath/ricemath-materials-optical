@@ -5,255 +5,193 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
-	"unicode/utf8"
 )
 
-// FormulaEntry holds the first formula 1 through 9 entry in the YAML subset.
-// ParseFormula validates its finite f64 numbers and positive increasing um range before conversion to T.
-// Malformed entries return InvalidInputError naming text.
+// FormulaEntry holds formula 1–9, its um range, zero-padded C1–C17 and inline references.
+// ParseFormula reports malformed fields as InvalidInputError naming text.
 type FormulaEntry[T Float] struct {
-	// Formula is the refractiveindex.info formula number, 1 through 9.
-	Formula uint8
-	// RangeUm is the wavelength interval in micrometres, lo < hi.
-	RangeUm [2]T
-	// Coefficients holds C1 through C17, padded with zeros.
-	Coefficients [17]T
-	// Count is the number of supplied coefficients.
-	Count int
-	// References is the first inline REFERENCES value, a substring of the input.
-	References string
+	Formula      uint8  // Formula number, 1 through 9.
+	RangeUm      [2]T   // Positive increasing wavelength interval in micrometres.
+	Coefficients [17]T  // C1 through C17, padded with zeros.
+	Count        int    // Supplied coefficient count.
+	References   string // First inline REFERENCES value, borrowed from the input.
 }
 
-func textError(reason string) error { return &InvalidInputError{Name: "text", Reason: reason} }
+// loader keeps the first error while parsing independent fields in signature order.
+type loader struct{ err error }
+
+func (p *loader) reject(bad bool, reason string) {
+	if bad && p.err == nil {
+		p.err = &InvalidInputError{Name: "text", Reason: reason}
+	}
+}
+
 func loaderLines(text string) []string {
-	lines := strings.Split(text, "\n")
-	for i, line := range lines {
-		lines[i] = strings.TrimSuffix(line, "\r")
-	}
-	return lines
+	return mapValues(strings.Split(text, "\n"), func(s string) string { return strings.TrimSuffix(s, "\r") })
 }
 
-func loaderItemStart(line string) (string, bool) {
-	kind, ok := strings.CutPrefix(strings.TrimSpace(line), "- type: ")
-	return strings.TrimSpace(kind), ok
+func loaderIndent(s string) int {
+	return len([]rune(s)) - len([]rune(strings.TrimLeftFunc(s, unicode.IsSpace)))
 }
 
-func loaderKindMatches(kind string, formula bool) bool {
-	if formula {
-		return strings.HasPrefix(kind, "formula ")
-	}
-	return kind == "tabulated n" || kind == "tabulated nk"
+func loaderStart(s string) (string, bool) {
+	v, ok := strings.CutPrefix(strings.TrimSpace(s), "- type: ")
+	return strings.TrimSpace(v), ok
 }
 
-func loaderItem(text string, formula bool) (string, []string, error) {
-	lines := loaderLines(text)
-	start := -1
-	for i, line := range lines {
-		if strings.TrimRightFunc(line, unicode.IsSpace) == "DATA:" {
+func (p *loader) item(text string, formula bool) (string, []string) {
+	lines, start, end := loaderLines(text), -1, 0
+	for i, s := range lines {
+		if strings.TrimRightFunc(s, unicode.IsSpace) == "DATA:" {
 			start = i + 1
 			break
 		}
 	}
-	if start < 0 {
-		return "", nil, textError("missing DATA")
+	p.reject(start < 0, "missing DATA")
+	if p.err != nil {
+		return "", nil
 	}
-	for i := start; i < len(lines); i++ {
-		line := lines[i]
-		first, _ := utf8.DecodeRuneInString(line)
-		if line != "" && !unicode.IsSpace(first) && !strings.HasPrefix(line, "-") {
+	end = start
+	for ; end < len(lines); end++ {
+		s := lines[end]
+		if s != "" && loaderIndent(s) == 0 && !strings.HasPrefix(s, "-") {
 			break
 		}
-		kind, ok := loaderItemStart(line)
-		if !ok || !loaderKindMatches(kind, formula) {
+	}
+	body := lines[start:end]
+	for i, s := range body {
+		kind, ok := loaderStart(s)
+		if !ok || !(formula && strings.HasPrefix(kind, "formula ") || !formula && (kind == "tabulated n" || kind == "tabulated nk")) {
 			continue
 		}
-		end := i + 1
-		for ; end < len(lines); end++ {
-			line = lines[end]
-			first, _ = utf8.DecodeRuneInString(line)
-			_, next := loaderItemStart(line)
-			if next || line != "" && !unicode.IsSpace(first) && !strings.HasPrefix(line, "-") {
+		end = i + 1
+		for ; end < len(body); end++ {
+			if _, next := loaderStart(body[end]); next {
 				break
 			}
 		}
-		return kind, lines[i+1 : end], nil
+		return kind, body[i+1 : end]
 	}
-	return "", nil, textError("missing matching item")
+	p.reject(true, "missing matching item")
+	return "", nil
 }
 
-func loaderKey(body []string, name string) (string, error) {
-	for _, line := range body {
-		if value, ok := strings.CutPrefix(strings.TrimSpace(line), name); ok {
-			return value, nil
+func (p *loader) key(body []string, name string) string {
+	for _, s := range body {
+		if v, ok := strings.CutPrefix(strings.TrimSpace(s), name); ok {
+			return v
 		}
 	}
-	return "", textError("missing key")
+	p.reject(true, "missing key")
+	return ""
 }
 
-func loaderNumbers(text string, out []float64) (int, error) {
+func (p *loader) numbers(text string, out []float64) int {
 	words := strings.Fields(text)
 	for i, word := range words {
-		if i >= len(out) {
-			return 0, textError("too many numbers")
-		}
-		// Rust's decimal parser does not accept Go hexadecimal floats or separators.
-		if strings.ContainsAny(word, "_xXpP") {
-			return 0, textError("bad number")
+		p.reject(i >= len(out), "too many numbers")
+		p.reject(strings.ContainsAny(word, "_xXpP"), "bad number")
+		if p.err != nil {
+			return 0
 		}
 		v, e := strconv.ParseFloat(word, 64)
-		if e != nil && !errors.Is(e, strconv.ErrRange) {
-			return 0, textError("bad number")
+		p.reject(e != nil && !errors.Is(e, strconv.ErrRange), "bad number")
+		if p.err == nil {
+			p.err = check("text", v, finiteRule)
 		}
-		if e = check("text", v, finiteRule); e != nil {
-			return 0, e
+		if p.err != nil {
+			return 0
 		}
 		out[i] = v
 	}
-	return len(words), nil
+	return len(words)
 }
 
 func loaderReferences(text string) string {
-	for _, line := range loaderLines(text) {
-		if value, ok := strings.CutPrefix(line, "REFERENCES:"); ok {
-			value = strings.TrimSpace(value)
-			if strings.HasPrefix(value, "|") || strings.HasPrefix(value, ">") {
+	for _, s := range loaderLines(text) {
+		if v, ok := strings.CutPrefix(s, "REFERENCES:"); ok {
+			v = strings.TrimSpace(v)
+			if strings.HasPrefix(v, "|") || strings.HasPrefix(v, ">") {
 				return ""
 			}
-			if len(value) >= 2 && strings.HasPrefix(value, "\"") && strings.HasSuffix(value, "\"") {
-				return value[1 : len(value)-1]
+			if len(v) >= 2 && v[0] == '"' && v[len(v)-1] == '"' {
+				return v[1 : len(v)-1]
 			}
-			return value
+			return v
 		}
 	}
 	return ""
 }
 
-// ParseFormula reads the first formula 1 through 9 entry, a wavelength range in um and 1 to 17 coefficients.
-// Numbers are finite f64 values converted to T; unused coefficients are zero.
-// InvalidInputError names text for malformed or missing fields.
+// ParseFormula reads formula 1–9, a positive increasing um range and 1–17 finite f64 coefficients converted to T.
+// Malformed or missing fields return InvalidInputError naming text; unused coefficients are zero.
 func ParseFormula[T Float](text string) (FormulaEntry[T], error) {
+	var p loader
 	var entry FormulaEntry[T]
-	kind, body, e := loaderItem(text, true)
-	if e != nil {
-		return entry, e
-	}
+	kind, body := p.item(text, true)
 	number := strings.TrimSpace(strings.TrimPrefix(kind, "formula "))
-	if len(number) != 1 || number[0] < '1' || number[0] > '9' {
-		return entry, textError("bad formula number")
-	}
-	value, e := loaderKey(body, "wavelength_range:")
-	if e != nil {
-		return entry, e
-	}
+	p.reject(len(number) != 1 || number[0] < '1' || number[0] > '9', "bad formula number")
 	var limits [2]float64
-	n, e := loaderNumbers(value, limits[:])
-	if e != nil {
-		return entry, e
+	n := p.numbers(p.key(body, "wavelength_range:"), limits[:])
+	p.reject(n != 2 || limits[0] <= 0 || limits[1] <= limits[0], "bad wavelength range")
+	var c [17]float64
+	n = p.numbers(p.key(body, "coefficients:"), c[:])
+	p.reject(n == 0, "no coefficients")
+	if p.err != nil {
+		return entry, p.err
 	}
-	if n != 2 || limits[0] <= 0 || limits[1] <= limits[0] {
-		return entry, textError("bad wavelength range")
-	}
-	value, e = loaderKey(body, "coefficients:")
-	if e != nil {
-		return entry, e
-	}
-	var coefficients [17]float64
-	n, e = loaderNumbers(value, coefficients[:])
-	if e != nil {
-		return entry, e
-	}
-	if n == 0 {
-		return entry, textError("no coefficients")
-	}
-	entry.Formula = number[0] - '0'
-	entry.Count = n
-	entry.References = loaderReferences(text)
+	entry.Formula, entry.Count, entry.References = number[0]-'0', n, loaderReferences(text)
 	for i, v := range limits {
 		entry.RangeUm[i] = fromF64[T](v)
 	}
-	for i, v := range coefficients {
+	for i, v := range c {
 		entry.Coefficients[i] = fromF64[T](v)
 	}
 	return entry, nil
 }
 
-func loaderIndent(line string) int {
-	n := 0
-	for _, r := range line {
-		if !unicode.IsSpace(r) {
+// ParseTabulated reads [wavelength,n,k] rows in um; n tables get k=0. Finite f64 numbers convert to T.
+// InvalidInputError names text for malformed rows or nonincreasing wavelengths, or out for insufficient capacity.
+// All text validation precedes writes and capacity checks.
+func ParseTabulated[T Float](text string, out [][3]T) (int, error) {
+	var p loader
+	kind, body := p.item(text, false)
+	start := -1
+	for i, s := range body {
+		if strings.HasPrefix(strings.TrimSpace(s), "data:") {
+			start = i
 			break
 		}
-		n++
 	}
-	return n
-}
-
-func loaderTableRows(body []string) ([]string, error) {
-	for i, line := range body {
-		if !strings.HasPrefix(strings.TrimSpace(line), "data:") {
-			continue
+	p.reject(start < 0, "missing data")
+	if p.err != nil {
+		return 0, p.err
+	}
+	rows := make([][3]float64, 0, len(body)-start-1)
+	columns := 2
+	if kind == "tabulated nk" {
+		columns = 3
+	}
+	for _, s := range body[start+1:] {
+		if strings.TrimSpace(s) == "" || loaderIndent(s) <= loaderIndent(body[start]) {
+			break
 		}
-		indent, end := loaderIndent(line), i+1
-		for ; end < len(body); end++ {
-			if strings.TrimSpace(body[end]) == "" || loaderIndent(body[end]) <= indent {
-				break
-			}
+		var row [3]float64
+		p.reject(p.numbers(s, row[:]) != columns, "wrong column count")
+		p.reject(len(rows) > 0 && row[0] <= rows[len(rows)-1][0], "wavelengths must increase")
+		if p.err != nil {
+			return 0, p.err
 		}
-		return body[i+1 : end], nil
+		rows = append(rows, row)
 	}
-	return nil, textError("missing data")
-}
-
-func loaderTableRow(line string, nk bool) ([3]float64, error) {
-	var row [3]float64
-	n, e := loaderNumbers(line, row[:])
-	if e != nil {
-		return row, e
-	}
-	want := 2
-	if nk {
-		want = 3
-	}
-	if n != want {
-		return row, textError("wrong column count")
-	}
-	return row, nil
-}
-
-// ParseTabulated reads the first tabulated n or nk entry into [wavelength,n,k] rows, wavelength in um.
-// Finite f64 values convert to T; n tables get k=0. Wavelengths must strictly increase.
-// InvalidInputError names text for malformed input or out for insufficient capacity; validation precedes writes.
-func ParseTabulated[T Float](text string, out [][3]T) (int, error) {
-	kind, body, e := loaderItem(text, false)
-	if e != nil {
-		return 0, e
-	}
-	rows, e := loaderTableRows(body)
-	if e != nil {
-		return 0, e
-	}
-	var previous float64
-	for i, line := range rows {
-		row, err := loaderTableRow(line, kind == "tabulated nk")
-		if err != nil {
-			return 0, err
-		}
-		if i > 0 && row[0] <= previous {
-			return 0, textError("wavelengths must increase")
-		}
-		previous = row[0]
-	}
-	if len(rows) == 0 {
-		return 0, textError("no rows")
+	p.reject(len(rows) == 0, "no rows")
+	if p.err != nil {
+		return 0, p.err
 	}
 	if len(out) < len(rows) {
 		return 0, &InvalidInputError{Name: "out", Reason: "buffer too short"}
 	}
-	for i, line := range rows {
-		row, err := loaderTableRow(line, kind == "tabulated nk")
-		if err != nil {
-			return 0, err
-		}
+	for i, row := range rows {
 		for j, v := range row {
 			out[i][j] = fromF64[T](v)
 		}
