@@ -80,7 +80,7 @@ func index(s string) int {
 
 // unescape accepts only the four fixture escapes, including escaped backslashes.
 func unescape(s string) string {
-	return regexp.MustCompile(`\(?s:.|$)`).ReplaceAllStringFunc(s, func(m string) string {
+	return regexp.MustCompile(`\\(?s:.|$)`).ReplaceAllStringFunc(s, func(m string) string {
 		invariant(len(m) == 2 && strings.ContainsRune(`ntr\`, rune(m[1])))
 		return string("\n\t\r\\"[strings.IndexByte(`ntr\`, m[1])])
 	})
