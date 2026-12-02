@@ -51,6 +51,7 @@ use crate::complex::Complex;
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
 
+const C_UM_THZ: f64 = 299.792_458;
 const HC: f64 = 1.239_841_984_332_002_5;
 
 /// The root `n + i k = sqrt(eps)` with nonnegative `n` and `k`.
@@ -225,4 +226,104 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
 pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
     let energy_ev = check("energy_ev", energy_ev, Rule::Positive)?;
     finite(T::from_f64(HC) / energy_ev)
+}
+
+/// The extinction coefficient `k = alpha lambda / (4 pi)`.
+/// Rules: `alpha` finite and nonnegative, then `lambda` finite and positive.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
+/// if the product or result is not finite.
+/// # Usage
+/// Use with absorption per the length unit of `lambda` to recover dimensionless `k`.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::optical::extinction_coefficient;
+/// assert_eq!(extinction_coefficient(0.0_f64, 1.0).unwrap(), 0.0);
+/// ```
+/// # See also
+/// [`absorption_coefficient`]: the inverse conversion.
+pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error> {
+    let alpha = check("alpha", alpha, Rule::NonNegative)?;
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    finite((alpha * lambda) / (T::from_f64(4.0) * T::PI))
+}
+
+/// Convert vacuum wavelength in um to wavenumber per cm: `1e4 / lambda_um`.
+/// Rule: `lambda_um` must be finite and greater than zero.
+/// # Errors
+/// [`Error::InvalidInput`] if `lambda_um` breaks its rule;
+/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
+/// Use to convert vacuum wavelength in um to wavenumber per cm.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::optical::{wavenumber_per_cm, wavelength_from_wavenumber_um};
+/// let value = wavelength_from_wavenumber_um(wavenumber_per_cm(1.0_f64).unwrap()).unwrap();
+/// assert!((value - 1.0).abs() <= 1e-12);
+/// ```
+/// # See also
+/// [`wavelength_from_wavenumber_um`]: the inverse conversion.
+pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
+    let value = check("lambda_um", lambda_um, Rule::Positive)?;
+    finite(T::from_f64(10_000.0) / value)
+}
+
+/// Convert wavenumber per cm to vacuum wavelength in um: `1e4 / wavenumber_per_cm`.
+/// Rule: `wavenumber_per_cm` must be finite and greater than zero.
+/// # Errors
+/// [`Error::InvalidInput`] if `wavenumber_per_cm` breaks its rule;
+/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
+/// Use to convert wavenumber per cm to vacuum wavelength in um.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::optical::{wavelength_from_wavenumber_um, wavenumber_per_cm};
+/// let value = wavenumber_per_cm(wavelength_from_wavenumber_um(1.0_f64).unwrap()).unwrap();
+/// assert!((value - 1.0).abs() <= 1e-12);
+/// ```
+/// # See also
+/// [`wavenumber_per_cm`]: the inverse conversion.
+pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T, Error> {
+    let value = check("wavenumber_per_cm", wavenumber_per_cm, Rule::Positive)?;
+    finite(T::from_f64(10_000.0) / value)
+}
+
+/// Convert vacuum wavelength in um to frequency in THz: `299.792458 / lambda_um`.
+/// Rule: `lambda_um` must be finite and greater than zero.
+/// # Errors
+/// [`Error::InvalidInput`] if `lambda_um` breaks its rule;
+/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
+/// Use to convert vacuum wavelength in um to frequency in THz.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::optical::{frequency_thz, wavelength_from_frequency_um};
+/// let value = wavelength_from_frequency_um(frequency_thz(1.0_f64).unwrap()).unwrap();
+/// assert!((value - 1.0).abs() <= 1e-12);
+/// ```
+/// # See also
+/// [`wavelength_from_frequency_um`]: the inverse conversion.
+pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
+    let value = check("lambda_um", lambda_um, Rule::Positive)?;
+    finite(T::from_f64(C_UM_THZ) / value)
+}
+
+/// Convert frequency in THz to vacuum wavelength in um: `299.792458 / frequency_thz`.
+/// Rule: `frequency_thz` must be finite and greater than zero.
+/// # Errors
+/// [`Error::InvalidInput`] if `frequency_thz` breaks its rule;
+/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
+/// Use to convert frequency in THz to vacuum wavelength in um.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::optical::{wavelength_from_frequency_um, frequency_thz};
+/// let value = frequency_thz(wavelength_from_frequency_um(1.0_f64).unwrap()).unwrap();
+/// assert!((value - 1.0).abs() <= 1e-12);
+/// ```
+/// # See also
+/// [`frequency_thz`]: the inverse conversion.
+pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Error> {
+    let value = check("frequency_thz", frequency_thz, Rule::Positive)?;
+    finite(T::from_f64(C_UM_THZ) / value)
 }
