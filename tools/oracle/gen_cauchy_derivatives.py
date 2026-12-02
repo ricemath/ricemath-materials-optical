@@ -4,29 +4,35 @@ O: explicit derivatives at 200 bits; S: diff at 100 digits; X: numpy float64.
 The existing fixture harness sets k from the operation-by-operation float mirror.
 """
 
+from __future__ import annotations
+
 import argparse
 import importlib
 import math
 import pathlib
 import sys
 from functools import partial
+from typing import TYPE_CHECKING
 
-import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from formulas import Ctx
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fo = importlib.import_module("formulas")
 gen = importlib.import_module("gen_fixtures")
+mp = fo.mpmath
 
 
-def pieces(name: str, a: list, ctx: fo.Ctx) -> tuple[list, list]:
+def pieces(name: str, a: list, ctx: Ctx) -> tuple[list, list]:
     """Return derivative summands in Rust operation order (also used for scales)."""
     lam = a[0]
     if name != "herzberger":
         terms = fo.pairs(a, 2) if name == "cauchy" else [(a[2], -1), (a[3], -mp.mpf(3.5))]
         first, second = [], []
         for c, p in terms:
-            if c == 0 or p == 0:
+            if 0 in (c, p):
                 continue
             first.append(c * p * lam ** (p - 1))
             if p != 1:
@@ -43,7 +49,7 @@ def pieces(name: str, a: list, ctx: fo.Ctx) -> tuple[list, list]:
              30 * c6 * l2 * l2])
 
 
-def method(name: str, ctx: fo.Ctx, a: list) -> list:
+def method(name: str, ctx: Ctx, a: list) -> list:
     """Route O and float mirror, including the base index calculation."""
     n = fo.FUNCS[name].method(ctx, a)[0]
     first, second = pieces(name, a, ctx)
@@ -60,7 +66,7 @@ def alternate(name: str, a: list) -> list:
 def scale(name: str, a: list, o: list) -> list:
     """Sum moduli of derivative summands, retaining internal rational cancellation."""
     first, second = pieces(name, a, fo.Ctx("exact"))
-    scales = [sum(abs(v) for v in part) for part in (first, second)]
+    scales = [sum(map(abs, first)), sum(map(abs, second))]
     if name == "herzberger":
         lam, _, c2, c3, *_ = a
         big_l = 1 / (lam**2 - mp.mpf("0.028"))
@@ -88,31 +94,6 @@ def route_x(name: str, a: list[float]) -> list[float]:
     return [fo.FUNCS[name].x(a)[0], float(dn), float(d2n)]
 
 
-def rows(f: gen.FloatFile, name: str) -> None:
-    """Sweeps, fractional powers, zero powers, near pole and input/output errors."""
-    rest = {"cauchy": [1.5, 0.004, -2.0, 0.0001, -4.0],
-            "conrady": [1.5, 0.01, 0.001],
-            "herzberger": [1.5, 0.01, 0.0001, 0.0, 0.0, 0.0]}[name]
-    key = name + "_derivatives"
-    gen.sweep(f, key, gen.geom(0.2, 20, 10), rest, "down")
-    f.row(key, [math.sqrt(0.028) + 2**-20, *rest])
-    constant = {"cauchy": [1.5], "conrady": [1.5, 0.0, 0.0],
-                "herzberger": [1.5, 0.0, 0.0, 0.0, 0.0, 0.0]}[name]
-    f.row(key, [1.0, *constant])
-    if name == "cauchy":
-        for terms in [[0.1, 0.5, -0.01, 1.7], [0.25, 0.0, 0.5, 1.0], [1.0, -400.0]]:
-            f.row(key, [0.5, 1.5, *terms])
-        f.row(key, [1e-100 if f.ty == "f64" else 1e-12, 1.5, 1.0, -2.0])
-    if name == "herzberger":
-        f.row(key, [0.6, 1.5, 0.01, -0.0001, -0.001, 0.00001, -0.000001])
-    f.row(key, [1.0, -1.0, *[0.0 for _ in rest[1:]]])
-    for i in range(len(rest) + 1):
-        for bad in [math.nan, math.inf, *([0.0, -1.0] if i == 0 else [])]:
-            args = [0.6, *rest]
-            args[i] = bad
-            f.row(key, args)
-
-
 def main() -> None:
     """Register only new functions and write only the two derivative data files."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -124,10 +105,30 @@ def main() -> None:
             partial(scale, name), partial(route_x, name), outputs=3, alt_tol=1e-30)
     dest = gen.ROOT / "tests" / "data"
     dest.mkdir(exist_ok=True)
-    for ty, suffix in [("f64", ""), ("f32", "_f32")]:
+    for ty, suffix in (("f64", ""), ("f32", "_f32")):
         f = gen.FloatFile(ty)
         for name in ("cauchy", "conrady", "herzberger"):
-            rows(f, name)
+            rest = {"cauchy": [1.5, 0.004, -2.0, 0.0001, -4.0],
+                    "conrady": [1.5, 0.01, 0.001],
+                    "herzberger": [1.5, 0.01, 0.0001, 0.0, 0.0, 0.0]}[name]
+            key = name + "_derivatives"
+            gen.sweep(f, key, gen.geom(0.2, 20, 10), rest, "down")
+            f.row(key, [math.sqrt(0.028) + 2**-20, *rest])
+            constant = {"cauchy": [1.5], "conrady": [1.5, 0.0, 0.0],
+                        "herzberger": [1.5, 0.0, 0.0, 0.0, 0.0, 0.0]}[name]
+            f.row(key, [1.0, *constant])
+            if name == "cauchy":
+                for terms in ([0.1, 0.5, -0.01, 1.7], [0.25, 0.0, 0.5, 1.0], [1.0, -400.0]):
+                    f.row(key, [0.5, 1.5, *terms])
+                f.row(key, [1e-100 if f.ty == "f64" else 1e-12, 1.5, 1.0, -2.0])
+            if name == "herzberger":
+                f.row(key, [0.6, 1.5, 0.01, -0.0001, -0.001, 0.00001, -0.000001])
+            f.row(key, [1.0, -1.0, *([0.0] * (len(rest) - 1))])
+            for i in range(len(rest) + 1):
+                for bad in (math.nan, math.inf, *((0.0, -1.0) if i == 0 else ())):
+                    args = [0.6, *rest]
+                    args[i] = bad
+                    f.row(key, args)
         data, ks, rejected = f.finish()
         header = gen.float_header(ty, date, ks, rejected)
         header[0] = (f"# generator: tools/oracle/gen_cauchy_derivatives.py 1.0; "
