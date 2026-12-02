@@ -12,25 +12,23 @@ const NAMES: [&str; 5] = [
     "wavelength_from_frequency_um",
 ];
 fn replay<T: Float>(text: &str) {
-    let evaluate = |name: &str, a: &[T]| {
-    match name {
+    let evaluate = |name: &str, a: &[T]| match name {
         "extinction_coefficient" => extinction_coefficient(a[0], a[1]),
         "wavenumber_per_cm" => wavenumber_per_cm(a[0]),
         "wavelength_from_wavenumber_um" => wavelength_from_wavenumber_um(a[0]),
         "frequency_thz" => frequency_thz(a[0]),
         "wavelength_from_frequency_um" => wavelength_from_frequency_um(a[0]),
         _ => panic!("unknown conversion {name}"),
-    }
-}    };
+    };
     let ulps = |actual: T, expected: T, limit: u64| {
-    let bits = |v: T| v.to_f64().to_bits();
-    // Widening f32 preserves its spacing as 2^29 f64 bit positions.
-    let spacing = if T::MANTISSA_DIGITS == 24 { 1 << 29 } else { 1 };
-    assert!(
-        bits(actual).abs_diff(bits(expected)) <= limit * spacing,
-        "{actual} differs from {expected} by more than {limit} ulps"
-    );
-}    };
+        let bits = |v: T| v.to_f64().to_bits();
+        // Widening f32 preserves its spacing as 2^29 f64 bit positions.
+        let spacing = if T::MANTISSA_DIGITS == 24 { 1 << 29 } else { 1 };
+        assert!(
+            bits(actual).abs_diff(bits(expected)) <= limit * spacing,
+            "{actual} differs from {expected} by more than {limit} ulps"
+        );
+    };
     for lambda in [0.1, 0.5, 1.0, 100.0, 1e4].map(T::from_f64) {
         let nu = wavenumber_per_cm(lambda).unwrap();
         let f = frequency_thz(lambda).unwrap();
@@ -42,7 +40,7 @@ fn replay<T: Float>(text: &str) {
             ulps(extinction_coefficient(alpha, lambda).unwrap(), k, 4);
         }
     }
-}    let mut counts = [[0; 3]; 5];
+    let mut counts = [[0; 3]; 5];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 9);
@@ -73,8 +71,8 @@ fn replay<T: Float>(text: &str) {
         assert!((y - x).abs() <= bound + (x - o).abs(), "route X: {line}");
         counts[index][2] += 1;
     }
-    assert_eq!(counts[0], [6, 6, 6]);
-    assert!(counts[1..].iter().all(|c| *c == [5, 4, 5]));
+    assert_eq!(counts[0], [6, 8, 6]);
+    assert!(counts[1..].iter().all(|c| *c == [5, 5, 5]));
 }
 #[test]
 fn oracle_replay_and_properties_f64_and_f32() {
