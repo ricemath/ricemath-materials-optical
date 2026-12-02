@@ -248,9 +248,8 @@ pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error>
 }
 
 /// Convert vacuum wavelength in um to wavenumber per cm: `1e4 / lambda_um`.
-/// Rule: `lambda_um` must be finite and greater than zero.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid input; [`Error::NoValue`] for nonfinite output.
+/// [`Error::InvalidInput`] unless `lambda_um` is finite and positive; [`Error::NoValue`] for nonfinite output.
 /// # Usage
 /// Use to convert vacuum wavelength in um to wavenumber per cm.
 /// # Examples
@@ -266,9 +265,8 @@ pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
 }
 
 /// Convert wavenumber per cm to vacuum wavelength in um: `1e4 / wavenumber_per_cm`.
-/// Rule: `wavenumber_per_cm` must be finite and greater than zero.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid input; [`Error::NoValue`] for nonfinite output.
+/// [`Error::InvalidInput`] unless `wavenumber_per_cm` is finite and positive; [`Error::NoValue`] for nonfinite output.
 /// # Usage
 /// Use to convert wavenumber per cm to vacuum wavelength in um.
 /// # Examples
@@ -284,9 +282,8 @@ pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T
 }
 
 /// Convert vacuum wavelength in um to frequency in THz: `299.792458 / lambda_um`.
-/// Rule: `lambda_um` must be finite and greater than zero.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid input; [`Error::NoValue`] for nonfinite output.
+/// [`Error::InvalidInput`] unless `lambda_um` is finite and positive; [`Error::NoValue`] for nonfinite output.
 /// # Usage
 /// Use to convert vacuum wavelength in um to frequency in THz.
 /// # Examples
@@ -302,9 +299,8 @@ pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
 }
 
 /// Convert frequency in THz to vacuum wavelength in um: `299.792458 / frequency_thz`.
-/// Rule: `frequency_thz` must be finite and greater than zero.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid input; [`Error::NoValue`] for nonfinite output.
+/// [`Error::InvalidInput`] unless `frequency_thz` is finite and positive; [`Error::NoValue`] for nonfinite output.
 /// # Usage
 /// Use to convert frequency in THz to vacuum wavelength in um.
 /// # Examples
