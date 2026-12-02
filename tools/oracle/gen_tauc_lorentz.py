@@ -107,7 +107,8 @@ def generate(bits: int, date: str) -> str:
         text = ",".join(str(float(v)) for v in args)
         error = next((f"InvalidInput:{name}" for v, name, rule in
                       zip(args, ["energy", "eps_inf", "a", "e0", "c", "eg"], "PFNPPN", strict=True)
-                      if not mp.isfinite(v) or (rule == "P" and v <= 0) or (rule == "N" and v < 0)), "")
+                      if not mp.isfinite(v) or (rule == "P" and v <= 0)
+                      or (rule == "N" and v < 0)), "")
         if not error and args[4] >= 2 * args[3]:
             error = "InvalidInput:c"
         if not error:
