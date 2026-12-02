@@ -1,0 +1,127 @@
+package materialsoptical
+
+func formsPole() error { return &NoValueError{Reason: "the wavelength is at a pole of the model"} }
+
+func formsCheck[T Float](lambda T, c []T) error {
+	if e := check("lambda", lambda, positive); e != nil {
+		return e
+	}
+	for _, v := range c {
+		if e := check("c", v, finiteRule); e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
+func formsSquare[T Float](s T) (T, error) {
+	s, e := positiveIndex(s)
+	return sqrt(s), e
+}
+
+// Gas returns formula 6, n=1+a+sum(b/(c-lambda^-2)), in coefficient wavelength units; InvalidInputError names lambda (positive), a/terms (finite), and NoValueError reports poles or nonfinite/nonpositive n.
+func Gas[T Float](lambda T, a T, terms [][2]T) (T, error) {
+	if e := checkArguments([]string{"lambda", "a"}, []T{lambda, a}, []rule{positive, finiteRule}); e != nil {
+		return 0, e
+	}
+	if e := checkRows[T]("terms", terms, []rule{finiteRule, finiteRule}); e != nil {
+		return 0, e
+	}
+	u, m := 1/(lambda*lambda), a
+	for _, row := range terms {
+		d := row[1] - u
+		if abs(d) <= 0 {
+			return 0, formsPole()
+		}
+		m += row[0] / d
+	}
+	return positiveIndex(1 + m)
+}
+
+// Retro returns formula 8, n=sqrt((1+2*r)/(1-r)), r=c1+c2*lambda^2/(lambda^2-c3)+c4*lambda^2, in um; InvalidInputError names lambda (positive) or c (finite), and NoValueError reports poles, r>=1 or nonfinite/nonpositive n^2.
+func Retro[T Float](lambda T, c [4]T) (T, error) {
+	if e := formsCheck(lambda, c[:]); e != nil {
+		return 0, e
+	}
+	l2, d := lambda*lambda, fma(lambda, lambda, -c[2])
+	if abs(d) <= 0 {
+		return 0, formsPole()
+	}
+	r := (c[0] + T(c[1]*l2)/d) + T(c[3]*l2)
+	if r >= 1 {
+		return 0, &NoValueError{Reason: "the Lorentz-Lorenz sum is at least 1"}
+	}
+	return formsSquare((1 + T(2*r)) / (1 - r))
+}
+
+// Exotic returns formula 9, n=sqrt(c1+c2/(lambda^2-c3)+c4*(lambda-c5)/((lambda-c5)^2+c6)), in um; InvalidInputError names lambda (positive) or c (finite), and NoValueError reports poles or nonfinite/nonpositive n^2.
+func Exotic[T Float](lambda T, c [6]T) (T, error) {
+	if e := formsCheck(lambda, c[:]); e != nil {
+		return 0, e
+	}
+	d := fma(lambda, lambda, -c[2])
+	if abs(d) <= 0 {
+		return 0, formsPole()
+	}
+	e := lambda - c[4]
+	g := T(e*e) + c[5]
+	if abs(g) <= 0 {
+		return 0, formsPole()
+	}
+	return formsSquare((c[0] + c[1]/d) + T(c[3]*e)/g)
+}
+
+// GasDerivatives returns formula 6 [n,n prime,n double prime] in index and inverse wavelength powers 1 and 2; errors are those of Gas plus nonfinite derivatives (NoValueError).
+func GasDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
+	n, e := Gas(lambda, a, terms)
+	if e != nil {
+		return [3]T{}, e
+	}
+	u, dn, d2n := 1/(lambda*lambda), T(0), T(0)
+	up, upp := -2*u/lambda, 6*(u/lambda)/lambda
+	for _, row := range terms {
+		if abs(row[0]) <= 0 {
+			continue
+		}
+		d := row[1] - u
+		q := (row[0] / d) / d
+		dn += T(q * up)
+		d2n += T(q * (upp + T(2*up*(up/d))))
+	}
+	return derivativeResult(n, dn, d2n)
+}
+
+// RetroDerivatives returns formula 8 [n,n prime,n double prime] in index, 1/um and 1/um^2; errors are those of Retro plus nonfinite derivatives (NoValueError).
+func RetroDerivatives[T Float](lambda T, c [4]T) ([3]T, error) {
+	n, e := Retro(lambda, c)
+	if e != nil {
+		return [3]T{}, e
+	}
+	l2, d := lambda*lambda, fma(lambda, lambda, -c[2])
+	r := (c[0] + T(c[1]*l2)/d) + T(c[3]*l2)
+	q := (c[1] / d) * (c[2] / d)
+	rp := T(-2*q*lambda) + T(2*c[3]*lambda)
+	rpp, h := T(q*(T(8*(l2/d))-2))+T(2*c[3]), 1-r
+	sp := 3 * (rp / h) / h
+	spp := (3 / h) * ((rpp + T(2*rp*(rp/h))) / h)
+	return formsSqrtDerivatives(n, sp, spp)
+}
+
+// ExoticDerivatives returns formula 9 [n,n prime,n double prime] in index, 1/um and 1/um^2; errors are those of Exotic plus nonfinite derivatives (NoValueError).
+func ExoticDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
+	n, err := Exotic(lambda, c)
+	if err != nil {
+		return [3]T{}, err
+	}
+	d, e := fma(lambda, lambda, -c[2]), lambda-c[4]
+	g := T(e*e) + c[5]
+	q, t := (c[1]/d)/d, (c[3]/g)/g
+	sp := T(-2*q*lambda) + T(t*(c[5]-T(e*e)))
+	spp := T(q*(T(8*((lambda*lambda)/d))-2)) + T(2*t*(e/g)*(T(e*e)-T(3*c[5])))
+	return formsSqrtDerivatives(n, sp, spp)
+}
+
+func formsSqrtDerivatives[T Float](n, sp, spp T) ([3]T, error) {
+	dn := sp / (2 * n)
+	return derivativeResult(n, dn, (spp-T(2*dn*dn))/(2*n))
+}
