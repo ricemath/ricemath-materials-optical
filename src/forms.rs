@@ -196,3 +196,126 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     let s = (c1 + c2 / d) + (c4 * e) / g;
     index_from_square(s)
 }
+
+/// Gas index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
+/// With `u = lambda^-2`, each term contributes `b u'/d^2` and
+/// `b (u'' + 2 u'^2/d)/d^2`, where `d = c-u`.
+///
+/// # Errors
+///
+/// The rules and errors of [`gas`] apply, in the same order. A nonfinite derivative
+/// gives [`Error::NoValue`]. The index has exactly the bits returned by [`gas`].
+///
+/// # Usage
+///
+/// Derivatives use inverse powers of the wavelength unit of the coefficients.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::forms::gas_derivatives;
+/// assert_eq!(gas_derivatives(1.0_f64, 0.25, &[]).unwrap(), [1.25, 0.0, 0.0]);
+/// ```
+///
+/// # See also
+///
+/// [`gas`], [`retro_derivatives`], [`exotic_derivatives`].
+pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
+    let n = gas(lambda, a, terms)?;
+    let u = T::ONE / (lambda * lambda);
+    let up = -T::TWO * u / lambda;
+    let upp = T::from_f64(6.0) * (u / lambda) / lambda;
+    let (mut dn, mut d2n) = (T::ZERO, T::ZERO);
+    for &[b, c] in terms {
+        if b.abs() <= T::ZERO {
+            continue;
+        }
+        let d = c - u;
+        let q = (b / d) / d;
+        dn = dn + q * up;
+        d2n = d2n + q * (upp + T::TWO * up * (up / d));
+    }
+    Ok([n, finite(dn)?, finite(d2n)?])
+}
+
+/// Retro index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
+/// Differentiate `r`, then `s=(1+2r)/(1-r)`: `s'=3r'/(1-r)^2`,
+/// `s''=3(r''+2r'^2/(1-r))/(1-r)^2`, and finally `n=sqrt(s)`.
+///
+/// # Errors
+///
+/// The rules and errors of [`retro`] apply, in the same order. A nonfinite derivative
+/// gives [`Error::NoValue`]. The index has exactly the bits returned by [`retro`].
+///
+/// # Usage
+///
+/// Derivatives use inverse powers of the wavelength unit of the coefficients.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::forms::retro_derivatives;
+/// assert_eq!(retro_derivatives(1.0_f64, &[0.0; 4]).unwrap(), [1.0, 0.0, 0.0]);
+/// ```
+///
+/// # See also
+///
+/// [`retro`], [`gas_derivatives`], [`exotic_derivatives`].
+pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Error> {
+    let n = retro(lambda, c)?;
+    let &[c1, c2, c3, c4] = c;
+    let l2 = lambda * lambda;
+    let d = lambda.fma(lambda, -c3);
+    let r = (c1 + (c2 * l2) / d) + c4 * l2;
+    let q = (c2 / d) * (c3 / d);
+    let rp = -T::TWO * q * lambda + T::TWO * c4 * lambda;
+    let rpp = q * (T::from_f64(8.0) * (l2 / d) - T::TWO) + T::TWO * c4;
+    let h = T::ONE - r;
+    let sp = T::from_f64(3.0) * (rp / h) / h;
+    let spp = (T::from_f64(3.0) / h) * ((rpp + T::TWO * rp * (rp / h)) / h);
+    square_derivatives(n, sp, spp)
+}
+
+/// Exotic index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
+/// Differentiate `s=n^2` using `d=lambda^2-C3`, `e=lambda-C5`, `g=e^2+C6`.
+/// Then `dn=s'/(2n)` and `d2n=(s''-2dn^2)/(2n)`.
+///
+/// # Errors
+///
+/// The rules and errors of [`exotic`] apply, in the same order. A nonfinite derivative
+/// gives [`Error::NoValue`]. The index has exactly the bits returned by [`exotic`].
+///
+/// # Usage
+///
+/// Derivatives use inverse powers of the wavelength unit of the coefficients.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::forms::exotic_derivatives;
+/// let y = exotic_derivatives(1.0_f64, &[2.25, 0.0, 0.0, 0.0, 0.0, 1.0]).unwrap();
+/// assert_eq!(y, [1.5, 0.0, 0.0]);
+/// ```
+///
+/// # See also
+///
+/// [`exotic`], [`gas_derivatives`], [`retro_derivatives`].
+pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {
+    let n = exotic(lambda, c)?;
+    let &[_, c2, c3, c4, c5, c6] = c;
+    let d = lambda.fma(lambda, -c3);
+    let e = lambda - c5;
+    let g = e * e + c6;
+    let q = (c2 / d) / d;
+    let t = (c4 / g) / g;
+    let sp = -T::TWO * q * lambda + t * (c6 - e * e);
+    let spp = q * (T::from_f64(8.0) * ((lambda * lambda) / d) - T::TWO)
+        + T::TWO * t * (e / g) * (e * e - T::from_f64(3.0) * c6);
+    square_derivatives(n, sp, spp)
+}
+
+fn square_derivatives<T: Float>(n: T, sp: T, spp: T) -> Result<[T; 3], Error> {
+    let dn = sp / (T::TWO * n);
+    let d2n = (spp - T::TWO * dn * dn) / (T::TWO * n);
+    Ok([n, finite(dn)?, finite(d2n)?])
+}

@@ -32,7 +32,7 @@ fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_diff
         for lam in [0.2, 0.7, 2.0, 20.0] {
             let mut a = vec![lam];
             a.extend_from_slice(rest);
-            let (d, base) = evaluate(name, &a);
+            let (d, base) = evaluate::<f64>(name, &a);
             let y = d.unwrap();
             assert_eq!(y[0].to_bits(), base.unwrap().to_bits());
             let h = lam * 1e-4;
