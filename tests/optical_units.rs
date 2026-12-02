@@ -5,8 +5,13 @@ use ricemath_materials_optical::optical::{
 };
 use ricemath_materials_optical::{Error, Float};
 
-const NAMES: [&str; 5] = ["extinction_coefficient", "wavenumber_per_cm",
-    "wavelength_from_wavenumber_um", "frequency_thz", "wavelength_from_frequency_um"];
+const NAMES: [&str; 5] = [
+    "extinction_coefficient",
+    "wavenumber_per_cm",
+    "wavelength_from_wavenumber_um",
+    "frequency_thz",
+    "wavelength_from_frequency_um",
+];
 
 fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
@@ -23,8 +28,10 @@ fn ulps<T: Float>(actual: T, expected: T, limit: u64) {
     let bits = |v: T| v.to_f64().to_bits();
     // Widening f32 preserves its spacing as 2^29 f64 bit positions.
     let spacing = if T::MANTISSA_DIGITS == 24 { 1 << 29 } else { 1 };
-    assert!(bits(actual).abs_diff(bits(expected)) <= limit * spacing,
-        "{actual} differs from {expected} by more than {limit} ulps");
+    assert!(
+        bits(actual).abs_diff(bits(expected)) <= limit * spacing,
+        "{actual} differs from {expected} by more than {limit} ulps"
+    );
 }
 
 fn properties<T: Float>() {
@@ -33,12 +40,23 @@ fn properties<T: Float>() {
         let f = frequency_thz(lambda).unwrap();
         ulps(wavelength_from_wavenumber_um(nu).unwrap(), lambda, 2);
         ulps(wavelength_from_frequency_um(f).unwrap(), lambda, 2);
-        ulps(wavenumber_per_cm(wavelength_from_wavenumber_um(nu).unwrap()).unwrap(), nu, 2);
-        ulps(frequency_thz(wavelength_from_frequency_um(f).unwrap()).unwrap(), f, 2);
+        ulps(
+            wavenumber_per_cm(wavelength_from_wavenumber_um(nu).unwrap()).unwrap(),
+            nu,
+            2,
+        );
+        ulps(
+            frequency_thz(wavelength_from_frequency_um(f).unwrap()).unwrap(),
+            f,
+            2,
+        );
         ulps(f / nu, T::from_f64(0.029_979_245_8), 4);
         for k in [0.0, 0.001, 1.0, 10.0].map(T::from_f64) {
-            ulps(extinction_coefficient(absorption_coefficient(k, lambda).unwrap(), lambda)
-                .unwrap(), k, 4);
+            ulps(
+                extinction_coefficient(absorption_coefficient(k, lambda).unwrap(), lambda).unwrap(),
+                k,
+                4,
+            );
         }
     }
 }
@@ -55,12 +73,17 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 9);
         let index = NAMES.iter().position(|n| *n == f[0]).unwrap();
-        let a: Vec<_> = f[1].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let a: Vec<_> = f[1]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let got = evaluate(f[0], &a);
         if f[2] != "-" {
             counts[index][1] += 1;
             match got {
-                Err(Error::InvalidInput { name, .. }) => assert_eq!(f[2], format!("InvalidInput:{name}")),
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(f[2], format!("InvalidInput:{name}"))
+                }
                 Err(Error::NoValue { .. }) => assert_eq!(f[2], "NoValue"),
                 other => panic!("{line}: expected error, got {other:?}"),
             }
@@ -78,7 +101,10 @@ fn replay<T: Float>(text: &str) {
         assert!((y - x).abs() <= bound + (x - o).abs(), "route X: {line}");
         counts[index][2] += 1;
     }
-    assert_eq!(counts, [[6, 8, 6], [5, 5, 5], [5, 5, 5], [5, 5, 5], [5, 5, 5]]);
+    assert_eq!(
+        counts,
+        [[6, 8, 6], [5, 5, 5], [5, 5, 5], [5, 5, 5], [5, 5, 5]]
+    );
 }
 
 #[test]
