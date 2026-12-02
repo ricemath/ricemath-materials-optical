@@ -81,7 +81,7 @@ func TestSellmeierInputRulesInSignatureOrder(t *testing.T) {
 	_, e5 := Sellmeier(1, 0, [][2]float64{{1, 0.1}, {nan, 0.1}})
 	_, e6 := Sellmeier2(1, 0, [][2]float64{{1, -1}})
 	_, e7 := Sellmeier2[float32](1, 0, [][2]float32{{1, float32(nan)}})
-	_, e8 := SellmeierDerivatives(-1, 0, nil)
+	_, e8 := SellmeierDerivatives[float64](-1, 0, nil)
 	got := []string{errName(e1), errName(e2), errName(e3), errName(e4), errName(e5), errName(e6), errName(e7), errName(e8)}
 	require(t, slices.Equal(got, []string{"lambda", "lambda", "a", "terms", "terms", "none", "terms", "lambda"}), got)
 }
@@ -91,14 +91,14 @@ func TestSellmeierPolesAndBandsHaveNoValue(t *testing.T) {
 	_, e2 := Sellmeier2(0.5, 0, [][2]float64{{1, 0.25}})
 	_, e3 := Sellmeier(1.01, 0, [][2]float64{{-5, 1}}) // inside the band: n^2 < 0
 	_, e4 := SellmeierDerivatives[float32](1, 0, [][2]float32{{1, 1}})
-	_, e5 := Sellmeier(1, -1, nil)
+	_, e5 := Sellmeier[float64](1, -1, nil)
 	for _, e := range []error{e1, e2, e3, e4, e5} {
 		require(t, errName(e) == "NoValue", e)
 	}
 }
 
 func TestSellmeierExactValues(t *testing.T) {
-	n1, _ := Sellmeier(0.6, 3, nil)
+	n1, _ := Sellmeier[float64](0.6, 3, nil)
 	n2, _ := Sellmeier[float32](0.6, 1, [][2]float32{{1, 0}})
 	n3, _ := Sellmeier2(2, 0, [][2]float64{{3, 0}})
 	d, e := SellmeierDerivatives(0.6, 2, [][2]float64{{1, 0}})
