@@ -23,8 +23,21 @@ NAMES = ("extinction_coefficient", "wavenumber_per_cm", "wavelength_from_wavenum
          "frequency_thz", "wavelength_from_frequency_um")
 
 
-def method(name: str, ctx: Ctx, a: list) -> list:
-    """Route O at 200 bits, or operation-by-operation mirror at type precision."""
+def method(name: str, ctx: Ctx | None, a: list, *, route: str = "O") -> list:
+    """Dispatch O/mirror, S second forms, or independent numpy/scipy route X."""
+    if route == "S":
+        # Absorption length, cm wavelength, or period in femtoseconds.
+        if name == NAMES[0]:
+            return [mp.mpf(0) if a[0] == 0 else a[1] / (16 * mp.atan(1) / a[0])]
+        numerator, denominator = ((10000, 1) if name in NAMES[1:3] else
+                                  (299792458, 1000000))
+        return [1 / (a[0] * denominator / numerator)]
+    if route == "X":
+        if name == NAMES[0]:
+            return [float(np.float64(a[0]) * a[1] / (4 * np.pi))]
+        constant = 1e4 if name in NAMES[1:3] else constants.c * 1e-6
+        return [float(constant / np.float64(a[0]))]
+    assert ctx is not None
     if name == NAMES[0]:
         return [(a[0] * a[1]) / (4 * ctx.pi())]
     return [ctx.const(10000.0 if name in NAMES[1:3] else 299.792458) / a[0]]
@@ -37,20 +50,19 @@ if __name__ == "__main__":
     # Route S uses absorption length, cm wavelength, or period in femtoseconds.
     fo.FUNCS[NAMES[0]] = fo.Func(
         fo.Sig([("alpha", fo.N), ("lambda", fo.P)]), partial(method, NAMES[0]),
-        lambda a: [mp.mpf(0) if a[0] == 0 else a[1] / (16 * mp.atan(1) / a[0])],
-        fo.scale_abs, lambda a: [float(np.float64(a[0]) * a[1] / (4 * np.pi))],
+        partial(method, NAMES[0], None, route="S"),
+        fo.scale_abs, partial(method, NAMES[0], None, route="X"),
         alt_tol=1e-30)
-    for name, arg, numerator, denominator in (
-        (NAMES[1], "lambda_um", 10000, 1),
-        (NAMES[2], "wavenumber_per_cm", 10000, 1),
-        (NAMES[3], "lambda_um", 299792458, 1000000),
-        (NAMES[4], "frequency_thz", 299792458, 1000000),
+    for name, arg in (
+        (NAMES[1], "lambda_um"),
+        (NAMES[2], "wavenumber_per_cm"),
+        (NAMES[3], "lambda_um"),
+        (NAMES[4], "frequency_thz"),
     ):
-        x_constant = 1e4 if denominator == 1 else constants.c * 1e-6
         fo.FUNCS[name] = fo.Func(
             fo.Sig([(arg, fo.P)]), partial(method, name),
-            partial(lambda n, d, a: [1 / (a[0] * d / n)], numerator, denominator),
-            fo.scale_abs, partial(lambda c, a: [float(c / np.float64(a[0]))], x_constant),
+            partial(method, name, None, route="S"),
+            fo.scale_abs, partial(method, name, None, route="X"),
             alt_tol=1e-30)
     for ty, suffix in (("f64", ""), ("f32", "_f32")):
         f = gen.FloatFile(ty)
