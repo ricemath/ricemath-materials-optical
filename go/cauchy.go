@@ -30,7 +30,7 @@ func Cauchy[T Float](lambda T, a T, terms [][2]T) (T, error) {
 	}
 	n := a
 	for _, r := range terms {
-		n = T(n) + T(r[0]*powf(lambda, r[1]))
+		n = n + T(r[0]*powf(lambda, r[1]))
 	}
 	return positiveIndex(n)
 }
@@ -125,7 +125,7 @@ func HerzbergerDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	lpp := T(8*l2*l*l*l) - T(2*l*l)
 	dn := T(T(T(c[1]*lp)+T(2*c[2]*l*lp)) + T(2*c[3]*lambda))
 	dn = T(dn+T(4*c[4]*l2*lambda)) + T(6*c[5]*l2*l2*lambda)
-	d2n := T(T(c[1]*lpp)+T(2*c[2]*(T(lp*lp)+T(l*lpp)))) + 2*c[3]
+	d2n := T(T(c[1]*lpp)+T(2*c[2]*(T(lp*lp)+T(l*lpp)))) + T(2*c[3])
 	d2n = T(d2n+T(12*c[4]*l2)) + T(30*c[5]*l2*l2)
 	return derivativeResult(n, dn, d2n)
 }
