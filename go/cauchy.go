@@ -19,8 +19,7 @@ func checkArguments[T Float](names []string, values []T, rules []rule) error {
 	return nil
 }
 
-// Cauchy returns n = a + sum(c_i*lambda^p_i), using the coefficient wavelength unit.
-// InvalidInputError names the first invalid lambda (positive), a or terms (finite); NoValueError means n is nonfinite or nonpositive.
+// Cauchy returns n=a+sum(c*lambda^p) in coefficient wavelength units. InvalidInputError names lambda (positive), a/terms (finite); NoValueError reports nonfinite/nonpositive n.
 func Cauchy[T Float](lambda T, a T, terms [][2]T) (T, error) {
 	if e := checkArguments([]string{"lambda", "a"}, []T{lambda, a}, []rule{positive, finiteRule}); e != nil {
 		return 0, e
@@ -35,8 +34,7 @@ func Cauchy[T Float](lambda T, a T, terms [][2]T) (T, error) {
 	return positiveIndex(n)
 }
 
-// Conrady returns n = a + b/lambda + c/lambda^3.5, with lambda in micrometres.
-// InvalidInputError names the first invalid lambda (positive) or coefficient (finite); NoValueError means n is nonfinite or nonpositive.
+// Conrady returns n=a+b/lambda+c/lambda^3.5 with lambda in um. InvalidInputError names lambda (positive) or a/b/c (finite); NoValueError reports nonfinite/nonpositive n.
 func Conrady[T Float](lambda T, a T, b T, c T) (T, error) {
 	if e := checkArguments([]string{"lambda", "a", "b", "c"}, []T{lambda, a, b, c}, []rule{positive, finiteRule, finiteRule, finiteRule}); e != nil {
 		return 0, e
@@ -44,8 +42,7 @@ func Conrady[T Float](lambda T, a T, b T, c T) (T, error) {
 	return positiveIndex(T(a+b/lambda) + c/powf(lambda, T(3.5)))
 }
 
-// Herzberger returns n = c1+c2*L+c3*L^2+c4*lambda^2+c5*lambda^4+c6*lambda^6,
-// L = 1/(lambda^2-0.028), lambda in micrometres. InvalidInputError names lambda (positive) or c (finite); NoValueError means a pole or nonfinite/nonpositive n.
+// Herzberger returns c1+c2*L+c3*L^2+c4*lambda^2+c5*lambda^4+c6*lambda^6, L=1/(lambda^2-0.028), lambda in um. InvalidInputError names lambda (positive) or c (finite); NoValueError reports poles or nonfinite/nonpositive n.
 func Herzberger[T Float](lambda T, c [6]T) (T, error) {
 	if e := check("lambda", lambda, positive); e != nil {
 		return 0, e
@@ -90,8 +87,7 @@ func derivativeResult[T Float](n, dn, d2n T) ([3]T, error) {
 	return [3]T{n, dn, d2n}, finite(d2n)
 }
 
-// CauchyDerivatives returns [n, sum(c*p*lambda^(p-1)), sum(c*p*(p-1)*lambda^(p-2))].
-// Units are index, inverse wavelength unit, and its square. Errors are those of Cauchy plus NoValueError for nonfinite derivatives.
+// CauchyDerivatives returns [n,sum(c*p*lambda^(p-1)),sum(c*p*(p-1)*lambda^(p-2))], in index and inverse wavelength units to powers 1 and 2. Errors are those of Cauchy, plus NoValueError for nonfinite derivatives.
 func CauchyDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
 	n, e := Cauchy(lambda, a, terms)
 	if e != nil {
@@ -101,8 +97,7 @@ func CauchyDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
 	return derivativeResult(n, dn, d2n)
 }
 
-// ConradyDerivatives returns [n,n prime,n double prime] by differentiating the powers -1 and -3.5.
-// Derivatives use inverse micrometres and inverse square micrometres. Errors are those of Conrady plus NoValueError for nonfinite derivatives.
+// ConradyDerivatives returns [n,n prime,n double prime] by differentiating powers -1 and -3.5, in index, 1/um and 1/um^2. Errors are those of Conrady, plus NoValueError for nonfinite derivatives.
 func ConradyDerivatives[T Float](lambda T, a T, b T, c T) ([3]T, error) {
 	n, e := Conrady(lambda, a, b, c)
 	if e != nil {
@@ -112,8 +107,7 @@ func ConradyDerivatives[T Float](lambda T, a T, b T, c T) ([3]T, error) {
 	return derivativeResult(n, dn, d2n)
 }
 
-// HerzbergerDerivatives differentiates Herzberger with L prime=-2*lambda*L^2 and L double prime=8*lambda^2*L^3-2*L^2.
-// Returns [n,n prime,n double prime], in index, inverse um, inverse square um. Errors are those of Herzberger plus NoValueError for nonfinite derivatives.
+// HerzbergerDerivatives returns [n,n prime,n double prime], with L prime=-2*lambda*L^2 and L double prime=8*lambda^2*L^3-2*L^2, in index, 1/um and 1/um^2. Errors are those of Herzberger, plus NoValueError for nonfinite derivatives.
 func HerzbergerDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	n, e := Herzberger(lambda, c)
 	if e != nil {
