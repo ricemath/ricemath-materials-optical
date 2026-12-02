@@ -1,8 +1,6 @@
 package materialsoptical
 
-func formsPole() error {
-	return &NoValueError{Reason: "the wavelength is at a pole of the model"}
-}
+func formsPole() error { return &NoValueError{Reason: "the wavelength is at a pole of the model"} }
 
 func formsCheck[T Float](lambda T, c []T) error {
 	if e := check("lambda", lambda, positive); e != nil {
@@ -43,14 +41,7 @@ func Gas[T Float](lambda T, a T, terms [][2]T) (T, error) {
 		}
 		m += row[0] / d
 	}
-	n := 1 + m
-	if e := finite(n); e != nil {
-		return 0, e
-	}
-	if n <= 0 {
-		return 0, &NoValueError{Reason: "n is not greater than 0"}
-	}
-	return n, nil
+	return positiveIndex(1 + m)
 }
 
 // Retro returns formula 8, n=sqrt((1+2*r)/(1-r)), r=c1+c2*lambda^2/(lambda^2-c3)+c4*lambda^2, in um.
@@ -89,8 +80,7 @@ func Exotic[T Float](lambda T, c [6]T) (T, error) {
 }
 
 // GasDerivatives returns formula 6 [n,n prime,n double prime], using u=lambda^-2 and d=c-u.
-// Units are index and inverse coefficient wavelength units to powers 1 and 2.
-// Errors are those of Gas, plus NoValueError for nonfinite derivatives.
+// Units are index and inverse wavelength powers 1 and 2; errors are those of Gas plus nonfinite derivatives (NoValueError).
 func GasDerivatives[T Float](lambda T, a T, terms [][2]T) ([3]T, error) {
 	n, e := Gas(lambda, a, terms)
 	if e != nil {
@@ -127,9 +117,7 @@ func RetroDerivatives[T Float](lambda T, c [4]T) ([3]T, error) {
 	h := 1 - r
 	sp := 3 * (rp / h) / h
 	spp := (3 / h) * ((rpp + T(2*rp*(rp/h))) / h)
-	dn := sp / (2 * n)
-	d2n := (spp - T(2*dn*dn)) / (2 * n)
-	return derivativeResult(n, dn, d2n)
+	return formsSqrtDerivatives(n, sp, spp)
 }
 
 // ExoticDerivatives returns formula 9 [n,n prime,n double prime], differentiating s=n^2 then sqrt(s).
@@ -146,7 +134,10 @@ func ExoticDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	t := (c[3] / g) / g
 	sp := T(-2*q*lambda) + T(t*(c[5]-T(e*e)))
 	spp := T(q*(T(8*((lambda*lambda)/d))-2)) + T(2*t*(e/g)*(T(e*e)-T(3*c[5])))
+	return formsSqrtDerivatives(n, sp, spp)
+}
+
+func formsSqrtDerivatives[T Float](n, sp, spp T) ([3]T, error) {
 	dn := sp / (2 * n)
-	d2n := (spp - T(2*dn*dn)) / (2 * n)
-	return derivativeResult(n, dn, d2n)
+	return derivativeResult(n, dn, (spp-T(2*dn*dn))/(2*n))
 }

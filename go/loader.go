@@ -2,6 +2,7 @@ package materialsoptical
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -27,7 +28,11 @@ func (p *loader) reject(bad bool, reason string) {
 }
 
 func loaderLines(text string) []string {
-	return mapValues(strings.Split(text, "\n"), func(s string) string { return strings.TrimSuffix(s, "\r") })
+	lines := strings.Split(text, "\n")
+	for i, s := range lines {
+		lines[i] = strings.TrimSuffix(s, "\r")
+	}
+	return lines
 }
 
 func loaderIndent(s string) int {
@@ -39,38 +44,26 @@ func loaderStart(s string) (string, bool) {
 	return strings.TrimSpace(v), ok
 }
 
-func (p *loader) item(text string, formula bool) (string, []string) {
-	lines, start, end := loaderLines(text), -1, 0
-	for i, s := range lines {
-		if strings.TrimRightFunc(s, unicode.IsSpace) == "DATA:" {
-			start = i + 1
-			break
-		}
+func loaderUntil(lines []string, stop func(string) bool) []string {
+	if i := slices.IndexFunc(lines, stop); i >= 0 {
+		return lines[:i]
 	}
+	return lines
+}
+
+func (p *loader) item(text string, formula bool) (string, []string) {
+	lines := loaderLines(text)
+	start := slices.IndexFunc(lines, func(s string) bool { return strings.TrimRightFunc(s, unicode.IsSpace) == "DATA:" })
 	p.reject(start < 0, "missing DATA")
 	if p.err != nil {
 		return "", nil
 	}
-	end = start
-	for ; end < len(lines); end++ {
-		s := lines[end]
-		if s != "" && loaderIndent(s) == 0 && !strings.HasPrefix(s, "-") {
-			break
-		}
-	}
-	body := lines[start:end]
+	body := loaderUntil(lines[start+1:], func(s string) bool { return s != "" && loaderIndent(s) == 0 && !strings.HasPrefix(s, "-") })
 	for i, s := range body {
 		kind, ok := loaderStart(s)
-		if !ok || !(formula && strings.HasPrefix(kind, "formula ") || !formula && (kind == "tabulated n" || kind == "tabulated nk")) {
-			continue
+		if ok && (formula && strings.HasPrefix(kind, "formula ") || !formula && (kind == "tabulated n" || kind == "tabulated nk")) {
+			return kind, loaderUntil(body[i+1:], func(s string) bool { _, next := loaderStart(s); return next })
 		}
-		end = i + 1
-		for ; end < len(body); end++ {
-			if _, next := loaderStart(body[end]); next {
-				break
-			}
-		}
-		return kind, body[i+1 : end]
 	}
 	p.reject(true, "missing matching item")
 	return "", nil
@@ -156,13 +149,7 @@ func ParseFormula[T Float](text string) (FormulaEntry[T], error) {
 func ParseTabulated[T Float](text string, out [][3]T) (int, error) {
 	var p loader
 	kind, body := p.item(text, false)
-	start := -1
-	for i, s := range body {
-		if strings.HasPrefix(strings.TrimSpace(s), "data:") {
-			start = i
-			break
-		}
-	}
+	start := slices.IndexFunc(body, func(s string) bool { return strings.HasPrefix(strings.TrimSpace(s), "data:") })
 	p.reject(start < 0, "missing data")
 	if p.err != nil {
 		return 0, p.err
