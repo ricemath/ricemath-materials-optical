@@ -48,3 +48,41 @@ fn inverse_properties_f64_and_f32() {
     properties::<f64>();
     properties::<f32>();
 }
+
+fn replay<T: Float>(text: &str) {
+    let mut counts = [[0; 3]; 5];
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 9);
+        let index = NAMES.iter().position(|n| *n == f[0]).unwrap();
+        let a: Vec<_> = f[1].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let got = evaluate(f[0], &a);
+        if f[2] != "-" {
+            counts[index][1] += 1;
+            match got {
+                Err(Error::InvalidInput { name, .. }) => assert_eq!(f[2], format!("InvalidInput:{name}")),
+                Err(Error::NoValue { .. }) => assert_eq!(f[2], "NoValue"),
+                other => panic!("{line}: expected error, got {other:?}"),
+            }
+            continue;
+        }
+        counts[index][0] += 1;
+        let y = got.unwrap().to_f64();
+        let o: f64 = f[3].parse().unwrap();
+        let scale: f64 = f[4].parse().unwrap();
+        let k: f64 = f[5].parse().unwrap();
+        let bound = k * (T::EPSILON.to_f64() * scale + T::MIN_POSITIVE.to_f64());
+        assert!((y - o).abs() <= bound, "route O: {line}, got {y}");
+        let x: f64 = f[6].parse().unwrap();
+        assert!((x - o).abs() <= 1e-12 * scale, "route X reference: {line}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "route X: {line}");
+        counts[index][2] += 1;
+    }
+    assert_eq!(counts, [[6, 8, 6], [5, 5, 5], [5, 5, 5], [5, 5, 5], [5, 5, 5]]);
+}
+
+#[test]
+fn oracle_replay_f64_and_f32() {
+    replay::<f64>(include_str!("data/optical_units.tsv"));
+    replay::<f32>(include_str!("data/optical_units_f32.tsv"));
+}

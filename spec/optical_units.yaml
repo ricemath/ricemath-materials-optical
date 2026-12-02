@@ -1,0 +1,30 @@
+name: optical_units
+module: optical
+status: implemented
+row: MATOPT-WAVENUMBER-FREQUENCY-EXTINCTION
+functions: [extinction_coefficient, wavenumber_per_cm, wavelength_from_wavenumber_um, frequency_thz, wavelength_from_frequency_um]
+signatures: |
+  pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error>
+  pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error>
+  pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T, Error>
+  pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error>
+  pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Error>
+summary: "Extinction from absorption, vacuum wavelength, wavenumber and frequency conversions"
+fixture: ../data/optical_units.tsv frequency_thz
+formula: "k = (alpha * lambda) / (4 * pi); wavenumber = 1e4 / lambda_um and inverse; frequency_thz = 299.792458 / lambda_um and inverse"
+range_note: "Wavelengths 0.1 to 1e4 um and their images; alpha N then lambda P; all other arguments P; nonfinite result NoValue"
+citations:
+  - source: "Exact SI defining speed of light c = 299792458 m/s; absorption formula as recalled in optical.yaml"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "200-bit rationals and pi; S: absorption length, cm wavelength or period in fs, stop above 1e-30 relative; k >= 4x mirror error and >=16"
+    test: tests/optical_units.rs
+  - route: X
+    what: "numpy float64 with scipy.constants.c, within 1e-12 relative"
+    test: tests/optical_units.rs
+  - route: P
+    what: "Both conversion pairs round-trip within 2 ulp; absorption inverse and frequency/wavenumber ratio within 4 ulp"
+    test: tests/optical_units.rs
+types: [f32, f64]
