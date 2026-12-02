@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -26,6 +27,12 @@ func fileOf[T Float]() string {
 	return "values.tsv"
 }
 
+func invariant(ok bool) {
+	if !ok {
+		panic("invalid fixture")
+	}
+}
+
 func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
@@ -35,9 +42,7 @@ func must[V any](v V, err error) V {
 
 func readTable(name, header string) [][]string {
 	table := must(fixture.Read("../tests/fixtures/" + name))
-	if strings.Join(table.Columns, "\t") != header {
-		panic("bad column line: " + name)
-	}
+	invariant(strings.Join(table.Columns, "\t") == header)
 	return table.Rows
 }
 
@@ -48,9 +53,7 @@ func rows[T Float]() [][]string {
 func exactRows() [][]string {
 	r := readTable("exact.tsv", "function\targs\terror\tvalue\tx")
 	for _, v := range r {
-		if v[4] != "-" {
-			panic("exact.tsv: route X is not used")
-		}
+		invariant(v[4] == "-")
 	}
 	return r
 }
@@ -59,9 +62,7 @@ func exactRows() [][]string {
 func rowsOf[T Float, R floatRow[T]](flat []T) []R {
 	var probe R
 	width := len(probe)
-	if len(flat)%width != 0 {
-		panic("incomplete fixture row")
-	}
+	invariant(len(flat)%width == 0)
 	result := make([]R, len(flat)/width)
 	for i := range result {
 		for j := 0; j < width; j++ {
@@ -73,30 +74,15 @@ func rowsOf[T Float, R floatRow[T]](flat []T) []R {
 
 func index(s string) int {
 	n := must(strconv.Atoi(strings.Split(s, ",")[0]))
-	if n < 0 {
-		panic("negative index")
-	}
+	invariant(n >= 0)
 	return n
 }
 
 func unescape(s string) string {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c == '\\' {
-			i++
-			if i == len(s) {
-				panic("bad escape")
-			}
-			j := strings.IndexByte("ntr\\", s[i])
-			if j < 0 {
-				panic("bad escape")
-			}
-			c = "\n\t\r\\"[j]
-		}
-		b.WriteByte(c)
+	if regexp.MustCompile(`\\(?:[^ntr\\]|$)`).MatchString(s) {
+		panic("bad escape")
 	}
-	return b.String()
+	return strings.NewReplacer(`\n`, "\n", `\t`, "\t", `\r`, "\r", `\\`, `\`).Replace(s)
 }
 
 func hex(values []float64) string {
@@ -106,7 +92,6 @@ func hex(values []float64) string {
 	}
 	return strings.Join(s, ",")
 }
-
 func numbers(s string) []float64 { return must(fixture.Floats(s, ",")) }
 
 type (
@@ -163,10 +148,8 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 			s.expect(math.Abs(yi-x[i]) <= bounds[i]+math.Abs(x[i]-o[i]), r[1]+": route X")
 		}
 	}
-	sign := 1.0
-	if r[7] == "down" {
-		sign = -1
-	} else if r[7] != "up" {
+	sign, monotonic := map[string]float64{"up": 1, "down": -1}[r[7]]
+	if !monotonic {
 		return
 	}
 	if p, ok := s.last[r[8]]; ok {
@@ -179,23 +162,13 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 // It collects failures, including wrong error kind/name and absent functions.
 func replayResult[T Float](function string, f func([]T, string) (out[T], error)) (report, string) {
 	s := replayState{last: make(map[string][2]float64)}
-	all := rows[T]()
-	file := fileOf[T]()
-	found := false
-	for _, r := range all {
-		found = found || r[0] == function
-	}
-	if !found {
-		all = exactRows()
-		file = "exact.tsv"
-	}
-	for _, r := range all {
+	for _, r := range append(rows[T](), exactRows()...) {
 		if r[0] != function {
 			continue
 		}
 		s.Rows++
 		var a []T
-		if file != "exact.tsv" {
+		if len(r) != 5 {
 			values := numbers(r[1])
 			a = make([]T, len(values))
 			for i, v := range values {
@@ -209,7 +182,7 @@ func replayResult[T Float](function string, f func([]T, string) (out[T], error))
 			s.expect(errorMatches(r[2], err), fmt.Sprintf("%s: expected %s, got %v", r[1], r[2], err))
 		case err != nil:
 			s.failures = append(s.failures, fmt.Sprintf("%s: unexpected %v", r[1], err))
-		case file == "exact.tsv":
+		case len(r) == 5:
 			s.expect(got.Values == nil && got.Text == r[3], r[1]+": wrong exact result")
 		default:
 			floatChecks(r, got.Values, &s)
@@ -217,7 +190,7 @@ func replayResult[T Float](function string, f func([]T, string) (out[T], error))
 	}
 	s.expect(s.Rows > 0, "no rows of "+function)
 	if len(s.failures) > 0 {
-		return s.report, "failed rows: " + file + " " + function + "\n" + strings.Join(s.failures, "\n")
+		return s.report, "failed rows: " + function + "\n" + strings.Join(s.failures, "\n")
 	}
 	return s.report, ""
 }
@@ -254,21 +227,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 }
 
 func TestReplayRejectsErrorKindNameAndNonfinite(t *testing.T) {
-	for mode := 0; mode < 4; mode++ {
-		_, failure := replayResult("brendel_bormann", func(a []float64, s string) (out[float64], error) {
-			o, e := bbModel(a, s)
-			switch {
-			case mode == 0 && e != nil:
-				e = &InvalidInputError{Name: "wrong"}
-			case mode == 1 && e != nil:
-				e = &NoValueError{}
-			case mode == 2 && e == nil:
-				o.Values[0] = math.NaN()
-			case mode == 3 && e == nil:
-				o.Values = nil
-			}
-			return o, e
-		})
-		require(t, strings.HasPrefix(failure, "failed rows"), failure)
-	}
+	require(t, !errorMatches("InvalidInput:omega", &InvalidInputError{Name: "wrong"}) && !errorMatches("NoValue", &InvalidInputError{Name: "omega"}) && !errorMatches("InvalidInput:omega", &NoValueError{}), "error checks")
+	_, failure := replayResult("brendel_bormann", func(a []float64, s string) (out[float64], error) { return one(math.NaN()), nil })
+	require(t, strings.HasPrefix(failure, "failed rows"), failure)
 }

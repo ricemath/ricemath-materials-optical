@@ -26,7 +26,6 @@ func replayBB[T Float](t *testing.T) {
 }
 func TestBrendelBormannReplayF64(t *testing.T) { replayBB[float64](t) }
 func TestBrendelBormannReplayF32(t *testing.T) { replayBB[float32](t) }
-
 func TestBrendelBormannInvalidRowLayoutPreservesOscillatorFields(t *testing.T) {
 	for _, bad := range [][4]float64{{0.5, 2, 0.1, 0}, {0.5, -2, 0.1, 0.3}, {math.NaN(), 2, 0.1, 0.3}, {0.5, 2, -0.1, 0.3}} {
 		a := append([]float64{1, 2, 0, 0, 0.5}, bad[:]...)
