@@ -114,3 +114,79 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
         })
         .ok_or(invalid("lambda", OUTSIDE))
 }
+
+/// Real permittivity from piecewise-linear loss rows `[energy, eps2]`, zero outside the table.
+/// Computes `eps_inf + (2/pi) PV integral x eps2(x)/(x²-energy²) dx` in one energy unit.
+/// Adjacent logarithms are gathered at nodes; `(energy-x) ln|energy-x|` is zero at a node.
+///
+/// # Usage
+/// Supply at least two rows with positive, strictly increasing energies and nonnegative loss.
+/// `energy` must be positive and finite; `eps_inf` must be finite. Rules are checked in that
+/// order, then all rows, the row count, and strict ordering, before evaluation.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming `energy`, `eps_inf` or `table` for a broken rule.
+/// Returns [`Error::NoValue`] at a table endpoint with positive loss, or for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::tabulated::kk_eps1;
+/// let table = [[1.0_f64, 0.0], [2.0, 1.0], [3.0, 0.0]]; // Test numbers.
+/// assert!(kk_eps1(0.5, 1.0, &table).unwrap() > 1.0);
+/// ```
+///
+/// # See also
+/// [`interpolate_nk`] interpolates refractive indices rather than transforming loss.
+pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, Error> {
+    use crate::error::{finite, no_value};
+    let energy = check("energy", energy, Rule::Positive)?;
+    let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
+    check_rows("table", table, [Rule::Positive, Rule::NonNegative])?;
+    let &[[first, y_first], .., [last, y_last]] = table else {
+        return Err(invalid("table", "needs at least 2 rows"));
+    };
+    if !table
+        .windows(2)
+        .all(|w| matches!(w, [[a, _], [b, _]] if a < b))
+    {
+        return Err(invalid("table", "the energies must increase strictly"));
+    }
+    if ((energy - first).abs() <= T::ZERO && y_first > T::ZERO)
+        || ((energy - last).abs() <= T::ZERO && y_last > T::ZERO)
+    {
+        return Err(no_value("the endpoint integral diverges"));
+    }
+    if table.iter().all(|&[_, y]| y.abs() <= T::ZERO) {
+        return Ok(eps_inf);
+    }
+    let mut sum = y_last - y_first;
+    let mut previous = T::ZERO;
+    for w in table.windows(2) {
+        if let &[[a, ya], [b, yb]] = w {
+            let slope = (yb - ya) / (b - a);
+            let edge = if (a - first).abs() <= T::ZERO {
+                -ya
+            } else {
+                T::ZERO
+            };
+            sum = sum + kk_node(energy, a, edge, previous - slope);
+            previous = slope;
+        }
+    }
+    sum = sum + kk_node(energy, last, y_last, previous);
+    finite((T::TWO / T::PI).fma(sum, eps_inf))
+}
+
+// Signed endpoint loss is zero at interior nodes; slope is left slope minus right slope.
+fn kk_node<T: Float>(energy: T, x: T, loss: T, slope: T) -> T {
+    let minus = (loss + slope * (energy - x)) * T::HALF;
+    let plus = (loss - slope * (x + energy)) * T::HALF;
+    let log_term = |coefficient: T, argument: T| {
+        if coefficient.abs() <= T::ZERO {
+            T::ZERO
+        } else {
+            coefficient * argument.abs().ln()
+        }
+    };
+    log_term(minus, x - energy) + log_term(plus, x + energy)
+}
