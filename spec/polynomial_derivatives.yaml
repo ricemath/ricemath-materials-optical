@@ -1,0 +1,27 @@
+name: polynomial_derivatives
+module: polynomial
+status: implemented
+row: MATOPT-POLYNOMIAL-FORMULA-4-DERIVATIVES
+functions: [polynomial_derivatives, formula4_derivatives]
+signatures: |
+  pub fn polynomial_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error>
+  pub fn formula4_derivatives<T: Float>(lambda: T, c: &[T; 17]) -> Result<[T; 3], Error>
+summary: "index and first two wavelength derivatives; index bits and rules match the base models"
+fixture: ../data/polynomial_derivatives.tsv polynomial_derivatives
+formula: "s=n^2; power term: k e lambda^(e-1), k e (e-1) lambda^(e-2); pole t=k lambda^e/d, u=e/lambda-2 lambda/d: t'=t u, t''=t(u^2-e/lambda^2-2/d+4 lambda^2/d^2); dn=s'/(2n), d2n=(s''-2dn^2)/(2n)"
+range_note: "both pole terms, 2^-20 from poles, fractional/zero/unit powers, skipped zero coefficients, nonfinite derivatives, invalid inputs and nonpositive squares; derivatives use inverse wavelength units"
+citations:
+  - source: "refractiveindex.info formula definitions as recalled in the base spec; differentiated algebraically"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "200-bit closed forms; S: mpmath.diff at 100 digits, stop above 1e-30 of sum moduli; k power of two >= 4 times float mirror error and >=16"
+    test: tests/polynomial_derivatives.rs
+  - route: X
+    what: "numpy float64 quotient rule within 1e-9 of scale"
+    test: tests/polynomial_derivatives.rs
+  - route: P
+    what: "base index bits, constant and linear terms at tiny wavelengths, and central differences"
+    test: tests/polynomial_derivatives.rs
+types: [f32, f64]

@@ -177,8 +177,12 @@ pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error> {
 fn add_power<T: Float>(sums: &mut [T; 3], lambda: T, k: T, e: T) {
     let [s, s1, s2] = *sums;
     sums[0] = s + k * lambda.powf(e);
-    sums[1] = s1 + k * e * lambda.powf(e - T::ONE);
-    sums[2] = s2 + k * e * (e - T::ONE) * lambda.powf(e - T::TWO);
+    if e.abs() > T::ZERO {
+        sums[1] = s1 + k * e * lambda.powf(e - T::ONE);
+        if (e - T::ONE).abs() > T::ZERO {
+            sums[2] = s2 + k * e * (e - T::ONE) * lambda.powf(e - T::TWO);
+        }
+    }
 }
 
 /// Turns the sums `n^2`, its first and second derivative into `[n, dn, d2n]`.
