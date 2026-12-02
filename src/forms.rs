@@ -257,7 +257,9 @@ pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Erro
     let h = T::ONE - r;
     let sp = T::from_f64(3.0) * (rp / h) / h;
     let spp = (T::from_f64(3.0) / h) * ((rpp + T::TWO * rp * (rp / h)) / h);
-    square_derivatives(n, sp, spp)
+    let dn = sp / (T::TWO * n);
+    let d2n = (spp - T::TWO * dn * dn) / (T::TWO * n);
+    Ok([n, finite(dn)?, finite(d2n)?])
 }
 
 /// Exotic index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
@@ -287,10 +289,6 @@ pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Err
     let sp = -T::TWO * q * lambda + t * (c6 - e * e);
     let spp = q * (T::from_f64(8.0) * ((lambda * lambda) / d) - T::TWO)
         + T::TWO * t * (e / g) * (e * e - T::from_f64(3.0) * c6);
-    square_derivatives(n, sp, spp)
-}
-
-fn square_derivatives<T: Float>(n: T, sp: T, spp: T) -> Result<[T; 3], Error> {
     let dn = sp / (T::TWO * n);
     let d2n = (spp - T::TWO * dn * dn) / (T::TWO * n);
     Ok([n, finite(dn)?, finite(d2n)?])
