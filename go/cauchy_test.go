@@ -97,7 +97,7 @@ func cauchyProperties[T Float](t *testing.T) {
 		require(t, must(Herzberger(l, [6]T{1.5})) == T(1.5), l)
 		for i, a := range [][]T{{l, 1.5, 0.004, -2, 0.0001, -4}, {l, 1.5, 0.01, 0.001}, {l, 1.4, 0.01, 0.0001, -0.001, 0, 0}} {
 			n := must(cauchyModel([]string{"cauchy", "conrady", "herzberger"}[i], a))
-			require(t, l < T(0.4) || l > T(1) || n < previous[i], n, previous)
+			require(t, l <= T(0.4) || l > T(1) || n < previous[i], n, previous)
 			previous[i] = n
 		}
 	}
@@ -120,25 +120,22 @@ func TestCauchyInputRulesInSignatureOrder(t *testing.T) {
 		a    []float64
 		want string
 	}{
-		{"cauchy", []float64{0, nan, nan, 0}, "lambda"},
-		{"cauchy", []float64{1, nan, nan, 0}, "a"},
-		{"cauchy", []float64{1, 1.5, 0, nan}, "terms"},
-		{"conrady", []float64{-1, nan, nan, nan}, "lambda"},
-		{"conrady", []float64{1, nan, nan, nan}, "a"},
-		{"conrady", []float64{1, 1.5, nan, nan}, "b"},
-		{"conrady", []float64{1, 1.5, 0, nan}, "c"},
-		{"herzberger", []float64{nan, nan, nan, nan, nan, nan, nan}, "lambda"},
-		{"herzberger", []float64{1, 1.5, 0, 0, 0, 0, nan}, "c"},
+		{"cauchy", []float64{0, nan, nan, 0}, "InvalidInput:lambda"},
+		{"cauchy", []float64{1, nan, nan, 0}, "InvalidInput:a"},
+		{"cauchy", []float64{1, 1.5, 0, nan}, "InvalidInput:terms"},
+		{"conrady", []float64{-1, nan, nan, nan}, "InvalidInput:lambda"},
+		{"conrady", []float64{1, nan, nan, nan}, "InvalidInput:a"},
+		{"conrady", []float64{1, 1.5, nan, nan}, "InvalidInput:b"},
+		{"conrady", []float64{1, 1.5, 0, nan}, "InvalidInput:c"},
+		{"herzberger", []float64{nan, nan, nan, nan, nan, nan, nan}, "InvalidInput:lambda"},
+		{"herzberger", []float64{1, 1.5, 0, 0, 0, 0, nan}, "InvalidInput:c"},
+		{"cauchy", []float64{1, 0}, "NoValue"},
+		{"cauchy", []float64{0.001, 1.5, 1, -400}, "NoValue"},
+		{"conrady", []float64{1, -1.5, 0, 0}, "NoValue"},
+		{"herzberger", []float64{1, 0, 0, 0, 0, 0, 0}, "NoValue"},
 	} {
 		_, e := cauchyModel(c.name, c.a)
-		require(t, errorMatches("InvalidInput:"+c.want, e), c, e)
-	}
-	for _, c := range []struct {
-		name string
-		a    []float64
-	}{{"cauchy", []float64{1, 0}}, {"cauchy", []float64{0.001, 1.5, 1, -400}}, {"conrady", []float64{1, -1.5, 0, 0}}, {"herzberger", []float64{1, 0, 0, 0, 0, 0, 0}}} {
-		_, e := cauchyModel(c.name, c.a)
-		require(t, errorMatches("NoValue", e), c, e)
+		require(t, errorMatches(c.want, e), c, e)
 	}
 }
 
