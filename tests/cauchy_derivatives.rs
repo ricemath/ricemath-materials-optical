@@ -80,29 +80,6 @@ fn replay<T: Float>(text: &str) -> [[usize; 3]; 3] {
             assert!(y[1] < 0.0, "route P: {line}");
         }
     }
-    for name in [
-        "cauchy_derivatives",
-        "conrady_derivatives",
-        "herzberger_derivatives",
-    ] {
-        let rest: &[f64] = match name {
-            "cauchy_derivatives" => &[1.5, 0.004, -2.0, 0.0001, -4.0],
-            "conrady_derivatives" => &[1.5, 0.01, 0.001],
-            _ => &[1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000_001],
-        };
-        for lam in [0.4, 0.7, 1.2, 2.0] {
-            let mut a = vec![lam];
-            a.extend_from_slice(rest);
-            let y = evaluate(name, &a).0.unwrap();
-            let h = lam * 1e-4;
-            a[0] = lam + h;
-            let plus = evaluate(name, &a).1.unwrap();
-            a[0] = lam - h;
-            let minus = evaluate(name, &a).1.unwrap();
-            assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-5 * y[1].abs());
-            assert!(((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs());
-        }
-    }
     for name in ["cauchy", "conrady", "herzberger"] {
         let report = common::replay::<T, _>(name, |a, _| {
             evaluate(&format!("{name}_derivatives"), a)
@@ -129,4 +106,27 @@ fn fixture_routes_f64_and_f32() {
     let b = replay::<f32>(include_str!("data/cauchy_derivatives_f32.tsv"));
     assert_eq!(a, [[31, 16, 15], [23, 11, 12], [30, 17, 13]]);
     assert_eq!(b, [[31, 17, 14], [23, 11, 12], [30, 17, 13]]);
+    for name in [
+        "cauchy_derivatives",
+        "conrady_derivatives",
+        "herzberger_derivatives",
+    ] {
+        let rest: &[f64] = match name {
+            "cauchy_derivatives" => &[1.5, 0.004, -2.0, 0.0001, -4.0],
+            "conrady_derivatives" => &[1.5, 0.01, 0.001],
+            _ => &[1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000_001],
+        };
+        for lam in [0.4, 0.7, 1.2, 2.0] {
+            let mut a = vec![lam];
+            a.extend_from_slice(rest);
+            let y = evaluate(name, &a).0.unwrap();
+            let h = lam * 1e-4;
+            a[0] = lam + h;
+            let plus = evaluate(name, &a).1.unwrap();
+            a[0] = lam - h;
+            let minus = evaluate(name, &a).1.unwrap();
+            assert!(((plus - minus) / (2.0 * h) - y[1]).abs() <= 1e-5 * y[1].abs());
+            assert!(((plus - 2.0 * y[0] + minus) / (h * h) - y[2]).abs() <= 1e-4 * y[2].abs());
+        }
+    }
 }
