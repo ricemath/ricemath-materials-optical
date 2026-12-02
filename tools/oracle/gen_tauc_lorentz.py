@@ -85,9 +85,8 @@ def cases() -> list[list[float]]:
              [1e-10, 1.0, 1e30, 1e-10, 1e-10, 0.0]]
     for i in range(6):
         for bad in [math.nan, math.inf if i == 1 else -1.0]:
-            row = [1.0, 1.5, 2.0, 3.0, 0.5, 1.0]
-            row[i] = bad
-            rows.append(row)
+            rows.append([bad if j == i else v
+                         for j, v in enumerate([1.0, 1.5, 2.0, 3.0, 0.5, 1.0])])
     return [*rows, [1.0, 1.0, 2.0, 3.0, 6.0, 1.0]]
 
 
@@ -96,10 +95,10 @@ def generate(bits: int, date: str) -> str:
     tiny, maximum = (mp.mpf(2)**-1022, mp.mpf(float.fromhex("0x1.fffffffffffffp1023")))
     if bits == 24:
         tiny, maximum = mp.mpf(2)**-126, mp.mpf(float(np.finfo(np.float32).max))
-    lines = [f"# gen_tauc_lorentz.py v1; date {date}; Python {platform.python_version()}",
-             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-             "# O:200 bits; S:KK quad 100 dps/1e-20 scale; X:Cauchy quad+tail/1e-9 scale; "
-             "P:Rust; k:pow2 >= max(16,4 mirror error), bound k(eps scale+tiny)",
+    lines = [(f"# gen_tauc_lorentz.py v1; date {date}; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}"),
+             ("# O:200 bits; S:KK quad 100 dps/1e-20 scale; X:Cauchy quad+tail/1e-9 scale; "
+             "P:Rust; k:pow2 >= max(16,4 mirror error), bound k(eps scale+tiny)"),
              "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
     for raw in cases():
         with np.errstate(over="ignore"):
