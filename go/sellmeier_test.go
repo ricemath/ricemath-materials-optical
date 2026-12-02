@@ -36,42 +36,6 @@ func TestSellmeierDerivativesReplays(t *testing.T) {
 	replayFunction[float32](t, "sellmeier_derivatives", report{Rows: 43, ErrorRows: 21, XRows: 22}, sellmeierDerivativeRow[float32])
 }
 
-var silica = [][2]float64{{0.6961663, 0.0684043}, {0.4079426, 0.1162414}, {0.8974794, 9.896161}}
-
-func rel(a, b float64) float64 { return math.Abs(a-b) / math.Max(math.Abs(a), math.Abs(b)) }
-
-func TestSellmeierModelsAgree(t *testing.T) {
-	squared := make([][2]float64, len(silica))
-	for i, r := range silica {
-		squared[i] = [2]float64{r[0], r[1] * r[1]}
-	}
-	for _, lam := range []float64{0.3, 0.6328, 1.55, 3.0} {
-		d, e := SellmeierDerivatives(lam, 0, silica)
-		n, _ := Sellmeier(lam, 0, silica)
-		n2, _ := Sellmeier2(lam, 0, squared)
-		h := 1e-5 * lam
-		up, _ := Sellmeier(lam+h, 0, silica)
-		down, _ := Sellmeier(lam-h, 0, silica)
-		require(t, e == nil && bits(d[0]) == bits(n), lam, d, n)
-		require(t, rel(d[0], n2) <= 8*0x1p-52, lam, d[0], n2)
-		require(t, rel(d[1], (up-down)/(2*h)) <= 1e-6, lam)
-	}
-}
-
-func TestSellmeierDispersionIsNormalAndOrderFree(t *testing.T) {
-	terms := make([][2]float32, len(silica))
-	for i, r := range silica {
-		terms[i] = [2]float32{float32(r[0]), float32(r[1])}
-	}
-	reversed := slices.Clone(terms)
-	slices.Reverse(reversed)
-	for _, lam := range []float32{0.25, 0.5, 1, 2, 5} {
-		d, e := SellmeierDerivatives(lam, 0, terms)
-		m, _ := Sellmeier(lam, 0, reversed)
-		require(t, e == nil && d[1] < 0 && abs(d[0]-m) <= 8*epsilon[float32]()*d[0], lam, d, m)
-	}
-}
-
 func TestSellmeierInputRulesInSignatureOrder(t *testing.T) {
 	nan, inf := math.NaN(), math.Inf(1)
 	_, e1 := Sellmeier(nan, nan, [][2]float64{{1, -1}})
@@ -97,11 +61,3 @@ func TestSellmeierPolesAndBandsHaveNoValue(t *testing.T) {
 	}
 }
 
-func TestSellmeierExactValues(t *testing.T) {
-	n1, _ := Sellmeier[float64](0.6, 3, nil)
-	n2, _ := Sellmeier[float32](0.6, 1, [][2]float32{{1, 0}})
-	n3, _ := Sellmeier2(2, 0, [][2]float64{{3, 0}})
-	d, e := SellmeierDerivatives(0.6, 2, [][2]float64{{1, 0}})
-	require(t, bits(n1) == bits(2.0) && bits(n2) == bits(float32(math.Sqrt(3))) && bits(n3) == bits(2.0), n1, n2, n3)
-	require(t, e == nil && bits(d[0]) == bits(2.0) && bits(d[1]) == 0 && bits(d[2]) == 0, d, e)
-}

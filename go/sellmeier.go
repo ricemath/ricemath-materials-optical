@@ -40,13 +40,7 @@ func Sellmeier[T Float](lambda T, a T, terms [][2]T) (T, error) {
 
 // Sellmeier2 returns n=sqrt(1+a+sum(b*lambda^2/(lambda^2-c))) (formula 2), c in the square of the wavelength unit. InvalidInputError names lambda (positive), a or terms (finite); NoValueError reports a zero denominator, or a nonfinite or nonpositive n^2.
 func Sellmeier2[T Float](lambda T, a T, terms [][2]T) (T, error) {
-	if e := check("lambda", lambda, positive); e != nil {
-		return 0, e
-	}
-	if e := check("a", a, finiteRule); e != nil {
-		return 0, e
-	}
-	if e := checkRows[T]("terms", terms, []rule{finiteRule, finiteRule}); e != nil {
+	if e := checkPolynomial(lambda, a, terms); e != nil {
 		return 0, e
 	}
 	square := T(lambda * lambda)
