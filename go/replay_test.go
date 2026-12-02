@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -21,7 +20,10 @@ func one[T Float](v T) out[T]           { return out[T]{Values: []T{v}} }
 func three[T Float](v [3]T) out[T]      { return out[T]{Values: v[:]} }
 func pair[T Float](z Complex[T]) out[T] { return out[T]{Values: []T{z.Re, z.Im}} }
 func fileOf[T Float]() string {
-	return map[bool]string{true: "values_f32.tsv", false: "values.tsv"}[is32[T]()]
+	if is32[T]() {
+		return "values_f32.tsv"
+	}
+	return "values.tsv"
 }
 
 func invariant(ok bool) {
@@ -76,10 +78,19 @@ func index(s string) int {
 }
 
 func unescape(s string) string {
-	if !regexp.MustCompile(`^(?:[^\\]|\\[ntr\\])*$`).MatchString(s) {
-		panic("bad escape")
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c == '\\' {
+			i++
+			invariant(i < len(s))
+			j := strings.IndexByte("ntr\\", s[i])
+			invariant(j >= 0)
+			c = "\n\t\r\\"[j]
+		}
+		b.WriteByte(c)
 	}
-	return strings.NewReplacer(`\n`, "\n", `\t`, "\t", `\r`, "\r", `\\`, `\`).Replace(s)
+	return b.String()
 }
 
 func mapValues[A, B any](a []A, f func(A) B) []B {
@@ -129,7 +140,10 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 		s.failures = append(s.failures, "wrong output count")
 		return
 	}
-	tiny := map[bool]float64{true: 0x1p-126, false: 0x1p-1022}[is32[T]()]
+	tiny := 0x1p-1022
+	if is32[T]() {
+		tiny = 0x1p-126
+	}
 	bounds := make([]float64, len(y))
 	for i, v := range y {
 		yi := float64(v)
@@ -142,8 +156,11 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 			s.expect(math.Abs(yi-x[i]) <= bounds[i]+math.Abs(x[i]-o[i]), r[1]+": route X")
 		}
 	}
-	sign, monotonic := map[string]float64{"up": 1, "down": -1}[r[7]]
-	if !monotonic {
+	sign := 1.0
+	if r[7] == "down" {
+		sign = -1
+	}
+	if r[7] != "up" && r[7] != "down" {
 		return
 	}
 	if p, ok := s.last[r[8]]; ok {
@@ -175,7 +192,9 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f f
 		case len(r) == 5:
 			s.expect(got.Values == nil && got.Text == r[3], r[1]+": wrong exact result")
 		default:
-			s.XRows += map[bool]int{true: 1}[r[6] != "-"]
+			if r[6] != "-" {
+				s.XRows++
+			}
 			floatChecks(r, got.Values, &s)
 		}
 	}
