@@ -1,7 +1,7 @@
-# Generator: tools/oracle/gen_cauchy_derivatives.py version 1.0
+# generator: tools/oracle/gen_cauchy_derivatives.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # type: float64; args: the arguments as exact values of the type, comma-separated, in the order of the signature (slices flat)
 # outputs: o, scale and x are comma lists, one entry per output (n; n, dn, d2n; re, im)
-# route O: o = the method of the stub doc at 200 bits (tools/oracle/formulas.py), rounded to f64; route S (another form, mpmath complex arithmetic, mpmath.diff or mpmath.quad) agrees within 1e-40 of the scale (Brendel-Bormann: 1e-20)
+# route O: explicit derivatives at 200 bits in this generator, rounded to f64.
 # bound per output: |y - o| <= k * (eps * scale + tiny); eps = 2^-52; tiny = the smallest normal value of the type; scale = the sum of the moduli of the terms (formulas.py, *_scale)
 # k: the smallest power of two at least 4 times the largest error of the method run at the precision of the type (mpmath rounds each operation), at least 16
 # route X: x = numpy or scipy in float64 where within 1e-9 * scale of o; check |y - x| <= bound + |x - o|
