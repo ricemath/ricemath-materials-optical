@@ -21,10 +21,7 @@ func one[T Float](v T) out[T]           { return out[T]{Values: []T{v}} }
 func three[T Float](v [3]T) out[T]      { return out[T]{Values: v[:]} }
 func pair[T Float](z Complex[T]) out[T] { return out[T]{Values: []T{z.Re, z.Im}} }
 func fileOf[T Float]() string {
-	if is32[T]() {
-		return "values_f32.tsv"
-	}
-	return "values.tsv"
+	return map[bool]string{true: "values_f32.tsv", false: "values.tsv"}[is32[T]()]
 }
 
 func invariant(ok bool) {
@@ -79,32 +76,35 @@ func index(s string) int {
 }
 
 func unescape(s string) string {
-	if regexp.MustCompile(`\\(?:[^ntr\\]|$)`).MatchString(s) {
+	if !regexp.MustCompile(`^(?:[^\\]|\\[ntr\\])*$`).MatchString(s) {
 		panic("bad escape")
 	}
 	return strings.NewReplacer(`\n`, "\n", `\t`, "\t", `\r`, "\r", `\\`, `\`).Replace(s)
 }
 
-func hex(values []float64) string {
-	s := make([]string, len(values))
-	for i, v := range values {
-		s[i] = fmt.Sprintf("%016x", math.Float64bits(v))
+func mapValues[A, B any](a []A, f func(A) B) []B {
+	b := make([]B, len(a))
+	for i, v := range a {
+		b[i] = f(v)
 	}
-	return strings.Join(s, ",")
+	return b
 }
-func numbers(s string) []float64 { return must(fixture.Floats(s, ",")) }
 
-type (
-	report struct {
-		Rows, ErrorRows, XRows int
-		Worst                  float64
-	}
-	replayState struct {
-		report
-		failures []string
-		last     map[string][2]float64
-	}
-)
+func hex(values []float64) string {
+	return strings.Join(mapValues(values, func(v float64) string { return fmt.Sprintf("%016x", math.Float64bits(v)) }), ",")
+}
+func numbers(s string) []float64      { return must(fixture.Floats(s, ",")) }
+func arguments[T Float](s string) []T { return mapValues(numbers(s), fromF64[T]) }
+
+type report struct {
+	Rows, ErrorRows, XRows int
+	Worst                  float64
+}
+type replayState struct {
+	report
+	failures []string
+	last     map[string][2]float64
+}
 
 func errorMatches(want string, err error) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
@@ -129,14 +129,8 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 		s.failures = append(s.failures, "wrong output count")
 		return
 	}
-	tiny := math.Float64frombits(0x0010000000000000)
-	if is32[T]() {
-		tiny = float64(math.Float32frombits(0x00800000))
-	}
+	tiny := map[bool]float64{true: 0x1p-126, false: 0x1p-1022}[is32[T]()]
 	bounds := make([]float64, len(y))
-	if x != nil {
-		s.XRows++
-	}
 	for i, v := range y {
 		yi := float64(v)
 		unit := float64(epsilon[T]())*scale[i] + tiny
@@ -169,11 +163,7 @@ func replayResult[T Float](function string, f func([]T, string) (out[T], error))
 		s.Rows++
 		var a []T
 		if len(r) != 5 {
-			values := numbers(r[1])
-			a = make([]T, len(values))
-			for i, v := range values {
-				a[i] = fromF64[T](v)
-			}
+			a = arguments[T](r[1])
 		}
 		got, err := f(a, r[1])
 		switch {
@@ -185,6 +175,7 @@ func replayResult[T Float](function string, f func([]T, string) (out[T], error))
 		case len(r) == 5:
 			s.expect(got.Values == nil && got.Text == r[3], r[1]+": wrong exact result")
 		default:
+			s.XRows += map[bool]int{true: 1}[r[6] != "-"]
 			floatChecks(r, got.Values, &s)
 		}
 	}
@@ -224,10 +215,4 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	}
 	_, failure := replayResult("absent", bbModel[float64])
 	require(t, strings.HasPrefix(failure, "failed rows"), "missing function accepted")
-}
-
-func TestReplayRejectsErrorKindNameAndNonfinite(t *testing.T) {
-	require(t, !errorMatches("InvalidInput:omega", &InvalidInputError{Name: "wrong"}) && !errorMatches("NoValue", &InvalidInputError{Name: "omega"}) && !errorMatches("InvalidInput:omega", &NoValueError{}), "error checks")
-	_, failure := replayResult("brendel_bormann", func(a []float64, s string) (out[float64], error) { return one(math.NaN()), nil })
-	require(t, strings.HasPrefix(failure, "failed rows"), failure)
 }

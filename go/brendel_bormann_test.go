@@ -9,9 +9,7 @@ import (
 func bbModel[T Float](a []T, _ string) (out[T], error) {
 	flat := a[4:]
 	if len(a) == 9 {
-		if !isFinite(a[4]) {
-			panic("unexpected invalid retained strength")
-		}
+		invariant(isFinite(a[4]))
 		flat = a[5:]
 	}
 	z, err := BrendelBormann(a[0], a[1], a[2], a[3], rowsOf[T, [4]T](flat))
@@ -44,12 +42,7 @@ func passiveBB[T Float](t *testing.T) {
 		if r[0] != "brendel_bormann" || r[2] != "-" {
 			continue
 		}
-		a := numbers(r[1])
-		args := make([]T, len(a))
-		for i, v := range a {
-			args[i] = fromF64[T](v)
-		}
-		z, e := bbModel(args, "")
+		z, e := bbModel(arguments[T](r[1]), "")
 		require(t, (e == nil && z.Values[1] >= 0), r, e)
 	}
 }
