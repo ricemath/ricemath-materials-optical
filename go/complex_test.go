@@ -39,3 +39,10 @@ func require(t *testing.T, ok bool, detail ...any) {
 		t.Fatal(detail...)
 	}
 }
+
+func checkEach[V any](t *testing.T, values []V, check func(V) bool) {
+	t.Helper()
+	for _, v := range values {
+		require(t, check(v), v)
+	}
+}
