@@ -149,7 +149,10 @@ pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, E
     let &[[first, y_first], .., [last, y_last]] = table else {
         return Err(invalid("table", "needs at least 2 rows"));
     };
-    if !table.windows(2).all(|w| matches!(w, [[a, _], [b, _]] if a < b)) {
+    if !table
+        .windows(2)
+        .all(|w| matches!(w, [[a, _], [b, _]] if a < b))
+    {
         return Err(invalid("table", "the energies must increase strictly"));
     }
     if ((energy - first).abs() <= T::ZERO && y_first > T::ZERO)
@@ -165,7 +168,11 @@ pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, E
     for w in table.windows(2) {
         if let &[[a, ya], [b, yb]] = w {
             let slope = (yb - ya) / (b - a);
-            let edge = if (a - first).abs() <= T::ZERO { -ya } else { T::ZERO };
+            let edge = if (a - first).abs() <= T::ZERO {
+                -ya
+            } else {
+                T::ZERO
+            };
             sum = sum + kk_node(energy, a, edge, previous - slope);
             previous = slope;
         }
@@ -179,7 +186,11 @@ fn kk_node<T: Float>(energy: T, x: T, loss: T, slope: T) -> T {
     let minus = (loss + slope * (energy - x)) * T::HALF;
     let plus = (loss - slope * (x + energy)) * T::HALF;
     let log_term = |coefficient: T, argument: T| {
-        if coefficient.abs() <= T::ZERO { T::ZERO } else { coefficient * argument.abs().ln() }
+        if coefficient.abs() <= T::ZERO {
+            T::ZERO
+        } else {
+            coefficient * argument.abs().ln()
+        }
     };
     log_term(minus, x - energy) + log_term(plus, x + energy)
 }
