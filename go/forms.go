@@ -101,8 +101,7 @@ func RetroDerivatives[T Float](lambda T, c [4]T) ([3]T, error) {
 	r := (c[0] + T(c[1]*l2)/d) + T(c[3]*l2)
 	q := (c[1] / d) * (c[2] / d)
 	rp := T(-2*q*lambda) + T(2*c[3]*lambda)
-	rpp := T(q*(T(8*(l2/d))-2)) + T(2*c[3])
-	h := 1 - r
+	rpp, h := T(q*(T(8*(l2/d))-2))+T(2*c[3]), 1-r
 	sp := 3 * (rp / h) / h
 	spp := (3 / h) * ((rpp + T(2*rp*(rp/h))) / h)
 	return formsSqrtDerivatives(n, sp, spp)
@@ -116,8 +115,7 @@ func ExoticDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	}
 	d, e := fma(lambda, lambda, -c[2]), lambda-c[4]
 	g := T(e*e) + c[5]
-	q := (c[1] / d) / d
-	t := (c[3] / g) / g
+	q, t := (c[1]/d)/d, (c[3]/g)/g
 	sp := T(-2*q*lambda) + T(t*(c[5]-T(e*e)))
 	spp := T(q*(T(8*((lambda*lambda)/d))-2)) + T(2*t*(e/g)*(T(e*e)-T(3*c[5])))
 	return formsSqrtDerivatives(n, sp, spp)
