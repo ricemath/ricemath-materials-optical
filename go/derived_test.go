@@ -51,19 +51,18 @@ func TestDispersionParameterFollowsFromBeta2(t *testing.T) {
 }
 
 func TestDispersionParameterSilicaChangesSign(t *testing.T) {
-	// Use generated silica Sellmeier derivatives; that Go model belongs to a later row.
-	found := 0
-	for _, r := range rows[float64]() {
-		if r[0] != "sellmeier_derivatives" || r[2] != "-" {
-			continue
+	// Independent differentiation of the three silica Sellmeier terms from the Rust test.
+	for _, l := range []float64{0.8, 1.55} {
+		sum, d1, d2 := 1.0, 0.0, 0.0
+		for _, r := range [][2]float64{{0.6961663, 0.0684043}, {0.4079426, 0.1162414}, {0.8974794, 9.896161}} {
+			c2, l2 := r[1]*r[1], l*l
+			d := l2 - c2
+			sum += r[0] * l2 / d
+			d1 += -2 * r[0] * l * c2 / (d * d)
+			d2 += 2 * r[0] * c2 * (3*l2 + c2) / (d * d * d)
 		}
-		a := arguments[float64](r[1])
-		if len(a) != 7 || a[1] != 0.6961663 || (a[0] != 0.8 && a[0] != 1.55) {
-			continue
-		}
-		d := must(DispersionParameter(a[0], numbers(r[3])[2]))
-		require(t, (a[0] == 1.55 && d > 0) || (a[0] == 0.8 && d < 0), r, d)
-		found++
+		n := math.Sqrt(sum)
+		dispersion := must(DispersionParameter(l, d2/(2*n)-d1*d1/(4*n*n*n)))
+		require(t, (l == 1.55 && dispersion > 0) || (l == 0.8 && dispersion < 0), l, dispersion)
 	}
-	require(t, found == 2, found)
 }
