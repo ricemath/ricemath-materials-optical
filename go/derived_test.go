@@ -7,20 +7,15 @@ import (
 
 func replayDerived[T Float](t *testing.T) {
 	t.Helper()
+	functions := []func([]T) (T, error){
+		func(a []T) (T, error) { return GroupIndex(a[0], a[1], a[2]) },
+		func(a []T) (T, error) { return GroupVelocityDispersion(a[0], a[1]) },
+		func(a []T) (T, error) { return DispersionParameter(a[0], a[1]) },
+		func(a []T) (T, error) { return AbbeNumber(a[0], a[1], a[2]) },
+	}
 	for i, name := range []string{"group_index", "group_velocity_dispersion", "dispersion_parameter", "abbe_number"} {
 		r := replay[T](t, name, func(a []T, _ string) (out[T], error) {
-			var y T
-			var e error
-			switch i {
-			case 0:
-				y, e = GroupIndex(a[0], a[1], a[2])
-			case 1:
-				y, e = GroupVelocityDispersion(a[0], a[1])
-			case 2:
-				y, e = DispersionParameter(a[0], a[1])
-			default:
-				y, e = AbbeNumber(a[0], a[1], a[2])
-			}
+			y, e := functions[i](a)
 			return one(y), e
 		})
 		want := []report{{15, 10, 5, 0}, {11, 6, 5, 0}, {11, 6, 5, 0}, {18, 13, 5, 0}}[i]
