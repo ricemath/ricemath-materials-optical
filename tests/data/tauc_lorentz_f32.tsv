@@ -1,5 +1,4 @@
-# gen_tauc_lorentz.py v1; date 2026-12-01; Python 3.14.4
-# mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# gen_tauc_lorentz.py v1; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O:200 bits; S:KK quad 100 dps/1e-20 scale; X:Cauchy quad+tail/1e-9 scale; P:Rust; k:pow2 >= max(16,4 mirror error), bound k(eps scale+tiny)
 function	args	error	o	scale	k	x	mono	group
 tauc_lorentz	0.125,1.5,2.0,3.0,0.5,1.0	-	1.7691747702962237,0.0	2.804791882680734,0.0	16	1.7691747702962237,0.0	-	-
