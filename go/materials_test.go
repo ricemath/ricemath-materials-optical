@@ -8,25 +8,22 @@ import (
 )
 
 func materialExact[T Float](function string, s string) out[T] {
-	m, text := Find(unescape(s)), "none"
 	if function == "material" {
-		m = NewMaterial(index(s))
-	}
-	if m != nil {
-		if function == "material" {
-			text = fmt.Sprintf("%s|%d|%s|%s|%s", m.Name, m.Formula, hex(m.Coefficients), hex(m.RangeUm[:]), m.References)
-		} else {
-			for i, record := range materials {
-				if record.Name == m.Name {
-					text = fmt.Sprint(i)
-				}
+		if m := NewMaterial(index(s)); m != nil {
+			return out[T]{Text: fmt.Sprintf("%s|%d|%s|%s|%s", m.Name, m.Formula, hex(m.Coefficients), hex(m.RangeUm[:]), m.References)}
+		}
+	} else if m := Find(unescape(s)); m != nil {
+		for i, record := range materials {
+			if record.Name == m.Name {
+				return out[T]{Text: fmt.Sprint(i)}
 			}
 		}
 	}
-	return out[T]{Text: text}
+	return out[T]{Text: "none"}
 }
 
 func replayMaterials[T Float](t *testing.T) {
+	materialProperties[T](t)
 	replayFunction(t, "material", report{Rows: 14}, func(_ []T, s string) (out[T], error) { return materialExact[T]("material", s), nil })
 	replayFunction(t, "find", report{Rows: 18}, func(_ []T, s string) (out[T], error) { return materialExact[T]("find", s), nil })
 	want := forType[T](report{Rows: 105, ErrorRows: 33, XRows: 72}, report{Rows: 105, ErrorRows: 27, XRows: 78})
@@ -52,9 +49,7 @@ func TestNewMaterialLookupRoundTrips(t *testing.T) {
 			require(t, NewMaterial(j).Name != m.Name, m.Name)
 		}
 	}
-	for _, i := range []int{-1, 13, math.MaxInt} {
-		require(t, NewMaterial(i) == nil, i)
-	}
+	checkEach(t, []int{-1, 13, math.MaxInt}, func(i int) bool { return NewMaterial(i) == nil })
 	require(t, Find("") == nil)
 }
 
