@@ -185,20 +185,6 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     positive_index(n)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::positive_index;
-    use crate::Error;
-
-    #[test]
-    fn only_a_finite_positive_value_is_an_index() {
-        assert_eq!(positive_index(1.5_f64), Ok(1.5));
-        for v in [0.0_f32, -1.0, f32::INFINITY, f32::NAN] {
-            assert!(matches!(positive_index(v), Err(Error::NoValue { .. })));
-        }
-    }
-}
-
 /// Cauchy index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// A term `c lambda^p` contributes `c p lambda^(p-1)` and `c p (p-1) lambda^(p-2)`.
 ///
@@ -313,4 +299,18 @@ pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3],
         + T::from_f64(12.0) * c5 * l2
         + T::from_f64(30.0) * c6 * l2 * l2;
     Ok([n, finite(dn)?, finite(d2n)?])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::positive_index;
+    use crate::Error;
+
+    #[test]
+    fn only_a_finite_positive_value_is_an_index() {
+        assert_eq!(positive_index(1.5_f64), Ok(1.5));
+        for v in [0.0_f32, -1.0, f32::INFINITY, f32::NAN] {
+            assert!(matches!(positive_index(v), Err(Error::NoValue { .. })));
+        }
+    }
 }

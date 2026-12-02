@@ -130,7 +130,9 @@ def main() -> None:
             rows(f, name)
         data, ks, rejected = f.finish()
         header = gen.float_header(ty, date, ks, rejected)
-        header[0] = "# Generator: tools/oracle/gen_cauchy_derivatives.py version 1.0"
+        header[0] = (f"# generator: tools/oracle/gen_cauchy_derivatives.py 1.0; "
+                     f"date {date}; {gen.versions()}")
+        header[3] = "# route O: explicit derivatives at 200 bits in this generator, rounded to f64."
         header.append("# Route S: mpmath.diff at 100 digits; stop above 1e-30 of scale.")
         gen.write(dest / f"cauchy_derivatives{suffix}.tsv", header, gen.COLUMNS, data)
 
