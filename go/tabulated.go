@@ -10,7 +10,7 @@ func InterpolateNk[T Float](lambda T, table [][3]T) (Complex[T], error) {
 	if err := check("lambda", lambda, positive); err != nil {
 		return Complex[T]{}, err
 	}
-	if err := checkRows("table", table, []rule{positive, nonNegative, nonNegative}); err != nil {
+	if err := checkRows[T]("table", table, []rule{positive, nonNegative, nonNegative}); err != nil {
 		return Complex[T]{}, err
 	}
 	if len(table) < 2 {
@@ -51,7 +51,7 @@ func KkEps1[T Float](energy T, epsInf T, table [][2]T) (T, error) {
 	if err := check("eps_inf", epsInf, finiteRule); err != nil {
 		return 0, err
 	}
-	if err := checkRows("table", table, []rule{positive, nonNegative}); err != nil {
+	if err := checkRows[T]("table", table, []rule{positive, nonNegative}); err != nil {
 		return 0, err
 	}
 	if len(table) < 2 {
@@ -96,6 +96,7 @@ func kkNode[T Float](energy, x, loss, slope T) T {
 	plus := T(loss-T(slope*(x+energy))) * T(0.5)
 	return kkLogTerm(minus, x-energy) + kkLogTerm(plus, x+energy)
 }
+
 func kkLogTerm[T Float](coefficient, argument T) T {
 	if abs(coefficient) <= 0 {
 		return 0
