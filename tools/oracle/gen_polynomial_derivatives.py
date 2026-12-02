@@ -59,11 +59,8 @@ def power_terms(lam: mpf, k: mpf, e: mpf) -> tuple[list[mpf], list[mpf]]:
     """Return (values, moduli) of k lam^e for s, s', s'' (zero coefficient: all zero)."""
     if k == 0:
         return [mpf(0)] * 3, [mpf(0)] * 3
-    v = [
-        k * lam**e,
-        k * e * lam ** (e - 1) if e else mpf(0),
-        k * e * (e - 1) * lam ** (e - 2) if e not in (0, 1) else mpf(0),
-    ]
+    v = [k * lam**e, k * e * lam ** (e - 1) if e else mpf(0),
+         k * e * (e - 1) * lam ** (e - 2) if e not in (0, 1) else mpf(0)]
     return v, [abs(x) for x in v]
 
 
@@ -152,16 +149,12 @@ def plain(kind: str, a: list[float]) -> list[float] | None:
             if k != 0:
                 nn = np.array([lam**e, e * lam ** (e - 1), e * (e - 1) * lam ** (e - 2)]) * k
                 d = lam * lam - r**f
-                s += np.array(
-                    [
-                        nn[0] / d,
-                        (nn[1] * d - nn[0] * 2 * lam) / d**2,
-                        nn[2] / d
-                        - 4 * nn[1] * lam / d**2
-                        - 2 * nn[0] / d**2
-                        + 8 * nn[0] * lam**2 / d**3,
-                    ]
-                )
+                s += np.array([
+                    nn[0] / d,
+                    (nn[1] * d - nn[0] * 2 * lam) / d**2,
+                    (nn[2] / d - 4 * nn[1] * lam / d**2 - 2 * nn[0] / d**2
+                     + 8 * nn[0] * lam**2 / d**3),
+                ])
     if s[0] <= 0:
         return None
     n = np.sqrt(s[0])
@@ -202,9 +195,8 @@ class Rows:
         try:
             validate(kind, a)
         except InvalidError as e:
-            self.errors.append(
-                (len(self.items), f"{kind}\t{text}\tInvalidInput:{e}\t-\t-\t-\t-\t-\t-")
-            )
+            row = f"{kind}\t{text}\tInvalidInput:{e}\t-\t-\t-\t-\t-\t-"
+            self.errors.append((len(self.items), row))
             self.items.append((kind, text, [], [], 0.0, None))
             return
         bits, eps, tiny, big = TYPES[self.ty]
@@ -225,9 +217,8 @@ class Rows:
         except NoValueError:
             msg = f"the mirror has no value: {kind}({text})"
             raise SystemExit(msg) from None
-        err = max(
-            float(abs(mi - oi) / (eps * si + tiny)) for mi, oi, si in zip(m, o, sc, strict=True)
-        )
+        err = max(float(abs(mi - oi) / (eps * si + tiny))
+                  for mi, oi, si in zip(m, o, sc, strict=True))
         self.worst[kind] = max(self.worst.get(kind, 0.0), err)
         with np.errstate(all="ignore"):
             x = plain(kind, a)
@@ -235,9 +226,8 @@ class Rows:
             math.isfinite(xi) and abs(xi - float(oi)) <= X_TOL * float(si)
             for xi, oi, si in zip(x, o, sc, strict=True)
         )
-        self.items.append(
-            (kind, text, [float(v) for v in o], [float(v) for v in sc], err, x if keep else None)
-        )
+        self.items.append((kind, text, [float(v) for v in o], [float(v) for v in sc], err,
+                           x if keep else None))
 
     @staticmethod
     def check_s(kind: str, a: list[mpf], o: list[mpf], sc: list[mpf], text: str) -> None:
@@ -265,21 +255,10 @@ class Rows:
                 out.append(errs[i])
                 continue
             xs = ",".join(repr(v) for v in x) if x else "-"
-            out.append(
-                "\t".join(
-                    [
-                        kind,
-                        text,
-                        "-",
-                        ",".join(repr(v) for v in o),
-                        ",".join(repr(v) for v in sc),
-                        str(ks[kind]),
-                        xs,
-                        "-",
-                        "-",
-                    ]
-                )
-            )
+            out.append("\t".join([
+                kind, text, "-", ",".join(repr(v) for v in o), ",".join(repr(v) for v in sc),
+                str(ks[kind]), xs, "-", "-",
+            ]))
         return out, ks
 
 
@@ -318,25 +297,8 @@ def c4(**kw: float) -> list[float]:
 
 def gen4_rows(f: Rows) -> None:
     """Rows of formula4_derivatives."""
-    both = c4(
-        c1=2.1,
-        c2=0.4,
-        c3=1.0,
-        c4=0.3,
-        c5=1.0,
-        c6=0.2,
-        c7=0.5,
-        c8=1.5,
-        c9=2.0,
-        c10=0.01,
-        c11=2.0,
-        c12=-0.002,
-        c13=-2.0,
-        c14=0.0003,
-        c15=1.5,
-        c16=0.001,
-        c17=3.0,
-    )
+    both = c4(c1=2.1, c2=0.4, c3=1.0, c4=0.3, c5=1.0, c6=0.2, c7=0.5, c8=1.5, c9=2.0,
+              c10=0.01, c11=2.0, c12=-0.002, c13=-2.0, c14=0.0003, c15=1.5, c16=0.001, c17=3.0)
     for lam in (0.5, 0.8, 1.0, 1.4, 2.0, 3.5):
         f.add(GEN4, [lam, *both])
     one = c4(c1=2.0, c2=0.5, c3=2.0, c4=1.0, c5=1.0)
@@ -372,30 +334,20 @@ def header(ty: str, date: str, ks: dict[str, int]) -> list[str]:
     """Return the header lines of a file."""
     bits = TYPES[ty][0]
     eps = "2^-52" if bits == 53 else "2^-23"
-    versions = (
-        f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}"
-    )
+    versions = (f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
+                f"numpy {np.__version__}; scipy {scipy.__version__}")
     return [
         f"# generator: tools/oracle/gen_polynomial_derivatives.py 1.0; date {date}; {versions}",
-        (
-            f"# type: {'float64' if bits == 53 else 'float32'}; args: exact values of the type, "
-            "comma-separated, in the order of the signature (slices flat)"
-        ),
+        (f"# type: {'float64' if bits == 53 else 'float32'}; args: exact values of the type, "
+        "comma-separated, in the order of the signature (slices flat)"),
         "# outputs: o, scale and x are comma lists n, dn, d2n",
-        (
-            "# route O: the forms of the module doc at 200 bits, rounded to f64; route S: "
-            f"mpmath.diff of the base model at 100 digits agrees within {S_TOL:g} of the scale"
-        ),
-        (
-            f"# bound per output: |y - o| <= k * (eps * scale + tiny); eps = {eps}; tiny = the "
-            "smallest normal value of the type; scale = the sum of the moduli of the terms "
-            "(a pole term times the condition of its denominator)"
-        ),
-        (
-            "# k: the smallest power of two at least 4 times the largest error of the method run at "
-            "the precision of the type (mpmath rounds each operation), at least 16"
-        ),
+        ("# route O: the forms of the module doc at 200 bits, rounded to f64; route S: "
+        f"mpmath.diff of the base model at 100 digits agrees within {S_TOL:g} of the scale"),
+        (f"# bound per output: |y - o| <= k * (eps * scale + tiny); eps = {eps}; tiny = the "
+        "smallest normal value of the type; scale = the sum of the moduli of the terms "
+        "(a pole term times the condition of its denominator)"),
+        ("# k: smallest power of two >= 4 times the largest mirror error, at least 16; "
+        "mpmath rounds each operation at the precision of the type"),
         "# route X: x = numpy float64, quotient rule, kept where within 1e-9 * scale of o",
         "# route P: in tests/polynomial_derivatives.rs (n bits equal the base; central difference)",
         "# error: NoValue or InvalidInput:<argument name>",
@@ -409,10 +361,8 @@ def main() -> int:
     p.add_argument("--date", required=True)
     date = p.parse_args().date
     OUT.mkdir(parents=True, exist_ok=True)
-    for ty, name in (
-        ("f64", "polynomial_derivatives.tsv"),
-        ("f32", "polynomial_derivatives_f32.tsv"),
-    ):
+    for ty, name in (("f64", "polynomial_derivatives.tsv"),
+                     ("f32", "polynomial_derivatives_f32.tsv")):
         f = Rows(ty)
         poly_rows(f)
         gen4_rows(f)
