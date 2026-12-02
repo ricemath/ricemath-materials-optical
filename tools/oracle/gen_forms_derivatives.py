@@ -65,7 +65,35 @@ def scale(name: str, a: list, o: list) -> list:
     """Propagate base conditioning; retain scale even at derivative cancellation."""
     ns = fo.FUNCS[name].scale(a, o[:1])[0]
     lam = a[0]
-    return [ns, max(abs(o[1]), ns/lam), max(abs(o[2]), ns/lam**2)]
+    if name == "gas":
+        u, first, second = 1/lam**2, mp.mpf(0), mp.mpf(0)
+        for b, c in fo.pairs(a, 2):
+            d = abs(c-u)
+            first += abs(b)/d**2 * (2*u/lam) * (1+4*u/d)
+            second += abs(b)/d**2 * (6*u/lam**2+8*u**2/lam**2/d) * (1+6*u/d)
+        return [ns, first, second]
+    # Propagate moduli through n=sqrt(s), including rational denominator conditioning.
+    if name == "retro":
+        _, c1, c2, c3, c4 = a
+        d = lam**2-c3
+        r = c1+c2*lam**2/d+c4*lam**2
+        q = abs(c2*c3/d**2)
+        h = abs(1-r)
+        p = 2*q*lam+2*abs(c4)*lam
+        pp = q*(8*lam**2/abs(d)+2)+2*abs(c4)
+        sp, spp = 3*p/h**2, 3*(pp+2*p*p/h)/h**2
+        condition = 1+6*lam**2/abs(d)+6*ns/o[0]
+    else:
+        _, _, c2, c3, c4, c5, c6 = a
+        d, e = lam**2-c3, lam-c5
+        g = e*e+c6
+        q, t = abs(c2/d**2), abs(c4/g**2)
+        sp = 2*q*lam+t*(abs(c6)+e*e)
+        spp = q*(8*lam**2/abs(d)+2)+2*t*abs(e/g)*(e*e+3*abs(c6))
+        condition = 1+6*lam**2/abs(d)+6*(e*e+abs(c6))/abs(g)+6*ns/o[0]
+    first = sp/(2*o[0])
+    second = (spp+2*first**2)/(2*o[0])
+    return [ns, first*condition, second*condition]
 
 
 def route_x(name: str, a: list[float]) -> list[float]:
@@ -120,8 +148,8 @@ def main() -> None:
             f.row(key, [0.0, *rest])
             f.row(key, [1.0, *rest[:-1], math.nan])
         rows, ks, _ = f.finish()
-        header = [f"# generator: tools/oracle/gen_forms_derivatives.py 1.0; {date}; "
-                  f"{gen.versions()}",
+        header = [(f"# generator: tools/oracle/gen_forms_derivatives.py 1.0; {date}; "
+                  f"{gen.versions()}"),
                   "# O: 200 bits; S: diff at 100 digits <=1e-30 scale; X: numpy <=1e-9 scale.",
                   f"# {ty}; rounded arguments; k >=16, power of two >=4x float mirror error: {ks}"]
         gen.write(gen.ROOT / "tests" / "data" / f"forms_derivatives{suffix}.tsv",

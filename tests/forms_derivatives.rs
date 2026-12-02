@@ -69,7 +69,7 @@ fn replay<T: Float>(text: &str) {
             counts[j][1] += 1;
             match got {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[2], format!("InvalidInput:{name}"))
+                    assert_eq!(f[2], format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(f[2], "NoValue"),
                 other => panic!("{line}: {other:?}"),
