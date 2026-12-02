@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -60,16 +61,9 @@ func exactRows() [][]string {
 
 // rowsOf requires complete rows, retaining row and column order.
 func rowsOf[T Float, R floatRow[T]](flat []T) []R {
-	var probe R
-	width := len(probe)
-	invariant(len(flat)%width == 0)
-	result := make([]R, len(flat)/width)
-	for i := range result {
-		for j := 0; j < width; j++ {
-			result[i][j] = flat[i*width+j]
-		}
-	}
-	return result
+	var row R
+	invariant(len(flat)%len(row) == 0)
+	return mapValues(slices.Collect(slices.Chunk(flat, len(row))), func(v []T) R { return R(v) })
 }
 
 func index(s string) int {

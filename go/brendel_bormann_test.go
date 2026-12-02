@@ -1,7 +1,6 @@
 package materialsoptical
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
@@ -28,8 +27,7 @@ func TestBrendelBormannInvalidRowLayoutPreservesOscillatorFields(t *testing.T) {
 	for _, bad := range [][4]float64{{0.5, 2, 0.1, 0}, {0.5, -2, 0.1, 0.3}, {math.NaN(), 2, 0.1, 0.3}, {0.5, 2, -0.1, 0.3}} {
 		a := append([]float64{1, 2, 0, 0, 0.5}, bad[:]...)
 		_, err := bbModel(a, "")
-		var invalid *InvalidInputError
-		require(t, errors.As(err, &invalid) && invalid.Name == "oscillators", err)
+		require(t, errorMatches("InvalidInput:oscillators", err), err)
 	}
 	got := must(bbModel([]float64{1, 2, 0, 0, 0.5, 0.7, 2, 0.1, 0.3}, ""))
 	require(t, got.Values[0] == must(BrendelBormann(1.0, 2, 0, 0, [][4]float64{{0.7, 2, 0.1, 0.3}})).Re && got.Values[1] == must(BrendelBormann(1.0, 2, 0, 0, [][4]float64{{0.7, 2, 0.1, 0.3}})).Im, got)
@@ -75,16 +73,14 @@ func TestBrendelBormannNarrowGaussianEqualsLorentz(t *testing.T) {
 func TestBrendelBormannValidationPrecedesComputation(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1), -1} {
 		_, e := BrendelBormann(0.0, bad, bad, bad, [][4]float64{{bad, bad, bad, bad}})
-		var invalid *InvalidInputError
-		require(t, errors.As(e, &invalid) && invalid.Name == "omega", e)
+		require(t, errorMatches("InvalidInput:omega", e), e)
 	}
 	for _, bad := range [][4]float64{{0, 1, 0.1, 0}, {0, -1, 0.1, 0.2}, {math.NaN(), 1, 0.1, 0.2}, {0, 1, -0.1, 0.2}} {
 		_, e := BrendelBormann(1.0, 0, 0, 0, [][4]float64{bad})
-		var invalid *InvalidInputError
-		require(t, errors.As(e, &invalid) && invalid.Name == "oscillators", e)
+		require(t, errorMatches("InvalidInput:oscillators", e), e)
 	}
 	_, e := BrendelBormann(1.0, math.MaxFloat64, 1, 0, nil)
-	require(t, errors.Is(e, ErrNoValue), e)
+	require(t, errorMatches("NoValue", e), e)
 	z, e := BrendelBormann(1.0, 1, 0, 0, [][4]float64{{0, 1, 0, 0.1}})
 	require(t, !(e != nil || math.Float64bits(z.Re) != math.Float64bits(1) || math.Float64bits(z.Im) != 0), z, e)
 }
