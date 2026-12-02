@@ -154,7 +154,7 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 
 // replayResult supports every flat argument shape and exact text results.
 // It collects failures, including wrong error kind/name and absent functions.
-func replayResult[T Float](function string, f func([]T, string) (out[T], error)) (report, string) {
+func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f func([]T, string) (out[T], error)) report {
 	s := replayState{last: make(map[string][2]float64)}
 	for _, r := range append(rows[T](), exactRows()...) {
 		if r[0] != function {
@@ -181,18 +181,15 @@ func replayResult[T Float](function string, f func([]T, string) (out[T], error))
 	}
 	s.expect(s.Rows > 0, "no rows of "+function)
 	if len(s.failures) > 0 {
-		return s.report, "failed rows: " + function + "\n" + strings.Join(s.failures, "\n")
+		t.Errorf("failed rows: %s\n%s", function, strings.Join(s.failures, "\n"))
 	}
-	return s.report, ""
+	return s.report
 }
 
-func replay[T Float](t *testing.T, function string, f func([]T, string) (out[T], error)) report {
-	t.Helper()
-	r, failure := replayResult(function, f)
-	if failure != "" {
-		t.Errorf("%s", failure)
-	}
-	return r
+type replayFailure string
+
+func (f *replayFailure) Errorf(format string, args ...any) {
+	*f = replayFailure(fmt.Sprintf(format, args...))
 }
 
 func TestReplayDecoders(t *testing.T) {
@@ -202,7 +199,8 @@ func TestReplayDecoders(t *testing.T) {
 
 func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		_, failure := replayResult("brendel_bormann", func(a []float64, s string) (out[float64], error) {
+		var failure replayFailure
+		replay(&failure, "brendel_bormann", func(a []float64, s string) (out[float64], error) {
 			o, e := bbModel(a, s)
 			for i := range o.Values {
 				o.Values[i] *= factor
@@ -210,9 +208,10 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 			return o, e
 		})
 		// The 2^-40 perturbation is smaller than this model’s deliberately broad bound.
-		require(t, !(factor == 1+1e-6 && !strings.HasPrefix(failure, "failed rows")), "missed perturbation")
+		require(t, !(factor == 1+1e-6 && !strings.HasPrefix(string(failure), "failed rows")), "missed perturbation")
 		t.Logf("factor %.17g: rejected=%t", factor, failure != "")
 	}
-	_, failure := replayResult("absent", bbModel[float64])
-	require(t, strings.HasPrefix(failure, "failed rows"), "missing function accepted")
+	var failure replayFailure
+	replay(&failure, "absent", bbModel[float64])
+	require(t, strings.HasPrefix(string(failure), "failed rows"), "missing function accepted")
 }
