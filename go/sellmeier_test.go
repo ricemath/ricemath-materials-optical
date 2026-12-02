@@ -45,4 +45,3 @@ func TestSellmeierInputRulesInSignatureOrder(t *testing.T) {
 	got := []string{errName(e1), errName(e2), errName(e3), errName(e4)}
 	require(t, slices.Equal(got, []string{"lambda", "a", "terms", "none"}), got)
 }
-

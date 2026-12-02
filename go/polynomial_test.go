@@ -79,4 +79,3 @@ func TestPolynomialDerivativesFixtureRoutesF64AndF32(t *testing.T) {
 	replayPolynomialDerivatives[float64](t, map[string][3]int{"polynomial_derivatives": {15, 13, 15}, "formula4_derivatives": {14, 24, 14}})
 	replayPolynomialDerivatives[float32](t, map[string][3]int{"polynomial_derivatives": {14, 14, 14}, "formula4_derivatives": {13, 25, 13}})
 }
-
