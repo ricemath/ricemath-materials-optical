@@ -393,8 +393,8 @@ def header(ty: str, date: str, ks: dict[str, int]) -> list[str]:
             "(a pole term times the condition of its denominator)"
         ),
         (
-            "# k: smallest power of two >= 4 times the largest mirror error, at least 16; "
-            "mpmath rounds each operation at the precision of the type"
+            "# k: the smallest power of two at least 4 times the largest error of the method run at "
+            "the precision of the type (mpmath rounds each operation), at least 16"
         ),
         "# route X: x = numpy float64, quotient rule, kept where within 1e-9 * scale of o",
         "# route P: in tests/polynomial_derivatives.rs (n bits equal the base; central difference)",
