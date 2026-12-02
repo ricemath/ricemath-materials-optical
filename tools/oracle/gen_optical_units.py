@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import math
 import pathlib
 import sys
 from functools import partial
@@ -68,12 +67,15 @@ def main() -> None:
                       [value if name in (NAMES[2], NAMES[4]) else lam])
             f.row(name, [gen.TYPES[ty][3], gen.TYPES[ty][3]] if name == NAMES[0] else
                   [float.fromhex("0x0.0000000000001p-1022") if ty == "f64" else 2.0**-149])
-            gen.errors_fixed(f, name, [1.0, 1.0] if name == NAMES[0] else [1.0],
-                             [fo.N, fo.P] if name == NAMES[0] else [fo.P])
+            for i in range(2 if name == NAMES[0] else 1):
+                for bad in (float("nan"), -1.0, *(() if name == NAMES[0] and i == 0 else (0.0,))):
+                    args = [1.0, 1.0] if name == NAMES[0] else [1.0]
+                    args[i] = bad
+                    f.row(name, args)
         f.row(NAMES[0], [0.0, 1.0])
         rows, ks, _ = f.finish()
-        header = [f"# generator: tools/oracle/gen_optical_units.py 1.0; date {date}; {gen.versions()}",
-                  "# O: exact rational constants and pi, 200 bits; S: second forms, stop >1e-30 relative.",
+        header = [f"# generator: {pathlib.Path(__file__).name} 1.0; {date}; {gen.versions()}",
+                  "# O: exact rationals and pi, 200 bits; S: second forms, stop >1e-30 relative.",
                   "# X: numpy and scipy.constants.c, <=1e-12 relative; args rounded to type.",
                   f"# {ty}: k >= 4x float mirror error and >=16; {ks}; bound k*(eps*scale+tiny)."]
         gen.write(dest / f"optical_units{suffix}.tsv", header, gen.COLUMNS, rows)
