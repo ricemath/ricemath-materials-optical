@@ -23,7 +23,8 @@ def closed(args: list[mp.mpf]) -> tuple[list[mp.mpf], list[mp.mpf]]:
     ratio = mp.log(qp) - mp.log(qm)
     i0, i2 = (angle - ratio / alpha) / 4, (angle + ratio / alpha) / 4
     i1 = mp.atan2(alpha * c, 2 * g * g + h) / (alpha * c)
-    den = (((resonance - energy) / resonance) * ((resonance + energy) / resonance)) ** 2 + c * c * e * e
+    delta = ((resonance - energy) / resonance) * ((resonance + energy) / resonance)
+    den = delta * delta + c * c * e * e
     u, v = -2 * g / den, (e * e + g * g) / den
     minus, plus = e - g, e + g
     edge = minus * minus * mp.log(abs(minus)) if minus else mp.mpf(0)
