@@ -99,7 +99,7 @@ func TestPermittivityRoundTripsAndZeroIsExact(t *testing.T) {
 }
 
 func TestNkFromPermittivityErrorTypeAndName(t *testing.T) {
-	for _, eps := range []Complex[float64]{NewComplex(math.NaN(), 0), NewComplex(1, -1), NewComplex(1, math.Inf(1))} {
+	for _, eps := range []Complex[float64]{NewComplex(math.NaN(), 0), NewComplex(1.0, -1.0), NewComplex(1, math.Inf(1))} {
 		_, err := NkFromPermittivity(eps)
 		var invalid *InvalidInputError
 		require(t, errors.As(err, &invalid) && invalid.Name == "eps" && errors.Is(err, ErrInvalidInput), eps, err)
