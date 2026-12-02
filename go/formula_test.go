@@ -12,8 +12,35 @@ func evaluateRow[T Float](a []T, s string) (out[T], error) {
 }
 
 func TestEvaluateReplays(t *testing.T) {
-	replayFunction[float64](t, "evaluate", report{Rows: 24, ErrorRows: 6, XRows: 12}, evaluateRow[float64])
-	replayFunction[float32](t, "evaluate", report{Rows: 24, ErrorRows: 6, XRows: 12}, evaluateRow[float32])
+	replayFunction[float64](t, "evaluate", report{Rows: 18, ErrorRows: 6, XRows: 12}, evaluateRow[float64])
+	replayFunction[float32](t, "evaluate", report{Rows: 18, ErrorRows: 6, XRows: 12}, evaluateRow[float32])
+}
+
+func dispatchProperties[T Float](t *testing.T) {
+	for f := uint8(1); f <= 9; f++ {
+		short := []T{0.25, 0.125}
+		var padded [17]T
+		copy(padded[:], short)
+		for _, lambda := range []T{1.25, 1.5, 2} {
+			a, e1 := Evaluate(f, short, lambda)
+			b, e2 := Evaluate(f, padded[:], lambda)
+			require(t, e1 == nil && e2 == nil && bits(a) == bits(b), f, lambda, a, b)
+		}
+	}
+	terms := [][2]T{{0.5, 0.125}, {0.25, 0.25}}
+	for _, lambda := range []T{0.75, 1.5, 3} {
+		c := []T{0.25, 0.5, 0.125, 0.25, 0.25}
+		withZero := []T{0.25, 0, lambda, 0.5, 0.125, 0.25, 0.25}
+		n, e1 := Evaluate(1, c, lambda)
+		z, e2 := Evaluate(1, withZero, lambda)
+		s, e3 := Sellmeier(lambda, 0.25, terms)
+		require(t, e1 == nil && e2 == nil && e3 == nil && bits(n) == bits(z) && bits(n) == bits(s), lambda, n, z, s)
+	}
+}
+
+func TestEvaluateDispatchPropertiesBothPrecisions(t *testing.T) {
+	dispatchProperties[float64](t)
+	dispatchProperties[float32](t)
 }
 
 func TestEvaluateValidationOrderAndModelErrors(t *testing.T) {
