@@ -33,6 +33,10 @@
 //! skips its term, so 0 * lambda^e / 0 never makes a NaN.
 //! ```
 //!
+//! Derivatives (row `POLYNOMIAL-FORMULA-4-DERIVATIVES`; tests in `tests/polynomial_derivatives.rs`,
+//! spec in `spec/polynomial_derivatives.yaml`): [`polynomial_derivatives`] and
+//! [`formula4_derivatives`] return `[n, dn/dlambda, d2n/dlambda2]`.
+//!
 //! Errors and values: `crate::error::no_value(reason)` and `crate::error::finite(v)` give
 //! `Error::NoValue`. Copy the docs and tests of `crate::sellmeier` (seed): each public item has a
 //! doc comment with the formula, the rules and an `# Errors` section.
@@ -167,4 +171,150 @@ pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error> {
         s = s + k * lambda.powf(e);
     }
     index_from_square(s)
+}
+
+/// Adds a power term `k lambda^e` to the sums `s`, `s1`, `s2` (`n^2` and its derivatives).
+fn add_power<T: Float>(sums: &mut [T; 3], lambda: T, k: T, e: T) {
+    let [s, s1, s2] = *sums;
+    sums[0] = s + k * lambda.powf(e);
+    sums[1] = s1 + k * e * lambda.powf(e - T::ONE);
+    sums[2] = s2 + k * e * (e - T::ONE) * lambda.powf(e - T::TWO);
+}
+
+/// Turns the sums `n^2`, its first and second derivative into `[n, dn, d2n]`.
+fn from_sums<T: Float>(sums: [T; 3]) -> Result<[T; 3], Error> {
+    let [s, s1, s2] = sums;
+    let n = index_from_square(s)?;
+    let dn = finite(s1 / (T::TWO * n))?;
+    let d2n = finite((s2 - T::TWO * dn * dn) / (T::TWO * n))?;
+    Ok([n, dn, d2n])
+}
+
+/// The refractive index of formula 3 and its first two derivatives with respect to the
+/// wavelength: `[n, dn/dlambda, d2n/dlambda2]`.
+///
+/// Rules and the value `n`: as [`polynomial`] (`n` has the same bits). Method: with `s = n^2`,
+/// each term `k lambda^e` adds `k lambda^e` to `s`, `k e lambda^(e-1)` to `s'` and
+/// `k e (e-1) lambda^(e-2)` to `s''`; then `dn = s' / (2 n)` and
+/// `d2n = (s'' - 2 dn^2) / (2 n)`. Zero coefficients skip their terms.
+///
+/// # Usage
+///
+/// Use when formula 3 dispersion needs `[n, dn/dlambda, d2n/dlambda2]`. `lambda` is in the
+/// unit of the coefficients; the derivatives are in the inverse unit and its square.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`polynomial`]. [`Error::NoValue`] if `n^2` is nonfinite or not
+/// positive, or if a derivative is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::polynomial::polynomial_derivatives;
+/// // Test numbers: n^2 = 1 + 2 lambda^2 = 9 at 2, so n = 3, dn = 8 / 6, d2n = (4 - 2 dn^2) / 6.
+/// let [n, dn, d2n] = polynomial_derivatives(2.0_f64, 1.0, &[[2.0, 2.0]]).unwrap();
+/// assert_eq!(n.to_bits(), 3.0_f64.to_bits());
+/// assert!((dn - 4.0 / 3.0).abs() <= 8.0 * f64::EPSILON);
+/// assert!((d2n - (4.0 - 2.0 * dn * dn) / 6.0).abs() <= 8.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`polynomial`]: the index alone.
+/// - [`formula4_derivatives`]: derivatives of formula 4.
+pub fn polynomial_derivatives<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<[T; 3], Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    let a = check("a", a, Rule::Finite)?;
+    check_rows("terms", terms, [Rule::Finite, Rule::Finite])?;
+    let mut sums = [a, T::ZERO, T::ZERO];
+    for &[c, p] in terms {
+        if c.abs() <= T::ZERO {
+            continue;
+        }
+        add_power(&mut sums, lambda, c, p);
+    }
+    from_sums(sums)
+}
+
+/// The refractive index of formula 4 and its first two derivatives with respect to the
+/// wavelength: `[n, dn/dlambda, d2n/dlambda2]`.
+///
+/// Rules and the value `n`: as [`formula4`] (`n` has the same bits). Method: a pole term
+/// `t = k lambda^e / d`, with `d` as in [`formula4`], adds `t` to `s = n^2`; with
+/// `u = e / lambda - 2 lambda / d` it adds `t u` to `s'` and
+/// `t (u^2 - e / lambda^2 - 2 / d + 4 lambda^2 / d^2)` to `s''`. A power term adds as in
+/// [`polynomial_derivatives`]. Then `dn = s' / (2 n)` and `d2n = (s'' - 2 dn^2) / (2 n)`.
+///
+/// # Usage
+///
+/// Use when formula 4 dispersion needs `[n, dn/dlambda, d2n/dlambda2]`. `lambda` is in the
+/// unit of the coefficients; the derivatives are in the inverse unit and its square.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`formula4`]. [`Error::NoValue`] at a pole of a nonzero term, if
+/// `n^2` is nonfinite or not positive, or if a derivative is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::polynomial::{formula4, formula4_derivatives};
+/// // Test numbers: n^2 = 2.25 + 0.5 lambda^2.
+/// let mut c = [0.0_f64; 17];
+/// c[0] = 2.25;
+/// c[9] = 0.5;
+/// c[10] = 2.0;
+/// let [n, dn, _] = formula4_derivatives(1.0, &c).unwrap();
+/// assert_eq!(n.to_bits(), formula4(1.0, &c).unwrap().to_bits());
+/// assert!(dn > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`formula4`]: the index alone.
+/// - [`polynomial_derivatives`]: derivatives of formula 3.
+pub fn formula4_derivatives<T: Float>(lambda: T, c: &[T; 17]) -> Result<[T; 3], Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    for (i, &value) in c.iter().enumerate() {
+        let rule = if i == 3 || i == 7 {
+            Rule::NonNegative
+        } else {
+            Rule::Finite
+        };
+        check("c", value, rule)?;
+    }
+    let mut sums = [c[0], T::ZERO, T::ZERO];
+    for (k, e, r, f) in [(c[1], c[2], c[3], c[4]), (c[5], c[6], c[7], c[8])] {
+        if k.abs() <= T::ZERO {
+            continue;
+        }
+        let d = lambda.fma(lambda, -r.powf(f));
+        if d.abs() <= T::ZERO {
+            return Err(no_value("the wavelength is at a resonance of the model"));
+        }
+        let t = k * lambda.powf(e) / d;
+        let u = e / lambda - T::TWO * lambda / d;
+        let four = T::TWO * T::TWO;
+        let q = u * u - e / (lambda * lambda) - T::TWO / d + four * (lambda * lambda) / (d * d);
+        sums[0] = sums[0] + t;
+        sums[1] = sums[1] + t * u;
+        sums[2] = sums[2] + t * q;
+    }
+    for (k, e) in [
+        (c[9], c[10]),
+        (c[11], c[12]),
+        (c[13], c[14]),
+        (c[15], c[16]),
+    ] {
+        if k.abs() <= T::ZERO {
+            continue;
+        }
+        add_power(&mut sums, lambda, k, e);
+    }
+    from_sums(sums)
 }
