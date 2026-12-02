@@ -84,12 +84,10 @@ def terms_of(kind: str, a: list[mpf]) -> tuple[list[mpf], list[mpf]]:
     """Return the sums s, s', s'' and the sums of moduli of the model."""
     lam = a[0]
     vals, mods = [mpf(0)] * 3, [mpf(0)] * 3
+    vals[0], mods[0] = a[1], abs(a[1])
     if kind == POLY:
-        vals[0] = mods[0] = a[1]
-        mods[0] = abs(a[1])
         parts = [power_terms(lam, a[i], a[i + 1]) for i in range(2, len(a), 2)]
     else:
-        vals[0], mods[0] = a[1], abs(a[1])
         parts = [pole_terms(lam, a[2:6]), pole_terms(lam, a[6:10])]
         parts += [power_terms(lam, a[i], a[i + 1]) for i in (10, 12, 14, 16)]
     for v, m in parts:
@@ -139,9 +137,8 @@ def plain(kind: str, a: list[float]) -> list[float] | None:
     """Return [n, dn, d2n] in numpy float64 with the quotient rule (route X)."""
     lam = np.float64(a[0])
     s = np.array([a[1], 0.0, 0.0])
-    groups = [a[2:]] if kind == POLY else [a[10:], None]
-    pairs = [(g[i], g[i + 1]) for g in groups[:1] for i in range(0, len(g), 2)]
-    for k, e in pairs:
+    tail = a[2:] if kind == POLY else a[10:]
+    for k, e in zip(tail[::2], tail[1::2], strict=True):
         s += k * np.array([lam**e, e * lam ** (e - 1), e * (e - 1) * lam ** (e - 2)])
     if kind == GEN4:
         for k, e, r, f in (a[2:6], a[6:10]):
