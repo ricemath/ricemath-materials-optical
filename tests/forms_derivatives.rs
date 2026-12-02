@@ -25,7 +25,7 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, 
 #[test]
 fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_differences() {
     for (name, rest) in [
-        ("gas_derivatives", &[0.1, 0.01, 25.0][..]),
+        ("gas_derivatives", &[0.1, 0.01, 100.0][..]),
         ("retro_derivatives", &[0.1, 0.01, 0.01, 0.0001][..]),
         ("exotic_derivatives", &[2.25, 0.001, 0.01, 0.002, 0.1, 0.02][..]),
     ] {
