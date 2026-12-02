@@ -240,9 +240,7 @@ func replay[T Float](t *testing.T, function string, f func([]T, string) (out[T],
 
 func TestReplayDecoders(t *testing.T) {
 	r := rowsOf[float64, [2]float64]([]float64{1, 2, 3, 4})
-	if len(r) != 2 || r[1][0] != 3 || index("12,a,b") != 12 || unescape(`a\nb\tc\\d\re`) != "a\nb\tc\\d\re" || hex([]float64{1, math.Copysign(0, -1)}) != "3ff0000000000000,8000000000000000" || one(1.0).Values[0] != 1 || three([3]float64{1, 2, 3}).Values[2] != 3 || len(exactRows()) == 0 {
-		t.Fatal("decoders")
-	}
+	require(t, !(len(r) != 2 || r[1][0] != 3 || index("12,a,b") != 12 || unescape(`a\nb\tc\\d\re`) != "a\nb\tc\\d\re" || hex([]float64{1, math.Copysign(0, -1)}) != "3ff0000000000000,8000000000000000" || one(1.0).Values[0] != 1 || three([3]float64{1, 2, 3}).Values[2] != 3 || len(exactRows()) == 0), "decoders")
 }
 
 func TestReplayRejectsWrongResults(t *testing.T) {
@@ -255,13 +253,9 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 			return o, e
 		})
 		// The 2^-40 perturbation is smaller than this model’s deliberately broad bound.
-		if factor == 1+1e-6 && !strings.HasPrefix(failure, "failed rows") {
-			t.Fatal("missed perturbation")
-		}
+		require(t, !(factor == 1+1e-6 && !strings.HasPrefix(failure, "failed rows")), "missed perturbation")
 		t.Logf("factor %.17g: rejected=%t", factor, failure != "")
 	}
 	_, failure := replayResult("absent", bbModel[float64])
-	if !strings.HasPrefix(failure, "failed rows") {
-		t.Fatal("missing function accepted")
-	}
+	require(t, !(!strings.HasPrefix(failure, "failed rows")), "missing function accepted")
 }
