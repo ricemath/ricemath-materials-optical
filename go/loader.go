@@ -32,10 +32,12 @@ func loaderLines(text string) []string {
 	}
 	return lines
 }
+
 func loaderItemStart(line string) (string, bool) {
 	kind, ok := strings.CutPrefix(strings.TrimSpace(line), "- type: ")
 	return strings.TrimSpace(kind), ok
 }
+
 func loaderItem(text string, formula bool) (string, []string, error) {
 	lines := loaderLines(text)
 	start := -1
@@ -71,6 +73,7 @@ func loaderItem(text string, formula bool) (string, []string, error) {
 	}
 	return "", nil, textError("missing matching item")
 }
+
 func loaderKey(body []string, name string) (string, error) {
 	for _, line := range body {
 		if value, ok := strings.CutPrefix(strings.TrimSpace(line), name); ok {
@@ -79,6 +82,7 @@ func loaderKey(body []string, name string) (string, error) {
 	}
 	return "", textError("missing key")
 }
+
 func loaderNumbers(text string, out []float64) (int, error) {
 	words := strings.Fields(text)
 	for i, word := range words {
@@ -100,6 +104,7 @@ func loaderNumbers(text string, out []float64) (int, error) {
 	}
 	return len(words), nil
 }
+
 func loaderReferences(text string) string {
 	for _, line := range loaderLines(text) {
 		if value, ok := strings.CutPrefix(line, "REFERENCES:"); ok {
@@ -164,6 +169,7 @@ func ParseFormula[T Float](text string) (FormulaEntry[T], error) {
 	}
 	return entry, nil
 }
+
 func loaderIndent(line string) int {
 	n := 0
 	for _, r := range line {
@@ -174,6 +180,7 @@ func loaderIndent(line string) int {
 	}
 	return n
 }
+
 func loaderTableRows(body []string) ([]string, error) {
 	for i, line := range body {
 		if !strings.HasPrefix(strings.TrimSpace(line), "data:") {
@@ -189,6 +196,7 @@ func loaderTableRows(body []string) ([]string, error) {
 	}
 	return nil, textError("missing data")
 }
+
 func loaderTableRow(line string, nk bool) ([3]float64, error) {
 	var row [3]float64
 	n, e := loaderNumbers(line, row[:])
