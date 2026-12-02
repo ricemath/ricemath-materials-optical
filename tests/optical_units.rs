@@ -11,7 +11,8 @@ const NAMES: [&str; 5] = [
     "frequency_thz",
     "wavelength_from_frequency_um",
 ];
-fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
+fn replay<T: Float>(text: &str) {
+    let evaluate = |name: &str, a: &[T]| {
     match name {
         "extinction_coefficient" => extinction_coefficient(a[0], a[1]),
         "wavenumber_per_cm" => wavenumber_per_cm(a[0]),
@@ -20,8 +21,8 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "wavelength_from_frequency_um" => wavelength_from_frequency_um(a[0]),
         _ => panic!("unknown conversion {name}"),
     }
-}
-fn ulps<T: Float>(actual: T, expected: T, limit: u64) {
+}    };
+    let ulps = |actual: T, expected: T, limit: u64| {
     let bits = |v: T| v.to_f64().to_bits();
     // Widening f32 preserves its spacing as 2^29 f64 bit positions.
     let spacing = if T::MANTISSA_DIGITS == 24 { 1 << 29 } else { 1 };
@@ -29,8 +30,7 @@ fn ulps<T: Float>(actual: T, expected: T, limit: u64) {
         bits(actual).abs_diff(bits(expected)) <= limit * spacing,
         "{actual} differs from {expected} by more than {limit} ulps"
     );
-}
-fn properties<T: Float>() {
+}    };
     for lambda in [0.1, 0.5, 1.0, 100.0, 1e4].map(T::from_f64) {
         let nu = wavenumber_per_cm(lambda).unwrap();
         let f = frequency_thz(lambda).unwrap();
@@ -42,9 +42,7 @@ fn properties<T: Float>() {
             ulps(extinction_coefficient(alpha, lambda).unwrap(), k, 4);
         }
     }
-}
-fn replay<T: Float>(text: &str) {
-    let mut counts = [[0; 3]; 5];
+}    let mut counts = [[0; 3]; 5];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 9);
@@ -80,8 +78,6 @@ fn replay<T: Float>(text: &str) {
 }
 #[test]
 fn oracle_replay_and_properties_f64_and_f32() {
-    properties::<f64>();
-    properties::<f32>();
     replay::<f64>(include_str!("data/optical_units.tsv"));
     replay::<f32>(include_str!("data/optical_units_f32.tsv"));
 }
