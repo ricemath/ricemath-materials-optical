@@ -21,13 +21,7 @@ type out[T Float] struct {
 func one[T Float](v T) out[T]           { return out[T]{Values: []T{v}} }
 func three[T Float](v [3]T) out[T]      { return out[T]{Values: v[:]} }
 func pair[T Float](z Complex[T]) out[T] { return out[T]{Values: []T{z.Re, z.Im}} }
-func fileOf[T Float]() string {
-	if is32[T]() {
-		return "values_f32.tsv"
-	}
-	return "values.tsv"
-}
-
+func fileOf[T Float]() string           { return forType[T]("values_f32.tsv", "values.tsv") }
 func invariant(ok bool) {
 	if !ok {
 		panic("invalid fixture")
@@ -127,10 +121,7 @@ func floatChecks[T Float](r []string, y []T, s *replayState) {
 		s.failures = append(s.failures, "wrong output count")
 		return
 	}
-	tiny := 0x1p-1022
-	if is32[T]() {
-		tiny = 0x1p-126
-	}
+	tiny := forType[T](0x1p-126, 0x1p-1022)
 	bounds := make([]float64, len(y))
 	for i, v := range y {
 		yi := float64(v)

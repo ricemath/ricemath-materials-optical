@@ -8,12 +8,14 @@ import "math"
 // measure agreement, rather than promising identical bits for these wrappers.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
-func epsilon[T Float]() T {
+// forType selects the value for the caller's precision without allocation.
+func forType[T Float, V any](single, double V) V {
 	if is32[T]() {
-		return fromF64[T](0x1p-23)
+		return single
 	}
-	return fromF64[T](0x1p-52)
+	return double
 }
+func epsilon[T Float]() T          { return fromF64[T](forType[T](0x1p-23, 0x1p-52)) }
 func fromF64[T Float](v float64) T { return T(v) }
 func isFinite[T Float](x T) bool   { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
 func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
