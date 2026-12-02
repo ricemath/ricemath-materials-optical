@@ -9,7 +9,10 @@ import "math"
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
-	return fromF64[T](map[bool]float64{true: 0x1p-23, false: 0x1p-52}[is32[T]()])
+	if is32[T]() {
+		return fromF64[T](0x1p-23)
+	}
+	return fromF64[T](0x1p-52)
 }
 func fromF64[T Float](v float64) T { return T(v) }
 func isFinite[T Float](x T) bool   { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }

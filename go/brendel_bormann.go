@@ -36,7 +36,7 @@ func BrendelBormann[T Float](omega, omegaP, f0, gamma0 T, oscillators [][4]T) (C
 		eps = eps.add(prefactor.mul(faddeeva(minus).add(faddeeva(plus))))
 	}
 	if !eps.IsFinite() {
-		return Complex[T]{}, finite(fromF64[T](math.Inf(1)))
+		return Complex[T]{}, &NoValueError{Reason: "the result is not a finite value of the type"}
 	}
 	return eps, nil
 }
