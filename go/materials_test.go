@@ -7,21 +7,19 @@ import (
 	"testing"
 )
 
-func materialRow[T Float](s string) out[T] {
-	m := NewMaterial(index(s))
-	text := "none"
-	if m != nil {
-		text = fmt.Sprintf("%s|%d|%s|%s|%s", m.Name, m.Formula, hex(m.Coefficients), hex(m.RangeUm[:]), m.References)
+func materialExact[T Float](function string, s string) out[T] {
+	m, text := Find(unescape(s)), "none"
+	if function == "material" {
+		m = NewMaterial(index(s))
 	}
-	return out[T]{Text: text}
-}
-
-func findRow[T Float](s string) out[T] {
-	text := "none"
-	if m := Find(unescape(s)); m != nil {
-		for i := 0; i < 13; i++ {
-			if NewMaterial(i).Name == m.Name {
-				text = fmt.Sprint(i)
+	if m != nil {
+		if function == "material" {
+			text = fmt.Sprintf("%s|%d|%s|%s|%s", m.Name, m.Formula, hex(m.Coefficients), hex(m.RangeUm[:]), m.References)
+		} else {
+			for i, record := range materials {
+				if record.Name == m.Name {
+					text = fmt.Sprint(i)
+				}
 			}
 		}
 	}
@@ -34,8 +32,8 @@ func refractiveIndexRow[T Float](a []T, s string) (out[T], error) {
 }
 
 func materialReplays[T Float](t *testing.T) {
-	replayFunction(t, "material", report{Rows: 14}, func(_ []T, s string) (out[T], error) { return materialRow[T](s), nil })
-	replayFunction(t, "find", report{Rows: 18}, func(_ []T, s string) (out[T], error) { return findRow[T](s), nil })
+	replayFunction(t, "material", report{Rows: 14}, func(_ []T, s string) (out[T], error) { return materialExact[T]("material", s), nil })
+	replayFunction(t, "find", report{Rows: 18}, func(_ []T, s string) (out[T], error) { return materialExact[T]("find", s), nil })
 	want := forType[T](report{Rows: 105, ErrorRows: 33, XRows: 72}, report{Rows: 105, ErrorRows: 27, XRows: 78})
 	replayFunction(t, "refractive_index", want, refractiveIndexRow[T])
 }
@@ -108,22 +106,21 @@ func TestRefractiveIndexRangeChecksUseOriginalEndpoints(t *testing.T) {
 }
 
 func TestRefractiveIndexValidationAndModelErrors(t *testing.T) {
-	m := Material{Formula: 1, RangeUm: [2]float64{0, 2}, Coefficients: make([]float64, 18)}
-	_, e := RefractiveIndex(&m, math.NaN())
-	require(t, errorMatches("InvalidInput:lambda_um", e), e)
-	_, e = RefractiveIndex(&m, 3.0)
-	require(t, errorMatches("InvalidInput:lambda_um", e), e)
-	_, e = RefractiveIndex(&m, 1.0)
-	require(t, errorMatches("InvalidInput:coefficients", e), e)
-	m.Coefficients = nil
-	m.Formula = 0
-	_, e = RefractiveIndex(&m, 1.0)
-	require(t, errorMatches("InvalidInput:formula", e), e)
-	m.Formula = 1
-	m.Coefficients = []float64{0, 1, 1}
-	_, e = RefractiveIndex(&m, 1.0)
-	require(t, errorMatches("NoValue", e), e)
-	m.Coefficients = []float64{math.NaN()}
-	_, e = RefractiveIndex(&m, 1.0)
-	require(t, errorMatches("InvalidInput:a", e), e)
+	for _, c := range []struct {
+		formula      uint8
+		coefficients []float64
+		lambda       float64
+		error        string
+	}{
+		{1, make([]float64, 18), math.NaN(), "InvalidInput:lambda_um"},
+		{1, make([]float64, 18), 3, "InvalidInput:lambda_um"},
+		{1, make([]float64, 18), 1, "InvalidInput:coefficients"},
+		{0, nil, 1, "InvalidInput:formula"},
+		{1, []float64{0, 1, 1}, 1, "NoValue"},
+		{1, []float64{math.NaN()}, 1, "InvalidInput:a"},
+	} {
+		m := Material{Formula: c.formula, RangeUm: [2]float64{0, 2}, Coefficients: c.coefficients}
+		_, e := RefractiveIndex(&m, c.lambda)
+		require(t, errorMatches(c.error, e), c, e)
+	}
 }
