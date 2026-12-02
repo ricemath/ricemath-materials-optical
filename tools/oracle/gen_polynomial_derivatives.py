@@ -12,10 +12,11 @@ import math
 import pathlib
 import platform
 import sys
+from importlib.metadata import version
+from typing import cast
 
 import mpmath
 import numpy as np
-import scipy
 from mpmath import mpf
 
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data"
@@ -93,8 +94,8 @@ def terms_of(kind: str, a: list[mpf]) -> tuple[list[mpf], list[mpf]]:
         parts = [pole_terms(lam, a[2:6]), pole_terms(lam, a[6:10])]
         parts += [power_terms(lam, a[i], a[i + 1]) for i in (10, 12, 14, 16)]
     for v, m in parts:
-        vals = [x + y for x, y in zip(vals, v, strict=True)]
-        mods = [x + y for x, y in zip(mods, m, strict=True)]
+        vals = cast("list[mpf]", [x + y for x, y in zip(vals, v, strict=True)])
+        mods = cast("list[mpf]", [x + y for x, y in zip(mods, m, strict=True)])
     return vals, mods
 
 
@@ -128,7 +129,7 @@ def route_s(kind: str, a: list[mpf]) -> list[mpf]:
     """Return [n, dn, d2n] as mpmath.diff of the base model at 100 digits."""
 
     def n_of(x: mpf) -> mpf:
-        return mpmath.sqrt(base_square(kind, [x, *a[1:]]))
+        return cast("mpf", mpmath.sqrt(base_square(kind, [x, *a[1:]])))
 
     with mpmath.workdps(100):
         lam = +a[0]
@@ -205,8 +206,8 @@ class Rows:
             with mpmath.workprec(PREC):
                 o, sc = method(kind, mp_a)
         except NoValueError:
-            o = None
-        if o is None or any(abs(v) > big for v in o):
+            o, sc = [], []
+        if not o or any(abs(v) > big for v in o):
             self.errors.append((len(self.items), f"{kind}\t{text}\tNoValue\t-\t-\t-\t-\t-\t-"))
             self.items.append((kind, text, [], [], 0.0, None))
             return
@@ -335,7 +336,7 @@ def header(ty: str, date: str, ks: dict[str, int]) -> list[str]:
     bits = TYPES[ty][0]
     eps = "2^-52" if bits == 53 else "2^-23"
     versions = (f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
-                f"numpy {np.__version__}; scipy {scipy.__version__}")
+                f"numpy {np.__version__}; scipy {version('scipy')}")
     return [
         f"# generator: tools/oracle/gen_polynomial_derivatives.py 1.0; date {date}; {versions}",
         (f"# type: {'float64' if bits == 53 else 'float32'}; args: exact values of the type, "
