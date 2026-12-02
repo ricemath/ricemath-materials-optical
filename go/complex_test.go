@@ -21,6 +21,12 @@ func TestComplexDivisionBothBranchesAndNoOverflow(t *testing.T) {
 	require(t, !(math.Float32bits(q.Re) != 0 || math.Float32bits(q.Im) != math.Float32bits(-0.5)), q)
 }
 
+func TestComplexFloatHelpers(t *testing.T) {
+	require(t, powf(2.0, 10.0) == 1024 && ln(float32(1)) == 0 && atan2(1.0, 0.0) == math.Pi/2, "float wrappers")
+	x, y := 1+0x1p-30, float32(1+0x1p-12)
+	require(t, fma(x, x, -1) == 0x1p-29+0x1p-60 && fma(y, y, -1) == float32(0x1p-11+0x1p-24), "fused rounding")
+}
+
 func require(t *testing.T, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
