@@ -37,9 +37,9 @@ func TestTypedErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "lambda", Reason: "must be positive"}
 	noValue := &NoValueError{Reason: "pole"}
 	for _, tc := range []struct {
-		err            error
-		own, other     error
-		text           string
+		err        error
+		own, other error
+		text       string
 	}{
 		{invalid, ErrInvalidInput, ErrNoValue, "invalid input lambda: must be positive"},
 		{noValue, ErrNoValue, ErrInvalidInput, "no value: pole"},
@@ -111,19 +111,33 @@ func TestFixtureFloats(t *testing.T) {
 		v, ok, err := fixture.Float(field)
 		switch field {
 		case "-":
-			if ok || err != nil { t.Fatal("missing float") }
+			if ok || err != nil {
+				t.Fatal("missing float")
+			}
 		case "bad":
-			if err == nil { t.Fatal("accepted invalid float") }
+			if err == nil {
+				t.Fatal("accepted invalid float")
+			}
 		default:
-			if err != nil || !ok { t.Fatalf("parse %s: %v", field, err) }
-			if (field == "nan" && !math.IsNaN(v)) || (field == "inf" && !math.IsInf(v, 1)) || (field == "-inf" && !math.IsInf(v, -1)) || (field == "1.25" && v != 1.25) { t.Fatalf("wrong value for %s", field) }
+			if err != nil || !ok {
+				t.Fatalf("parse %s: %v", field, err)
+			}
+			if (field == "nan" && !math.IsNaN(v)) || (field == "inf" && !math.IsInf(v, 1)) || (field == "-inf" && !math.IsInf(v, -1)) || (field == "1.25" && v != 1.25) {
+				t.Fatalf("wrong value for %s", field)
+			}
 		}
 	}
 	values, err := fixture.Floats("1.25|2.5", "|")
-	if err != nil || !reflect.DeepEqual(values, []float64{1.25, 2.5}) { t.Fatalf("list: %v, %v", values, err) }
+	if err != nil || !reflect.DeepEqual(values, []float64{1.25, 2.5}) {
+		t.Fatalf("list: %v, %v", values, err)
+	}
 	values, err = fixture.Floats("-", ",")
-	if err != nil || len(values) != 0 { t.Fatal("missing list") }
+	if err != nil || len(values) != 0 {
+		t.Fatal("missing list")
+	}
 	for _, field := range []string{"bad", "1,-", "1,"} {
-		if _, err := fixture.Floats(field, ","); err == nil { t.Fatalf("accepted list %q", field) }
+		if _, err := fixture.Floats(field, ","); err == nil {
+			t.Fatalf("accepted list %q", field)
+		}
 	}
 }
