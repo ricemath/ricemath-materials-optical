@@ -1,5 +1,7 @@
 package materialsoptical
+
 import "math"
+
 // BrendelBormann returns dimensionless permittivity 1-f0*omegaP²/(omega*(omega+i*gamma0))+sum chi.
 // For each [f,w,g,s], chi=i*sqrt(pi)*f*omegaP²*(wF((a-w)/(sqrt(2)*s))+
 // wF((a+w)/(sqrt(2)*s)))/(2*sqrt(2)*a*s), a=sqrt(omega²+i*omega*g),
@@ -40,6 +42,7 @@ func BrendelBormann[T Float](omega, omegaP, f0, gamma0 T, oscillators [][4]T) (C
 	}
 	return eps, nil
 }
+
 // Upper half-plane: 24-level Laplace fraction beyond |z|=12; otherwise
 // shifted Gaussian Cauchy integral at -1.5i, spacing 0.2, paired through |t|=10.
 func faddeeva[T Float](z Complex[T]) Complex[T] {
