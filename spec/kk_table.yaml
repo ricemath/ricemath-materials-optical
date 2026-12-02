@@ -1,0 +1,26 @@
+name: kk_table
+module: tabulated
+status: implemented
+row: MATOPT-KRAMERS-KRONIG-EPS1-FROM-TABLE
+functions: [kk_eps1]
+signatures: |
+  pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, Error>
+summary: "Kramers-Kronig real permittivity from piecewise-linear loss"
+fixture: ../data/kk_table.tsv kk_eps1
+formula: "eps_inf + (2/pi) PV integral x eps2(x)/(x^2-energy^2) dx; gathered node logarithms with zero interior-node limit"
+range_note: "energy P; eps_inf F; rows [P,N]; at least two strictly increasing energies; loss zero outside; positive-loss endpoints and nonfinite results give NoValue"
+citations:
+  - source: "Kramers-Kronig defining integral and elementary integration"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "200-bit node sum checked by singularity-subtracted mpmath quadrature to 1e-20 scale; k from rounded-operation mirror"
+    test: tests/kk_table.rs
+  - route: X
+    what: "scipy quadrature, Cauchy weight inside a segment, within 1e-8 scale"
+    test: tests/kk_table.rs
+  - route: P
+    what: "zero loss returns exact background; nonzero loss raises eps1 below the table and lowers it above"
+    test: tests/kk_table.rs
+types: [f32, f64]
