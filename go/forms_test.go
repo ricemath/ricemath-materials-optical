@@ -1,6 +1,7 @@
 package materialsoptical
 
 import (
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -31,11 +32,8 @@ func replayForms[T Float](t *testing.T) {
 	for _, name := range []string{"gas", "retro", "exotic"} {
 		r := replay[T](t, name, func(a []T, _ string) (out[T], error) {
 			n, d, base, e := formsEvaluate(name, a)
-			require(t, (base == nil) == (e == nil) && math.Float64bits(float64(n)) == math.Float64bits(float64(d[0])), name, a)
-			if base != nil {
-				return one(n), base
-			}
-			return one(n), e
+			require(t, fmt.Sprint(base) == fmt.Sprint(e) && math.Float64bits(float64(n)) == math.Float64bits(float64(d[0])), name, a)
+			return one(n), base
 		})
 		t.Logf("%s: %+v", name, r)
 		require(t, r.Rows == map[string]int{"gas": 20, "retro": 18, "exotic": 18}[name], r)
