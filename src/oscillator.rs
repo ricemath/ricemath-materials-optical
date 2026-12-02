@@ -225,22 +225,18 @@ pub fn drude_lorentz<T: Float>(
 
 /// Tauc-Lorentz relative permittivity with the `exp(-i omega t)` sign convention.
 ///
-/// Energies use one unit. `energy`, `e0`, `c` are positive, `a`, `eg` nonnegative,
-/// and `eps_inf` finite; all inputs are finite and `c < 2 e0`.
-/// The real part is the closed Kramers-Kronig form, evaluated by partial fractions
-/// of the Jellison-Modine model. The threshold logarithm uses its finite limit.
+/// All inputs are finite: `energy`, `e0`, `c` positive; `a`, `eg` nonnegative;
+/// `c < 2 e0`. Uses closed partial fractions of the Jellison-Modine KK integral
+/// with a finite threshold limit. All energies use one unit.
 ///
 /// # Usage
-///
-/// Use for a gapped absorbing dielectric; absorption vanishes at and below `eg`.
+/// Use for a gapped dielectric; absorption vanishes at and below `eg`.
 ///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] if a result is not finite in the input type.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_materials_optical::oscillator::tauc_lorentz;
 /// let eps = tauc_lorentz(1.0_f64, 2.0, 3.0, 4.0, 0.5, 1.0).unwrap();
@@ -249,7 +245,6 @@ pub fn drude_lorentz<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// - [`lorentz`]: oscillators without an absorption gap.
 pub fn tauc_lorentz<T: Float>(
     energy: T,
@@ -265,7 +260,7 @@ pub fn tauc_lorentz<T: Float>(
     let e0 = check("e0", e0, Rule::Positive)?;
     let c = check("c", c, Rule::Positive)?;
     let eg = check("eg", eg, Rule::NonNegative)?;
-    if c / e0 >= T::TWO {
+    if c * T::HALF >= e0 {
         return Err(crate::error::invalid("c", "must be less than twice e0"));
     }
     if a.abs() <= T::ZERO {
