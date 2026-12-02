@@ -21,8 +21,8 @@ func errName(err error) string {
 }
 
 func bits[T Float](x T) uint64 { return math.Float64bits(float64(x)) }
-func maxOf[T Float]() T        { return forType[T](T(math.MaxFloat32), T(math.MaxFloat64)) }
-func tinyOf[T Float]() T       { return forType[T](T(0x1p-126), T(0x1p-1022)) }
+func maxOf[T Float]() T        { return fromF64[T](forType[T](math.MaxFloat32, math.MaxFloat64)) }
+func tinyOf[T Float]() T       { return fromF64[T](forType[T](0x1p-126, 0x1p-1022)) }
 func vals[T Float](v ...float64) []T {
 	return mapValues(v, fromF64[T])
 }
