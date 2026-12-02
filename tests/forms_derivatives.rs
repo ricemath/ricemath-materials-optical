@@ -22,8 +22,9 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> (Result<[T; 3], Error>, Result<T, 
     }
 }
 
-#[test]
-fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_differences() {
+mod common;
+
+fn replay<T: Float>(text: &str) {
     for (name, rest) in [
         ("gas", &[0.1, 0.01, 100.0, -0.002, 50.0][..]),
         ("retro", &[0.1, 0.01, 0.01, 0.0001][..]),
@@ -46,11 +47,7 @@ fn given_smooth_models_when_differentiated_then_match_base_bits_and_central_diff
             );
         }
     }
-}
 
-mod common;
-
-fn replay<T: Float>(text: &str) {
     let numbers = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
     let mut counts = [[0; 3]; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {

@@ -7,16 +7,21 @@ import math
 import pathlib
 import sys
 from functools import partial
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from formulas import Ctx
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fo = importlib.import_module("formulas")
 gen = importlib.import_module("gen_fixtures")
+derivatives = importlib.import_module("gen_cauchy_derivatives")
 mp = fo.mpmath
 
 
-def method(name: str, ctx: fo.Ctx, a: list) -> list:
+def method(name: str, ctx: Ctx, a: list) -> list:
     """Compute closed forms at 200 bits or mirror Rust operations at type precision."""
     n = fo.FUNCS[name].method(ctx, a)[0]
     lam = a[0]
@@ -52,13 +57,6 @@ def method(name: str, ctx: fo.Ctx, a: list) -> list:
         spp = q * (8 * ((lam * lam) / d) - 2) + 2 * t * (e / g) * (e * e - 3 * c6)
     dn = sp / (2*n)
     return [n, dn, (spp - 2*dn*dn) / (2*n)]
-
-
-def alternate(name: str, a: list) -> list:
-    """Route S differentiates the independent base expression at 100 digits."""
-    def base(lam: mp.mpf) -> mp.mpf:
-        return fo.FUNCS[name].alt([lam, *a[1:]])[0]
-    return [base(a[0]), mp.diff(base, a[0]), mp.diff(base, a[0], 2)]
 
 
 def scale(name: str, a: list, o: list) -> list:
@@ -121,8 +119,7 @@ def route_x(name: str, a: list[float]) -> list[float]:
     return [n, float(sp/(2*n)), float(spp/(2*n)-sp**2/(4*n**3))]
 
 
-def main() -> None:
-    """Write only the two new data files; reuse fixture validation and tolerance rules."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -130,7 +127,7 @@ def main() -> None:
              "exotic": [2.25, 0.001, 0.01, 0.002, 0.1, 0.02]}
     for name in rests:
         fo.FUNCS[name+"_derivatives"] = fo.Func(
-            fo.FUNCS[name].sig, partial(method, name), partial(alternate, name),
+            fo.FUNCS[name].sig, partial(method, name), partial(derivatives.alternate, name),
             partial(scale, name), partial(route_x, name), outputs=3, alt_tol=1e-30)
     for ty, suffix in (("f64", ""), ("f32", "_f32")):
         f = gen.FloatFile(ty)
@@ -155,6 +152,3 @@ def main() -> None:
         gen.write(gen.ROOT / "tests" / "data" / f"forms_derivatives{suffix}.tsv",
                   header, gen.COLUMNS, rows)
 
-
-if __name__ == "__main__":
-    main()
