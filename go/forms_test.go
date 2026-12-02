@@ -77,7 +77,9 @@ func replayForms[T Float](t *testing.T) {
 		require(t, counts[name] == [3]int{8, 3, 5}, counts)
 	}
 	huge := fromF64[T](forType[T](math.MaxFloat32, math.MaxFloat64)) * T(0.75)
-	_, e := RetroDerivatives(huge, [4]T{})
+	_, e := GasDerivatives(T(1), T(0), [][2]T{{-huge, 0}})
+	require(t, errorMatches("NoValue", e), e)
+	_, e = ExoticDerivatives(T(1), [6]T{1, 0, 0, huge, 1, 1})
 	require(t, errorMatches("NoValue", e), e)
 }
 
