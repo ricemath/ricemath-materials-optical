@@ -7,8 +7,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
 )
 
 func interpolateRow[T Float](a []T, _ string) (out[T], error) {
@@ -27,29 +25,12 @@ func TestInterpolateNkReplays(t *testing.T) {
 }
 
 func kkReplays[T Float](t *testing.T) {
-	name := forType[T]("kk_table_f32.tsv", "kk_table.tsv")
-	table := must(fixture.Read("../tests/data/" + name))
-	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tscale\tk\tx\tmono\tgroup")
-	s := replayState{last: make(map[string][2]float64)}
-	for _, r := range table.Rows {
-		require(t, r[0] == "kk_eps1")
-		a := arguments[T](r[1])
+	counts := replayCounts(t, forType[T]("kk_table_f32.tsv", "kk_table.tsv"), func(name string, a []T) (out[T], error) {
+		require(t, name == "kk_eps1", name)
 		y, e := KkEps1(a[0], a[1], rowsOf[T, [2]T](a[2:]))
-		s.Rows++
-		if r[2] != "-" {
-			s.ErrorRows++
-			require(t, errorMatches(r[2], e), r, e)
-			continue
-		}
-		require(t, e == nil, r, e)
-		k, scale := numbers(r[5])[0], numbers(r[4])[0]
-		require(t, k >= 16 && math.Abs(math.Log2(k)-math.Trunc(math.Log2(k))) <= 0x1p-52, r)
-		require(t, math.Abs(numbers(r[6])[0]-numbers(r[3])[0]) <= 1e-8*scale, r)
-		s.XRows++
-		floatChecks(r, []T{y}, &s)
-	}
-	require(t, s.Rows == 23 && s.ErrorRows == 12 && s.XRows == 11 && len(s.failures) == 0, s)
-	t.Logf("%s: %+v", name, s.report)
+		return one(y), e
+	})
+	require(t, len(counts) == 1 && counts["kk_eps1"] == [3]int{11, 12, 11}, counts)
 }
 
 // Given generated loss tables, when transformed, then oracle bounds and error kinds hold.
@@ -77,20 +58,14 @@ func TestKkEps1BackgroundAndExteriorSigns(t *testing.T) {
 	kkProperties[float32](t)
 }
 
-func nkTable[T Float]() [][3]T {
-	return [][3]T{{0.375, 1.5, 0.25}, {0.5, 2.25, 0.125}, {1, 1.25, 0}, {3, 1.75, 4}}
-}
-
-func nkNodes[T Float](t *testing.T) {
-	table := nkTable[T]()
+// Given table nodes and interior wavelengths, when interpolated, then nodes are
+// exact and each component stays between its neighbours; invalid inputs name the first rule.
+func nkProperties[T Float](t *testing.T) {
+	table := [][3]T{{0.375, 1.5, 0.25}, {0.5, 2.25, 0.125}, {1, 1.25, 0}, {3, 1.75, 4}}
 	for _, r := range table {
 		z, e := InterpolateNk(r[0], table)
 		require(t, e == nil && bits(z.Re) == bits(r[1]) && bits(z.Im) == bits(r[2]), r, z, e)
 	}
-}
-
-func nkBounds[T Float](t *testing.T) {
-	table := nkTable[T]()
 	for i := 1; i < len(table); i++ {
 		a, b := table[i-1], table[i]
 		for step := 0; step <= 64; step++ {
@@ -102,46 +77,28 @@ func nkBounds[T Float](t *testing.T) {
 			}
 		}
 	}
-}
-
-func TestInterpolateNkNodesReturnTheirRows(t *testing.T) { nkNodes[float64](t); nkNodes[float32](t) }
-
-func TestInterpolateNkResultsLieBetweenTheNodes(t *testing.T) {
-	nkBounds[float64](t)
-	nkBounds[float32](t)
-}
-
-func nkInvalid[T Float](t *testing.T) {
-	for _, v := range []T{T(0.375) - epsilon[T](), 0.1, T(3) + T(4)*epsilon[T](), 10} {
-		_, e := InterpolateNk(v, nkTable[T]())
-		require(t, errName(e) == "lambda", v, e)
-	}
-	for _, table := range [][][3]T{nil, {{0.5, 1.5, 0}}} {
-		_, e := InterpolateNk(T(0.5), table)
-		require(t, errName(e) == "table", e)
-	}
-}
-
-func TestInterpolateNkOutsideAndShortTables(t *testing.T) {
-	nkInvalid[float64](t)
-	nkInvalid[float32](t)
-}
-
-func TestInterpolateNkRulesInOrder(t *testing.T) {
 	for _, c := range []struct {
-		lambda float64
-		table  [][3]float64
+		lambda T
+		table  [][3]T
 		name   string
 	}{
+		{T(0.375) - epsilon[T](), table, "lambda"},
+		{0.1, table, "lambda"},
+		{T(3) + T(4)*epsilon[T](), table, "lambda"},
+		{10, table, "lambda"},
+		{0.5, nil, "table"},
+		{0.5, [][3]T{{0.5, 1.5, 0}}, "table"},
 		{-1, nil, "lambda"},
-		{1, [][3]float64{{0, 1.5, 0}}, "table"},
-		{1, [][3]float64{{2, 1.5, 0}, {2, 1.5, 0}}, "table"},
-		{9, [][3]float64{{1, 1.5, 0}, {2, 1.5, 0}, {1.5, 1.5, 0}}, "table"},
+		{1, [][3]T{{0, 1.5, 0}}, "table"},
+		{1, [][3]T{{2, 1.5, 0}, {2, 1.5, 0}}, "table"},
+		{9, [][3]T{{1, 1.5, 0}, {2, 1.5, 0}, {1.5, 1.5, 0}}, "table"},
 	} {
 		_, e := InterpolateNk(c.lambda, c.table)
 		require(t, errName(e) == c.name, c, e)
 	}
 }
+
+func TestInterpolateNkProperties(t *testing.T) { nkProperties[float64](t); nkProperties[float32](t) }
 
 // Given public Rust modules, when function names are collected, then every name
 // has a compiled Go function value and no mapping names a missing Rust function.
