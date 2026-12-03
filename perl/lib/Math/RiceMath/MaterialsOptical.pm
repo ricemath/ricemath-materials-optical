@@ -62,9 +62,9 @@ sub _marshal {
 
 sub _out_args {
     my ( $ctx, $f32, $kind ) = @_;
-    my $sfx = $f32 ? '_f32' : q{};
     if ( $kind eq 'complex' || $kind eq 'formula' ) {
-        my $class = 'Math::RiceMath::MaterialsOptical::FFI::' . ucfirst($kind) . $sfx;
+        my $class
+            = 'Math::RiceMath::MaterialsOptical::FFI::' . ucfirst($kind) . ( $f32 ? '_f32' : q{} );
         $ctx->{out} = $class->new;
         return $ctx->{out};
     }
@@ -138,9 +138,8 @@ Math::RiceMath::MaterialsOptical - optical materials functions over the C librar
 
 =head1 DESCRIPTION
 
-FFI::Platypus bindings. Slices are flat array refs (rows of 2 or 4); fixed arrays
-have 4 or 6 values. Results are numbers, complex C<{re, im}> hashes or derivative
-C<[n, dn, d2n]> arrays. Each function below has an C<_f32> twin.
+FFI::Platypus bindings: slice inputs are flat array refs; fixed arrays have 4 or 6
+values. Results are numbers, C<{re, im}> hashes or C<[n, dn, d2n]> arrays.
 
 =head1 FUNCTIONS
 
@@ -171,14 +170,9 @@ C<out> and returns an array ref of C<[wavelength, n, k]> rows.
 
 =head1 ERRORS
 
-A non-zero code of the C library is thrown as an object of a subclass of
-L<Math::RiceMath::MaterialsOptical::Error>: C<InvalidInput>, C<NoValue>,
-C<NullPointer>, C<Panic> or C<UnknownError>. The object holds the C detail
-(C<field>, C<reason>, C<position> and the numbers that C<set> marks).
-A missing library throws C<LibraryNotFound>.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
+C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError> and
+C<LibraryNotFound> derive from L<Math::RiceMath::MaterialsOptical::Error>.
+They expose C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>
+and the numeric fields whose C<set> bits are present.
 
 =cut

@@ -97,12 +97,11 @@ for my $fn ( 0 .. $#NAMES ) {
     my $call  = Math::RiceMath::MaterialsOptical->can($name);
     my $err   = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
     isa_ok( $err, ["${CLASS}::InvalidInput"], "$name: error class" );
-    is( $err->status,   $row->[2],              "$name: status" );
-    is( $err->kind,     1,                      "$name: kind" );
-    is( $err->field,    $row->[3],              "$name: C detail field" );
-    is( $err->position, ( $row->[2] >> 8 ) - 1, "$name: position" );
-    like( $err->reason, qr/\w/smx, "$name: reason" );
-    like( "$err",       qr/\w/smx, "$name: message" );
+    is( [ map { $err->$_ } qw(status kind field position) ],
+        [ $row->[2], 1, $row->[3], ( $row->[2] >> 8 ) - 1 ],
+        "$name: C detail"
+    );
+    like( "$err", qr/\Q@{[$err->reason]}\E/smx, "$name: message contains reason" );
 }
 my $missing = dies {
     local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = '/nonexistent/lib.so';

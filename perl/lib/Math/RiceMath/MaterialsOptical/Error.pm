@@ -26,11 +26,7 @@ sub throw_status {
 
 sub message {
     my ($self) = @_;
-    my $text = $self->{kind_name} // 'error';
-    $text .= " at argument $self->{position}" if defined $self->{position};
-    $text .= " ($self->{field})"              if length( $self->{field}  // q{} );
-    $text .= ": $self->{reason}"              if length( $self->{reason} // q{} );
-    return $text;
+    return join q{: }, grep { defined && length } @{$self}{qw(kind_name field reason)};
 }
 for my $name (@FIELDS) {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors are made from one list
@@ -51,8 +47,7 @@ Math::RiceMath::MaterialsOptical::Error - error classes of the optical materials
 
 =head1 DESCRIPTION
 
-Errors stringify to a message. Accessors: C<status>, C<kind>, C<kind_name>, C<field>,
-C<reason>, C<position>, C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>.
-Numeric accessors return undef when their presence bit is clear.
+Per-call failures stringify to their message. Accessors expose C<status>, C<kind>,
+C<kind_name>, C<field>, C<reason>, C<position> and present numeric detail fields.
 
 =cut
