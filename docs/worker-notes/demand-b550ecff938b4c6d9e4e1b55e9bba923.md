@@ -5,3 +5,4 @@ Run focused tests, the release WebAssembly build and import inspection, then the
 - 2026-12-03T14:27:09Z launcher: no commit for 62 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-b550ecff938b4c6d9e4e1b55e9bba923.md.
 Read the ABI, core signatures and C parameter mappings; numbers 19–45 are reserved. Material metadata must retain f64 precision in both modes, so lookup serialization will bypass float conversion.
 Wrote native tests first. Parity and module-error tests fail on the unchanged dispatcher with status 100 as expected; lookup coverage includes all 13 records and absent/invalid names. Implementing dispatch next.
+All eight native tests passed. Clippy required smaller dispatch and parity helpers; split them by module without lint exceptions. Next: document the record format and verify the release module.

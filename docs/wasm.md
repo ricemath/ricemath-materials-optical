@@ -9,12 +9,10 @@ the detail record of the C library `capi/`. The crate is not published.
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module, call exports, calls of 19 functions (function numbers 0 to 18), this document | done |
-| 2 | The other calls (function numbers 19 to 45) | open |
+| 2 | The other calls (function numbers 19 to 45) | done |
 | 3 | JavaScript wrapper | open |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | Final document and example | open |
-
-A call with a function number of part 2 gives status 100 until part 2 is done.
 
 ## Module ABI
 
@@ -87,4 +85,40 @@ argument list as rows of two values; a text is one byte per value.
 | 16 | `exotic_derivatives` | lambda, six coefficients | n, dn, d2n |
 | 17 | `parse_formula` | text bytes | formula, range (2), coefficients (17), count, reference bytes |
 | 18 | `parse_tabulated` | row capacity, then text bytes | count, then count rows of three values |
-| 19 to 45 | the other functions of the C library | part 2 | status 100 |
+| 19 | `nk_from_permittivity` | eps.re, eps.im | n, k |
+| 20 | `permittivity_from_nk` | n, k | re, im |
+| 21 | `absorption_coefficient` | k, lambda | alpha |
+| 22 | `photon_energy_ev` | lambda_um | energy_ev |
+| 23 | `wavelength_um` | energy_ev | lambda_um |
+| 24 | `extinction_coefficient` | alpha, lambda | k |
+| 25 | `wavenumber_per_cm` | lambda_um | wavenumber_per_cm |
+| 26 | `wavelength_from_wavenumber_um` | wavenumber_per_cm | lambda_um |
+| 27 | `frequency_thz` | lambda_um | frequency_thz |
+| 28 | `wavelength_from_frequency_um` | frequency_thz | lambda_um |
+| 29 | `drude` | omega, eps_inf, omega_p, gamma | re, im |
+| 30 | `tauc_lorentz` | energy, eps_inf, a, e0, c, eg | re, im |
+| 31 | `lorentz` | omega, eps_inf, then oscillator triples `[a, omega, gamma]` | re, im |
+| 32 | `drude_lorentz` | omega, omega_p, f0, gamma0, then oscillator triples `[f, omega, gamma]` | re, im |
+| 33 | `polynomial` | lambda, a, terms list `[b, power]` | n |
+| 34 | `polynomial_derivatives` | lambda, a, terms list `[b, power]` | n, dn, d2n |
+| 35 | `sellmeier` | lambda, a, terms list `[b, c]` | n |
+| 36 | `sellmeier2` | lambda, a, terms list `[b, c]` | n |
+| 37 | `sellmeier_derivatives` | lambda, a, terms list `[b, c]` | n, dn, d2n |
+| 38 | `formula4` | lambda, 17 coefficients | n |
+| 39 | `formula4_derivatives` | lambda, 17 coefficients | n, dn, d2n |
+| 40 | `evaluate` | formula number, lambda, then coefficients | n |
+| 41 | `material` | index | optional material record (below) |
+| 42 | `find` | name bytes | optional material record (below) |
+| 43 | `refractive_index` | material index, lambda_um | n |
+| 44 | `interpolate_nk` | lambda, then table triples `[lambda, n, k]` | n, k |
+| 45 | `kk_eps1` | energy, eps_inf, then table pairs `[energy, eps2]` | eps1 |
+
+An optional material record is `[0]` when absent. A present record contains `1`, formula number,
+range (2), coefficient count, coefficients, name byte count, name bytes, then reference bytes.
+The result length determines the reference byte count. These records retain the core's `f64`
+coefficients and range in both call modes. Function 43 evaluates a built-in record by index;
+an absent index gives an invalid-input error on `material`.
+
+Indices must be exact nonnegative integers below 2^25; formula numbers must be exact bytes.
+Malformed integers or incomplete rows give status 100. Invalid UTF-8 gives a core invalid-input
+error on `name`. Function 40 accepts any coefficient count; the core rejects counts above 17.
