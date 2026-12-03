@@ -183,7 +183,10 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmMaterialsopticalError
     d.code
 }
 macro_rules! abi {
-    (real, $t:ty) => { $t }; (rows4, $t:ty) => { *const [$t; 4] }; (len, $t:ty) => { usize }; (complex, $t:ty) => { *mut RmMaterialsopticalComplex<$t> };
+    (real, $t:ty) => { $t };
+    (rows4, $t:ty) => { *const [$t; 4] };
+    (len, $t:ty) => { usize };
+    (complex, $t:ty) => { *mut RmMaterialsopticalComplex<$t> };
 }
 macro_rules! null {
     ($p:ident, real) => {
