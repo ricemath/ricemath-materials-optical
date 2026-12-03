@@ -94,13 +94,20 @@ sub _flat {
 for my $fn ( 0 .. $#NAMES ) {
     my $name = $NAMES[$fn];
     for my $width ( 64, 32 ) {
-        my $sub  = $width == 32 ? "${name}_f32" : $name;
-        my @good = grep { $_->{status} == 0 } @{ $rows{$fn}{"f$width"} || [] };
+        my $sub          = $width == 32 ? "${name}_f32" : $name;
+        my $source_width = $fn >= 17    ? 'f64'         : "f$width";
+        my @good         = grep { $_->{status} == 0 } @{ $rows{$fn}{$source_width} || [] };
         ok( @good >= 2, "$sub: two valid rows in the results" );
         my $call = Math::RiceMath::MaterialsOptical->can($sub);
         for my $row ( @good[ 0 .. 1 ] ) {
-            my @got = _flat( $name, $call->( _perl_args( $name, _doubles( $row->{args} ) ) ) );
-            is( _bits(@got), $row->{values}, "$sub: the bits of the Rust core" );
+            my @got      = _flat( $name, $call->( _perl_args( $name, _doubles( $row->{args} ) ) ) );
+            my $expected = $row->{values};
+
+            # Exact loader rows have f64 values; pack f rounds their numeric fields for the twin.
+            if ( $width == 32 && $fn >= 17 ) {
+                $expected = _bits( map { unpack 'f', pack 'f', $_ } _doubles($expected) );
+            }
+            is( _bits(@got), $expected, "$sub: the bits of the Rust core" );
         }
     }
 }
@@ -108,7 +115,8 @@ for my $fn ( 0 .. $#NAMES ) {
 for my $module ( sort keys %MODULE ) {
     my ($row) = grep { $_->{status} != 0 } map { @{ $rows{$_}{f64} || [] } } @{ $MODULE{$module} };
     my ($fn)  = grep {
-        $rows{$_}{f64} && grep { $_ == $row } @{ $rows{$_}{f64} }
+        $rows{$_}{f64} && grep { $_ == $row }
+            @{ $rows{$_}{f64} }
     } @{ $MODULE{$module} };
     my $name = $NAMES[$fn];
     my $call = Math::RiceMath::MaterialsOptical->can($name);
@@ -134,7 +142,7 @@ open my $pf, '<', $pm or croak "$pm: $!";
 my $source = do { local $/ = undef; <$pf> };
 close $pf or croak "$pm: $!";
 for my $export (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
-    like( $source, qr/^=item \Q$export\E\(/smx, "POD for $export" );
+    like( $source, qr/^=item[ ]\Q$export\E\(/smx, "POD for $export" );
 }
 
 done_testing;

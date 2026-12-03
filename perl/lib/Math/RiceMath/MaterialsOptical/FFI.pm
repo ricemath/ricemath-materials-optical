@@ -98,6 +98,7 @@ my $FFI;
 
 sub record_type {
     my ($name) = @_;
+
     # Every record argument in this binding is a pointer in the C header.
     return "record(${BASE}::$name)*";
 }
