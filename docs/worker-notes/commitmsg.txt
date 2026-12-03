@@ -1,3 +1,0 @@
-python/tests/test_replay.py: type flatten result as Any to clear pyright findings
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
