@@ -22,6 +22,8 @@ extern "C" {
  * Return code: kind + 256 * (parameter position + 1), or kind alone;
  * kind is the low byte; positions are zero-based in C signature order.
  * Kinds 0..5: ok, invalid_input, no_value, null_pointer, panic, unknown_error.
+ * More ABI kinds: rows3 triples, arr17 fixed array, byte uint8_t, values slice,
+ * material borrowed record, optional_material record output with presence flag.
  * ErrorDetail is caller-owned; null detail is allowed; unused fields are zero.
  * On failure only detail is written. Error texts cross only through detail.
  */
