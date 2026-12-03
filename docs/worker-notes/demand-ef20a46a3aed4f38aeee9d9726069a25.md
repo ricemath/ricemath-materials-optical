@@ -1,3 +1,5 @@
 Inspect the merged mutation tests and equivalent-mutant report.
 Add only test coverage permitted by the packet; preserve production behavior.
 Validate mutation outcomes, focused Rust tests, and the declared project gate.
+The existing endpoint assertions checked only the error kind; strengthened them to check the public divergence reason.
+Full cargo-mutants run started (857 candidates); focused baseline test compilation is in progress.
