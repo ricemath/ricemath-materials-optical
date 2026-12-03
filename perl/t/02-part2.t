@@ -28,6 +28,15 @@ sub _read {
     close $fh or croak "$path: $!";
     return @lines;
 }
+
+# Import must work before the gate builds the C library; calls still validate its path.
+{
+    local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = '/nonexistent/lib.so';
+    my $status = system {$^X} $^X, '-I',
+        File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' ),
+        '-MMath::RiceMath::MaterialsOptical', '-e', 'exit 0;';
+    is( $status, 0, 'import does not load the C library' );
+}
 my %rows;
 for my $line ( _read($results) ) {
     chomp $line;
