@@ -147,7 +147,11 @@ fn text(args: &[f64], names: &[&str]) -> Result<String, Fault> {
         return bad("a text value is not a byte");
     };
     let invalid = Error::InvalidInput {
-        name: "text",
+        name: if names.first() == Some(&"name") {
+            "name"
+        } else {
+            "text"
+        },
         reason: "must be valid UTF-8",
     };
     String::from_utf8(bytes).or_else(|_| core(Err(invalid), names))
@@ -224,9 +228,187 @@ fn compute<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             Ok(out)
         }
         18 => tabulated::<T>(args),
-        19..=45 => bad("the function is not available yet"),
+        19..=45 => remaining::<T>(function, args),
         _ => bad("unknown function number"),
     }
+}
+
+fn pair<T: Float>(r: Result<optical::Complex<T>, Error>, names: &[&str]) -> Result<Vec<T>, Fault> {
+    core(r.map(|z| vec![z.re, z.im]), names)
+}
+
+fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
+    match function {
+        19..=28 => optical_call::<T>(function, args),
+        29 => {
+            let [w, e, p, g] = fixed::<T, 4>(args)?;
+            pair(
+                optical::drude(w, e, p, g),
+                &["omega", "eps_inf", "omega_p", "gamma", "out"],
+            )
+        }
+        30 => {
+            let [e, i, a, b, c, g] = fixed::<T, 6>(args)?;
+            pair(
+                optical::oscillator::tauc_lorentz(e, i, a, b, c, g),
+                &["energy", "eps_inf", "a", "e0", "c", "eg", "out"],
+            )
+        }
+        31 => {
+            let ([w, e], rest) = head::<T, 2>(args)?;
+            pair(
+                optical::lorentz(w, e, &rows::<T, 3>(rest)?),
+                &["omega", "eps_inf", "oscillators", "oscillators_len", "out"],
+            )
+        }
+        32 => {
+            let ([w, p, f, g], rest) = head::<T, 4>(args)?;
+            pair(
+                optical::drude_lorentz(w, p, f, g, &rows::<T, 3>(rest)?),
+                &[
+                    "omega",
+                    "omega_p",
+                    "f0",
+                    "gamma0",
+                    "oscillators",
+                    "oscillators_len",
+                    "out",
+                ],
+            )
+        }
+        33..=37 => {
+            let ([l, a], rest) = head::<T, 2>(args)?;
+            let t = rows::<T, 2>(rest)?;
+            let names = ["lambda", "a", "terms", "terms_len", "out"];
+            match function {
+                33 => one(optical::polynomial(l, a, &t), &names),
+                34 => three(
+                    optical::polynomial::polynomial_derivatives(l, a, &t),
+                    &names,
+                ),
+                35 => one(optical::sellmeier::sellmeier(l, a, &t), &names),
+                36 => one(optical::sellmeier2(l, a, &t), &names),
+                _ => three(optical::sellmeier::sellmeier_derivatives(l, a, &t), &names),
+            }
+        }
+        38 | 39 => {
+            let ([l], rest) = head::<T, 1>(args)?;
+            let c = fixed::<T, 17>(rest)?;
+            let names = ["lambda", "c", "out"];
+            if function == 38 {
+                one(optical::formula4(l, &c), &names)
+            } else {
+                three(optical::polynomial::formula4_derivatives(l, &c), &names)
+            }
+        }
+        40 => {
+            let Some((&number, rest)) = args.split_first() else {
+                return bad("too few arguments");
+            };
+            let Some(number) = uint(number).and_then(|n| u8::try_from(n).ok()) else {
+                return bad("formula is not a byte");
+            };
+            let ([l], rest) = head::<T, 1>(rest)?;
+            let c: Vec<T> = rest.iter().map(|v| T::from_f64(*v)).collect();
+            one(
+                optical::evaluate(number, &c, l),
+                &[
+                    "formula",
+                    "coefficients",
+                    "coefficients_len",
+                    "lambda",
+                    "out",
+                ],
+            )
+        }
+        43 => {
+            let [index, lambda] = fixed::<f64, 2>(args)?;
+            let Some(index) = uint(index).and_then(|n| usize::try_from(n).ok()) else {
+                return bad("index is not an integer");
+            };
+            let names = ["material", "lambda_um", "out"];
+            let m = core(
+                optical::material(index).ok_or(Error::InvalidInput {
+                    name: "material",
+                    reason: "unknown material index",
+                }),
+                &names,
+            )?;
+            one(optical::refractive_index(m, T::from_f64(lambda)), &names)
+        }
+        44 => {
+            let ([l], rest) = head::<T, 1>(args)?;
+            pair(
+                optical::interpolate_nk(l, &rows::<T, 3>(rest)?),
+                &["lambda", "table", "table_len", "out"],
+            )
+        }
+        45 => {
+            let ([e, i], rest) = head::<T, 2>(args)?;
+            one(
+                optical::tabulated::kk_eps1(e, i, &rows::<T, 2>(rest)?),
+                &["energy", "eps_inf", "table", "table_len", "out"],
+            )
+        }
+        _ => bad("unknown function number"),
+    }
+}
+
+fn optical_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
+    use optical::optical as o;
+    match function {
+        19..=21 | 24 => {
+            let [x, y] = fixed::<T, 2>(args)?;
+            match function {
+                19 => pair(
+                    o::nk_from_permittivity(optical::Complex::new(x, y)),
+                    &["eps", "out"],
+                ),
+                20 => pair(o::permittivity_from_nk(x, y), &["n", "k", "out"]),
+                21 => one(o::absorption_coefficient(x, y), &["k", "lambda", "out"]),
+                _ => one(o::extinction_coefficient(x, y), &["alpha", "lambda", "out"]),
+            }
+        }
+        _ => {
+            let [x] = fixed::<T, 1>(args)?;
+            let (r, name) = match function {
+                22 => (o::photon_energy_ev(x), "lambda_um"),
+                23 => (o::wavelength_um(x), "energy_ev"),
+                25 => (o::wavenumber_per_cm(x), "lambda_um"),
+                26 => (o::wavelength_from_wavenumber_um(x), "wavenumber_per_cm"),
+                27 => (o::frequency_thz(x), "lambda_um"),
+                _ => (o::wavelength_from_frequency_um(x), "frequency_thz"),
+            };
+            one(r, &[name, "out"])
+        }
+    }
+}
+
+fn lookup(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let m = if function == 41 {
+        let [index] = fixed::<f64, 1>(args)?;
+        let Some(index) = uint(index).and_then(|n| usize::try_from(n).ok()) else {
+            return bad("index is not an integer");
+        };
+        optical::material(index)
+    } else {
+        optical::find(&text(args, &["name", "name_len", "out"])?)
+    };
+    let Some(m) = m else {
+        return Ok(vec![0.0]);
+    };
+    let mut out = vec![
+        1.0,
+        f64::from(m.formula),
+        m.range_um[0],
+        m.range_um[1],
+        float_of(m.coefficients.len()),
+    ];
+    out.extend(m.coefficients);
+    out.push(float_of(m.name.len()));
+    out.extend(m.name.bytes().map(f64::from));
+    out.extend(m.references.bytes().map(f64::from));
+    Ok(out)
 }
 
 /// `parse_tabulated`: the row capacity, then the text bytes; the result is the count and the rows.
@@ -291,6 +473,10 @@ fn short<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     if args.len() > MAX_VALUES {
         return bad("the list is too long");
+    }
+    if matches!(function, 41 | 42) {
+        out.extend(lookup(function, args)?);
+        return Ok(());
     }
     let values = compute::<T>(function, args)?;
     out.extend(values.iter().map(|v| v.to_f64()));
@@ -651,46 +837,135 @@ mod tests {
                 }};
             }
             macro_rules! scalar {
-                ($n:expr, $args:expr, $want:expr) => { case!($n, $args, $want.map(|v| vec![v])); };
+                ($n:expr, $args:expr, $want:expr) => {
+                    case!($n, $args, $want.map(|v| vec![v]));
+                };
             }
             macro_rules! complex {
-                ($n:expr, $args:expr, $want:expr) => { case!($n, $args, $want.map(|z| vec![z.re, z.im])); };
+                ($n:expr, $args:expr, $want:expr) => {
+                    case!($n, $args, $want.map(|z| vec![z.re, z.im]));
+                };
             }
-            complex!(19, [2.3, 0.2], optical::nk_from_permittivity(optical::Complex::new(x(2.3), x(0.2))));
-            complex!(20, [1.5, 0.2], optical::permittivity_from_nk(x(1.5), x(0.2)));
-            scalar!(21, [0.2, 0.55], optical::absorption_coefficient(x(0.2), x(0.55)));
+            complex!(
+                19,
+                [2.3, 0.2],
+                optical::nk_from_permittivity(optical::Complex::new(x(2.3), x(0.2)))
+            );
+            complex!(
+                20,
+                [1.5, 0.2],
+                optical::permittivity_from_nk(x(1.5), x(0.2))
+            );
+            scalar!(
+                21,
+                [0.2, 0.55],
+                optical::absorption_coefficient(x(0.2), x(0.55))
+            );
             scalar!(22, [0.55], optical::photon_energy_ev(x(0.55)));
             scalar!(23, [2.3], optical::wavelength_um(x(2.3)));
-            scalar!(24, [0.2, 0.55], optical::optical::extinction_coefficient(x(0.2), x(0.55)));
+            scalar!(
+                24,
+                [0.2, 0.55],
+                optical::optical::extinction_coefficient(x(0.2), x(0.55))
+            );
             scalar!(25, [0.55], optical::optical::wavenumber_per_cm(x(0.55)));
-            scalar!(26, [20000.0], optical::optical::wavelength_from_wavenumber_um(x(20000.0)));
+            scalar!(
+                26,
+                [20000.0],
+                optical::optical::wavelength_from_wavenumber_um(x(20000.0))
+            );
             scalar!(27, [0.55], optical::optical::frequency_thz(x(0.55)));
-            scalar!(28, [500.0], optical::optical::wavelength_from_frequency_um(x(500.0)));
-            complex!(29, [1.2, 2.3, 4.5, 0.2], optical::drude(x(1.2), x(2.3), x(4.5), x(0.2)));
-            complex!(30, [1.2, 2.3, 4.5, 3.1, 0.2, 0.5], optical::oscillator::tauc_lorentz(x(1.2), x(2.3), x(4.5), x(3.1), x(0.2), x(0.5)));
+            scalar!(
+                28,
+                [500.0],
+                optical::optical::wavelength_from_frequency_um(x(500.0))
+            );
+            complex!(
+                29,
+                [1.2, 2.3, 4.5, 0.2],
+                optical::drude(x(1.2), x(2.3), x(4.5), x(0.2))
+            );
+            complex!(
+                30,
+                [1.2, 2.3, 4.5, 3.1, 0.2, 0.5],
+                optical::oscillator::tauc_lorentz(x(1.2), x(2.3), x(4.5), x(3.1), x(0.2), x(0.5))
+            );
             let o = [[x(0.3), x(2.1), x(0.2)], [x(0.4), x(3.2), x(0.1)]];
-            complex!(31, [1.2, 2.3, 0.3, 2.1, 0.2, 0.4, 3.2, 0.1], optical::lorentz(x(1.2), x(2.3), &o));
-            complex!(32, [1.2, 4.5, 0.6, 0.2, 0.3, 2.1, 0.2, 0.4, 3.2, 0.1], optical::drude_lorentz(x(1.2), x(4.5), x(0.6), x(0.2), &o));
+            complex!(
+                31,
+                [1.2, 2.3, 0.3, 2.1, 0.2, 0.4, 3.2, 0.1],
+                optical::lorentz(x(1.2), x(2.3), &o)
+            );
+            complex!(
+                32,
+                [1.2, 4.5, 0.6, 0.2, 0.3, 2.1, 0.2, 0.4, 3.2, 0.1],
+                optical::drude_lorentz(x(1.2), x(4.5), x(0.6), x(0.2), &o)
+            );
             let t = [[x(0.3), x(0.1)]];
-            scalar!(33, [0.55, 1.2, 0.3, 0.1], optical::polynomial(x(0.55), x(1.2), &t));
-            case!(34, [0.55, 1.2, 0.3, 0.1], optical::polynomial::polynomial_derivatives(x(0.55), x(1.2), &t).map(Vec::from));
-            scalar!(35, [0.55, 1.2, 0.3, 0.1], optical::sellmeier::sellmeier(x(0.55), x(1.2), &t));
-            scalar!(36, [0.55, 1.2, 0.3, 0.1], optical::sellmeier2(x(0.55), x(1.2), &t));
-            case!(37, [0.55, 1.2, 0.3, 0.1], optical::sellmeier::sellmeier_derivatives(x(0.55), x(1.2), &t).map(Vec::from));
+            scalar!(
+                33,
+                [0.55, 1.2, 0.3, 0.1],
+                optical::polynomial(x(0.55), x(1.2), &t)
+            );
+            case!(
+                34,
+                [0.55, 1.2, 0.3, 0.1],
+                optical::polynomial::polynomial_derivatives(x(0.55), x(1.2), &t).map(Vec::from)
+            );
+            scalar!(
+                35,
+                [0.55, 1.2, 0.3, 0.1],
+                optical::sellmeier::sellmeier(x(0.55), x(1.2), &t)
+            );
+            scalar!(
+                36,
+                [0.55, 1.2, 0.3, 0.1],
+                optical::sellmeier2(x(0.55), x(1.2), &t)
+            );
+            case!(
+                37,
+                [0.55, 1.2, 0.3, 0.1],
+                optical::sellmeier::sellmeier_derivatives(x(0.55), x(1.2), &t).map(Vec::from)
+            );
             let mut c = [x(0.0); 17];
-            if let Some(v) = c.first_mut() { *v = x(2.3); }
+            if let Some(v) = c.first_mut() {
+                *v = x(2.3);
+            }
             let mut args = vec![0.55];
             args.extend(c.iter().map(|v| v.to_f64()));
             scalar!(38, args, optical::formula4(x(0.55), &c));
-            case!(39, args, optical::polynomial::formula4_derivatives(x(0.55), &c).map(Vec::from));
-            scalar!(40, [2.0, 0.55, 1.2, 0.3, 0.1], optical::evaluate(2, &[x(1.2), x(0.3), x(0.1)], x(0.55)));
+            case!(
+                39,
+                args,
+                optical::polynomial::formula4_derivatives(x(0.55), &c).map(Vec::from)
+            );
+            scalar!(
+                40,
+                [2.0, 0.55, 1.2, 0.3, 0.1],
+                optical::evaluate(2, &[x(1.2), x(0.3), x(0.1)], x(0.55))
+            );
             let m = optical::material(0);
             assert!(m.is_some());
             if let Some(m) = m {
                 scalar!(43, [0.0, 0.55], optical::refractive_index(m, x(0.55)));
             }
-            complex!(44, [0.55, 0.4, 1.5, 0.01, 0.8, 1.6, 0.02], optical::interpolate_nk(x(0.55), &[[x(0.4), x(1.5), x(0.01)], [x(0.8), x(1.6), x(0.02)]]));
-            scalar!(45, [0.5, 1.2, 1.0, 0.2, 2.0, 0.3, 3.0, 0.1], optical::tabulated::kk_eps1(x(0.5), x(1.2), &[[x(1.0), x(0.2)], [x(2.0), x(0.3)], [x(3.0), x(0.1)]]));
+            complex!(
+                44,
+                [0.55, 0.4, 1.5, 0.01, 0.8, 1.6, 0.02],
+                optical::interpolate_nk(
+                    x(0.55),
+                    &[[x(0.4), x(1.5), x(0.01)], [x(0.8), x(1.6), x(0.02)]]
+                )
+            );
+            scalar!(
+                45,
+                [0.5, 1.2, 1.0, 0.2, 2.0, 0.3, 3.0, 0.1],
+                optical::tabulated::kk_eps1(
+                    x(0.5),
+                    x(1.2),
+                    &[[x(1.0), x(0.2)], [x(2.0), x(0.3)], [x(3.0), x(0.1)]]
+                )
+            );
         }
         check::<f64>();
         check::<f32>();
@@ -708,7 +983,10 @@ mod tests {
             (44, vec![0.0], 257, "lambda"),
         ] {
             set_args(&args);
-            for run in [rm_materialsoptical_wasm_call, rm_materialsoptical_wasm_call_f32] {
+            for run in [
+                rm_materialsoptical_wasm_call,
+                rm_materialsoptical_wasm_call_f32,
+            ] {
                 assert_eq!(run(n), code, "function {n}");
                 assert_eq!(detail().code, code);
                 assert_eq!(field(&detail()), name);
@@ -727,7 +1005,13 @@ mod tests {
     fn material_lookup_preserves_core_records() {
         for (index, m) in optical::materials::MATERIALS.iter().enumerate() {
             assert_eq!(optical::find(m.name), optical::material(index));
-            let mut want = vec![1.0, f64::from(m.formula), m.range_um[0], m.range_um[1], float_of(m.coefficients.len())];
+            let mut want = vec![
+                1.0,
+                f64::from(m.formula),
+                m.range_um[0],
+                m.range_um[1],
+                float_of(m.coefficients.len()),
+            ];
             want.extend(m.coefficients);
             want.push(float_of(m.name.len()));
             want.extend(m.name.bytes().map(f64::from));
@@ -749,5 +1033,4 @@ mod tests {
         assert_eq!(invoke::<f64>(42), 257);
         assert_eq!(field(&detail()), "name");
     }
-
 }
