@@ -10,18 +10,13 @@ my %CLASS_OF = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => '
 
 sub throw {
     my ( $class, %args ) = @_;
+    if ( $class eq __PACKAGE__ ) {
+        my $kind = $args{status} & 255;
+        my $pos  = $args{status} >> 8;
+        $class .= q{::} . ( $CLASS_OF{$kind} || 'UnknownError' );
+        @args{qw(kind position)} = ( $kind, $pos ? $pos - 1 : undef );
+    }
     croak bless \%args, $class;
-}
-
-sub throw_status {
-    my ( $class, %args ) = @_;
-    my $kind = $args{status} & 255;
-    my $pos  = $args{status} >> 8;
-    my $name = $CLASS_OF{$kind} || 'UnknownError';
-    $args{kind}     = $kind;
-    $args{position} = $pos ? $pos - 1 : undef;
-    my $target = "${class}::${name}";
-    return $target->throw(%args);
 }
 
 sub message {
