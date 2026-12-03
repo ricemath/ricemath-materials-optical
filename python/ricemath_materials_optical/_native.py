@@ -59,7 +59,6 @@ find name tlM refractive_index material,lambda_um mro interpolate_nk lambda,tabl
 kk_eps1 energy,eps_inf,table rr2lo
 """
 PROTOTYPES = list(zip(*[iter(_ROWS.split())] * 3, strict=True))
-FIXED = ("error_kind", "error_kind_name", "version")
 
 KINDS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
@@ -88,7 +87,7 @@ def load() -> ct.CDLL:
             fn, types = getattr(lib, PREFIX + name + suffix), KINDS[suffix]
             fn.argtypes = [types[c] for c in codes] + [ct.POINTER(ErrorDetail)]
             fn.restype = ct.c_int32
-    for name in FIXED:
+    for name in ("error_kind", "error_kind_name", "version"):
         fn = getattr(lib, PREFIX + name)
         fn.argtypes = [] if name == "version" else [ct.c_int32]
         fn.restype = ct.c_int32 if name == "error_kind" else ct.c_char_p
