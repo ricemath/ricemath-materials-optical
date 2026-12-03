@@ -6,7 +6,9 @@ from enum import IntEnum
 from ._native import LIB, PREFIX, ErrorDetail
 
 ErrorKind = IntEnum(
-    "ErrorKind", ["OK", "INVALID_INPUT", "NO_VALUE", "NULL_POINTER", "PANIC", "UNKNOWN_ERROR"], start=0,
+    "ErrorKind",
+    ["OK", "INVALID_INPUT", "NO_VALUE", "NULL_POINTER", "PANIC", "UNKNOWN_ERROR"],
+    start=0,
 )
 
 
