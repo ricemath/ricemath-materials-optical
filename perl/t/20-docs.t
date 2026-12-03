@@ -37,13 +37,13 @@ for my $line ( 0 .. $#expected ) {
 }
 
 # Given the public exports, when the API table is read, then every name is present.
-my ($table) = $document =~ m{^##[ ]API\n(.*?)(?=^##[ ])}smx;
+my ($table) = $document =~ m{^[#]{2}[ ]API\n(.*?)(?=^[#]{2}[ ])}smx;
 for my $name (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     like( $table, qr/`\Q$name\E`/smx, "API names $name" );
 }
 for my $section ( 'Status', 'Why this route', 'Setup', 'API', 'Errors', 'Lint and tests', 'Example' )
 {
-    like( $document, qr/^##[ ]\Q$section\E$/smx, "section $section" );
+    like( $document, qr/^[#]{2}[ ]\Q$section\E$/smx, "section $section" );
 }
 done_testing;
 1;
