@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -48,7 +50,8 @@ sub _doubles {
 }
 
 sub _bits {
-    return join q{,}, map { unpack 'H16', pack 'd>', $_ } @_;
+    my (@values) = @_;
+    return join q{,}, map { unpack 'H16', pack 'd>', $_ } @values;
 }
 
 sub _perl_args {
@@ -77,9 +80,9 @@ for my $fn ( 0 .. $#NAMES ) {
         my $sub = $width == 32 ? "${name}_f32" : $name;
         my @good = grep { $_->{status} == 0 } @{ $rows{$fn}{"f$width"} || [] };
         ok( @good >= 2, "$sub: two valid rows in the results" );
-        no strict 'refs';
+        my $call = Math::RiceMath::MaterialsOptical->can($sub);
         for my $row ( @good[ 0 .. 1 ] ) {
-            my @got = _flat( $name, &{"Math::RiceMath::MaterialsOptical::$sub"}( _perl_args( $name, _doubles( $row->{args} ) ) ) );
+            my @got = _flat( $name, $call->( _perl_args( $name, _doubles( $row->{args} ) ) ) );
             is( _bits(@got), $row->{values}, "$sub: the bits of the Rust core" );
         }
     }
@@ -89,8 +92,8 @@ for my $module ( sort keys %MODULE ) {
     my ($row) = grep { $_->{status} != 0 } map { @{ $rows{$_}{f64} || [] } } @{ $MODULE{$module} };
     my ($fn) = grep { $rows{$_}{f64} && grep { $_ == $row } @{ $rows{$_}{f64} } } @{ $MODULE{$module} };
     my $name = $NAMES[$fn];
-    no strict 'refs';
-    my $err = dies { &{"Math::RiceMath::MaterialsOptical::$name"}( _perl_args( $name, _doubles( $row->{args} ) ) ) };
+    my $call = Math::RiceMath::MaterialsOptical->can($name);
+    my $err = dies { $call->( _perl_args( $name, _doubles( $row->{args} ) ) ) };
     my $kind = $row->{status} & 255;
     isa_ok( $err, [ $ERROR_CLASS{$kind} ], "$module: $name throws the class of kind $kind" );
     is( $err->status, $row->{status}, "$module: status of the C detail" );

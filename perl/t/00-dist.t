@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -46,7 +48,7 @@ while ( my $line = <$cf> ) {
 close $cf or croak "Cargo.toml: $!";
 
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
-require_ok('Math::RiceMath::MaterialsOptical');
+ok( lives { require Math::RiceMath::MaterialsOptical; }, 'load MaterialsOptical' );
 is( $Math::RiceMath::MaterialsOptical::VERSION, $version, 'VERSION equals Cargo.toml version' );
 
 done_testing;
