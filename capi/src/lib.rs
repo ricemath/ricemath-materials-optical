@@ -1444,7 +1444,9 @@ mod tests {
                 );
                 let old = n;
                 assert_eq!(value(-1.0, &raw mut n, &raw mut d), 513);
-                let err = optical::materials::refractive_index(m, <$t as optical::Float>::from_f64(-1.0)).unwrap_err();
+                let err =
+                    optical::materials::refractive_index(m, <$t as optical::Float>::from_f64(-1.0))
+                        .unwrap_err();
                 assert_eq!(d, fault_of(&err, &[&["material"], &["lambda_um"]]).detail());
                 assert_eq!(value(-1.0, &raw mut n, null_mut()), 513);
                 assert_eq!(n.to_bits(), old.to_bits());
