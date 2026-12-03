@@ -4,3 +4,4 @@ Reduce duplication to meet the 400-line change budget and verify the focused Per
 Run the declared project gate and record the result; leave git writes to the launcher.
 The prior lint fixes are present; duplicated record packages, subclass declarations and POD dominate the 698 added lines. Consolidating these first; Perl dependencies and lint commands are absent from the default environment.
 Consolidated error inheritance and shared formula record layouts; retained per-record caller identity for Platypus. Continuing to reduce source duplication and documentation bulk while locating local Perl tooling for verification.
+Focused replay passed 177 assertions using cached local Perl packages. Replaced repetitive argument-shape metadata with shared test decoding and retained two inputs per function and precision; adding direct position/reason error checks.
