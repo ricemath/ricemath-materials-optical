@@ -201,3 +201,24 @@ equal native and WebAssembly bits on the fixture inputs. They do not extend the 
 claims beyond those inputs. The types check compares runtime value exports with declarations,
 checks every `Functions` member against the loaded precision object, and verifies the package is
 private with no dependencies.
+
+## Example
+
+Run the example from the repository root with Node 22 or later:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_materials_optical_wasm.wasm
+```
+
+The inputs are test numbers. Every result and error field comes from the module.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version: "0.1.0"
+photonEnergyEv(0.55): 2.2542581533309134
+conrady(0.55, 1.5, 0.004, 0.0001): 1.5080831854094223
+nkFromPermittivity(2.25, 0.1): {"n":1.5003701419834776,"k":0.033325109985127}
+drude(2, 1, 9, 0.1): {"re":-19.199501246882793,"im":1.0099750623441397}
+f32 photonEnergyEv(0.55): 2.254257917404175
+error: status=257 code=invalid_input input=lambda_um reason=must be finite and greater than 0
+```
