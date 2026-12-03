@@ -4,3 +4,4 @@ Reproduce the example check, correct the failure, and verify the full project ga
 Reproduced the missing expected-output marker/block in docs/wasm.md; the existing gate rejects its empty extraction.
 Added the Example section and copied output from the built module. Focused gate comparison passes; changing the photon energy result to 0 fails with exit 1; restored the document and confirmed it passes. Record this negative test in the launcher commit message.
 Documentation checks pass: all four required sections, one expected-output marker, and an example below 40 lines. Full gate has passed fixture, spec, formatting, Clippy, and lint checks; Rust tests are running.
+Workspace Rust tests and doctests passed; the generated validation report matches. The full gate is now building and testing no_std mode. No implementation or wrapper changes are needed.
