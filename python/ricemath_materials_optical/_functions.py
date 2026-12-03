@@ -1,4 +1,5 @@
 """Public wrappers generated from one ABI-ordered parameter table."""
+
 import ctypes as ct
 import inspect
 from collections.abc import Callable
@@ -7,22 +8,28 @@ from dataclasses import dataclass
 from ._errors import check
 from ._native import LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
 
+
 @dataclass(frozen=True)
 class Complex:
     """Complex value with unchanged native component bits."""
+
     re: float
     im: float
+
 
 @dataclass(frozen=True)
 class FormulaEntry:
     """Parsed formula with owned references and zero-padded coefficients."""
+
     formula: int
     range_um: tuple[float, ...]
     coefficients: tuple[float, ...]
     count: int
     references: str
 
+
 FUNCTIONS = PROTOTYPES[:19]
+
 
 def _convert(kind: str, value: object, real: type) -> list:
     if kind == "text":
@@ -39,15 +46,28 @@ def _convert(kind: str, value: object, real: type) -> list:
         return [ct.pointer((real * size)(*value))]
     return [value]
 
+
 def _factory(name: str, parameters: str, suffix: str) -> Callable:
     fields = [p.split(":") for p in parameters.split(",")]
-    inputs = [(n, k) for n, k in fields if k not in ("len", "out", "out3", "complex", "formula", "written")]
-    signature = inspect.Signature([inspect.Parameter(n + "_" if n == "lambda" else n,
-        inspect.Parameter.POSITIONAL_OR_KEYWORD) for n, _ in inputs])
+    inputs = [
+        (n, k)
+        for n, k in fields
+        if k not in ("len", "out", "out3", "complex", "formula", "written")
+    ]
+    signature = inspect.Signature(
+        [
+            inspect.Parameter(
+                n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD
+            )
+            for n, _ in inputs
+        ]
+    )
     real = ct.c_float if suffix else ct.c_double
     result_kind = fields[-1][1]
     result_type = {"out": real, "out3": real * 3, "written": ct.c_size_t}.get(
-        result_kind, STRUCTS.get(result_kind + suffix))
+        result_kind, STRUCTS.get(result_kind + suffix)
+    )
+
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         converted = []
@@ -63,17 +83,27 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
         check(code, detail)
         if buffer is not None:
             out = bound.arguments["out"]
-            out[:result.value] = [tuple(row) for row in buffer[:result.value]]
+            out[: result.value] = [tuple(row) for row in buffer[: result.value]]
             return result.value
         if result_kind == "formula":
-            return FormulaEntry(result.formula, tuple(result.range_um), tuple(result.coefficients),
-                result.count, ct.string_at(result.references, result.references_len).decode("utf-8"))
+            return FormulaEntry(
+                result.formula,
+                tuple(result.range_um),
+                tuple(result.coefficients),
+                result.count,
+                ct.string_at(result.references, result.references_len).decode("utf-8"),
+            )
         if result_kind == "complex":
             return Complex(result.re, result.im)
         return tuple(result) if result_kind == "out3" else result.value
-    invoke.__name__, invoke.__doc__, invoke.__signature__ = name + suffix, (
-        f"Call {name} at {'f32' if suffix else 'f64'} precision; lambda_ is wavelength."), signature
+
+    invoke.__name__, invoke.__doc__, invoke.__signature__ = (
+        name + suffix,
+        (f"Call {name} at {'f32' if suffix else 'f64'} precision; lambda_ is wavelength."),
+        signature,
+    )
     return invoke
+
 
 for _name, _parameters in FUNCTIONS:
     for _suffix in ("", "_f32"):
