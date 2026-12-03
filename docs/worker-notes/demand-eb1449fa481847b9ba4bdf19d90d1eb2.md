@@ -12,3 +12,4 @@ C lint now passes including clang-tidy; full gate is compiling the workspace tes
 Workspace tests passed, including 18 documentation tests, 73 C boundary tests and four fixture/thread replay tests. Validation report matches; gate now builds and runs no_std tests.
 no_std tests, warning-free Rust documentation and microcontroller build passed. Gate continues through existing Go checks before the C example comparison.
 Gate stopped at existing Go staticcheck because its default cache is read-only. Re-running with XDG_CACHE_HOME in /tmp, keeping every gate check enabled.
+- 2026-12-03T13:56:23Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/c-api.md, docs/worker-notes/demand-eb1449fa481847b9ba4bdf19d90d1eb2.md, tools/gate.sh.
