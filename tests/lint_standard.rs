@@ -34,7 +34,7 @@ fn rust_exception_reasons_are_data() {
     // Given reason strings, when scanning attributes, then only actual lint names count.
     python(&[
         "-c",
-        r#"
+        r##"
 import runpy
 checker = runpy.run_path('tools/lint/check_lints.py')
 scan = checker['rust_exceptions']
@@ -49,6 +49,6 @@ for source, expected in cases:
     faults = []
     actual = scan(source, 'probe.rs', faults)
     assert (actual, faults) == (expected, []), (source, actual, faults)
-"#,
+"##,
     ]);
 }
