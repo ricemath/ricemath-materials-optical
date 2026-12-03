@@ -810,11 +810,15 @@ mod tests {
     macro_rules! optical_tests {
         ($t:ty, $file:literal, $units:literal; $($name:ident, $fun:ident, $shape:ident, $pos:literal);+ $(;)?) => {
             $(exercise::<$t, _>(&[include_str!($file), include_str!($units)].join("\n"), stringify!($name), $pos,
-                Default::default(), optical_core!($shape, $name), |a, o, d| {
-                    let code = optical_call!($shape, $fun)(a, o, d);
-                    assert!([0, 257, ($pos + 1) * 256 + 3].contains(&code));
-                    code
-                });)+
+                Default::default(), optical_core!($shape, $name), optical_call!($shape, $fun));
+                let a: Vec<$t> = vec![-1.0; if $pos == 1 && stringify!($shape) != "z1" { 1 } else { 2 }];
+                let err = optical_core!($shape, $name)(&a).unwrap_err();
+                let Error::InvalidInput { name, .. } = err else { panic!("invalid input required") };
+                let mut out = Default::default();
+                let mut d = D::default();
+                assert_eq!(optical_call!($shape, $fun)(&a, &raw mut out, &raw mut d), 257);
+                assert_eq!(d, fault_of(&err, &[&[name]]).detail());
+            )+
         };
     }
     macro_rules! optical_core {
