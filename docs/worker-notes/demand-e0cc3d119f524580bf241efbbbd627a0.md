@@ -7,3 +7,4 @@ Consolidated error inheritance and shared formula record layouts; retained per-r
 Focused replay passed 177 assertions using cached local Perl packages. Replaced repetitive argument-shape metadata with shared test decoding and retained two inputs per function and precision; adding direct position/reason error checks.
 Perlcritic now passes for all scoped modules and tests. The compact test checks exposed fixed-string NUL padding after a simplification; restoring text trimming before the full gate. No fixtures or tooling files changed.
 All 181 Perl assertions and scoped perlcritic checks pass. The full gate is running with cached dependencies; trimming the last few added lines to satisfy the strict size cap.
+The Perl changes now add 387 lines against part 1 (below 400); 181 assertions and all scoped lint checks pass. First gate hit a read-only Go cache; rerunning with writable caches under target/ and no configuration edits.
