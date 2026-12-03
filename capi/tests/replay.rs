@@ -9,16 +9,12 @@ use ricemath_materials_optical_capi::{
 trait Bits {
     fn bits(&self) -> Vec<u64>;
 }
-impl Bits for f64 {
-    fn bits(&self) -> Vec<u64> {
-        vec![self.to_bits()]
-    }
+macro_rules! scalar_bits {
+    ($($t:ty),+) => { $(impl Bits for $t {
+        fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+    })+ };
 }
-impl Bits for f32 {
-    fn bits(&self) -> Vec<u64> {
-        vec![u64::from(self.to_bits())]
-    }
-}
+scalar_bits!(f64, f32);
 impl Bits for usize {
     fn bits(&self) -> Vec<u64> {
         vec![u64::try_from(*self).unwrap()]
