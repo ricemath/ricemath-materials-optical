@@ -22,7 +22,6 @@ FormulaEntry = make_dataclass(
     frozen=True,
 )
 
-
 FUNCTIONS = PROTOTYPES[:19]
 _RESULTS = "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
 _RESULTS += "NullPointerError PanicError UnknownError LibraryNotFoundError"
@@ -47,8 +46,9 @@ def _convert(kind: str, value: str | Sequence | float, real: type) -> list:
 
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
+    parameter = inspect.Parameter
     signature = inspect.Signature(
-        inspect.Parameter(n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        parameter(n + "_" if n == "lambda" else n, parameter.POSITIONAL_OR_KEYWORD)
         for n in parameters.split(",")
     )
     real = ct.c_float if suffix else ct.c_double

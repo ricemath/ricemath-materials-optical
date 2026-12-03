@@ -8,9 +8,7 @@ from pathlib import Path
 
 PREFIX = "rm_materialsoptical_"
 
-
 LibraryNotFoundError = type("LibraryNotFoundError", (OSError,), {"__doc__": "Library missing."})
-
 
 _BASE = {"i": ct.c_int32, "u": ct.c_uint32, "l": ct.c_size_t, "d": ct.c_double}
 _BASE["q"] = ct.c_uint64
