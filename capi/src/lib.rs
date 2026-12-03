@@ -86,7 +86,10 @@ impl<T> From<optical::Complex<T>> for RmMaterialsopticalComplex<T> {
 }
 impl<T: Default> Default for RmMaterialsopticalComplex<T> {
     fn default() -> Self {
-        Self { re: T::default(), im: T::default() }
+        Self {
+            re: T::default(),
+            im: T::default(),
+        }
     }
 }
 /// C-layout formula entry; references borrow the input UTF-8 bytes for their stated length.
@@ -108,8 +111,14 @@ pub struct RmMaterialsopticalFormulaEntry<T> {
 }
 impl<T> From<optical::loader::FormulaEntry<'_, T>> for RmMaterialsopticalFormulaEntry<T> {
     fn from(e: optical::loader::FormulaEntry<'_, T>) -> Self {
-        Self { formula: e.formula, range_um: e.range_um, coefficients: e.coefficients,
-            count: e.count, references: e.references.as_ptr(), references_len: e.references.len() }
+        Self {
+            formula: e.formula,
+            range_um: e.range_um,
+            coefficients: e.coefficients,
+            count: e.count,
+            references: e.references.as_ptr(),
+            references_len: e.references.len(),
+        }
     }
 }
 /// Stateless description of a failed call.
@@ -245,7 +254,9 @@ macro_rules! abi {
     (complex, $t:ty) => { *mut RmMaterialsopticalComplex<$t> };
 }
 macro_rules! null {
-    ($p:ident, value_complex) => { false };
+    ($p:ident, value_complex) => {
+        false
+    };
     ($p:ident, real) => {
         false
     };
@@ -424,16 +435,29 @@ export!("Exotic form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsop
 /// Borrow a UTF-8 input after checking the byte length.
 unsafe fn input_text<'a>(p: *const u8, n: usize) -> Result<&'a str, Error> {
     if n > isize::MAX.unsigned_abs() {
-        return Err(Error::InvalidInput { name: "text", reason: "the slice length exceeds isize::MAX bytes" });
+        return Err(Error::InvalidInput {
+            name: "text",
+            reason: "the slice length exceeds isize::MAX bytes",
+        });
     }
     // SAFETY: run checked null; byte length was checked and caller guarantees readable input.
     let bytes = unsafe { core::slice::from_raw_parts(p, n) };
-    core::str::from_utf8(bytes).map_err(|_| Error::InvalidInput { name: "text", reason: "must be valid UTF-8" })
+    core::str::from_utf8(bytes).map_err(|_| Error::InvalidInput {
+        name: "text",
+        reason: "must be valid UTF-8",
+    })
 }
 /// Validate buffer length before borrowing it; core validates the full text before writing rows.
-unsafe fn load_table<T: optical::Float>(text: &str, out: *mut [T; 3], capacity: usize) -> Result<usize, Error> {
+unsafe fn load_table<T: optical::Float>(
+    text: &str,
+    out: *mut [T; 3],
+    capacity: usize,
+) -> Result<usize, Error> {
     if capacity > isize::MAX.unsigned_abs() / size_of::<[T; 3]>() {
-        return Err(Error::InvalidInput { name: "out", reason: "the slice length exceeds isize::MAX bytes" });
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "the slice length exceeds isize::MAX bytes",
+        });
     }
     // SAFETY: run checked null; length was checked and caller guarantees writable disjoint rows.
     let rows = unsafe { core::slice::from_raw_parts_mut(out, capacity) };
@@ -798,27 +822,42 @@ mod tests {
         };
     }
     macro_rules! optical_core {
-        (s1, $f:ident) => { |a: &[_]| optical::optical::$f(*a.first().unwrap()) };
-        (s2, $f:ident) => { shape_core!(s2, optical::optical::$f) };
-        (z2, $f:ident) => { |a: &[_]| shape_core!(s2, optical::optical::$f)(a)
-            .map(|z| Z { re: z.re, im: z.im }) };
-        (z1, $f:ident) => { |a: &[_]| {
-            let [re, im] = a.try_into().unwrap();
-            optical::optical::$f(optical::Complex { re, im }).map(|z| Z { re: z.re, im: z.im })
-        } };
+        (s1, $f:ident) => {
+            |a: &[_]| optical::optical::$f(*a.first().unwrap())
+        };
+        (s2, $f:ident) => {
+            shape_core!(s2, optical::optical::$f)
+        };
+        (z2, $f:ident) => {
+            |a: &[_]| shape_core!(s2, optical::optical::$f)(a).map(|z| Z { re: z.re, im: z.im })
+        };
+        (z1, $f:ident) => {
+            |a: &[_]| {
+                let [re, im] = a.try_into().unwrap();
+                optical::optical::$f(optical::Complex { re, im }).map(|z| Z { re: z.re, im: z.im })
+            }
+        };
     }
     macro_rules! optical_call {
-        (s1, $f:ident) => { |a: &[_], o, d| {
-            // SAFETY: test buffers are live, aligned and disjoint.
-            unsafe { $f(*a.first().unwrap(), o, d) }
-        } };
-        (s2, $f:ident) => { shape_c!(s2, $f) };
-        (z2, $f:ident) => { shape_c!(s2, $f) };
-        (z1, $f:ident) => { |a: &[_], o, d| {
-            let [re, im] = a.try_into().unwrap();
-            // SAFETY: test buffers are live, aligned and disjoint.
-            unsafe { $f(Z { re, im }, o, d) }
-        } };
+        (s1, $f:ident) => {
+            |a: &[_], o, d| {
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(*a.first().unwrap(), o, d) }
+            }
+        };
+        (s2, $f:ident) => {
+            shape_c!(s2, $f)
+        };
+        (z2, $f:ident) => {
+            shape_c!(s2, $f)
+        };
+        (z1, $f:ident) => {
+            |a: &[_], o, d| {
+                let [re, im] = a.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(Z { re, im }, o, d) }
+            }
+        };
     }
     macro_rules! loader_tests {
         ($test:ident, $t:ty, $formula:ident, $table:ident) => {
@@ -833,14 +872,23 @@ mod tests {
                         let (capacity, escaped) = if name == "parse_tabulated" {
                             let (n, s) = args.split_once(',').unwrap();
                             (n.parse::<usize>().unwrap(), s)
-                        } else { (0, args) };
-                        let input = escaped.replace("\\n", "\n").replace("\\r", "\r")
-                            .replace("\\t", "\t").replace("\\\\", "\\");
+                        } else {
+                            (0, args)
+                        };
+                        let input = escaped
+                            .replace("\\n", "\n")
+                            .replace("\\r", "\r")
+                            .replace("\\t", "\t")
+                            .replace("\\\\", "\\");
                         let mut d = D::default();
                         if name == "parse_formula" {
                             let mut out = RmMaterialsopticalFormulaEntry::<$t> {
-                                formula: 0, range_um: [0.0; 2], coefficients: [0.0; 17],
-                                count: 0, references: null(), references_len: 0,
+                                formula: 0,
+                                range_um: [0.0; 2],
+                                coefficients: [0.0; 17],
+                                count: 0,
+                                references: null(),
+                                references_len: 0,
                             };
                             let saved = out;
                             let call = |p, n, o, d| {
@@ -851,13 +899,22 @@ mod tests {
                             match optical::loader::parse_formula::<$t>(&input) {
                                 Ok(want) => {
                                     assert_eq!(code, 0);
-                                    assert_eq!((out.formula, out.count), (want.formula, want.count));
-                                    for (a, b) in out.range_um.iter().chain(&out.coefficients)
-                                        .zip(want.range_um.iter().chain(&want.coefficients)) {
+                                    assert_eq!(
+                                        (out.formula, out.count),
+                                        (want.formula, want.count)
+                                    );
+                                    for (a, b) in out
+                                        .range_um
+                                        .iter()
+                                        .chain(&out.coefficients)
+                                        .zip(want.range_um.iter().chain(&want.coefficients))
+                                    {
                                         assert_eq!(a.to_bits(), b.to_bits());
                                     }
-                                    assert_eq!((out.references, out.references_len),
-                                        (want.references.as_ptr(), want.references.len()));
+                                    assert_eq!(
+                                        (out.references, out.references_len),
+                                        (want.references.as_ptr(), want.references.len())
+                                    );
                                     assert_eq!(d, D::default());
                                 }
                                 Err(e) => {
@@ -866,11 +923,23 @@ mod tests {
                                     assert_eq!(out, saved);
                                 }
                             }
-                            assert_eq!(call(input.as_ptr(), input.len(), &raw mut out, null_mut()), code);
-                            assert_eq!(call(input.as_ptr(), input.len(), null_mut(), &raw mut d), 771);
-                            assert_eq!((text(&d.field), text(&d.reason)), ("out".into(), "the pointer is null".into()));
+                            assert_eq!(
+                                call(input.as_ptr(), input.len(), &raw mut out, null_mut()),
+                                code
+                            );
+                            assert_eq!(
+                                call(input.as_ptr(), input.len(), null_mut(), &raw mut d),
+                                771
+                            );
+                            assert_eq!(
+                                (text(&d.field), text(&d.reason)),
+                                ("out".into(), "the pointer is null".into())
+                            );
                             assert_eq!(call(null(), 0, &raw mut out, null_mut()), 259);
-                            assert_eq!(call(input.as_ptr(), usize::MAX, &raw mut out, null_mut()), 257);
+                            assert_eq!(
+                                call(input.as_ptr(), usize::MAX, &raw mut out, null_mut()),
+                                257
+                            );
                             assert_eq!(call([255_u8].as_ptr(), 1, &raw mut out, null_mut()), 257);
                         } else {
                             let mut out = vec![[<$t>::from(17_u8); 3]; capacity];
@@ -881,7 +950,14 @@ mod tests {
                                 // SAFETY: test buffers are live and disjoint; invalid lengths are rejected.
                                 unsafe { $table(p, n, o, len, w, d) }
                             };
-                            let code = call(input.as_ptr(), input.len(), out.as_mut_ptr(), capacity, &raw mut written, &raw mut d);
+                            let code = call(
+                                input.as_ptr(),
+                                input.len(),
+                                out.as_mut_ptr(),
+                                capacity,
+                                &raw mut written,
+                                &raw mut d,
+                            );
                             match optical::loader::parse_tabulated::<$t>(&input, &mut want) {
                                 Ok(n) => {
                                     assert_eq!((code, written), (0, n));
@@ -891,19 +967,62 @@ mod tests {
                                     }
                                 }
                                 Err(e) => {
-                                    assert_eq!(d, fault_of(&e, &[&["text"], &[], &["out"]]).detail());
+                                    assert_eq!(
+                                        d,
+                                        fault_of(&e, &[&["text"], &[], &["out"]]).detail()
+                                    );
                                     assert_eq!(code, d.code);
                                     assert_eq!(written, usize::MAX);
                                     assert_eq!(out, saved);
                                 }
                             }
-                            assert_eq!(call(input.as_ptr(), input.len(), out.as_mut_ptr(), capacity, &raw mut written, null_mut()), code);
+                            assert_eq!(
+                                call(
+                                    input.as_ptr(),
+                                    input.len(),
+                                    out.as_mut_ptr(),
+                                    capacity,
+                                    &raw mut written,
+                                    null_mut()
+                                ),
+                                code
+                            );
                             let saved = out.clone();
-                            assert_eq!(call(input.as_ptr(), input.len(), null_mut(), capacity, &raw mut written, &raw mut d), 771);
+                            assert_eq!(
+                                call(
+                                    input.as_ptr(),
+                                    input.len(),
+                                    null_mut(),
+                                    capacity,
+                                    &raw mut written,
+                                    &raw mut d
+                                ),
+                                771
+                            );
                             assert_eq!(text(&d.field), "out");
-                            assert_eq!(call(input.as_ptr(), input.len(), out.as_mut_ptr(), capacity, null_mut(), &raw mut d), 1283);
+                            assert_eq!(
+                                call(
+                                    input.as_ptr(),
+                                    input.len(),
+                                    out.as_mut_ptr(),
+                                    capacity,
+                                    null_mut(),
+                                    &raw mut d
+                                ),
+                                1283
+                            );
                             assert_eq!(text(&d.field), "written");
-                            assert_eq!(call(input.as_ptr(), input.len(), out.as_mut_ptr(), usize::MAX, &raw mut written, null_mut()), 769);
+                            assert_eq!(
+                                call(
+                                    input.as_ptr(),
+                                    input.len(),
+                                    out.as_mut_ptr(),
+                                    usize::MAX,
+                                    &raw mut written,
+                                    null_mut()
+                                ),
+                                769
+                            );
                             assert_eq!(out, saved);
                         }
                     }
@@ -916,13 +1035,26 @@ mod tests {
                 let count = (20 * float).next_multiple_of(core::mem::align_of::<usize>());
                 assert_eq!(offset_of!(F, count), count);
                 assert_eq!(offset_of!(F, references), count + size_of::<usize>());
-                assert_eq!(offset_of!(F, references_len), count + 2 * size_of::<usize>());
+                assert_eq!(
+                    offset_of!(F, references_len),
+                    count + 2 * size_of::<usize>()
+                );
                 assert_eq!(size_of::<F>(), count + 3 * size_of::<usize>());
             }
         };
     }
-    loader_tests!(loader_f64, f64, rm_materialsoptical_parse_formula, rm_materialsoptical_parse_tabulated);
-    loader_tests!(loader_f32, f32, rm_materialsoptical_parse_formula_f32, rm_materialsoptical_parse_tabulated_f32);
+    loader_tests!(
+        loader_f64,
+        f64,
+        rm_materialsoptical_parse_formula,
+        rm_materialsoptical_parse_tabulated
+    );
+    loader_tests!(
+        loader_f32,
+        f32,
+        rm_materialsoptical_parse_formula_f32,
+        rm_materialsoptical_parse_tabulated_f32
+    );
     #[test]
     fn optical_f64() {
         optical_tests!(f64, "../../tests/fixtures/values.tsv", "../../tests/data/optical_units.tsv";
