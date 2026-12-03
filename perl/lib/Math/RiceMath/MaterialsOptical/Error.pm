@@ -3,6 +3,8 @@ package Math::RiceMath::MaterialsOptical::Error;
 use strict;
 use warnings;
 
+use Carp qw(croak);
+
 use overload q{""} => \&message, fallback => 1;
 
 our $VERSION = '0.1.0';
@@ -23,7 +25,7 @@ sub new {
 
 sub throw {
     my ( $class, %args ) = @_;
-    die $class->new(%args);
+    croak $class->new(%args);
 }
 
 sub throw_status {
@@ -41,7 +43,7 @@ sub message {
     my ($self) = @_;
     my $text = $self->{kind_name} // 'error';
     $text .= " at argument $self->{position}" if defined $self->{position};
-    $text .= " ($self->{field})"              if length( $self->{field} // q{} );
+    $text .= " ($self->{field})"              if length( $self->{field}  // q{} );
     $text .= ": $self->{reason}"              if length( $self->{reason} // q{} );
     return $text;
 }
@@ -56,32 +58,32 @@ for my $name (@FIELDS) {
 {
 
     package Math::RiceMath::MaterialsOptical::Error::InvalidInput;
-    our @ISA = ('Math::RiceMath::MaterialsOptical::Error');
+    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
 }
 {
 
     package Math::RiceMath::MaterialsOptical::Error::NoValue;
-    our @ISA = ('Math::RiceMath::MaterialsOptical::Error');
+    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
 }
 {
 
     package Math::RiceMath::MaterialsOptical::Error::NullPointer;
-    our @ISA = ('Math::RiceMath::MaterialsOptical::Error');
+    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
 }
 {
 
     package Math::RiceMath::MaterialsOptical::Error::Panic;
-    our @ISA = ('Math::RiceMath::MaterialsOptical::Error');
+    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
 }
 {
 
     package Math::RiceMath::MaterialsOptical::Error::UnknownError;
-    our @ISA = ('Math::RiceMath::MaterialsOptical::Error');
+    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
 }
 {
 
     package Math::RiceMath::MaterialsOptical::Error::LibraryNotFound;
-    our @ISA = ('Math::RiceMath::MaterialsOptical::Error');
+    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
 }
 
 1;
