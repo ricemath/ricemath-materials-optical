@@ -513,66 +513,298 @@ mod tests {
         let code = call(&e, &raw mut out, &raw mut d);
         assert_eq!((code & 255, d.code), (1, code));
         assert!(code >= 256);
-        assert_eq!((text(&d.field), text(&d.reason)), (field, reason.to_string()));
+        assert_eq!(
+            (text(&d.field), text(&d.reason)),
+            (field, reason.to_string())
+        );
         assert_eq!(out, init);
         assert_eq!(call(&e, &raw mut out, null_mut()), code);
         let null_code = (out_pos + 1) * 256 + 3;
         assert_eq!(call(&a, null_mut(), &raw mut d), null_code);
-        assert_eq!((text(&d.field), text(&d.reason)), ("out".into(), "the pointer is null".into()));
+        assert_eq!(
+            (text(&d.field), text(&d.reason)),
+            ("out".into(), "the pointer is null".into())
+        );
         assert_eq!(call(&a, null_mut(), null_mut()), null_code);
         assert_eq!(out, init);
     }
     macro_rules! shape_c {
-        (s2, $f:ident) => { |a: &[_], o, d| { let [x, y] = a.try_into().unwrap(); unsafe { $f(x, y, o, d) } } };
-        (s3, $f:ident) => { |a: &[_], o, d| { let [x, y, z] = a.try_into().unwrap(); unsafe { $f(x, y, z, o, d) } } };
-        (s4, $f:ident) => { |a: &[_], o, d| { let [x, y, z, w] = a.try_into().unwrap(); unsafe { $f(x, y, z, w, o, d) } } };
-        (terms, $f:ident) => { |a: &[_], o, d| { let (h, r) = a.split_at(2); let v = pair_rows(r); unsafe { $f(*h.first().unwrap(), *h.last().unwrap(), v.as_ptr(), v.len(), o, d) } } };
-        (arr4, $f:ident) => { |a: &[_], o, d| { let (h, r) = a.split_at(1); let c: &[_; 4] = r.try_into().unwrap(); unsafe { $f(*h.first().unwrap(), c, o, d) } } };
-        (arr6, $f:ident) => { |a: &[_], o, d| { let (h, r) = a.split_at(1); let c: &[_; 6] = r.try_into().unwrap(); unsafe { $f(*h.first().unwrap(), c, o, d) } } };
+        (s2, $f:ident) => {
+            |a: &[_], o, d| {
+                let [x, y] = a.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(x, y, o, d) }
+            }
+        };
+        (s3, $f:ident) => {
+            |a: &[_], o, d| {
+                let [x, y, z] = a.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(x, y, z, o, d) }
+            }
+        };
+        (s4, $f:ident) => {
+            |a: &[_], o, d| {
+                let [x, y, z, w] = a.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(x, y, z, w, o, d) }
+            }
+        };
+        (terms, $f:ident) => {
+            |a: &[_], o, d| {
+                let (h, r) = a.split_at(2);
+                let v = pair_rows(r);
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe {
+                    $f(
+                        *h.first().unwrap(),
+                        *h.last().unwrap(),
+                        v.as_ptr(),
+                        v.len(),
+                        o,
+                        d,
+                    )
+                }
+            }
+        };
+        (arr4, $f:ident) => {
+            |a: &[_], o, d| {
+                let (h, r) = a.split_at(1);
+                let c: &[_; 4] = r.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(*h.first().unwrap(), c, o, d) }
+            }
+        };
+        (arr6, $f:ident) => {
+            |a: &[_], o, d| {
+                let (h, r) = a.split_at(1);
+                let c: &[_; 6] = r.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(*h.first().unwrap(), c, o, d) }
+            }
+        };
     }
     macro_rules! shape_core {
-        (s2, $f:path) => { |a: &[_]| { let [x, y] = a.try_into().unwrap(); $f(x, y) } };
-        (s3, $f:path) => { |a: &[_]| { let [x, y, z] = a.try_into().unwrap(); $f(x, y, z) } };
-        (s4, $f:path) => { |a: &[_]| { let [x, y, z, w] = a.try_into().unwrap(); $f(x, y, z, w) } };
-        (terms, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(2); $f(*h.first().unwrap(), *h.last().unwrap(), &pair_rows(r)) } };
-        (arr4, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(1); $f(*h.first().unwrap(), r.try_into().unwrap()) } };
-        (arr6, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(1); $f(*h.first().unwrap(), r.try_into().unwrap()) } };
+        (s2, $f:path) => {
+            |a: &[_]| {
+                let [x, y] = a.try_into().unwrap();
+                $f(x, y)
+            }
+        };
+        (s3, $f:path) => {
+            |a: &[_]| {
+                let [x, y, z] = a.try_into().unwrap();
+                $f(x, y, z)
+            }
+        };
+        (s4, $f:path) => {
+            |a: &[_]| {
+                let [x, y, z, w] = a.try_into().unwrap();
+                $f(x, y, z, w)
+            }
+        };
+        (terms, $f:path) => {
+            |a: &[_]| {
+                let (h, r) = a.split_at(2);
+                $f(*h.first().unwrap(), *h.last().unwrap(), &pair_rows(r))
+            }
+        };
+        (arr4, $f:path) => {
+            |a: &[_]| {
+                let (h, r) = a.split_at(1);
+                $f(*h.first().unwrap(), r.try_into().unwrap())
+            }
+        };
+        (arr6, $f:path) => {
+            |a: &[_]| {
+                let (h, r) = a.split_at(1);
+                $f(*h.first().unwrap(), r.try_into().unwrap())
+            }
+        };
     }
     macro_rules! case {
         ($name:ident, $core:path, $kind:ident, $pos:literal, $init:expr, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
             #[test]
             fn $name() {
-                exercise::<f64, _>(include_str!($file), stringify!($name), $pos, $init, shape_core!($kind, $core), shape_c!($kind, $c64));
-                exercise::<f32, _>(include_str!($file32), stringify!($name), $pos, $init, shape_core!($kind, $core), shape_c!($kind, $c32));
+                exercise::<f64, _>(
+                    include_str!($file),
+                    stringify!($name),
+                    $pos,
+                    $init,
+                    shape_core!($kind, $core),
+                    shape_c!($kind, $c64),
+                );
+                exercise::<f32, _>(
+                    include_str!($file32),
+                    stringify!($name),
+                    $pos,
+                    $init,
+                    shape_core!($kind, $core),
+                    shape_c!($kind, $c32),
+                );
             }
         };
     }
     macro_rules! values {
         ($name:ident, $kind:ident, $pos:literal, $c64:ident, $c32:ident) => {
-            case!($name, optical::$name, $kind, $pos, 17.0, "../../tests/fixtures/values.tsv", "../../tests/fixtures/values_f32.tsv", $c64, $c32);
+            case!(
+                $name,
+                optical::$name,
+                $kind,
+                $pos,
+                17.0,
+                "../../tests/fixtures/values.tsv",
+                "../../tests/fixtures/values_f32.tsv",
+                $c64,
+                $c32
+            );
         };
     }
     macro_rules! values3 {
         ($name:ident, $core:path, $kind:ident, $pos:literal, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
-            case!($name, $core, $kind, $pos, [17.0, 19.0, 23.0], $file, $file32, $c64, $c32);
+            case!(
+                $name,
+                $core,
+                $kind,
+                $pos,
+                [17.0, 19.0, 23.0],
+                $file,
+                $file32,
+                $c64,
+                $c32
+            );
         };
     }
-    values!(cauchy, terms, 4, rm_materialsoptical_cauchy, rm_materialsoptical_cauchy_f32);
-    values!(conrady, s4, 4, rm_materialsoptical_conrady, rm_materialsoptical_conrady_f32);
-    values!(herzberger, arr6, 2, rm_materialsoptical_herzberger, rm_materialsoptical_herzberger_f32);
-    values!(group_index, s3, 3, rm_materialsoptical_group_index, rm_materialsoptical_group_index_f32);
-    values!(group_velocity_dispersion, s2, 2, rm_materialsoptical_group_velocity_dispersion, rm_materialsoptical_group_velocity_dispersion_f32);
-    values!(dispersion_parameter, s2, 2, rm_materialsoptical_dispersion_parameter, rm_materialsoptical_dispersion_parameter_f32);
-    values!(abbe_number, s3, 3, rm_materialsoptical_abbe_number, rm_materialsoptical_abbe_number_f32);
-    values!(gas, terms, 4, rm_materialsoptical_gas, rm_materialsoptical_gas_f32);
-    values!(retro, arr4, 2, rm_materialsoptical_retro, rm_materialsoptical_retro_f32);
-    values!(exotic, arr6, 2, rm_materialsoptical_exotic, rm_materialsoptical_exotic_f32);
-    values3!(cauchy_derivatives, optical::cauchy::cauchy_derivatives, terms, 4, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_cauchy_derivatives, rm_materialsoptical_cauchy_derivatives_f32);
-    values3!(conrady_derivatives, optical::cauchy::conrady_derivatives, s4, 4, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_conrady_derivatives, rm_materialsoptical_conrady_derivatives_f32);
-    values3!(herzberger_derivatives, optical::cauchy::herzberger_derivatives, arr6, 2, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_herzberger_derivatives, rm_materialsoptical_herzberger_derivatives_f32);
-    values3!(gas_derivatives, optical::forms::gas_derivatives, terms, 4, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32);
-    values3!(retro_derivatives, optical::forms::retro_derivatives, arr4, 2, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32);
-    values3!(exotic_derivatives, optical::forms::exotic_derivatives, arr6, 2, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32);
+    values!(
+        cauchy,
+        terms,
+        4,
+        rm_materialsoptical_cauchy,
+        rm_materialsoptical_cauchy_f32
+    );
+    values!(
+        conrady,
+        s4,
+        4,
+        rm_materialsoptical_conrady,
+        rm_materialsoptical_conrady_f32
+    );
+    values!(
+        herzberger,
+        arr6,
+        2,
+        rm_materialsoptical_herzberger,
+        rm_materialsoptical_herzberger_f32
+    );
+    values!(
+        group_index,
+        s3,
+        3,
+        rm_materialsoptical_group_index,
+        rm_materialsoptical_group_index_f32
+    );
+    values!(
+        group_velocity_dispersion,
+        s2,
+        2,
+        rm_materialsoptical_group_velocity_dispersion,
+        rm_materialsoptical_group_velocity_dispersion_f32
+    );
+    values!(
+        dispersion_parameter,
+        s2,
+        2,
+        rm_materialsoptical_dispersion_parameter,
+        rm_materialsoptical_dispersion_parameter_f32
+    );
+    values!(
+        abbe_number,
+        s3,
+        3,
+        rm_materialsoptical_abbe_number,
+        rm_materialsoptical_abbe_number_f32
+    );
+    values!(
+        gas,
+        terms,
+        4,
+        rm_materialsoptical_gas,
+        rm_materialsoptical_gas_f32
+    );
+    values!(
+        retro,
+        arr4,
+        2,
+        rm_materialsoptical_retro,
+        rm_materialsoptical_retro_f32
+    );
+    values!(
+        exotic,
+        arr6,
+        2,
+        rm_materialsoptical_exotic,
+        rm_materialsoptical_exotic_f32
+    );
+    values3!(
+        cauchy_derivatives,
+        optical::cauchy::cauchy_derivatives,
+        terms,
+        4,
+        "../../tests/data/cauchy_derivatives.tsv",
+        "../../tests/data/cauchy_derivatives_f32.tsv",
+        rm_materialsoptical_cauchy_derivatives,
+        rm_materialsoptical_cauchy_derivatives_f32
+    );
+    values3!(
+        conrady_derivatives,
+        optical::cauchy::conrady_derivatives,
+        s4,
+        4,
+        "../../tests/data/cauchy_derivatives.tsv",
+        "../../tests/data/cauchy_derivatives_f32.tsv",
+        rm_materialsoptical_conrady_derivatives,
+        rm_materialsoptical_conrady_derivatives_f32
+    );
+    values3!(
+        herzberger_derivatives,
+        optical::cauchy::herzberger_derivatives,
+        arr6,
+        2,
+        "../../tests/data/cauchy_derivatives.tsv",
+        "../../tests/data/cauchy_derivatives_f32.tsv",
+        rm_materialsoptical_herzberger_derivatives,
+        rm_materialsoptical_herzberger_derivatives_f32
+    );
+    values3!(
+        gas_derivatives,
+        optical::forms::gas_derivatives,
+        terms,
+        4,
+        "../../tests/data/forms_derivatives.tsv",
+        "../../tests/data/forms_derivatives_f32.tsv",
+        rm_materialsoptical_gas_derivatives,
+        rm_materialsoptical_gas_derivatives_f32
+    );
+    values3!(
+        retro_derivatives,
+        optical::forms::retro_derivatives,
+        arr4,
+        2,
+        "../../tests/data/forms_derivatives.tsv",
+        "../../tests/data/forms_derivatives_f32.tsv",
+        rm_materialsoptical_retro_derivatives,
+        rm_materialsoptical_retro_derivatives_f32
+    );
+    values3!(
+        exotic_derivatives,
+        optical::forms::exotic_derivatives,
+        arr6,
+        2,
+        "../../tests/data/forms_derivatives.tsv",
+        "../../tests/data/forms_derivatives_f32.tsv",
+        rm_materialsoptical_exotic_derivatives,
+        rm_materialsoptical_exotic_derivatives_f32
+    );
     #[test]
     fn layouts_of_new_outputs() {
         assert_eq!(size_of::<[f64; 3]>(), 24);
