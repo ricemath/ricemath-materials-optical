@@ -91,36 +91,40 @@ sub _record_arg {
     my ( $ctx, $f32, $arg, $value ) = @_;
     my $class = 'Math::RiceMath::MaterialsOptical::FFI::'
         . ( $arg eq 'eps' ? 'Complex' . ( $f32 ? '_f32' : q{} ) : 'Material' );
-    my $record = $class->new;
-    push @{ $ctx->{records} }, $record;
+    my $entry = $class->new;
+    push @{ $ctx->{records} }, $entry;
     if ( $arg eq 'eps' ) {
-        $record->$_( $value->{$_} ) for qw(re im);
-        return $record;
+        $entry->$_( $value->{$_} ) for qw(re im);
+        return $entry;
     }
     for my $field (qw(name references)) {
         my $text = $value->{$field};
         utf8::encode($text) if utf8::is_utf8($text);
-        $record->$field( _buffer( $ctx, $text . "\0" ) );
+        $entry->$field( _buffer( $ctx, $text . "\0" ) );
         my $len = $field . '_len';
-        $record->$len( length $text );
+        $entry->$len( length $text );
     }
-    $record->formula( $value->{formula} );
-    $record->range_um( $value->{range_um} );
-    $record->coefficients( _buffer( $ctx, pack 'd*', @{ $value->{coefficients} } ) );
-    $record->coefficients_len( scalar @{ $value->{coefficients} } );
-    return $record;
+    $entry->formula( $value->{formula} );
+    $entry->range_um( $value->{range_um} );
+    $entry->coefficients( _buffer( $ctx, pack 'd*', @{ $value->{coefficients} } ) );
+    $entry->coefficients_len( scalar @{ $value->{coefficients} } );
+    return $entry;
 }
 
 sub _material_result {
     my ($out) = @_;
-    return undef if !$out->present;
+    return if !$out->present;
+    my %texts;
+    for my $field (qw(name references)) {
+        my $len = $field . '_len';
+        $texts{$field} = buffer_to_scalar( $out->$field, $out->$len );
+    }
     return {
         formula      => $out->formula,
         range_um     => $out->range_um,
         coefficients =>
             [ unpack 'd*', buffer_to_scalar( $out->coefficients, 8 * $out->coefficients_len ) ],
-        map { my $len = $_ . '_len'; $_ => buffer_to_scalar( $out->$_, $out->$len ) }
-            qw(name references)
+        %texts
     };
 }
 
