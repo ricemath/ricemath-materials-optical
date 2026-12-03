@@ -5,3 +5,5 @@ Keep the existing API and fixture data unchanged; launcher handles commits.
 Read boundary implementation and header; preparing a table of exact C signatures and a gate comparison that fails before the example exists.
 Gate comparison first failed on the missing example as intended; added the example, public text additions, and the API document with 46 paired rows plus three helpers.
 Static and shared example output matches the captured document block; strict GCC C lint passes. Changed one expected number: gate step failed with exit 1; restored the block. Commit-message note: negative comparison verified.
+Full gate passed fixture/spec checks, formatting and clippy so far. Confirmed 95 declarations are covered in the document and the example has 39 lines; waiting for remaining gate checks.
+Full gate caught clang-tidy requiring braces around if bodies; added braces without changing behavior (45 lines). Re-running the full gate.
