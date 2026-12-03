@@ -645,166 +645,43 @@ mod tests {
             }
         };
     }
+    // Register each shape once; case! applies the same boundary checks to both float widths.
     macro_rules! values {
-        ($name:ident, $kind:ident, $pos:literal, $c64:ident, $c32:ident) => {
-            case!(
-                $name,
-                optical::$name,
-                $kind,
-                $pos,
-                17.0,
-                "../../tests/fixtures/values.tsv",
-                "../../tests/fixtures/values_f32.tsv",
-                $c64,
-                $c32
-            );
+        ($($name:ident, $kind:ident, $pos:literal, $c64:ident, $c32:ident);+ $(;)?) => {
+            $(case!($name, optical::$name, $kind, $pos, 17.0,
+                "../../tests/fixtures/values.tsv", "../../tests/fixtures/values_f32.tsv",
+                $c64, $c32);)+
         };
     }
-    macro_rules! values3 {
-        ($name:ident, $core:path, $kind:ident, $pos:literal, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
-            case!(
-                $name,
-                $core,
-                $kind,
-                $pos,
-                [17.0, 19.0, 23.0],
-                $file,
-                $file32,
-                $c64,
-                $c32
-            );
+    macro_rules! derivatives {
+        ($module:ident, $file:literal, $file32:literal;
+            $($name:ident, $kind:ident, $pos:literal, $c64:ident, $c32:ident);+ $(;)?) => {
+            $(case!($name, optical::$module::$name, $kind, $pos, [17.0, 19.0, 23.0],
+                $file, $file32, $c64, $c32);)+
         };
     }
-    values!(
-        cauchy,
-        terms,
-        4,
-        rm_materialsoptical_cauchy,
-        rm_materialsoptical_cauchy_f32
-    );
-    values!(
-        conrady,
-        s4,
-        4,
-        rm_materialsoptical_conrady,
-        rm_materialsoptical_conrady_f32
-    );
-    values!(
-        herzberger,
-        arr6,
-        2,
-        rm_materialsoptical_herzberger,
-        rm_materialsoptical_herzberger_f32
-    );
-    values!(
-        group_index,
-        s3,
-        3,
-        rm_materialsoptical_group_index,
-        rm_materialsoptical_group_index_f32
-    );
-    values!(
-        group_velocity_dispersion,
-        s2,
-        2,
-        rm_materialsoptical_group_velocity_dispersion,
-        rm_materialsoptical_group_velocity_dispersion_f32
-    );
-    values!(
-        dispersion_parameter,
-        s2,
-        2,
-        rm_materialsoptical_dispersion_parameter,
-        rm_materialsoptical_dispersion_parameter_f32
-    );
-    values!(
-        abbe_number,
-        s3,
-        3,
-        rm_materialsoptical_abbe_number,
-        rm_materialsoptical_abbe_number_f32
-    );
-    values!(
-        gas,
-        terms,
-        4,
-        rm_materialsoptical_gas,
-        rm_materialsoptical_gas_f32
-    );
-    values!(
-        retro,
-        arr4,
-        2,
-        rm_materialsoptical_retro,
-        rm_materialsoptical_retro_f32
-    );
-    values!(
-        exotic,
-        arr6,
-        2,
-        rm_materialsoptical_exotic,
-        rm_materialsoptical_exotic_f32
-    );
-    values3!(
-        cauchy_derivatives,
-        optical::cauchy::cauchy_derivatives,
-        terms,
-        4,
-        "../../tests/data/cauchy_derivatives.tsv",
-        "../../tests/data/cauchy_derivatives_f32.tsv",
-        rm_materialsoptical_cauchy_derivatives,
-        rm_materialsoptical_cauchy_derivatives_f32
-    );
-    values3!(
-        conrady_derivatives,
-        optical::cauchy::conrady_derivatives,
-        s4,
-        4,
-        "../../tests/data/cauchy_derivatives.tsv",
-        "../../tests/data/cauchy_derivatives_f32.tsv",
-        rm_materialsoptical_conrady_derivatives,
-        rm_materialsoptical_conrady_derivatives_f32
-    );
-    values3!(
-        herzberger_derivatives,
-        optical::cauchy::herzberger_derivatives,
-        arr6,
-        2,
-        "../../tests/data/cauchy_derivatives.tsv",
-        "../../tests/data/cauchy_derivatives_f32.tsv",
-        rm_materialsoptical_herzberger_derivatives,
-        rm_materialsoptical_herzberger_derivatives_f32
-    );
-    values3!(
-        gas_derivatives,
-        optical::forms::gas_derivatives,
-        terms,
-        4,
-        "../../tests/data/forms_derivatives.tsv",
-        "../../tests/data/forms_derivatives_f32.tsv",
-        rm_materialsoptical_gas_derivatives,
-        rm_materialsoptical_gas_derivatives_f32
-    );
-    values3!(
-        retro_derivatives,
-        optical::forms::retro_derivatives,
-        arr4,
-        2,
-        "../../tests/data/forms_derivatives.tsv",
-        "../../tests/data/forms_derivatives_f32.tsv",
-        rm_materialsoptical_retro_derivatives,
-        rm_materialsoptical_retro_derivatives_f32
-    );
-    values3!(
-        exotic_derivatives,
-        optical::forms::exotic_derivatives,
-        arr6,
-        2,
-        "../../tests/data/forms_derivatives.tsv",
-        "../../tests/data/forms_derivatives_f32.tsv",
-        rm_materialsoptical_exotic_derivatives,
-        rm_materialsoptical_exotic_derivatives_f32
-    );
+    values! {
+        cauchy, terms, 4, rm_materialsoptical_cauchy, rm_materialsoptical_cauchy_f32;
+        conrady, s4, 4, rm_materialsoptical_conrady, rm_materialsoptical_conrady_f32;
+        herzberger, arr6, 2, rm_materialsoptical_herzberger, rm_materialsoptical_herzberger_f32;
+        group_index, s3, 3, rm_materialsoptical_group_index, rm_materialsoptical_group_index_f32;
+        group_velocity_dispersion, s2, 2, rm_materialsoptical_group_velocity_dispersion, rm_materialsoptical_group_velocity_dispersion_f32;
+        dispersion_parameter, s2, 2, rm_materialsoptical_dispersion_parameter, rm_materialsoptical_dispersion_parameter_f32;
+        abbe_number, s3, 3, rm_materialsoptical_abbe_number, rm_materialsoptical_abbe_number_f32;
+        gas, terms, 4, rm_materialsoptical_gas, rm_materialsoptical_gas_f32;
+        retro, arr4, 2, rm_materialsoptical_retro, rm_materialsoptical_retro_f32;
+        exotic, arr6, 2, rm_materialsoptical_exotic, rm_materialsoptical_exotic_f32;
+    }
+    derivatives! { cauchy, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv";
+        cauchy_derivatives, terms, 4, rm_materialsoptical_cauchy_derivatives, rm_materialsoptical_cauchy_derivatives_f32;
+        conrady_derivatives, s4, 4, rm_materialsoptical_conrady_derivatives, rm_materialsoptical_conrady_derivatives_f32;
+        herzberger_derivatives, arr6, 2, rm_materialsoptical_herzberger_derivatives, rm_materialsoptical_herzberger_derivatives_f32;
+    }
+    derivatives! { forms, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv";
+        gas_derivatives, terms, 4, rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32;
+        retro_derivatives, arr4, 2, rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32;
+        exotic_derivatives, arr6, 2, rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32;
+    }
     #[test]
     fn layouts_of_new_outputs() {
         assert_eq!(size_of::<[f64; 3]>(), 24);
