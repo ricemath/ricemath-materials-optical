@@ -8,3 +8,4 @@ Focused replay passed 177 assertions using cached local Perl packages. Replaced 
 Perlcritic now passes for all scoped modules and tests. The compact test checks exposed fixed-string NUL padding after a simplification; restoring text trimming before the full gate. No fixtures or tooling files changed.
 All 181 Perl assertions and scoped perlcritic checks pass. The full gate is running with cached dependencies; trimming the last few added lines to satisfy the strict size cap.
 The Perl changes now add 387 lines against part 1 (below 400); 181 assertions and all scoped lint checks pass. First gate hit a read-only Go cache; rerunning with writable caches under target/ and no configuration edits.
+Final verification: scoped Perl syntax, POD, perlcritic and perltidy checks pass; prove passes all 181 assertions. Full gate completed successfully with GATE GREEN. Implementation changes remain in perl/; this required notes file is the sole documentation addition.
