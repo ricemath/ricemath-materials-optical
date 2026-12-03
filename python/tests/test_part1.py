@@ -80,7 +80,7 @@ def test_interface() -> None:
     tree = ast.parse((ROOT / "python/ricemath_materials_optical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     aliases = {
-        n.targets[0].id
+        n.targets[0].id: n.value
         for n in tree.body
         if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
     }
@@ -92,7 +92,8 @@ def test_interface() -> None:
         same(fn.__name__, name)
         same(fn.__signature__, inspect.signature(fn))
         same(fn.__doc__, f"Call {name}; lambda_ denotes wavelength.")
-    same(set(api.__all__) - functions.keys() - aliases, set())
+    same(set(api.__all__) - functions.keys() - aliases.keys(), set())
+    same(set(api.__all__), set(ast.literal_eval(aliases["__all__"])))
     for name in _native.FIXED:
         fn = getattr(_native.LIB, _native.PREFIX + name)
         same(fn.argtypes, [] if name == "version" else [_native.ct.c_int32])
