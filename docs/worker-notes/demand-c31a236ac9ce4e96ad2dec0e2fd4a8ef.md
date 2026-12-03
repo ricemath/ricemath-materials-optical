@@ -6,3 +6,4 @@ Added the Example section and copied output from the built module. Focused gate 
 Documentation checks pass: all four required sections, one expected-output marker, and an example below 40 lines. Full gate has passed fixture, spec, formatting, Clippy, and lint checks; Rust tests are running.
 Workspace Rust tests and doctests passed; the generated validation report matches. The full gate is now building and testing no_std mode. No implementation or wrapper changes are needed.
 The no_std tests, rustdoc checks, and microcontroller build passed. The full gate has reached the existing Go checks, followed by C and WebAssembly validation.
+First full gate stopped at Staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in task-specific /tmp directories; no gate or implementation changes are needed.
