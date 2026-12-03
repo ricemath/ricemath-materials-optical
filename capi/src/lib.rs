@@ -424,7 +424,6 @@ export!("Exotic form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsop
     // SAFETY: run checked null; the caller guarantees six readable values.
     optical::forms::exotic_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
 });
-/// Borrow a UTF-8 input after checking the byte length.
 unsafe fn input_text<'a>(p: *const u8, n: usize) -> Result<&'a str, Error> {
     if n > isize::MAX.unsigned_abs() {
         return Err(Error::InvalidInput {
@@ -439,7 +438,6 @@ unsafe fn input_text<'a>(p: *const u8, n: usize) -> Result<&'a str, Error> {
         reason: "must be valid UTF-8",
     })
 }
-/// Validate buffer length before borrowing it; core validates the full text before writing rows.
 unsafe fn load_table<T: optical::Float>(
     text: &str,
     out: *mut [T; 3],
@@ -809,7 +807,7 @@ mod tests {
     }
     macro_rules! optical_tests {
         ($t:ty, $file:literal, $units:literal; $($name:ident, $fun:ident, $shape:ident, $pos:literal);+ $(;)?) => {
-            $(exercise::<$t, _>(&[include_str!($file), include_str!($units)].join("\n"), stringify!($name), $pos,
+            $(#[test] fn $name() { exercise::<$t, _>(&[include_str!($file), include_str!($units)].join("\n"), stringify!($name), $pos,
                 Default::default(), optical_core!($shape, $name), optical_call!($shape, $fun));
                 let a: Vec<$t> = vec![-1.0; $pos + usize::from(stringify!($shape) == "z1")];
                 let err = optical_core!($shape, $name)(&a).unwrap_err();
@@ -817,7 +815,7 @@ mod tests {
                 let mut d = D::default();
                 assert_eq!(optical_call!($shape, $fun)(&a, &raw mut out, &raw mut d), 257);
                 assert_eq!(d, fault_of(&err, &[&["eps", "n", "k", "lambda_um", "energy_ev", "alpha", "wavenumber_per_cm", "frequency_thz"]]).detail());
-            )+
+            })+
         };
     }
     macro_rules! optical_core {
@@ -1047,8 +1045,8 @@ mod tests {
         rm_materialsoptical_parse_formula_f32,
         rm_materialsoptical_parse_tabulated_f32
     );
-    #[test]
-    fn optical_f64() {
+    mod optical_f64 {
+        use super::*;
         optical_tests!(f64, "../../tests/fixtures/values.tsv", "../../tests/data/optical_units.tsv";
             nk_from_permittivity, rm_materialsoptical_nk_from_permittivity, z1, 1;
             permittivity_from_nk, rm_materialsoptical_permittivity_from_nk, z2, 2;
@@ -1062,8 +1060,8 @@ mod tests {
             wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um, s1, 1;
         );
     }
-    #[test]
-    fn optical_f32() {
+    mod optical_f32 {
+        use super::*;
         optical_tests!(f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/optical_units_f32.tsv";
             nk_from_permittivity, rm_materialsoptical_nk_from_permittivity_f32, z1, 1;
             permittivity_from_nk, rm_materialsoptical_permittivity_from_nk_f32, z2, 2;
