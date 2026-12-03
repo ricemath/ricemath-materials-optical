@@ -15,8 +15,22 @@ Perl 5.20 or later is required. Tests use Test2::V0.
 
 ## Setup
 
-Install FFI::Platypus and Test2::V0 in your Perl environment first. With Cargo and
-the repository's locked dependencies available, run from the repository root:
+Install FFI::Platypus and Test2::V0 in the same Perl environment used by the gate.
+Verify that Perl can load the dependencies, including the buffer module shipped
+with FFI::Platypus, before running the example or gate:
+
+```sh
+perl -MFFI::Platypus=2.00 -MFFI::Platypus::Buffer -MTest2::V0 -e1
+```
+
+For modules installed in a custom directory, include that directory in `PERL5LIB`
+for both this check and the gate. A `Can't locate` error means that a prerequisite
+is missing from that Perl environment. The gate's syntax checks load the binding
+before its optional test-dependency checks, so those later checks do not skip a
+missing runtime dependency.
+
+With Cargo and the repository's locked dependencies available, run from the
+repository root:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-materials-optical-capi
