@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/materials-optical",
+  "version": "0.1.0",
+  "description": "JavaScript wrapper of the optical materials WebAssembly module",
+  "private": true,
+  "type": "module",
+  "main": "materials-optical.js",
+  "types": "materials-optical.d.ts",
+  "exports": {
+    ".": {
+      "types": "./materials-optical.d.ts",
+      "default": "./materials-optical.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
