@@ -491,7 +491,7 @@ mod tests {
         name: &str,
         out_pos: i32,
         init: O,
-        core: impl Fn(&[T]) -> Result<O, Error>,
+        evaluate_core: impl Fn(&[T]) -> Result<O, Error>,
         call: impl Fn(&[T], *mut O, *mut D) -> i32,
     ) where
         T: core::str::FromStr,
@@ -499,14 +499,14 @@ mod tests {
         O: Bits + Copy + PartialEq + core::fmt::Debug,
     {
         let (a, _) = fixture_args::<T>(src, name, false);
-        let want = core(&a).unwrap();
+        let want = evaluate_core(&a).unwrap();
         let mut out = init;
         let mut d = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
         assert_eq!(call(&a, &raw mut out, &raw mut d), 0);
         assert_eq!(out.bits(), want.bits());
         assert_eq!(d, D::default());
         let (e, field) = fixture_args::<T>(src, name, true);
-        let Err(Error::InvalidInput { reason, .. }) = core(&e) else {
+        let Err(Error::InvalidInput { reason, .. }) = evaluate_core(&e) else {
             panic!("the error row must fail");
         };
         let mut out = init;
