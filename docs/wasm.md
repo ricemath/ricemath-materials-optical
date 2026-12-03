@@ -12,7 +12,7 @@ the detail record of the C library `capi/`. The crate is not published.
 | 2 | The other calls (function numbers 19 to 45) | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | Final document and example | open |
+| 5 | Final document and example | done |
 
 ## Module ABI
 
@@ -150,6 +150,31 @@ try {
   if (e instanceof MaterialsOpticalError) console.log(e.status, e.code); // 100 bad_call
 }
 ```
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then:
+
+```sh
+cargo build --release -p ricemath-materials-optical-wasm --target wasm32-unknown-unknown
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_materials_optical_wasm.wasm`.
+
+## Use from Node
+
+Import `load` from `wasm/js/materials-optical.js`, read the `.wasm` file, and pass its bytes to
+`load`. Then call the members of `f64` or `f32`, for example `m.f64.photonEnergyEv(0.55)`. A failed
+call throws `MaterialsOpticalError`.
+
+## Rules
+
+- Use one module instance per thread; the instance keeps one argument area and one result list.
+- The module has no import: instantiate it with an empty import object.
+- `f32` calls round each float argument to `f32`; results are widened to `f64`.
+- A list is limited to 16777216 values; above it the status is 100 (`bad_call`).
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `MaterialsOpticalError`.
+- The package `@ricemath/materials-optical` is private and is not published.
 
 ## Tests and proof of equal bits
 
