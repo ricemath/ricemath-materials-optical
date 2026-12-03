@@ -221,6 +221,7 @@ Key prefix `MATOPT-`.
 | BUILT-IN-MATERIALS | `materials` | FORMULA-DISPATCH |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -8 | C library (`capi/`), 95 C functions, boundary and replay tests, thread test, document and checked example | Rust function rows |
 
 The nine function rows without a dependency edit disjoint files and run in parallel. Only the seed
 and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed and the release row edit
