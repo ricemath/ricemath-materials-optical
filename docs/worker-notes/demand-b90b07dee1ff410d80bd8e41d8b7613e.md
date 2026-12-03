@@ -2,3 +2,4 @@ Plan: add workspace member wasm/ (plain C ABI, thread_local state), the 19 calls
 Function numbers follow the export lines of capi/src/lib.rs (46); numbers 19 and up answer BadCall (100) until part 2.
 Core functions without a C export: none found among the root re-exports, so the count test is 46 + 0.
 Tests are native unit tests in wasm/src/lib.rs; expected values come from calling the core directly.
+- 2026-12-03T14:09:22Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: AGENTS.md, Cargo.toml, docs/worker-notes/demand-b90b07dee1ff410d80bd8e41d8b7613e.md, wasm/Cargo.toml.
