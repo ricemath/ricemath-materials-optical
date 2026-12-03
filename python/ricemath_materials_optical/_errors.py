@@ -24,13 +24,13 @@ class MaterialsOpticalError(Exception):
 
 
 _CLASSES = [MaterialsOpticalError]
-for _name, _base in (
-    ("InvalidInputError", ValueError),
-    ("NoValueError", ArithmeticError),
-    ("NullPointerError", Exception),
-    ("PanicError", Exception),
-    ("UnknownError", Exception),
+_NAMES = "InvalidInput NoValue NullPointer Panic Unknown"
+for _name, _base in zip(
+    _NAMES.split(),
+    (ValueError, ArithmeticError, Exception, Exception, Exception),
+    strict=True,
 ):
+    _name += "Error"
     _class = type(_name, (MaterialsOpticalError, _base), {"__doc__": f"C {_name} failure."})
     globals()[_name] = _class
     _CLASSES.append(_class)
