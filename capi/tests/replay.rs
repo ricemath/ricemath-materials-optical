@@ -59,6 +59,39 @@ impl Bits for M {
         .concat()
     }
 }
+macro_rules! reference_layouts {
+    () => {
+        fn complex<T>(z: optical::Complex<T>) -> Z<T> {
+            Z { re: z.re, im: z.im }
+        }
+        fn formula<T>(e: optical::loader::FormulaEntry<'_, T>) -> F<T> {
+            F {
+                formula: e.formula,
+                range_um: e.range_um,
+                coefficients: e.coefficients,
+                count: e.count,
+                references: e.references.as_ptr(),
+                references_len: e.references.len(),
+            }
+        }
+        fn material(m: Option<&optical::materials::Material>) -> M {
+            m.map_or_else(M::default, |m| M {
+                present: 1,
+                value: capi::RmMaterialsopticalMaterial {
+                    name: m.name.as_ptr(),
+                    name_len: m.name.len(),
+                    formula: m.formula,
+                    coefficients: m.coefficients.as_ptr(),
+                    coefficients_len: m.coefficients.len(),
+                    range_um: m.range_um,
+                    references: m.references.as_ptr(),
+                    references_len: m.references.len(),
+                },
+            })
+        }
+    };
+}
+reference_layouts!();
 fn text(chars: &[c_char]) -> String {
     String::from_utf8(
         chars
@@ -155,7 +188,7 @@ macro_rules! initial {
 macro_rules! functions {
     ($name:expr, $t:ty, $precision:ident, $a:ident, $s:ident, $o:ident, $d:ident) => {
         match $name {
-            "brendel_bormann" => case!($t, $precision, $a, $s, $o, $d; brendel_bormann, rm_materialsoptical_brendel_bormann, rm_materialsoptical_brendel_bormann_f32, complex; [let rows: Vec<[$t; 4]> = $a[4..].chunks_exact(4).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], $a[2], $a[3], &rows); ($a[0], $a[1], $a[2], $a[3], rows.as_ptr(), rows.len()); [("omega", 1), ("omega_p", 2), ("f0", 3), ("gamma0", 4), ("oscillators", 5), ("oscillators_len", 6)] .map(Z::from)),
+            "brendel_bormann" => case!($t, $precision, $a, $s, $o, $d; brendel_bormann, rm_materialsoptical_brendel_bormann, rm_materialsoptical_brendel_bormann_f32, complex; [let rows: Vec<[$t; 4]> = $a[4..].chunks_exact(4).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], $a[2], $a[3], &rows); ($a[0], $a[1], $a[2], $a[3], rows.as_ptr(), rows.len()); [("omega", 1), ("omega_p", 2), ("f0", 3), ("gamma0", 4), ("oscillators", 5), ("oscillators_len", 6)] .map(complex)),
             "cauchy" => case!($t, $precision, $a, $s, $o, $d; cauchy, rm_materialsoptical_cauchy, rm_materialsoptical_cauchy_f32, out; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("lambda", 1), ("a", 2), ("terms", 3), ("terms_len", 4)] ),
             "conrady" => case!($t, $precision, $a, $s, $o, $d; conrady, rm_materialsoptical_conrady, rm_materialsoptical_conrady_f32, out; []; ($a[0], $a[1], $a[2], $a[3]); ($a[0], $a[1], $a[2], $a[3]); [("lambda", 1), ("a", 2), ("b", 3), ("c", 4)] ),
             "herzberger" => case!($t, $precision, $a, $s, $o, $d; herzberger, rm_materialsoptical_herzberger, rm_materialsoptical_herzberger_f32, out; [let rows: [$t; 6] = $a[1..].try_into().unwrap();]; ($a[0], &rows); ($a[0], &raw const rows); [("lambda", 1), ("c", 2)] ),
@@ -172,8 +205,8 @@ macro_rules! functions {
             "gas_derivatives" => case!($t, $precision, $a, $s, $o, $d; forms::gas_derivatives, rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32, out3; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("lambda", 1), ("a", 2), ("terms", 3), ("terms_len", 4)] ),
             "retro_derivatives" => case!($t, $precision, $a, $s, $o, $d; forms::retro_derivatives, rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32, out3; [let rows: [$t; 4] = $a[1..].try_into().unwrap();]; ($a[0], &rows); ($a[0], &raw const rows); [("lambda", 1), ("c", 2)] ),
             "exotic_derivatives" => case!($t, $precision, $a, $s, $o, $d; forms::exotic_derivatives, rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32, out3; [let rows: [$t; 6] = $a[1..].try_into().unwrap();]; ($a[0], &rows); ($a[0], &raw const rows); [("lambda", 1), ("c", 2)] ),
-            "nk_from_permittivity" => case!($t, $precision, $a, $s, $o, $d; optical::nk_from_permittivity, rm_materialsoptical_nk_from_permittivity, rm_materialsoptical_nk_from_permittivity_f32, complex; []; (optical::Complex::new($a[0], $a[1])); (Z { re: $a[0], im: $a[1] }); [("eps", 1)] .map(Z::from)),
-            "permittivity_from_nk" => case!($t, $precision, $a, $s, $o, $d; optical::permittivity_from_nk, rm_materialsoptical_permittivity_from_nk, rm_materialsoptical_permittivity_from_nk_f32, complex; []; ($a[0], $a[1]); ($a[0], $a[1]); [("n", 1), ("k", 2)] .map(Z::from)),
+            "nk_from_permittivity" => case!($t, $precision, $a, $s, $o, $d; optical::nk_from_permittivity, rm_materialsoptical_nk_from_permittivity, rm_materialsoptical_nk_from_permittivity_f32, complex; []; (optical::Complex::new($a[0], $a[1])); (Z { re: $a[0], im: $a[1] }); [("eps", 1)] .map(complex)),
+            "permittivity_from_nk" => case!($t, $precision, $a, $s, $o, $d; optical::permittivity_from_nk, rm_materialsoptical_permittivity_from_nk, rm_materialsoptical_permittivity_from_nk_f32, complex; []; ($a[0], $a[1]); ($a[0], $a[1]); [("n", 1), ("k", 2)] .map(complex)),
             "absorption_coefficient" => case!($t, $precision, $a, $s, $o, $d; optical::absorption_coefficient, rm_materialsoptical_absorption_coefficient, rm_materialsoptical_absorption_coefficient_f32, out; []; ($a[0], $a[1]); ($a[0], $a[1]); [("k", 1), ("lambda", 2)] ),
             "photon_energy_ev" => case!($t, $precision, $a, $s, $o, $d; optical::photon_energy_ev, rm_materialsoptical_photon_energy_ev, rm_materialsoptical_photon_energy_ev_f32, out; []; ($a[0]); ($a[0]); [("lambda_um", 1)] ),
             "wavelength_um" => case!($t, $precision, $a, $s, $o, $d; optical::wavelength_um, rm_materialsoptical_wavelength_um, rm_materialsoptical_wavelength_um_f32, out; []; ($a[0]); ($a[0]); [("energy_ev", 1)] ),
@@ -182,10 +215,10 @@ macro_rules! functions {
             "wavelength_from_wavenumber_um" => case!($t, $precision, $a, $s, $o, $d; optical::wavelength_from_wavenumber_um, rm_materialsoptical_wavelength_from_wavenumber_um, rm_materialsoptical_wavelength_from_wavenumber_um_f32, out; []; ($a[0]); ($a[0]); [("wavenumber_per_cm", 1)] ),
             "frequency_thz" => case!($t, $precision, $a, $s, $o, $d; optical::frequency_thz, rm_materialsoptical_frequency_thz, rm_materialsoptical_frequency_thz_f32, out; []; ($a[0]); ($a[0]); [("lambda_um", 1)] ),
             "wavelength_from_frequency_um" => case!($t, $precision, $a, $s, $o, $d; optical::wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um_f32, out; []; ($a[0]); ($a[0]); [("frequency_thz", 1)] ),
-            "drude" => case!($t, $precision, $a, $s, $o, $d; oscillator::drude, rm_materialsoptical_drude, rm_materialsoptical_drude_f32, complex; []; ($a[0], $a[1], $a[2], $a[3]); ($a[0], $a[1], $a[2], $a[3]); [("omega", 1), ("eps_inf", 2), ("omega_p", 3), ("gamma", 4)] .map(Z::from)),
-            "tauc_lorentz" => case!($t, $precision, $a, $s, $o, $d; oscillator::tauc_lorentz, rm_materialsoptical_tauc_lorentz, rm_materialsoptical_tauc_lorentz_f32, complex; []; ($a[0], $a[1], $a[2], $a[3], $a[4], $a[5]); ($a[0], $a[1], $a[2], $a[3], $a[4], $a[5]); [("energy", 1), ("eps_inf", 2), ("a", 3), ("e0", 4), ("c", 5), ("eg", 6)] .map(Z::from)),
-            "lorentz" => case!($t, $precision, $a, $s, $o, $d; oscillator::lorentz, rm_materialsoptical_lorentz, rm_materialsoptical_lorentz_f32, complex; [let rows: Vec<[$t; 3]> = $a[2..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("omega", 1), ("eps_inf", 2), ("oscillators", 3), ("oscillators_len", 4)] .map(Z::from)),
-            "drude_lorentz" => case!($t, $precision, $a, $s, $o, $d; oscillator::drude_lorentz, rm_materialsoptical_drude_lorentz, rm_materialsoptical_drude_lorentz_f32, complex; [let rows: Vec<[$t; 3]> = $a[4..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], $a[2], $a[3], &rows); ($a[0], $a[1], $a[2], $a[3], rows.as_ptr(), rows.len()); [("omega", 1), ("omega_p", 2), ("f0", 3), ("gamma0", 4), ("oscillators", 5), ("oscillators_len", 6)] .map(Z::from)),
+            "drude" => case!($t, $precision, $a, $s, $o, $d; oscillator::drude, rm_materialsoptical_drude, rm_materialsoptical_drude_f32, complex; []; ($a[0], $a[1], $a[2], $a[3]); ($a[0], $a[1], $a[2], $a[3]); [("omega", 1), ("eps_inf", 2), ("omega_p", 3), ("gamma", 4)] .map(complex)),
+            "tauc_lorentz" => case!($t, $precision, $a, $s, $o, $d; oscillator::tauc_lorentz, rm_materialsoptical_tauc_lorentz, rm_materialsoptical_tauc_lorentz_f32, complex; []; ($a[0], $a[1], $a[2], $a[3], $a[4], $a[5]); ($a[0], $a[1], $a[2], $a[3], $a[4], $a[5]); [("energy", 1), ("eps_inf", 2), ("a", 3), ("e0", 4), ("c", 5), ("eg", 6)] .map(complex)),
+            "lorentz" => case!($t, $precision, $a, $s, $o, $d; oscillator::lorentz, rm_materialsoptical_lorentz, rm_materialsoptical_lorentz_f32, complex; [let rows: Vec<[$t; 3]> = $a[2..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("omega", 1), ("eps_inf", 2), ("oscillators", 3), ("oscillators_len", 4)] .map(complex)),
+            "drude_lorentz" => case!($t, $precision, $a, $s, $o, $d; oscillator::drude_lorentz, rm_materialsoptical_drude_lorentz, rm_materialsoptical_drude_lorentz_f32, complex; [let rows: Vec<[$t; 3]> = $a[4..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], $a[2], $a[3], &rows); ($a[0], $a[1], $a[2], $a[3], rows.as_ptr(), rows.len()); [("omega", 1), ("omega_p", 2), ("f0", 3), ("gamma0", 4), ("oscillators", 5), ("oscillators_len", 6)] .map(complex)),
             "polynomial" => case!($t, $precision, $a, $s, $o, $d; polynomial::polynomial, rm_materialsoptical_polynomial, rm_materialsoptical_polynomial_f32, out; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("lambda", 1), ("a", 2), ("terms", 3), ("terms_len", 4)] ),
             "polynomial_derivatives" => case!($t, $precision, $a, $s, $o, $d; polynomial::polynomial_derivatives, rm_materialsoptical_polynomial_derivatives, rm_materialsoptical_polynomial_derivatives_f32, out3; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("lambda", 1), ("a", 2), ("terms", 3), ("terms_len", 4)] ),
             "sellmeier" => case!($t, $precision, $a, $s, $o, $d; sellmeier::sellmeier, rm_materialsoptical_sellmeier, rm_materialsoptical_sellmeier_f32, out; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("lambda", 1), ("a", 2), ("terms", 3), ("terms_len", 4)] ),
@@ -195,12 +228,12 @@ macro_rules! functions {
             "formula4_derivatives" => case!($t, $precision, $a, $s, $o, $d; polynomial::formula4_derivatives, rm_materialsoptical_formula4_derivatives, rm_materialsoptical_formula4_derivatives_f32, out3; [let rows: [$t; 17] = $a[1..].try_into().unwrap();]; ($a[0], &rows); ($a[0], &raw const rows); [("lambda", 1), ("c", 2)] ),
             "evaluate" => case!($t, $precision, $a, $s, $o, $d; formula::evaluate, rm_materialsoptical_evaluate, rm_materialsoptical_evaluate_f32, out; [let number: u8 = $s.split(',').next().unwrap().parse().unwrap(); let rows = &$a[2..];]; (number, rows, $a[1]); (number, rows.as_ptr(), rows.len(), $a[1]); [("formula", 1), ("coefficients", 2), ("coefficients_len", 3), ("lambda", 4), ("lambda", 0), ("a", 0), ("terms", 0), ("c", 0)] ),
             "refractive_index" => case!($t, $precision, $a, $s, $o, $d; materials::refractive_index, rm_materialsoptical_refractive_index, rm_materialsoptical_refractive_index_f32, out; [let index: usize = $s.split(',').next().unwrap().parse().unwrap(); let material = optical::materials::material(index).unwrap(); let record = capi::RmMaterialsopticalMaterial::from(material);]; (material, $a[1]); (&raw const record, $a[1]); [("material", 1), ("lambda_um", 2)] ),
-            "interpolate_nk" => case!($t, $precision, $a, $s, $o, $d; tabulated::interpolate_nk, rm_materialsoptical_interpolate_nk, rm_materialsoptical_interpolate_nk_f32, complex; [let rows: Vec<[$t; 3]> = $a[1..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], &rows); ($a[0], rows.as_ptr(), rows.len()); [("lambda", 1), ("table", 2), ("table_len", 3)] .map(Z::from)),
+            "interpolate_nk" => case!($t, $precision, $a, $s, $o, $d; tabulated::interpolate_nk, rm_materialsoptical_interpolate_nk, rm_materialsoptical_interpolate_nk_f32, complex; [let rows: Vec<[$t; 3]> = $a[1..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], &rows); ($a[0], rows.as_ptr(), rows.len()); [("lambda", 1), ("table", 2), ("table_len", 3)] .map(complex)),
             "kk_eps1" => case!($t, $precision, $a, $s, $o, $d; tabulated::kk_eps1, rm_materialsoptical_kk_eps1, rm_materialsoptical_kk_eps1_f32, out; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("energy", 1), ("eps_inf", 2), ("table", 3), ("table_len", 4)] ),
             "parse_formula" => exact!($t, $precision, $s; formula, parse_formula, rm_materialsoptical_parse_formula, rm_materialsoptical_parse_formula_f32),
             "parse_tabulated" => exact!($t, $precision, $s; table, parse_tabulated, rm_materialsoptical_parse_tabulated, rm_materialsoptical_parse_tabulated_f32),
-            "material" => exact!($t, $precision, $s; material, material, rm_materialsoptical_material, rm_materialsoptical_material_f32),
-            "find" => exact!($t, $precision, $s; find, find, rm_materialsoptical_find, rm_materialsoptical_find_f32),
+            "material" => exact!($t, $precision, $s; material, material, rm_materialsoptical_material, rm_materialsoptical_material),
+            "find" => exact!($t, $precision, $s; find, find, rm_materialsoptical_find, rm_materialsoptical_find),
             _ => None,
         }
     };
@@ -209,6 +242,7 @@ macro_rules! case {
     ($t:ty, $precision:ident, $a:ident, $s:ident, $o:ident, $d:ident;
         $($path:ident)::+, $c64:ident, $c32:ident, $kind:ident;
         [$($setup:tt)*]; ($($core:expr),*); ($($c:expr),*); $positions:tt $(.map($convert:path))?) => {{
+        let $a = $a();
         $($setup)*
         let result = optical::$($path)::+($($core),*)$(.map($convert))?;
         let initial = initial!($kind, $t);
@@ -234,7 +268,7 @@ impl<T: Bits> Bits for Vec<T> {
 macro_rules! exact {
     ($t:ty, $precision:ident, $s:ident; formula, $core:ident, $c64:ident, $c32:ident) => {{
         let input = unescape($s);
-        let result = optical::loader::$core::<$t>(&input).map(F::from);
+        let result = optical::loader::$core::<$t>(&input).map(formula);
         let initial = F {
             formula: 0,
             range_um: [<$t>::from_f64(17.0); 2],
@@ -301,7 +335,7 @@ macro_rules! exact {
     }};
     ($t:ty, $precision:ident, $s:ident; material, $core:ident, $c64:ident, $c32:ident) => {{
         let index = $s.parse().unwrap();
-        let result = Ok(M::from(optical::materials::$core(index)));
+        let result = Ok(material(optical::materials::$core(index)));
         let initial = M {
             present: 17,
             ..M::default()
@@ -314,7 +348,7 @@ macro_rules! exact {
     }};
     ($t:ty, $precision:ident, $s:ident; find, $core:ident, $c64:ident, $c32:ident) => {{
         let input = unescape($s);
-        let result = Ok(M::from(optical::materials::$core(&input)));
+        let result = Ok(material(optical::materials::$core(&input)));
         let initial = M {
             present: 17,
             ..M::default()
@@ -332,9 +366,7 @@ macro_rules! precision {
         mod $module {
             use super::*;
             fn call(name: &str, s: &str) -> Option<Observation> {
-                let a: Vec<$t> = if matches!(name, "parse_formula" | "parse_tabulated" | "material" | "find") {
-                    Vec::new()
-                } else { s.split(',').map(|v| <$t>::from_f64(v.parse().unwrap())).collect() };
+                let a = || s.split(',').map(|v| <$t>::from_f64(v.parse().unwrap())).collect::<Vec<$t>>();
                 functions!(name, $t, $precision, a, s, o, d)
             }
             fn sources() -> Vec<(&'static str, &'static str)> {
@@ -360,7 +392,7 @@ macro_rules! precision {
                     }
                     println!("{} {file}: replayed={used}, errors={errors}, skipped={skipped}", stringify!($t));
                 }
-                assert!(failures.is_empty(), "{} differences\n{}", failures.len(), failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+                assert!(failures.is_empty(), "{} differences\n{}", failures.len(), failures.iter().take(19).cloned().collect::<Vec<_>>().join("\n"));
             }
             // Given serial calls from four modules, when four threads repeat them, then codes and bits match.
             #[test]
