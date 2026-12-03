@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FORMULA, TABULATED, COLUMNS, MIN_INPUTS = 17, 18, 8, 2
 RESULTS = Path(
     os.environ.get(
-        "RICEMATH_MATERIALS_OPTICAL_RESULTS", ROOT / "target/python/fixture_results.tsv",
+        "RICEMATH_MATERIALS_OPTICAL_RESULTS",
+        ROOT / "target/python/fixture_results.tsv",
     ),
 )
 

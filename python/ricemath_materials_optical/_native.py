@@ -63,7 +63,7 @@ OptionalMaterial = _layout("OptionalMaterial", "value:v present:i", _BASE | {"v"
 PROTOTYPES = tuple(
     line.split(" ", 1)
     for line in """
-brendel_bormann omega:real,omega_p:real,f0:real,gamma0:real,oscillators:rows4,oscillators_len:len,out:complex
+brendel_bormann omega:real,omega_p:real,f0:real,gamma0:real,oscillators:rows4,OL:len,out:complex
 cauchy lambda:real,a:real,terms:rows2,terms_len:len,out:out
 conrady lambda:real,a:real,b:real,c:real,out:out
 herzberger lambda:real,c:arr6,out:out
@@ -95,7 +95,7 @@ wavelength_from_frequency_um frequency_thz:real,out:out
 drude omega:real,eps_inf:real,omega_p:real,gamma:real,out:complex
 tauc_lorentz energy:real,eps_inf:real,a:real,e0:real,c:real,eg:real,out:complex
 lorentz omega:real,eps_inf:real,oscillators:rows3,oscillators_len:len,out:complex
-drude_lorentz omega:real,omega_p:real,f0:real,gamma0:real,oscillators:rows3,oscillators_len:len,out:complex
+drude_lorentz omega:real,omega_p:real,f0:real,gamma0:real,oscillators:rows3,OL:len,out:complex
 polynomial lambda:real,a:real,terms:rows2,terms_len:len,out:out
 polynomial_derivatives lambda:real,a:real,terms:rows2,terms_len:len,out:out3
 sellmeier lambda:real,a:real,terms:rows2,terms_len:len,out:out

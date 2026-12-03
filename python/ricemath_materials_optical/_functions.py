@@ -58,8 +58,7 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
     signature = inspect.Signature(
         [
             inspect.Parameter(
-                n + "_" if n == "lambda" else n,
-                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD,
             )
             for n, _ in inputs
         ],
@@ -67,8 +66,7 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
     real = ct.c_float if suffix else ct.c_double
     result_kind = fields[-1][1]
     result_type = {"out": real, "out3": real * 3, "written": ct.c_size_t}.get(
-        result_kind,
-        STRUCTS.get(result_kind + suffix),
+        result_kind, STRUCTS.get(result_kind + suffix),
     )
 
     def invoke(*args: object, **kwargs: object) -> object:

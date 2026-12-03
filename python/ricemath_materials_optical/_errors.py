@@ -32,35 +32,24 @@ class MaterialsOpticalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(MaterialsOpticalError, ValueError):
-    """An input violates the core rules."""
-
-
-class NoValueError(MaterialsOpticalError, ArithmeticError):
-    """The computation has no finite value."""
-
-
-class NullPointerError(MaterialsOpticalError):
-    """A required C pointer was null."""
-
-
-class PanicError(MaterialsOpticalError):
-    """The C boundary caught a panic."""
-
-
-class UnknownError(MaterialsOpticalError):
-    """The C boundary reported an unknown failure."""
+_CLASSES = [MaterialsOpticalError]
+for _name, _base in (
+    ("InvalidInput", ValueError),
+    ("NoValue", ArithmeticError),
+    ("NullPointer", Exception),
+    ("Panic", Exception),
+    ("Unknown", Exception),
+):
+    _class = type(
+        _name + "Error",
+        (MaterialsOpticalError, _base),
+        {"__doc__": f"C {_name} failure with per-call detail.", "__module__": __name__},
+    )
+    globals()[_name + "Error"] = _class
+    _CLASSES.append(_class)
 
 
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
-        classes = (
-            MaterialsOpticalError,
-            InvalidInputError,
-            NoValueError,
-            NullPointerError,
-            PanicError,
-            UnknownError,
-        )
-        raise classes[code & 255](code, detail)
+        raise _CLASSES[code & 255](code, detail)
