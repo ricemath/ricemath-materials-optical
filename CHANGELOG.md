@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Document the 95 C functions in `capi/`, with a C99 example checked against static and shared libraries.
+
 ## 0.1.0 (unpublished)
 
 - Implement all 31 public functions for dispersion formulas 1 to 9, Conrady,
