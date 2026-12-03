@@ -7,7 +7,16 @@ from collections.abc import Callable
 from dataclasses import dataclass, make_dataclass
 
 from ._errors import check
-from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
+from ._native import (
+    _KIND_NAMES,
+    LIB,
+    PREFIX,
+    PROTOTYPES,
+    STRUCTS,
+    ErrorDetail,
+    Material,
+    OptionalMaterial,
+)
 
 Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
 
@@ -23,13 +32,102 @@ class FormulaEntry:
     references: str
 
 
-_RESULTS = "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
-_RESULTS += "NullPointerError PanicError UnknownError LibraryNotFoundError"
-exports = [n + s for n, _p, _c in PROTOTYPES[:19] for s in ("", "_f32")] + _RESULTS.split()
+@dataclass(frozen=True)
+class MaterialRecord:
+    """Built-in material record: name, formula number, coefficients, range and references."""
+
+    name: str
+    formula: int
+    coefficients: tuple[float, ...]
+    range_um: tuple[float, ...]
+    references: str
+
+
+def _record(raw: Material) -> MaterialRecord:
+    """Copy a borrowed C material record into Python values."""
+    name = ct.string_at(raw.name, raw.name_len).decode("utf-8")
+    refs = ct.string_at(raw.references, raw.references_len).decode("utf-8")
+    coefficients = tuple(raw.coefficients[i] for i in range(raw.coefficients_len))
+    return MaterialRecord(name, raw.formula, coefficients, tuple(raw.range_um), refs)
+
+
+def _raw(record: MaterialRecord, keep: list) -> Material:
+    """Build a C material record; keep holds the buffers that must outlive the call."""
+    name, refs = record.name.encode("utf-8"), record.references.encode("utf-8")
+    parts = [(ct.c_uint8 * len(b)).from_buffer_copy(b) for b in (name, refs)]
+    coefficients = (ct.c_double * len(record.coefficients))(*record.coefficients)
+    keep.extend((*parts, coefficients))
+    return Material(
+        parts[0],
+        len(name),
+        record.formula,
+        coefficients,
+        len(record.coefficients),
+        (ct.c_double * 2)(*record.range_um),
+        parts[1],
+        len(refs),
+    )
+
+
+_RESULTS = "Complex FormulaEntry MaterialRecord ErrorKind MaterialsOpticalError InvalidInputError "
+_RESULTS += "NoValueError NullPointerError PanicError UnknownError LibraryNotFoundError"
+exports = [n + s for n, _p, _c in PROTOTYPES for s in ("", "_f32")] + _RESULTS.split()
+
+
+def _convert(kind: str, value: object, real: type, suffix: str, keep: list) -> list:
+    """Return the C arguments of one Python argument; keep holds buffers for the call."""
+    if kind == "text":
+        data = value.encode("utf-8")
+        return [data, len(data)]
+    if kind == "values":
+        return [(real * len(value))(*value), len(value)]
+    if kind == "value_complex":
+        return [STRUCTS["complex" + suffix](value.re, value.im)]
+    if kind == "material":
+        return [ct.byref(_raw(value, keep))]
+    if kind.startswith("rows"):
+        row = real * int(kind[-1])
+        return [(row * len(value))(*(row(*r) for r in value)), len(value)]
+    if kind.startswith("arr"):
+        size = int(kind[3:])
+        values = [v for _, v in zip(range(size), value, strict=True)]
+        return [ct.pointer((real * size)(*values))]
+    return [value]
+
+
+def _input_kinds(codes: str) -> list[str]:
+    """Name the Python-visible input kinds; a length after a pointer travels with it."""
+    pointers = "234tvb3"
+    return [
+        _KIND_NAMES[c]
+        for i, c in enumerate(codes)
+        if c not in "oDcfwM" and not (c == "l" and i and codes[i - 1] in pointers)
+    ]
+
+
+def _result_type(kind: str, real: type, suffix: str) -> type:
+    """Return the C type of the result slot."""
+    results = {"out": real, "out3": real * 3, "written": ct.c_size_t}
+    results["optional_material"] = OptionalMaterial
+    return results[kind] if kind in results else STRUCTS[kind + suffix]
+
+
+def _unpack(kind: str, result: object) -> object:
+    """Turn a C result slot into a Python value."""
+    if kind == "formula":
+        numbers = (result.formula, tuple(result.range_um), tuple(result.coefficients), result.count)
+        refs = ct.string_at(result.references, result.references_len).decode("utf-8")
+        return FormulaEntry(*numbers, refs)
+    simple = {
+        "optional_material": lambda r: _record(r.value) if r.present else None,
+        "complex": lambda r: Complex(r.re, r.im),
+        "out3": tuple,
+    }
+    return simple.get(kind, lambda r: r.value)(result)
 
 
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
-    input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
+    input_kinds = _input_kinds(codes)
     parameter = inspect.Parameter
     signature = inspect.Signature(
         parameter(n + "_" if n == "lambda" else n, parameter.POSITIONAL_OR_KEYWORD)
@@ -37,29 +135,18 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     )
     real = ct.c_float if suffix else ct.c_double
     result_kind = _KIND_NAMES[codes[-1]]
-    results = {"out": real, "out3": real * 3, "written": ct.c_size_t}
-    result_type = results[result_kind] if result_kind in results else STRUCTS[result_kind + suffix]
+    result_type = _result_type(result_kind, real, suffix)
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        converted = []
+        converted, keep = [], []
         buffer = None
         for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
             if kind == "buffer":
                 buffer = ((real * 3) * len(value))()
                 converted.extend((buffer, len(value)))
-            elif kind == "text":
-                data = value.encode("utf-8")
-                converted.extend((data, len(data)))
-            elif kind.startswith("rows"):
-                row = real * int(kind[-1])
-                converted.extend(((row * len(value))(*(row(*r) for r in value)), len(value)))
-            elif kind.startswith("arr"):
-                size = int(kind[3:])
-                values = [v for _, v in zip(range(size), value, strict=True)]
-                converted.append(ct.pointer((real * size)(*values)))
             else:
-                converted.append(value)
+                converted.extend(_convert(kind, value, real, suffix, keep))
         result, detail = result_type(), ErrorDetail()
         code = getattr(LIB, PREFIX + name + suffix)(*converted, ct.byref(result), ct.byref(detail))
         check(code, detail)
@@ -67,18 +154,7 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             out = bound.arguments["out"]
             out[: result.value] = [tuple(row) for row in buffer[: result.value]]
             return result.value
-        if result_kind == "formula":
-            numbers = (
-                result.formula,
-                tuple(result.range_um),
-                tuple(result.coefficients),
-                result.count,
-            )
-            refs = ct.string_at(result.references, result.references_len).decode("utf-8")
-            return FormulaEntry(*numbers, refs)
-        if result_kind == "complex":
-            return Complex(result.re, result.im)
-        return tuple(result) if result_kind == "out3" else result.value
+        return _unpack(result_kind, result)
 
     invoke.__name__ = name + suffix
     invoke.__signature__ = signature
@@ -86,6 +162,6 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     return invoke
 
 
-for _name, _parameters, _codes in PROTOTYPES[:19]:
+for _name, _parameters, _codes in PROTOTYPES:
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _factory(_name, _parameters, _codes, _suffix)
