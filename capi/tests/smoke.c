@@ -38,6 +38,17 @@ static void check_detail(Checks *state, const RmMaterialsopticalErrorDetail *det
     check(state, memcmp(detail->reason, reason, strlen(reason) + 1) == 0, name);
 }
 
+static int bytes_equal(const void *buffer, size_t length, unsigned char value)
+{
+    const unsigned char *bytes = buffer;
+    for (size_t i = 0; i < length; i++) {
+        if (bytes[i] != value) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void fixed_layouts(Checks *state)
 {
     CHECK(sizeof(RmMaterialsopticalErrorDetail) == 208);
@@ -84,7 +95,6 @@ static void CALL(model_errors, S)(Checks *state) \
     const T pairs[1][2] = {{0, 0}}; \
     const T four[4] = {0}; \
     const T six[6] = {0}; \
-    const T seventeen[17] = {0}; \
     T out = 17; \
     T triple[3] = {17, 19, 23}; \
     RmMaterialsopticalErrorDetail detail; \
@@ -100,6 +110,15 @@ static void CALL(model_errors, S)(Checks *state) \
     ERROR(CALL(gas_derivatives, S)(0, 0, pairs, 0, &triple, &detail), 257, "lambda", "must be finite and greater than 0"); \
     ERROR(CALL(retro_derivatives, S)(0, &four, &triple, &detail), 257, "lambda", "must be finite and greater than 0"); \
     ERROR(CALL(exotic_derivatives, S)(0, &six, &triple, &detail), 257, "lambda", "must be finite and greater than 0"); \
+    CHECK(out == 17 && triple[0] == 17 && triple[1] == 19 && triple[2] == 23); \
+} \
+static void CALL(polynomial_errors, S)(Checks *state) \
+{ \
+    const T pairs[1][2] = {{0, 0}}; \
+    const T seventeen[17] = {0}; \
+    T out = 17; \
+    T triple[3] = {17, 19, 23}; \
+    RmMaterialsopticalErrorDetail detail; \
     ERROR(CALL(polynomial, S)(0, 1, pairs, 0, &out, &detail), 257, "lambda", "must be finite and greater than 0"); \
     ERROR(CALL(polynomial_derivatives, S)(0, 1, pairs, 0, &triple, &detail), 257, "lambda", "must be finite and greater than 0"); \
     ERROR(CALL(sellmeier, S)(0, 0, pairs, 0, &out, &detail), 257, "lambda", "must be finite and greater than 0"); \
@@ -124,7 +143,7 @@ static void CALL(optical_errors, S)(Checks *state) \
     ERROR(CALL(group_velocity_dispersion, S)(0, 0, &out, &detail), 257, "lambda", "must be finite and greater than 0"); \
     ERROR(CALL(dispersion_parameter, S)(0, 0, &out, &detail), 257, "lambda", "must be finite and greater than 0"); \
     ERROR(CALL(abbe_number, S)((T)NAN, 2, 1, &out, &detail), 257, "n_d", "must be finite and greater than 0"); \
-    ERROR(CALL(nk_from_permittivity, S)(bad, &z, &detail), 257, "eps", "must be finite with a non-negative imaginary part"); \
+    ERROR(CALL(nk_from_permittivity, S)(bad, &z, &detail), 257, "eps", "must be finite"); \
     ERROR(CALL(permittivity_from_nk, S)(-1, 0, &z, &detail), 257, "n", "must be finite and not negative"); \
     ERROR(CALL(absorption_coefficient, S)(-1, 1, &out, &detail), 257, "k", "must be finite and not negative"); \
     ERROR(CALL(extinction_coefficient, S)(-1, 1, &out, &detail), 257, "alpha", "must be finite and not negative"); \
@@ -157,11 +176,7 @@ static void CALL(other_errors, S)(Checks *state) \
     ERROR(CALL(kk_eps1, S)(0, 1, pairs, 1, &out, &detail), 257, "energy", "must be finite and greater than 0"); \
     memset(&entry, 0xa5, sizeof entry); \
     ERROR(CALL(parse_formula, S)(invalid, 1, &entry, &detail), 257, "text", "must be valid UTF-8"); \
-    { \
-        unsigned char saved[sizeof entry]; \
-        memset(saved, 0xa5, sizeof saved); \
-        CHECK(memcmp(&entry, saved, sizeof entry) == 0); \
-    } \
+    CHECK(bytes_equal(&entry, sizeof entry, 0xa5)); \
     ERROR(CALL(parse_tabulated, S)(invalid, 1, buffer, 1, &written, &detail), 257, "text", "must be valid UTF-8"); \
     CHECK(written == 29 && buffer[0][0] == 17 && buffer[0][1] == 19 && buffer[0][2] == 23); \
     CHECK(out == 17 && z.re == 17 && z.im == 19); \
@@ -200,7 +215,7 @@ static void CALL(material_checks, S)(Checks *state) \
     CHECK(material.present == 1); \
     CHECK(CALL(find, S)(material.value.name, material.value.name_len, &material, NULL) == 0); \
     CHECK(material.present == 1); \
-    ERROR(CALL(refractive_index, S)(&material.value, -1, &out, &detail), 513, "lambda_um", "must be finite and greater than 0"); \
+    ERROR(CALL(refractive_index, S)(&material.value, -1, &out, &detail), 513, "lambda_um", "must be inside the material wavelength range"); \
     CHECK(out == 17); \
     ERROR(CALL(material, S)(0, NULL, &detail), 515, "out", "the pointer is null"); \
     CHECK(material.present == 1); \
@@ -220,7 +235,7 @@ static void fixed_functions(Checks *state)
         CHECK(rm_materialsoptical_error_kind(kind + 768) == kind);
         CHECK(strcmp(rm_materialsoptical_error_kind_name(kind + 768), names[kind]) == 0);
     }
-    CHECK(strcmp(rm_materialsoptical_error_kind_name(255), "unknown_error") == 0);
+    CHECK(strcmp(rm_materialsoptical_error_kind_name(255), "unknown") == 0);
     CHECK(strcmp(rm_materialsoptical_version(), "0.1.0") == 0);
 }
 
@@ -232,6 +247,8 @@ int main(void)
     rm_materialsoptical_layouts_f32(&state);
     rm_materialsoptical_model_errors(&state);
     rm_materialsoptical_model_errors_f32(&state);
+    rm_materialsoptical_polynomial_errors(&state);
+    rm_materialsoptical_polynomial_errors_f32(&state);
     rm_materialsoptical_optical_errors(&state);
     rm_materialsoptical_optical_errors_f32(&state);
     rm_materialsoptical_other_errors(&state);
