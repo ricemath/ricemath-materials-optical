@@ -200,4 +200,31 @@ if python3 -c 'import pytest' 2>/dev/null; then
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else echo "SKIPPED: pytest is not installed"; fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
+step "Perl: perl -c and podchecker (perl/)"
+for f in $(perl_files); do perl -Iperl/lib -c "$f" || exit 1; done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$out"; exit 1; }
+  if printf '%s\n' "$out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then echo "$out"; exit 1; fi
+done
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc $(perl_files); fi
+if grep -rnE '## *no critic' perl | grep -vE '## *no critic *\([A-Za-z:]+\) -- .+'; then
+  echo "a no critic line needs a named policy and a reason"; exit 1
+fi
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || exit 1; done
+fi
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
