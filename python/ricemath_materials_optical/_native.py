@@ -64,16 +64,14 @@ kk_eps1 energy,eps_inf,table rr2lo
 PROTOTYPES = list(zip(*[iter(_ROWS.split())] * 3, strict=True))
 FIXED = ("error_kind", "error_kind_name", "version")
 
-
 KINDS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
     args = {"r": real, "l": ct.c_size_t, "u": ct.c_uint8, "t": ct.c_char_p}
     args["z"] = STRUCTS["complex" + suffix]
     targets = {"w": ct.c_size_t, "o": real, "v": real, "m": Material, "M": OptionalMaterial}
     targets.update({c: STRUCTS[n + suffix] for c, n in (("c", "complex"), ("f", "formula"))})
-    targets.update(
-        {c: real * z for c, z in zip("234ABCDb", (2, 3, 4, 4, 6, 17, 3, 3), strict=True)}
-    )
+    dims = zip("234ABCDb", (2, 3, 4, 4, 6, 17, 3, 3), strict=True)
+    targets.update({c: real * z for c, z in dims})
     KINDS[suffix] = args | {c: ct.POINTER(t) for c, t in targets.items()}
 
 

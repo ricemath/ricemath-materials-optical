@@ -47,12 +47,10 @@ def _convert(kind: str, value: str | Sequence | float, real: type) -> list:
 
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
-    inputs = list(zip(parameters.split(","), input_kinds, strict=True))
-    params = [
+    signature = inspect.Signature(
         inspect.Parameter(n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-        for n, _k in inputs
-    ]
-    signature = inspect.Signature(params)
+        for n in parameters.split(",")
+    )
     real = ct.c_float if suffix else ct.c_double
     result_kind = _KIND_NAMES[codes[-1]]
     results = {"out": real, "out3": real * 3, "written": ct.c_size_t}
@@ -62,7 +60,7 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
         bound = signature.bind(*args, **kwargs)
         converted = []
         buffer = None
-        for (_param, kind), value in zip(inputs, bound.arguments.values(), strict=True):
+        for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
             if kind == "buffer":
                 buffer = ((real * 3) * len(value))()
                 converted.extend((buffer, len(value)))
@@ -76,8 +74,12 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             out[: result.value] = [tuple(row) for row in buffer[: result.value]]
             return result.value
         if result_kind == "formula":
-            range_um, coefficients = tuple(result.range_um), tuple(result.coefficients)
-            numbers = result.formula, range_um, coefficients, result.count
+            numbers = (
+                result.formula,
+                tuple(result.range_um),
+                tuple(result.coefficients),
+                result.count,
+            )
             refs = ct.string_at(result.references, result.references_len).decode("utf-8")
             return FormulaEntry(*numbers, refs)
         if result_kind == "complex":
