@@ -4,3 +4,4 @@ I will verify the checker self-tests and run tools/gate.sh, keeping Cargo.lock a
 The prescribed configuration and gate steps already exist; the attribute scanner treats reason strings as syntax. Added Rust regression tests before fixing that parser.
 The Rust regression reproduced a false forbidden-allow finding in a quoted reason. The scanner now masks string contents before interpreting lint syntax; focused tests and clippy are running.
 The parser regression now passes. Ruff caught reassignment of the loop variable; renamed the input variable instead of adding an exception. Clippy passed; focused tests and the full gate are running.
+All three new Rust tests pass in about one second total. The gate passed fixtures, specs, formatting, clippy, lint checker/self-test, Python and shell lint; C and JavaScript correctly report no files. Six baseline exceptions remain unchanged.
