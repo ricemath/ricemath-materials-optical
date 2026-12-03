@@ -5,8 +5,6 @@ use warnings;
 
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus 2.00;
-use FFI::Platypus::Record;
 use Exporter 'import';
 use Math::RiceMath::MaterialsOptical::Error;
 
@@ -17,47 +15,59 @@ my $ERR  = 'Math::RiceMath::MaterialsOptical::Error';
 my $BASE = 'Math::RiceMath::MaterialsOptical::FFI';
 my %SET  = ( 1 => 'expected', 2 => 'found', 4 => 'index', 8 => 'expected_value',
     16 => 'found_value' );
+my @RECORDS = qw(Detail Complex Complex_f32 Formula Formula_f32);
 
+# FFI::Platypus loads when the first function is made, so that the files compile without it.
 ## no critic (Modules::ProhibitMultiplePackages) -- the records are the C structs of the header
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Detail;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        sint32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
-        uint64 => 'index', double => 'expected_value', double => 'found_value',
-        'string(32)' => 'field', 'string(128)' => 'reason',
-    );
+    sub layout {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1(
+            sint32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
+            uint64 => 'index', double => 'expected_value', double => 'found_value',
+            'string(32)' => 'field', 'string(128)' => 'reason',
+        );
+    }
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Complex;
-    use FFI::Platypus::Record;
-    record_layout_1( double => 're', double => 'im' );
+    sub layout {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
+    }
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Complex_f32;
-    use FFI::Platypus::Record;
-    record_layout_1( float => 're', float => 'im' );
+    sub layout {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
+    }
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Formula;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        uint8 => 'formula', 'double[2]' => 'range_um', 'double[17]' => 'coefficients',
-        size_t => 'count', opaque => 'references', size_t => 'references_len',
-    );
+    sub layout {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1(
+            uint8 => 'formula', 'double[2]' => 'range_um', 'double[17]' => 'coefficients',
+            size_t => 'count', opaque => 'references', size_t => 'references_len',
+        );
+    }
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        uint8 => 'formula', 'float[2]' => 'range_um', 'float[17]' => 'coefficients',
-        size_t => 'count', opaque => 'references', size_t => 'references_len',
-    );
+    sub layout {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1(
+            uint8 => 'formula', 'float[2]' => 'range_um', 'float[17]' => 'coefficients',
+            size_t => 'count', opaque => 'references', size_t => 'references_len',
+        );
+    }
 }
 
 my $FFI;
@@ -72,19 +82,23 @@ sub library_path {
     my $root = File::Spec->catdir( dirname(__FILE__), (File::Spec->updir) x 5 );
     my $built = File::Spec->catfile( $root, 'target', 'release', $file );
     my $env = $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
-    return $env if defined $env && length $env && -e $env;
+    return $env   if defined $env && length $env && -e $env;
     return $built if !defined $env && -e $built;
-    my $var = defined $env ? "RICEMATH_MATERIALS_OPTICAL_LIB=$env" : 'RICEMATH_MATERIALS_OPTICAL_LIB';
-    return "$ERR::LibraryNotFound"->throw(
-        reason => "library not found: $var (not usable), or $built",
-        status => 0,
+    my $var = 'RICEMATH_MATERIALS_OPTICAL_LIB' . ( defined $env ? "=$env (missing)" : q{} );
+    my $class = "${ERR}::LibraryNotFound";
+    return $class->throw(
+        kind_name => 'library_not_found',
+        reason    => "library not found: $var, or $built",
     );
 }
 
 sub ffi {
     return $FFI if $FFI;
+    require FFI::Platypus;
+    my @classes = map {"${BASE}::$_"} @RECORDS;
+    $_->layout for @classes;
     my $new = FFI::Platypus->new( api => 2, lib => library_path() );
-    $new->type( record_type($_) ) for qw(Detail Complex Complex_f32 Formula Formula_f32);
+    $new->type( record_type($_) ) for @RECORDS;
     $FFI = $new;
     return $FFI;
 }
@@ -99,8 +113,8 @@ sub throw_detail {
     my $namer = ffi()->function( rm_materialsoptical_error_kind_name => ['sint32'] => 'string' );
     $args{kind_name} = $namer->call($code);
     my $set = $detail->set;
-    for my $pair ( map { [ $_, $SET{$_} ] } sort { $a <=> $b } keys %SET ) {
-        my ( $bit, $name ) = @{$pair};
+    for my $bit ( sort { $a <=> $b } keys %SET ) {
+        my $name = $SET{$bit};
         $args{$name} = $detail->$name if $set & $bit;
     }
     return $ERR->throw_status(%args);
