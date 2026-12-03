@@ -84,8 +84,4 @@ __END__
 
 Math::RiceMath::MaterialsOptical::FFI - internal FFI::Platypus plumbing
 
-=head1 DESCRIPTION
-
-Internal library discovery, C records and per-call error conversion.
-
 =cut

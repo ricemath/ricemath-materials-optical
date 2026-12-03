@@ -130,11 +130,9 @@ __END__
 
 Math::RiceMath::MaterialsOptical - optical materials functions over the C library
 
-=head1 DESCRIPTION
+=head1 FUNCTIONS
 
 Slices are flat array refs. Results are numbers, C<{re, im}> or C<[n, dn, d2n]>.
-
-=head1 FUNCTIONS
 
 C<brendel_bormann>, C<brendel_bormann_f32>: (omega, omega_p, f0, gamma0, oscillators)
 C<cauchy>, C<cauchy_f32>: (lambda, a, terms)
