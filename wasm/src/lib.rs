@@ -469,10 +469,10 @@ mod tests {
             vec![1.52, 1.53, 1.51],
         ]);
         v.push(vec![0.55, 0.0001, 0.003, 0.2]);
-        v.push(vec![0.55, 1.2, 0.01, 0.002, 0.0003]);
+        v.push(vec![0.55, 0.1, 0.1, 0.01, 0.01]);
         v.push([&[0.55][..], &c6].concat());
         v.push(vec![0.55, 0.0001, 0.003, 0.2]);
-        v.push(vec![0.55, 1.2, 0.01, 0.002, 0.0003]);
+        v.push(vec![0.55, 0.1, 0.1, 0.01, 0.01]);
         v.push([&[0.55][..], &c6].concat());
         v
     }
@@ -536,12 +536,26 @@ mod tests {
 
     #[test]
     fn loader_functions_give_the_core_bits() {
-        let formula = "formula 1 0.3 2.5 1.5 0.01\n";
+        let formula =
+            "DATA:\n- type: formula 2\n  wavelength_range: 0.3 2.5\n  coefficients: 0 1.5 0.01\n";
         set_args(&text_args(&[], formula));
-        let status = rm_materialsoptical_wasm_call(17);
-        let entry = optical::parse_formula::<f64>(formula);
-        assert_eq!(status == 0, entry.is_ok(), "{formula}");
-        let table = "0.4 1.5 0.001\n0.5 1.6 0.002\n";
+        assert_eq!(rm_materialsoptical_wasm_call(17), 0);
+        let entry = optical::parse_formula::<f64>(formula).ok();
+        let mut want = vec![entry.map_or(0.0, |e| f64::from(e.formula))];
+        want.extend(
+            entry
+                .iter()
+                .flat_map(|e| e.range_um.into_iter().chain(e.coefficients)),
+        );
+        want.extend(entry.map(|e| float_of(e.count)));
+        want.extend(
+            entry
+                .iter()
+                .flat_map(|e| e.references.bytes().map(f64::from)),
+        );
+        assert_eq!(result(), bits(&want));
+        let table =
+            "DATA:\n- type: tabulated nk\n  data: |\n    0.4 1.5 0.001\n    0.5 1.6 0.002\n";
         set_args(&text_args(&[4.0], table));
         assert_eq!(rm_materialsoptical_wasm_call(18), 0);
         let mut rows = [[0.0f64; 3]; 4];
@@ -582,7 +596,7 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_status_100_and_an_empty_result() {
-        for n in (0..19).chain([19, 45, 46, 1000]) {
+        for n in (0..17).chain([18, 19, 45, 46, 1000]) {
             set_args(&[]);
             assert_eq!(rm_materialsoptical_wasm_call(n), 100, "function {n}");
             assert_eq!(rm_materialsoptical_wasm_call_f32(n), 100, "function {n}");
