@@ -1,3 +1,0 @@
-MATOPT-REFACTORY-1-GEN-FIXTURES-CHECK-LINTS: fix ANN401 and refresh MANIFEST generator hash
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
