@@ -11,7 +11,7 @@ use Replay;
 # Given no results variable, when the replay starts, then it fails and names the variable.
 my $path = Replay::results_path();
 {
-    local $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS};
+    local $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS} = undef;
     like(
         dies { Replay::results_path() },
         qr/RICEMATH_MATERIALS_OPTICAL_RESULTS/smx,

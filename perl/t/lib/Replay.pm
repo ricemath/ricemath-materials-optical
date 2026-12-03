@@ -65,8 +65,10 @@ sub results_path {
 sub read_rows {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $!";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         if ( $line =~ /\AEND\ ([0-9]+)\z/smx ) {
             croak 'duplicate END' if defined $end;
@@ -85,7 +87,6 @@ sub read_rows {
             || $row[6] !~ /\A[0-9]+\z/smx;
         push @rows, \@row;
     }
-    close $fh or croak "$path: $!";
     croak 'missing END' if !defined $end;
     return ( \@rows, $end );
 }
@@ -96,7 +97,7 @@ sub words {
     my @words;
     for my $hex ( split /,/smx, $bits ) {
         croak "invalid bits: $hex" if $hex !~ /\A[0-9a-f]{16}\z/smx;
-        push @words, unpack 'd<', pack 'Q<', hex $hex;
+        push @words, unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H16', $hex;
     }
     return @words;
 }
@@ -126,9 +127,9 @@ sub arguments {
     }
     if ( $name eq 'refractive_index' ) {
         my $lookup = $TABLE{material}{ $type eq 'f32' ? 'f32' : 'call' };
-        my $record = $lookup->( $raw[0] );
-        croak "no material for index $raw[0]" if !defined $record;
-        return ( $record, $raw[1] );
+        my $entry  = $lookup->( $raw[0] );
+        croak "no material for index $raw[0]" if !defined $entry;
+        return ( $entry, $raw[1] );
     }
     my $head = $TABLE{$name}{shape};
     return @raw if !defined $head;
