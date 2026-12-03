@@ -20,11 +20,16 @@ import struct
 import sys
 from dataclasses import dataclass, field
 from itertools import pairwise
+from typing import TYPE_CHECKING
 
 import mpmath
 import numpy as np
 import scipy
 from mpmath import mpf
+
+if TYPE_CHECKING:
+    from formulas import Func
+    from materials import Material
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -174,7 +179,7 @@ class FloatFile:
                                                                                    strict=True))
 
     @staticmethod
-    def route_x(fn: fo.Func, args: list[float], o: list[mpf], sc: list[mpf]) -> list[float] | None:
+    def route_x(fn: Func, args: list[float], o: list[mpf], sc: list[mpf]) -> list[float] | None:
         """Return route X where it is finite and within X_TOL of the oracle."""
         with np.errstate(all="ignore"):
             x = fn.x(args)
@@ -592,7 +597,7 @@ def parse_tabulated_py(text: str, size: int) -> tuple[str | None, str | None]:
     return f"{len(rows)}|{flat}", None
 
 
-def yaml_formula(m: ma.Material, *, quotes: bool = True, extra: str = "") -> str:
+def yaml_formula(m: Material, *, quotes: bool = True, extra: str = "") -> str:
     """Return a YAML text in the refractiveindex.info layout for one material (own text)."""
     ref = f'"{m.references}"' if quotes else m.references
     coeffs = " ".join(repr(c) for c in m.coefficients)
@@ -682,7 +687,7 @@ def check_loader_route_s() -> None:
             raise SystemExit(msg)
 
 
-def material_text(m: ma.Material) -> str:
+def material_text(m: Material) -> str:
     """Return the value text of a material row."""
     return "|".join([m.name, str(m.formula), ",".join(hexbits(c) for c in m.coefficients),
                      f"{hexbits(m.range_um[0])},{hexbits(m.range_um[1])}", m.references])

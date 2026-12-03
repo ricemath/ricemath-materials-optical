@@ -157,7 +157,7 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     if executable is None:
         return set()
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
-    environment = {**os.environ, "PATH": str(Path(executable).parent)}
+    environment = os.environ | {"PATH": str(Path(executable).parent)}
     result = subprocess.run(
         [
             "/usr/bin/env",
