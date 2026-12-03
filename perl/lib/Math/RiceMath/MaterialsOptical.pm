@@ -9,25 +9,52 @@ our $VERSION = '0.1.0';
 
 # name, arguments (*N rows, =N fixed), output; C names add rm_materialsoptical_ and _f32.
 my @TABLE = (
-    [ 'brendel_bormann',           'omega omega_p f0 gamma0 oscillators*4', 'complex' ],
-    [ 'cauchy',                    'lambda a terms*2',                      'real' ],
-    [ 'conrady',                   'lambda a b c',                          'real' ],
-    [ 'herzberger',                'lambda c=6',                            'real' ],
-    [ 'cauchy_derivatives',        'lambda a terms*2',                      'd3' ],
-    [ 'conrady_derivatives',       'lambda a b c',                          'd3' ],
-    [ 'herzberger_derivatives',    'lambda c=6',                            'd3' ],
-    [ 'group_index',               'lambda n dn_dlambda',                   'real' ],
-    [ 'group_velocity_dispersion', 'lambda d2n_dlambda2',                   'real' ],
-    [ 'dispersion_parameter',      'lambda d2n_dlambda2',                   'real' ],
-    [ 'abbe_number',               'n_d n_f n_c',                           'real' ],
-    [ 'gas',                       'lambda a terms*2',                      'real' ],
-    [ 'retro',                     'lambda c=4',                            'real' ],
-    [ 'exotic',                    'lambda c=6',                            'real' ],
-    [ 'gas_derivatives',           'lambda a terms*2',                      'd3' ],
-    [ 'retro_derivatives',         'lambda c=4',                            'd3' ],
-    [ 'exotic_derivatives',        'lambda c=6',                            'd3' ],
-    [ 'parse_formula',             'text',                                  'formula' ],
-    [ 'parse_tabulated',           'text out',                              'rows' ],
+    [ 'brendel_bormann',               'omega omega_p f0 gamma0 oscillators*4', 'complex' ],
+    [ 'cauchy',                        'lambda a terms*2',                      'real' ],
+    [ 'conrady',                       'lambda a b c',                          'real' ],
+    [ 'herzberger',                    'lambda c=6',                            'real' ],
+    [ 'cauchy_derivatives',            'lambda a terms*2',                      'd3' ],
+    [ 'conrady_derivatives',           'lambda a b c',                          'd3' ],
+    [ 'herzberger_derivatives',        'lambda c=6',                            'd3' ],
+    [ 'group_index',                   'lambda n dn_dlambda',                   'real' ],
+    [ 'group_velocity_dispersion',     'lambda d2n_dlambda2',                   'real' ],
+    [ 'dispersion_parameter',          'lambda d2n_dlambda2',                   'real' ],
+    [ 'abbe_number',                   'n_d n_f n_c',                           'real' ],
+    [ 'gas',                           'lambda a terms*2',                      'real' ],
+    [ 'retro',                         'lambda c=4',                            'real' ],
+    [ 'exotic',                        'lambda c=6',                            'real' ],
+    [ 'gas_derivatives',               'lambda a terms*2',                      'd3' ],
+    [ 'retro_derivatives',             'lambda c=4',                            'd3' ],
+    [ 'exotic_derivatives',            'lambda c=6',                            'd3' ],
+    [ 'parse_formula',                 'text',                                  'formula' ],
+    [ 'parse_tabulated',               'text out',                              'rows' ],
+    [ 'nk_from_permittivity',          'eps',                                   'complex' ],
+    [ 'permittivity_from_nk',          'n k',                                   'complex' ],
+    [ 'absorption_coefficient',        'k lambda',                              'real' ],
+    [ 'photon_energy_ev',              'lambda_um',                             'real' ],
+    [ 'wavelength_um',                 'energy_ev',                             'real' ],
+    [ 'extinction_coefficient',        'alpha lambda',                          'real' ],
+    [ 'wavenumber_per_cm',             'lambda_um',                             'real' ],
+    [ 'wavelength_from_wavenumber_um', 'wavenumber_per_cm',                     'real' ],
+    [ 'frequency_thz',                 'lambda_um',                             'real' ],
+    [ 'wavelength_from_frequency_um',  'frequency_thz',                         'real' ],
+    [ 'drude',                         'omega eps_inf omega_p gamma',           'complex' ],
+    [ 'tauc_lorentz',                  'energy eps_inf a e0 c eg',              'complex' ],
+    [ 'lorentz',                       'omega eps_inf oscillators*3',           'complex' ],
+    [ 'drude_lorentz',                 'omega omega_p f0 gamma0 oscillators*3', 'complex' ],
+    [ 'polynomial',                    'lambda a terms*2',                      'real' ],
+    [ 'polynomial_derivatives',        'lambda a terms*2',                      'd3' ],
+    [ 'sellmeier',                     'lambda a terms*2',                      'real' ],
+    [ 'sellmeier2',                    'lambda a terms*2',                      'real' ],
+    [ 'sellmeier_derivatives',         'lambda a terms*2',                      'd3' ],
+    [ 'formula4',                      'lambda c=17',                           'real' ],
+    [ 'formula4_derivatives',          'lambda c=17',                           'd3' ],
+    [ 'evaluate',                      'formula coefficients*1 lambda',         'real' ],
+    [ 'material',                      'index',                                 'material' ],
+    [ 'find',                          'text',                                  'material' ],
+    [ 'refractive_index',              'material lambda_um',                    'real' ],
+    [ 'interpolate_nk',                'lambda table*3',                        'complex' ],
+    [ 'kk_eps1',                       'energy eps_inf table*2',                'real' ],
 );
 our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
 
@@ -40,6 +67,7 @@ sub _buffer {
 
 sub _marshal {
     my ( $ctx, $f32, $arg, $value ) = @_;
+    return _record_arg( $ctx, $f32, $arg, $value ) if $arg eq 'eps' || $arg eq 'material';
     return $value if $arg !~ m{[*=]|\A(?:text|out)\z}smx;
     my ( $kind, $width ) = $arg =~ m{([*=])(\d+)}smx;
     if ( $arg eq 'text' ) {
@@ -59,11 +87,66 @@ sub _marshal {
     return $kind eq '=' ? @ptr : ( @ptr, scalar(@flat) / $width );
 }
 
+sub _record_arg {
+    my ( $ctx, $f32, $arg, $value ) = @_;
+    my $class = 'Math::RiceMath::MaterialsOptical::FFI::'
+        . ( $arg eq 'eps' ? 'Complex' . ( $f32 ? '_f32' : q{} ) : 'Material' );
+    my $entry = $class->new;
+    push @{ $ctx->{records} }, $entry;
+    if ( $arg eq 'eps' ) {
+        $entry->$_( $value->{$_} ) for qw(re im);
+        return $entry;
+    }
+    for my $field (qw(name references)) {
+        my $text = $value->{$field};
+        utf8::encode($text) if utf8::is_utf8($text);
+        $entry->$field( _buffer( $ctx, $text . "\0" ) );
+        my $len = $field . '_len';
+        $entry->$len( length $text );
+    }
+    $entry->formula( $value->{formula} );
+    $entry->range_um( $value->{range_um} );
+    $entry->coefficients( _buffer( $ctx, pack 'd*', @{ $value->{coefficients} } ) );
+    $entry->coefficients_len( scalar @{ $value->{coefficients} } );
+    return $entry;
+}
+
+sub _material_result {
+    my ($out) = @_;
+    return if !$out->present;
+    my %texts;
+    for my $field (qw(name references)) {
+        my $len = $field . '_len';
+        $texts{$field} = buffer_to_scalar( $out->$field, $out->$len );
+    }
+    return {
+        formula      => $out->formula,
+        range_um     => $out->range_um,
+        coefficients =>
+            [ unpack 'd*', buffer_to_scalar( $out->coefficients, 8 * $out->coefficients_len ) ],
+        %texts
+    };
+}
+
+sub _arg_type {
+    my ( $arg, $f32 ) = @_;
+    return ( 'opaque', 'size_t' )  if $arg =~ m{[*]|\A(?:text|out)\z}smx;
+    return 'opaque'                if $arg =~ /=/smx;
+    return 'size_t'                if $arg eq 'index';
+    return 'uint8'                 if $arg eq 'formula';
+    return record_type('Material') if $arg eq 'material';
+    return 'record(Math::RiceMath::MaterialsOptical::FFI::Complex' . ( $f32 ? '_f32' : q{} ) . ')'
+        if $arg eq 'eps';
+    return $f32 ? 'float' : 'double';
+}
+
 sub _out_args {
     my ( $ctx, $f32, $kind ) = @_;
-    if ( $kind eq 'complex' || $kind eq 'formula' ) {
+    if ( $kind eq 'complex' || $kind eq 'formula' || $kind eq 'material' ) {
         my $class
-            = 'Math::RiceMath::MaterialsOptical::FFI::' . ucfirst($kind) . ( $f32 ? '_f32' : q{} );
+            = 'Math::RiceMath::MaterialsOptical::FFI::'
+            . ucfirst($kind)
+            . ( $f32 && $kind ne 'material' ? '_f32' : q{} );
         $ctx->{out} = $class->new;
         return $ctx->{out};
     }
@@ -76,6 +159,7 @@ sub _result {
     my ( $ctx, $f32, $kind ) = @_;
     my $fmt = $f32 ? 'f' : 'd';
     my $out = $ctx->{out};
+    return _material_result($out)             if $kind eq 'material';
     return { re => $out->re, im => $out->im } if $kind eq 'complex';
     if ( $kind eq 'formula' ) {
         return {
@@ -95,13 +179,12 @@ sub _result {
 sub _make_sub {
     my ( $name, $list, $out, $f32 ) = @_;
     my @args  = split q{ }, $list;
-    my $real  = $f32 ? 'float' : 'double';
     my $cname = 'rm_materialsoptical_' . $name . ( $f32 ? '_f32' : q{} );
-    my @types
-        = map { /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' ) : /=/smx ? 'opaque' : $real }
-        @args;
-    my $result = $out eq 'complex'
-        || $out eq 'formula' ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
+    my @types = map { _arg_type( $_, $f32 ) } @args;
+    my $result
+        = $out =~ /\A(?:complex|formula|material)\z/smx
+        ? record_type( ucfirst($out) . ( $f32 && $out ne 'material' ? '_f32' : q{} ) )
+        : 'opaque';
     my $call;
     return sub {
         my @in = @_;
@@ -155,6 +238,39 @@ C<retro_derivatives>, C<retro_derivatives_f32>: (lambda, c)
 C<exotic_derivatives>, C<exotic_derivatives_f32>: (lambda, c)
 C<parse_formula>, C<parse_formula_f32>: (text)
 C<parse_tabulated>, C<parse_tabulated_f32>: (text, out)
+
+C<nk_from_permittivity>, C<nk_from_permittivity_f32>: (eps)
+C<permittivity_from_nk>, C<permittivity_from_nk_f32>: (n, k)
+C<absorption_coefficient>, C<absorption_coefficient_f32>: (k, lambda)
+C<photon_energy_ev>, C<photon_energy_ev_f32>: (lambda_um)
+C<wavelength_um>, C<wavelength_um_f32>: (energy_ev)
+C<extinction_coefficient>, C<extinction_coefficient_f32>: (alpha, lambda)
+C<wavenumber_per_cm>, C<wavenumber_per_cm_f32>: (lambda_um)
+C<wavelength_from_wavenumber_um>, C<wavelength_from_wavenumber_um_f32>: (wavenumber_per_cm)
+C<frequency_thz>, C<frequency_thz_f32>: (lambda_um)
+C<wavelength_from_frequency_um>, C<wavelength_from_frequency_um_f32>: (frequency_thz)
+C<drude>, C<drude_f32>: (omega, eps_inf, omega_p, gamma)
+C<tauc_lorentz>, C<tauc_lorentz_f32>: (energy, eps_inf, a, e0, c, eg)
+C<lorentz>, C<lorentz_f32>: (omega, eps_inf, oscillators)
+C<drude_lorentz>, C<drude_lorentz_f32>: (omega, omega_p, f0, gamma0, oscillators)
+C<polynomial>, C<polynomial_f32>: (lambda, a, terms)
+C<polynomial_derivatives>, C<polynomial_derivatives_f32>: (lambda, a, terms)
+C<sellmeier>, C<sellmeier_f32>: (lambda, a, terms)
+C<sellmeier2>, C<sellmeier2_f32>: (lambda, a, terms)
+C<sellmeier_derivatives>, C<sellmeier_derivatives_f32>: (lambda, a, terms)
+C<formula4>, C<formula4_f32>: (lambda, c)
+C<formula4_derivatives>, C<formula4_derivatives_f32>: (lambda, c)
+C<evaluate>, C<evaluate_f32>: (formula, coefficients, lambda)
+C<material>, C<material_f32>: (index)
+C<find>, C<find_f32>: (name)
+C<refractive_index>, C<refractive_index_f32>: (material, lambda_um)
+C<interpolate_nk>, C<interpolate_nk_f32>: (lambda, table)
+C<kk_eps1>, C<kk_eps1_f32>: (energy, eps_inf, table)
+
+Complex inputs are C<{re, im}> hashes. C<material> and C<find> return undef for no match,
+or a hash with C<name>, C<formula>, C<coefficients>, C<range_um> and C<references>.
+Material coefficients and ranges stay double precision for both twins.
+C<refractive_index> takes this material hash. C<find> uses an exact name match.
 
 Formula hashes contain C<formula>, C<range_um>, C<coefficients>, C<count>, C<references>.
 C<parse_tabulated> takes capacity C<out> and returns C<[wavelength, n, k]> rows.
