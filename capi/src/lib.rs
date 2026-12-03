@@ -280,9 +280,9 @@ export!("Brendel-Bormann permittivity; all frequencies use one common unit.", rm
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::ffi::CStr;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
-
     macro_rules! boundary_test {
         ($test:ident, $t:ty, $fun:ident, $fixture:literal) => {
             #[test]
@@ -293,103 +293,42 @@ mod tests {
                     .unwrap();
                 let mut args = row.split('\t').nth(1).unwrap().split(',');
                 let a: [$t; 12] = core::array::from_fn(|_| args.next().unwrap().parse().unwrap());
-                let [omega, wp, f0, gamma, f1, w1, g1, s1, f2, w2, g2, s2] = a;
+                let [w, wp, f0, g, f1, w1, g1, s1, f2, w2, g2, s2] = a;
                 let rows = [[f1, w1, g1, s1], [f2, w2, g2, s2]];
-                let want = ricemath_materials_optical::brendel_bormann(omega, wp, f0, gamma, &rows)
-                    .unwrap();
+                let want =
+                    ricemath_materials_optical::brendel_bormann(w, wp, f0, g, &rows).unwrap();
                 let mut out = RmMaterialsopticalComplex { re: 17.0, im: 19.0 };
-                let mut detail = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
-                // SAFETY: all pointers refer to live, aligned, disjoint objects of the stated sizes.
-                let code = unsafe {
-                    $fun(
-                        omega,
-                        wp,
-                        f0,
-                        gamma,
-                        rows.as_ptr(),
-                        rows.len(),
-                        &raw mut out,
-                        &raw mut detail,
-                    )
+                let mut d = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
+                let call = |w, p, n, o, d| {
+                    // SAFETY: test buffers are live, aligned and disjoint; null and oversized cases are checked by the export.
+                    unsafe { $fun(w, wp, f0, g, p, n, o, d) }
                 };
-                assert_eq!(code, 0);
+                assert_eq!(call(w, rows.as_ptr(), 2, &raw mut out, &raw mut d), 0);
                 assert_eq!(
                     (out.re.to_bits(), out.im.to_bits()),
                     (want.re.to_bits(), want.im.to_bits())
                 );
-                assert_eq!(detail, RmMaterialsopticalErrorDetail::default());
+                assert_eq!(d, RmMaterialsopticalErrorDetail::default());
                 let saved = out;
-                // SAFETY: buffers remain live and valid; zero omega is a checked input error.
-                let code = unsafe {
-                    $fun(
-                        0.0,
-                        wp,
-                        f0,
-                        gamma,
-                        rows.as_ptr(),
-                        rows.len(),
-                        &raw mut out,
-                        &raw mut detail,
+                assert_eq!(call(0.0, rows.as_ptr(), 2, &raw mut out, &raw mut d), 257);
+                assert_eq!(
+                    d,
+                    fault_of(
+                        &Error::InvalidInput {
+                            name: "omega",
+                            reason: "must be finite and greater than 0"
+                        },
+                        &[&["omega"]]
                     )
-                };
-                assert_eq!(code, 257);
-                assert_eq!(out, saved);
-                assert_eq!(detail.code, code);
-                assert_eq!(text(&detail.field), "omega");
-                assert_eq!(text(&detail.reason), "must be finite and greater than 0");
-                // SAFETY: null detail is permitted; remaining objects are valid.
-                assert_eq!(
-                    unsafe {
-                        $fun(
-                            0.0,
-                            wp,
-                            f0,
-                            gamma,
-                            rows.as_ptr(),
-                            rows.len(),
-                            &raw mut out,
-                            null_mut(),
-                        )
-                    },
-                    code
+                    .detail()
                 );
-                // SAFETY: null out is checked before dereferencing any pointer.
+                assert_eq!(call(0.0, rows.as_ptr(), 2, &raw mut out, null_mut()), 257);
+                assert_eq!(call(0.0, rows.as_ptr(), 2, null_mut(), &raw mut d), 1795);
+                assert_eq!(text(&d.field), "out");
+                assert_eq!(text(&d.reason), "the pointer is null");
+                assert_eq!(call(w, null(), 0, null_mut(), null_mut()), 1283);
                 assert_eq!(
-                    unsafe {
-                        $fun(
-                            0.0,
-                            wp,
-                            f0,
-                            gamma,
-                            rows.as_ptr(),
-                            rows.len(),
-                            null_mut(),
-                            &raw mut detail,
-                        )
-                    },
-                    1795
-                );
-                assert_eq!(text(&detail.field), "out");
-                assert_eq!(text(&detail.reason), "the pointer is null");
-                // SAFETY: both null pointers are rejected without dereferencing them.
-                assert_eq!(
-                    unsafe { $fun(omega, wp, f0, gamma, null(), 0, null_mut(), null_mut()) },
-                    1283
-                );
-                // SAFETY: excessive length is rejected before constructing a slice.
-                assert_eq!(
-                    unsafe {
-                        $fun(
-                            omega,
-                            wp,
-                            f0,
-                            gamma,
-                            rows.as_ptr(),
-                            usize::MAX,
-                            &raw mut out,
-                            null_mut(),
-                        )
-                    },
+                    call(w, rows.as_ptr(), usize::MAX, &raw mut out, null_mut()),
                     1281
                 );
                 assert_eq!(out, saved);
@@ -427,7 +366,6 @@ mod tests {
         rm_materialsoptical_brendel_bormann_f32,
         "../../tests/fixtures/values_f32.tsv"
     );
-
     #[test]
     fn detail_layout_and_mapping() {
         assert_eq!(size_of::<RmMaterialsopticalErrorDetail>(), 208);
@@ -458,8 +396,43 @@ mod tests {
             reason: "é".repeat(80).leak(),
         }
         .detail();
-        assert_eq!(text(&d.field).len(), 30);
-        assert_eq!(d.field.last(), Some(&0));
-        assert_eq!(d.reason.last(), Some(&0));
+        assert_eq!((text(&d.field).len(), text(&d.reason).len()), (30, 126));
+        assert_eq!((d.field.last(), d.reason.last()), (Some(&0), Some(&0)));
+    }
+    #[test]
+    fn fixed_functions() {
+        for (code, name) in [
+            (0, c"ok"),
+            (257, c"invalid_input"),
+            (2, c"no_value"),
+            (1795, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (255, c"unknown"),
+        ] {
+            assert_eq!(rm_materialsoptical_error_kind(code), code & 255);
+            // SAFETY: kind names point to permanent nul-terminated static storage.
+            assert_eq!(
+                unsafe { CStr::from_ptr(rm_materialsoptical_error_kind_name(code)) },
+                name
+            );
+        }
+        // SAFETY: version points to permanent nul-terminated static storage.
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_materialsoptical_version()) }
+                .to_str()
+                .unwrap(),
+            ricemath_materials_optical::VERSION
+        );
+    }
+    #[test]
+    fn panic_is_stateless() {
+        let fault = run::<()>(&[], &[], || panic!("test panic")).unwrap_err();
+        assert_eq!(fault.code, 4);
+        assert_eq!(
+            text(&fault.detail().reason),
+            "the library had an internal error"
+        );
+        assert!(run(&[], &[], || Ok(())).is_ok());
     }
 }
