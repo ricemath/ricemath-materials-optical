@@ -109,15 +109,38 @@ for my $fn ( 0 .. $#NAMES ) {
     }
     next if !grep { $_ == $fn } ( 0, 10, 14, 16, 21, 24, 25 );
     my ($row) = grep { ( $_->[2] & 255 ) == 1 } @{ $rows{ $fn + 19 }{f64} };
-    my $call  = Math::RiceMath::MaterialsOptical->can($name);
-    next if !$call;
-    my $err = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
-    isa_ok( $err, ["${CLASS}::InvalidInput"], "$name: error class" );
-    is( [ map { $err->$_ } qw(status kind field position) ],
-        [ $row->[2], 1, $row->[3], ( $row->[2] >> 8 ) - 1 ],
-        "$name: C detail"
-    );
-    like( "$err", qr/\Q@{[$err->reason]}\E/smx, "$name: message contains reason" );
+    for my $suffix ( q{}, '_f32' ) {
+        my $call = Math::RiceMath::MaterialsOptical->can( $name . $suffix );
+        next if !$call;
+        my $err = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
+        isa_ok( $err, ["${CLASS}::InvalidInput"], "$name$suffix: error class" );
+        is( [ map { $err->$_ } qw(status kind kind_name field position) ],
+            [ $row->[2], 1, 'invalid_input', $row->[3], ( $row->[2] >> 8 ) - 1 ],
+            "$name$suffix: C detail"
+        );
+        like( $err->reason, qr/\S/smx, "$name$suffix: reason present" );
+        is( [ map { $err->$_ } qw(expected found index expected_value found_value) ],
+            [ (undef) x 5 ],
+            "$name$suffix: absent numeric detail"
+        );
+        like( "$err", qr/\Q@{[$err->reason]}\E/smx, "$name$suffix: reason in message" );
+    }
+}
+
+# Given a missing record or a malformed slice, calls preserve absence or reject the shape.
+for my $suffix ( q{}, '_f32' ) {
+    my $lookup = Math::RiceMath::MaterialsOptical->can( 'material' . $suffix );
+    my $find   = Math::RiceMath::MaterialsOptical->can( 'find' . $suffix );
+    is( $lookup->(13),            undef, 'out-of-range material' );
+    is( $find->("unknown\0name"), undef, 'length-delimited unknown material name' );
+    my $poly = Math::RiceMath::MaterialsOptical->can( 'polynomial' . $suffix );
+    like( dies { $poly->( 1, 1, [1] ) }, qr/need rows of 2/smx, 'partial row rejected' );
+    my $f4 = Math::RiceMath::MaterialsOptical->can( 'formula4' . $suffix );
+    like( dies { $f4->( 1, [] ) }, qr/need rows of 17/smx, 'short fixed array rejected' );
+    my $sell = Math::RiceMath::MaterialsOptical->can( 'sellmeier' . $suffix );
+    my $err  = dies { $sell->( 1, 0, [ 1, 1 ] ) };
+    isa_ok( $err, ["${CLASS}::NoValue"], 'resonance error class' );
+    is( [ $err->kind, $err->kind_name ], [ 2, 'no_value' ], 'resonance error detail' );
 }
 my $pm     = File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/MaterialsOptical.pm' );
 my $source = join q{}, _read($pm);
