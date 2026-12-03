@@ -7,3 +7,4 @@ Read the ABI, core signatures and C parameter mappings; numbers 19–45 are rese
 Wrote native tests first. Parity and module-error tests fail on the unchanged dispatcher with status 100 as expected; lookup coverage includes all 13 records and absent/invalid names. Implementing dispatch next.
 All eight native tests passed. Clippy required smaller dispatch and parity helpers; split them by module without lint exceptions. Next: document the record format and verify the release module.
 Release wasm32 build succeeded; Node reports imports [] and 363386 bytes. Documented all function numbers, material serialization and integer rules. Added malformed-row and integer cases; running the gate next.
+The gate passed fixture/spec checks, formatting, Clippy and lint checks; remaining steps are running. Reduced redundant serialization code to meet the row's line budget while retaining parity coverage.

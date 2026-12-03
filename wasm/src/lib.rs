@@ -949,7 +949,10 @@ mod tests {
             assert_eq!(invoke::<f32>(n), 100, "function {n}");
             assert_eq!(result(), Vec::<u64>::new());
         }
-        for (n, count) in [19, 31, 33, 38, 40, 41, 42, 43, 44, 45].into_iter().zip([3, 3, 3, 2, 2, 1, 1, 2, 2, 3]) {
+        for (n, count) in [19, 31, 33, 38, 40, 41, 42, 43, 44, 45]
+            .into_iter()
+            .zip([3, 3, 3, 2, 2, 1, 1, 2, 2, 3])
+        {
             set_args(&vec![0.5; count]);
             assert_eq!(invoke::<f64>(n), 100, "function {n}");
             assert_eq!(invoke::<f32>(n), 100, "function {n}");
