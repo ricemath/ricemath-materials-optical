@@ -9,15 +9,7 @@
  */
 
 /** Status codes of the C library kinds, and the status of a wrong call. */
-export const STATUS = Object.freeze({
-  OK: 0,
-  INVALID_INPUT: 1,
-  NO_VALUE: 2,
-  NULL_POINTER: 3,
-  PANIC: 4,
-  UNKNOWN_ERROR: 5,
-  BAD_CALL: 100,
-});
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
 
 /** Error of a call: `status`, `code` (name of the kind), `input` (field of the detail record) and `reason`. */
 export class MaterialsOpticalError extends Error {
@@ -38,12 +30,7 @@ export class MaterialsOpticalError extends Error {
 }
 
 /** Result shapes: a field list, or the name of a special reader. */
-const SHAPES = {
-  n: null,
-  complex: ['re', 'im'],
-  nk: ['n', 'k'],
-  deriv: ['n', 'dn', 'd2n'],
-};
+const SHAPES = { complex: ['re', 'im'], nk: ['n', 'k'], deriv: ['n', 'dn', 'd2n'] };
 
 /*
  * The member table: member, function name, argument names, result shape.
@@ -155,13 +142,8 @@ function readResult(shape, r) {
     }
     return Object.freeze({ count: r[0], rows: Object.freeze(rows) });
   }
-  const fields = /** @type {string[]} */ (SHAPES[/** @type {'complex'} */ (shape)]);
-  /** @type {Record<string, number>} */
-  const out = {};
-  fields.forEach((field, i) => {
-    out[field] = r[i];
-  });
-  return Object.freeze(out);
+  const fields = SHAPES[/** @type {'nk'} */ (shape)];
+  return Object.freeze(Object.fromEntries(fields.map((field, i) => [field, r[i]])));
 }
 
 /**
@@ -173,18 +155,10 @@ function readResult(shape, r) {
 function flatten(spec, args) {
   /** @type {number[]} */
   const values = [];
-  const names = spec.split(' ').filter(Boolean);
-  names.forEach((name, i) => {
-    if (name.startsWith('...')) {
-      for (const item of args.slice(i)) {
-        if (Array.isArray(item)) values.push(...item);
-        else values.push(item);
-      }
-    } else if (name.startsWith('$')) {
-      values.push(...encoder.encode(String(args[i])));
-    } else {
-      values.push(args[i]);
-    }
+  spec.split(' ').forEach((name, i) => {
+    if (name.startsWith('...')) values.push(...args.slice(i).flat());
+    else if (name.startsWith('$')) values.push(...encoder.encode(String(args[i])));
+    else values.push(args[i]);
   });
   return values;
 }
