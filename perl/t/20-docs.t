@@ -23,8 +23,8 @@ my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($source) = $document =~ m{^```perl\n(.*?)^```$}smx;
 is( $source, read_text($script), 'document Perl block equals example.pl' );
-my ($expected) = $document =~ m{<!-- [ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->
-    \s*```text\n(.*?)^```$}smx;
+my $marker = qr{<!-- [ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->}smx;
+my ($expected) = $document =~ m{$marker \s*```text\n(.*?)^```$}smx;
 ok( defined $expected && length $expected, 'marked expected output block exists' );
 open my $child, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script
     or croak "example: $!";
@@ -32,6 +32,7 @@ my @actual = <$child>;
 ok( close($child), 'example exits successfully' );
 my @expected = defined $expected ? split( /(?<=\n)/smx, $expected ) : ();
 is( scalar @actual, scalar @expected, 'example output line count' );
+
 for my $line ( 0 .. $#expected ) {
     is( $actual[$line], $expected[$line], 'example output line ' . ( $line + 1 ) );
 }
@@ -41,7 +42,8 @@ my ($table) = $document =~ m{^[#]{2}[ ]API\n(.*?)(?=^[#]{2}[ ])}smx;
 for my $name (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     like( $table, qr/`\Q$name\E`/smx, "API names $name" );
 }
-for my $section ( 'Status', 'Why this route', 'Setup', 'API', 'Errors', 'Lint and tests', 'Example' )
+for my $section ( 'Status', 'Why this route', 'Setup', 'API', 'Errors', 'Lint and tests',
+    'Example' )
 {
     like( $document, qr/^[#]{2}[ ]\Q$section\E$/smx, "section $section" );
 }
