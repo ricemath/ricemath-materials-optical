@@ -5,71 +5,53 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::MaterialsOptical::Error;
+use FFI::Platypus::Record ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(ffi library_path record_type throw_detail);
 my $ERR     = 'Math::RiceMath::MaterialsOptical::Error';
 my $BASE    = 'Math::RiceMath::MaterialsOptical::FFI';
 my @NUMBERS = qw(expected found index expected_value found_value);
 
-# Keep caller package identity for record_layout_1; precision-dependent layouts share one helper.
-sub _formula_layout {
+sub formula_layout {
     my ($type) = @_;
-    return (
-        uint8         => 'formula',
-        "${type}[2]"  => 'range_um',
-        "${type}[17]" => 'coefficients',
-        size_t        => 'count',
-        opaque        => 'references',
-        size_t        => 'references_len'
-    );
+    return ( map { split /:/smx, $_ }
+            "uint8:formula ${type}[2]:range_um ${type}[17]:coefficients size_t:count opaque:references size_t:references_len"
+            =~ /\S+/smxg );
 }
 ## no critic (Modules::ProhibitMultiplePackages) -- C records live with their loader
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Detail;
 
-    sub layout {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1(
-            sint32        => 'code',
-            uint32        => 'set',
-            uint64        => 'expected',
-            uint64        => 'found',
-            uint64        => 'index',
-            double        => 'expected_value',
-            double        => 'found_value',
-            'string(32)'  => 'field',
-            'string(128)' => 'reason'
-        );
-    }
+    FFI::Platypus::Record::record_layout_1(
+        map { split /:/smx, $_ }
+            qw(sint32:code uint32:set uint64:expected uint64:found uint64:index
+            double:expected_value double:found_value string(32):field string(128):reason)
+    );
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Complex;
-    sub layout { return FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' ) }
+    FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Complex_f32;
-    sub layout { return FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' ) }
+    FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Formula;
 
-    sub layout {
-        return FFI::Platypus::Record::record_layout_1(
-            Math::RiceMath::MaterialsOptical::FFI::_formula_layout('double') );
-    }
+    FFI::Platypus::Record::record_layout_1(
+        Math::RiceMath::MaterialsOptical::FFI::formula_layout('double') );
 }
 {
 
     package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
 
-    sub layout {
-        return FFI::Platypus::Record::record_layout_1(
-            Math::RiceMath::MaterialsOptical::FFI::_formula_layout('float') );
-    }
+    FFI::Platypus::Record::record_layout_1(
+        Math::RiceMath::MaterialsOptical::FFI::formula_layout('float') );
 }
 my $FFI;
 
@@ -98,8 +80,6 @@ sub library_path {
 sub ffi {
     return $FFI if $FFI;
     require FFI::Platypus;
-    my @classes = map {"${BASE}::$_"} qw(Detail Complex Complex_f32 Formula Formula_f32);
-    $_->layout for @classes;
     my $new = FFI::Platypus->new( api => 2, lib => library_path() );
     $FFI = $new;
     return $FFI;
@@ -137,8 +117,6 @@ Math::RiceMath::MaterialsOptical::FFI - internal FFI::Platypus plumbing
 
 =head1 DESCRIPTION
 
-Internal. Finds the shared library (the path in C<RICEMATH_MATERIALS_OPTICAL_LIB>,
-else C<target/release> under the repository root), makes the Platypus object and
-the records of the C structs, and turns a non-zero code into an error object.
+Internal library discovery, C records and per-call error conversion.
 
 =cut

@@ -74,27 +74,21 @@ sub _out_args {
     return $ptr;
 }
 
-sub _formula {
-    my ($rec) = @_;
-    my $refs
-        = $rec->references_len ? buffer_to_scalar( $rec->references, $rec->references_len ) : q{};
-    return {
-        formula      => $rec->formula,
-        range_um     => [ @{ $rec->range_um } ],
-        coefficients => [ @{ $rec->coefficients } ],
-        count        => $rec->count,
-        references   => $refs,
-    };
-}
-
 sub _result {
     my ( $ctx, $f32, $kind ) = @_;
     my $fmt = $f32 ? 'f' : 'd';
     my $out = $ctx->{out};
     return { re => $out->re, im => $out->im } if $kind eq 'complex';
-    return _formula($out)                     if $kind eq 'formula';
-    return [ unpack "${fmt}3", ${$out} ]      if $kind eq 'd3';
-    return unpack( $fmt, ${$out} )            if $kind eq 'real';
+    if ( $kind eq 'formula' ) {
+        return {
+            ( map { $_ => $out->$_ } qw(formula range_um coefficients count) ),
+            references => $out->references_len
+            ? buffer_to_scalar( $out->references, $out->references_len )
+            : q{}
+        };
+    }
+    return [ unpack "${fmt}3", ${$out} ] if $kind eq 'd3';
+    return unpack( $fmt, ${$out} )       if $kind eq 'real';
     my ($written) = unpack 'Q', ${$out};
     my @flat = unpack "${fmt}*", $ctx->{bufs}[ $ctx->{rows_at} ];
     return [ map { [ @flat[ 3 * $_ .. 3 * $_ + 2 ] ] } 0 .. $written - 1 ];
@@ -151,41 +145,23 @@ C<[n, dn, d2n]> arrays. Each function below has an C<_f32> twin.
 =head1 FUNCTIONS
 
 C<brendel_bormann>, C<brendel_bormann_f32>: (omega, omega_p, f0, gamma0, oscillators)
-
 C<cauchy>, C<cauchy_f32>: (lambda, a, terms)
-
 C<conrady>, C<conrady_f32>: (lambda, a, b, c)
-
 C<herzberger>, C<herzberger_f32>: (lambda, c)
-
 C<cauchy_derivatives>, C<cauchy_derivatives_f32>: (lambda, a, terms)
-
 C<conrady_derivatives>, C<conrady_derivatives_f32>: (lambda, a, b, c)
-
 C<herzberger_derivatives>, C<herzberger_derivatives_f32>: (lambda, c)
-
 C<group_index>, C<group_index_f32>: (lambda, n, dn_dlambda)
-
 C<group_velocity_dispersion>, C<group_velocity_dispersion_f32>: (lambda, d2n_dlambda2)
-
 C<dispersion_parameter>, C<dispersion_parameter_f32>: (lambda, d2n_dlambda2)
-
 C<abbe_number>, C<abbe_number_f32>: (n_d, n_f, n_c)
-
 C<gas>, C<gas_f32>: (lambda, a, terms)
-
 C<retro>, C<retro_f32>: (lambda, c)
-
 C<exotic>, C<exotic_f32>: (lambda, c)
-
 C<gas_derivatives>, C<gas_derivatives_f32>: (lambda, a, terms)
-
 C<retro_derivatives>, C<retro_derivatives_f32>: (lambda, c)
-
 C<exotic_derivatives>, C<exotic_derivatives_f32>: (lambda, c)
-
 C<parse_formula>, C<parse_formula_f32>: (text)
-
 C<parse_tabulated>, C<parse_tabulated_f32>: (text, out)
 
 

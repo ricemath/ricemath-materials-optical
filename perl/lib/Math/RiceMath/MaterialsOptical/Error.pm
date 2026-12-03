@@ -56,15 +56,8 @@ Math::RiceMath::MaterialsOptical::Error - error classes of the optical materials
 
 =head1 DESCRIPTION
 
-A non-zero code of the C library is thrown as an object of one subclass:
-C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic> or C<UnknownError>.
-C<LibraryNotFound> is thrown when the shared library is missing. The objects
-stringify to their message.
-
-=head1 METHODS
-
-C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, and the
-numbers that the C detail marks as set: C<expected>, C<found>, C<index>,
-C<expected_value>, C<found_value>.
+Errors stringify to a message. Accessors: C<status>, C<kind>, C<kind_name>, C<field>,
+C<reason>, C<position>, C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>.
+Numeric accessors return undef when their presence bit is clear.
 
 =cut
