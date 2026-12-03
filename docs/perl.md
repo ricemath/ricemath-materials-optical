@@ -20,7 +20,7 @@ Verify that Perl can load the dependencies, including the buffer module shipped
 with FFI::Platypus, before running the example or gate:
 
 ```sh
-perl -MFFI::Platypus=2.00 -MFFI::Platypus::Buffer -MTest2::V0 -e1
+perl -MFFI::Platypus -MFFI::Platypus::Buffer -MTest2::V0 -e 'FFI::Platypus->VERSION(2.00)'
 ```
 
 For modules installed in a custom directory, include that directory in `PERL5LIB`
