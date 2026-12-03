@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the Python document, when checked, then its example and API table agree."""
 
@@ -26,7 +27,8 @@ def test_example_output() -> None:
     expected = output_block(document, "python/examples/example.py")
     same(expected, output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c"))
     child = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
@@ -49,6 +51,6 @@ def test_document_api_and_sections() -> None:
         re.findall(
             r"`([A-Za-z_][A-Za-z_0-9]*)`",
             "\n".join(line.split("|", 2)[1] for line in table.splitlines() if line.startswith("|")),
-        )
+        ),
     )
     same(set(api.__all__) - names, set())
