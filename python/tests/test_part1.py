@@ -15,6 +15,7 @@ import ricemath_materials_optical as optical
 from ricemath_materials_optical import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
+FORMULA, TABULATED, COLUMNS, MIN_INPUTS = 17, 18, 8, 2
 RESULTS = Path(
     os.environ.get("RICEMATH_MATERIALS_OPTICAL_RESULTS", ROOT / "target/python/fixture_results.tsv")
 )
@@ -36,9 +37,9 @@ def values(bits: str) -> list[float]:
 def arguments(index: int, raw: list[float]) -> tuple:
     """Restore slices and text from the Rust replay's flat argument layout."""
     if index in (17, 18):
-        start = int(index == 18)
+        start = int(index == TABULATED)
         text = bytes(int(v) for v in raw[start:]).decode()
-        return (text,) if index == 17 else (text, [()] * int(raw[0]))
+        return (text,) if index == FORMULA else (text, [()] * int(raw[0]))
     width = 4 if index == 0 else 2
     head = 4 if index == 0 else 2
     if index in (0, 1, 4, 11, 14):
@@ -47,14 +48,14 @@ def arguments(index: int, raw: list[float]) -> tuple:
 
 
 @pytest.mark.parametrize("index", range(19))
-@pytest.mark.parametrize("precision", ("f64", "f32"))
+@pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_native_bits(index: int, precision: str) -> None:
     """Given Rust hex results, when wrappers run, then bits and error fields match."""
     name = _functions.FUNCTIONS[index][0] + ("_f32" if precision == "f32" else "")
     successes = 0
     for line in RESULTS.read_text().splitlines():
         row = line.split("\t")
-        if len(row) != 8 or row[1] != precision or int(row[2]) != index:
+        if len(row) != COLUMNS or row[1] != ("f64" if index in (FORMULA, TABULATED) else precision) or int(row[2]) != index:
             continue
         args, status = arguments(index, values(row[4])), int(row[6])
         if status:
@@ -79,7 +80,7 @@ def test_native_bits(index: int, precision: str) -> None:
         result = getattr(optical, name)(*args)
         if index == 0:
             result = (result.re, result.im)
-        elif index == 17:
+        elif index == FORMULA:
             result = (
                 result.formula,
                 *result.range_um,
@@ -87,7 +88,7 @@ def test_native_bits(index: int, precision: str) -> None:
                 result.count,
                 *result.references.encode(),
             )
-        elif index == 18:
+        elif index == TABULATED:
             result = (result, *(v for r in args[1][:result] for v in r))
         elif not isinstance(result, tuple):
             result = (result,)
@@ -98,7 +99,7 @@ def test_native_bits(index: int, precision: str) -> None:
             [struct.pack(fmt, v).hex() for v in values(row[5])],
         )
         successes += 1
-    if successes < 2:
+    if successes < MIN_INPUTS:
         pytest.fail(f"{name}: fewer than two successful Rust inputs")
 
 
