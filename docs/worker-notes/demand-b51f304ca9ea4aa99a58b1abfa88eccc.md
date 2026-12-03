@@ -11,3 +11,5 @@ Added successful formula/table parsing, borrowed-reference checks, null table ou
 Updated smoke passes clang-tidy and cppcheck; GCC analyzer and sanitizer rerun are in progress while the gate completes no_std tests.
 All 854 checks pass under ASan/UBSan and GCC analyzer. Clang-tidy and cppcheck pass. Gate has passed workspace/no_std tests, rustdoc, and microcontroller build; Go steps remain.
 First gate stopped at staticcheck because its default cache is read-only. Rerunning with process-local cache paths under target/check-cache; no source fix needed.
+The gate rerun passes the updated C lint/sanitizer checks and Rust tests; writable linter caches are confined to ignored target/.
+Go staticcheck and golangci-lint now pass with writable caches; gate is running race tests and cross-builds. No implementation faults found.
