@@ -47,7 +47,19 @@ fn arguments(name: &str, source: &str) -> Result<Vec<f64>> {
     } else if source == "-" {
         Ok(Vec::new())
     } else {
-        source.split(',').map(|s| Ok(s.parse()?)).collect()
+        let mut args: Vec<f64> = source
+            .split(',')
+            .map(str::parse)
+            .collect::<core::result::Result<_, _>>()?;
+        // Match the existing oscillator test adapters for legacy invalid-slice rows.
+        if name == "brendel_bormann" && args.len() == 9 {
+            args.remove(4);
+        }
+        if name == "drude_lorentz" {
+            let tail = args.len().saturating_sub(4);
+            args.resize(args.len() + (3 - tail % 3) % 3, 0.0);
+        }
+        Ok(args)
     }
 }
 
@@ -64,7 +76,11 @@ fn bits(values: &[f64]) -> String {
 }
 
 fn replay<T: Float>(source: &str, count: &mut usize, out: &mut impl Write) -> Result<()> {
-    for line in source.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).skip(1) {
+    for line in source
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .skip(1)
+    {
         let mut columns = line.split('\t');
         let name = required(columns.next(), "function")?;
         let args = arguments(name, required(columns.next(), "args")?)?;
@@ -78,8 +94,12 @@ fn replay<T: Float>(source: &str, count: &mut usize, out: &mut impl Write) -> Re
             Ok(()) => (0, String::new()),
             Err(Fault::Core(fault)) => {
                 let detail = fault.detail();
-                let bytes = detail.field.iter().take_while(|c| **c != 0)
-                    .flat_map(|c| c.to_ne_bytes()).collect();
+                let bytes = detail
+                    .field
+                    .iter()
+                    .take_while(|c| **c != 0)
+                    .flat_map(|c| c.to_ne_bytes())
+                    .collect();
                 (detail.code, String::from_utf8(bytes)?)
             }
             Err(Fault::BadCall(reason)) => {
@@ -93,12 +113,19 @@ fn replay<T: Float>(source: &str, count: &mut usize, out: &mut impl Write) -> Re
             _ => format!("unexpected status {status}"),
         };
         if actual != expected {
-            return Err(io::Error::other(format!("{name}: expected {expected}, got {actual}")).into());
+            return Err(
+                io::Error::other(format!("{name}: expected {expected}, got {actual}")).into(),
+            );
         }
         *count += 1;
-        writeln!(out, "R\tf{}\t{function}\t{count}\t{}\t{}\t{status}\t{}",
+        writeln!(
+            out,
+            "R\tf{}\t{function}\t{count}\t{}\t{}\t{status}\t{}",
             if T::MANTISSA_DIGITS == 53 { 64 } else { 32 },
-            bits(&args), bits(&values), if field.is_empty() { "-" } else { &field })?;
+            bits(&args),
+            bits(&values),
+            if field.is_empty() { "-" } else { &field }
+        )?;
     }
     Ok(())
 }
@@ -106,15 +133,35 @@ fn replay<T: Float>(source: &str, count: &mut usize, out: &mut impl Write) -> Re
 fn main() -> Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
-    replay::<f64>(include_str!("../../tests/fixtures/exact.tsv"), &mut count, &mut out)?;
+    replay::<f64>(
+        include_str!("../../tests/fixtures/exact.tsv"),
+        &mut count,
+        &mut out,
+    )?;
     macro_rules! both {
         ($path:literal) => {
-            replay::<f64>(include_str!(concat!("../../tests/", $path, ".tsv")), &mut count, &mut out)?;
-            replay::<f32>(include_str!(concat!("../../tests/", $path, "_f32.tsv")), &mut count, &mut out)?;
+            replay::<f64>(
+                include_str!(concat!("../../tests/", $path, ".tsv")),
+                &mut count,
+                &mut out,
+            )?;
+            replay::<f32>(
+                include_str!(concat!("../../tests/", $path, "_f32.tsv")),
+                &mut count,
+                &mut out,
+            )?;
         };
     }
-    replay::<f64>(include_str!("../../tests/fixtures/values.tsv"), &mut count, &mut out)?;
-    replay::<f32>(include_str!("../../tests/fixtures/values_f32.tsv"), &mut count, &mut out)?;
+    replay::<f64>(
+        include_str!("../../tests/fixtures/values.tsv"),
+        &mut count,
+        &mut out,
+    )?;
+    replay::<f32>(
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        &mut count,
+        &mut out,
+    )?;
     both!("data/cauchy_derivatives");
     both!("data/forms_derivatives");
     both!("data/polynomial_derivatives");
