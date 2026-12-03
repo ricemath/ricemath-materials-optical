@@ -45,7 +45,10 @@ def test_document_api_and_sections() -> None:
         set(),
     )
     table = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
-    names = set(re.findall(r"`([A-Za-z_][A-Za-z_0-9]*)`", "\n".join(
-        line.split("|", 2)[1] for line in table.splitlines() if line.startswith("|")
-    )))
+    names = set(
+        re.findall(
+            r"`([A-Za-z_][A-Za-z_0-9]*)`",
+            "\n".join(line.split("|", 2)[1] for line in table.splitlines() if line.startswith("|")),
+        )
+    )
     same(set(api.__all__) - names, set())
