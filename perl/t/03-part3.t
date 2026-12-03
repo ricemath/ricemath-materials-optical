@@ -128,6 +128,7 @@ sub _replay {
         }
     }
 
+    return;
 }
 _replay();
 
