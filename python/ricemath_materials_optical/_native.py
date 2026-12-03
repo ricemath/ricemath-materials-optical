@@ -13,12 +13,8 @@ class LibraryNotFoundError(OSError):
     """The environment path or repository release library is missing."""
 
 
-_BASE = {
-    n: getattr(ct, t)
-    for n, t in zip(
-        "iuldq", ["c_int32", "c_uint32", "c_size_t", "c_double", "c_uint64"], strict=True,
-    )
-}
+_BASE = {"i": ct.c_int32, "u": ct.c_uint32, "l": ct.c_size_t, "d": ct.c_double}
+_BASE["q"] = ct.c_uint64
 _BASE.update({"f": ct.c_char * 32, "p": ct.POINTER(ct.c_uint8), "r": ct.c_char * 128})
 
 
@@ -27,26 +23,18 @@ def _layout(name: str, spec: str, types: dict) -> type:
     return type(name, (ct.Structure,), {"_fields_": fields})
 
 
-ErrorDetail = _layout(
-    "ErrorDetail",
-    "code:i set:u expected:q found:q index:q expected_value:d found_value:d field:f reason:r",
-    _BASE,
-)
+_spec = "code:i set:u expected:q found:q index:q expected_value:d found_value:d field:f reason:r"
+ErrorDetail = _layout("ErrorDetail", _spec, _BASE)
 STRUCTS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
     types = _BASE | dict(zip("vacb", (real, real * 2, real * 17, ct.c_uint8), strict=True))
     STRUCTS["complex" + suffix] = _layout("Complex" + suffix, "re:v im:v", types)
-    STRUCTS["formula" + suffix] = _layout(
-        "FormulaEntry" + suffix,
-        "formula:b range_um:a coefficients:c count:l references:p references_len:l",
-        types,
-    )
-Material = _layout(
-    "Material",
-    "name:p name_len:l formula:b coefficients:c coefficients_len:l "
-    "range_um:a references:p references_len:l",
-    types | {"a": ct.c_double * 2, "c": ct.POINTER(ct.c_double)},
-)
+    _spec = "formula:b range_um:a coefficients:c count:l references:p references_len:l"
+    STRUCTS["formula" + suffix] = _layout("FormulaEntry" + suffix, _spec, types)
+_spec = "name:p name_len:l formula:b coefficients:c coefficients_len:l "
+_spec += "range_um:a references:p references_len:l"
+_types = types | {"a": ct.c_double * 2, "c": ct.POINTER(ct.c_double)}
+Material = _layout("Material", _spec, _types)
 OptionalMaterial = _layout("OptionalMaterial", "value:v present:i", _BASE | {"v": Material})
 _KIND_NAMES = "real len rows2 rows4 arr4 arr6 out out3 complex value_complex text formula "
 _KIND_NAMES += "buffer written rows3 arr17 byte values material optional_material"
@@ -100,11 +88,8 @@ def kinds(suffix: str) -> dict:
 def load() -> ct.CDLL:
     """Load an explicit environment path or the repository release build."""
     ext = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
-    default = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / ("libricemath_materials_optical_capi." + ext)
-    )
+    root = Path(__file__).resolve().parents[2]
+    default = root / "target/release" / f"libricemath_materials_optical_capi.{ext}"
     configured = os.environ.get("RICEMATH_MATERIALS_OPTICAL_LIB")
     path = Path(configured) if configured else default
     if not path.is_file():

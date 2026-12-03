@@ -4,6 +4,7 @@ from typing import TypeAlias
 
 from . import _errors, _functions, _native
 
+Real: TypeAlias = float
 Triple: TypeAlias = tuple[float, float, float]
 Rows: TypeAlias = Sequence[Sequence[float]]
 __version__: str
@@ -19,10 +20,18 @@ FormulaEntry = _functions.FormulaEntry
 LibraryNotFoundError = _native.LibraryNotFoundError
 
 def brendel_bormann(
-    omega: float, omega_p: float, f0: float, gamma0: float, oscillators: Rows,
+    omega: Real,
+    omega_p: Real,
+    f0: Real,
+    gamma0: Real,
+    oscillators: Rows,
 ) -> Complex: ...
 def brendel_bormann_f32(
-    omega: float, omega_p: float, f0: float, gamma0: float, oscillators: Rows,
+    omega: Real,
+    omega_p: Real,
+    f0: Real,
+    gamma0: Real,
+    oscillators: Rows,
 ) -> Complex: ...
 def cauchy(lambda_: float, a: float, terms: Rows) -> float: ...
 def cauchy_f32(lambda_: float, a: float, terms: Rows) -> float: ...

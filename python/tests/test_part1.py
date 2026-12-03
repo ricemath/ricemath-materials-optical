@@ -8,6 +8,7 @@ import os
 import struct
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 import pytest
@@ -19,10 +20,7 @@ FORMULA, TABLE, MINIMUM = 17, 18, 2
 RESULTS = ROOT / "target/python/fixture_results.tsv"
 
 
-def same(actual: object, expected: object) -> None:
-    """Require equality."""
-    if actual != expected:
-        pytest.fail(f"{actual!r} != {expected!r}")
+same = unittest.TestCase().assertEqual
 
 
 def floats(bits: str) -> list:

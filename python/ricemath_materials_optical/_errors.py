@@ -5,11 +5,8 @@ from enum import IntEnum
 
 from ._native import LIB, PREFIX, ErrorDetail
 
-ErrorKind = IntEnum(
-    "ErrorKind",
-    ["OK", "INVALID_INPUT", "NO_VALUE", "NULL_POINTER", "PANIC", "UNKNOWN_ERROR"],
-    start=0,
-)
+_KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
+ErrorKind = IntEnum("ErrorKind", _KINDS.split(), start=0)
 
 
 class MaterialsOpticalError(Exception):
@@ -28,18 +25,11 @@ class MaterialsOpticalError(Exception):
 
 
 _CLASSES = [MaterialsOpticalError]
-for _name, _base in (
-    ("InvalidInput", ValueError),
-    ("NoValue", ArithmeticError),
-    ("NullPointer", Exception),
-    ("Panic", Exception),
-    ("Unknown", Exception),
-):
-    _class = type(
-        _name + "Error",
-        (MaterialsOpticalError, _base),
-        {"__doc__": f"C {_name} failure with per-call detail.", "__module__": __name__},
-    )
+_NAMES = "InvalidInput NoValue NullPointer Panic Unknown"
+_BASES = (ValueError, ArithmeticError, Exception, Exception, Exception)
+for _name, _base in zip(_NAMES.split(), _BASES, strict=True):
+    _doc = {"__doc__": f"C {_name} failure with per-call detail.", "__module__": __name__}
+    _class = type(_name + "Error", (MaterialsOpticalError, _base), _doc)
     globals()[_name + "Error"] = _class
     _CLASSES.append(_class)
 
