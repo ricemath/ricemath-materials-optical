@@ -118,4 +118,24 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
+mkdir -p target/capi
+step "C library: header names equal the exported symbols"
+if have nm; then
+  nm -D --defined-only target/release/libricemath_materials_optical_capi.so | awk '$3 ~ /^rm_materialsoptical_/ {print $3}' | sort > target/capi/exported.txt
+  sed -n 's/^[^/]* \(rm_materialsoptical_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_materialsoptical.h | sort > target/capi/declared.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+step "C library: header is valid C99 and C++11"
+printf '#include "ricemath_materialsoptical.h"\n' > target/capi/header.c
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
+fi
+if have c++; then
+  c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header.c
+fi
+
 printf '\nGATE GREEN\n'
