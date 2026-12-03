@@ -47,6 +47,7 @@ package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
 FFI::Platypus::Record::record_layout_1(
     Math::RiceMath::MaterialsOptical::FFI::formula_layout('float') );
 
+# OptionalMaterial is flattened; its Material prefix also serves borrowed input calls.
 package Math::RiceMath::MaterialsOptical::FFI::Material;
 FFI::Platypus::Record::record_layout_1( Math::RiceMath::MaterialsOptical::FFI::material_layout(),
     sint32 => 'present' );
