@@ -53,8 +53,8 @@ sub _marshal {
         return ( $ptr, $value );
     }
     my @flat = @{$value};
-    croak "$arg: need $width values per row" if @flat % $width;
-    croak "$arg: need $width values"         if $kind eq '=' && @flat != $width;
+    croak "$arg: need rows of $width values"
+        if @flat % $width || ( $kind eq '=' && @flat != $width );
     my @ptr = ( _buffer( $ctx, pack( ( $f32 ? 'f*' : 'd*' ), @flat ) . "\0" ) );
     return $kind eq '=' ? @ptr : ( @ptr, scalar(@flat) / $width );
 }
@@ -155,7 +155,6 @@ C<retro_derivatives>, C<retro_derivatives_f32>: (lambda, c)
 C<exotic_derivatives>, C<exotic_derivatives_f32>: (lambda, c)
 C<parse_formula>, C<parse_formula_f32>: (text)
 C<parse_tabulated>, C<parse_tabulated_f32>: (text, out)
-
 
 Formula hashes contain C<formula>, C<range_um>, C<coefficients>, C<count>, C<references>.
 C<parse_tabulated> takes capacity C<out> and returns C<[wavelength, n, k]> rows.

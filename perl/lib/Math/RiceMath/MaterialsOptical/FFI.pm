@@ -45,11 +45,7 @@ FFI::Platypus::Record::record_layout_1(
 package Math::RiceMath::MaterialsOptical::FFI;
 my $FFI;
 
-sub record_type {
-    my ($name) = @_;
-
-    return "record(${BASE}::$name)*";
-}
+sub record_type { my ($name) = @_; return "record(${BASE}::$name)*"; }
 
 sub library_path {
     my $file  = 'libricemath_materials_optical_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' );
@@ -66,9 +62,7 @@ sub library_path {
     );
 }
 
-sub ffi {
-    return $FFI ||= FFI::Platypus->new( api => 2, lib => library_path() );
-}
+sub ffi { return $FFI ||= FFI::Platypus->new( api => 2, lib => library_path() ); }
 
 sub throw_detail {
     my ( $code, $detail ) = @_;
