@@ -29,31 +29,7 @@ class FormulaEntry:
     references: str
 
 
-FUNCTIONS = tuple(
-    line.split(" ", 1)
-    for line in """
-brendel_bormann omega,omega_p,f0,gamma0,oscillators
-cauchy lambda_,a,terms
-conrady lambda_,a,b,c
-herzberger lambda_,c
-cauchy_derivatives lambda_,a,terms
-conrady_derivatives lambda_,a,b,c
-herzberger_derivatives lambda_,c
-group_index lambda_,n,dn_dlambda_
-group_velocity_dispersion lambda_,d2n_dlambda_2
-dispersion_parameter lambda_,d2n_dlambda_2
-abbe_number n_d,n_f,n_c
-gas lambda_,a,terms
-retro lambda_,c
-exotic lambda_,c
-gas_derivatives lambda_,a,terms
-retro_derivatives lambda_,c
-exotic_derivatives lambda_,c
-parse_formula text
-parse_tabulated text,out
-""".strip().splitlines()
-)
-
+FUNCTIONS = PROTOTYPES[:19]
 
 def _convert(kind: str, value: object, real: type) -> list:
     if kind == "text":
@@ -72,11 +48,9 @@ def _convert(kind: str, value: object, real: type) -> list:
 
 
 def _factory(name: str, parameters: str, suffix: str) -> Callable:
-    all_kinds = dict(PROTOTYPES)[name].split(",")
-    input_kinds = [
-        k for k in all_kinds if k not in ("len", "out", "out3", "complex", "formula", "written")
-    ]
-    inputs = list(zip(parameters.split(","), input_kinds, strict=True))
+    fields = [p.split(":") for p in parameters.split(",")]
+    inputs = [(n + "_" if n == "lambda" else n, k) for n, k in fields
+              if k not in ("len", "out", "out3", "complex", "formula", "written")]
     signature = inspect.Signature(
         [
             inspect.Parameter(
@@ -87,7 +61,7 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
         ],
     )
     real = ct.c_float if suffix else ct.c_double
-    result_kind = all_kinds[-1]
+    result_kind = fields[-1][1]
     result_type = {"out": real, "out3": real * 3, "written": ct.c_size_t}.get(
         result_kind,
         STRUCTS.get(result_kind + suffix),
