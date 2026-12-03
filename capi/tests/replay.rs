@@ -6,7 +6,6 @@ use ricemath_materials_optical_capi::{
     self as capi, RmMaterialsopticalComplex as Z, RmMaterialsopticalErrorDetail as D,
     RmMaterialsopticalFormulaEntry as F, RmMaterialsopticalOptionalMaterial as M,
 };
-
 trait Bits {
     fn bits(&self) -> Vec<u64>;
 }
@@ -100,14 +99,14 @@ struct Observation {
     difference: String,
 }
 fn compare<O: Bits>(
-    core: Result<O, Error>,
+    result: Result<O, Error>,
     out: &O,
     initial: &O,
     code: i32,
     detail: &D,
     positions: &[(&str, i32)],
 ) -> Observation {
-    let (expected_code, field, bits) = match core {
+    let (expected_code, field, bits) = match result {
         Ok(value) => (0, "", value.bits()),
         Err(Error::NoValue { .. }) => (2, "", initial.bits()),
         Err(Error::InvalidInput { name, .. }) => {
@@ -226,7 +225,6 @@ macro_rules! case {
         Some(compare(result, &output, &initial, code, &detail, &$positions))
     }};
 }
-
 impl<A: Bits, B: Bits> Bits for (A, B) {
     fn bits(&self) -> Vec<u64> {
         [self.0.bits(), self.1.bits()].concat()
@@ -327,14 +325,14 @@ macro_rules! exact {
         };
         let mut out = initial;
         let mut detail = D::default();
+        let invoke = capi::$c64;
         // SAFETY: input bytes are live; output and detail own disjoint writable storage.
-        let code =
-            unsafe { capi::$c64(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
+        let code = unsafe { invoke(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
         Some(compare(result, &out, &initial, code, &detail, &[]))
     }};
 }
 macro_rules! precision {
-    ($module:ident, $t:ty, $precision:ident, $values:literal, $($data:literal),+) => {
+    ($module:ident => $t:ty, $precision:ident, $values:literal, $($data:literal),+) => {
         mod $module {
             use super::*;
             fn call(name: &str, s: &str) -> Option<Observation> {
@@ -397,27 +395,7 @@ macro_rules! precision {
         }
     };
 }
-precision!(
-    double,
-    f64,
-    double,
-    "values.tsv",
-    "cauchy_derivatives.tsv",
-    "forms_derivatives.tsv",
-    "kk_table.tsv",
-    "optical_units.tsv",
-    "polynomial_derivatives.tsv",
-    "tauc_lorentz.tsv"
-);
-precision!(
-    single,
-    f32,
-    single,
-    "values_f32.tsv",
-    "cauchy_derivatives_f32.tsv",
-    "forms_derivatives_f32.tsv",
-    "kk_table_f32.tsv",
-    "optical_units_f32.tsv",
-    "polynomial_derivatives_f32.tsv",
-    "tauc_lorentz_f32.tsv"
-);
+precision!(double => f64, double, "values.tsv", "cauchy_derivatives.tsv", "forms_derivatives.tsv",
+    "kk_table.tsv", "optical_units.tsv", "polynomial_derivatives.tsv", "tauc_lorentz.tsv");
+precision!(single => f32, single, "values_f32.tsv", "cauchy_derivatives_f32.tsv", "forms_derivatives_f32.tsv",
+    "kk_table_f32.tsv", "optical_units_f32.tsv", "polynomial_derivatives_f32.tsv", "tauc_lorentz_f32.tsv");
