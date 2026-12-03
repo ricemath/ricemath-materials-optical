@@ -637,4 +637,117 @@ mod tests {
             assert_eq!(listed.to_bytes(), name.as_bytes());
         }
     }
+    #[test]
+    fn remaining_functions_give_core_bits_in_both_modes() {
+        fn check<T: Float>() {
+            let x = T::from_f64;
+            macro_rules! case {
+                ($n:expr, $args:expr, $want:expr) => {{
+                    let want = $want;
+                    assert!(want.is_ok(), "core function {}", $n);
+                    set_args(&$args);
+                    assert_eq!(invoke::<T>($n), 0, "function {}", $n);
+                    assert_eq!(result(), bits(&want.unwrap_or_default()), "function {}", $n);
+                }};
+            }
+            macro_rules! scalar {
+                ($n:expr, $args:expr, $want:expr) => { case!($n, $args, $want.map(|v| vec![v])); };
+            }
+            macro_rules! complex {
+                ($n:expr, $args:expr, $want:expr) => { case!($n, $args, $want.map(|z| vec![z.re, z.im])); };
+            }
+            complex!(19, [2.3, 0.2], optical::nk_from_permittivity(optical::Complex::new(x(2.3), x(0.2))));
+            complex!(20, [1.5, 0.2], optical::permittivity_from_nk(x(1.5), x(0.2)));
+            scalar!(21, [0.2, 0.55], optical::absorption_coefficient(x(0.2), x(0.55)));
+            scalar!(22, [0.55], optical::photon_energy_ev(x(0.55)));
+            scalar!(23, [2.3], optical::wavelength_um(x(2.3)));
+            scalar!(24, [0.2, 0.55], optical::optical::extinction_coefficient(x(0.2), x(0.55)));
+            scalar!(25, [0.55], optical::optical::wavenumber_per_cm(x(0.55)));
+            scalar!(26, [20000.0], optical::optical::wavelength_from_wavenumber_um(x(20000.0)));
+            scalar!(27, [0.55], optical::optical::frequency_thz(x(0.55)));
+            scalar!(28, [500.0], optical::optical::wavelength_from_frequency_um(x(500.0)));
+            complex!(29, [1.2, 2.3, 4.5, 0.2], optical::drude(x(1.2), x(2.3), x(4.5), x(0.2)));
+            complex!(30, [1.2, 2.3, 4.5, 3.1, 0.2, 0.5], optical::oscillator::tauc_lorentz(x(1.2), x(2.3), x(4.5), x(3.1), x(0.2), x(0.5)));
+            let o = [[x(0.3), x(2.1), x(0.2)], [x(0.4), x(3.2), x(0.1)]];
+            complex!(31, [1.2, 2.3, 0.3, 2.1, 0.2, 0.4, 3.2, 0.1], optical::lorentz(x(1.2), x(2.3), &o));
+            complex!(32, [1.2, 4.5, 0.6, 0.2, 0.3, 2.1, 0.2, 0.4, 3.2, 0.1], optical::drude_lorentz(x(1.2), x(4.5), x(0.6), x(0.2), &o));
+            let t = [[x(0.3), x(0.1)]];
+            scalar!(33, [0.55, 1.2, 0.3, 0.1], optical::polynomial(x(0.55), x(1.2), &t));
+            case!(34, [0.55, 1.2, 0.3, 0.1], optical::polynomial::polynomial_derivatives(x(0.55), x(1.2), &t).map(Vec::from));
+            scalar!(35, [0.55, 1.2, 0.3, 0.1], optical::sellmeier::sellmeier(x(0.55), x(1.2), &t));
+            scalar!(36, [0.55, 1.2, 0.3, 0.1], optical::sellmeier2(x(0.55), x(1.2), &t));
+            case!(37, [0.55, 1.2, 0.3, 0.1], optical::sellmeier::sellmeier_derivatives(x(0.55), x(1.2), &t).map(Vec::from));
+            let mut c = [x(0.0); 17];
+            if let Some(v) = c.first_mut() { *v = x(2.3); }
+            let mut args = vec![0.55];
+            args.extend(c.iter().map(|v| v.to_f64()));
+            scalar!(38, args, optical::formula4(x(0.55), &c));
+            case!(39, args, optical::polynomial::formula4_derivatives(x(0.55), &c).map(Vec::from));
+            scalar!(40, [2.0, 0.55, 1.2, 0.3, 0.1], optical::evaluate(2, &[x(1.2), x(0.3), x(0.1)], x(0.55)));
+            let m = optical::material(0);
+            assert!(m.is_some());
+            if let Some(m) = m {
+                scalar!(43, [0.0, 0.55], optical::refractive_index(m, x(0.55)));
+            }
+            complex!(44, [0.55, 0.4, 1.5, 0.01, 0.8, 1.6, 0.02], optical::interpolate_nk(x(0.55), &[[x(0.4), x(1.5), x(0.01)], [x(0.8), x(1.6), x(0.02)]]));
+            scalar!(45, [0.5, 1.2, 1.0, 0.2, 2.0, 0.3, 3.0, 0.1], optical::tabulated::kk_eps1(x(0.5), x(1.2), &[[x(1.0), x(0.2)], [x(2.0), x(0.3)], [x(3.0), x(0.1)]]));
+        }
+        check::<f64>();
+        check::<f32>();
+    }
+
+    #[test]
+    fn remaining_module_errors_and_bad_counts() {
+        for (n, args, code, name) in [
+            (22, vec![0.0], 257, "lambda_um"),
+            (29, vec![0.0, 1.0, 2.0, 0.1], 257, "omega"),
+            (33, vec![0.0, 1.0], 257, "lambda"),
+            (35, vec![0.0, 1.0], 257, "lambda"),
+            (40, vec![0.0, 0.55], 257, "formula"),
+            (43, vec![0.0, 0.0], 513, "lambda_um"),
+            (44, vec![0.0], 257, "lambda"),
+        ] {
+            set_args(&args);
+            for run in [rm_materialsoptical_wasm_call, rm_materialsoptical_wasm_call_f32] {
+                assert_eq!(run(n), code, "function {n}");
+                assert_eq!(detail().code, code);
+                assert_eq!(field(&detail()), name);
+                assert!(result().is_empty());
+            }
+        }
+        for n in (19..=41).chain(43..=46) {
+            set_args(&[]);
+            assert_eq!(invoke::<f64>(n), 100, "function {n}");
+            assert_eq!(invoke::<f32>(n), 100, "function {n}");
+            assert!(result().is_empty());
+        }
+    }
+
+    #[test]
+    fn material_lookup_preserves_core_records() {
+        for (index, m) in optical::materials::MATERIALS.iter().enumerate() {
+            assert_eq!(optical::find(m.name), optical::material(index));
+            let mut want = vec![1.0, f64::from(m.formula), m.range_um[0], m.range_um[1], float_of(m.coefficients.len())];
+            want.extend(m.coefficients);
+            want.push(float_of(m.name.len()));
+            want.extend(m.name.bytes().map(f64::from));
+            want.extend(m.references.bytes().map(f64::from));
+            for (n, args) in [(41, vec![float_of(index)]), (42, text_args(&[], m.name))] {
+                set_args(&args);
+                assert_eq!(invoke::<f64>(n), 0);
+                assert_eq!(result(), bits(&want));
+                assert_eq!(invoke::<f32>(n), 0);
+                assert_eq!(result(), bits(&want));
+            }
+        }
+        for (n, args) in [(41, vec![100.0]), (42, text_args(&[], "absent"))] {
+            set_args(&args);
+            assert_eq!(invoke::<f64>(n), 0);
+            assert_eq!(result(), bits(&[0.0]));
+        }
+        set_args(&[255.0]);
+        assert_eq!(invoke::<f64>(42), 257);
+        assert_eq!(field(&detail()), "name");
+    }
+
 }
