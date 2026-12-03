@@ -5,10 +5,10 @@ import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import cast
 
 from ._errors import check
 from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
+
 
 @dataclass(frozen=True)
 class Complex:
@@ -34,14 +34,15 @@ FUNCTIONS = PROTOTYPES[:19]
 
 def _convert(kind: str, value: object, real: type[ct.c_float] | type[ct.c_double]) -> list:
     if kind == "text":
-        data = cast("str", value).encode("utf-8")
+        assert isinstance(value, str)
+        data = value.encode("utf-8")
         return [data, len(data)]
     if kind.startswith("rows"):
-        value = cast("Sequence[Sequence[float]]", value)
+        assert isinstance(value, Sequence)
         row = real * int(kind[-1])
         return [(row * len(value))(*(row(*r) for r in value)), len(value)]
     if kind.startswith("arr"):
-        value = cast("Sequence[float]", value)
+        assert isinstance(value, Sequence)
         size = int(kind[3:])
         if len(value) != size:
             message = f"expected {size} coefficients"
@@ -53,7 +54,10 @@ def _convert(kind: str, value: object, real: type[ct.c_float] | type[ct.c_double
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
     inputs = list(zip(parameters.split(","), input_kinds, strict=True))
-    params = [inspect.Parameter(n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n, _k in inputs]
+    params = [
+        inspect.Parameter(n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        for n, _k in inputs
+    ]
     signature = inspect.Signature(params)
     real = ct.c_float if suffix else ct.c_double
     result_kind = _KIND_NAMES[codes[-1]]
@@ -86,9 +90,9 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             return Complex(result.re, result.im)
         return tuple(result) if result_kind == "out3" else result.value
 
-    setattr(invoke, "__name__", name + suffix)
-    setattr(invoke, "__signature__", signature)
-    setattr(invoke, "__doc__", f"Call {name}{suffix}; lambda_ denotes wavelength.")
+    invoke.__name__ = name + suffix
+    invoke.__signature__ = signature
+    invoke.__doc__ = f"Call {name}{suffix}; lambda_ denotes wavelength."
     return invoke
 
 

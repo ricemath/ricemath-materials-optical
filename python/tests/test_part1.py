@@ -9,11 +9,12 @@ import struct
 import subprocess
 import sys
 import unittest
+from itertools import chain
 from pathlib import Path
 
 import pytest
 import ricemath_materials_optical as api
-from ricemath_materials_optical import _functions
+from ricemath_materials_optical import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMULA, TABLE, MINIMUM = 17, 18, 2
@@ -59,7 +60,7 @@ def test_replay(index: int, precision: str) -> None:
             numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
             result = (*numbers, *result.references.encode())
         elif index == TABLE:
-            result = (result, *(v for r in args[1][:result] for v in r))
+            result = (result, *chain.from_iterable(args[1][:result]))
         elif index == 0:
             result = (result.re, result.im)
         elif not isinstance(result, tuple):
@@ -78,14 +79,27 @@ def test_interface() -> None:
     """Given stubs, when inspected, then exported names and signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_materials_optical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-    aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
+    aliases = {
+        n.targets[0].id
+        for n in tree.body
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+    }
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
     actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
     same(actual, expected)
+    for name in functions:
+        fn = getattr(api, name)
+        same(fn.__name__, name)
+        same(fn.__signature__, inspect.signature(fn))
+        same(bool(fn.__doc__), True)
     same(set(api.__all__) - functions.keys() - aliases, set())
+    for name in _native.FIXED:
+        fn = getattr(_native.LIB, _native.PREFIX + name)
+        same(fn.argtypes, [] if name == "version" else [_native.ct.c_int32])
+        same(fn.restype, _native.ct.c_int32 if name == "error_kind" else _native.ct.c_char_p)
     same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
 
-    env = dict(os.environ, RICEMATH_MATERIALS_OPTICAL_LIB=str(ROOT / "target/missing-library"))
+    env = os.environ | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run(
         [sys.executable, "-c", "import ricemath_materials_optical"],
         env=env,
