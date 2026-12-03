@@ -132,6 +132,8 @@ static void CALL(polynomial_errors, S)(Checks *state) \
     CHECK(out == 17); \
     CHECK(CALL(cauchy, S)(0, 1, pairs, 0, &out, NULL) == 257); \
     CHECK(out == 17); \
+    ERROR(CALL(sellmeier, S)(1, -1, pairs, 0, &out, &detail), 2, "", "n^2 is not greater than 0: no real refractive index"); \
+    CHECK(out == 17); \
 } \
 static void CALL(optical_errors, S)(Checks *state) \
 { \
@@ -206,6 +208,28 @@ static void CALL(exact_values, S)(Checks *state) \
     ERROR(CALL(evaluate, S)(1, coefficients, 1, (T)0.6, &out, &detail), 0, "", ""); \
     CHECK(out == (T)1.5); \
 } \
+static void CALL(loader_values, S)(Checks *state) \
+{ \
+    /* Synthetic grammar cases use test numbers, with no material data. */ \
+    const uint8_t formula[] = "REFERENCES: test\nDATA:\n  - type: formula 5\n    wavelength_range: 1 2\n    coefficients: 1\n"; \
+    const uint8_t table[] = "DATA:\n  - type: tabulated nk\n    data: |\n      1 2 0\n      2 3 0\n"; \
+    TYPE(FormulaEntry, S) entry; \
+    T buffer[2][3] = {{0}}; \
+    size_t written = 29; \
+    RmMaterialsopticalErrorDetail detail; \
+    ERROR(CALL(parse_formula, S)(formula, sizeof formula - 1, &entry, &detail), 0, "", ""); \
+    CHECK(entry.formula == 5 && entry.count == 1); \
+    CHECK(entry.range_um[0] == 1 && entry.range_um[1] == 2); \
+    CHECK(entry.coefficients[0] == 1 && entry.coefficients[16] == 0); \
+    CHECK(entry.references == formula + 12 && entry.references_len == 4); \
+    CHECK(memcmp(entry.references, "test", 4) == 0); \
+    ERROR(CALL(parse_tabulated, S)(table, sizeof table - 1, NULL, 2, &written, &detail), 771, "out", "the pointer is null"); \
+    CHECK(written == 29); \
+    ERROR(CALL(parse_tabulated, S)(table, sizeof table - 1, buffer, 2, &written, &detail), 0, "", ""); \
+    CHECK(written == 2); \
+    CHECK(buffer[0][0] == 1 && buffer[0][1] == 2 && buffer[0][2] == 0); \
+    CHECK(buffer[1][0] == 2 && buffer[1][1] == 3 && buffer[1][2] == 0); \
+} \
 static void CALL(material_checks, S)(Checks *state) \
 { \
     RmMaterialsopticalOptionalMaterial material = {0}; \
@@ -255,6 +279,8 @@ int main(void)
     rm_materialsoptical_other_errors_f32(&state);
     rm_materialsoptical_exact_values(&state);
     rm_materialsoptical_exact_values_f32(&state);
+    rm_materialsoptical_loader_values(&state);
+    rm_materialsoptical_loader_values_f32(&state);
     rm_materialsoptical_material_checks(&state);
     rm_materialsoptical_material_checks_f32(&state);
     fixed_functions(&state);
