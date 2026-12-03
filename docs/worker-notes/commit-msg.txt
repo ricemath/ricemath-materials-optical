@@ -1,7 +1,0 @@
-MATOPT-PERL-1: fix perlcritic findings in perl/t/00-dist.t
-
-Use /xms on regexes, croak instead of die, end the test with 1;.
-tools/gate.sh ends with GATE GREEN (perlcritic, perltidy and FFI::Platypus
-are not installed on this host, so those steps print SKIPPED).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
