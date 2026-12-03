@@ -18,9 +18,9 @@ sub read_text {
 }
 
 # Given the document and example, when checked, then source and every output line agree.
-my $root = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2 );
+my $root     = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2 );
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($source) = $document =~ m{^```perl\n(.*?)^```$}smx;
 is( $source, read_text($script), 'document Perl block equals example.pl' );
 my ($expected) = $document =~ m{<!-- [ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->
@@ -41,7 +41,8 @@ my ($table) = $document =~ m{^##[ ]API\n(.*?)(?=^##[ ])}smx;
 for my $name (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     like( $table, qr/`\Q$name\E`/smx, "API names $name" );
 }
-for my $section ( 'Status', 'Why this route', 'Setup', 'API', 'Errors', 'Lint and tests', 'Example' ) {
+for my $section ( 'Status', 'Why this route', 'Setup', 'API', 'Errors', 'Lint and tests', 'Example' )
+{
     like( $document, qr/^##[ ]\Q$section\E$/smx, "section $section" );
 }
 done_testing;
