@@ -13,8 +13,7 @@ class MaterialsOpticalError(Exception):
     """A C failure with independent detail attributes for this call."""
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
-        self.status = status
-        self.kind = ErrorKind(status & 255)
+        self.status, self.kind = status, ErrorKind(status & 255)
         self.kind_name = getattr(LIB, PREFIX + "error_kind_name")(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
@@ -28,8 +27,7 @@ _CLASSES = [MaterialsOpticalError]
 _NAMES = "InvalidInput NoValue NullPointer Panic Unknown"
 _BASES = (ValueError, ArithmeticError, Exception, Exception, Exception)
 for _name, _base in zip(_NAMES.split(), _BASES, strict=True):
-    _doc = {"__doc__": f"C {_name} failure with per-call detail.", "__module__": __name__}
-    _class = type(_name + "Error", (MaterialsOpticalError, _base), _doc)
+    _class = type(_name + "Error", (MaterialsOpticalError, _base), {"__doc__": _name})
     globals()[_name + "Error"] = _class
     _CLASSES.append(_class)
 
