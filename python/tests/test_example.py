@@ -53,4 +53,4 @@ def test_document_api_and_sections() -> None:
             "\n".join(line.split("|", 2)[1] for line in table.splitlines() if line.startswith("|")),
         ),
     )
-    same(set(api.__all__) - names, set())
+    same(set(vars(api)["__all__"]) - names, set())
