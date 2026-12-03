@@ -40,10 +40,9 @@ def test_replay(index: int, precision: str) -> None:
     """Given Rust hex, when called, then two valid inputs and errors match."""
     name = _functions.PROTOTYPES[index][0] + ("_f32" if precision == "f32" else "")
     successes = 0
-    source = "f64" if index in (FORMULA, TABLE) else precision
     path = Path(os.environ.get("RICEMATH_MATERIALS_OPTICAL_RESULTS", RESULTS))
     for row in (line.split("\t") for line in path.read_text().splitlines()[:-1]):
-        if row[1] != source or int(row[2]) != index:
+        if row[1] != ("f64" if index in (FORMULA, TABLE) else precision) or int(row[2]) != index:
             continue
         args, status = arguments(index, row[4]), int(row[6])
         if status:
