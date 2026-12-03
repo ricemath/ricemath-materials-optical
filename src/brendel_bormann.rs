@@ -190,6 +190,18 @@ mod tests {
     }
 
     #[test]
+    fn large_real_argument_has_underflowed_gaussian_part() {
+        // On the real axis Re(w(x)) = exp(-x²). At x = 32 this rounds to zero
+        // in both float types, while the imaginary part remains positive.
+        let w = faddeeva(Complex::real(32.0_f64));
+        assert_eq!(w.re.to_bits(), 0);
+        assert!(w.im > 0.0);
+        let w = faddeeva(Complex::real(32.0_f32));
+        assert_eq!(w.re.to_bits(), 0);
+        assert!(w.im > 0.0);
+    }
+
+    #[test]
     fn differential_identity() {
         for (x, y) in [
             (0.0_f64, 0.1),

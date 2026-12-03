@@ -4,3 +4,4 @@ Validate mutation outcomes, focused Rust tests, and the declared project gate.
 The existing endpoint assertions checked only the error kind; strengthened them to check the public divergence reason.
 Full cargo-mutants run started (857 candidates); focused baseline test compilation is in progress.
 Focused tests pass (7 tests, 0.00s). Gate found pre-existing formatting issues in the task test file; formatted that file only.
+Clippy passes. Added a private real-axis Faddeeva test using exact Gaussian underflow to cover selection of the large-argument method.
