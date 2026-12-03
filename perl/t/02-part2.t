@@ -148,7 +148,7 @@ open my $pf, '<', $pm or croak "$pm: $!";
 my $source = do { local $/ = undef; <$pf> };
 close $pf or croak "$pm: $!";
 for my $export (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
-    like( $source, qr/^=item[ ]\Q$export\E\(/smx, "POD for $export" );
+    like( $source, qr/^\s+\Q$export\E\(/smx, "POD for $export" );
 }
 
 done_testing;

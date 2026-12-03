@@ -192,89 +192,50 @@ C<[n, dn, d2n]>.
 
 =head1 FUNCTIONS
 
-=over 4
+Each line lists a function and its single precision twin with the same arguments.
 
-=item brendel_bormann(omega, omega_p, f0, gamma0, oscillators)
+    brendel_bormann(omega, omega_p, f0, gamma0, oscillators)
+    brendel_bormann_f32(omega, omega_p, f0, gamma0, oscillators)
+    cauchy(lambda, a, terms)
+    cauchy_f32(lambda, a, terms)
+    conrady(lambda, a, b, c)
+    conrady_f32(lambda, a, b, c)
+    herzberger(lambda, c)
+    herzberger_f32(lambda, c)
+    cauchy_derivatives(lambda, a, terms)
+    cauchy_derivatives_f32(lambda, a, terms)
+    conrady_derivatives(lambda, a, b, c)
+    conrady_derivatives_f32(lambda, a, b, c)
+    herzberger_derivatives(lambda, c)
+    herzberger_derivatives_f32(lambda, c)
+    group_index(lambda, n, dn_dlambda)
+    group_index_f32(lambda, n, dn_dlambda)
+    group_velocity_dispersion(lambda, d2n_dlambda2)
+    group_velocity_dispersion_f32(lambda, d2n_dlambda2)
+    dispersion_parameter(lambda, d2n_dlambda2)
+    dispersion_parameter_f32(lambda, d2n_dlambda2)
+    abbe_number(n_d, n_f, n_c)
+    abbe_number_f32(n_d, n_f, n_c)
+    gas(lambda, a, terms)
+    gas_f32(lambda, a, terms)
+    retro(lambda, c)
+    retro_f32(lambda, c)
+    exotic(lambda, c)
+    exotic_f32(lambda, c)
+    gas_derivatives(lambda, a, terms)
+    gas_derivatives_f32(lambda, a, terms)
+    retro_derivatives(lambda, c)
+    retro_derivatives_f32(lambda, c)
+    exotic_derivatives(lambda, c)
+    exotic_derivatives_f32(lambda, c)
+    parse_formula(text)
+    parse_formula_f32(text)
+    parse_tabulated(text, out)
+    parse_tabulated_f32(text, out)
 
-=item brendel_bormann_f32(omega, omega_p, f0, gamma0, oscillators)
-
-=item cauchy(lambda, a, terms)
-
-=item cauchy_f32(lambda, a, terms)
-
-=item conrady(lambda, a, b, c)
-
-=item conrady_f32(lambda, a, b, c)
-
-=item herzberger(lambda, c)
-
-=item herzberger_f32(lambda, c)
-
-=item cauchy_derivatives(lambda, a, terms)
-
-=item cauchy_derivatives_f32(lambda, a, terms)
-
-=item conrady_derivatives(lambda, a, b, c)
-
-=item conrady_derivatives_f32(lambda, a, b, c)
-
-=item herzberger_derivatives(lambda, c)
-
-=item herzberger_derivatives_f32(lambda, c)
-
-=item group_index(lambda, n, dn_dlambda)
-
-=item group_index_f32(lambda, n, dn_dlambda)
-
-=item group_velocity_dispersion(lambda, d2n_dlambda2)
-
-=item group_velocity_dispersion_f32(lambda, d2n_dlambda2)
-
-=item dispersion_parameter(lambda, d2n_dlambda2)
-
-=item dispersion_parameter_f32(lambda, d2n_dlambda2)
-
-=item abbe_number(n_d, n_f, n_c)
-
-=item abbe_number_f32(n_d, n_f, n_c)
-
-=item gas(lambda, a, terms)
-
-=item gas_f32(lambda, a, terms)
-
-=item retro(lambda, c)
-
-=item retro_f32(lambda, c)
-
-=item exotic(lambda, c)
-
-=item exotic_f32(lambda, c)
-
-=item gas_derivatives(lambda, a, terms)
-
-=item gas_derivatives_f32(lambda, a, terms)
-
-=item retro_derivatives(lambda, c)
-
-=item retro_derivatives_f32(lambda, c)
-
-=item exotic_derivatives(lambda, c)
-
-=item exotic_derivatives_f32(lambda, c)
-
-=item parse_formula(text)
-
-Returns a hash ref: C<formula>, C<range_um>, C<coefficients>, C<count>, C<references>.
-
-=item parse_formula_f32(text)
-
-=item parse_tabulated(text, out)
-
-C<out> is the row capacity. Returns an array ref of C<[wavelength, n, k]> rows.
-
-=item parse_tabulated_f32(text, out)
-
-=back
+C<parse_formula> returns C<formula>, C<range_um>, C<coefficients>, C<count>
+and C<references> in a hash ref. C<parse_tabulated> takes a row capacity
+C<out> and returns an array ref of C<[wavelength, n, k]> rows.
 
 =head1 ERRORS
 
