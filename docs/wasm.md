@@ -122,13 +122,7 @@ The files are in `wasm/js/`: `materials-optical.js` (ES module for Node 22 and b
 
 ### Exports
 
-| Export | Meaning |
-| --- | --- |
-| `STATUS` | Frozen object: the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5) and `BAD_CALL` 100. |
-| `MaterialsOpticalError` | Error class, see below. |
-| `load(source)` | Async. `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. |
-
-`load` returns exactly `version`, `exports` (the raw module exports), `functionNames` (the names of the module, in function-number order), `f64` and `f32`. The wrapper finds a function number by its name in `functionNames`; it has no table of numbers.
+`STATUS` is a frozen object: the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5) and `BAD_CALL` 100. `MaterialsOpticalError` is the error class. `load(source)` is async; `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. `load` returns exactly `version`, `exports` (the raw module exports), `functionNames` (the names of the module, in function-number order), `f64` and `f32`. The wrapper finds a function number by its name in `functionNames`; it has no table of numbers.
 
 ### Precision objects
 

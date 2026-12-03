@@ -2,15 +2,9 @@
 // The wrapper computes nothing: every number comes from the module. No import, no network.
 
 /**
- * @typedef {{re: number, im: number}} Complex
- * @typedef {{n: number, k: number}} NK
- * @typedef {{n: number, dn: number, d2n: number}} Derivatives
- * @typedef {{formula: number, range: readonly number[], coefficients: readonly number[], count: number, reference: string}} ParsedFormula
- * @typedef {{lambda: number, n: number, k: number}} TableRow
- * @typedef {{count: number, rows: readonly TableRow[]}} ParsedTable
+ * Result object types are in materials-optical.d.ts.
  * @typedef {{formula: number, range: readonly number[], coefficients: readonly number[], name: string, reference: string}} Material
- * @typedef {Record<string, (...args: any[]) => any>} Functions
- * @typedef {{call: (name: string, args?: readonly any[]) => any} & Functions} Precision
+ * @typedef {{call: (name: string, args?: readonly any[]) => any} & Record<string, (...args: any[]) => any>} Precision
  * @typedef {{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Precision, f32: Precision}} Loaded
  */
 
