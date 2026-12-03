@@ -1324,7 +1324,7 @@ mod tests {
 
     // Given fixture inputs, each precision preserves core bits and boundary failures.
     macro_rules! model_case {
-        ($name:ident, $t:ty, $src:expr, $f:ident, $pos:literal, $init:expr, $a:ident, $o:ident, $d:ident, [$($setup:tt)*], $core:expr, $call:expr) => {
+        ($name:ident, $t:ty, $src:expr, $params:expr, $f:ident, $pos:literal, $init:expr, $a:ident, $o:ident, $d:ident, [$($setup:tt)*], $core:expr, $call:expr) => {
             #[test] fn $name() {
                 exercise::<$t,_>($src, stringify!($name), $pos, $init,
                     |$a: &[$t]| { $($setup)* $core },
@@ -1342,56 +1342,61 @@ mod tests {
                 let $d = &raw mut detail;
                 // SAFETY: live aligned buffers are disjoint.
                 let code = unsafe { $call };
-                let params: &[&[&str]] = match stringify!($name) {
-                    "drude" => &[&["omega"], &["eps_inf"], &["omega_p"], &["gamma"]],
-                    "lorentz" => &[&["omega"], &["eps_inf"], &["oscillators"]],
-                    "drude_lorentz" => &[&["omega"], &["omega_p"], &["f0"], &["gamma0"], &["oscillators"]],
-                    "tauc_lorentz" => &[&["energy"], &["eps_inf"], &["a"], &["e0"], &["c"], &["eg"]],
-                    "evaluate" => &[&["formula"], &["coefficients"], &[], &["lambda"]],
-                    "interpolate_nk" => &[&["lambda"], &["table"]],
-                    "kk_eps1" => &[&["energy"], &["eps_inf"], &["table"]],
-                    "formula4" | "formula4_derivatives" => &[&["lambda"], &["c"]],
-                    _ => &[&["lambda"], &["a"], &["terms"]],
-                };
+                let params: &[&[&str]] = $params;
                 assert_eq!((code, detail), (error_code(&error, params), fault_of(&error, params).detail()));
             }
         };
     }
     mod models_f64 {
         use super::*;
-        model_case!(drude, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_drude, 4, Z::default(), a, o, d, [let [w,e,p,g] = a.try_into().unwrap();], optical::oscillator::drude(w,e,p,g).map(Z::from), rm_materialsoptical_drude(w,e,p,g,o,d));
-        model_case!(lorentz, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_lorentz, 4, Z::default(), a, o, d, [let (h,r)=a.split_at(2); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::lorentz(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows).map(Z::from), rm_materialsoptical_lorentz(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(drude_lorentz, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_drude_lorentz, 6, Z::default(), a, o, d, [let (h,r)=a.split_at(4); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::drude_lorentz(*h.get(0).unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),&rows).map(Z::from), rm_materialsoptical_drude_lorentz(*h.get(0).unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(tauc_lorentz, f64, include_str!("../../tests/data/tauc_lorentz.tsv"), rm_materialsoptical_tauc_lorentz, 6, Z::default(), a, o, d, [let [e,i,a,b,c,g]=a.try_into().unwrap();], optical::oscillator::tauc_lorentz(e,i,a,b,c,g).map(Z::from), rm_materialsoptical_tauc_lorentz(e,i,a,b,c,g,o,d));
-        model_case!(evaluate, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_evaluate, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let n=h.first().unwrap().to_string().parse::<u8>().unwrap();], optical::formula::evaluate(n,r,*h.get(1).unwrap()), rm_materialsoptical_evaluate(n,r.as_ptr(),r.len(),*h.get(1).unwrap(),o,d));
-        model_case!(interpolate_nk, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_interpolate_nk, 3, Z::default(), a, o, d, [let (h,r)=a.split_at(1); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::tabulated::interpolate_nk(*h.get(0).unwrap(),&rows).map(Z::from), rm_materialsoptical_interpolate_nk(*h.get(0).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(kk_eps1, f64, include_str!("../../tests/data/kk_table.tsv"), rm_materialsoptical_kk_eps1, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::tabulated::kk_eps1(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_kk_eps1(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(polynomial, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_polynomial, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(polynomial_derivatives, f64, include_str!("../../tests/data/polynomial_derivatives.tsv"), rm_materialsoptical_polynomial_derivatives, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial_derivatives(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial_derivatives(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(sellmeier, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_sellmeier, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(sellmeier2, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_sellmeier2, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier2(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier2(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(sellmeier_derivatives, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_sellmeier_derivatives, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier_derivatives(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier_derivatives(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(formula4, f64, include_str!("../../tests/fixtures/values.tsv"), rm_materialsoptical_formula4, 2, 17.0, a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4(*h.get(0).unwrap(),c), rm_materialsoptical_formula4(*h.get(0).unwrap(),c,o,d));
-        model_case!(formula4_derivatives, f64, include_str!("../../tests/data/polynomial_derivatives.tsv"), rm_materialsoptical_formula4_derivatives, 2, [17.0;3], a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4_derivatives(*h.get(0).unwrap(),c), rm_materialsoptical_formula4_derivatives(*h.get(0).unwrap(),c,o,d));
+        model_case!(drude, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["omega"], &["eps_inf"], &["omega_p"], &["gamma"]], rm_materialsoptical_drude, 4, Z::default(), a, o, d, [let [w,e,p,g] = a.try_into().unwrap();], optical::oscillator::drude(w,e,p,g).map(Z::from), rm_materialsoptical_drude(w,e,p,g,o,d));
+        model_case!(lorentz, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["omega"], &["eps_inf"], &["oscillators"]], rm_materialsoptical_lorentz, 4, Z::default(), a, o, d, [let (h,r)=a.split_at(2); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::lorentz(*h.first().unwrap(),*h.get(1).unwrap(),&rows).map(Z::from), rm_materialsoptical_lorentz(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(drude_lorentz, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["omega"], &["omega_p"], &["f0"], &["gamma0"], &["oscillators"]], rm_materialsoptical_drude_lorentz, 6, Z::default(), a, o, d, [let (h,r)=a.split_at(4); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::drude_lorentz(*h.first().unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),&rows).map(Z::from), rm_materialsoptical_drude_lorentz(*h.first().unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(tauc_lorentz, f64, include_str!("../../tests/data/tauc_lorentz.tsv"), &[&["energy"], &["eps_inf"], &["a"], &["e0"], &["c"], &["eg"]], rm_materialsoptical_tauc_lorentz, 6, Z::default(), a, o, d, [let [e,i,a,b,c,g]=a.try_into().unwrap();], optical::oscillator::tauc_lorentz(e,i,a,b,c,g).map(Z::from), rm_materialsoptical_tauc_lorentz(e,i,a,b,c,g,o,d));
+        model_case!(evaluate, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["formula"], &["coefficients"], &[], &["lambda"]], rm_materialsoptical_evaluate, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let n=h.first().unwrap().to_string().parse::<u8>().unwrap();], optical::formula::evaluate(n,r,*h.get(1).unwrap()), rm_materialsoptical_evaluate(n,r.as_ptr(),r.len(),*h.get(1).unwrap(),o,d));
+        model_case!(interpolate_nk, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["lambda"], &["table"]], rm_materialsoptical_interpolate_nk, 3, Z::default(), a, o, d, [let (h,r)=a.split_at(1); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::tabulated::interpolate_nk(*h.first().unwrap(),&rows).map(Z::from), rm_materialsoptical_interpolate_nk(*h.first().unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(kk_eps1, f64, include_str!("../../tests/data/kk_table.tsv"), &[&["energy"], &["eps_inf"], &["table"]], rm_materialsoptical_kk_eps1, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::tabulated::kk_eps1(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_kk_eps1(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(polynomial, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_polynomial, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(polynomial_derivatives, f64, include_str!("../../tests/data/polynomial_derivatives.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_polynomial_derivatives, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial_derivatives(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial_derivatives(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(sellmeier, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_sellmeier, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(sellmeier2, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_sellmeier2, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier2(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier2(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(sellmeier_derivatives, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_sellmeier_derivatives, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier_derivatives(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier_derivatives(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(formula4, f64, include_str!("../../tests/fixtures/values.tsv"), &[&["lambda"], &["c"]], rm_materialsoptical_formula4, 2, 17.0, a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4(*h.first().unwrap(),c), rm_materialsoptical_formula4(*h.first().unwrap(),c,o,d));
+        model_case!(formula4_derivatives, f64, include_str!("../../tests/data/polynomial_derivatives.tsv"), &[&["lambda"], &["c"]], rm_materialsoptical_formula4_derivatives, 2, [17.0;3], a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4_derivatives(*h.first().unwrap(),c), rm_materialsoptical_formula4_derivatives(*h.first().unwrap(),c,o,d));
     }
     mod models_f32 {
         use super::*;
-        model_case!(drude, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_drude_f32, 4, Z::default(), a, o, d, [let [w,e,p,g] = a.try_into().unwrap();], optical::oscillator::drude(w,e,p,g).map(Z::from), rm_materialsoptical_drude_f32(w,e,p,g,o,d));
-        model_case!(lorentz, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_lorentz_f32, 4, Z::default(), a, o, d, [let (h,r)=a.split_at(2); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::lorentz(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows).map(Z::from), rm_materialsoptical_lorentz_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(drude_lorentz, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_drude_lorentz_f32, 6, Z::default(), a, o, d, [let (h,r)=a.split_at(4); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::drude_lorentz(*h.get(0).unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),&rows).map(Z::from), rm_materialsoptical_drude_lorentz_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(tauc_lorentz, f32, include_str!("../../tests/data/tauc_lorentz_f32.tsv"), rm_materialsoptical_tauc_lorentz_f32, 6, Z::default(), a, o, d, [let [e,i,a,b,c,g]=a.try_into().unwrap();], optical::oscillator::tauc_lorentz(e,i,a,b,c,g).map(Z::from), rm_materialsoptical_tauc_lorentz_f32(e,i,a,b,c,g,o,d));
-        model_case!(evaluate, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_evaluate_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let n=h.first().unwrap().to_string().parse::<u8>().unwrap();], optical::formula::evaluate(n,r,*h.get(1).unwrap()), rm_materialsoptical_evaluate_f32(n,r.as_ptr(),r.len(),*h.get(1).unwrap(),o,d));
-        model_case!(interpolate_nk, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_interpolate_nk_f32, 3, Z::default(), a, o, d, [let (h,r)=a.split_at(1); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::tabulated::interpolate_nk(*h.get(0).unwrap(),&rows).map(Z::from), rm_materialsoptical_interpolate_nk_f32(*h.get(0).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(kk_eps1, f32, include_str!("../../tests/data/kk_table_f32.tsv"), rm_materialsoptical_kk_eps1_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::tabulated::kk_eps1(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_kk_eps1_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(polynomial, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_polynomial_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(polynomial_derivatives, f32, include_str!("../../tests/data/polynomial_derivatives_f32.tsv"), rm_materialsoptical_polynomial_derivatives_f32, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial_derivatives(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial_derivatives_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(sellmeier, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_sellmeier_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(sellmeier2, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_sellmeier2_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier2(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier2_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(sellmeier_derivatives, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_sellmeier_derivatives_f32, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier_derivatives(*h.get(0).unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier_derivatives_f32(*h.get(0).unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
-        model_case!(formula4, f32, include_str!("../../tests/fixtures/values_f32.tsv"), rm_materialsoptical_formula4_f32, 2, 17.0, a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4(*h.get(0).unwrap(),c), rm_materialsoptical_formula4_f32(*h.get(0).unwrap(),c,o,d));
-        model_case!(formula4_derivatives, f32, include_str!("../../tests/data/polynomial_derivatives_f32.tsv"), rm_materialsoptical_formula4_derivatives_f32, 2, [17.0;3], a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4_derivatives(*h.get(0).unwrap(),c), rm_materialsoptical_formula4_derivatives_f32(*h.get(0).unwrap(),c,o,d));
+        model_case!(drude, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["omega"], &["eps_inf"], &["omega_p"], &["gamma"]], rm_materialsoptical_drude_f32, 4, Z::default(), a, o, d, [let [w,e,p,g] = a.try_into().unwrap();], optical::oscillator::drude(w,e,p,g).map(Z::from), rm_materialsoptical_drude_f32(w,e,p,g,o,d));
+        model_case!(lorentz, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["omega"], &["eps_inf"], &["oscillators"]], rm_materialsoptical_lorentz_f32, 4, Z::default(), a, o, d, [let (h,r)=a.split_at(2); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::lorentz(*h.first().unwrap(),*h.get(1).unwrap(),&rows).map(Z::from), rm_materialsoptical_lorentz_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(drude_lorentz, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["omega"], &["omega_p"], &["f0"], &["gamma0"], &["oscillators"]], rm_materialsoptical_drude_lorentz_f32, 6, Z::default(), a, o, d, [let (h,r)=a.split_at(4); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::oscillator::drude_lorentz(*h.first().unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),&rows).map(Z::from), rm_materialsoptical_drude_lorentz_f32(*h.first().unwrap(),*h.get(1).unwrap(),*h.get(2).unwrap(),*h.get(3).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(tauc_lorentz, f32, include_str!("../../tests/data/tauc_lorentz_f32.tsv"), &[&["energy"], &["eps_inf"], &["a"], &["e0"], &["c"], &["eg"]], rm_materialsoptical_tauc_lorentz_f32, 6, Z::default(), a, o, d, [let [e,i,a,b,c,g]=a.try_into().unwrap();], optical::oscillator::tauc_lorentz(e,i,a,b,c,g).map(Z::from), rm_materialsoptical_tauc_lorentz_f32(e,i,a,b,c,g,o,d));
+        model_case!(evaluate, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["formula"], &["coefficients"], &[], &["lambda"]], rm_materialsoptical_evaluate_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let n=h.first().unwrap().to_string().parse::<u8>().unwrap();], optical::formula::evaluate(n,r,*h.get(1).unwrap()), rm_materialsoptical_evaluate_f32(n,r.as_ptr(),r.len(),*h.get(1).unwrap(),o,d));
+        model_case!(interpolate_nk, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["lambda"], &["table"]], rm_materialsoptical_interpolate_nk_f32, 3, Z::default(), a, o, d, [let (h,r)=a.split_at(1); let rows: Vec<[_;3]>=r.chunks_exact(3).map(|r| r.try_into().unwrap()).collect();], optical::tabulated::interpolate_nk(*h.first().unwrap(),&rows).map(Z::from), rm_materialsoptical_interpolate_nk_f32(*h.first().unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(kk_eps1, f32, include_str!("../../tests/data/kk_table_f32.tsv"), &[&["energy"], &["eps_inf"], &["table"]], rm_materialsoptical_kk_eps1_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::tabulated::kk_eps1(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_kk_eps1_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(polynomial, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_polynomial_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(polynomial_derivatives, f32, include_str!("../../tests/data/polynomial_derivatives_f32.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_polynomial_derivatives_f32, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::polynomial::polynomial_derivatives(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_polynomial_derivatives_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(sellmeier, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_sellmeier_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(sellmeier2, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_sellmeier2_f32, 4, 17.0, a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier2(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier2_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(sellmeier_derivatives, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["lambda"], &["a"], &["terms"]], rm_materialsoptical_sellmeier_derivatives_f32, 4, [17.0;3], a, o, d, [let (h,r)=a.split_at(2); let rows=pair_rows(r);], optical::sellmeier::sellmeier_derivatives(*h.first().unwrap(),*h.get(1).unwrap(),&rows), rm_materialsoptical_sellmeier_derivatives_f32(*h.first().unwrap(),*h.get(1).unwrap(),rows.as_ptr(),rows.len(),o,d));
+        model_case!(formula4, f32, include_str!("../../tests/fixtures/values_f32.tsv"), &[&["lambda"], &["c"]], rm_materialsoptical_formula4_f32, 2, 17.0, a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4(*h.first().unwrap(),c), rm_materialsoptical_formula4_f32(*h.first().unwrap(),c,o,d));
+        model_case!(formula4_derivatives, f32, include_str!("../../tests/data/polynomial_derivatives_f32.tsv"), &[&["lambda"], &["c"]], rm_materialsoptical_formula4_derivatives_f32, 2, [17.0;3], a, o, d, [let (h,r)=a.split_at(1); let c: &[_;17]=r.try_into().unwrap();], optical::polynomial::formula4_derivatives(*h.first().unwrap(),c), rm_materialsoptical_formula4_derivatives_f32(*h.first().unwrap(),c,o,d));
     }
 
+    fn null_output<T>(position: i32, call: impl Fn(*mut T, *mut D) -> i32) {
+        let code = (position + 1) * 256 + 3;
+        let mut d = D::default();
+        assert_eq!(call(null_mut(), &raw mut d), code);
+        assert_eq!(
+            d,
+            Fault {
+                code,
+                field: "out",
+                reason: "the pointer is null"
+            }
+            .detail()
+        );
+        assert_eq!(call(null_mut(), null_mut()), code);
+    }
     macro_rules! material_tests {
         ($test:ident, $t:ty, $src:literal, $material:ident, $find:ident, $index:ident) => {
             #[test]
@@ -1400,7 +1405,9 @@ mod tests {
                 let mut d = D::default();
                 let row = include_str!($src)
                     .lines()
-                    .find(|r| r.starts_with("refractive_index\t"))
+                    .find(|r| {
+                        r.starts_with("refractive_index\t") && r.split('\t').nth(2) == Some("-")
+                    })
                     .unwrap();
                 let mut args = row.split('\t').nth(1).unwrap().split(',');
                 let i: usize = args.next().unwrap().parse().unwrap();
@@ -1450,43 +1457,11 @@ mod tests {
                 assert_eq!(d, fault_of(&err, &[&["material"], &["lambda_um"]]).detail());
                 assert_eq!(value(-1.0, &raw mut n, null_mut()), 513);
                 assert_eq!(n.to_bits(), old.to_bits());
-                for code in [
-                    value(lambda, null_mut(), &raw mut d),
-                    value(lambda, null_mut(), null_mut()),
-                ] {
-                    assert_eq!(code, 771);
-                }
-                assert_eq!(
-                    d,
-                    Fault {
-                        code: 771,
-                        field: "out",
-                        reason: "the pointer is null"
-                    }
-                    .detail()
-                );
-                assert_eq!(lookup(i, null_mut(), &raw mut d), 515);
-                assert_eq!(
-                    d,
-                    Fault {
-                        code: 515,
-                        field: "out",
-                        reason: "the pointer is null"
-                    }
-                    .detail()
-                );
-                assert_eq!(lookup(i, null_mut(), null_mut()), 515);
-                assert_eq!(find(m.name.as_bytes(), null_mut(), &raw mut d), 771);
-                assert_eq!(
-                    d,
-                    Fault {
-                        code: 771,
-                        field: "out",
-                        reason: "the pointer is null"
-                    }
-                    .detail()
-                );
-                assert_eq!(find(m.name.as_bytes(), null_mut(), null_mut()), 771);
+                null_output::<$t>(2, |o, d| value(lambda, o, d));
+                null_output::<RmMaterialsopticalOptionalMaterial>(1, |o, d| lookup(i, o, d));
+                null_output::<RmMaterialsopticalOptionalMaterial>(2, |o, d| {
+                    find(m.name.as_bytes(), o, d)
+                });
                 assert_eq!(find(&[255], &raw mut out, &raw mut d), 1);
                 assert_eq!(
                     d,
@@ -1506,43 +1481,23 @@ mod tests {
             }
         };
     }
-    material_tests!(
-        materials64,
-        f64,
-        "../../tests/fixtures/values.tsv",
-        rm_materialsoptical_material,
-        rm_materialsoptical_find,
-        rm_materialsoptical_refractive_index
-    );
-    material_tests!(
-        materials32,
-        f32,
-        "../../tests/fixtures/values_f32.tsv",
-        rm_materialsoptical_material_f32,
-        rm_materialsoptical_find_f32,
-        rm_materialsoptical_refractive_index_f32
-    );
+    material_tests! { materials64, f64, "../../tests/fixtures/values.tsv", rm_materialsoptical_material, rm_materialsoptical_find, rm_materialsoptical_refractive_index }
+    material_tests! { materials32, f32, "../../tests/fixtures/values_f32.tsv", rm_materialsoptical_material_f32, rm_materialsoptical_find_f32, rm_materialsoptical_refractive_index_f32 }
     #[test]
     fn material_layouts() {
         type M = RmMaterialsopticalMaterial;
         type O = RmMaterialsopticalOptionalMaterial;
         assert_eq!(size_of::<M>(), 72);
-        assert_eq!(
-            [
-                offset_of!(M, name),
-                offset_of!(M, name_len),
-                offset_of!(M, formula),
-                offset_of!(M, coefficients),
-                offset_of!(M, coefficients_len),
-                offset_of!(M, range_um),
-                offset_of!(M, references),
-                offset_of!(M, references_len)
-            ],
-            [0, 8, 16, 24, 32, 40, 56, 64]
-        );
-        assert_eq!(
-            (size_of::<O>(), offset_of!(O, value), offset_of!(O, present)),
-            (80, 0, 72)
-        );
+        assert_eq!(offset_of!(M, name), 0);
+        assert_eq!(offset_of!(M, name_len), 8);
+        assert_eq!(offset_of!(M, formula), 16);
+        assert_eq!(offset_of!(M, coefficients), 24);
+        assert_eq!(offset_of!(M, coefficients_len), 32);
+        assert_eq!(offset_of!(M, range_um), 40);
+        assert_eq!(offset_of!(M, references), 56);
+        assert_eq!(offset_of!(M, references_len), 64);
+        assert_eq!(size_of::<O>(), 80);
+        assert_eq!(offset_of!(O, value), 0);
+        assert_eq!(offset_of!(O, present), 72);
     }
 }
