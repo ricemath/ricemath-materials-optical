@@ -10,8 +10,10 @@ use Math::RiceMath::MaterialsOptical;
 
 # The expected bits are rows of the results file that the gate writes from one run of the
 # Rust functions on the generated fixture rows (tools/oracle); no value is typed here.
-my $results = $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS};
-plan skip_all => 'RICEMATH_MATERIALS_OPTICAL_RESULTS is not set' if !$results;
+my $results = $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS}
+    || File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, 'target', 'perl',
+    'fixture_results.tsv' );
+plan skip_all => "no results file: $results" if !-e $results;
 
 my @NAMES = qw(brendel_bormann cauchy conrady herzberger cauchy_derivatives
     conrady_derivatives herzberger_derivatives group_index group_velocity_dispersion
