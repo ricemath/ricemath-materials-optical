@@ -4,6 +4,8 @@ Compute refractive index and complex relative permittivity in Rust for optical e
 
 A pure Go port of every function is in `go/` (package `materialsoptical`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+The Perl binding in `perl/` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+
 ## What you can compute
 
 - [Compute refractive index and wavelength derivatives with Sellmeier formulas 1 and 2](docs/guide/refractive-index-from-sellmeier.md).

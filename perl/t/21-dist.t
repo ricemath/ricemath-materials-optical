@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp qw(croak);
+use Archive::Tar;
 use Cwd qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
@@ -27,6 +28,7 @@ for my $file (@files) {
     make_path( dirname($dest) );
     copy( File::Spec->catfile( $root, $file ), $dest ) or croak "copy $file: $!";
 }
+ok( -f File::Spec->catfile( $temp, 'examples', 'example.pl' ), 'example is packaged' );
 my $cwd = getcwd();
 chdir $temp or croak "chdir: $!";
 
@@ -48,6 +50,13 @@ unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/smx, 'distcheck has 
 run_checked( $make, 'dist' );
 my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was created' );
+if (@archives) {
+    my $archive = Archive::Tar->new( $archives[0], 1 );
+    my @members = $archive->list_files;
+    for my $file (@files) {
+        ok( scalar( grep { m{\A[^/]+/\Q$file\E\z}smx } @members ), "tarball contains $file" );
+    }
+}
 alarm 0;
 chdir $cwd or croak "restore directory: $!";
 done_testing;
