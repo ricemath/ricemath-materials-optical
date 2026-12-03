@@ -242,7 +242,7 @@ fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
         29 => {
             let [w, e, p, g] = fixed::<T, 4>(args)?;
             pair(
-                optical::drude(if cfg!(target_arch = "wasm32") { e } else { w }, if cfg!(target_arch = "wasm32") { w } else { e }, p, g),
+                optical::drude(w, e, p, g),
                 &["omega", "eps_inf", "omega_p", "gamma"],
             )
         }
