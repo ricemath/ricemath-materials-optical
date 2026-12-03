@@ -8,14 +8,9 @@ my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 my %CLASS_OF = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
 
-sub new {
-    my ( $class, %args ) = @_;
-    return bless {%args}, $class;
-}
-
 sub throw {
     my ( $class, %args ) = @_;
-    croak $class->new(%args);
+    croak bless \%args, $class;
 }
 
 sub throw_status {
