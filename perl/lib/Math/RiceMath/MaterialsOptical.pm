@@ -102,10 +102,11 @@ sub _make_sub {
         @args;
     my $result = $out eq 'complex'
         || $out eq 'formula' ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
-    my $call = ffi()->function( $cname => [ @types, $result, record_type('Detail') ] => 'sint32' );
+    my $call;
     return sub {
         my @in = @_;
         croak "$name: expected " . scalar(@args) . ' arguments' if @in != @args;
+        $call ||= ffi()->function( $cname => [ @types, $result, record_type('Detail') ] => 'sint32' );
         my $ctx = { bufs => [] };
         my @c   = map { _marshal( $ctx, $f32, $args[$_], $in[$_] ) } 0 .. $#args;
         push @c, _out_args( $ctx, $f32, $out );
