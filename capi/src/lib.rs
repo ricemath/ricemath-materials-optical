@@ -230,6 +230,12 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmMaterialsopticalError
 /// with a following `len`; `formula` formula output; `buffer` caller rows with capacity;
 /// `written` row-count output. Formula references borrow text and are not nul-terminated.
 macro_rules! abi {
+    (rows3, $t:ty) => { *const [$t; 3] };
+    (arr17, $t:ty) => { *const [$t; 17] };
+    (byte, $t:ty) => { u8 };
+    (values, $t:ty) => { *const $t };
+    (material, $t:ty) => { *const RmMaterialsopticalMaterial };
+    (optional_material, $t:ty) => { *mut RmMaterialsopticalOptionalMaterial };
     (real, $t:ty) => { $t };
     (value_complex, $t:ty) => { RmMaterialsopticalComplex<$t> };
     (text, $t:ty) => { *const u8 };
@@ -246,6 +252,7 @@ macro_rules! abi {
     (complex, $t:ty) => { *mut RmMaterialsopticalComplex<$t> };
 }
 macro_rules! null {
+    ($p:ident, byte) => { false };
     ($p:ident, value_complex) => {
         false
     };
@@ -425,6 +432,9 @@ export!("Exotic form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsop
     optical::forms::exotic_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
 });
 unsafe fn input_text<'a>(p: *const u8, n: usize) -> Result<&'a str, Error> {
+    if p.is_null() {
+        return Err(Error::InvalidInput { name: "text", reason: "the pointer is null" });
+    }
     if n > isize::MAX.unsigned_abs() {
         return Err(Error::InvalidInput {
             name: "text",
@@ -498,6 +508,177 @@ export!("Frequency in THz from wavelength in um.", rm_materialsoptical_frequency
 export!("Wavelength in um from frequency in THz.", rm_materialsoptical_wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um_f32,
 (frequency_thz: real, out: out),
 |frequency_thz, out| optical::optical::wavelength_from_frequency_um(frequency_thz).map(|v| (out, v)));
+/// C-layout material record; byte strings and coefficients borrow readable storage.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmMaterialsopticalMaterial {
+    /// Name bytes, without a terminating nul.
+    pub name: *const u8,
+    /// Name byte length.
+    pub name_len: usize,
+    /// Formula number.
+    pub formula: u8,
+    /// Paper coefficients, always f64 as in the core record.
+    pub coefficients: *const f64,
+    /// Coefficient count.
+    pub coefficients_len: usize,
+    /// Inclusive wavelength interval in micrometres.
+    pub range_um: [f64; 2],
+    /// Reference bytes, without a terminating nul.
+    pub references: *const u8,
+    /// Reference byte length.
+    pub references_len: usize,
+}
+impl From<&optical::materials::Material> for RmMaterialsopticalMaterial {
+    fn from(m: &optical::materials::Material) -> Self {
+        Self { name: m.name.as_ptr(), name_len: m.name.len(), formula: m.formula,
+            coefficients: m.coefficients.as_ptr(), coefficients_len: m.coefficients.len(),
+            range_um: m.range_um, references: m.references.as_ptr(), references_len: m.references.len() }
+    }
+}
+/// Optional material: present is 1 for a record, 0 for an absent, zero-filled value.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmMaterialsopticalOptionalMaterial {
+    /// Borrowed material record.
+    pub value: RmMaterialsopticalMaterial,
+    /// Integer presence flag.
+    pub present: i32,
+}
+impl From<Option<&optical::materials::Material>> for RmMaterialsopticalOptionalMaterial {
+    fn from(m: Option<&optical::materials::Material>) -> Self {
+        m.map_or_else(Self::default, |m| Self { value: m.into(), present: 1 })
+    }
+}
+unsafe fn borrowed<'a, T>(p: *const T, n: usize, name: &'static str) -> Result<&'a [T], Error> {
+    if p.is_null() || n > isize::MAX.unsigned_abs() / size_of::<T>() {
+        return Err(Error::InvalidInput { name, reason: "requires a nonnull pointer and a length within isize::MAX bytes" });
+    }
+    // SAFETY: null and byte bounds were checked; caller guarantees aligned readable storage.
+    Ok(unsafe { core::slice::from_raw_parts(p, n) })
+}
+unsafe fn material_value(p: *const RmMaterialsopticalMaterial) -> Result<optical::materials::Material, Error> {
+    // SAFETY: run checked null; caller guarantees a readable aligned record.
+    let m = unsafe { &*p };
+    // SAFETY: caller guarantees readable name bytes for the call.
+    let name = unsafe { input_text(m.name, m.name_len) }?;
+    // SAFETY: caller guarantees readable reference bytes for the call.
+    let references = unsafe { input_text(m.references, m.references_len) }?;
+    // SAFETY: caller guarantees readable coefficient storage for the call.
+    let coefficients = unsafe { borrowed(m.coefficients, m.coefficients_len, "coefficients") }?;
+    Ok(optical::materials::Material { name, formula: m.formula, coefficients, range_um: m.range_um, references })
+}
+export!("Drude permittivity.", rm_materialsoptical_drude, rm_materialsoptical_drude_f32,
+(omega: real, eps_inf: real, omega_p: real, gamma: real, out: complex),
+|omega, eps_inf, omega_p, gamma, out| {
+    optical::oscillator::drude(omega, eps_inf, omega_p, gamma).map(|z| (out, z.into()))
+});
+export!("Tauc-Lorentz permittivity.", rm_materialsoptical_tauc_lorentz, rm_materialsoptical_tauc_lorentz_f32,
+(energy: real, eps_inf: real, a: real, e0: real, c: real, eg: real, out: complex),
+|energy, eps_inf, a, e0, c, eg, out| {
+    optical::oscillator::tauc_lorentz(energy, eps_inf, a, e0, c, eg).map(|z| (out, z.into()))
+});
+export!("Oscillator permittivity with triples.", rm_materialsoptical_lorentz, rm_materialsoptical_lorentz_f32,
+(omega: real, eps_inf: real, oscillators: rows3, oscillators_len: len, out: complex),
+|omega, eps_inf, oscillators, oscillators_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned triples.
+    let rows = unsafe { borrowed(oscillators, oscillators_len, "oscillators") }?;
+    optical::oscillator::lorentz(omega, eps_inf, rows).map(|z| (out, z.into()))
+});
+export!("Oscillator permittivity with triples.", rm_materialsoptical_drude_lorentz, rm_materialsoptical_drude_lorentz_f32,
+(omega: real, omega_p: real, f0: real, gamma0: real, oscillators: rows3, oscillators_len: len, out: complex),
+|omega, omega_p, f0, gamma0, oscillators, oscillators_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned triples.
+    let rows = unsafe { borrowed(oscillators, oscillators_len, "oscillators") }?;
+    optical::oscillator::drude_lorentz(omega, omega_p, f0, gamma0, rows).map(|z| (out, z.into()))
+});
+export!("Index model; derivatives return `[n, dn, d2n]`.", rm_materialsoptical_polynomial, rm_materialsoptical_polynomial_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::polynomial::polynomial(lambda, a, rows).map(|v| (out, v))
+});
+export!("Index model; derivatives return `[n, dn, d2n]`.", rm_materialsoptical_polynomial_derivatives, rm_materialsoptical_polynomial_derivatives_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out3),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::polynomial::polynomial_derivatives(lambda, a, rows).map(|v| (out, v))
+});
+export!("Index model; derivatives return `[n, dn, d2n]`.", rm_materialsoptical_sellmeier, rm_materialsoptical_sellmeier_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::sellmeier::sellmeier(lambda, a, rows).map(|v| (out, v))
+});
+export!("Index model; derivatives return `[n, dn, d2n]`.", rm_materialsoptical_sellmeier2, rm_materialsoptical_sellmeier2_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::sellmeier::sellmeier2(lambda, a, rows).map(|v| (out, v))
+});
+export!("Index model; derivatives return `[n, dn, d2n]`.", rm_materialsoptical_sellmeier_derivatives, rm_materialsoptical_sellmeier_derivatives_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out3),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::sellmeier::sellmeier_derivatives(lambda, a, rows).map(|v| (out, v))
+});
+export!("Formula 4 with 17 coefficients.", rm_materialsoptical_formula4, rm_materialsoptical_formula4_f32,
+(lambda: real, c: arr17, out: out),
+|lambda, c, out| {
+    // SAFETY: run checked null; caller guarantees 17 readable coefficients.
+    optical::polynomial::formula4(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Formula 4 with 17 coefficients.", rm_materialsoptical_formula4_derivatives, rm_materialsoptical_formula4_derivatives_f32,
+(lambda: real, c: arr17, out: out3),
+|lambda, c, out| {
+    // SAFETY: run checked null; caller guarantees 17 readable coefficients.
+    optical::polynomial::formula4_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Evaluate a numbered formula.", rm_materialsoptical_evaluate, rm_materialsoptical_evaluate_f32,
+(formula: byte, coefficients: values, coefficients_len: len, lambda: real, out: out),
+|formula, coefficients, coefficients_len, lambda, out| {
+    // SAFETY: run checked null; caller guarantees readable coefficients.
+    let c = unsafe { borrowed(coefficients, coefficients_len, "coefficients") }?;
+    optical::formula::evaluate(formula, c, lambda).map(|v| (out, v))
+});
+export!("Look up a built-in material; absent records have present = 0.", rm_materialsoptical_material, rm_materialsoptical_material_f32,
+(index: len, out: optional_material),
+|index, out| {
+    Ok((out, optical::materials::material(index).into()))
+});
+export!("Find a material by exact UTF-8 name; absent records have present = 0.", rm_materialsoptical_find, rm_materialsoptical_find_f32,
+(name: text, name_len: len, out: optional_material),
+|name, name_len, out| {
+    // SAFETY: run checked null; caller guarantees readable UTF-8 bytes.
+    let name = unsafe { input_text(name, name_len) }?;
+    Ok((out, optical::materials::find(name).into()))
+});
+export!("Evaluate a material record at a wavelength in micrometres.", rm_materialsoptical_refractive_index, rm_materialsoptical_refractive_index_f32,
+(material: material, lambda_um: real, out: out),
+|material, lambda_um, out| {
+    // SAFETY: run checked null; caller guarantees the record and its borrowed storage for this call.
+    let m = unsafe { material_value(material) }?;
+    optical::materials::refractive_index(&m, lambda_um).map(|v| (out, v))
+});
+export!("Interpolate wavelength, n, k triples.", rm_materialsoptical_interpolate_nk, rm_materialsoptical_interpolate_nk_f32,
+(lambda: real, table: rows3, table_len: len, out: complex),
+|lambda, table, table_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned triples.
+    let rows = unsafe { borrowed(table, table_len, "table") }?;
+    optical::tabulated::interpolate_nk(lambda, rows).map(|z| (out, z.into()))
+});
+export!("Kramers-Kronig real permittivity from energy, eps2 pairs.", rm_materialsoptical_kk_eps1, rm_materialsoptical_kk_eps1_f32,
+(energy: real, eps_inf: real, table: rows2, table_len: len, out: out),
+|energy, eps_inf, table, table_len, out| {
+    // SAFETY: run checked null; caller guarantees readable aligned pairs.
+    let rows = unsafe { borrowed(table, table_len, "table") }?;
+    optical::tabulated::kk_eps1(energy, eps_inf, rows).map(|v| (out, v))
+});
 #[cfg(test)]
 mod tests {
     use super::*;
