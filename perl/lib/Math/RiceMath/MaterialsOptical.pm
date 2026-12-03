@@ -43,30 +43,25 @@ sub _buffer {
     return $ptr;
 }
 
-sub _pack {
-    my ( $f32, @values ) = @_;
-    return pack( ( $f32 ? 'f' : 'd' ) . q{*}, @values ) . "\0";
-}
-
 sub _marshal {
     my ( $ctx, $f32, $arg, $value ) = @_;
-    my ( $kind, $width ) = @{$arg}[ 1, 2 ];
-    return $value if $kind eq 'real';
-    if ( $kind eq 'text' ) {
+    return $value if $arg !~ m{[*=]|\A(?:text|out)\z}smx;
+    my ( $kind, $width ) = $arg =~ m{([*=])(\d+)}smx;
+    if ( $arg eq 'text' ) {
         my $text = "$value";
         utf8::encode($text) if utf8::is_utf8($text);
         return ( _buffer( $ctx, $text . "\0" ), length $text );
     }
-    if ( $kind eq 'out' ) {
+    if ( $arg eq 'out' ) {
         my $ptr = _buffer( $ctx, "\0" x ( $value * 3 * ( $f32 ? 4 : 8 ) + 1 ) );
         $ctx->{rows_at} = $#{ $ctx->{bufs} };
         return ( $ptr, $value );
     }
     my @flat = @{$value};
-    croak "$arg->[0]: need $width values per row" if @flat % $width;
-    croak "$arg->[0]: need $width values"         if $kind eq 'fixed' && @flat != $width;
-    my @ptr = ( _buffer( $ctx, _pack( $f32, @flat ) ) );
-    return $kind eq 'fixed' ? @ptr : ( @ptr, scalar(@flat) / $width );
+    croak "$arg: need $width values per row" if @flat % $width;
+    croak "$arg: need $width values"         if $kind eq '=' && @flat != $width;
+    my @ptr = ( _buffer( $ctx, pack( ( $f32 ? 'f*' : 'd*' ), @flat ) . "\0" ) );
+    return $kind eq '=' ? @ptr : ( @ptr, scalar(@flat) / $width );
 }
 
 sub _out_args {
@@ -84,7 +79,7 @@ sub _out_args {
 }
 
 sub _formula {
-    my ( $f32, $rec ) = @_;
+    my ($rec) = @_;
     my $refs
         = $rec->references_len ? buffer_to_scalar( $rec->references, $rec->references_len ) : q{};
     return {
@@ -101,7 +96,7 @@ sub _result {
     my $fmt = $f32 ? 'f' : 'd';
     my $out = $ctx->{out};
     return { re => $out->re, im => $out->im } if $kind eq 'complex';
-    return _formula( $f32, $out )             if $kind eq 'formula';
+    return _formula($out)             if $kind eq 'formula';
     return [ unpack "${fmt}3", ${$out} ]      if $kind eq 'd3';
     return unpack( $fmt, ${$out} )            if $kind eq 'real';
     my ($written) = unpack 'Q', ${$out};
@@ -111,39 +106,19 @@ sub _result {
 
 sub _types {
     my ( $f32, $args, $out ) = @_;
-    my %of = (
-        real  => [ $f32 ? 'float' : 'double' ],
-        slice => [ 'opaque', 'size_t' ],
-        fixed => ['opaque'],
-        text  => [ 'opaque', 'size_t' ],
-        out   => [ 'opaque', 'size_t' ],
-    );
-    my %out_type = (
-        complex => [ record_type( $f32 ? 'Complex_f32' : 'Complex' ) ],
-        formula => [ record_type( $f32 ? 'Formula_f32' : 'Formula' ) ],
-    );
-    return (
-        ( map { @{ $of{ $_->[1] } } } @{$args} ),
-        @{ $out_type{$out} || ['opaque'] },
-        record_type('Detail')
-    );
-}
-
-sub _parse_args {
-    my ($list) = @_;
-    my @args;
-    for my $word ( split q{ }, $list ) {
-        if    ( $word =~ m{\A(\w+)[*](\d+)\z}smx )  { push @args, [ $1,    'slice', $2 ] }
-        elsif ( $word =~ m{\A(\w+)=(\d+)\z}smx )    { push @args, [ $1,    'fixed', $2 ] }
-        elsif ( $word eq 'text' || $word eq 'out' ) { push @args, [ $word, $word, 0 ] }
-        else                                        { push @args, [ $word, 'real', 0 ] }
-    }
-    return @args;
+    my $real = $f32 ? 'float' : 'double';
+    my @in = map {
+        /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' )
+            : /=/smx ? 'opaque' : $real
+    } @{$args};
+    my $result = $out eq 'complex' || $out eq 'formula'
+        ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
+    return ( @in, $result, record_type('Detail') );
 }
 
 sub _make_sub {
     my ( $name, $list, $out, $f32 ) = @_;
-    my @args  = _parse_args($list);
+    my @args  = split q{ }, $list;
     my $cname = 'rm_materialsoptical_' . $name . ( $f32 ? '_f32' : q{} );
     my $call  = ffi()->function( $cname => [ _types( $f32, \@args, $out ) ] => 'sint32' );
     return sub {
@@ -176,62 +151,52 @@ __END__
 
 Math::RiceMath::MaterialsOptical - optical materials functions over the C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::MaterialsOptical qw(cauchy);
-    my $n = cauchy( 0.5, 1.5, [ 0.004, -2.0 ] );
-
 =head1 DESCRIPTION
 
-This module binds the C library of the ricemath-materials-optical crate with
-L<FFI::Platypus>. Each function has an C<_f32> twin that works in single precision.
-A slice argument is an array ref of the flat values (rows of 2 or 4 numbers), a
-fixed array is an array ref of 4 or 6 numbers. A scalar result is a number, a complex
-result is a hash ref with C<re> and C<im>, and a derivatives result is an array ref
-C<[n, dn, d2n]>.
+FFI::Platypus bindings. Slices are flat array refs (rows of 2 or 4); fixed arrays
+have 4 or 6 values. Results are numbers, complex C<{re, im}> hashes or derivative
+C<[n, dn, d2n]> arrays. Each function below has an C<_f32> twin.
 
 =head1 FUNCTIONS
 
-Each line lists a function and its single precision twin with the same arguments.
+C<brendel_bormann>, C<brendel_bormann_f32>: (omega, omega_p, f0, gamma0, oscillators)
 
-    brendel_bormann(omega, omega_p, f0, gamma0, oscillators)
-    brendel_bormann_f32(omega, omega_p, f0, gamma0, oscillators)
-    cauchy(lambda, a, terms)
-    cauchy_f32(lambda, a, terms)
-    conrady(lambda, a, b, c)
-    conrady_f32(lambda, a, b, c)
-    herzberger(lambda, c)
-    herzberger_f32(lambda, c)
-    cauchy_derivatives(lambda, a, terms)
-    cauchy_derivatives_f32(lambda, a, terms)
-    conrady_derivatives(lambda, a, b, c)
-    conrady_derivatives_f32(lambda, a, b, c)
-    herzberger_derivatives(lambda, c)
-    herzberger_derivatives_f32(lambda, c)
-    group_index(lambda, n, dn_dlambda)
-    group_index_f32(lambda, n, dn_dlambda)
-    group_velocity_dispersion(lambda, d2n_dlambda2)
-    group_velocity_dispersion_f32(lambda, d2n_dlambda2)
-    dispersion_parameter(lambda, d2n_dlambda2)
-    dispersion_parameter_f32(lambda, d2n_dlambda2)
-    abbe_number(n_d, n_f, n_c)
-    abbe_number_f32(n_d, n_f, n_c)
-    gas(lambda, a, terms)
-    gas_f32(lambda, a, terms)
-    retro(lambda, c)
-    retro_f32(lambda, c)
-    exotic(lambda, c)
-    exotic_f32(lambda, c)
-    gas_derivatives(lambda, a, terms)
-    gas_derivatives_f32(lambda, a, terms)
-    retro_derivatives(lambda, c)
-    retro_derivatives_f32(lambda, c)
-    exotic_derivatives(lambda, c)
-    exotic_derivatives_f32(lambda, c)
-    parse_formula(text)
-    parse_formula_f32(text)
-    parse_tabulated(text, out)
-    parse_tabulated_f32(text, out)
+C<cauchy>, C<cauchy_f32>: (lambda, a, terms)
+
+C<conrady>, C<conrady_f32>: (lambda, a, b, c)
+
+C<herzberger>, C<herzberger_f32>: (lambda, c)
+
+C<cauchy_derivatives>, C<cauchy_derivatives_f32>: (lambda, a, terms)
+
+C<conrady_derivatives>, C<conrady_derivatives_f32>: (lambda, a, b, c)
+
+C<herzberger_derivatives>, C<herzberger_derivatives_f32>: (lambda, c)
+
+C<group_index>, C<group_index_f32>: (lambda, n, dn_dlambda)
+
+C<group_velocity_dispersion>, C<group_velocity_dispersion_f32>: (lambda, d2n_dlambda2)
+
+C<dispersion_parameter>, C<dispersion_parameter_f32>: (lambda, d2n_dlambda2)
+
+C<abbe_number>, C<abbe_number_f32>: (n_d, n_f, n_c)
+
+C<gas>, C<gas_f32>: (lambda, a, terms)
+
+C<retro>, C<retro_f32>: (lambda, c)
+
+C<exotic>, C<exotic_f32>: (lambda, c)
+
+C<gas_derivatives>, C<gas_derivatives_f32>: (lambda, a, terms)
+
+C<retro_derivatives>, C<retro_derivatives_f32>: (lambda, c)
+
+C<exotic_derivatives>, C<exotic_derivatives_f32>: (lambda, c)
+
+C<parse_formula>, C<parse_formula_f32>: (text)
+
+C<parse_tabulated>, C<parse_tabulated_f32>: (text, out)
+
 
 C<parse_formula> returns C<formula>, C<range_um>, C<coefficients>, C<count>
 and C<references> in a hash ref. C<parse_tabulated> takes a row capacity
