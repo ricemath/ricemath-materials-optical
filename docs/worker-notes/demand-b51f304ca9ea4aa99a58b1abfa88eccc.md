@@ -15,3 +15,6 @@ The gate rerun passes the updated C lint/sanitizer checks and Rust tests; writab
 Go staticcheck and golangci-lint now pass with writable caches; gate is running race tests and cross-builds. No implementation faults found.
 Race tests pass; waiting for Go cross-builds before the final C header and smoke steps.
 Full gate exits 0 with final GATE GREEN and 854 smoke checks. Running the unchanged full gate with only cc discovery simulated unavailable to prove SKIPPED behavior.
+Missing-cc simulation: full gate exits 0, C99 smoke step prints SKIPPED: cc is not installed, final line GATE GREEN.
+Commit-message evidence: Add C99 smoke test (854 checks); exchanging Complex re/im fields and regenerating the header causes f64/f32 offset failures and exit 1; restored both files byte for byte.
+Completed: all 95 exports covered, 854 checks pass in 0.006 seconds, installed C analyzers and ASan/UBSan pass, both gate paths are green. Launcher handles commits; no git write was attempted.
