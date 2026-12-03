@@ -48,7 +48,6 @@ my $FFI;
 sub record_type {
     my ($name) = @_;
 
-    # Every record argument in this binding is a pointer in the C header.
     return "record(${BASE}::$name)*";
 }
 
@@ -59,11 +58,11 @@ sub library_path {
     my $env   = $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
     return $env if defined $env && length $env && -e $env;
     return $built if !defined $env && -e $built;
-    my $var   = 'RICEMATH_MATERIALS_OPTICAL_LIB' . ( defined $env ? "=$env (missing)" : q{} );
     my $class = "${ERR}::LibraryNotFound";
+    $env //= '(unset)';
     return $class->throw(
         kind_name => 'library_not_found',
-        reason    => "library not found: $var, or $built",
+        reason    => "library not found: RICEMATH_MATERIALS_OPTICAL_LIB=$env, or $built",
     );
 }
 

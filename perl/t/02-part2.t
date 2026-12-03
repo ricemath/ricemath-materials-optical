@@ -37,13 +37,11 @@ for my $line ( _read($results) ) {
 
 sub _doubles {
     my ($hex) = @_;
-    return $hex eq q{-} ? () : map { unpack 'd>', pack 'H16', $_ } split /,/smx, $hex;
+    $hex =~ s/,//smxg;
+    return $hex eq q{-} ? () : unpack 'd>*', pack 'H*', $hex;
 }
 
-sub _bits {
-    my (@values) = @_;
-    return join q{,}, map { unpack 'H16', pack 'd>', $_ } @values;
-}
+sub _bits { my (@v) = @_; return join q{,}, unpack '(H16)*', pack 'd>*', @v; }
 
 sub _args {
     my ( $name, @a ) = @_;
