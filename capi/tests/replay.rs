@@ -116,13 +116,7 @@ fn unescape(s: &str) -> String {
     }
     out
 }
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct Observation {
-    code: i32,
-    bits: Vec<u64>,
-    field: String,
-    difference: String,
-}
+type Observation = (i32, Vec<u64>, String, String);
 fn compare<O: Bits>(
     result: Result<O, Error>,
     out: &O,
@@ -151,12 +145,7 @@ fn compare<O: Bits>(
     } else {
         format!("expected {expected:?}, got {actual:?}")
     };
-    Observation {
-        code,
-        bits: out.bits(),
-        field: text(&detail.field),
-        difference,
-    }
+    (code, out.bits(), text(&detail.field), difference)
 }
 macro_rules! pick {
     (double, $a:ident, $b:ident) => {
@@ -364,8 +353,8 @@ macro_rules! precision {
                         let args = columns.next().unwrap();
                         if let Some(observation) = call(name, args) {
                             used += 1;
-                            errors += usize::from(observation.code != 0);
-                            if !observation.difference.is_empty() { failures.push(format!("{file}:{} {name}: {}", line + 1, observation.difference)); }
+                            errors += usize::from(observation.0 != 0);
+                            if !observation.3.is_empty() { failures.push(format!("{file}:{} {name}: {}", line + 1, observation.3)); }
                         } else { skipped += 1; }
                     }
                     println!("{} {file}: replayed={used}, errors={errors}, skipped={skipped}", stringify!($t));
@@ -381,7 +370,7 @@ macro_rules! precision {
                     .map(|(name, rest)| (name, rest.split('\t').next().unwrap())).collect();
                 for name in selected { assert!(rows.iter().any(|(n, _)| *n == name)); }
                 let serial: Vec<_> = rows.iter().map(|(name, args)| call(name, args).unwrap()).collect();
-                assert!(serial.iter().all(|o| o.difference.is_empty()));
+                assert!(serial.iter().all(|o| o.3.is_empty()));
                 std::thread::scope(|scope| {
                     for start in 0..4 {
                         let rows = &rows;
