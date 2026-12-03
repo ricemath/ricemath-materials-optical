@@ -11,7 +11,7 @@ the detail record of the C library `capi/`. The crate is not published.
 | 1 | Module, call exports, calls of 19 functions (function numbers 0 to 18), this document | done |
 | 2 | The other calls (function numbers 19 to 45) | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step: types check and fixture replay | open |
+| 4 | Gate step: types check and fixture replay | done |
 | 5 | Final document and example | open |
 
 ## Module ABI
@@ -150,3 +150,29 @@ try {
   if (e instanceof MaterialsOpticalError) console.log(e.status, e.code); // 100 bad_call
 }
 ```
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. Its WebAssembly step builds the release module without imports,
+copies it to `target/wasm/`, runs `wasm/tests/check-types.mjs`, and exports the native results with
+`wasm/examples/fixture_results.rs`. `wasm/tests/replay.mjs` replays them under Node through the
+wrapper's `call` path. Node and the installed `wasm32-unknown-unknown` target are required for this
+step; otherwise it prints `SKIPPED:` and the remaining gate result is unchanged.
+
+The exporter emits 1,900 rows from all 15 generated fixture files: the three files in `tests/fixtures/` and both
+precisions of cauchy, forms and polynomial derivatives, optical units, Tauc-Lorentz and KK tables
+in `tests/data/`. It checks each row's expected success or core error before emitting results;
+a `BadCall` or an unexpected error fails the process.
+
+Each tab-separated record is `R`, precision (`f64` or `f32`), function number, unique case number,
+argument bits, result bits, numeric status, and detail field. Lists use comma-separated 16-digit
+hexadecimal `f64::to_bits` values (including widened `f32` results); empty lists and fields use
+`-`. The last line is `END <count>`. This format is also available to other language replays.
+
+The replay compares every raw result slot, including NaN bits, status and detail field. It rejects
+missing function coverage, duplicate cases and an incorrect final count, prints at most 20 row
+differences, and checks three named members against `call` in both precisions. These checks prove
+equal native and WebAssembly bits on the fixture inputs. They do not extend the oracle accuracy
+claims beyond those inputs. The types check compares runtime value exports with declarations,
+checks every `Functions` member against the loaded precision object, and verifies the package is
+private with no dependencies.
