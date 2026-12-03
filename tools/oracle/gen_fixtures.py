@@ -20,7 +20,7 @@ import struct
 import sys
 from dataclasses import dataclass, field
 from itertools import pairwise
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath
 import numpy as np
@@ -28,7 +28,6 @@ import scipy
 from mpmath import mpf
 
 if TYPE_CHECKING:
-    from formulas import Func
     from materials import Material
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -163,7 +162,7 @@ class FloatFile:
         self.pending.append(Pending(function, text, [float(v) for v in o],
                                     [float(v) for v in sc], err, naive, x, mono, group))
 
-    def mirror(self, method: fo.Method, args: list[mpf], o: list[mpf], sc: list[mpf], *,
+    def mirror(self, method: Any, args: list[mpf], o: list[mpf], sc: list[mpf], *,
                naive: bool = False) -> float | None:
         """Return the largest error of the method at the precision of the type, in units.
 
@@ -179,7 +178,7 @@ class FloatFile:
                                                                                    strict=True))
 
     @staticmethod
-    def route_x(fn: Func, args: list[float], o: list[mpf], sc: list[mpf]) -> list[float] | None:
+    def route_x(fn: Any, args: list[float], o: list[mpf], sc: list[mpf]) -> list[float] | None:
         """Return route X where it is finite and within X_TOL of the oracle."""
         with np.errstate(all="ignore"):
             x = fn.x(args)
