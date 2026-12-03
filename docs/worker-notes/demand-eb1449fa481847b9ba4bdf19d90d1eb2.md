@@ -7,3 +7,4 @@ Gate comparison first failed on the missing example as intended; added the examp
 Static and shared example output matches the captured document block; strict GCC C lint passes. Changed one expected number: gate step failed with exit 1; restored the block. Commit-message note: negative comparison verified.
 Full gate passed fixture/spec checks, formatting and clippy so far. Confirmed 95 declarations are covered in the document and the example has 39 lines; waiting for remaining gate checks.
 Full gate caught clang-tidy requiring braces around if bodies; added braces without changing behavior (45 lines). Re-running the full gate.
+C lint now passes including clang-tidy; full gate is compiling the workspace tests. Base comparison confirms README, CHANGELOG and PLAN contain only the requested additions.
