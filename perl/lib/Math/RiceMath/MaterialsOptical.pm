@@ -1,13 +1,10 @@
 package Math::RiceMath::MaterialsOptical;
-
 use strict;
 use warnings;
-
 use Carp qw(croak);
 use Exporter 'import';
 use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
-
 our $VERSION = '0.1.0';
 
 # name, argument list (name*N slice of N-wide rows, name=N fixed array, text, out = row capacity),
@@ -33,7 +30,6 @@ my @TABLE = (
     [ 'parse_formula',             'text',                                  'formula' ],
     [ 'parse_tabulated',           'text out',                              'rows' ],
 );
-
 our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
 
 sub _buffer {
@@ -96,7 +92,7 @@ sub _result {
     my $fmt = $f32 ? 'f' : 'd';
     my $out = $ctx->{out};
     return { re => $out->re, im => $out->im } if $kind eq 'complex';
-    return _formula($out)             if $kind eq 'formula';
+    return _formula($out)                     if $kind eq 'formula';
     return [ unpack "${fmt}3", ${$out} ]      if $kind eq 'd3';
     return unpack( $fmt, ${$out} )            if $kind eq 'real';
     my ($written) = unpack 'Q', ${$out};
@@ -107,12 +103,10 @@ sub _result {
 sub _types {
     my ( $f32, $args, $out ) = @_;
     my $real = $f32 ? 'float' : 'double';
-    my @in = map {
-        /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' )
-            : /=/smx ? 'opaque' : $real
-    } @{$args};
-    my $result = $out eq 'complex' || $out eq 'formula'
-        ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
+    my @in = map { /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' ) : /=/smx ? 'opaque' : $real }
+        @{$args};
+    my $result = $out eq 'complex'
+        || $out eq 'formula' ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
     return ( @in, $result, record_type('Detail') );
 }
 
@@ -133,7 +127,6 @@ sub _make_sub {
         return _result( $ctx, $f32, $out );
     };
 }
-
 for my $row (@TABLE) {
     for my $f32 ( 0, 1 ) {
         my $full = __PACKAGE__ . q{::} . $row->[0] . ( $f32 ? '_f32' : q{} );
@@ -142,9 +135,7 @@ for my $row (@TABLE) {
         *{$full} = _make_sub( @{$row}, $f32 );
     }
 }
-
 1;
-
 __END__
 
 =head1 NAME

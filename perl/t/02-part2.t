@@ -1,5 +1,4 @@
 package main;
-
 use strict;
 use warnings;
 use Test2::V0;
@@ -7,7 +6,6 @@ use Carp qw(croak);
 use File::Spec;
 use FindBin;
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
-
 use Math::RiceMath::MaterialsOptical;
 
 # The expected bits are rows of the results file that the gate writes from one run of the
@@ -16,7 +14,6 @@ my $results = $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS}
     || File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2,
     'target', 'perl', 'fixture_results.tsv' );
 plan skip_all => "no results file: $results" if !-e $results;
-
 my @NAMES = qw(brendel_bormann cauchy conrady herzberger cauchy_derivatives
     conrady_derivatives herzberger_derivatives group_index group_velocity_dispersion
     dispersion_parameter abbe_number gas retro exotic gas_derivatives retro_derivatives
@@ -45,9 +42,9 @@ my %SHAPE = (
 );
 my $CLASS       = 'Math::RiceMath::MaterialsOptical::Error';
 my %ERROR_CLASS = ( 1 => "${CLASS}::InvalidInput", 2 => "${CLASS}::NoValue" );
-
 open my $fh, '<', $results or croak "$results: $!";
 my %rows;
+
 while ( my $line = <$fh> ) {
     chomp $line;
     my ( $tag, $bits, $fn, undef, $args, $values, $status, $field ) = split /\t/smx, $line;
@@ -112,12 +109,9 @@ sub _check_values {
             }
         }
     }
-
     return;
 }
-
 _check_values();
-
 for my $module ( sort keys %MODULE ) {
     my ($row) = grep { $_->{status} != 0 } map { @{ $rows{$_}{f64} || [] } } @{ $MODULE{$module} };
     my ($fn)  = grep {
@@ -134,14 +128,12 @@ for my $module ( sort keys %MODULE ) {
     is( $err->field,  $row->{field},  "$module: field of the C detail" ) if $kind == 1;
     like( "$err", qr/\w/smx, "$module: stringifies to the message" );
 }
-
 my $missing = dies {
     local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = '/nonexistent/lib.so';
     Math::RiceMath::MaterialsOptical::FFI::library_path();
 };
 isa_ok( $missing, ["${CLASS}::LibraryNotFound"], 'a missing library' );
 like( "$missing", qr/RICEMATH_MATERIALS_OPTICAL_LIB.*target/smx, 'the message names both places' );
-
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
     'MaterialsOptical.pm' );
 open my $pf, '<', $pm or croak "$pm: $!";
@@ -150,7 +142,5 @@ close $pf or croak "$pm: $!";
 for my $export (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     like( $source, qr/C<\Q$export\E>/smx, "POD for $export" );
 }
-
 done_testing;
-
 1;

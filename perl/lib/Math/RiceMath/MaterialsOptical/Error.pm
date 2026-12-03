@@ -1,14 +1,9 @@
 package Math::RiceMath::MaterialsOptical::Error;
-
 use strict;
 use warnings;
-
 use Carp qw(croak);
-
 use overload q{""} => \&message, fallback => 1;
-
 our $VERSION = '0.1.0';
-
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 my %CLASS_OF = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
@@ -42,21 +37,17 @@ sub message {
     $text .= ": $self->{reason}"              if length( $self->{reason} // q{} );
     return $text;
 }
-
 for my $name (@FIELDS) {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors are made from one list
     no strict 'refs';
     *{$name} = sub { my ($self) = @_; return $self->{$name} };
 }
-
 for my $name ( values %CLASS_OF, 'UnknownError', 'LibraryNotFound' ) {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install the shared base class
     no strict 'refs';
     @{ __PACKAGE__ . "::${name}::ISA" } = (__PACKAGE__);
 }
-
 1;
-
 __END__
 
 =head1 NAME
