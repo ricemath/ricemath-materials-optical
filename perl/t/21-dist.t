@@ -4,9 +4,9 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use Archive::Tar;
-use Cwd qw(getcwd);
-use File::Copy qw(copy);
-use File::Path qw(make_path);
+use Cwd            qw(getcwd);
+use File::Copy     qw(copy);
+use File::Path     qw(make_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -50,11 +50,12 @@ unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/smx, 'distcheck has 
 run_checked( $make, 'dist' );
 my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was created' );
+
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     my @members = $archive->list_files;
     for my $file (@files) {
-        ok( scalar( grep { m{\A[^/]+/\Q$file\E\z}smx } @members ), "tarball contains $file" );
+        ok( scalar( grep {m{\A[^/]+/\Q$file\E\z}smx} @members ), "tarball contains $file" );
     }
 }
 alarm 0;
