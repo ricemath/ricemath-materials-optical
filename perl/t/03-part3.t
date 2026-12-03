@@ -134,9 +134,9 @@ for my $suffix ( q{}, '_f32' ) {
     is( $lookup->(13),            undef, 'out-of-range material' );
     is( $find->("unknown\0name"), undef, 'length-delimited unknown material name' );
     my $poly = Math::RiceMath::MaterialsOptical->can( 'polynomial' . $suffix );
-    like( dies { $poly->( 1, 1, [1] ) }, qr/need rows of 2/smx, 'partial row rejected' );
+    like( dies { $poly->( 1, 1, [1] ) }, qr/need\srows\sof\s2/smx, 'partial row rejected' );
     my $f4 = Math::RiceMath::MaterialsOptical->can( 'formula4' . $suffix );
-    like( dies { $f4->( 1, [] ) }, qr/need rows of 17/smx, 'short fixed array rejected' );
+    like( dies { $f4->( 1, [] ) }, qr/need\srows\sof\s17/smx, 'short fixed array rejected' );
     my $sell = Math::RiceMath::MaterialsOptical->can( 'sellmeier' . $suffix );
     my $err  = dies { $sell->( 1, 0, [ 1, 1 ] ) };
     isa_ok( $err, ["${CLASS}::NoValue"], 'resonance error class' );
