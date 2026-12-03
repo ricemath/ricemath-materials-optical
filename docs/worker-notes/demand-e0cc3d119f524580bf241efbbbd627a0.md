@@ -6,3 +6,4 @@ Perlcritic passes after using Carp and parent in the error family and renaming t
 Focused distribution test passes (12 assertions); all Perl files pass perlcritic. Gate has passed std Rust tests and is checking no_std and language bindings.
 Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 Focused FFI tests exposed a native crash: API 2 record types passed structs by value although the C API takes pointers. Corrected record_type to use explicit pointers; rerunning tests.
+Fixed pointer ABI, reused exact loader rows with pack-f rounding for f32 twins, and fixed extended-regex POD whitespace. Focused Perl suite now passes all 189 assertions.
