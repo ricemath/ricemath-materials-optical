@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the Python ctypes package, thread replay tests and a checked example documented in `docs/python.md`.
 - Document the 95 C functions in `capi/`, with a C99 example checked against static and shared libraries.
 - Add a WebAssembly module (`wasm/`) and a JavaScript wrapper (`wasm/js/`), documented in `docs/wasm.md` with a Node example checked by the gate.
 

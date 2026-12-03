@@ -152,5 +152,10 @@ See [docs/c-api.md](docs/c-api.md) for building, linking, function signatures an
 The unpublished `wasm/` crate builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds a private JavaScript wrapper for Node and browsers.
 See [docs/wasm.md](docs/wasm.md) for the build, the calls from Node and a checked example.
 
+## Python
+
+The unpublished `ricemath_materials_optical` package in `python/` uses ctypes to call the C library.
+See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
 Licence: **MIT OR Apache-2.0**, as declared in [`Cargo.toml`](Cargo.toml).
 See [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) and [`NOTICE`](NOTICE).

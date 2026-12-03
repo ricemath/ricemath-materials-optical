@@ -224,6 +224,8 @@ Key prefix `MATOPT-`.
 | C-LIBRARY-1 to -8 | C library (`capi/`), 95 C functions, boundary and replay tests, thread test, document and checked example | Rust function rows |
 | MATOPT-WASM-1 to -5 | WebAssembly module (`wasm/`), JavaScript wrapper, gate step with fixture replay, document and checked Node example | C library rows |
 
+| MATOPT-PYTHON-1 to -4 | Python ctypes package, fixture and thread replay tests, document and checked example | C library rows |
+
 The nine function rows without a dependency edit disjoint files and run in parallel. Only the seed
 and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed and the release row edit
 `Cargo.toml`, `README.md`, `CHANGELOG.md` and `PLAN.md`.
