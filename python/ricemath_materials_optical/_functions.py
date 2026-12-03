@@ -4,37 +4,31 @@
 import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from typing import cast
 
 from ._errors import check
 from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
 
 
-@dataclass(frozen=True)
-class Complex:
-    """Complex result with real and imaginary parts."""
-
-    re: float
-    im: float
-
-
-@dataclass(frozen=True)
-class FormulaEntry:
-    """Parsed formula with coefficients and source references."""
-
-    formula: int
-    range_um: tuple[float, ...]
-    coefficients: tuple[float, ...]
-    count: int
-    references: str
+Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
+FormulaEntry = make_dataclass(
+    "FormulaEntry",
+    [
+        ("formula", int),
+        ("range_um", tuple[float, ...]),
+        ("coefficients", tuple[float, ...]),
+        ("count", int),
+        ("references", str),
+    ],
+    frozen=True,
+)
 
 
 FUNCTIONS = PROTOTYPES[:19]
-exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + (
-    "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
-    "NullPointerError PanicError UnknownError LibraryNotFoundError"
-).split()
+_RESULTS = "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
+_RESULTS += "NullPointerError PanicError UnknownError LibraryNotFoundError"
+exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + _RESULTS.split()
 
 
 def _convert(
