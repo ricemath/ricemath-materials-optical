@@ -17,7 +17,9 @@ from ricemath_materials_optical import _errors, _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 FORMULA, TABULATED, COLUMNS, MIN_INPUTS = 17, 18, 8, 2
 RESULTS = Path(
-    os.environ.get("RICEMATH_MATERIALS_OPTICAL_RESULTS", ROOT / "target/python/fixture_results.tsv")
+    os.environ.get(
+        "RICEMATH_MATERIALS_OPTICAL_RESULTS", ROOT / "target/python/fixture_results.tsv",
+    ),
 )
 
 
@@ -55,7 +57,11 @@ def test_native_bits(index: int, precision: str) -> None:
     successes = 0
     for line in RESULTS.read_text().splitlines():
         row = line.split("\t")
-        if len(row) != COLUMNS or row[1] != ("f64" if index in (FORMULA, TABULATED) else precision) or int(row[2]) != index:
+        if (
+            len(row) != COLUMNS
+            or row[1] != ("f64" if index in (FORMULA, TABULATED) else precision)
+            or int(row[2]) != index
+        ):
             continue
         args, status = arguments(index, values(row[4])), int(row[6])
         if status:
@@ -119,7 +125,8 @@ def test_interface() -> None:
         elif name not in imported:
             pytest.fail(f"missing stub: {name}")
     same(
-        optical.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0]
+        optical.__version__,
+        (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0],
     )
 
 

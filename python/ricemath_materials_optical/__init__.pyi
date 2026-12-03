@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 
-from collections.abc import MutableSequence as M, Sequence as S
+from collections.abc import MutableSequence as M
+from collections.abc import Sequence as S
+from typing import TypeAlias
 
 from ._errors import (
     ErrorKind as ErrorKind,
@@ -27,15 +29,23 @@ from ._functions import Complex as Complex
 from ._functions import FormulaEntry as FormulaEntry
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-Triple = tuple[float, float, float]
-Rows = S[S[float]]
+Triple: TypeAlias = tuple[float, float, float]
+Rows: TypeAlias = S[S[float]]
 __version__: str
 
 def brendel_bormann(
-    omega: float, omega_p: float, f0: float, gamma0: float, oscillators: Rows
+    omega: float,
+    omega_p: float,
+    f0: float,
+    gamma0: float,
+    oscillators: Rows,
 ) -> Complex: ...
 def brendel_bormann_f32(
-    omega: float, omega_p: float, f0: float, gamma0: float, oscillators: Rows
+    omega: float,
+    omega_p: float,
+    f0: float,
+    gamma0: float,
+    oscillators: Rows,
 ) -> Complex: ...
 def cauchy(lambda_: float, a: float, terms: Rows) -> float: ...
 def cauchy_f32(lambda_: float, a: float, terms: Rows) -> float: ...
@@ -44,20 +54,31 @@ def conrady_f32(lambda_: float, a: float, b: float, c: float) -> float: ...
 def herzberger(lambda_: float, c: S[float]) -> float: ...
 def herzberger_f32(lambda_: float, c: S[float]) -> float: ...
 def cauchy_derivatives(
-    lambda_: float, a: float, terms: Rows
+    lambda_: float,
+    a: float,
+    terms: Rows,
 ) -> Triple: ...
 def cauchy_derivatives_f32(
-    lambda_: float, a: float, terms: Rows
+    lambda_: float,
+    a: float,
+    terms: Rows,
 ) -> Triple: ...
 def conrady_derivatives(
-    lambda_: float, a: float, b: float, c: float
+    lambda_: float,
+    a: float,
+    b: float,
+    c: float,
 ) -> Triple: ...
 def conrady_derivatives_f32(
-    lambda_: float, a: float, b: float, c: float
+    lambda_: float,
+    a: float,
+    b: float,
+    c: float,
 ) -> Triple: ...
 def herzberger_derivatives(lambda_: float, c: S[float]) -> Triple: ...
 def herzberger_derivatives_f32(
-    lambda_: float, c: S[float]
+    lambda_: float,
+    c: S[float],
 ) -> Triple: ...
 def group_index(lambda_: float, n: float, dn_dlambda: float) -> float: ...
 def group_index_f32(lambda_: float, n: float, dn_dlambda: float) -> float: ...
@@ -74,10 +95,14 @@ def retro_f32(lambda_: float, c: S[float]) -> float: ...
 def exotic(lambda_: float, c: S[float]) -> float: ...
 def exotic_f32(lambda_: float, c: S[float]) -> float: ...
 def gas_derivatives(
-    lambda_: float, a: float, terms: Rows
+    lambda_: float,
+    a: float,
+    terms: Rows,
 ) -> Triple: ...
 def gas_derivatives_f32(
-    lambda_: float, a: float, terms: Rows
+    lambda_: float,
+    a: float,
+    terms: Rows,
 ) -> Triple: ...
 def retro_derivatives(lambda_: float, c: S[float]) -> Triple: ...
 def retro_derivatives_f32(lambda_: float, c: S[float]) -> Triple: ...
