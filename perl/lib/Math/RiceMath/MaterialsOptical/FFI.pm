@@ -13,87 +13,43 @@ our @EXPORT_OK = qw(ffi library_path record_type throw_detail);
 
 my $ERR  = 'Math::RiceMath::MaterialsOptical::Error';
 my $BASE = 'Math::RiceMath::MaterialsOptical::FFI';
-my %SET  = (
-    1  => 'expected',
-    2  => 'found',
-    4  => 'index',
-    8  => 'expected_value',
-    16 => 'found_value'
-);
-my @RECORDS = qw(Detail Complex Complex_f32 Formula Formula_f32);
-
-# FFI::Platypus loads when the first function is made, so that the files compile without it.
-## no critic (Modules::ProhibitMultiplePackages) -- the records are the C structs of the header
+my @NUMBERS = qw(expected found index expected_value found_value);
+# Keep caller package identity for record_layout_1; precision-dependent layouts share one helper.
+sub _formula_layout {
+    my ($type) = @_;
+    return ( uint8 => 'formula', "${type}[2]" => 'range_um',
+        "${type}[17]" => 'coefficients', size_t => 'count',
+        opaque => 'references', size_t => 'references_len' );
+}
+## no critic (Modules::ProhibitMultiplePackages) -- C records live with their loader
 {
-
     package Math::RiceMath::MaterialsOptical::FFI::Detail;
-
     sub layout {
         require FFI::Platypus::Record;
         return FFI::Platypus::Record::record_layout_1(
-            sint32        => 'code',
-            uint32        => 'set',
-            uint64        => 'expected',
-            uint64        => 'found',
-            uint64        => 'index',
-            double        => 'expected_value',
-            double        => 'found_value',
-            'string(32)'  => 'field',
-            'string(128)' => 'reason',
-        );
+            sint32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
+            uint64 => 'index', double => 'expected_value', double => 'found_value',
+            'string(32)' => 'field', 'string(128)' => 'reason' );
     }
 }
 {
-
     package Math::RiceMath::MaterialsOptical::FFI::Complex;
-
-    sub layout {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
-    }
+    sub layout { return FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' ) }
 }
 {
-
     package Math::RiceMath::MaterialsOptical::FFI::Complex_f32;
-
-    sub layout {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
-    }
+    sub layout { return FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' ) }
 }
 {
-
     package Math::RiceMath::MaterialsOptical::FFI::Formula;
-
-    sub layout {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1(
-            uint8        => 'formula',
-            'double[2]'  => 'range_um',
-            'double[17]' => 'coefficients',
-            size_t       => 'count',
-            opaque       => 'references',
-            size_t       => 'references_len',
-        );
-    }
+    sub layout { return FFI::Platypus::Record::record_layout_1(
+        Math::RiceMath::MaterialsOptical::FFI::_formula_layout('double') ) }
 }
 {
-
     package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
-
-    sub layout {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1(
-            uint8       => 'formula',
-            'float[2]'  => 'range_um',
-            'float[17]' => 'coefficients',
-            size_t      => 'count',
-            opaque      => 'references',
-            size_t      => 'references_len',
-        );
-    }
+    sub layout { return FFI::Platypus::Record::record_layout_1(
+        Math::RiceMath::MaterialsOptical::FFI::_formula_layout('float') ) }
 }
-
 my $FFI;
 
 sub record_type {
@@ -121,10 +77,10 @@ sub library_path {
 sub ffi {
     return $FFI if $FFI;
     require FFI::Platypus;
-    my @classes = map {"${BASE}::$_"} @RECORDS;
+    my @classes = map {"${BASE}::$_"} qw(Detail Complex Complex_f32 Formula Formula_f32);
     $_->layout for @classes;
     my $new = FFI::Platypus->new( api => 2, lib => library_path() );
-    $new->type( record_type($_) ) for @RECORDS;
+    
     $FFI = $new;
     return $FFI;
 }
@@ -139,9 +95,9 @@ sub throw_detail {
     my $namer = ffi()->function( rm_materialsoptical_error_kind_name => ['sint32'] => 'string' );
     $args{kind_name} = $namer->call($code);
     my $presence = $detail->set;
-    for my $bit ( sort { $a <=> $b } keys %SET ) {
-        my $name = $SET{$bit};
-        $args{$name} = $detail->$name if $presence & $bit;
+    for my $i ( 0 .. $#NUMBERS ) {
+        my $name = $NUMBERS[$i];
+        $args{$name} = $detail->$name if $presence & ( 1 << $i );
     }
     return $ERR->throw_status(%args);
 }
