@@ -120,6 +120,10 @@ macro_rules! functions {
             "refractive_index" => case!($t, $precision, $a, $s, $o, $d; materials::refractive_index, rm_materialsoptical_refractive_index, rm_materialsoptical_refractive_index_f32, out; [let index: usize = $s.split(',').next().unwrap().parse().unwrap(); let material = optical::materials::material(index).unwrap(); let record = capi::RmMaterialsopticalMaterial::from(material);]; (material, $a[1]); (&raw const record, $a[1]); [("material", 1), ("lambda_um", 2)] ),
             "interpolate_nk" => case!($t, $precision, $a, $s, $o, $d; tabulated::interpolate_nk, rm_materialsoptical_interpolate_nk, rm_materialsoptical_interpolate_nk_f32, complex; [let rows: Vec<[$t; 3]> = $a[1..].chunks_exact(3).map(|r| r.try_into().unwrap()).collect();]; ($a[0], &rows); ($a[0], rows.as_ptr(), rows.len()); [("lambda", 1), ("table", 2), ("table_len", 3)] .map(Z::from)),
             "kk_eps1" => case!($t, $precision, $a, $s, $o, $d; tabulated::kk_eps1, rm_materialsoptical_kk_eps1, rm_materialsoptical_kk_eps1_f32, out; [let rows: Vec<[$t; 2]> = $a[2..].chunks_exact(2).map(|r| r.try_into().unwrap()).collect();]; ($a[0], $a[1], &rows); ($a[0], $a[1], rows.as_ptr(), rows.len()); [("energy", 1), ("eps_inf", 2), ("table", 3), ("table_len", 4)] ),
+            "parse_formula" => exact!($t, $precision, $s; formula, parse_formula, rm_materialsoptical_parse_formula, rm_materialsoptical_parse_formula_f32),
+            "parse_tabulated" => exact!($t, $precision, $s; table, parse_tabulated, rm_materialsoptical_parse_tabulated, rm_materialsoptical_parse_tabulated_f32),
+            "material" => exact!($t, $precision, $s; material, material, rm_materialsoptical_material, rm_materialsoptical_material_f32),
+            "find" => exact!($t, $precision, $s; find, find, rm_materialsoptical_find, rm_materialsoptical_find_f32),
             _ => None,
         }
     };
@@ -140,3 +144,125 @@ macro_rules! case {
         Some(compare(result, &output, &initial, code, &detail, &$positions))
     }};
 }
+
+impl<A: Bits, B: Bits> Bits for (A, B) {
+    fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() }
+}
+impl<T: Bits> Bits for Vec<T> {
+    fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() }
+}
+macro_rules! exact {
+    ($t:ty, $precision:ident, $s:ident; formula, $core:ident, $c64:ident, $c32:ident) => {{
+        let input = unescape($s);
+        let result = optical::loader::$core::<$t>(&input).map(F::from);
+        let initial = F { formula: 0, range_um: [<$t>::from_f64(17.0); 2],
+            coefficients: [<$t>::from_f64(19.0); 17], count: 0,
+            references: core::ptr::null(), references_len: 0 };
+        let mut out = initial;
+        let mut detail = D::default();
+        // SAFETY: input bytes are live; output and detail own disjoint writable storage.
+        let code = unsafe { pick!($precision, $c64, $c32)(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
+        Some(compare(result, &out, &initial, code, &detail,
+            &[("text", 1), ("type", 0), ("wavelength_range", 0), ("coefficients", 0)]))
+    }};
+    ($t:ty, $precision:ident, $s:ident; table, $core:ident, $c64:ident, $c32:ident) => {{
+        let (capacity, escaped) = $s.split_once(',').unwrap();
+        let input = unescape(escaped);
+        let initial = (usize::MAX, vec![[<$t>::from_f64(17.0); 3]; capacity.parse().unwrap()]);
+        let mut core_buffer = initial.1.clone();
+        let result = optical::loader::$core(&input, &mut core_buffer).map(|n| (n, core_buffer));
+        let mut out = initial.clone();
+        let mut detail = D::default();
+        // SAFETY: input bytes are live; row, count and detail outputs are aligned and disjoint.
+        let code = unsafe { pick!($precision, $c64, $c32)(input.as_ptr(), input.len(), out.1.as_mut_ptr(), out.1.len(), &raw mut out.0, &raw mut detail) };
+        Some(compare(result, &out, &initial, code, &detail, &[("text", 1), ("out", 3)]))
+    }};
+    ($t:ty, $precision:ident, $s:ident; material, $core:ident, $c64:ident, $c32:ident) => {{
+        let index = $s.parse().unwrap();
+        let result = Ok(M::from(optical::materials::$core(index)));
+        let initial = M { present: 17, ..M::default() };
+        let mut out = initial;
+        let mut detail = D::default();
+        // SAFETY: output and detail own aligned disjoint writable storage.
+        let code = unsafe { capi::$c64(index, &raw mut out, &raw mut detail) };
+        Some(compare(result, &out, &initial, code, &detail, &[]))
+    }};
+    ($t:ty, $precision:ident, $s:ident; find, $core:ident, $c64:ident, $c32:ident) => {{
+        let input = unescape($s);
+        let result = Ok(M::from(optical::materials::$core(&input)));
+        let initial = M { present: 17, ..M::default() };
+        let mut out = initial;
+        let mut detail = D::default();
+        // SAFETY: input bytes are live; output and detail own disjoint writable storage.
+        let code = unsafe { capi::$c64(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
+        Some(compare(result, &out, &initial, code, &detail, &[]))
+    }};
+}
+macro_rules! precision {
+    ($module:ident, $t:ty, $precision:ident, $values:literal, $($data:literal),+) => {
+        mod $module {
+            use super::*;
+            fn call(name: &str, s: &str) -> Option<Observation> {
+                let a: Vec<$t> = if matches!(name, "parse_formula" | "parse_tabulated" | "material" | "find") {
+                    Vec::new()
+                } else { s.split(',').map(|v| <$t>::from_f64(v.parse().unwrap())).collect() };
+                functions!(name, $t, $precision, a, s, o, d)
+            }
+            fn sources() -> Vec<(&'static str, &'static str)> {
+                vec![("exact.tsv", include_str!("../../tests/fixtures/exact.tsv")),
+                    ($values, include_str!(concat!("../../tests/fixtures/", $values))),
+                    $(($data, include_str!(concat!("../../tests/data/", $data)))),+]
+            }
+            // Given every fixture row, when exported calls run, then core bits and errors match.
+            #[test]
+            fn fixture_replay() {
+                let mut failures = Vec::new();
+                for (file, source) in sources() {
+                    let (mut used, mut skipped, mut errors) = (0, 0, 0);
+                    for (line, row) in source.lines().enumerate().filter(|(_, r)| !r.starts_with('#')).skip(1) {
+                        let mut columns = row.split('\t');
+                        let name = columns.next().unwrap();
+                        let args = columns.next().unwrap();
+                        if let Some(observation) = call(name, args) {
+                            used += 1;
+                            errors += usize::from(observation.code != 0);
+                            if !observation.difference.is_empty() { failures.push(format!("{file}:{} {name}: {}", line + 1, observation.difference)); }
+                        } else { skipped += 1; }
+                    }
+                    println!("{} {file}: replayed={used}, errors={errors}, skipped={skipped}", stringify!($t));
+                }
+                assert!(failures.is_empty(), "{} differences\n{}", failures.len(), failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
+            // Given serial calls from four modules, when four threads repeat them, then codes and bits match.
+            #[test]
+            fn scoped_threads_match_serial() {
+                let selected = ["sellmeier", "cauchy", "drude", "group_index"];
+                let rows: Vec<_> = include_str!(concat!("../../tests/fixtures/", $values)).lines()
+                    .filter_map(|r| r.split_once('\t')).filter(|(name, _)| selected.contains(name))
+                    .map(|(name, rest)| (name, rest.split('\t').next().unwrap())).collect();
+                for name in selected { assert!(rows.iter().any(|(n, _)| *n == name)); }
+                let serial: Vec<_> = rows.iter().map(|(name, args)| call(name, args).unwrap()).collect();
+                assert!(serial.iter().all(|o| o.difference.is_empty()));
+                std::thread::scope(|scope| {
+                    for start in 0..4 {
+                        let rows = &rows;
+                        let serial = &serial;
+                        scope.spawn(move || {
+                            for _ in 0..3 {
+                                for step in 0..rows.len() {
+                                    let i = (step + start * rows.len() / 4) % rows.len();
+                                    let (name, args) = rows[i];
+                                    assert_eq!(call(name, args).unwrap(), serial[i], "{name} row {i}");
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        }
+    };
+}
+precision!(double, f64, double, "values.tsv", "cauchy_derivatives.tsv", "forms_derivatives.tsv",
+    "kk_table.tsv", "optical_units.tsv", "polynomial_derivatives.tsv", "tauc_lorentz.tsv");
+precision!(single, f32, single, "values_f32.tsv", "cauchy_derivatives_f32.tsv", "forms_derivatives_f32.tsv",
+    "kk_table_f32.tsv", "optical_units_f32.tsv", "polynomial_derivatives_f32.tsv", "tauc_lorentz_f32.tsv");
