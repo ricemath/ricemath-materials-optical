@@ -91,7 +91,7 @@ def test_interface() -> None:
         fn = getattr(api, name)
         same(fn.__name__, name)
         same(fn.__signature__, inspect.signature(fn))
-        same(bool(fn.__doc__), True)
+        same(fn.__doc__, f"Call {name}; lambda_ denotes wavelength.")
     same(set(api.__all__) - functions.keys() - aliases, set())
     for name in _native.FIXED:
         fn = getattr(_native.LIB, _native.PREFIX + name)
