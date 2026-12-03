@@ -142,5 +142,10 @@ The citations below identify the sources already recorded by the crate, not new 
 - M. N. Polyanskiy's refractiveindex.info database citation and the papers for the built-in material records (Malitson; Malitson and Dodge; Dodge; Connolly et al.; Salzberg and Villa; Peter; Zelmon et al.; Ciddor; Peck and Reeder): [`NOTICE`](NOTICE), [`spec/material_table.yaml`](spec/material_table.yaml) and [`PLAN.md`](PLAN.md#data-hard-limits-of-ricemathplan-file-32). Coefficients and references await comparison with source files before publication.
 - SI defining constants for the conversions: [`spec/optical.yaml`](spec/optical.yaml). Oracle packages mpmath, NumPy and SciPy, and their licences: [`PROVENANCE.md`](PROVENANCE.md).
 
+## C library
+
+The unpublished `capi/` library exports 95 C functions, including f64 and f32 entry points and error helpers.
+See [docs/c-api.md](docs/c-api.md) for building, linking, function signatures and a checked example.
+
 Licence: **MIT OR Apache-2.0**, as declared in [`Cargo.toml`](Cargo.toml).
 See [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) and [`NOTICE`](NOTICE).
