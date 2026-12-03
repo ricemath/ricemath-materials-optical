@@ -5,7 +5,7 @@ use warnings;
 
 use Carp qw(croak);
 use Exporter 'import';
-use FFI::Platypus::Buffer qw(scalar_to_buffer buffer_to_scalar);
+use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
 
 our $VERSION = '0.1.0';
@@ -13,25 +13,25 @@ our $VERSION = '0.1.0';
 # name, argument list (name*N slice of N-wide rows, name=N fixed array, text, out = row capacity),
 # kind of the output. The C name is rm_materialsoptical_<name>, with _f32 for the twin.
 my @TABLE = (
-    [ 'brendel_bormann', 'omega omega_p f0 gamma0 oscillators*4', 'complex' ],
-    [ 'cauchy',          'lambda a terms*2',                      'real' ],
-    [ 'conrady',         'lambda a b c',                          'real' ],
-    [ 'herzberger',      'lambda c=6',                            'real' ],
-    [ 'cauchy_derivatives',   'lambda a terms*2', 'd3' ],
-    [ 'conrady_derivatives',  'lambda a b c',     'd3' ],
-    [ 'herzberger_derivatives', 'lambda c=6',     'd3' ],
-    [ 'group_index',                'lambda n dn_dlambda', 'real' ],
-    [ 'group_velocity_dispersion',  'lambda d2n_dlambda2', 'real' ],
-    [ 'dispersion_parameter',       'lambda d2n_dlambda2', 'real' ],
-    [ 'abbe_number',                'n_d n_f n_c',         'real' ],
-    [ 'gas',   'lambda a terms*2', 'real' ],
-    [ 'retro', 'lambda c=4',       'real' ],
-    [ 'exotic', 'lambda c=6',      'real' ],
-    [ 'gas_derivatives',   'lambda a terms*2', 'd3' ],
-    [ 'retro_derivatives', 'lambda c=4',       'd3' ],
-    [ 'exotic_derivatives', 'lambda c=6',      'd3' ],
-    [ 'parse_formula',   'text',     'formula' ],
-    [ 'parse_tabulated', 'text out', 'rows' ],
+    [ 'brendel_bormann',           'omega omega_p f0 gamma0 oscillators*4', 'complex' ],
+    [ 'cauchy',                    'lambda a terms*2',                      'real' ],
+    [ 'conrady',                   'lambda a b c',                          'real' ],
+    [ 'herzberger',                'lambda c=6',                            'real' ],
+    [ 'cauchy_derivatives',        'lambda a terms*2',                      'd3' ],
+    [ 'conrady_derivatives',       'lambda a b c',                          'd3' ],
+    [ 'herzberger_derivatives',    'lambda c=6',                            'd3' ],
+    [ 'group_index',               'lambda n dn_dlambda',                   'real' ],
+    [ 'group_velocity_dispersion', 'lambda d2n_dlambda2',                   'real' ],
+    [ 'dispersion_parameter',      'lambda d2n_dlambda2',                   'real' ],
+    [ 'abbe_number',               'n_d n_f n_c',                           'real' ],
+    [ 'gas',                       'lambda a terms*2',                      'real' ],
+    [ 'retro',                     'lambda c=4',                            'real' ],
+    [ 'exotic',                    'lambda c=6',                            'real' ],
+    [ 'gas_derivatives',           'lambda a terms*2',                      'd3' ],
+    [ 'retro_derivatives',         'lambda c=4',                            'd3' ],
+    [ 'exotic_derivatives',        'lambda c=6',                            'd3' ],
+    [ 'parse_formula',             'text',                                  'formula' ],
+    [ 'parse_tabulated',           'text out',                              'rows' ],
 );
 
 our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
@@ -64,7 +64,7 @@ sub _marshal {
     }
     my @flat = @{$value};
     croak "$arg->[0]: need $width values per row" if @flat % $width;
-    croak "$arg->[0]: need $width values" if $kind eq 'fixed' && @flat != $width;
+    croak "$arg->[0]: need $width values"         if $kind eq 'fixed' && @flat != $width;
     my @ptr = ( _buffer( $ctx, _pack( $f32, @flat ) ) );
     return $kind eq 'fixed' ? @ptr : ( @ptr, scalar(@flat) / $width );
 }
@@ -78,14 +78,15 @@ sub _out_args {
         return $ctx->{out};
     }
     my $size = $kind eq 'd3' ? 3 * ( $f32 ? 4 : 8 ) : 8;
-    my $ptr = _buffer( $ctx, "\0" x ( $size + 1 ) );
+    my $ptr  = _buffer( $ctx, "\0" x ( $size + 1 ) );
     $ctx->{out} = \$ctx->{bufs}[-1];
     return $ptr;
 }
 
 sub _formula {
     my ( $f32, $rec ) = @_;
-    my $refs = $rec->references_len ? buffer_to_scalar( $rec->references, $rec->references_len ) : q{};
+    my $refs
+        = $rec->references_len ? buffer_to_scalar( $rec->references, $rec->references_len ) : q{};
     return {
         formula      => $rec->formula,
         range_um     => [ @{ $rec->range_um } ],
@@ -100,9 +101,9 @@ sub _result {
     my $fmt = $f32 ? 'f' : 'd';
     my $out = $ctx->{out};
     return { re => $out->re, im => $out->im } if $kind eq 'complex';
-    return _formula( $f32, $out ) if $kind eq 'formula';
-    return [ unpack "${fmt}3", ${$out} ] if $kind eq 'd3';
-    return unpack( $fmt, ${$out} ) if $kind eq 'real';
+    return _formula( $f32, $out )             if $kind eq 'formula';
+    return [ unpack "${fmt}3", ${$out} ]      if $kind eq 'd3';
+    return unpack( $fmt, ${$out} )            if $kind eq 'real';
     my ($written) = unpack 'Q', ${$out};
     my @flat = unpack "${fmt}*", $ctx->{bufs}[ $ctx->{rows_at} ];
     return [ map { [ @flat[ 3 * $_ .. 3 * $_ + 2 ] ] } 0 .. $written - 1 ];
@@ -121,18 +122,21 @@ sub _types {
         complex => [ record_type( $f32 ? 'Complex_f32' : 'Complex' ) ],
         formula => [ record_type( $f32 ? 'Formula_f32' : 'Formula' ) ],
     );
-    return ( ( map { @{ $of{ $_->[1] } } } @{$args} ), @{ $out_type{$out} || ['opaque'] },
-        record_type('Detail') );
+    return (
+        ( map { @{ $of{ $_->[1] } } } @{$args} ),
+        @{ $out_type{$out} || ['opaque'] },
+        record_type('Detail')
+    );
 }
 
 sub _parse_args {
     my ($list) = @_;
     my @args;
     for my $word ( split q{ }, $list ) {
-        if    ( $word =~ m{\A(\w+)[*](\d+)\z}smx ) { push @args, [ $1, 'slice', $2 ] }
-        elsif ( $word =~ m{\A(\w+)=(\d+)\z}smx )   { push @args, [ $1, 'fixed', $2 ] }
+        if    ( $word =~ m{\A(\w+)[*](\d+)\z}smx )  { push @args, [ $1,    'slice', $2 ] }
+        elsif ( $word =~ m{\A(\w+)=(\d+)\z}smx )    { push @args, [ $1,    'fixed', $2 ] }
         elsif ( $word eq 'text' || $word eq 'out' ) { push @args, [ $word, $word, 0 ] }
-        else                                       { push @args, [ $word, 'real', 0 ] }
+        else                                        { push @args, [ $word, 'real', 0 ] }
     }
     return @args;
 }
@@ -146,10 +150,10 @@ sub _make_sub {
         my @in = @_;
         croak "$name: expected " . scalar(@args) . ' arguments' if @in != @args;
         my $ctx = { bufs => [] };
-        my @c = map { _marshal( $ctx, $f32, $args[$_], $in[$_] ) } 0 .. $#args;
+        my @c   = map { _marshal( $ctx, $f32, $args[$_], $in[$_] ) } 0 .. $#args;
         push @c, _out_args( $ctx, $f32, $out );
         my $detail = Math::RiceMath::MaterialsOptical::FFI::Detail->new;
-        my $code = $call->call( @c, $detail );
+        my $code   = $call->call( @c, $detail );
         throw_detail( $code, $detail ) if $code;
         return _result( $ctx, $f32, $out );
     };
