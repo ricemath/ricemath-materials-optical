@@ -19,10 +19,7 @@ sub throw {
     croak bless \%args, $class;
 }
 
-sub message {
-    my ($self) = @_;
-    return join q{: }, grep { defined && length } @{$self}{qw(kind_name field reason)};
-}
+sub message { my ($self) = @_; return $self->{reason} // $self->{kind_name}; }
 for my $name (@FIELDS) {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors are made from one list
     no strict 'refs';
@@ -39,10 +36,5 @@ __END__
 =head1 NAME
 
 Math::RiceMath::MaterialsOptical::Error - error classes of the optical materials functions
-
-=head1 DESCRIPTION
-
-Per-call failures stringify to their message. Accessors expose C<status>, C<kind>,
-C<kind_name>, C<field>, C<reason>, C<position> and present numeric detail fields.
 
 =cut
