@@ -34,8 +34,11 @@ fn interpolate_hits_interior_node_exactly() {
 fn kk_endpoint_with_loss_has_no_value() {
     let first_loss = [[1.0_f64, 0.5], [2.0, 0.0], [3.0, 0.0]];
     let last_loss = [[1.0_f64, 0.0], [2.0, 0.0], [3.0, 0.5]];
-    assert!(is_no_value(&kk_eps1(1.0, 1.0, &first_loss)));
-    assert!(is_no_value(&kk_eps1(3.0, 1.0, &last_loss)));
+    let divergent = Err(Error::NoValue {
+        reason: "the endpoint integral diverges",
+    });
+    assert_eq!(kk_eps1(1.0, 1.0, &first_loss), divergent);
+    assert_eq!(kk_eps1(3.0, 1.0, &last_loss), divergent);
     // Zero loss at the endpoint is a value; an endpoint with loss is fine at another energy.
     assert!(kk_eps1(1.0, 1.0, &last_loss).is_ok());
     assert!(kk_eps1(3.0, 1.0, &first_loss).is_ok());
