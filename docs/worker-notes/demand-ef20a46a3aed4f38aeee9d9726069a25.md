@@ -6,3 +6,5 @@ Full cargo-mutants run started (857 candidates); focused baseline test compilati
 Focused tests pass (7 tests, 0.00s). Gate found pre-existing formatting issues in the task test file; formatted that file only.
 Clippy passes. Added a private real-axis Faddeeva test using exact Gaussian underflow to cover selection of the large-argument method.
 Added Faddeeva test is queued behind the gate build lock. Full mutation run has reported no MISSED/TIMEOUT lines yet.
+Full mutation run found the zero-plasma >= mutant still survived; changed damping to zero so the unwanted division becomes nonfinite.
+Stopped the full run after 19 candidates because each rebuild takes about 30s; validating the named mutation locations with library and focused regression tests first.
