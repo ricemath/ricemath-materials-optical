@@ -1,0 +1,189 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given the Rust core results, when every line is replayed, then the package keeps all bits."""
+
+import os
+import struct
+import unittest
+from itertools import chain
+from pathlib import Path
+from typing import Any
+
+import pytest
+import ricemath_materials_optical as api
+from ricemath_materials_optical import _functions
+
+VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
+REPORTED = 10
+same = unittest.TestCase().assertEqual
+# The expected bits are not typed here: they come from the fixture_results example, which runs
+# the Rust core once over the generated fixtures and writes one hex bit pattern per value.
+NAMES = [name for name, _parameters, _codes in _functions.PROTOTYPES]
+# Function name -> (argument shape, positions of the integer arguments among the decoded values).
+# Shapes: "scalars" (all values), "list" (first value, then the rest as a list), "text" (bytes of
+# a string), "table" (capacity, then text), "complex", "evaluate", "material", "refractive",
+# or (head, width): head scalars, then rows of width values.
+TABLE = {
+    "brendel_bormann": ((4, 4), ()),
+    "cauchy": ((2, 2), ()),
+    "conrady": ("scalars", ()),
+    "herzberger": ("list", ()),
+    "cauchy_derivatives": ((2, 2), ()),
+    "conrady_derivatives": ("scalars", ()),
+    "herzberger_derivatives": ("list", ()),
+    "group_index": ("scalars", ()),
+    "group_velocity_dispersion": ("scalars", ()),
+    "dispersion_parameter": ("scalars", ()),
+    "abbe_number": ("scalars", ()),
+    "gas": ((2, 2), ()),
+    "retro": ("list", ()),
+    "exotic": ("list", ()),
+    "gas_derivatives": ((2, 2), ()),
+    "retro_derivatives": ("list", ()),
+    "exotic_derivatives": ("list", ()),
+    "parse_formula": ("text", ()),
+    "parse_tabulated": ("table", ()),
+    "nk_from_permittivity": ("complex", ()),
+    "permittivity_from_nk": ("scalars", ()),  # complex result, real inputs n and k
+    "absorption_coefficient": ("scalars", ()),
+    "photon_energy_ev": ("scalars", ()),
+    "wavelength_um": ("scalars", ()),
+    "extinction_coefficient": ("scalars", ()),
+    "wavenumber_per_cm": ("scalars", ()),
+    "wavelength_from_wavenumber_um": ("scalars", ()),
+    "frequency_thz": ("scalars", ()),
+    "wavelength_from_frequency_um": ("scalars", ()),
+    "drude": ("scalars", ()),
+    "tauc_lorentz": ("scalars", ()),
+    "lorentz": ((2, 3), ()),
+    "drude_lorentz": ((4, 3), ()),
+    "polynomial": ((2, 2), ()),
+    "polynomial_derivatives": ((2, 2), ()),
+    "sellmeier": ((2, 2), ()),
+    "sellmeier2": ((2, 2), ()),
+    "sellmeier_derivatives": ((2, 2), ()),
+    "formula4": ("list", ()),
+    "formula4_derivatives": ("list", ()),
+    "evaluate": ("evaluate", (0,)),
+    "material": ("material", (0,)),
+    "find": ("text", ()),
+    "refractive_index": ("refractive", (0,)),
+    "interpolate_nk": ((1, 3), ()),
+    "kk_eps1": ((2, 2), ()),
+}
+COMPLEX_RESULTS = {"nk_from_permittivity", "permittivity_from_nk", "lorentz", "drude_lorentz"}
+COMPLEX_RESULTS |= {"drude", "tauc_lorentz", "brendel_bormann", "interpolate_nk"}
+LOOKUPS = ("material", "find")
+
+
+def results_path() -> Path:
+    """Return the results file; fail (never skip) when the variable is unset."""
+    value = os.environ.get(VARIABLE)
+    if not value:
+        pytest.fail(f"{VARIABLE} is not set: it must name the fixture_results.tsv of the Rust core")
+    return Path(value)
+
+
+def read_lines(path: Path) -> tuple[list[list[str]], int | None]:
+    """Split a results file into its R lines and the count of its END line."""
+    rows, end = [], None
+    for line in path.read_text().splitlines():
+        columns = line.split("\t")
+        if columns[0] == "R":
+            rows.append(columns)
+        elif columns[0].startswith("END"):
+            end = int(columns[0].split()[1])
+    return rows, end
+
+
+def words(bits: str) -> list[float]:
+    """Decode a comma list of 16-digit bit patterns."""
+    parts = [] if bits == "-" else bits.split(",")
+    return [struct.unpack(">d", bytes.fromhex(b))[0] for b in parts]
+
+
+def arguments(name: str, bits: str, suffix: str) -> tuple | None:
+    """Return the package arguments of a line; None when no package call exists for it."""
+    shape, ints = TABLE[name]
+    raw = words(bits)
+    for position in ints:
+        raw[position] = int(raw[position])
+    if isinstance(shape, tuple):
+        head, width = shape
+        return (*raw[:head], [raw[i : i + width] for i in range(head, len(raw), width)])
+    skip = int(shape == "table")
+    text = bytes(int(v) for v in raw[skip:]).decode() if shape in ("text", "table") else ""
+    shapes = {
+        "text": lambda: (text,),
+        "table": lambda: (text, [()] * int(raw[0])),
+        "list": lambda: (raw[0], raw[1:]),
+        "complex": lambda: (api.Complex(*raw[:2]),),
+        "evaluate": lambda: (raw[0], raw[2:], raw[1]),
+        "material": lambda: (raw[0],),
+        "refractive": lambda: (getattr(api, "material" + suffix)(raw[0]), raw[1]),
+        "scalars": lambda: tuple(raw),
+    }
+    args = shapes[shape]()
+    return None if args[0] is None else args
+
+
+def flatten(name: str, args: tuple, result: Any) -> list[float]:
+    """Return the result values in the order of the Rust core line."""
+    if name in COMPLEX_RESULTS:
+        return [result.re, result.im]
+    if name == "parse_formula":
+        numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
+        return [*numbers, *result.references.encode()]
+    if name == "parse_tabulated":
+        return [result, *chain.from_iterable(args[1][:result])]
+    if name in LOOKUPS and result is None:
+        return [0.0]
+    if name in LOOKUPS:
+        text, refs = result.name.encode(), result.references.encode()
+        head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
+        return [*head, *result.coefficients, float(len(text)), *text, *refs]
+    return list(result) if isinstance(result, tuple) else [result]
+
+
+def compare(row: list[str]) -> str | None:
+    """Replay one R line through the package; return a difference text or None."""
+    precision, index, number, bits, expected, status, field = row[1:8]
+    name = NAMES[int(index)]
+    suffix = "_f32" if precision == "f32" else ""
+    where = f"line {number} {name}{suffix}"
+    args = arguments(name, bits, suffix)
+    if args is None:  # an unknown material number has no record to pass from Python
+        return None if int(status) else f"{where}: no record but status 0"
+    call = getattr(api, name + suffix)
+    if int(status):
+        try:
+            call(*args)
+        except api.MaterialsOpticalError as e:
+            want = (int(status), "" if field == "-" else field)
+            seen = (e.status, e.name)
+            return None if seen == want else f"{where}: got {seen} want {want}"
+        return f"{where}: no error, want status {status}"
+    try:
+        actual = flatten(name, args, call(*args))
+    except api.MaterialsOpticalError as e:
+        return f"{where}: unexpected {type(e).__name__}: {e}"
+    fmt = "<d" if name in LOOKUPS or not suffix else "<f"
+    got = [struct.pack(fmt, v).hex() for v in actual]
+    want = [struct.pack(fmt, v).hex() for v in words(expected)]
+    return None if got == want else f"{where}: bits {got[:3]} want {want[:3]}"
+
+
+def test_fixture_rows_replay() -> None:
+    """Given the Rust core lines, when replayed, then status, bits and detail field agree."""
+    rows, _end = read_lines(results_path())
+    same(bool(rows), second=True)
+    differences = [d for d in map(compare, rows) if d]
+    if differences:
+        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
+
+
+def test_every_function_covered() -> None:
+    """Given the file, when read, then every function has a table entry and R count equals END."""
+    rows, end = read_lines(results_path())
+    same(set(TABLE), set(NAMES))
+    same({int(r[2]) for r in rows}, set(range(len(NAMES))))
+    same(end, len(rows))
