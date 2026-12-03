@@ -3,7 +3,6 @@
 """Given the Rust core results, when every line is replayed, then the package keeps all bits."""
 
 import os
-import re
 import struct
 from itertools import chain
 from pathlib import Path
