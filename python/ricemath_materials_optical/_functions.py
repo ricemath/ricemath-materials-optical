@@ -33,8 +33,7 @@ def _convert(kind: str, value: object, real: type) -> list:
     return [value]
 
 
-def _factory(name: str, parameters: str, suffix: str) -> Callable:
-    codes = {n: c for n, _p, c in FUNCTIONS}[name]
+def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
     inputs = list(zip(parameters.split(","), input_kinds, strict=True))
     params = [inspect.Parameter(n + "_" if n == "lambda" else n, 1) for n, _k in inputs]
@@ -77,4 +76,4 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
 
 for _name, _parameters, _codes in FUNCTIONS:
     for _suffix in ("", "_f32"):
-        globals()[_name + _suffix] = _factory(_name, _parameters, _suffix)
+        globals()[_name + _suffix] = _factory(_name, _parameters, _codes, _suffix)

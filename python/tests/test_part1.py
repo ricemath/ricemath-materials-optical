@@ -23,13 +23,9 @@ RESULTS = ROOT / "target/python/fixture_results.tsv"
 same = unittest.TestCase().assertEqual
 
 
-def floats(bits: str) -> list:
-    """Read hexadecimal bits from one Rust core run."""
-    return [struct.unpack(">d", bytes.fromhex(b))[0] for b in bits.split(",")]
-
-
-def arguments(index: int, raw: list) -> tuple:
-    """Decode fixture inputs, without embedding any fixture values."""
+def arguments(index: int, bits: str) -> tuple:
+    """Decode the Rust core run's hex inputs without embedding fixture values."""
+    raw = [struct.unpack(">d", bytes.fromhex(b))[0] for b in bits.split(",")]
     if index in (FORMULA, TABLE):
         text = bytes(int(v) for v in raw[int(index == TABLE) :]).decode()
         return (text,) if index == FORMULA else (text, [()] * int(raw[0]))
@@ -50,7 +46,7 @@ def test_replay(index: int, precision: str) -> None:
     for row in (line.split("\t") for line in path.read_text().splitlines()[:-1]):
         if row[1] != source or int(row[2]) != index:
             continue
-        args, status = arguments(index, floats(row[4])), int(row[6])
+        args, status = arguments(index, row[4]), int(row[6])
         if status:
             with pytest.raises(api.MaterialsOpticalError) as caught:
                 getattr(api, name)(*args)
@@ -72,10 +68,9 @@ def test_replay(index: int, precision: str) -> None:
             result = (result,)
         # Loader references are exact f64 results; f32 is checked after rounding.
         fmt = "<f" if precision == "f32" else "<d"
-        same(
-            [struct.pack(fmt, v).hex() for v in result],
-            [struct.pack(fmt, v).hex() for v in floats(row[5])],
-        )
+        bits = [bytes.fromhex(b) for b in row[5].split(",")]
+        expected = [struct.pack(fmt, struct.unpack(">d", b)[0]).hex() for b in bits]
+        same([struct.pack(fmt, v).hex() for v in result], expected)
         successes += 1
     if successes < MINIMUM:
         pytest.fail(f"{name}: missing successful inputs")
@@ -93,9 +88,8 @@ def test_interface() -> None:
     same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
 
     env = dict(os.environ, RICEMATH_MATERIALS_OPTICAL_LIB=str(ROOT / "target/missing-library"))
-    command = [sys.executable, "-c", "import ricemath_materials_optical"]
     child = subprocess.run(
-        command,
+        [sys.executable, "-c", "import ricemath_materials_optical"],
         env=env,
         capture_output=True,
         text=True,
