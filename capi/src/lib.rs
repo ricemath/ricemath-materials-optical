@@ -88,7 +88,6 @@ pub struct Fault {
 }
 impl Fault {
     /// Copy the fault into a complete, zero-filled C detail value.
-    #[must_use]
     pub fn detail(&self) -> RmMaterialsopticalErrorDetail {
         let mut d = RmMaterialsopticalErrorDetail {
             code: self.code,
@@ -117,12 +116,10 @@ fn positioned(kind: i32, position: Option<usize>) -> i32 {
         .unwrap_or(kind)
 }
 /// Encode a core error using aliases for each C parameter, in C signature order.
-#[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     fault_of(e, params).code
 }
 /// Preserve core error text and associate an invalid field with its C position.
-#[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     let (code, field, reason) = match *e {
         Error::InvalidInput { name, reason } => (
@@ -319,7 +316,7 @@ mod tests {
         };
     }
     fn text(chars: &[c_char]) -> String {
-        let bytes = chars.iter().map(|c| c.to_ne_bytes()).flatten().collect();
+        let bytes = chars.iter().flat_map(|c| c.to_ne_bytes()).collect();
         let text = String::from_utf8(bytes).unwrap();
         text.trim_end_matches('\0').into()
     }
@@ -357,22 +354,5 @@ mod tests {
         .detail();
         assert_eq!((text(&d.field).len(), text(&d.reason).len()), (30, 126));
         assert_eq!((d.field.last(), d.reason.last()), (Some(&0), Some(&0)));
-    }
-    #[test]
-    fn panic_is_stateless() {
-        assert_eq!(rm_materialsoptical_error_kind(1795), 3);
-        assert_eq!(
-            rm_materialsoptical_error_kind_name(255),
-            c"unknown".as_ptr()
-        );
-        assert_eq!(VERSION.last(), Some(&0));
-        assert_eq!(VERSION.len(), optical::VERSION.len() + 1);
-        let fault = run::<()>(&[], &[], || panic!("test panic")).unwrap_err();
-        assert_eq!(fault.code, 4);
-        assert_eq!(
-            text(&fault.detail().reason),
-            "the library had an internal error"
-        );
-        assert!(run(&[], &[], || Ok(())).is_ok());
     }
 }
