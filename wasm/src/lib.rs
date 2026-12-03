@@ -244,35 +244,28 @@ fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             let [w, e, p, g] = fixed::<T, 4>(args)?;
             pair(
                 optical::drude(w, e, p, g),
-                &["omega", "eps_inf", "omega_p", "gamma", "out"],
+                &["omega", "eps_inf", "omega_p", "gamma"],
             )
         }
         30 => {
             let [e, i, a, b, c, g] = fixed::<T, 6>(args)?;
             pair(
                 optical::oscillator::tauc_lorentz(e, i, a, b, c, g),
-                &["energy", "eps_inf", "a", "e0", "c", "eg", "out"],
+                &["energy", "eps_inf", "a", "e0", "c", "eg"],
             )
         }
         31 => {
             let ([w, e], rest) = head::<T, 2>(args)?;
             pair(
                 optical::lorentz(w, e, &rows::<T, 3>(rest)?),
-                &["omega", "eps_inf", "oscillators", "oscillators_len", "out"],
+                &["omega", "eps_inf", "oscillators"],
             )
         }
         32 => {
             let ([w, p, f, g], rest) = head::<T, 4>(args)?;
             pair(
                 optical::drude_lorentz(w, p, f, g, &rows::<T, 3>(rest)?),
-                &[
-                    "omega",
-                    "omega_p",
-                    "f0",
-                    "gamma0",
-                    "oscillators",
-                    "oscillators_len",
-                ],
+                &["omega", "omega_p", "f0", "gamma0", "oscillators"],
             )
         }
         _ => model_call::<T>(function, args),
@@ -285,7 +278,7 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
         33..=37 => {
             let ([l, a], rest) = head::<T, 2>(args)?;
             let t = rows::<T, 2>(rest)?;
-            let names = ["lambda", "a", "terms", "terms_len", "out"];
+            let names = ["lambda", "a", "terms"];
             match function {
                 33 => one(optical::polynomial(l, a, &t), &names),
                 34 => three(p::polynomial_derivatives(l, a, &t), &names),
@@ -297,7 +290,7 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
         38 | 39 => {
             let ([l], rest) = head::<T, 1>(args)?;
             let c = fixed::<T, 17>(rest)?;
-            let names = ["lambda", "c", "out"];
+            let names = ["lambda", "c"];
             if function == 38 {
                 one(optical::formula4(l, &c), &names)
             } else {
@@ -323,7 +316,7 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             let Some(index) = uint(index).and_then(|n| usize::try_from(n).ok()) else {
                 return bad("index is not an integer");
             };
-            let names = ["material", "lambda_um", "out"];
+            let names = ["material", "lambda_um"];
             let m = core(
                 optical::material(index).ok_or(Error::InvalidInput {
                     name: "material",
@@ -337,14 +330,14 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             let ([l], rest) = head::<T, 1>(args)?;
             pair(
                 optical::interpolate_nk(l, &rows::<T, 3>(rest)?),
-                &["lambda", "table", "table_len", "out"],
+                &["lambda", "table"],
             )
         }
         45 => {
             let ([e, i], rest) = head::<T, 2>(args)?;
             one(
                 optical::tabulated::kk_eps1(e, i, &rows::<T, 2>(rest)?),
-                &["energy", "eps_inf", "table", "table_len", "out"],
+                &["energy", "eps_inf", "table"],
             )
         }
         _ => bad("unknown function number"),
@@ -359,11 +352,11 @@ fn optical_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> 
             match function {
                 19 => pair(
                     o::nk_from_permittivity(optical::Complex::new(x, y)),
-                    &["eps", "out"],
+                    &["eps"],
                 ),
-                20 => pair(o::permittivity_from_nk(x, y), &["n", "k", "out"]),
-                21 => one(o::absorption_coefficient(x, y), &["k", "lambda", "out"]),
-                _ => one(o::extinction_coefficient(x, y), &["alpha", "lambda", "out"]),
+                20 => pair(o::permittivity_from_nk(x, y), &["n", "k"]),
+                21 => one(o::absorption_coefficient(x, y), &["k", "lambda"]),
+                _ => one(o::extinction_coefficient(x, y), &["alpha", "lambda"]),
             }
         }
         _ => {
@@ -376,7 +369,7 @@ fn optical_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> 
                 27 => (o::frequency_thz(x), "lambda_um"),
                 _ => (o::wavelength_from_frequency_um(x), "frequency_thz"),
             };
-            one(r, &[name, "out"])
+            one(r, &[name])
         }
     }
 }
@@ -389,7 +382,7 @@ fn lookup(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         };
         optical::material(index)
     } else {
-        optical::find(&text(args, &["name", "name_len", "out"])?)
+        optical::find(&text(args, &["name", "name_len"])?)
     };
     let Some(m) = m else {
         return Ok(vec![0.0]);
@@ -962,6 +955,23 @@ mod tests {
         }
         for n in (19..=41).chain(43..=46) {
             set_args(&[]);
+            assert_eq!(invoke::<f64>(n), 100, "function {n}");
+            assert_eq!(invoke::<f32>(n), 100, "function {n}");
+            assert_eq!(result(), Vec::<u64>::new());
+        }
+        for (n, args) in [
+            (19, vec![1.0, 0.0, 2.0]),
+            (31, vec![1.0, 1.0, 0.2]),
+            (33, vec![0.5, 1.0, 0.2]),
+            (38, vec![0.5, 1.0]),
+            (40, vec![1.5, 0.5]),
+            (41, vec![-1.0]),
+            (42, vec![256.0]),
+            (43, vec![0.5, 0.5]),
+            (44, vec![0.5, 1.0]),
+            (45, vec![0.5, 1.0, 1.0]),
+        ] {
+            set_args(&args);
             assert_eq!(invoke::<f64>(n), 100, "function {n}");
             assert_eq!(invoke::<f32>(n), 100, "function {n}");
             assert_eq!(result(), Vec::<u64>::new());
