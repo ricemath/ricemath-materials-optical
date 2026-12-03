@@ -811,7 +811,7 @@ mod tests {
         ($t:ty, $file:literal, $units:literal; $($name:ident, $fun:ident, $shape:ident, $pos:literal);+ $(;)?) => {
             $(exercise::<$t, _>(&[include_str!($file), include_str!($units)].join("\n"), stringify!($name), $pos,
                 Default::default(), optical_core!($shape, $name), optical_call!($shape, $fun));
-                let a: Vec<$t> = vec![-1.0; if $pos == 1 && stringify!($shape) != "z1" { 1 } else { 2 }];
+                let a: Vec<$t> = vec![-1.0; $pos + usize::from(stringify!($shape) == "z1")];
                 let err = optical_core!($shape, $name)(&a).unwrap_err();
                 let Error::InvalidInput { name, .. } = err else { panic!("invalid input required") };
                 let mut out = Default::default();
