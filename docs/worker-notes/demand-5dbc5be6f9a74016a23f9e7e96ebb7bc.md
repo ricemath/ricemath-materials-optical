@@ -11,3 +11,4 @@ All Rust checks, validation report and microcontroller build passed. The gate st
 - 2026-12-03T06:01:49Z launcher: no commit for 60 s; 400 s elapsed. Files changed so far: docs/worker-notes/demand-5dbc5be6f9a74016a23f9e7e96ebb7bc.md, tests/lint_standard.rs, tools/lint/check_lints.py.
 The gate rerun passed all Rust checks again and Go staticcheck/golangci-lint with zero issues using writable caches. Go race tests, benchmarks and cross builds are the remaining checks.
 Go race tests and benchmark pass completed successfully; only Go cross builds remain before the final gate result.
+COMPLETE: tools/gate.sh ended GATE GREEN with writable cache overrides. Added three passing Rust regression tests and fixed quoted-reason parsing; six lint baseline exceptions, Cargo.lock, fixture data and the validation report remain unchanged.
