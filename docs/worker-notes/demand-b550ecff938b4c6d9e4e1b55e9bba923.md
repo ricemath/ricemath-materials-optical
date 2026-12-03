@@ -13,3 +13,4 @@ Final artifact: 363161 bytes, imports [], and an exported photon-energy call pas
 Gate stopped at Go staticcheck because its default cache is read-only. Rust, no_std, docs and microcontroller checks passed. Rerunning with XDG_CACHE_HOME in writable temporary storage; no repository configuration changes.
 - 2026-12-03T14:35:23Z launcher: no commit for 60 s; 587 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-b550ecff938b4c6d9e4e1b55e9bba923.md, wasm/src/lib.rs.
 The cache override fixed staticcheck; golangci-lint reports 0 issues. The second gate has passed all Rust checks and reached Go race tests and cross builds.
+Go race tests and benchmarks passed. The gate is running cross builds before its final C ABI and example checks; implementation and documentation are complete.
