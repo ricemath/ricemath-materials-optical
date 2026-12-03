@@ -1,0 +1,16 @@
+[package]
+name = "ricemath-materials-optical-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "WebAssembly module with a plain C ABI for optical material models. Not published."
+[lib]
+name = "ricemath_materials_optical_wasm"
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ricemath-materials-optical = { path = ".." }
+ricemath-materials-optical-capi = { path = "../capi" }
+[lints]
+workspace = true
