@@ -113,8 +113,8 @@ argument list as rows of two values; a text is one byte per value.
 | 44 | `interpolate_nk` | lambda, then table triples `[lambda, n, k]` | n, k |
 | 45 | `kk_eps1` | energy, eps_inf, then table pairs `[energy, eps2]` | eps1 |
 
-An optional material record is `[0]` when absent. A present record contains `1`, formula number,
-range (2), coefficient count, coefficients, name byte count, name bytes, then reference bytes.
+An optional material record is `[0]` when absent. A present record contains `1`, formula number, range (2),
+coefficient count, coefficients, name byte count, name bytes, then reference bytes.
 The result length determines the reference byte count. These records retain the core's `f64`
 coefficients and range in both call modes. Function 43 evaluates a built-in record by index;
 an absent index gives an invalid-input error on `material`.
