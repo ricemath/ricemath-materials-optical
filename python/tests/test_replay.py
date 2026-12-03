@@ -111,16 +111,16 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
     skip = int(shape == "table")
     text = bytes(int(v) for v in raw[skip:]).decode() if shape in ("text", "table") else ""
     shapes = {
-        "text": (text,),
-        "table": (text, [()] * int(raw[0])),
-        "list": (raw[0], raw[1:]),
-        "complex": (api.Complex(*raw),),
-        "evaluate": (raw[0], raw[2:], raw[1]),
-        "material": (raw[0],),
-        "refractive": (getattr(api, "material" + suffix)(raw[0]), raw[1]),
-        "scalars": tuple(raw),
+        "text": lambda: (text,),
+        "table": lambda: (text, [()] * int(raw[0])),
+        "list": lambda: (raw[0], raw[1:]),
+        "complex": lambda: (api.Complex(*raw[:2]),),
+        "evaluate": lambda: (raw[0], raw[2:], raw[1]),
+        "material": lambda: (raw[0],),
+        "refractive": lambda: (getattr(api, "material" + suffix)(raw[0]), raw[1]),
+        "scalars": lambda: tuple(raw),
     }
-    args = shapes[shape]
+    args = shapes[shape]()
     return None if args[0] is None else args
 
 
