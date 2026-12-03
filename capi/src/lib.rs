@@ -539,22 +539,22 @@ mod tests {
         (arr6, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(1); $f(*h.first().unwrap(), r.try_into().unwrap()) } };
     }
     macro_rules! case {
-        ($name:ident, $kind:ident, $pos:literal, $init:expr, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
+        ($name:ident, $core:path, $kind:ident, $pos:literal, $init:expr, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
             #[test]
             fn $name() {
-                exercise::<f64, _>(include_str!($file), stringify!($name), $pos, $init, shape_core!($kind, optical::$name), shape_c!($kind, $c64));
-                exercise::<f32, _>(include_str!($file32), stringify!($name), $pos, $init, shape_core!($kind, optical::$name), shape_c!($kind, $c32));
+                exercise::<f64, _>(include_str!($file), stringify!($name), $pos, $init, shape_core!($kind, $core), shape_c!($kind, $c64));
+                exercise::<f32, _>(include_str!($file32), stringify!($name), $pos, $init, shape_core!($kind, $core), shape_c!($kind, $c32));
             }
         };
     }
     macro_rules! values {
         ($name:ident, $kind:ident, $pos:literal, $c64:ident, $c32:ident) => {
-            case!($name, $kind, $pos, 17.0, "../../tests/fixtures/values.tsv", "../../tests/fixtures/values_f32.tsv", $c64, $c32);
+            case!($name, optical::$name, $kind, $pos, 17.0, "../../tests/fixtures/values.tsv", "../../tests/fixtures/values_f32.tsv", $c64, $c32);
         };
     }
     macro_rules! values3 {
-        ($name:ident, $kind:ident, $pos:literal, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
-            case!($name, $kind, $pos, [17.0, 19.0, 23.0], $file, $file32, $c64, $c32);
+        ($name:ident, $core:path, $kind:ident, $pos:literal, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
+            case!($name, $core, $kind, $pos, [17.0, 19.0, 23.0], $file, $file32, $c64, $c32);
         };
     }
     values!(cauchy, terms, 4, rm_materialsoptical_cauchy, rm_materialsoptical_cauchy_f32);
@@ -567,12 +567,12 @@ mod tests {
     values!(gas, terms, 4, rm_materialsoptical_gas, rm_materialsoptical_gas_f32);
     values!(retro, arr4, 2, rm_materialsoptical_retro, rm_materialsoptical_retro_f32);
     values!(exotic, arr6, 2, rm_materialsoptical_exotic, rm_materialsoptical_exotic_f32);
-    values3!(cauchy_derivatives, terms, 4, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_cauchy_derivatives, rm_materialsoptical_cauchy_derivatives_f32);
-    values3!(conrady_derivatives, s4, 4, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_conrady_derivatives, rm_materialsoptical_conrady_derivatives_f32);
-    values3!(herzberger_derivatives, arr6, 2, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_herzberger_derivatives, rm_materialsoptical_herzberger_derivatives_f32);
-    values3!(gas_derivatives, terms, 4, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32);
-    values3!(retro_derivatives, arr4, 2, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32);
-    values3!(exotic_derivatives, arr6, 2, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32);
+    values3!(cauchy_derivatives, optical::cauchy::cauchy_derivatives, terms, 4, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_cauchy_derivatives, rm_materialsoptical_cauchy_derivatives_f32);
+    values3!(conrady_derivatives, optical::cauchy::conrady_derivatives, s4, 4, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_conrady_derivatives, rm_materialsoptical_conrady_derivatives_f32);
+    values3!(herzberger_derivatives, optical::cauchy::herzberger_derivatives, arr6, 2, "../../tests/data/cauchy_derivatives.tsv", "../../tests/data/cauchy_derivatives_f32.tsv", rm_materialsoptical_herzberger_derivatives, rm_materialsoptical_herzberger_derivatives_f32);
+    values3!(gas_derivatives, optical::forms::gas_derivatives, terms, 4, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32);
+    values3!(retro_derivatives, optical::forms::retro_derivatives, arr4, 2, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32);
+    values3!(exotic_derivatives, optical::forms::exotic_derivatives, arr6, 2, "../../tests/data/forms_derivatives.tsv", "../../tests/data/forms_derivatives_f32.tsv", rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32);
     #[test]
     fn layouts_of_new_outputs() {
         assert_eq!(size_of::<[f64; 3]>(), 24);
