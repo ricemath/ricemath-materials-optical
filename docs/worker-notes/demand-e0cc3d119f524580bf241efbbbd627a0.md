@@ -4,3 +4,4 @@ I will preserve the task scope and acceptance tests, then run focused Perl check
 Resolved the retained test package, argument unpacking and strictness findings; validating with locally available Perl tooling next.
 Perlcritic passes after using Carp and parent in the error family and renaming the presence mask; applied perltidy to the named Perl files. Full gate is running.
 Focused distribution test passes (12 assertions); all Perl files pass perlcritic. Gate has passed std Rust tests and is checking no_std and language bindings.
+Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
