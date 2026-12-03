@@ -1,6 +1,0 @@
-MATOPT-PYTHON-3-FIXTURE-REPLAY-WITH-EQUAL-BITS: replay every fixture line through the Python package
-
-python/tests/test_replay.py replays 1900 R lines (f32 lines through the _f32 twins) with equal
-result bits, status and detail field. The pytest step takes 1.0 s. GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
