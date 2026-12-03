@@ -11,12 +11,7 @@ our $VERSION = '0.1.0';
 
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
-my %CLASS_OF = (
-    1 => 'InvalidInput',
-    2 => 'NoValue',
-    3 => 'NullPointer',
-    4 => 'Panic',
-);
+my %CLASS_OF = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
 
 sub new {
     my ( $class, %args ) = @_;
@@ -54,36 +49,10 @@ for my $name (@FIELDS) {
     *{$name} = sub { my ($self) = @_; return $self->{$name} };
 }
 
-## no critic (Modules::ProhibitMultiplePackages) -- the error family lives in one file
-{
-
-    package Math::RiceMath::MaterialsOptical::Error::InvalidInput;
-    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
-}
-{
-
-    package Math::RiceMath::MaterialsOptical::Error::NoValue;
-    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
-}
-{
-
-    package Math::RiceMath::MaterialsOptical::Error::NullPointer;
-    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
-}
-{
-
-    package Math::RiceMath::MaterialsOptical::Error::Panic;
-    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
-}
-{
-
-    package Math::RiceMath::MaterialsOptical::Error::UnknownError;
-    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
-}
-{
-
-    package Math::RiceMath::MaterialsOptical::Error::LibraryNotFound;
-    use parent -norequire, 'Math::RiceMath::MaterialsOptical::Error';
+for my $name ( values %CLASS_OF, 'UnknownError', 'LibraryNotFound' ) {
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install the shared base class
+    no strict 'refs';
+    @{ __PACKAGE__ . "::${name}::ISA" } = (__PACKAGE__);
 }
 
 1;
