@@ -72,7 +72,7 @@ impl Default for RmMaterialsopticalErrorDetail {
 }
 /// C-layout complex result, with unchanged core component bits.
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RmMaterialsopticalComplex<T> {
     /// Real component.
     pub re: T,
@@ -82,14 +82,6 @@ pub struct RmMaterialsopticalComplex<T> {
 impl<T> From<optical::Complex<T>> for RmMaterialsopticalComplex<T> {
     fn from(z: optical::Complex<T>) -> Self {
         Self { re: z.re, im: z.im }
-    }
-}
-impl<T: Default> Default for RmMaterialsopticalComplex<T> {
-    fn default() -> Self {
-        Self {
-            re: T::default(),
-            im: T::default(),
-        }
     }
 }
 /// C-layout formula entry; references borrow the input UTF-8 bytes for their stated length.
@@ -818,7 +810,11 @@ mod tests {
     macro_rules! optical_tests {
         ($t:ty, $file:literal, $units:literal; $($name:ident, $fun:ident, $shape:ident, $pos:literal);+ $(;)?) => {
             $(exercise::<$t, _>(&[include_str!($file), include_str!($units)].join("\n"), stringify!($name), $pos,
-                Default::default(), optical_core!($shape, $name), optical_call!($shape, $fun));)+
+                Default::default(), optical_core!($shape, $name), |a, o, d| {
+                    let code = optical_call!($shape, $fun)(a, o, d);
+                    assert!([0, 257, ($pos + 1) * 256 + 3].contains(&code));
+                    code
+                });)+
         };
     }
     macro_rules! optical_core {
