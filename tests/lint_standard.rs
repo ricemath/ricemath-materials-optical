@@ -1,0 +1,54 @@
+//! Regression checks for the lint standard's configuration and attribute scanner.
+
+use std::process::Command;
+
+fn python(arguments: &[&str]) {
+    let output = Command::new("python3")
+        .arg("-I")
+        .args(arguments)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs the standard-library lint checker");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn repository_matches_lint_standard_and_baselines() {
+    // Given the repository, when checked, then its configurations and counts agree.
+    python(&["tools/lint/check_lints.py"]);
+}
+
+#[test]
+fn lint_standard_rejects_mutated_repository() {
+    // Given a valid copy, when the required regressions are added, then each fails.
+    python(&["tools/lint/check_lints.py", "--self-test"]);
+}
+
+#[test]
+fn rust_exception_reasons_are_data() {
+    // Given reason strings, when scanning attributes, then only actual lint names count.
+    python(&[
+        "-c",
+        r##"
+import runpy
+checker = runpy.run_path('tools/lint/check_lints.py')
+scan = checker['rust_exceptions']
+cases = [
+    ('#[expect(dead_code, reason = "allow(dead_code) documents a forbidden form")]', 1),
+    ('#[expect(dead_code, reason = "a closing ) parenthesis")]', 1),
+    ('#[expect(dead_code, unused_imports, reason = "expect(fake) is text")]', 2),
+    ('#[cfg_attr(test, expect(dead_code, reason = "nested (reason)"))]', 1),
+    ('// #[allow(dead_code)]\nconst S: &str = "#[expect(dead_code)]";', 0),
+]
+for source, expected in cases:
+    faults = []
+    actual = scan(source, 'probe.rs', faults)
+    assert (actual, faults) == (expected, []), (source, actual, faults)
+"##,
+    ]);
+}

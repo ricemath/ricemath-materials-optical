@@ -227,7 +227,9 @@ def check_configs(root: Path) -> list[str]:
 def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
     """Count expected lints and reject forbidden or unexplained attributes."""
     count = 0
-    for attribute in rust_attributes(text):
+    for raw_attribute in rust_attributes(text):
+        # Reason contents are data: retain quotes but hide their punctuation and words.
+        attribute = re.sub(r'"(?:\\.|[^"\\])*"', '""', raw_attribute, flags=re.DOTALL)
         if re.search(r"\ballow\s*\(", attribute):
             faults.append(f"check_lints: {name}: allow attribute is forbidden")
         for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
