@@ -2,7 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use core::mem::size_of_val;
-use ricemath_materials_optical::Error;
+use ricemath_materials_optical::{self as optical, Error};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -260,7 +260,7 @@ export!("Brendel-Bormann permittivity; all frequencies use one common unit.", rm
     }
     // SAFETY: run checked null; length bound was checked and caller guarantees readable aligned rows.
     let rows = unsafe { core::slice::from_raw_parts(oscillators, oscillators_len) };
-    ricemath_materials_optical::brendel_bormann(omega, omega_p, f0, gamma0, rows)
+    optical::brendel_bormann(omega, omega_p, f0, gamma0, rows)
         .map(|z| (out, RmMaterialsopticalComplex { re: z.re, im: z.im }))
 });
 #[cfg(test)]
@@ -271,6 +271,8 @@ mod tests {
     use core::ffi::CStr;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
+    use rm_materialsoptical_brendel_bormann as bb64;
+    use rm_materialsoptical_brendel_bormann_f32 as bb32;
     macro_rules! boundary_test {
         ($test:ident, $t:ty, $fun:ident, $fixture:literal) => {
             #[test]
@@ -283,8 +285,7 @@ mod tests {
                 let a: [$t; 12] = core::array::from_fn(|_| args.next().unwrap().parse().unwrap());
                 let [w, wp, f0, g, f1, w1, g1, s1, f2, w2, g2, s2] = a;
                 let rows = [[f1, w1, g1, s1], [f2, w2, g2, s2]];
-                let want =
-                    ricemath_materials_optical::brendel_bormann(w, wp, f0, g, &rows).unwrap();
+                let want = optical::brendel_bormann(w, wp, f0, g, &rows).unwrap();
                 let mut out = RmMaterialsopticalComplex { re: 17.0, im: 19.0 };
                 let mut d = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
                 let call = |w, p, n, o, d| {
@@ -319,25 +320,17 @@ mod tests {
         };
     }
     fn text(chars: &[c_char]) -> String {
-        String::from_utf8(
-            chars
-                .iter()
-                .take_while(|&&c| c != 0)
-                .map(|&c| c.to_ne_bytes()[0])
-                .collect(),
-        )
-        .unwrap()
+        let bytes = chars.iter().map(|c| c.to_ne_bytes()[0]).collect();
+        String::from_utf8(bytes)
+            .unwrap()
+            .trim_end_matches('\0')
+            .into()
     }
-    boundary_test!(
-        boundary_f64,
-        f64,
-        rm_materialsoptical_brendel_bormann,
-        "../../tests/fixtures/values.tsv"
-    );
+    boundary_test!(boundary_f64, f64, bb64, "../../tests/fixtures/values.tsv");
     boundary_test!(
         boundary_f32,
         f32,
-        rm_materialsoptical_brendel_bormann_f32,
+        bb32,
         "../../tests/fixtures/values_f32.tsv"
     );
     #[test]
@@ -391,10 +384,7 @@ mod tests {
         }
         // SAFETY: version points to permanent nul-terminated static storage.
         let version = unsafe { CStr::from_ptr(rm_materialsoptical_version()) };
-        assert_eq!(
-            version.to_str().unwrap(),
-            ricemath_materials_optical::VERSION
-        );
+        assert_eq!(version.to_str().unwrap(), optical::VERSION);
     }
     #[test]
     fn panic_is_stateless() {
