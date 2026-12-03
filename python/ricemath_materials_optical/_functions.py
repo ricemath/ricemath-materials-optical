@@ -12,11 +12,8 @@ from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
 Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
 _FIELDS = "formula range_um coefficients count references"
 _TYPES = (int, tuple[float, ...], tuple[float, ...], int, str)
-FormulaEntry = make_dataclass(
-    "FormulaEntry",
-    zip(_FIELDS.split(), _TYPES, strict=True),
-    frozen=True,
-)
+_fields = zip(_FIELDS.split(), _TYPES, strict=True)
+FormulaEntry = make_dataclass("FormulaEntry", _fields, frozen=True)
 FUNCTIONS = PROTOTYPES[:19]
 
 
@@ -65,12 +62,8 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
             out[: result.value] = [tuple(row) for row in buffer[: result.value]]
             return result.value
         if result_kind == "formula":
-            numbers = (
-                result.formula,
-                tuple(result.range_um),
-                tuple(result.coefficients),
-                result.count,
-            )
+            range_um, coefficients = tuple(result.range_um), tuple(result.coefficients)
+            numbers = result.formula, range_um, coefficients, result.count
             refs = ct.string_at(result.references, result.references_len).decode("utf-8")
             return FormulaEntry(*numbers, refs)
         if result_kind == "complex":
