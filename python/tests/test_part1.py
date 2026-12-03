@@ -18,8 +18,6 @@ from ricemath_materials_optical import _functions
 ROOT = Path(__file__).resolve().parents[2]
 FORMULA, TABLE, MINIMUM = 17, 18, 2
 RESULTS = ROOT / "target/python/fixture_results.tsv"
-
-
 same = unittest.TestCase().assertEqual
 
 
