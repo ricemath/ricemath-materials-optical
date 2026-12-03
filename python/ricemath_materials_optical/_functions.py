@@ -74,12 +74,29 @@ _RESULTS += "NoValueError NullPointerError PanicError UnknownError LibraryNotFou
 exports = [n + s for n, _p, _c in PROTOTYPES for s in ("", "_f32")] + _RESULTS.split()
 
 
+def _convert(kind: str, value: object, real: type, suffix: str, keep: list) -> list:
+    """Return the C arguments of one Python argument; keep holds buffers for the call."""
+    if kind == "text":
+        data = value.encode("utf-8")
+        return [data, len(data)]
+    if kind == "values":
+        return [(real * len(value))(*value), len(value)]
+    if kind == "value_complex":
+        return [STRUCTS["complex" + suffix](value.re, value.im)]
+    if kind == "material":
+        return [ct.byref(_raw(value, keep))]
+    if kind.startswith("rows"):
+        row = real * int(kind[-1])
+        return [(row * len(value))(*(row(*r) for r in value)), len(value)]
+    if kind.startswith("arr"):
+        size = int(kind[3:])
+        values = [v for _, v in zip(range(size), value, strict=True)]
+        return [ct.pointer((real * size)(*values))]
+    return [value]
+
+
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
-    input_kinds = [
-        _KIND_NAMES[c]
-        for i, c in enumerate(codes)
-        if c not in "oDcfwM" and not (c == "l" and i and codes[i - 1] in "234tvb3")
-    ]
+    input_kinds = _input_kinds(codes)
     parameter = inspect.Parameter
     signature = inspect.Signature(
         parameter(n + "_" if n == "lambda" else n, parameter.POSITIONAL_OR_KEYWORD)
@@ -87,9 +104,7 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     )
     real = ct.c_float if suffix else ct.c_double
     result_kind = _KIND_NAMES[codes[-1]]
-    results = {"out": real, "out3": real * 3, "written": ct.c_size_t}
-    results["optional_material"] = OptionalMaterial
-    result_type = results[result_kind] if result_kind in results else STRUCTS[result_kind + suffix]
+    result_type = _result_type(result_kind, real, suffix)
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
@@ -99,24 +114,8 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             if kind == "buffer":
                 buffer = ((real * 3) * len(value))()
                 converted.extend((buffer, len(value)))
-            elif kind == "text":
-                data = value.encode("utf-8")
-                converted.extend((data, len(data)))
-            elif kind == "values":
-                converted.extend(((real * len(value))(*value), len(value)))
-            elif kind == "value_complex":
-                converted.append(STRUCTS["complex" + suffix](value.re, value.im))
-            elif kind == "material":
-                converted.append(ct.byref(_raw(value, keep)))
-            elif kind.startswith("rows"):
-                row = real * int(kind[-1])
-                converted.extend(((row * len(value))(*(row(*r) for r in value)), len(value)))
-            elif kind.startswith("arr"):
-                size = int(kind[3:])
-                values = [v for _, v in zip(range(size), value, strict=True)]
-                converted.append(ct.pointer((real * size)(*values)))
             else:
-                converted.append(value)
+                converted.extend(_convert(kind, value, real, suffix, keep))
         result, detail = result_type(), ErrorDetail()
         code = getattr(LIB, PREFIX + name + suffix)(*converted, ct.byref(result), ct.byref(detail))
         check(code, detail)
@@ -124,20 +123,7 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             out = bound.arguments["out"]
             out[: result.value] = [tuple(row) for row in buffer[: result.value]]
             return result.value
-        if result_kind == "formula":
-            numbers = (
-                result.formula,
-                tuple(result.range_um),
-                tuple(result.coefficients),
-                result.count,
-            )
-            refs = ct.string_at(result.references, result.references_len).decode("utf-8")
-            return FormulaEntry(*numbers, refs)
-        if result_kind == "optional_material":
-            return _record(result.value) if result.present else None
-        if result_kind == "complex":
-            return Complex(result.re, result.im)
-        return tuple(result) if result_kind == "out3" else result.value
+        return _unpack(result_kind, result)
 
     invoke.__name__ = name + suffix
     invoke.__signature__ = signature
