@@ -115,3 +115,44 @@ argument list as rows of two values; a text is one byte per value.
 
 Material results are `[0]` when absent; otherwise: `1`, formula, range (2), coefficient count, coefficients, name byte count, name bytes, then reference bytes to the result end. Metadata remains `f64` in both modes.
 Function 43 uses a built-in index (absent: invalid `material`). Indices are exact integers in [0, 2^25), formula numbers are bytes; malformed integers or rows give 100. Invalid UTF-8 gives invalid `name`. The core rejects more than 17 coefficients.
+
+## JavaScript wrapper
+
+The files are in `wasm/js/`: `materials-optical.js` (ES module for Node 22 and browsers, JSDoc types, no import, no network), `materials-optical.d.ts` (hand-written declarations) and `package.json` (`@ricemath/materials-optical`, private, no dependency). The wrapper computes nothing: every number comes from the module.
+
+### Exports
+
+| Export | Meaning |
+| --- | --- |
+| `STATUS` | Frozen object: the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5) and `BAD_CALL` 100. |
+| `MaterialsOpticalError` | Error class, see below. |
+| `load(source)` | Async. `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. |
+
+`load` returns exactly `version`, `exports` (the raw module exports), `functionNames` (the names of the module, in function-number order), `f64` and `f32`. The wrapper finds a function number by its name in `functionNames`; it has no table of numbers.
+
+### Precision objects
+
+`f64` and `f32` each have `call(name, args)` and one camelCase member per function, all made from one table of (member, function name, argument names). The members take the arguments of the table of function numbers above, in that order; a rest list (terms, oscillators, table rows, coefficients) is given as more arguments, or as arrays of rows. A text is a JavaScript string. The views of the memory are made again after each export call, because the memory can grow. `call` with an unknown name throws status 100 and makes no call to the module.
+
+A single value comes back as a number. A result list comes back as a frozen object: `{re, im}`, `{n, k}`, `{n, dn, d2n}`, `parseFormula` gives `{formula, range, coefficients, count, reference}`, `parseTabulated` gives `{count, rows}` with rows `{lambda, n, k}`, and `material` and `find` give `{formula, range, coefficients, name, reference}` or `null`.
+
+Members: `brendelBormann`, `cauchy`, `conrady`, `herzberger`, `cauchyDerivatives`, `conradyDerivatives`, `herzbergerDerivatives`, `groupIndex`, `groupVelocityDispersion`, `dispersionParameter`, `abbeNumber`, `gas`, `retro`, `exotic`, `gasDerivatives`, `retroDerivatives`, `exoticDerivatives`, `parseFormula`, `parseTabulated`, `nkFromPermittivity`, `permittivityFromNk`, `absorptionCoefficient`, `photonEnergyEv`, `wavelengthUm`, `extinctionCoefficient`, `wavenumberPerCm`, `wavelengthFromWavenumberUm`, `frequencyThz`, `wavelengthFromFrequencyUm`, `drude`, `taucLorentz`, `lorentz`, `drudeLorentz`, `polynomial`, `polynomialDerivatives`, `sellmeier`, `sellmeier2`, `sellmeierDerivatives`, `formula4`, `formula4Derivatives`, `evaluate`, `material`, `find`, `refractiveIndex`, `interpolateNk`, `kkEps1`. The member name is the function name of the table of function numbers in camelCase.
+
+### Error class
+
+`MaterialsOpticalError extends Error` has `status` (the C code, or 100), `code` (the name of the status kind, for example `invalid_input` or `bad_call`), `input` (the `field` of the detail record, empty for status 100) and `reason`.
+
+### Example
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, MaterialsOpticalError } from './materials-optical.js';
+
+const m = await load(await readFile('ricemath_materials_optical_wasm.wasm'));
+console.log(m.f64.photonEnergyEv(0.5));
+try {
+  m.f64.call('unknown', []);
+} catch (e) {
+  if (e instanceof MaterialsOpticalError) console.log(e.status, e.code); // 100 bad_call
+}
+```
