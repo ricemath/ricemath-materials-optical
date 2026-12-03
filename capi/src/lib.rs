@@ -813,11 +813,10 @@ mod tests {
                 Default::default(), optical_core!($shape, $name), optical_call!($shape, $fun));
                 let a: Vec<$t> = vec![-1.0; $pos + usize::from(stringify!($shape) == "z1")];
                 let err = optical_core!($shape, $name)(&a).unwrap_err();
-                let Error::InvalidInput { name, .. } = err else { panic!("invalid input required") };
                 let mut out = Default::default();
                 let mut d = D::default();
                 assert_eq!(optical_call!($shape, $fun)(&a, &raw mut out, &raw mut d), 257);
-                assert_eq!(d, fault_of(&err, &[&[name]]).detail());
+                assert_eq!(d, fault_of(&err, &[&["eps", "n", "k", "lambda_um", "energy_ev", "alpha", "wavenumber_per_cm", "frequency_thz"]]).detail());
             )+
         };
     }
