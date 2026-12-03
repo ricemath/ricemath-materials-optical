@@ -159,7 +159,7 @@ copies it to `target/wasm/`, runs `wasm/tests/check-types.mjs`, and exports the 
 wrapper's `call` path. Node and the installed `wasm32-unknown-unknown` target are required for this
 step; otherwise it prints `SKIPPED:` and the remaining gate result is unchanged.
 
-The exporter embeds all 15 generated fixture files: the three files in `tests/fixtures/` and both
+The exporter emits 1,900 rows from all 15 generated fixture files: the three files in `tests/fixtures/` and both
 precisions of cauchy, forms and polynomial derivatives, optical units, Tauc-Lorentz and KK tables
 in `tests/data/`. It checks each row's expected success or core error before emitting results;
 a `BadCall` or an unexpected error fails the process.
