@@ -24,12 +24,7 @@ def _layout(name: str, spec: str, types: dict) -> type:
 
 _spec = "code:i set:u expected:q found:q index:q expected_value:d found_value:d field:f reason:r"
 
-
-class ErrorDetail(ct.Structure):
-    """Caller-owned C error detail."""
-
-    _fields_ = [(n, _BASE[k]) for n, k in (field.split(":") for field in _spec.split())]
-
+ErrorDetail = _layout("ErrorDetail", _spec, _BASE)
 
 STRUCTS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):

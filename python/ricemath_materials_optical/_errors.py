@@ -23,34 +23,17 @@ class MaterialsOpticalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(MaterialsOpticalError, ValueError):
-    """Invalid input at the C boundary."""
-
-
-class NoValueError(MaterialsOpticalError, ArithmeticError):
-    """Numeric failure at the C boundary."""
-
-
-class NullPointerError(MaterialsOpticalError):
-    """Null pointer at the C boundary."""
-
-
-class PanicError(MaterialsOpticalError):
-    """Panic at the C boundary."""
-
-
-class UnknownError(MaterialsOpticalError):
-    """Unknown failure at the C boundary."""
-
-
-_CLASSES = (
-    MaterialsOpticalError,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
+_CLASSES = [MaterialsOpticalError]
+for _name, _base in (
+    ("InvalidInputError", ValueError),
+    ("NoValueError", ArithmeticError),
+    ("NullPointerError", Exception),
+    ("PanicError", Exception),
+    ("UnknownError", Exception),
+):
+    _class = type(_name, (MaterialsOpticalError, _base), {"__doc__": f"C {_name} failure."})
+    globals()[_name] = _class
+    _CLASSES.append(_class)
 
 
 def check(code: int, detail: ErrorDetail) -> None:
