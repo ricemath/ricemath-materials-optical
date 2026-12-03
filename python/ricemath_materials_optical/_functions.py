@@ -29,7 +29,9 @@ class FormulaEntry:
     references: str
 
 
-FUNCTIONS = tuple(line.split(" ", 1) for line in """
+FUNCTIONS = tuple(
+    line.split(" ", 1)
+    for line in """
 brendel_bormann omega,omega_p,f0,gamma0,oscillators
 cauchy lambda_,a,terms
 conrady lambda_,a,b,c
@@ -49,7 +51,8 @@ retro_derivatives lambda_,c
 exotic_derivatives lambda_,c
 parse_formula text
 parse_tabulated text,out
-""".strip().splitlines())
+""".strip().splitlines()
+)
 
 
 def _convert(kind: str, value: object, real: type) -> list:
@@ -70,21 +73,24 @@ def _convert(kind: str, value: object, real: type) -> list:
 
 def _factory(name: str, parameters: str, suffix: str) -> Callable:
     all_kinds = dict(PROTOTYPES)[name].split(",")
-    input_kinds = [k for k in all_kinds if k not in (
-        "len", "out", "out3", "complex", "formula", "written")]
+    input_kinds = [
+        k for k in all_kinds if k not in ("len", "out", "out3", "complex", "formula", "written")
+    ]
     inputs = list(zip(parameters.split(","), input_kinds, strict=True))
     signature = inspect.Signature(
         [
             inspect.Parameter(
-                n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD
+                n + "_" if n == "lambda" else n,
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
             )
             for n, _ in inputs
-        ]
+        ],
     )
     real = ct.c_float if suffix else ct.c_double
     result_kind = all_kinds[-1]
     result_type = {"out": real, "out3": real * 3, "written": ct.c_size_t}.get(
-        result_kind, STRUCTS.get(result_kind + suffix)
+        result_kind,
+        STRUCTS.get(result_kind + suffix),
     )
 
     def invoke(*args: object, **kwargs: object) -> object:
