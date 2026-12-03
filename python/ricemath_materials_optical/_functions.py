@@ -118,11 +118,12 @@ def _unpack(kind: str, result: object) -> object:
         numbers = (result.formula, tuple(result.range_um), tuple(result.coefficients), result.count)
         refs = ct.string_at(result.references, result.references_len).decode("utf-8")
         return FormulaEntry(*numbers, refs)
-    if kind == "optional_material":
-        return _record(result.value) if result.present else None
-    if kind == "complex":
-        return Complex(result.re, result.im)
-    return tuple(result) if kind == "out3" else result.value
+    simple = {
+        "optional_material": lambda r: _record(r.value) if r.present else None,
+        "complex": lambda r: Complex(r.re, r.im),
+        "out3": tuple,
+    }
+    return simple.get(kind, lambda r: r.value)(result)
 
 
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
