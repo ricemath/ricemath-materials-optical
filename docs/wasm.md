@@ -113,10 +113,5 @@ argument list as rows of two values; a text is one byte per value.
 | 44 | `interpolate_nk` | lambda, then table triples `[lambda, n, k]` | n, k |
 | 45 | `kk_eps1` | energy, eps_inf, then table pairs `[energy, eps2]` | eps1 |
 
-An optional material record is `[0]` when absent. A present record contains `1`, formula number,
-range (2), coefficient count, coefficients, name byte count, name bytes, then reference bytes.
-The result length determines the reference byte count. Records retain the core's `f64` metadata in both modes.
-Function 43 evaluates a built-in record by index; an absent index gives invalid input on `material`.
-Indices must be exact nonnegative integers below 2^25; formula numbers must be exact bytes.
-Malformed integers or incomplete rows give status 100; invalid UTF-8 gives invalid input on `name`.
-Function 40 accepts any coefficient count; the core rejects counts above 17.
+Material results are `[0]` when absent; otherwise: `1`, formula, range (2), coefficient count, coefficients, name byte count, name bytes, then reference bytes to the result end. Metadata remains `f64` in both modes.
+Function 43 uses a built-in index (absent: invalid `material`). Indices are exact integers in [0, 2^25), formula numbers are bytes; malformed integers or rows give 100. Invalid UTF-8 gives invalid `name`. The core rejects more than 17 coefficients.
