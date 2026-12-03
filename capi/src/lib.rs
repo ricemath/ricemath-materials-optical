@@ -182,10 +182,26 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmMaterialsopticalError
     }
     d.code
 }
+/// C argument rules, kept by every export of this crate:
+/// `f64` is `double`; the generic float type gives an f64 function and an `_f32` twin with `float`;
+/// integers keep their width (`u64` `uint64_t`, `i64` `int64_t`, `usize` `size_t`, `u32` `uint32_t`);
+/// `bool` is `int32_t` 0 or 1; a slice is a pointer and a `size_t` length (an empty slice is a
+/// pointer that is not null with length 0); a result struct is a `#[repr(C)]` mirror with a `From`
+/// of the core struct; an `Option` result is the value and an `int32_t` flag; a `Vec` result is a
+/// caller buffer, its capacity and a written count; a callback is a C function pointer with a
+/// `void *ctx`; an enum without data is an `int32_t` code. Outputs come last, then `detail`.
+/// Kinds: `real` value, `len` slice length, `rows2` slice of pairs, `rows4` slice of quadruples,
+/// `arr4` and `arr6` pointers to fixed arrays, `out` scalar output, `out3` output of three values,
+/// `complex` complex output.
 macro_rules! abi {
     (real, $t:ty) => { $t };
     (rows4, $t:ty) => { *const [$t; 4] };
+    (rows2, $t:ty) => { *const [$t; 2] };
+    (arr4, $t:ty) => { *const [$t; 4] };
+    (arr6, $t:ty) => { *const [$t; 6] };
     (len, $t:ty) => { usize };
+    (out, $t:ty) => { *mut $t };
+    (out3, $t:ty) => { *mut [$t; 3] };
     (complex, $t:ty) => { *mut RmMaterialsopticalComplex<$t> };
 }
 macro_rules! null {
