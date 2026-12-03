@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-materials-optical",
 ]
+
+[[package]]
+name = "ricemath-materials-optical-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-materials-optical",
+ "ricemath-materials-optical-capi",
+]
