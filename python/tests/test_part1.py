@@ -71,8 +71,7 @@ def test_replay(index: int, precision: str) -> None:
         expected = [struct.pack(fmt, struct.unpack(">d", b)[0]).hex() for b in bits]
         same([struct.pack(fmt, v).hex() for v in result], expected)
         successes += 1
-    if successes < MINIMUM:
-        pytest.fail(f"{name}: missing successful inputs")
+    same(successes >= MINIMUM, second=True)
 
 
 def test_interface() -> None:

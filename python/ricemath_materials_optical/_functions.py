@@ -3,45 +3,30 @@
 
 import ctypes as ct
 import inspect
-from collections.abc import Callable, Sequence
-from dataclasses import make_dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, make_dataclass
 
 from ._errors import check
 from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
 
 Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
-FormulaEntry = make_dataclass(
-    "FormulaEntry",
-    [
-        ("formula", int),
-        ("range_um", tuple[float, ...]),
-        ("coefficients", tuple[float, ...]),
-        ("count", int),
-        ("references", str),
-    ],
-    frozen=True,
-)
+
+
+@dataclass(frozen=True)
+class FormulaEntry:
+    """Parsed formula with coefficients and source references."""
+
+    formula: int
+    range_um: tuple[float, ...]
+    coefficients: tuple[float, ...]
+    count: int
+    references: str
+
 
 FUNCTIONS = PROTOTYPES[:19]
 _RESULTS = "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
 _RESULTS += "NullPointerError PanicError UnknownError LibraryNotFoundError"
 exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + _RESULTS.split()
-
-
-def _convert(kind: str, value: str | Sequence | float, real: type) -> list:
-    if kind == "text":
-        data = value.encode("utf-8")
-        return [data, len(data)]
-    if kind.startswith("rows"):
-        row = real * int(kind[-1])
-        return [(row * len(value))(*(row(*r) for r in value)), len(value)]
-    if kind.startswith("arr"):
-        size = int(kind[3:])
-        if len(value) != size:
-            message = f"expected {size} coefficients"
-            raise ValueError(message)
-        return [ct.pointer((real * size)(*value))]
-    return [value]
 
 
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
@@ -64,8 +49,19 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             if kind == "buffer":
                 buffer = ((real * 3) * len(value))()
                 converted.extend((buffer, len(value)))
+            elif kind == "text":
+                data = value.encode("utf-8")
+                converted.extend((data, len(data)))
+            elif kind.startswith("rows"):
+                row = real * int(kind[-1])
+                converted.extend(((row * len(value))(*(row(*r) for r in value)), len(value)))
+            elif kind.startswith("arr"):
+                if len(value) != (size := int(kind[3:])):
+                    message = f"expected {size} coefficients"
+                    raise ValueError(message)
+                converted.append(ct.pointer((real * size)(*value)))
             else:
-                converted.extend(_convert(kind, value, real))
+                converted.append(value)
         result, detail = result_type(), ErrorDetail()
         code = getattr(LIB, PREFIX + name + suffix)(*converted, ct.byref(result), ct.byref(detail))
         check(code, detail)
