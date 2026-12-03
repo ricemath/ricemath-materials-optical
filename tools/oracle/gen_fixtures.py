@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import math
 import pathlib
 import platform
@@ -20,15 +21,16 @@ import sys
 from dataclasses import dataclass, field
 from itertools import pairwise
 
-HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-
-import formulas as fo
-import materials as ma
 import mpmath
 import numpy as np
 import scipy
 from mpmath import mpf
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+fo = importlib.import_module("formulas")
+ma = importlib.import_module("materials")
 
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
