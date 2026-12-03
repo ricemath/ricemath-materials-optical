@@ -73,7 +73,7 @@ sub ffi {
 
 sub throw_detail {
     my ( $code, $detail ) = @_;
-    my %args  = ( status => $code, map { $_ => $detail->$_ } qw(reason field) );
+    my %args  = ( status => $code, map { $_ => unpack( 'Z*', $detail->$_ ) } qw(reason field) );
     my $namer = ffi()->function( rm_materialsoptical_error_kind_name => ['sint32'] => 'string' );
     $args{kind_name} = $namer->call($code);
     my $presence = $detail->set;
@@ -81,7 +81,7 @@ sub throw_detail {
         my $name = $NUMBERS[$i];
         $args{$name} = $detail->$name if $presence & ( 1 << $i );
     }
-    return $ERR->throw_status(%args);
+    return $ERR->throw(%args);
 }
 
 1;

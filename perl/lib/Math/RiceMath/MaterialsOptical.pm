@@ -94,21 +94,16 @@ sub _result {
     return [ map { [ @flat[ 3 * $_ .. 3 * $_ + 2 ] ] } 0 .. $written - 1 ];
 }
 
-sub _types {
-    my ( $f32, $args, $out ) = @_;
-    my $real = $f32 ? 'float' : 'double';
-    my @in = map { /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' ) : /=/smx ? 'opaque' : $real }
-        @{$args};
-    my $result = $out eq 'complex'
-        || $out eq 'formula' ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
-    return ( @in, $result, record_type('Detail') );
-}
-
 sub _make_sub {
     my ( $name, $list, $out, $f32 ) = @_;
     my @args  = split q{ }, $list;
+    my $real  = $f32 ? 'float' : 'double';
     my $cname = 'rm_materialsoptical_' . $name . ( $f32 ? '_f32' : q{} );
-    my $call  = ffi()->function( $cname => [ _types( $f32, \@args, $out ) ] => 'sint32' );
+    my @in = map { /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' ) : /=/smx ? 'opaque' : $real }
+        @args;
+    my $result = $out eq 'complex'
+        || $out eq 'formula' ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
+    my $call = ffi()->function( $cname => [ @in, $result, record_type('Detail') ] => 'sint32' );
     return sub {
         my @in = @_;
         croak "$name: expected " . scalar(@args) . ' arguments' if @in != @args;

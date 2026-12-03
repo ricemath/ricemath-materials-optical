@@ -17,14 +17,8 @@ my @NAMES = qw(brendel_bormann cauchy conrady herzberger cauchy_derivatives
     conrady_derivatives herzberger_derivatives group_index group_velocity_dispersion
     dispersion_parameter abbe_number gas retro exotic gas_derivatives retro_derivatives
     exotic_derivatives parse_formula parse_tabulated);
-my %HEAD = (
-    brendel_bormann => 4,
-    cauchy          => 2,
-    gas             => 2,
-    herzberger      => 1,
-    retro           => 1,
-    exotic          => 1
-);
+my %HEAD = ( map { $_ => 1 } qw(herzberger retro exotic) );
+@HEAD{qw(brendel_bormann cauchy gas)} = ( 4, 2, 2 );
 my $CLASS = 'Math::RiceMath::MaterialsOptical::Error';
 
 sub _read {
@@ -65,12 +59,9 @@ sub _flat {
     my ( $name, $r ) = @_;
     return @{$r}                  if ref $r eq 'ARRAY' && $name ne 'parse_tabulated';
     return ( $r->{re}, $r->{im} ) if ref $r eq 'HASH'  && exists $r->{re};
-    return (
-        $r->{formula},
-        @{ $r->{range_um} },
-        @{ $r->{coefficients} },
-        $r->{count}, unpack 'C*', $r->{references}
-    ) if ref $r eq 'HASH';
+    return ( $r->{formula}, ( map { @{ $r->{$_} } } qw(range_um coefficients) ),
+        $r->{count}, unpack 'C*', $r->{references} )
+        if ref $r eq 'HASH';
     return ( scalar @{$r}, map { @{$_} } @{$r} ) if ref $r eq 'ARRAY';
     return ($r);
 }
@@ -109,12 +100,8 @@ my $missing = dies {
 };
 isa_ok( $missing, ["${CLASS}::LibraryNotFound"], 'missing library class' );
 like( "$missing", qr/RICEMATH_MATERIALS_OPTICAL_LIB.*target/smx, 'both search places' );
-my $source = join q{},
-    _read(
-    File::Spec->catfile(
-        $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath', 'MaterialsOptical.pm'
-    )
-    );
+my $pm     = File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/MaterialsOptical.pm' );
+my $source = join q{}, _read($pm);
 like( $source, qr/C<\Q$_\E>/smx, "POD for $_" ) for @Math::RiceMath::MaterialsOptical::EXPORT_OK;
 done_testing;
 1;
