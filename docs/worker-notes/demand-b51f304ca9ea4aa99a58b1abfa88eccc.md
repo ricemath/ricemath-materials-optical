@@ -9,3 +9,4 @@ Mutation experiment: exchanged Complex re/im fields in capi/src/lib.rs and regen
 Confirmed smoke object references all 95 header exports. The full gate is running, including installed C analyzers and sanitizers.
 Added successful formula/table parsing, borrowed-reference checks, null table output preservation, and NoValue coverage; focused smoke passes 854 checks.
 Updated smoke passes clang-tidy and cppcheck; GCC analyzer and sanitizer rerun are in progress while the gate completes no_std tests.
+All 854 checks pass under ASan/UBSan and GCC analyzer. Clang-tidy and cppcheck pass. Gate has passed workspace/no_std tests, rustdoc, and microcontroller build; Go steps remain.
