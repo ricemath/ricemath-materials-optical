@@ -10,15 +10,11 @@ from ._errors import check
 from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
 
 Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
+_FIELDS = "formula range_um coefficients count references"
+_TYPES = (int, tuple[float, ...], tuple[float, ...], int, str)
 FormulaEntry = make_dataclass(
     "FormulaEntry",
-    [
-        ("formula", int),
-        ("range_um", tuple[float, ...]),
-        ("coefficients", tuple[float, ...]),
-        ("count", int),
-        ("references", str),
-    ],
+    zip(_FIELDS.split(), _TYPES, strict=True),
     frozen=True,
 )
 FUNCTIONS = PROTOTYPES[:19]
@@ -41,16 +37,15 @@ def _convert(kind: str, value: object, real: type) -> list:
 
 
 def _factory(name: str, parameters: str, suffix: str) -> Callable:
-    codes = dict((n, c) for n, _p, c in FUNCTIONS)[name]
+    codes = {n: c for n, _p, c in FUNCTIONS}[name]
     input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
     inputs = list(zip(parameters.split(","), input_kinds, strict=True))
     params = [inspect.Parameter(n + "_" if n == "lambda" else n, 1) for n, _k in inputs]
     signature = inspect.Signature(params)
     real = ct.c_float if suffix else ct.c_double
     result_kind = _KIND_NAMES[codes[-1]]
-    result_type = {"out": real, "out3": real * 3, "written": ct.c_size_t}.get(
-        result_kind, STRUCTS.get(result_kind + suffix),
-    )
+    results = {"out": real, "out3": real * 3, "written": ct.c_size_t}
+    result_type = results.get(result_kind, STRUCTS.get(result_kind + suffix))
 
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
@@ -70,13 +65,14 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
             out[: result.value] = [tuple(row) for row in buffer[: result.value]]
             return result.value
         if result_kind == "formula":
-            return FormulaEntry(
+            numbers = (
                 result.formula,
                 tuple(result.range_um),
                 tuple(result.coefficients),
                 result.count,
-                ct.string_at(result.references, result.references_len).decode("utf-8"),
             )
+            refs = ct.string_at(result.references, result.references_len).decode("utf-8")
+            return FormulaEntry(*numbers, refs)
         if result_kind == "complex":
             return Complex(result.re, result.im)
         return tuple(result) if result_kind == "out3" else result.value
