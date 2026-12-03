@@ -8,3 +8,4 @@ The first focused run compiled cleanly and ran 776 checks; five assertions need 
 Mutation experiment: exchanged Complex re/im fields in capi/src/lib.rs and regenerated the header; smoke exited 1 with offset failures for both types. Restored source and header byte for byte. Current smoke: 778 checks pass.
 Confirmed smoke object references all 95 header exports. The full gate is running, including installed C analyzers and sanitizers.
 Added successful formula/table parsing, borrowed-reference checks, null table output preservation, and NoValue coverage; focused smoke passes 854 checks.
+Updated smoke passes clang-tidy and cppcheck; GCC analyzer and sanitizer rerun are in progress while the gate completes no_std tests.
