@@ -23,8 +23,8 @@ my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($source) = $document =~ m{^```perl\n(.*?)^```$}smx;
 is( $source, read_text($script), 'document Perl block equals example.pl' );
-my $marker = qr{<!-- [ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]-->}smx;
-my ($expected) = $document =~ m{$marker \s*```text\n(.*?)^```$}smx;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $document =~ m{\Q$marker\E \s*```text\n(.*?)^```$}smx;
 ok( defined $expected && length $expected, 'marked expected output block exists' );
 open my $child, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script
     or croak "example: $!";
