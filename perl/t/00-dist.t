@@ -21,8 +21,7 @@ close $fh or croak "MANIFEST: $!";
 
 my @found;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
