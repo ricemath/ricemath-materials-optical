@@ -8,3 +8,5 @@ Clippy passes. Added a private real-axis Faddeeva test using exact Gaussian unde
 Added Faddeeva test is queued behind the gate build lock. Full mutation run has reported no MISSED/TIMEOUT lines yet.
 Full mutation run found the zero-plasma >= mutant still survived; changed damping to zero so the unwanted division becomes nonfinite.
 Stopped the full run after 19 candidates because each rebuild takes about 30s; validating the named mutation locations with library and focused regression tests first.
+Workspace tests and doctests passed in the gate; validation report matches. Gate is now checking no_std mode.
+The reduced mutation run selected 54 operator variants at the packet locations. Standard and no_std tests, docs, and microcontroller build pass; Go gate checks continue.
