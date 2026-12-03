@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given a C build, when called, then part 2 functions keep the Rust core bits and errors."""
 
@@ -87,7 +88,7 @@ def check_error(call: object, args: tuple, row: list[str]) -> None:
     kind = api.InvalidInputError if status & 255 == 1 else api.NoValueError
     expected = (status, "" if row[7] == "-" else row[7], position, kind, True)
     same((e.status, e.name, e.position, type(e), bool(e.reason)), expected)
-    same(e.kind_name in str(e), True)
+    same(e.kind_name in str(e), second=True)
 
 
 def replay(index: int, precision: str) -> tuple[int, int]:
@@ -115,14 +116,14 @@ def replay(index: int, precision: str) -> tuple[int, int]:
 @pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_replay(index: int, precision: str) -> None:
     """Given Rust hex, when called, then two valid inputs return the core bits."""
-    same(replay(index, precision)[0] >= MINIMUM, True)
+    same(replay(index, precision)[0] >= MINIMUM, second=True)
 
 
 @pytest.mark.parametrize("module", MODULES)
 @pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_module_error(module: str, precision: str) -> None:
     """Given an error input of a module, when called, then the C code and detail are raised."""
-    same(sum(replay(index, precision)[1] for index in MODULES[module]) >= 1, True)
+    same(sum(replay(index, precision)[1] for index in MODULES[module]) >= 1, second=True)
 
 
 def test_material_round_trip() -> None:
