@@ -98,7 +98,8 @@ my $FFI;
 
 sub record_type {
     my ($name) = @_;
-    return "record(${BASE}::$name)";
+    # Every record argument in this binding is a pointer in the C header.
+    return "record(${BASE}::$name)*";
 }
 
 sub library_path {
