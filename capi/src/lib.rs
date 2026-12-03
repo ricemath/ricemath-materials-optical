@@ -1,10 +1,8 @@
 //! Stateless C boundary for optical material models. Frequencies use one common unit.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use core::mem::size_of_val;
 use ricemath_materials_optical::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -12,7 +10,6 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Successful call.
 pub const RM_MATERIALSOPTICAL_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -35,7 +32,6 @@ pub const RM_MATERIALSOPTICAL_DETAIL_INDEX: u32 = 4;
 pub const RM_MATERIALSOPTICAL_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// Found floating value is present.
 pub const RM_MATERIALSOPTICAL_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned error description; unused fields are zero.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -74,7 +70,6 @@ impl Default for RmMaterialsopticalErrorDetail {
         }
     }
 }
-
 /// C-layout complex result, with unchanged core component bits.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -84,7 +79,6 @@ pub struct RmMaterialsopticalComplex<T> {
     /// Imaginary component.
     pub im: T,
 }
-
 /// Stateless description of a failed call.
 #[derive(Clone, Copy, Debug)]
 pub struct Fault {
@@ -130,25 +124,19 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 /// Preserve core error text and associate an invalid field with its C position.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    match *e {
-        Error::InvalidInput { name, reason } => Fault {
-            code: positioned(
-                RM_MATERIALSOPTICAL_INVALID_INPUT,
-                params.iter().position(|p| p.contains(&name)),
-            ),
-            field: name,
+    let (code, field, reason) = match *e {
+        Error::InvalidInput { name, reason } => (
+            positioned(1, params.iter().position(|p| p.contains(&name))),
+            name,
             reason,
-        },
-        Error::NoValue { reason } => Fault {
-            code: RM_MATERIALSOPTICAL_NO_VALUE,
-            field: "",
-            reason,
-        },
-        _ => Fault {
-            code: RM_MATERIALSOPTICAL_UNKNOWN_ERROR,
-            field: "",
-            reason: "unknown error",
-        },
+        ),
+        Error::NoValue { reason } => (2, "", reason),
+        _ => (5, "", "unknown error"),
+    };
+    Fault {
+        code,
+        field,
+        reason,
     }
 }
 fn run<T>(
@@ -264,7 +252,6 @@ static VERSION: &[u8] = concat!(env!("CARGO_PKG_VERSION"), "\0").as_bytes();
 pub extern "C" fn rm_materialsoptical_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Brendel-Bormann permittivity; all frequencies use one common unit.", rm_materialsoptical_brendel_bormann, rm_materialsoptical_brendel_bormann_f32,
 (omega: real, omega_p: real, f0: real, gamma0: real, oscillators: rows4, oscillators_len: len, out: complex),
 |omega, omega_p, f0, gamma0, oscillators, oscillators_len, out| {
@@ -276,10 +263,11 @@ export!("Brendel-Bormann permittivity; all frequencies use one common unit.", rm
     ricemath_materials_optical::brendel_bormann(omega, omega_p, f0, gamma0, rows)
         .map(|z| (out, RmMaterialsopticalComplex { re: z.re, im: z.im }))
 });
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use RmMaterialsopticalComplex as Z;
+    use RmMaterialsopticalErrorDetail as D;
     use core::ffi::CStr;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
@@ -311,17 +299,9 @@ mod tests {
                 assert_eq!(d, RmMaterialsopticalErrorDetail::default());
                 let saved = out;
                 assert_eq!(call(0.0, rows.as_ptr(), 2, &raw mut out, &raw mut d), 257);
-                assert_eq!(
-                    d,
-                    fault_of(
-                        &Error::InvalidInput {
-                            name: "omega",
-                            reason: "must be finite and greater than 0"
-                        },
-                        &[&["omega"]]
-                    )
-                    .detail()
-                );
+                assert_eq!(d.code, 257);
+                assert_eq!(text(&d.field), "omega");
+                assert_eq!(text(&d.reason), "must be finite and greater than 0");
                 assert_eq!(call(0.0, rows.as_ptr(), 2, &raw mut out, null_mut()), 257);
                 assert_eq!(call(0.0, rows.as_ptr(), 2, null_mut(), &raw mut d), 1795);
                 assert_eq!(text(&d.field), "out");
@@ -332,15 +312,9 @@ mod tests {
                     1281
                 );
                 assert_eq!(out, saved);
-                assert_eq!(
-                    size_of::<RmMaterialsopticalComplex<$t>>(),
-                    2 * size_of::<$t>()
-                );
-                assert_eq!(offset_of!(RmMaterialsopticalComplex<$t>, re), 0);
-                assert_eq!(
-                    offset_of!(RmMaterialsopticalComplex<$t>, im),
-                    size_of::<$t>()
-                );
+                assert_eq!(size_of::<Z<$t>>(), 2 * size_of::<$t>());
+                assert_eq!(offset_of!(Z<$t>, re), 0);
+                assert_eq!(offset_of!(Z<$t>, im), size_of::<$t>());
             }
         };
     }
@@ -371,15 +345,15 @@ mod tests {
         assert_eq!(size_of::<RmMaterialsopticalErrorDetail>(), 208);
         assert_eq!(
             [
-                offset_of!(RmMaterialsopticalErrorDetail, code),
-                offset_of!(RmMaterialsopticalErrorDetail, set),
-                offset_of!(RmMaterialsopticalErrorDetail, expected),
-                offset_of!(RmMaterialsopticalErrorDetail, found),
-                offset_of!(RmMaterialsopticalErrorDetail, index),
-                offset_of!(RmMaterialsopticalErrorDetail, expected_value),
-                offset_of!(RmMaterialsopticalErrorDetail, found_value),
-                offset_of!(RmMaterialsopticalErrorDetail, field),
-                offset_of!(RmMaterialsopticalErrorDetail, reason)
+                offset_of!(D, code),
+                offset_of!(D, set),
+                offset_of!(D, expected),
+                offset_of!(D, found),
+                offset_of!(D, index),
+                offset_of!(D, expected_value),
+                offset_of!(D, found_value),
+                offset_of!(D, field),
+                offset_of!(D, reason)
             ],
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
@@ -412,16 +386,13 @@ mod tests {
         ] {
             assert_eq!(rm_materialsoptical_error_kind(code), code & 255);
             // SAFETY: kind names point to permanent nul-terminated static storage.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_materialsoptical_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_materialsoptical_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: version points to permanent nul-terminated static storage.
+        let version = unsafe { CStr::from_ptr(rm_materialsoptical_version()) };
         assert_eq!(
-            unsafe { CStr::from_ptr(rm_materialsoptical_version()) }
-                .to_str()
-                .unwrap(),
+            version.to_str().unwrap(),
             ricemath_materials_optical::VERSION
         );
     }
