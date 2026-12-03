@@ -10,3 +10,4 @@ Release wasm32 build succeeded; Node reports imports [] and 363386 bytes. Docume
 The gate passed fixture/spec checks, formatting, Clippy and lint checks; remaining steps are running. Reduced redundant serialization code to meet the row's line budget while retaining parity coverage.
 Final native tests pass (8 tests, 0.00 s runtime). The updated release build succeeded; checking its imports and a real exported call in Node while the gate finishes.
 Final artifact: 363161 bytes, imports [], and an exported photon-energy call passed in Node. Gate remains active on no_std compilation; no source changes are pending.
+Gate stopped at Go staticcheck because its default cache is read-only. Rust, no_std, docs and microcontroller checks passed. Rerunning with XDG_CACHE_HOME in writable temporary storage; no repository configuration changes.
