@@ -17,7 +17,7 @@ import ricemath_materials_optical as api
 from ricemath_materials_optical import _functions
 
 ROOT = Path(__file__).resolve().parents[2]
-FORMULA, TABLE = 17, 18
+FORMULA, TABLE, MINIMUM = 17, 18, 2
 RESULTS = ROOT / "target/python/fixture_results.tsv"
 same = unittest.TestCase().assertEqual
 
@@ -71,22 +71,18 @@ def test_replay(index: int, precision: str) -> None:
         expected = [struct.pack(fmt, struct.unpack(">d", b)[0]).hex() for b in bits]
         same([struct.pack(fmt, v).hex() for v in result], expected)
         successes += 1
-    same(successes >= 2, True)
+    unittest.TestCase().assertGreaterEqual(successes, MINIMUM)
 
 
 def test_interface() -> None:
     """Given stubs, when inspected, then exported names and signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_materials_optical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-    aliases = {
-        n.targets[0].id: n.value
-        for n in tree.body
-        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-    }
+    aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)}
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
     actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
     same(actual, expected)
-    same(set(api.__all__) - functions.keys() - aliases.keys(), set())
+    same(set(api.__all__) - functions.keys() - aliases, set())
     same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
 
     env = os.environ | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")}
