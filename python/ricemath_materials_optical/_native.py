@@ -15,7 +15,9 @@ class LibraryNotFoundError(OSError):
 
 _BASE = {
     n: getattr(ct, t)
-    for n, t in zip("iuldq", ["c_int32", "c_uint32", "c_size_t", "c_double", "c_uint64"], strict=True)
+    for n, t in zip(
+        "iuldq", ["c_int32", "c_uint32", "c_size_t", "c_double", "c_uint64"], strict=True,
+    )
 }
 _BASE.update({"f": ct.c_char * 32, "p": ct.POINTER(ct.c_uint8), "r": ct.c_char * 128})
 
@@ -49,9 +51,9 @@ OptionalMaterial = _layout("OptionalMaterial", "value:v present:i", _BASE | {"v"
 _KIND_NAMES = "real len rows2 rows4 arr4 arr6 out out3 complex value_complex text formula "
 _KIND_NAMES += "buffer written rows3 arr17 byte values material optional_material"
 _KIND_NAMES = dict(zip("rl24ABoDcztfbw3CuvmM", _KIND_NAMES.split(), strict=True))
-PROTOTYPES = []
-for _row in (
-    """
+PROTOTYPES = [
+    row.split()
+    for row in """
 brendel_bormann omega,omega_p,f0,gamma0,oscillators rrrr4lc;cauchy lambda,a,terms rr2lo
 conrady lambda,a,b,c rrrro;herzberger lambda,c rBo;cauchy_derivatives lambda,a,terms rr2lD
 conrady_derivatives lambda,a,b,c rrrrD;herzberger_derivatives lambda,c rBD
@@ -68,27 +70,13 @@ tauc_lorentz energy,eps_inf,a,e0,c,eg rrrrrrc;lorentz omega,eps_inf,oscillators 
 drude_lorentz omega,omega_p,f0,gamma0,oscillators rrrr3lc;polynomial lambda,a,terms rr2lo
 polynomial_derivatives lambda,a,terms rr2lD;sellmeier lambda,a,terms rr2lo
 sellmeier2 lambda,a,terms rr2lo;sellmeier_derivatives lambda,a,terms rr2lD;formula4 lambda,c rCo
-formula4_derivatives lambda,c rCD;evaluate formula,coefficients,lambda uvlro;material  lM
+formula4_derivatives lambda,c rCD;evaluate formula,coefficients,lambda uvlro;material index lM
 find name tlM;refractive_index material,lambda_um mro;interpolate_nk lambda,table r3lc
 kk_eps1 energy,eps_inf,table rr2lo
 """.replace("\n", ";")
     .strip(";")
     .split(";")
-):
-    _name, _params, _codes = _row.split()
-    _inputs = iter(_params.split(","))
-    _fields = []
-    for _code in _codes:
-        _kind = _KIND_NAMES[_code]
-        _param = (
-            "length"
-            if _kind == "len"
-            else "out"
-            if _kind in ("out", "out3", "complex", "formula", "written", "optional_material")
-            else next(_inputs)
-        )
-        _fields.append(_param + ":" + _kind)
-    PROTOTYPES.append((_name, ",".join(_fields)))
+]
 FIXED = (
     ("error_kind", [ct.c_int32], ct.c_int32),
     ("error_kind_name", [ct.c_int32], ct.c_char_p),
@@ -123,12 +111,10 @@ def load() -> ct.CDLL:
         message = f"RICEMATH_MATERIALS_OPTICAL_LIB={configured!r}; repository library={default}"
         raise LibraryNotFoundError(message)
     lib = ct.CDLL(str(path.resolve()))
-    for name, params in PROTOTYPES:
+    for name, _params, codes in PROTOTYPES:
         for suffix in ("", "_f32"):
             fn, types = getattr(lib, PREFIX + name + suffix), kinds(suffix)
-            fn.argtypes = [types[p.split(":")[1]] for p in params.split(",")] + [
-                ct.POINTER(ErrorDetail),
-            ]
+            fn.argtypes = [types[_KIND_NAMES[c]] for c in codes] + [ct.POINTER(ErrorDetail)]
             fn.restype = ct.c_int32
     for name, args, result in FIXED:
         fn = getattr(lib, PREFIX + name)

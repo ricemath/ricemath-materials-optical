@@ -4,31 +4,23 @@
 import ctypes as ct
 import inspect
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 
 from ._errors import check
-from ._native import LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
+from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
 
-
-@dataclass(frozen=True)
-class Complex:
-    """Complex value with unchanged native component bits."""
-
-    re: float
-    im: float
-
-
-@dataclass(frozen=True)
-class FormulaEntry:
-    """Parsed formula with owned references and zero-padded coefficients."""
-
-    formula: int
-    range_um: tuple[float, ...]
-    coefficients: tuple[float, ...]
-    count: int
-    references: str
-
-
+Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
+FormulaEntry = make_dataclass(
+    "FormulaEntry",
+    [
+        ("formula", int),
+        ("range_um", tuple[float, ...]),
+        ("coefficients", tuple[float, ...]),
+        ("count", int),
+        ("references", str),
+    ],
+    frozen=True,
+)
 FUNCTIONS = PROTOTYPES[:19]
 
 
@@ -49,22 +41,13 @@ def _convert(kind: str, value: object, real: type) -> list:
 
 
 def _factory(name: str, parameters: str, suffix: str) -> Callable:
-    fields = [p.split(":") for p in parameters.split(",")]
-    inputs = [
-        (n + "_" if n == "lambda" else n, k)
-        for n, k in fields
-        if k not in ("len", "out", "out3", "complex", "formula", "written")
-    ]
-    signature = inspect.Signature(
-        [
-            inspect.Parameter(
-                n + "_" if n == "lambda" else n, inspect.Parameter.POSITIONAL_OR_KEYWORD,
-            )
-            for n, _ in inputs
-        ],
-    )
+    codes = dict((n, c) for n, _p, c in FUNCTIONS)[name]
+    input_kinds = [_KIND_NAMES[c] for c in codes if c not in "loDcfw"]
+    inputs = list(zip(parameters.split(","), input_kinds, strict=True))
+    params = [inspect.Parameter(n + "_" if n == "lambda" else n, 1) for n, _k in inputs]
+    signature = inspect.Signature(params)
     real = ct.c_float if suffix else ct.c_double
-    result_kind = fields[-1][1]
+    result_kind = _KIND_NAMES[codes[-1]]
     result_type = {"out": real, "out3": real * 3, "written": ct.c_size_t}.get(
         result_kind, STRUCTS.get(result_kind + suffix),
     )
@@ -98,14 +81,11 @@ def _factory(name: str, parameters: str, suffix: str) -> Callable:
             return Complex(result.re, result.im)
         return tuple(result) if result_kind == "out3" else result.value
 
-    invoke.__name__, invoke.__doc__, invoke.__signature__ = (
-        name + suffix,
-        (f"Call {name} at {'f32' if suffix else 'f64'} precision; lambda_ is wavelength."),
-        signature,
-    )
+    invoke.__name__, invoke.__signature__ = name + suffix, signature
+    invoke.__doc__ = f"Call {name}{suffix}; lambda_ denotes wavelength."
     return invoke
 
 
-for _name, _parameters in FUNCTIONS:
+for _name, _parameters, _codes in FUNCTIONS:
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _factory(_name, _parameters, _suffix)
