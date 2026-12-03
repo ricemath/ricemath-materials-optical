@@ -35,7 +35,7 @@ chdir $temp or croak "chdir: $!";
 sub run_checked {
     my (@command) = @_;
     open my $child, '-|', @command or croak "@command: $!";
-    my @output = <$child>;
+    my @output  = <$child>;
     my $success = close $child;
     ok( $success, "@command succeeds" ) or diag @output;
     return join q{}, @output;
