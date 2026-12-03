@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the Rust core results, when every line is replayed, then the package keeps all bits."""
 
 import os
 import struct
+import unittest
 from itertools import chain
 from pathlib import Path
 
@@ -14,6 +14,7 @@ from ricemath_materials_optical import _functions
 ROOT = Path(__file__).resolve().parents[2]
 VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
 REPORTED = 10
+same = unittest.TestCase().assertEqual
 # The expected bits are not typed here: they come from the fixture_results example, which runs
 # the Rust core once over the generated fixtures and writes one hex bit pattern per value.
 NAMES = [name for name, _parameters, _codes in _functions.PROTOTYPES]
@@ -174,16 +175,15 @@ def compare(row: list[str]) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given the Rust core lines, when replayed, then status, bits and detail field agree."""
     rows, _end = read_lines(results_path())
-    assert rows, "no R line in the results file"
+    same(bool(rows), second=True)
     differences = [d for d in map(compare, rows) if d]
-    assert not differences, f"{len(differences)} differences; first: " + "; ".join(
-        differences[:REPORTED]
-    )
+    if differences:
+        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
 
 
 def test_every_function_covered() -> None:
     """Given the file, when read, then every function has a table entry and R count equals END."""
     rows, end = read_lines(results_path())
-    assert set(TABLE) == set(NAMES), set(TABLE) ^ set(NAMES)
-    assert {int(r[2]) for r in rows} == set(range(len(NAMES)))
-    assert end == len(rows), f"END {end} but {len(rows)} R lines"
+    same(set(TABLE), set(NAMES))
+    same({int(r[2]) for r in rows}, set(range(len(NAMES))))
+    same(end, len(rows))
