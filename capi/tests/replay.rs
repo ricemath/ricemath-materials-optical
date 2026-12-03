@@ -32,13 +32,16 @@ impl<T: Bits> Bits for Z<T> {
 }
 impl<T: Bits> Bits for F<T> {
     fn bits(&self) -> Vec<u64> {
+        let header = [
+            usize::from(self.formula),
+            self.count,
+            self.references.addr(),
+            self.references_len,
+        ];
         [
-            vec![u64::from(self.formula)],
-            self.count.bits(),
+            header.bits(),
             self.range_um.bits(),
             self.coefficients.bits(),
-            self.references.addr().bits(),
-            self.references_len.bits(),
         ]
         .concat()
     }
@@ -59,48 +62,41 @@ impl Bits for M {
         .concat()
     }
 }
-macro_rules! reference_layouts {
-    () => {
-        fn complex<T>(z: optical::Complex<T>) -> Z<T> {
-            Z { re: z.re, im: z.im }
-        }
-        fn formula<T>(e: optical::loader::FormulaEntry<'_, T>) -> F<T> {
-            F {
-                formula: e.formula,
-                range_um: e.range_um,
-                coefficients: e.coefficients,
-                count: e.count,
-                references: e.references.as_ptr(),
-                references_len: e.references.len(),
-            }
-        }
-        fn material(m: Option<&optical::materials::Material>) -> M {
-            m.map_or_else(M::default, |m| M {
-                present: 1,
-                value: capi::RmMaterialsopticalMaterial {
-                    name: m.name.as_ptr(),
-                    name_len: m.name.len(),
-                    formula: m.formula,
-                    coefficients: m.coefficients.as_ptr(),
-                    coefficients_len: m.coefficients.len(),
-                    range_um: m.range_um,
-                    references: m.references.as_ptr(),
-                    references_len: m.references.len(),
-                },
-            })
-        }
-    };
+fn complex<T>(z: optical::Complex<T>) -> Z<T> {
+    Z { re: z.re, im: z.im }
 }
-reference_layouts!();
+fn formula<T>(e: optical::loader::FormulaEntry<'_, T>) -> F<T> {
+    F {
+        formula: e.formula,
+        range_um: e.range_um,
+        coefficients: e.coefficients,
+        count: e.count,
+        references: e.references.as_ptr(),
+        references_len: e.references.len(),
+    }
+}
+fn material(m: Option<&optical::materials::Material>) -> M {
+    m.map_or_else(M::default, |m| M {
+        present: 1,
+        value: capi::RmMaterialsopticalMaterial {
+            name: m.name.as_ptr(),
+            name_len: m.name.len(),
+            formula: m.formula,
+            coefficients: m.coefficients.as_ptr(),
+            coefficients_len: m.coefficients.len(),
+            range_um: m.range_um,
+            references: m.references.as_ptr(),
+            references_len: m.references.len(),
+        },
+    })
+}
 fn text(chars: &[c_char]) -> String {
-    String::from_utf8(
-        chars
-            .iter()
-            .take_while(|c| **c != 0)
-            .flat_map(|c| c.to_ne_bytes())
-            .collect(),
-    )
-    .unwrap()
+    let bytes = chars
+        .iter()
+        .take_while(|c| **c != 0)
+        .flat_map(|c| c.to_ne_bytes())
+        .collect();
+    String::from_utf8(bytes).unwrap()
 }
 fn unescape(s: &str) -> String {
     let mut chars = s.chars();
@@ -279,28 +275,16 @@ macro_rules! exact {
         };
         let mut out = initial;
         let mut detail = D::default();
+        let invoke = pick!($precision, $c64, $c32);
         // SAFETY: input bytes are live; output and detail own disjoint writable storage.
-        let code = unsafe {
-            pick!($precision, $c64, $c32)(
-                input.as_ptr(),
-                input.len(),
-                &raw mut out,
-                &raw mut detail,
-            )
-        };
-        Some(compare(
-            result,
-            &out,
-            &initial,
-            code,
-            &detail,
-            &[
-                ("text", 1),
-                ("type", 0),
-                ("wavelength_range", 0),
-                ("coefficients", 0),
-            ],
-        ))
+        let code = unsafe { invoke(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
+        let positions = [
+            ("text", 1),
+            ("type", 0),
+            ("wavelength_range", 0),
+            ("coefficients", 0),
+        ];
+        Some(compare(result, &out, &initial, code, &detail, &positions))
     }};
     ($t:ty, $precision:ident, $s:ident; table, $core:ident, $c64:ident, $c32:ident) => {{
         let (capacity, escaped) = $s.split_once(',').unwrap();
@@ -324,14 +308,8 @@ macro_rules! exact {
                 &raw mut detail,
             )
         };
-        Some(compare(
-            result,
-            &out,
-            &initial,
-            code,
-            &detail,
-            &[("text", 1), ("out", 3)],
-        ))
+        let positions = [("text", 1), ("out", 3)];
+        Some(compare(result, &out, &initial, code, &detail, &positions))
     }};
     ($t:ty, $precision:ident, $s:ident; material, $core:ident, $c64:ident, $c32:ident) => {{
         let index = $s.parse().unwrap();
