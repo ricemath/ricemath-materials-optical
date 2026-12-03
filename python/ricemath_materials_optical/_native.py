@@ -65,17 +65,16 @@ PROTOTYPES = list(zip(*[iter(_ROWS.split())] * 3, strict=True))
 FIXED = ("error_kind", "error_kind_name", "version")
 
 
-def kinds(suffix: str) -> dict:
-    """Resolve C argument kinds at the selected precision."""
-    real = ct.c_float if suffix else ct.c_double
-    result = {"real": real, "len": ct.c_size_t, "byte": ct.c_uint8, "text": ct.c_char_p}
-    result["value_complex"] = STRUCTS["complex" + suffix]
-    targets = {"written": ct.c_size_t, "out": real, "values": real, "material": Material}
-    targets.update({"optional_material": OptionalMaterial})
-    targets.update({n: STRUCTS[n + suffix] for n in ("complex", "formula")})
-    names = ["rows2", "rows3", "rows4", "arr4", "arr6", "arr17", "out3", "buffer"]
-    targets.update({n: real * z for n, z in zip(names, (2, 3, 4, 4, 6, 17, 3, 3), strict=True)})
-    return result | {n: ct.POINTER(t) for n, t in targets.items()}
+KINDS = {}
+for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
+    args = {"r": real, "l": ct.c_size_t, "u": ct.c_uint8, "t": ct.c_char_p}
+    args["z"] = STRUCTS["complex" + suffix]
+    targets = {"w": ct.c_size_t, "o": real, "v": real, "m": Material, "M": OptionalMaterial}
+    targets.update({c: STRUCTS[n + suffix] for c, n in (("c", "complex"), ("f", "formula"))})
+    targets.update(
+        {c: real * z for c, z in zip("234ABCDb", (2, 3, 4, 4, 6, 17, 3, 3), strict=True)}
+    )
+    KINDS[suffix] = args | {c: ct.POINTER(t) for c, t in targets.items()}
 
 
 def load() -> ct.CDLL:
@@ -91,8 +90,8 @@ def load() -> ct.CDLL:
     lib = ct.CDLL(str(path.resolve()))
     for name, _params, codes in PROTOTYPES:
         for suffix in ("", "_f32"):
-            fn, types = getattr(lib, PREFIX + name + suffix), kinds(suffix)
-            fn.argtypes = [types[_KIND_NAMES[c]] for c in codes] + [ct.POINTER(ErrorDetail)]
+            fn, types = getattr(lib, PREFIX + name + suffix), KINDS[suffix]
+            fn.argtypes = [types[c] for c in codes] + [ct.POINTER(ErrorDetail)]
             fn.restype = ct.c_int32
     for name in FIXED:
         fn = getattr(lib, PREFIX + name)
