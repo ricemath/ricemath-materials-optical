@@ -14,3 +14,4 @@ First gate stopped at staticcheck because its default cache is read-only. Rerunn
 The gate rerun passes the updated C lint/sanitizer checks and Rust tests; writable linter caches are confined to ignored target/.
 Go staticcheck and golangci-lint now pass with writable caches; gate is running race tests and cross-builds. No implementation faults found.
 Race tests pass; waiting for Go cross-builds before the final C header and smoke steps.
+Full gate exits 0 with final GATE GREEN and 854 smoke checks. Running the unchanged full gate with only cc discovery simulated unavailable to prove SKIPPED behavior.
