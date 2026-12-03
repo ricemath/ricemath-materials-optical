@@ -3,35 +3,15 @@
 export interface Complex { readonly re: number; readonly im: number }
 export interface NK { readonly n: number; readonly k: number }
 export interface Derivatives { readonly n: number; readonly dn: number; readonly d2n: number }
-export interface ParsedFormula {
-  readonly formula: number;
-  readonly range: readonly number[];
-  readonly coefficients: readonly number[];
-  readonly count: number;
-  readonly reference: string;
-}
+export interface ParsedFormula { readonly formula: number; readonly range: readonly number[]; readonly coefficients: readonly number[]; readonly count: number; readonly reference: string }
 export interface TableRow { readonly lambda: number; readonly n: number; readonly k: number }
 export interface ParsedTable { readonly count: number; readonly rows: readonly TableRow[] }
-export interface Material {
-  readonly formula: number;
-  readonly range: readonly number[];
-  readonly coefficients: readonly number[];
-  readonly name: string;
-  readonly reference: string;
-}
+export interface Material { readonly formula: number; readonly range: readonly number[]; readonly coefficients: readonly number[]; readonly name: string; readonly reference: string }
 
 /** A list of numbers, or rows of numbers. */
 export type Rows = ReadonlyArray<number | readonly number[]>;
 
-export const STATUS: Readonly<{
-  OK: 0;
-  INVALID_INPUT: 1;
-  NO_VALUE: 2;
-  NULL_POINTER: 3;
-  PANIC: 4;
-  UNKNOWN_ERROR: 5;
-  BAD_CALL: 100;
-}>;
+export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3; PANIC: 4; UNKNOWN_ERROR: 5; BAD_CALL: 100 }>;
 
 export class MaterialsOpticalError extends Error {
   constructor(status: number, code: string, input: string, reason: string);
@@ -94,12 +74,6 @@ export interface Precision extends Functions {
   call(name: string, args?: readonly unknown[]): unknown;
 }
 
-export interface Loaded {
-  readonly version: string;
-  readonly exports: WebAssembly.Exports;
-  readonly functionNames: readonly string[];
-  readonly f64: Precision;
-  readonly f32: Precision;
-}
+export interface Loaded { readonly version: string; readonly exports: WebAssembly.Exports; readonly functionNames: readonly string[]; readonly f64: Precision; readonly f32: Precision }
 
 export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;
