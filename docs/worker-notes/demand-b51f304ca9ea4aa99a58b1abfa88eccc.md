@@ -10,3 +10,4 @@ Confirmed smoke object references all 95 header exports. The full gate is runnin
 Added successful formula/table parsing, borrowed-reference checks, null table output preservation, and NoValue coverage; focused smoke passes 854 checks.
 Updated smoke passes clang-tidy and cppcheck; GCC analyzer and sanitizer rerun are in progress while the gate completes no_std tests.
 All 854 checks pass under ASan/UBSan and GCC analyzer. Clang-tidy and cppcheck pass. Gate has passed workspace/no_std tests, rustdoc, and microcontroller build; Go steps remain.
+First gate stopped at staticcheck because its default cache is read-only. Rerunning with process-local cache paths under target/check-cache; no source fix needed.
