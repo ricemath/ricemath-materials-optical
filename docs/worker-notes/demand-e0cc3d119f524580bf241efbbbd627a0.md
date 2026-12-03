@@ -3,3 +3,4 @@ I will read the repository rules and inspect the named Perl files before changin
 I will preserve the task scope and acceptance tests, then run focused Perl checks and tools/gate.sh.
 Resolved the retained test package, argument unpacking and strictness findings; validating with locally available Perl tooling next.
 Perlcritic passes after using Carp and parent in the error family and renaming the presence mask; applied perltidy to the named Perl files. Full gate is running.
+Focused distribution test passes (12 assertions); all Perl files pass perlcritic. Gate has passed std Rust tests and is checking no_std and language bindings.
