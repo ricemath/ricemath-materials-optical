@@ -87,45 +87,49 @@ sub _flat {
     return ($r);
 }
 
-for my $fn ( 0 .. $#NAMES ) {
-    my $name = $NAMES[$fn];
-    for my $width ( 64, 32 ) {
-        my $sub    = $width == 32 ? "${name}_f32" : $name;
-        my $source = ( $name eq 'material' || $name eq 'find' ) ? 'f64' : "f$width";
-        my @good   = grep { $_->[2] == 0 } @{ $rows{ $fn + 19 }{$source} || [] };
-        ok( @good >= 2, "$sub: two valid inputs" );
-        my $call = Math::RiceMath::MaterialsOptical->can($sub);
-        ok( $call, "$sub: exported binding" );
-        next if !$call;
-        for my $row ( @good[ 0 .. 1 ] ) {
-            my $expected = $row->[1];
+sub _replay {
+    for my $fn ( 0 .. $#NAMES ) {
+        my $name = $NAMES[$fn];
+        for my $width ( 64, 32 ) {
+            my $sub    = $width == 32 ? "${name}_f32" : $name;
+            my $source = ( $name eq 'material' || $name eq 'find' ) ? 'f64' : "f$width";
+            my @good   = grep { $_->[2] == 0 } @{ $rows{ $fn + 19 }{$source} || [] };
+            ok( @good >= 2, "$sub: two valid inputs" );
+            my $call = Math::RiceMath::MaterialsOptical->can($sub);
+            ok( $call, "$sub: exported binding" );
+            next if !$call;
+            for my $row ( @good[ 0 .. 1 ] ) {
+                my $expected = $row->[1];
 
-            # Compare f32 through pack f, preserving the core's rounded results.
-            $expected = _bits( map { unpack 'f', pack 'f', $_ } _doubles($expected) )
-                if $width == 32 && $name ne 'material' && $name ne 'find';
-            is( _bits( _flat( $name, $call->( _args( $name, _doubles( $row->[0] ) ) ) ) ),
-                $expected, "$sub: Rust bits" );
+                # Compare f32 through pack f, preserving the core's rounded results.
+                $expected = _bits( map { unpack 'f', pack 'f', $_ } _doubles($expected) )
+                    if $width == 32 && $name ne 'material' && $name ne 'find';
+                is( _bits( _flat( $name, $call->( _args( $name, _doubles( $row->[0] ) ) ) ) ),
+                    $expected, "$sub: Rust bits" );
+            }
+        }
+        next if !grep { $_ == $fn } ( 0, 10, 14, 16, 21, 24, 25 );
+        my ($row) = grep { ( $_->[2] & 255 ) == 1 } @{ $rows{ $fn + 19 }{f64} };
+        for my $suffix ( q{}, '_f32' ) {
+            my $call = Math::RiceMath::MaterialsOptical->can( $name . $suffix );
+            next if !$call;
+            my $err = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
+            isa_ok( $err, ["${CLASS}::InvalidInput"], "$name$suffix: error class" );
+            is( [ map { $err->$_ } qw(status kind kind_name field position) ],
+                [ $row->[2], 1, 'invalid_input', $row->[3], ( $row->[2] >> 8 ) - 1 ],
+                "$name$suffix: C detail"
+            );
+            like( $err->reason, qr/\S/smx, "$name$suffix: reason present" );
+            is( [ map { $err->$_ } qw(expected found index expected_value found_value) ],
+                [ (undef) x 5 ],
+                "$name$suffix: absent numeric detail"
+            );
+            like( "$err", qr/\Q@{[$err->reason]}\E/smx, "$name$suffix: reason in message" );
         }
     }
-    next if !grep { $_ == $fn } ( 0, 10, 14, 16, 21, 24, 25 );
-    my ($row) = grep { ( $_->[2] & 255 ) == 1 } @{ $rows{ $fn + 19 }{f64} };
-    for my $suffix ( q{}, '_f32' ) {
-        my $call = Math::RiceMath::MaterialsOptical->can( $name . $suffix );
-        next if !$call;
-        my $err = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
-        isa_ok( $err, ["${CLASS}::InvalidInput"], "$name$suffix: error class" );
-        is( [ map { $err->$_ } qw(status kind kind_name field position) ],
-            [ $row->[2], 1, 'invalid_input', $row->[3], ( $row->[2] >> 8 ) - 1 ],
-            "$name$suffix: C detail"
-        );
-        like( $err->reason, qr/\S/smx, "$name$suffix: reason present" );
-        is( [ map { $err->$_ } qw(expected found index expected_value found_value) ],
-            [ (undef) x 5 ],
-            "$name$suffix: absent numeric detail"
-        );
-        like( "$err", qr/\Q@{[$err->reason]}\E/smx, "$name$suffix: reason in message" );
-    }
+
 }
+_replay();
 
 # Given a missing record or a malformed slice, calls preserve absence or reject the shape.
 for my $suffix ( q{}, '_f32' ) {
