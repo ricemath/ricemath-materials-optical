@@ -7,8 +7,7 @@ use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
 our $VERSION = '0.1.0';
 
-# name, argument list (name*N slice of N-wide rows, name=N fixed array, text, out = row capacity),
-# kind of the output. The C name is rm_materialsoptical_<name>, with _f32 for the twin.
+# name, arguments (*N rows, =N fixed), output; C names add rm_materialsoptical_ and _f32.
 my @TABLE = (
     [ 'brendel_bormann',           'omega omega_p f0 gamma0 oscillators*4', 'complex' ],
     [ 'cauchy',                    'lambda a terms*2',                      'real' ],
@@ -68,8 +67,7 @@ sub _out_args {
         $ctx->{out} = $class->new;
         return $ctx->{out};
     }
-    my $size = $kind eq 'd3' ? 3 * ( $f32 ? 4 : 8 ) : 8;
-    my $ptr  = _buffer( $ctx, "\0" x ( $size + 1 ) );
+    my $ptr = _buffer( $ctx, "\0" x 25 );
     $ctx->{out} = \$ctx->{bufs}[-1];
     return $ptr;
 }
@@ -99,11 +97,12 @@ sub _make_sub {
     my @args  = split q{ }, $list;
     my $real  = $f32 ? 'float' : 'double';
     my $cname = 'rm_materialsoptical_' . $name . ( $f32 ? '_f32' : q{} );
-    my @in = map { /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' ) : /=/smx ? 'opaque' : $real }
+    my @types
+        = map { /[*]|\A(?:text|out)\z/smx ? ( 'opaque', 'size_t' ) : /=/smx ? 'opaque' : $real }
         @args;
     my $result = $out eq 'complex'
         || $out eq 'formula' ? record_type( ucfirst($out) . ( $f32 ? '_f32' : q{} ) ) : 'opaque';
-    my $call = ffi()->function( $cname => [ @in, $result, record_type('Detail') ] => 'sint32' );
+    my $call = ffi()->function( $cname => [ @types, $result, record_type('Detail') ] => 'sint32' );
     return sub {
         my @in = @_;
         croak "$name: expected " . scalar(@args) . ' arguments' if @in != @args;
@@ -133,8 +132,7 @@ Math::RiceMath::MaterialsOptical - optical materials functions over the C librar
 
 =head1 DESCRIPTION
 
-FFI::Platypus bindings: slice inputs are flat array refs; fixed arrays have 4 or 6
-values. Results are numbers, C<{re, im}> hashes or C<[n, dn, d2n]> arrays.
+Slices are flat array refs. Results are numbers, C<{re, im}> or C<[n, dn, d2n]>.
 
 =head1 FUNCTIONS
 
@@ -159,9 +157,8 @@ C<parse_formula>, C<parse_formula_f32>: (text)
 C<parse_tabulated>, C<parse_tabulated_f32>: (text, out)
 
 
-C<parse_formula> returns C<formula>, C<range_um>, C<coefficients>, C<count>
-and C<references> in a hash ref. C<parse_tabulated> takes a row capacity
-C<out> and returns an array ref of C<[wavelength, n, k]> rows.
+Formula hashes contain C<formula>, C<range_um>, C<coefficients>, C<count>, C<references>.
+C<parse_tabulated> takes capacity C<out> and returns C<[wavelength, n, k]> rows.
 
 =head1 ERRORS
 
