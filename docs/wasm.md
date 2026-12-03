@@ -10,7 +10,7 @@ the detail record of the C library `capi/`. The crate is not published.
 | --- | --- | --- |
 | 1 | Module, call exports, calls of 19 functions (function numbers 0 to 18), this document | done |
 | 2 | The other calls (function numbers 19 to 45) | done |
-| 3 | JavaScript wrapper | open |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | Final document and example | open |
 
