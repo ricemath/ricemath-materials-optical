@@ -8,3 +8,4 @@ Gate stopped at Go staticcheck because its default cache is read-only; rerunning
 Focused FFI tests exposed a native crash: API 2 record types passed structs by value although the C API takes pointers. Corrected record_type to use explicit pointers; rerunning tests.
 Fixed pointer ABI, reused exact loader rows with pack-f rounding for f32 twins, and fixed extended-regex POD whitespace. Focused Perl suite now passes all 189 assertions.
 All 189 focused assertions pass; extracted numeric replay into a helper to keep main test complexity within perlcritic limits. Gate passed Go cross-builds and C smoke checks and is building WebAssembly.
+Final: tools/gate.sh exited 0 with last line GATE GREEN; Perl syntax, POD, perlcritic, perltidy and all 189 assertions pass. Existing Python ruff diagnostics remain outside scope and do not fail the declared gate. Changes are confined to authorized Perl files and this required worker note.
