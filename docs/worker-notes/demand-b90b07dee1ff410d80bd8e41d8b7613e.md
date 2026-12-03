@@ -1,0 +1,4 @@
+Plan: add workspace member wasm/ (plain C ABI, thread_local state), the 19 calls of this row, docs/wasm.md, AGENTS.md exception text.
+Function numbers follow the export lines of capi/src/lib.rs (46); numbers 19 and up answer BadCall (100) until part 2.
+Core functions without a C export: none found among the root re-exports, so the count test is 46 + 0.
+Tests are native unit tests in wasm/src/lib.rs; expected values come from calling the core directly.
