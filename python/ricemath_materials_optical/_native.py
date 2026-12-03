@@ -9,8 +9,7 @@ from pathlib import Path
 PREFIX = "rm_materialsoptical_"
 
 
-class LibraryNotFoundError(OSError):
-    """The environment path or repository release library is missing."""
+LibraryNotFoundError = type("LibraryNotFoundError", (OSError,), {"__doc__": "Library missing."})
 
 
 _BASE = {"i": ct.c_int32, "u": ct.c_uint32, "l": ct.c_size_t, "d": ct.c_double}
@@ -39,32 +38,28 @@ OptionalMaterial = _layout("OptionalMaterial", "value:v present:i", _BASE | {"v"
 _KIND_NAMES = "real len rows2 rows4 arr4 arr6 out out3 complex value_complex text formula "
 _KIND_NAMES += "buffer written rows3 arr17 byte values material optional_material"
 _KIND_NAMES = dict(zip("rl24ABoDcztfbw3CuvmM", _KIND_NAMES.split(), strict=True))
-PROTOTYPES = [
-    row.split()
-    for row in """
-brendel_bormann omega,omega_p,f0,gamma0,oscillators rrrr4lc;cauchy lambda,a,terms rr2lo
-conrady lambda,a,b,c rrrro;herzberger lambda,c rBo;cauchy_derivatives lambda,a,terms rr2lD
-conrady_derivatives lambda,a,b,c rrrrD;herzberger_derivatives lambda,c rBD
-group_index lambda,n,dn_dlambda rrro;group_velocity_dispersion lambda,d2n_dlambda2 rro
-dispersion_parameter lambda,d2n_dlambda2 rro;abbe_number n_d,n_f,n_c rrro;gas lambda,a,terms rr2lo
-retro lambda,c rAo;exotic lambda,c rBo;gas_derivatives lambda,a,terms rr2lD
-retro_derivatives lambda,c rAD;exotic_derivatives lambda,c rBD;parse_formula text tlf
-parse_tabulated text,out tlblw;nk_from_permittivity eps zc;permittivity_from_nk n,k rrc
-absorption_coefficient k,lambda rro;photon_energy_ev lambda_um ro;wavelength_um energy_ev ro
-extinction_coefficient alpha,lambda rro;wavenumber_per_cm lambda_um ro
-wavelength_from_wavenumber_um wavenumber_per_cm ro;frequency_thz lambda_um ro
-wavelength_from_frequency_um frequency_thz ro;drude omega,eps_inf,omega_p,gamma rrrrc
-tauc_lorentz energy,eps_inf,a,e0,c,eg rrrrrrc;lorentz omega,eps_inf,oscillators rr3lc
-drude_lorentz omega,omega_p,f0,gamma0,oscillators rrrr3lc;polynomial lambda,a,terms rr2lo
-polynomial_derivatives lambda,a,terms rr2lD;sellmeier lambda,a,terms rr2lo
-sellmeier2 lambda,a,terms rr2lo;sellmeier_derivatives lambda,a,terms rr2lD;formula4 lambda,c rCo
-formula4_derivatives lambda,c rCD;evaluate formula,coefficients,lambda uvlro;material index lM
-find name tlM;refractive_index material,lambda_um mro;interpolate_nk lambda,table r3lc
+_ROWS = """
+brendel_bormann omega,omega_p,f0,gamma0,oscillators rrrr4lc cauchy lambda,a,terms rr2lo
+conrady lambda,a,b,c rrrro herzberger lambda,c rBo cauchy_derivatives lambda,a,terms rr2lD
+conrady_derivatives lambda,a,b,c rrrrD herzberger_derivatives lambda,c rBD
+group_index lambda,n,dn_dlambda rrro group_velocity_dispersion lambda,d2n_dlambda2 rro
+dispersion_parameter lambda,d2n_dlambda2 rro abbe_number n_d,n_f,n_c rrro gas lambda,a,terms rr2lo
+retro lambda,c rAo exotic lambda,c rBo gas_derivatives lambda,a,terms rr2lD
+retro_derivatives lambda,c rAD exotic_derivatives lambda,c rBD parse_formula text tlf
+parse_tabulated text,out tlblw nk_from_permittivity eps zc permittivity_from_nk n,k rrc
+absorption_coefficient k,lambda rro photon_energy_ev lambda_um ro wavelength_um energy_ev ro
+extinction_coefficient alpha,lambda rro wavenumber_per_cm lambda_um ro
+wavelength_from_wavenumber_um wavenumber_per_cm ro frequency_thz lambda_um ro
+wavelength_from_frequency_um frequency_thz ro drude omega,eps_inf,omega_p,gamma rrrrc
+tauc_lorentz energy,eps_inf,a,e0,c,eg rrrrrrc lorentz omega,eps_inf,oscillators rr3lc
+drude_lorentz omega,omega_p,f0,gamma0,oscillators rrrr3lc polynomial lambda,a,terms rr2lo
+polynomial_derivatives lambda,a,terms rr2lD sellmeier lambda,a,terms rr2lo
+sellmeier2 lambda,a,terms rr2lo sellmeier_derivatives lambda,a,terms rr2lD formula4 lambda,c rCo
+formula4_derivatives lambda,c rCD evaluate formula,coefficients,lambda uvlro material index lM
+find name tlM refractive_index material,lambda_um mro interpolate_nk lambda,table r3lc
 kk_eps1 energy,eps_inf,table rr2lo
-""".replace("\n", ";")
-    .strip(";")
-    .split(";")
-]
+"""
+PROTOTYPES = list(zip(*[iter(_ROWS.split())] * 3, strict=True))
 FIXED = (
     ("error_kind", [ct.c_int32], ct.c_int32),
     ("error_kind_name", [ct.c_int32], ct.c_char_p),
