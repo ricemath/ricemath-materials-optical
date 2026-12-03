@@ -55,11 +55,10 @@ def test_replay(index: int, precision: str) -> None:
             with pytest.raises(api.MaterialsOpticalError) as caught:
                 getattr(api, name)(*args)
             e = caught.value
-            same((e.status, e.name), (status, "" if row[7] == "-" else row[7]))
-            same(e.position, (status >> 8) - 1 if status >> 8 else None)
-            same(type(e), api.InvalidInputError if status & 255 == 1 else api.NoValueError)
-            if not e.reason:
-                pytest.fail("missing reason")
+            actual = e.status, e.name, e.position, type(e), bool(e.reason)
+            position = (status >> 8) - 1 if status >> 8 else None
+            kind = api.InvalidInputError if status & 255 == 1 else api.NoValueError
+            same(actual, (status, "" if row[7] == "-" else row[7], position, kind, True))
             continue
         result = getattr(api, name)(*args)
         if index == FORMULA:
@@ -87,22 +86,16 @@ def test_interface() -> None:
     tree = ast.parse((ROOT / "python/ricemath_materials_optical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)}
-    for name in api.__all__:
-        if name in functions:
-            same(
-                list(inspect.signature(getattr(api, name)).parameters),
-                [a.arg for a in functions[name].args.args],
-            )
-        elif name not in aliases:
-            pytest.fail(f"missing {name}")
+    expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
+    actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
+    same(actual, expected)
+    same(set(api.__all__) - functions.keys() - aliases, set())
     same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
 
-
-def test_missing_library() -> None:
-    """Given a missing environment path, when imported, then discovery fails."""
     env = dict(os.environ, RICEMATH_MATERIALS_OPTICAL_LIB=str(ROOT / "target/missing-library"))
+    command = [sys.executable, "-c", "import ricemath_materials_optical"]
     child = subprocess.run(
-        [sys.executable, "-c", "import ricemath_materials_optical"],
+        command,
         env=env,
         capture_output=True,
         text=True,
