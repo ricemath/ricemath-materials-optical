@@ -78,7 +78,7 @@ def test_interface() -> None:
     """Given stubs, when inspected, then exported names and signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_materials_optical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-    aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)}
+    aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
     actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
     same(actual, expected)
