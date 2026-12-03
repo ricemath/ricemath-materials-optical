@@ -272,7 +272,6 @@ fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
                     "gamma0",
                     "oscillators",
                     "oscillators_len",
-                    "out",
                 ],
             )
         }
@@ -281,6 +280,7 @@ fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
 }
 
 fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
+    use optical::{polynomial as p, sellmeier as s};
     match function {
         33..=37 => {
             let ([l, a], rest) = head::<T, 2>(args)?;
@@ -288,13 +288,10 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             let names = ["lambda", "a", "terms", "terms_len", "out"];
             match function {
                 33 => one(optical::polynomial(l, a, &t), &names),
-                34 => three(
-                    optical::polynomial::polynomial_derivatives(l, a, &t),
-                    &names,
-                ),
-                35 => one(optical::sellmeier::sellmeier(l, a, &t), &names),
+                34 => three(p::polynomial_derivatives(l, a, &t), &names),
+                35 => one(s::sellmeier(l, a, &t), &names),
                 36 => one(optical::sellmeier2(l, a, &t), &names),
-                _ => three(optical::sellmeier::sellmeier_derivatives(l, a, &t), &names),
+                _ => three(s::sellmeier_derivatives(l, a, &t), &names),
             }
         }
         38 | 39 => {
@@ -304,7 +301,7 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             if function == 38 {
                 one(optical::formula4(l, &c), &names)
             } else {
-                three(optical::polynomial::formula4_derivatives(l, &c), &names)
+                three(p::formula4_derivatives(l, &c), &names)
             }
         }
         40 => {
@@ -318,13 +315,7 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
             let c: Vec<T> = rest.iter().map(|v| T::from_f64(*v)).collect();
             one(
                 optical::evaluate(number, &c, l),
-                &[
-                    "formula",
-                    "coefficients",
-                    "coefficients_len",
-                    "lambda",
-                    "out",
-                ],
+                &["formula", "coefficients", "coefficients_len", "lambda"],
             )
         }
         43 => {
@@ -893,19 +884,12 @@ mod tests {
         let x = T::from_f64;
         let t = [[x(0.3), x(0.1)]];
         let a = [0.55, 1.2, 0.3, 0.1];
-        scalar!(33, a, p::polynomial(x(0.55), x(1.2), &t));
-        parity(
-            34,
-            &a,
-            p::polynomial_derivatives(x(0.55), x(1.2), &t).map(Vec::from),
-        );
-        scalar!(35, a, s::sellmeier(x(0.55), x(1.2), &t));
-        scalar!(36, a, s::sellmeier2(x(0.55), x(1.2), &t));
-        parity(
-            37,
-            &a,
-            s::sellmeier_derivatives(x(0.55), x(1.2), &t).map(Vec::from),
-        );
+        let (l, v) = (x(0.55), x(1.2));
+        scalar!(33, a, p::polynomial(l, v, &t));
+        parity(34, &a, p::polynomial_derivatives(l, v, &t).map(Vec::from));
+        scalar!(35, a, s::sellmeier(l, v, &t));
+        scalar!(36, a, s::sellmeier2(l, v, &t));
+        parity(37, &a, s::sellmeier_derivatives(l, v, &t).map(Vec::from));
         let c = core::array::from_fn(|i| x(if i == 0 { 2.3 } else { 0.0 }));
         let mut args = vec![0.55];
         args.extend(c.iter().map(|v| v.to_f64()));
