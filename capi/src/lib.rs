@@ -88,6 +88,7 @@ pub struct Fault {
 }
 impl Fault {
     /// Copy the fault into a complete, zero-filled C detail value.
+    #[must_use]
     pub fn detail(&self) -> RmMaterialsopticalErrorDetail {
         let mut d = RmMaterialsopticalErrorDetail {
             code: self.code,
@@ -116,10 +117,12 @@ fn positioned(kind: i32, position: Option<usize>) -> i32 {
         .unwrap_or(kind)
 }
 /// Encode a core error using aliases for each C parameter, in C signature order.
+#[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     fault_of(e, params).code
 }
 /// Preserve core error text and associate an invalid field with its C position.
+#[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     let (code, field, reason) = match *e {
         Error::InvalidInput { name, reason } => (
