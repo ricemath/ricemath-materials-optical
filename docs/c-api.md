@@ -208,4 +208,10 @@ the following block under the C locale.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+Sellmeier n=1.63299316185545
+Conrady n=1.625
+Drude eps=-1 + i 2
+Group index=1.7
+Photon energy f32=0.619921 eV
+Failure code=257 kind=1 name=invalid_input position=0 field=lambda_um reason=must be finite and greater than 0
 ```
