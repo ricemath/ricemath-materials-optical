@@ -71,7 +71,8 @@ def test_replay(index: int, precision: str) -> None:
         expected = [struct.pack(fmt, struct.unpack(">d", b)[0]).hex() for b in bits]
         same([struct.pack(fmt, v).hex() for v in result], expected)
         successes += 1
-    unittest.TestCase().assertGreaterEqual(successes, MINIMUM)
+    if successes < MINIMUM:
+        pytest.fail(f"{name}: missing successful inputs")
 
 
 def test_interface() -> None:
@@ -81,14 +82,12 @@ def test_interface() -> None:
     aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)}
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
     actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
-    same(actual, expected)
-    same(set(api.__all__) - functions.keys() - aliases, set())
+    same((actual, set(api.__all__) - functions.keys() - aliases), (expected, set()))
     same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
 
-    env = os.environ | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run(
         [sys.executable, "-c", "import ricemath_materials_optical"],
-        env=env,
+        env=os.environ | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")},
         capture_output=True,
         text=True,
         check=False,
