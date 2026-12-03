@@ -14,45 +14,34 @@ my @NUMBERS = qw(expected found index expected_value found_value);
 
 sub formula_layout {
     my ($type) = @_;
-    return ( map { split /:/smx, $_ }
-            "uint8:formula ${type}[2]:range_um ${type}[17]:coefficients size_t:count opaque:references size_t:references_len"
-            =~ /\S+/smxg );
-}
-## no critic (Modules::ProhibitMultiplePackages) -- C records live with their loader
-{
-
-    package Math::RiceMath::MaterialsOptical::FFI::Detail;
-
-    FFI::Platypus::Record::record_layout_1(
-        map { split /:/smx, $_ }
-            qw(sint32:code uint32:set uint64:expected uint64:found uint64:index
-            double:expected_value double:found_value string(32):field string(128):reason)
+    return map { split /:/smx, $_ } (
+        'uint8:formula',            "${type}[2]:range_um",
+        "${type}[17]:coefficients", qw(size_t:count opaque:references size_t:references_len)
     );
 }
-{
+## no critic (Modules::ProhibitMultiplePackages) -- C records live with their loader
+package Math::RiceMath::MaterialsOptical::FFI::Detail;
+FFI::Platypus::Record::record_layout_1(
+    map { split /:/smx, $_ }
+        qw(sint32:code uint32:set uint64:expected uint64:found uint64:index
+        double:expected_value double:found_value string(32):field string(128):reason)
+);
 
-    package Math::RiceMath::MaterialsOptical::FFI::Complex;
-    FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
-}
-{
+package Math::RiceMath::MaterialsOptical::FFI::Complex;
+FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
 
-    package Math::RiceMath::MaterialsOptical::FFI::Complex_f32;
-    FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
-}
-{
+package Math::RiceMath::MaterialsOptical::FFI::Complex_f32;
+FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
 
-    package Math::RiceMath::MaterialsOptical::FFI::Formula;
+package Math::RiceMath::MaterialsOptical::FFI::Formula;
+FFI::Platypus::Record::record_layout_1(
+    Math::RiceMath::MaterialsOptical::FFI::formula_layout('double') );
 
-    FFI::Platypus::Record::record_layout_1(
-        Math::RiceMath::MaterialsOptical::FFI::formula_layout('double') );
-}
-{
+package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
+FFI::Platypus::Record::record_layout_1(
+    Math::RiceMath::MaterialsOptical::FFI::formula_layout('float') );
 
-    package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
-
-    FFI::Platypus::Record::record_layout_1(
-        Math::RiceMath::MaterialsOptical::FFI::formula_layout('float') );
-}
+package Math::RiceMath::MaterialsOptical::FFI;
 my $FFI;
 
 sub record_type {
@@ -87,11 +76,7 @@ sub ffi {
 
 sub throw_detail {
     my ( $code, $detail ) = @_;
-    my %args = (
-        status => $code,
-        reason => _text( $detail->reason ),
-        field  => _text( $detail->field ),
-    );
+    my %args  = ( status => $code, map { $_ => $detail->$_ } qw(reason field) );
     my $namer = ffi()->function( rm_materialsoptical_error_kind_name => ['sint32'] => 'string' );
     $args{kind_name} = $namer->call($code);
     my $presence = $detail->set;
@@ -102,12 +87,6 @@ sub throw_detail {
     return $ERR->throw_status(%args);
 }
 
-sub _text {
-    my ($text) = @_;
-    $text //= q{};
-    $text =~ s/\0.*//smx;
-    return $text;
-}
 1;
 __END__
 

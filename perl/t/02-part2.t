@@ -93,7 +93,7 @@ for my $fn ( 0 .. $#NAMES ) {
         }
     }
     next if !grep { $_ == $fn } ( 0, 1, 7, 11, 17 );
-    my ($row) = grep { $_->[2] != 0 } @{ $rows{$fn}{f64} };
+    my ($row) = grep { ( $_->[2] & 255 ) == 1 } @{ $rows{$fn}{f64} };
     my $call  = Math::RiceMath::MaterialsOptical->can($name);
     my $err   = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
     isa_ok( $err, ["${CLASS}::InvalidInput"], "$name: error class" );
