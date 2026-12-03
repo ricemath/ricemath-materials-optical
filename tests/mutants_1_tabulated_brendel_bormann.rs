@@ -49,8 +49,8 @@ fn kk_endpoint_with_loss_has_no_value() {
 fn brendel_bormann_skips_zero_terms() {
     // omega^2 underflows to 0, so any term that is evaluated gives NaN and an error.
     let omega = 1e-200_f64;
-    assert_eq!(brendel_bormann(omega, 1.0, 0.0, 0.5, &[]).unwrap().re, 1.0);
-    assert_eq!(brendel_bormann(omega, 0.0, 1.0, 0.5, &[]).unwrap().re, 1.0);
+    assert_eq!(brendel_bormann(omega, 1.0, 0.0, 0.0, &[]).unwrap().re, 1.0);
+    assert_eq!(brendel_bormann(omega, 0.0, 1.0, 0.0, &[]).unwrap().re, 1.0);
     // Oscillator with zero strength, or zero plasma frequency, is skipped.
     assert_eq!(
         brendel_bormann(omega, 1.0, 0.0, 0.0, &[[0.0, 1.0, 0.0, 1.0]])
