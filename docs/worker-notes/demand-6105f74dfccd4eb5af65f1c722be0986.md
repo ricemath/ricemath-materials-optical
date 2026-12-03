@@ -1,3 +1,0 @@
-- gen_fixtures.py: moved third-party imports above sys.path edit; local modules via importlib (clears E402 x6).
-- check_lints.py: ruff call uses a literal argv (/usr/bin/env ruff ... tools tests) with PATH set (clears S603).
-- ruff-baseline.toml emptied; check_lints.py passes. cargo is not installed here, so Rust tests/gate were not run.
