@@ -43,8 +43,14 @@ class UnknownError(MaterialsOpticalError):
     """Unknown failure at the C boundary."""
 
 
-_CLASSES = (MaterialsOpticalError, InvalidInputError, NoValueError,
-            NullPointerError, PanicError, UnknownError)
+_CLASSES = (
+    MaterialsOpticalError,
+    InvalidInputError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+)
 
 
 def check(code: int, detail: ErrorDetail) -> None:
