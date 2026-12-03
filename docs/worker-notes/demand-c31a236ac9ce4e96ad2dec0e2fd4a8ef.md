@@ -2,3 +2,4 @@ Investigate the retained WebAssembly documentation example gate failure.
 Keep changes within the six task paths, plus this required work note.
 Reproduce the example check, correct the failure, and verify the full project gate.
 Reproduced the missing expected-output marker/block in docs/wasm.md; the existing gate rejects its empty extraction.
+Added the Example section and copied output from the built module. Focused gate comparison passes; changing the photon energy result to 0 fails with exit 1; restored the document and confirmed it passes. Record this negative test in the launcher commit message.
