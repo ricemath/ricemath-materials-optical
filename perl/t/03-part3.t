@@ -43,7 +43,7 @@ my %rows;
 for my $line ( _read($results) ) {
     chomp $line;
     my ( $tag, $bits, $fn, undef, @data ) = split /\t/smx, $line;
-    push @{ $rows{ $fn + 19 }{$bits} }, \@data if $tag eq 'R' && $fn >= 19;
+    push @{ $rows{$fn}{$bits} }, \@data if $tag eq 'R' && $fn >= 19;
 }
 
 sub _doubles {
