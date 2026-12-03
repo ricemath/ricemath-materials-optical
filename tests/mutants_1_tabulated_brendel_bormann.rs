@@ -2,13 +2,13 @@
 //! interpolation, the Kramers-Kronig integral, the Brendel-Bormann model, the formula reader and
 //! the power-term derivatives. All numbers are chosen so the exact result is known.
 
+use ricemath_materials_optical::Error;
 use ricemath_materials_optical::brendel_bormann::brendel_bormann;
 use ricemath_materials_optical::cauchy::cauchy_derivatives;
 use ricemath_materials_optical::forms::{gas, retro};
 use ricemath_materials_optical::loader::parse_formula;
 use ricemath_materials_optical::polynomial::polynomial_derivatives;
 use ricemath_materials_optical::tabulated::{interpolate_nk, kk_eps1};
-use ricemath_materials_optical::Error;
 
 fn is_no_value<V>(r: &Result<V, Error>) -> bool {
     matches!(r, Err(Error::NoValue { .. }))
@@ -49,21 +49,19 @@ fn kk_endpoint_with_loss_has_no_value() {
 fn brendel_bormann_skips_zero_terms() {
     // omega^2 underflows to 0, so any term that is evaluated gives NaN and an error.
     let omega = 1e-200_f64;
-    assert_eq!(
-        brendel_bormann(omega, 1.0, 0.0, 0.5, &[]).unwrap().re,
-        1.0
-    );
-    assert_eq!(
-        brendel_bormann(omega, 0.0, 1.0, 0.5, &[]).unwrap().re,
-        1.0
-    );
+    assert_eq!(brendel_bormann(omega, 1.0, 0.0, 0.5, &[]).unwrap().re, 1.0);
+    assert_eq!(brendel_bormann(omega, 0.0, 1.0, 0.5, &[]).unwrap().re, 1.0);
     // Oscillator with zero strength, or zero plasma frequency, is skipped.
     assert_eq!(
-        brendel_bormann(omega, 1.0, 0.0, 0.0, &[[0.0, 1.0, 0.0, 1.0]]).unwrap().re,
+        brendel_bormann(omega, 1.0, 0.0, 0.0, &[[0.0, 1.0, 0.0, 1.0]])
+            .unwrap()
+            .re,
         1.0
     );
     assert_eq!(
-        brendel_bormann(omega, 0.0, 0.0, 0.0, &[[1.0, 1.0, 0.0, 1.0]]).unwrap().re,
+        brendel_bormann(omega, 0.0, 0.0, 0.0, &[[1.0, 1.0, 0.0, 1.0]])
+            .unwrap()
+            .re,
         1.0
     );
 }
@@ -103,7 +101,8 @@ fn zero_square_or_index_is_no_value() {
 #[test]
 fn parse_formula_reads_every_number() {
     for k in 1..=9_u8 {
-        let text = format!("DATA:\n- type: formula {k}\n  wavelength_range: 1 2\n  coefficients: 3\n");
+        let text =
+            format!("DATA:\n- type: formula {k}\n  wavelength_range: 1 2\n  coefficients: 3\n");
         let entry = parse_formula::<f64>(&text).unwrap();
         assert_eq!(entry.formula, k);
     }
