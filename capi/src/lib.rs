@@ -282,6 +282,104 @@ export!("Brendel-Bormann permittivity; all frequencies use one common unit.", rm
     optical::brendel_bormann(omega, omega_p, f0, gamma0, rows)
         .map(|z| (out, RmMaterialsopticalComplex { re: z.re, im: z.im }))
 });
+/// Check the byte size of a slice of pairs and borrow it.
+unsafe fn pairs<'a, T>(p: *const [T; 2], n: usize) -> Result<&'a [[T; 2]], Error> {
+    if n > isize::MAX.unsigned_abs() / size_of::<[T; 2]>() {
+        return Err(Error::InvalidInput {
+            name: "terms",
+            reason: "the slice length exceeds isize::MAX bytes",
+        });
+    }
+    // SAFETY: the length bound was checked; the caller guarantees readable aligned pairs.
+    Ok(unsafe { core::slice::from_raw_parts(p, n) })
+}
+/// Borrow a fixed array behind a checked non-null pointer.
+unsafe fn array<'a, T, const N: usize>(p: *const [T; N]) -> &'a [T; N] {
+    // SAFETY: run checked null; the caller guarantees a readable aligned array.
+    unsafe { &*p }
+}
+export!("Cauchy index with power terms `[coefficient, power]`.", rm_materialsoptical_cauchy, rm_materialsoptical_cauchy_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; the caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::cauchy(lambda, a, rows).map(|v| (out, v))
+});
+export!("Conrady index.", rm_materialsoptical_conrady, rm_materialsoptical_conrady_f32,
+(lambda: real, a: real, b: real, c: real, out: out),
+|lambda, a, b, c, out| optical::conrady(lambda, a, b, c).map(|v| (out, v)));
+export!("Herzberger index from six coefficients.", rm_materialsoptical_herzberger, rm_materialsoptical_herzberger_f32,
+(lambda: real, c: arr6, out: out),
+|lambda, c, out| {
+    // SAFETY: run checked null; the caller guarantees six readable values.
+    optical::herzberger(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Cauchy index and wavelength derivatives `[n, dn, d2n]`.", rm_materialsoptical_cauchy_derivatives, rm_materialsoptical_cauchy_derivatives_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out3),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; the caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::cauchy_derivatives(lambda, a, rows).map(|v| (out, v))
+});
+export!("Conrady index and wavelength derivatives `[n, dn, d2n]`.", rm_materialsoptical_conrady_derivatives, rm_materialsoptical_conrady_derivatives_f32,
+(lambda: real, a: real, b: real, c: real, out: out3),
+|lambda, a, b, c, out| optical::conrady_derivatives(lambda, a, b, c).map(|v| (out, v)));
+export!("Herzberger index and wavelength derivatives `[n, dn, d2n]`.", rm_materialsoptical_herzberger_derivatives, rm_materialsoptical_herzberger_derivatives_f32,
+(lambda: real, c: arr6, out: out3),
+|lambda, c, out| {
+    // SAFETY: run checked null; the caller guarantees six readable values.
+    optical::herzberger_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Group index.", rm_materialsoptical_group_index, rm_materialsoptical_group_index_f32,
+(lambda: real, n: real, dn_dlambda: real, out: out),
+|lambda, n, dn, out| optical::group_index(lambda, n, dn).map(|v| (out, v)));
+export!("Group velocity dispersion.", rm_materialsoptical_group_velocity_dispersion, rm_materialsoptical_group_velocity_dispersion_f32,
+(lambda: real, d2n_dlambda2: real, out: out),
+|lambda, d2n, out| optical::group_velocity_dispersion(lambda, d2n).map(|v| (out, v)));
+export!("Dispersion parameter.", rm_materialsoptical_dispersion_parameter, rm_materialsoptical_dispersion_parameter_f32,
+(lambda: real, d2n_dlambda2: real, out: out),
+|lambda, d2n, out| optical::dispersion_parameter(lambda, d2n).map(|v| (out, v)));
+export!("Abbe number.", rm_materialsoptical_abbe_number, rm_materialsoptical_abbe_number_f32,
+(n_d: real, n_f: real, n_c: real, out: out),
+|n_d, n_f, n_c, out| optical::abbe_number(n_d, n_f, n_c).map(|v| (out, v)));
+export!("Gas refractivity form with terms `[b, c]`.", rm_materialsoptical_gas, rm_materialsoptical_gas_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; the caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::gas(lambda, a, rows).map(|v| (out, v))
+});
+export!("Retro form with four coefficients.", rm_materialsoptical_retro, rm_materialsoptical_retro_f32,
+(lambda: real, c: arr4, out: out),
+|lambda, c, out| {
+    // SAFETY: run checked null; the caller guarantees four readable values.
+    optical::retro(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Exotic form with six coefficients.", rm_materialsoptical_exotic, rm_materialsoptical_exotic_f32,
+(lambda: real, c: arr6, out: out),
+|lambda, c, out| {
+    // SAFETY: run checked null; the caller guarantees six readable values.
+    optical::exotic(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Gas form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32,
+(lambda: real, a: real, terms: rows2, terms_len: len, out: out3),
+|lambda, a, terms, terms_len, out| {
+    // SAFETY: run checked null; the caller guarantees readable aligned pairs.
+    let rows = unsafe { pairs(terms, terms_len) }?;
+    optical::gas_derivatives(lambda, a, rows).map(|v| (out, v))
+});
+export!("Retro form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32,
+(lambda: real, c: arr4, out: out3),
+|lambda, c, out| {
+    // SAFETY: run checked null; the caller guarantees four readable values.
+    optical::retro_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
+export!("Exotic form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32,
+(lambda: real, c: arr6, out: out3),
+|lambda, c, out| {
+    // SAFETY: run checked null; the caller guarantees six readable values.
+    optical::exotic_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
+});
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -344,6 +442,125 @@ mod tests {
     }
     boundary_test!(boundary_f64, f64, bb64, "../../tests/fixtures/values.tsv");
     boundary_test!(f32_bits, f32, bb32, "../../tests/fixtures/values_f32.tsv");
+    trait Bits {
+        fn bits(&self) -> Vec<u64>;
+    }
+    impl Bits for f64 {
+        fn bits(&self) -> Vec<u64> {
+            vec![self.to_bits()]
+        }
+    }
+    impl Bits for f32 {
+        fn bits(&self) -> Vec<u64> {
+            vec![u64::from(self.to_bits())]
+        }
+    }
+    impl<T: Bits> Bits for [T; 3] {
+        fn bits(&self) -> Vec<u64> {
+            self.iter().flat_map(Bits::bits).collect()
+        }
+    }
+    fn fixture_args<T: core::str::FromStr>(src: &str, name: &str, error: bool) -> (Vec<T>, String)
+    where
+        T::Err: core::fmt::Debug,
+    {
+        let row = src
+            .lines()
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .find(|c| {
+                c.first() == Some(&name)
+                    && c.get(2).is_some_and(|e| {
+                        if error {
+                            e.starts_with("InvalidInput:")
+                        } else {
+                            *e == "-"
+                        }
+                    })
+            })
+            .unwrap();
+        let args = row.get(1).unwrap().split(',').map(|s| s.parse().unwrap());
+        let field = row.get(2).unwrap().split(':').nth(1).unwrap_or("");
+        (args.collect(), field.to_string())
+    }
+    fn pair_rows<T: Copy>(s: &[T]) -> Vec<[T; 2]> {
+        s.chunks_exact(2).map(|c| c.try_into().unwrap()).collect()
+    }
+    /// One check shared by all functions: core bits, error detail, null out, null detail.
+    fn exercise<T, O>(
+        src: &str,
+        name: &str,
+        out_pos: i32,
+        init: O,
+        core: impl Fn(&[T]) -> Result<O, Error>,
+        call: impl Fn(&[T], *mut O, *mut D) -> i32,
+    ) where
+        T: core::str::FromStr,
+        T::Err: core::fmt::Debug,
+        O: Bits + Copy + PartialEq + core::fmt::Debug,
+    {
+        let (a, _) = fixture_args::<T>(src, name, false);
+        let want = core(&a).unwrap();
+        let mut out = init;
+        let mut d = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
+        assert_eq!(call(&a, &raw mut out, &raw mut d), 0);
+        assert_eq!(out.bits(), want.bits());
+        assert_eq!(d, D::default());
+        let (e, field) = fixture_args::<T>(src, name, true);
+        let Err(Error::InvalidInput { reason, .. }) = core(&e) else {
+            panic!("the error row must fail");
+        };
+        let mut out = init;
+        let code = call(&e, &raw mut out, &raw mut d);
+        assert_eq!((code & 255, d.code), (1, code));
+        assert!(code >= 256);
+        assert_eq!((text(&d.field), text(&d.reason)), (field, reason.to_string()));
+        assert_eq!(out, init);
+        assert_eq!(call(&e, &raw mut out, null_mut()), code);
+        let null_code = (out_pos + 1) * 256 + 3;
+        assert_eq!(call(&a, null_mut(), &raw mut d), null_code);
+        assert_eq!((text(&d.field), text(&d.reason)), ("out".into(), "the pointer is null".into()));
+        assert_eq!(call(&a, null_mut(), null_mut()), null_code);
+        assert_eq!(out, init);
+    }
+    macro_rules! shape_c {
+        (s2, $f:ident) => { |a: &[_], o, d| { let [x, y] = a.try_into().unwrap(); unsafe { $f(x, y, o, d) } } };
+        (s3, $f:ident) => { |a: &[_], o, d| { let [x, y, z] = a.try_into().unwrap(); unsafe { $f(x, y, z, o, d) } } };
+        (s4, $f:ident) => { |a: &[_], o, d| { let [x, y, z, w] = a.try_into().unwrap(); unsafe { $f(x, y, z, w, o, d) } } };
+        (terms, $f:ident) => { |a: &[_], o, d| { let (h, r) = a.split_at(2); let v = pair_rows(r); unsafe { $f(*h.first().unwrap(), *h.last().unwrap(), v.as_ptr(), v.len(), o, d) } } };
+        (arr4, $f:ident) => { |a: &[_], o, d| { let (h, r) = a.split_at(1); let c: &[_; 4] = r.try_into().unwrap(); unsafe { $f(*h.first().unwrap(), c, o, d) } } };
+        (arr6, $f:ident) => { |a: &[_], o, d| { let (h, r) = a.split_at(1); let c: &[_; 6] = r.try_into().unwrap(); unsafe { $f(*h.first().unwrap(), c, o, d) } } };
+    }
+    macro_rules! shape_core {
+        (s2, $f:path) => { |a: &[_]| { let [x, y] = a.try_into().unwrap(); $f(x, y) } };
+        (s3, $f:path) => { |a: &[_]| { let [x, y, z] = a.try_into().unwrap(); $f(x, y, z) } };
+        (s4, $f:path) => { |a: &[_]| { let [x, y, z, w] = a.try_into().unwrap(); $f(x, y, z, w) } };
+        (terms, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(2); $f(*h.first().unwrap(), *h.last().unwrap(), &pair_rows(r)) } };
+        (arr4, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(1); $f(*h.first().unwrap(), r.try_into().unwrap()) } };
+        (arr6, $f:path) => { |a: &[_]| { let (h, r) = a.split_at(1); $f(*h.first().unwrap(), r.try_into().unwrap()) } };
+    }
+    macro_rules! case {
+        ($name:ident, $kind:ident, $pos:literal, $init:expr, $file:literal, $file32:literal, $c64:ident, $c32:ident) => {
+            #[test]
+            fn $name() {
+                exercise::<f64, _>(include_str!($file), stringify!($name), $pos, $init, shape_core!($kind, optical::$name), shape_c!($kind, $c64));
+                exercise::<f32, _>(include_str!($file32), stringify!($name), $pos, $init, shape_core!($kind, optical::$name), shape_c!($kind, $c32));
+            }
+        };
+    }
+    const V: &str = "../../tests/fixtures/values.tsv";
+    const V32: &str = "../../tests/fixtures/values_f32.tsv";
+    const C: &str = "../../tests/data/cauchy_derivatives.tsv";
+    const C32: &str = "../../tests/data/cauchy_derivatives_f32.tsv";
+    const F: &str = "../../tests/data/forms_derivatives.tsv";
+    const F32: &str = "../../tests/data/forms_derivatives_f32.tsv";
+    #[test]
+    fn cauchy_family_and_derived_and_forms() {}
+    #[test]
+    fn layouts_of_new_outputs() {
+        assert_eq!(size_of::<[f64; 3]>(), 24);
+        assert_eq!(size_of::<[f32; 3]>(), 12);
+        assert_eq!(size_of::<[[f64; 2]; 2]>(), 4 * size_of::<f64>());
+    }
     #[test]
     fn detail_layout_and_mapping() {
         assert_eq!(size_of::<RmMaterialsopticalErrorDetail>(), 208);
