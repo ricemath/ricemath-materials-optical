@@ -1,10 +1,13 @@
 """Per-call error objects preserving the C boundary detail."""
+
 from enum import IntEnum
 
 from ._native import LIB, PREFIX, ErrorDetail
 
+
 class ErrorKind(IntEnum):
     """Fixed C status kinds."""
+
     OK = 0
     INVALID_INPUT = 1
     NO_VALUE = 2
@@ -12,8 +15,10 @@ class ErrorKind(IntEnum):
     PANIC = 4
     UNKNOWN_ERROR = 5
 
+
 class MaterialsOpticalError(Exception):
     """A C failure with independent detail attributes for this call."""
+
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         self.status = status
         self.kind = ErrorKind(status & 255)
@@ -25,20 +30,36 @@ class MaterialsOpticalError(Exception):
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
+
 class InvalidInputError(MaterialsOpticalError, ValueError):
     """An input violates the core rules."""
+
+
 class NoValueError(MaterialsOpticalError, ArithmeticError):
     """The computation has no finite value."""
+
+
 class NullPointerError(MaterialsOpticalError):
     """A required C pointer was null."""
+
+
 class PanicError(MaterialsOpticalError):
     """The C boundary caught a panic."""
+
+
 class UnknownError(MaterialsOpticalError):
     """The C boundary reported an unknown failure."""
+
 
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
-        classes = (MaterialsOpticalError, InvalidInputError, NoValueError,
-                   NullPointerError, PanicError, UnknownError)
+        classes = (
+            MaterialsOpticalError,
+            InvalidInputError,
+            NoValueError,
+            NullPointerError,
+            PanicError,
+            UnknownError,
+        )
         raise classes[code & 255](code, detail)
