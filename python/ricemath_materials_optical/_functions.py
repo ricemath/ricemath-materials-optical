@@ -46,7 +46,9 @@ exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + [
 
 
 def _convert(
-    kind: str, value: str | Sequence | float, real: type[ct.c_float] | type[ct.c_double]
+    kind: str,
+    value: str | Sequence | float,
+    real: type[ct.c_float] | type[ct.c_double],
 ) -> list:
     if kind == "text":
         data = cast("str", value).encode("utf-8")
