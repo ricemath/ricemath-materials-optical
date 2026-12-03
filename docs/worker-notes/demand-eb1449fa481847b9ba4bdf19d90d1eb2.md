@@ -8,3 +8,4 @@ Static and shared example output matches the captured document block; strict GCC
 Full gate passed fixture/spec checks, formatting and clippy so far. Confirmed 95 declarations are covered in the document and the example has 39 lines; waiting for remaining gate checks.
 Full gate caught clang-tidy requiring braces around if bodies; added braces without changing behavior (45 lines). Re-running the full gate.
 C lint now passes including clang-tidy; full gate is compiling the workspace tests. Base comparison confirms README, CHANGELOG and PLAN contain only the requested additions.
+- 2026-12-03T13:54:22Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/c-api.md, docs/worker-notes/demand-eb1449fa481847b9ba4bdf19d90d1eb2.md, tools/gate.sh.
