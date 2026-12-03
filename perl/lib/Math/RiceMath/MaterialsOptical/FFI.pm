@@ -5,6 +5,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::MaterialsOptical::Error;
+use FFI::Platypus;
 use FFI::Platypus::Record ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(ffi library_path record_type throw_detail);
@@ -67,11 +68,7 @@ sub library_path {
 }
 
 sub ffi {
-    return $FFI if $FFI;
-    require FFI::Platypus;
-    my $new = FFI::Platypus->new( api => 2, lib => library_path() );
-    $FFI = $new;
-    return $FFI;
+    return $FFI ||= FFI::Platypus->new( api => 2, lib => library_path() );
 }
 
 sub throw_detail {
