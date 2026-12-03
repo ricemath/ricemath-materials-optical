@@ -9,3 +9,4 @@ All eight native tests passed. Clippy required smaller dispatch and parity helpe
 Release wasm32 build succeeded; Node reports imports [] and 363386 bytes. Documented all function numbers, material serialization and integer rules. Added malformed-row and integer cases; running the gate next.
 The gate passed fixture/spec checks, formatting, Clippy and lint checks; remaining steps are running. Reduced redundant serialization code to meet the row's line budget while retaining parity coverage.
 Final native tests pass (8 tests, 0.00 s runtime). The updated release build succeeded; checking its imports and a real exported call in Node while the gate finishes.
+Final artifact: 363161 bytes, imports [], and an exported photon-energy call passed in Node. Gate remains active on no_std compilation; no source changes are pending.
