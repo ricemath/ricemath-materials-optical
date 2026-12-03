@@ -91,26 +91,32 @@ sub _flat {
     return ($r);
 }
 
-for my $fn ( 0 .. $#NAMES ) {
-    my $name = $NAMES[$fn];
-    for my $width ( 64, 32 ) {
-        my $sub          = $width == 32 ? "${name}_f32" : $name;
-        my $source_width = $fn >= 17    ? 'f64'         : "f$width";
-        my @good         = grep { $_->{status} == 0 } @{ $rows{$fn}{$source_width} || [] };
-        ok( @good >= 2, "$sub: two valid rows in the results" );
-        my $call = Math::RiceMath::MaterialsOptical->can($sub);
-        for my $row ( @good[ 0 .. 1 ] ) {
-            my @got      = _flat( $name, $call->( _perl_args( $name, _doubles( $row->{args} ) ) ) );
-            my $expected = $row->{values};
+sub _check_values {
+    for my $fn ( 0 .. $#NAMES ) {
+        my $name = $NAMES[$fn];
+        for my $width ( 64, 32 ) {
+            my $sub          = $width == 32 ? "${name}_f32" : $name;
+            my $source_width = $fn >= 17    ? 'f64'         : "f$width";
+            my @good         = grep { $_->{status} == 0 } @{ $rows{$fn}{$source_width} || [] };
+            ok( @good >= 2, "$sub: two valid rows in the results" );
+            my $call = Math::RiceMath::MaterialsOptical->can($sub);
+            for my $row ( @good[ 0 .. 1 ] ) {
+                my @got = _flat( $name, $call->( _perl_args( $name, _doubles( $row->{args} ) ) ) );
+                my $expected = $row->{values};
 
-            # Exact loader rows have f64 values; pack f rounds their numeric fields for the twin.
-            if ( $width == 32 && $fn >= 17 ) {
-                $expected = _bits( map { unpack 'f', pack 'f', $_ } _doubles($expected) );
+               # Exact loader rows have f64 values; pack f rounds their numeric fields for the twin.
+                if ( $width == 32 && $fn >= 17 ) {
+                    $expected = _bits( map { unpack 'f', pack 'f', $_ } _doubles($expected) );
+                }
+                is( _bits(@got), $expected, "$sub: the bits of the Rust core" );
             }
-            is( _bits(@got), $expected, "$sub: the bits of the Rust core" );
         }
     }
+
+    return;
 }
+
+_check_values();
 
 for my $module ( sort keys %MODULE ) {
     my ($row) = grep { $_->{status} != 0 } map { @{ $rows{$_}{f64} || [] } } @{ $MODULE{$module} };

@@ -7,3 +7,4 @@ Focused distribution test passes (12 assertions); all Perl files pass perlcritic
 Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 Focused FFI tests exposed a native crash: API 2 record types passed structs by value although the C API takes pointers. Corrected record_type to use explicit pointers; rerunning tests.
 Fixed pointer ABI, reused exact loader rows with pack-f rounding for f32 twins, and fixed extended-regex POD whitespace. Focused Perl suite now passes all 189 assertions.
+All 189 focused assertions pass; extracted numeric replay into a helper to keep main test complexity within perlcritic limits. Gate passed Go cross-builds and C smoke checks and is building WebAssembly.
