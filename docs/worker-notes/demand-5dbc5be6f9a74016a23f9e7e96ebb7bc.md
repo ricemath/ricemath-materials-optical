@@ -2,3 +2,4 @@ I will compare the current lint standard with the work packet and preserve exist
 I will fix missing checks and gate steps within the authorized lint task scope.
 I will verify the checker self-tests and run tools/gate.sh, keeping Cargo.lock and fixtures unchanged.
 The prescribed configuration and gate steps already exist; the attribute scanner treats reason strings as syntax. Added Rust regression tests before fixing that parser.
+The Rust regression reproduced a false forbidden-allow finding in a quoted reason. The scanner now masks string contents before interpreting lint syntax; focused tests and clippy are running.
