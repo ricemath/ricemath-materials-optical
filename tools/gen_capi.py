@@ -138,6 +138,8 @@ def generate(source: str) -> str:
                + " * Return code: kind + 256 * (parameter position + 1), or kind alone;\n"
                " * kind is the low byte; positions are zero-based in C signature order.\n"
                " * Kinds 0..5: ok, invalid_input, no_value, null_pointer, panic, unknown_error.\n"
+               " * More ABI kinds: rows3 triples, arr17 fixed array, byte uint8_t, values slice,\n"
+               " * material borrowed record, optional_material record output with presence flag.\n"
                " * ErrorDetail is caller-owned; null detail is allowed; unused fields are zero.\n"
                " * On failure only detail is written. Error texts cross only through detail.\n */")
     return "\n".join([
