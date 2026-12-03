@@ -5,3 +5,4 @@ Inspected the ABI header and gate; the CodeGraph index is empty, so source reads
 - 2026-12-03T12:58:39Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b51f304ca9ea4aa99a58b1abfa88eccc.md.
 Added the shared f64/f32 C smoke checks; building the static library for the first focused run.
 The first focused run compiled cleanly and ran 776 checks; five assertions need the exact public error strings.
+Mutation experiment: exchanged Complex re/im fields in capi/src/lib.rs and regenerated the header; smoke exited 1 with offset failures for both types. Restored source and header byte for byte. Current smoke: 778 checks pass.
