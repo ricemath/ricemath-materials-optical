@@ -2,3 +2,4 @@ Will inspect the C ABI, fixtures, and gate before adding the C99 smoke program.
 Will cover exported functions, layouts, values, and error details with shared typed checks.
 Will verify a deliberately reordered result layout fails, restore it, then run the project gate.
 Inspected the ABI header and gate; the CodeGraph index is empty, so source reads are direct.
+- 2026-12-03T12:58:39Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b51f304ca9ea4aa99a58b1abfa88eccc.md.
