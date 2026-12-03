@@ -31,7 +31,7 @@ class FormulaEntry:
 
 
 FUNCTIONS = PROTOTYPES[:19]
-EXPORTS = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + [
+exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + [
     "Complex",
     "FormulaEntry",
     "ErrorKind",
