@@ -74,7 +74,6 @@ sub _out_args {
     my $sfx = $f32 ? '_f32' : q{};
     if ( $kind eq 'complex' || $kind eq 'formula' ) {
         my $class = 'Math::RiceMath::MaterialsOptical::FFI::' . ucfirst($kind) . $sfx;
-        $class =~ s/::Complex(?=_f32|\z)/::Complex/smx;
         $ctx->{out} = $class->new;
         return $ctx->{out};
     }
