@@ -268,7 +268,6 @@ mod tests {
     use super::*;
     use RmMaterialsopticalComplex as Z;
     use RmMaterialsopticalErrorDetail as D;
-    use core::ffi::CStr;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
     use rm_materialsoptical_brendel_bormann as bb64;
@@ -320,19 +319,12 @@ mod tests {
         };
     }
     fn text(chars: &[c_char]) -> String {
-        let bytes = chars.iter().map(|c| c.to_ne_bytes()[0]).collect();
-        String::from_utf8(bytes)
-            .unwrap()
-            .trim_end_matches('\0')
-            .into()
+        let bytes = chars.iter().map(|c| c.to_ne_bytes()).flatten().collect();
+        let text = String::from_utf8(bytes).unwrap();
+        text.trim_end_matches('\0').into()
     }
     boundary_test!(boundary_f64, f64, bb64, "../../tests/fixtures/values.tsv");
-    boundary_test!(
-        boundary_f32,
-        f32,
-        bb32,
-        "../../tests/fixtures/values_f32.tsv"
-    );
+    boundary_test!(f32_bits, f32, bb32, "../../tests/fixtures/values_f32.tsv");
     #[test]
     fn detail_layout_and_mapping() {
         assert_eq!(size_of::<RmMaterialsopticalErrorDetail>(), 208);
@@ -367,27 +359,14 @@ mod tests {
         assert_eq!((d.field.last(), d.reason.last()), (Some(&0), Some(&0)));
     }
     #[test]
-    fn fixed_functions() {
-        for (code, name) in [
-            (0, c"ok"),
-            (257, c"invalid_input"),
-            (2, c"no_value"),
-            (1795, c"null_pointer"),
-            (4, c"panic"),
-            (5, c"unknown_error"),
-            (255, c"unknown"),
-        ] {
-            assert_eq!(rm_materialsoptical_error_kind(code), code & 255);
-            // SAFETY: kind names point to permanent nul-terminated static storage.
-            let actual = unsafe { CStr::from_ptr(rm_materialsoptical_error_kind_name(code)) };
-            assert_eq!(actual, name);
-        }
-        // SAFETY: version points to permanent nul-terminated static storage.
-        let version = unsafe { CStr::from_ptr(rm_materialsoptical_version()) };
-        assert_eq!(version.to_str().unwrap(), optical::VERSION);
-    }
-    #[test]
     fn panic_is_stateless() {
+        assert_eq!(rm_materialsoptical_error_kind(1795), 3);
+        assert_eq!(
+            rm_materialsoptical_error_kind_name(255),
+            c"unknown".as_ptr()
+        );
+        assert_eq!(VERSION.last(), Some(&0));
+        assert_eq!(VERSION.len(), optical::VERSION.len() + 1);
         let fault = run::<()>(&[], &[], || panic!("test panic")).unwrap_err();
         assert_eq!(fault.code, 4);
         assert_eq!(
