@@ -96,7 +96,8 @@ def read_lines(path: Path) -> tuple[list[list[str]], int | None]:
 
 def words(bits: str) -> list[float]:
     """Decode a comma list of 16-digit bit patterns."""
-    return [] if bits == "-" else [struct.unpack(">d", bytes.fromhex(b))[0] for b in bits.split(",")]
+    parts = [] if bits == "-" else bits.split(",")
+    return [struct.unpack(">d", bytes.fromhex(b))[0] for b in parts]
 
 
 def arguments(name: str, bits: str, suffix: str) -> tuple | None:
@@ -157,7 +158,8 @@ def compare(row: list[str]) -> str | None:
             call(*args)
         except api.MaterialsOpticalError as e:
             want = (int(status), "" if field == "-" else field)
-            return None if (e.status, e.name) == want else f"{where}: got {(e.status, e.name)} want {want}"
+            seen = (e.status, e.name)
+            return None if seen == want else f"{where}: got {seen} want {want}"
         return f"{where}: no error, want status {status}"
     try:
         actual = flatten(name, args, call(*args))
