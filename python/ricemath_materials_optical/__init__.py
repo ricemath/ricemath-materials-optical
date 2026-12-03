@@ -2,57 +2,8 @@
 """Optical material functions backed by the native C library."""
 
 from . import _errors, _functions, _native
+from ._functions import EXPORTS as __all__
 
-__all__ = [
-    "Complex",
-    "ErrorKind",
-    "FormulaEntry",
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "MaterialsOpticalError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-    "abbe_number",
-    "abbe_number_f32",
-    "brendel_bormann",
-    "brendel_bormann_f32",
-    "cauchy",
-    "cauchy_derivatives",
-    "cauchy_derivatives_f32",
-    "cauchy_f32",
-    "conrady",
-    "conrady_derivatives",
-    "conrady_derivatives_f32",
-    "conrady_f32",
-    "dispersion_parameter",
-    "dispersion_parameter_f32",
-    "exotic",
-    "exotic_derivatives",
-    "exotic_derivatives_f32",
-    "exotic_f32",
-    "gas",
-    "gas_derivatives",
-    "gas_derivatives_f32",
-    "gas_f32",
-    "group_index",
-    "group_index_f32",
-    "group_velocity_dispersion",
-    "group_velocity_dispersion_f32",
-    "herzberger",
-    "herzberger_derivatives",
-    "herzberger_derivatives_f32",
-    "herzberger_f32",
-    "parse_formula",
-    "parse_formula_f32",
-    "parse_tabulated",
-    "parse_tabulated_f32",
-    "retro",
-    "retro_derivatives",
-    "retro_derivatives_f32",
-    "retro_f32",
-]
 for _module in (_errors, _functions, _native):
     globals().update({n: getattr(_module, n) for n in __all__ if hasattr(_module, n)})
 __version__ = getattr(_native.LIB, _native.PREFIX + "version")().decode()
