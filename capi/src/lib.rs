@@ -72,12 +72,46 @@ impl Default for RmMaterialsopticalErrorDetail {
 }
 /// C-layout complex result, with unchanged core component bits.
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RmMaterialsopticalComplex<T> {
     /// Real component.
     pub re: T,
     /// Imaginary component.
     pub im: T,
+}
+impl<T> From<optical::Complex<T>> for RmMaterialsopticalComplex<T> {
+    fn from(z: optical::Complex<T>) -> Self {
+        Self { re: z.re, im: z.im }
+    }
+}
+/// C-layout formula entry; references borrow the input UTF-8 bytes for their stated length.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMaterialsopticalFormulaEntry<T> {
+    /// Formula number, 1 through 9.
+    pub formula: u8,
+    /// Wavelength interval in micrometres.
+    pub range_um: [T; 2],
+    /// Zero-padded coefficients C1 through C17.
+    pub coefficients: [T; 17],
+    /// Number of supplied coefficients.
+    pub count: usize,
+    /// Borrowed reference bytes, without a terminating nul.
+    pub references: *const u8,
+    /// Length of the borrowed reference bytes.
+    pub references_len: usize,
+}
+impl<T> From<optical::loader::FormulaEntry<'_, T>> for RmMaterialsopticalFormulaEntry<T> {
+    fn from(e: optical::loader::FormulaEntry<'_, T>) -> Self {
+        Self {
+            formula: e.formula,
+            range_um: e.range_um,
+            coefficients: e.coefficients,
+            count: e.count,
+            references: e.references.as_ptr(),
+            references_len: e.references.len(),
+        }
+    }
 }
 /// Stateless description of a failed call.
 #[derive(Clone, Copy, Debug)]
@@ -192,9 +226,16 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmMaterialsopticalError
 /// `void *ctx`; an enum without data is an `int32_t` code. Outputs come last, then `detail`.
 /// Kinds: `real` value, `len` slice length, `rows2` slice of pairs, `rows4` slice of quadruples,
 /// `arr4` and `arr6` pointers to fixed arrays, `out` scalar output, `out3` output of three values,
-/// `complex` complex output.
+/// `complex` complex output; `value_complex` complex input by value; `text` UTF-8 byte pointer
+/// with a following `len`; `formula` formula output; `buffer` caller rows with capacity;
+/// `written` row-count output. Formula references borrow text and are not nul-terminated.
 macro_rules! abi {
     (real, $t:ty) => { $t };
+    (value_complex, $t:ty) => { RmMaterialsopticalComplex<$t> };
+    (text, $t:ty) => { *const u8 };
+    (formula, $t:ty) => { *mut RmMaterialsopticalFormulaEntry<$t> };
+    (buffer, $t:ty) => { *mut [$t; 3] };
+    (written, $t:ty) => { *mut usize };
     (rows4, $t:ty) => { *const [$t; 4] };
     (rows2, $t:ty) => { *const [$t; 2] };
     (arr4, $t:ty) => { *const [$t; 4] };
@@ -205,6 +246,9 @@ macro_rules! abi {
     (complex, $t:ty) => { *mut RmMaterialsopticalComplex<$t> };
 }
 macro_rules! null {
+    ($p:ident, value_complex) => {
+        false
+    };
     ($p:ident, real) => {
         false
     };
@@ -380,6 +424,80 @@ export!("Exotic form and wavelength derivatives `[n, dn, d2n]`.", rm_materialsop
     // SAFETY: run checked null; the caller guarantees six readable values.
     optical::forms::exotic_derivatives(lambda, unsafe { array(c) }).map(|v| (out, v))
 });
+unsafe fn input_text<'a>(p: *const u8, n: usize) -> Result<&'a str, Error> {
+    if n > isize::MAX.unsigned_abs() {
+        return Err(Error::InvalidInput {
+            name: "text",
+            reason: "the slice length exceeds isize::MAX bytes",
+        });
+    }
+    // SAFETY: run checked null; byte length was checked and caller guarantees readable input.
+    let bytes = unsafe { core::slice::from_raw_parts(p, n) };
+    core::str::from_utf8(bytes).map_err(|_| Error::InvalidInput {
+        name: "text",
+        reason: "must be valid UTF-8",
+    })
+}
+unsafe fn load_table<T: optical::Float>(
+    text: &str,
+    out: *mut [T; 3],
+    capacity: usize,
+) -> Result<usize, Error> {
+    if capacity > isize::MAX.unsigned_abs() / size_of::<[T; 3]>() {
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "the slice length exceeds isize::MAX bytes",
+        });
+    }
+    // SAFETY: run checked null; length was checked and caller guarantees writable disjoint rows.
+    let rows = unsafe { core::slice::from_raw_parts_mut(out, capacity) };
+    optical::loader::parse_tabulated(text, rows)
+}
+export!("Parse the first formula from UTF-8 bytes; references borrow text.", rm_materialsoptical_parse_formula, rm_materialsoptical_parse_formula_f32,
+(text: text, text_len: len, out: formula),
+|text, text_len, out| {
+    // SAFETY: run checked null; caller guarantees readable bytes.
+    let text = unsafe { input_text(text, text_len) }?;
+    optical::loader::parse_formula(text).map(|v| (out, RmMaterialsopticalFormulaEntry::from(v)))
+});
+export!("Parse UTF-8 table bytes into caller rows and write their count.", rm_materialsoptical_parse_tabulated, rm_materialsoptical_parse_tabulated_f32,
+(text: text, text_len: len, out: buffer, out_len: len, written: written),
+|text, text_len, out, out_len, written| {
+    // SAFETY: run checked null; caller guarantees readable bytes.
+    let text = unsafe { input_text(text, text_len) }?;
+    // SAFETY: run checked null; caller guarantees writable disjoint rows.
+    unsafe { load_table(text, out, out_len) }.map(|n| (written, n))
+});
+export!("Refractive index n + i k from permittivity.", rm_materialsoptical_nk_from_permittivity, rm_materialsoptical_nk_from_permittivity_f32,
+(eps: value_complex, out: complex),
+|eps: RmMaterialsopticalComplex<_>, out| optical::optical::nk_from_permittivity(optical::Complex { re: eps.re, im: eps.im }).map(|z| (out, RmMaterialsopticalComplex::from(z))));
+export!("Permittivity from n and k.", rm_materialsoptical_permittivity_from_nk, rm_materialsoptical_permittivity_from_nk_f32,
+(n: real, k: real, out: complex),
+|n, k, out| optical::optical::permittivity_from_nk(n, k).map(|z| (out, RmMaterialsopticalComplex::from(z))));
+export!("Absorption coefficient in inverse wavelength units.", rm_materialsoptical_absorption_coefficient, rm_materialsoptical_absorption_coefficient_f32,
+(k: real, lambda: real, out: out),
+|k, lambda, out| optical::optical::absorption_coefficient(k, lambda).map(|v| (out, v)));
+export!("Photon energy in eV from wavelength in um.", rm_materialsoptical_photon_energy_ev, rm_materialsoptical_photon_energy_ev_f32,
+(lambda_um: real, out: out),
+|lambda_um, out| optical::optical::photon_energy_ev(lambda_um).map(|v| (out, v)));
+export!("Wavelength in um from photon energy in eV.", rm_materialsoptical_wavelength_um, rm_materialsoptical_wavelength_um_f32,
+(energy_ev: real, out: out),
+|energy_ev, out| optical::optical::wavelength_um(energy_ev).map(|v| (out, v)));
+export!("Extinction coefficient from absorption and wavelength.", rm_materialsoptical_extinction_coefficient, rm_materialsoptical_extinction_coefficient_f32,
+(alpha: real, lambda: real, out: out),
+|alpha, lambda, out| optical::optical::extinction_coefficient(alpha, lambda).map(|v| (out, v)));
+export!("Wavenumber per cm from wavelength in um.", rm_materialsoptical_wavenumber_per_cm, rm_materialsoptical_wavenumber_per_cm_f32,
+(lambda_um: real, out: out),
+|lambda_um, out| optical::optical::wavenumber_per_cm(lambda_um).map(|v| (out, v)));
+export!("Wavelength in um from wavenumber per cm.", rm_materialsoptical_wavelength_from_wavenumber_um, rm_materialsoptical_wavelength_from_wavenumber_um_f32,
+(wavenumber_per_cm: real, out: out),
+|wavenumber_per_cm, out| optical::optical::wavelength_from_wavenumber_um(wavenumber_per_cm).map(|v| (out, v)));
+export!("Frequency in THz from wavelength in um.", rm_materialsoptical_frequency_thz, rm_materialsoptical_frequency_thz_f32,
+(lambda_um: real, out: out),
+|lambda_um, out| optical::optical::frequency_thz(lambda_um).map(|v| (out, v)));
+export!("Wavelength in um from frequency in THz.", rm_materialsoptical_wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um_f32,
+(frequency_thz: real, out: out),
+|frequency_thz, out| optical::optical::wavelength_from_frequency_um(frequency_thz).map(|v| (out, v)));
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -681,6 +799,281 @@ mod tests {
         gas_derivatives, terms, 4, rm_materialsoptical_gas_derivatives, rm_materialsoptical_gas_derivatives_f32;
         retro_derivatives, arr4, 2, rm_materialsoptical_retro_derivatives, rm_materialsoptical_retro_derivatives_f32;
         exotic_derivatives, arr6, 2, rm_materialsoptical_exotic_derivatives, rm_materialsoptical_exotic_derivatives_f32;
+    }
+    impl<T: Bits> Bits for Z<T> {
+        fn bits(&self) -> Vec<u64> {
+            self.re.bits().into_iter().chain(self.im.bits()).collect()
+        }
+    }
+    macro_rules! optical_tests {
+        ($t:ty, $file:literal, $units:literal; $($name:ident, $fun:ident, $shape:ident, $pos:literal);+ $(;)?) => {
+            $(#[test] fn $name() { exercise::<$t, _>(&[include_str!($file), include_str!($units)].join("\n"), stringify!($name), $pos,
+                Default::default(), optical_core!($shape, $name), optical_call!($shape, $fun));
+                let a: Vec<$t> = vec![-1.0; $pos + usize::from(stringify!($shape) == "z1")];
+                let err = optical_core!($shape, $name)(&a).unwrap_err();
+                let mut out = Default::default();
+                let mut d = D::default();
+                assert_eq!(optical_call!($shape, $fun)(&a, &raw mut out, &raw mut d), 257);
+                assert_eq!(d, fault_of(&err, &[&["eps", "n", "k", "lambda_um", "energy_ev", "alpha", "wavenumber_per_cm", "frequency_thz"]]).detail());
+            })+
+        };
+    }
+    macro_rules! optical_core {
+        (s1, $f:ident) => {
+            |a: &[_]| optical::optical::$f(*a.first().unwrap())
+        };
+        (s2, $f:ident) => {
+            shape_core!(s2, optical::optical::$f)
+        };
+        (z2, $f:ident) => {
+            |a: &[_]| shape_core!(s2, optical::optical::$f)(a).map(|z| Z { re: z.re, im: z.im })
+        };
+        (z1, $f:ident) => {
+            |a: &[_]| {
+                let [re, im] = a.try_into().unwrap();
+                optical::optical::$f(optical::Complex { re, im }).map(|z| Z { re: z.re, im: z.im })
+            }
+        };
+    }
+    macro_rules! optical_call {
+        (s1, $f:ident) => {
+            |a: &[_], o, d| {
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(*a.first().unwrap(), o, d) }
+            }
+        };
+        (s2, $f:ident) => {
+            shape_c!(s2, $f)
+        };
+        (z2, $f:ident) => {
+            shape_c!(s2, $f)
+        };
+        (z1, $f:ident) => {
+            |a: &[_], o, d| {
+                let [re, im] = a.try_into().unwrap();
+                // SAFETY: test buffers are live, aligned and disjoint.
+                unsafe { $f(Z { re, im }, o, d) }
+            }
+        };
+    }
+    macro_rules! loader_tests {
+        ($test:ident, $t:ty, $formula:ident, $table:ident) => {
+            mod $test {
+                use super::*;
+                fn formula(input: &str) {
+                    let mut out = RmMaterialsopticalFormulaEntry::<$t> {
+                        formula: 0,
+                        range_um: [0.0; 2],
+                        coefficients: [0.0; 17],
+                        count: 0,
+                        references: null(),
+                        references_len: 0,
+                    };
+                    let saved = out;
+                    let mut d = D::default();
+                    let call = |p, n, o, d| {
+                        // SAFETY: test buffers are live and disjoint; invalid lengths are rejected.
+                        unsafe { $formula(p, n, o, d) }
+                    };
+                    let code = call(input.as_ptr(), input.len(), &raw mut out, &raw mut d);
+                    match optical::loader::parse_formula::<$t>(input) {
+                        Ok(want) => {
+                            assert_eq!(code, 0);
+                            assert_eq!((out.formula, out.count), (want.formula, want.count));
+                            for (a, b) in out
+                                .range_um
+                                .iter()
+                                .chain(&out.coefficients)
+                                .zip(want.range_um.iter().chain(&want.coefficients))
+                            {
+                                assert_eq!(a.to_bits(), b.to_bits());
+                            }
+                            assert_eq!(
+                                (out.references, out.references_len),
+                                (want.references.as_ptr(), want.references.len())
+                            );
+                            assert_eq!(d, D::default());
+                        }
+                        Err(e) => {
+                            assert_eq!(d, fault_of(&e, &[&["text"]]).detail());
+                            assert_eq!(code, d.code);
+                            assert_eq!(out, saved);
+                        }
+                    }
+                    assert_eq!(
+                        call(input.as_ptr(), input.len(), &raw mut out, null_mut()),
+                        code
+                    );
+                    let saved = out;
+                    assert_eq!(
+                        call(input.as_ptr(), input.len(), null_mut(), &raw mut d),
+                        771
+                    );
+                    assert_eq!(
+                        (text(&d.field), text(&d.reason)),
+                        ("out".into(), "the pointer is null".into())
+                    );
+                    assert_eq!(call(null(), 0, &raw mut out, null_mut()), 259);
+                    assert_eq!(
+                        call(input.as_ptr(), usize::MAX, &raw mut out, null_mut()),
+                        257
+                    );
+                    assert_eq!(call([255_u8].as_ptr(), 1, &raw mut out, null_mut()), 257);
+                    assert_eq!(out, saved);
+                }
+                fn table(input: &str, capacity: usize) {
+                    let mut out = vec![[<$t>::from(17_u8); 3]; capacity];
+                    let saved = out.clone();
+                    let mut want = saved.clone();
+                    let mut written = usize::MAX;
+                    let mut d = D::default();
+                    let call = |p, n, o, len, w, d| {
+                        // SAFETY: test buffers are live and disjoint; invalid lengths are rejected.
+                        unsafe { $table(p, n, o, len, w, d) }
+                    };
+                    let invoke = |out: &mut Vec<[$t; 3]>, w, d| {
+                        call(
+                            input.as_ptr(),
+                            input.len(),
+                            out.as_mut_ptr(),
+                            capacity,
+                            w,
+                            d,
+                        )
+                    };
+                    let code = invoke(&mut out, &raw mut written, &raw mut d);
+                    match optical::loader::parse_tabulated::<$t>(input, &mut want) {
+                        Ok(n) => {
+                            assert_eq!((code, written), (0, n));
+                            assert_eq!(d, D::default());
+                            for (a, b) in out.iter().flatten().zip(want.iter().flatten()) {
+                                assert_eq!(a.to_bits(), b.to_bits());
+                            }
+                        }
+                        Err(e) => {
+                            assert_eq!(d, fault_of(&e, &[&["text"], &[], &["out"]]).detail());
+                            assert_eq!(code, d.code);
+                            assert_eq!(written, usize::MAX);
+                            assert_eq!(out, saved);
+                        }
+                    }
+                    assert_eq!(invoke(&mut out, &raw mut written, null_mut()), code);
+                    let saved = out.clone();
+                    let count = written;
+                    assert_eq!(
+                        call(
+                            input.as_ptr(),
+                            input.len(),
+                            null_mut(),
+                            capacity,
+                            &raw mut written,
+                            &raw mut d
+                        ),
+                        771
+                    );
+                    assert_eq!(
+                        (text(&d.field), text(&d.reason)),
+                        ("out".into(), "the pointer is null".into())
+                    );
+                    assert_eq!(invoke(&mut out, null_mut(), &raw mut d), 1283);
+                    assert_eq!(text(&d.field), "written");
+                    assert_eq!(
+                        call(
+                            input.as_ptr(),
+                            input.len(),
+                            out.as_mut_ptr(),
+                            usize::MAX,
+                            &raw mut written,
+                            null_mut()
+                        ),
+                        769
+                    );
+                    assert_eq!((out, written), (saved, count));
+                }
+                #[test]
+                fn fixtures_and_layout() {
+                    type F = RmMaterialsopticalFormulaEntry<$t>;
+                    for row in include_str!("../../tests/fixtures/exact.tsv").lines() {
+                        let mut columns = row.split('\t');
+                        let name = columns.next().unwrap();
+                        if !matches!(name, "parse_formula" | "parse_tabulated") {
+                            continue;
+                        }
+                        let args = columns.next().unwrap();
+                        let (capacity, escaped) = if name == "parse_tabulated" {
+                            let (n, s) = args.split_once(',').unwrap();
+                            (n.parse::<usize>().unwrap(), s)
+                        } else {
+                            (0, args)
+                        };
+                        let input = escaped
+                            .replace("\\n", "\n")
+                            .replace("\\r", "\r")
+                            .replace("\\t", "\t")
+                            .replace("\\\\", "\\");
+                        if name == "parse_formula" {
+                            formula(&input);
+                        } else {
+                            table(&input, capacity);
+                        }
+                    }
+                    let float = size_of::<$t>();
+                    assert_eq!(offset_of!(F, formula), 0);
+                    assert_eq!(offset_of!(F, range_um), float);
+                    assert_eq!(offset_of!(F, coefficients), 3 * float);
+                    let count = (20 * float).next_multiple_of(core::mem::align_of::<usize>());
+                    assert_eq!(offset_of!(F, count), count);
+                    assert_eq!(offset_of!(F, references), count + size_of::<usize>());
+                    assert_eq!(
+                        offset_of!(F, references_len),
+                        count + 2 * size_of::<usize>()
+                    );
+                    assert_eq!(size_of::<F>(), count + 3 * size_of::<usize>());
+                }
+            }
+        };
+    }
+    loader_tests!(
+        loader_f64,
+        f64,
+        rm_materialsoptical_parse_formula,
+        rm_materialsoptical_parse_tabulated
+    );
+    loader_tests!(
+        loader_f32,
+        f32,
+        rm_materialsoptical_parse_formula_f32,
+        rm_materialsoptical_parse_tabulated_f32
+    );
+    mod optical_f64 {
+        use super::*;
+        optical_tests!(f64, "../../tests/fixtures/values.tsv", "../../tests/data/optical_units.tsv";
+            nk_from_permittivity, rm_materialsoptical_nk_from_permittivity, z1, 1;
+            permittivity_from_nk, rm_materialsoptical_permittivity_from_nk, z2, 2;
+            absorption_coefficient, rm_materialsoptical_absorption_coefficient, s2, 2;
+            photon_energy_ev, rm_materialsoptical_photon_energy_ev, s1, 1;
+            wavelength_um, rm_materialsoptical_wavelength_um, s1, 1;
+            extinction_coefficient, rm_materialsoptical_extinction_coefficient, s2, 2;
+            wavenumber_per_cm, rm_materialsoptical_wavenumber_per_cm, s1, 1;
+            wavelength_from_wavenumber_um, rm_materialsoptical_wavelength_from_wavenumber_um, s1, 1;
+            frequency_thz, rm_materialsoptical_frequency_thz, s1, 1;
+            wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um, s1, 1;
+        );
+    }
+    mod optical_f32 {
+        use super::*;
+        optical_tests!(f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/optical_units_f32.tsv";
+            nk_from_permittivity, rm_materialsoptical_nk_from_permittivity_f32, z1, 1;
+            permittivity_from_nk, rm_materialsoptical_permittivity_from_nk_f32, z2, 2;
+            absorption_coefficient, rm_materialsoptical_absorption_coefficient_f32, s2, 2;
+            photon_energy_ev, rm_materialsoptical_photon_energy_ev_f32, s1, 1;
+            wavelength_um, rm_materialsoptical_wavelength_um_f32, s1, 1;
+            extinction_coefficient, rm_materialsoptical_extinction_coefficient_f32, s2, 2;
+            wavenumber_per_cm, rm_materialsoptical_wavenumber_per_cm_f32, s1, 1;
+            wavelength_from_wavenumber_um, rm_materialsoptical_wavelength_from_wavenumber_um_f32, s1, 1;
+            frequency_thz, rm_materialsoptical_frequency_thz_f32, s1, 1;
+            wavelength_from_frequency_um, rm_materialsoptical_wavelength_from_frequency_um_f32, s1, 1;
+        );
     }
     #[test]
     fn layouts_of_new_outputs() {
