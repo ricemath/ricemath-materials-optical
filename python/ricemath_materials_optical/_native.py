@@ -13,30 +13,16 @@ class LibraryNotFoundError(OSError):
     """The environment path or repository release library is missing."""
 
 
-_BASE = dict(
-    zip(
-        "iuldfqp",
-        (
-            ct.c_int32,
-            ct.c_uint32,
-            ct.c_size_t,
-            ct.c_double,
-            ct.c_char * 32,
-            ct.c_uint64,
-            ct.POINTER(ct.c_uint8),
-        ),
-        strict=True,
-    ),
-)
-_BASE["r"] = ct.c_char * 128
+_BASE = {
+    n: getattr(ct, t)
+    for n, t in zip("iuldq", ["c_int32", "c_uint32", "c_size_t", "c_double", "c_uint64"], strict=True)
+}
+_BASE.update({"f": ct.c_char * 32, "p": ct.POINTER(ct.c_uint8), "r": ct.c_char * 128})
 
 
 def _layout(name: str, spec: str, types: dict) -> type:
-    return type(
-        name,
-        (ct.Structure,),
-        {"_fields_": [(n, types[k]) for n, k in (field.split(":") for field in spec.split())]},
-    )
+    fields = [(n, types[k]) for n, k in (field.split(":") for field in spec.split())]
+    return type(name, (ct.Structure,), {"_fields_": fields})
 
 
 ErrorDetail = _layout(
@@ -60,57 +46,49 @@ Material = _layout(
     types | {"a": ct.c_double * 2, "c": ct.POINTER(ct.c_double)},
 )
 OptionalMaterial = _layout("OptionalMaterial", "value:v present:i", _BASE | {"v": Material})
-PROTOTYPES = tuple(
-    line.split(" ", 1)
-    for line in """
-brendel_bormann omega:real,omega_p:real,f0:real,gamma0:real,oscillators:rows4,OL:len,out:complex
-cauchy lambda:real,a:real,terms:rows2,terms_len:len,out:out
-conrady lambda:real,a:real,b:real,c:real,out:out
-herzberger lambda:real,c:arr6,out:out
-cauchy_derivatives lambda:real,a:real,terms:rows2,terms_len:len,out:out3
-conrady_derivatives lambda:real,a:real,b:real,c:real,out:out3
-herzberger_derivatives lambda:real,c:arr6,out:out3
-group_index lambda:real,n:real,dn_dlambda:real,out:out
-group_velocity_dispersion lambda:real,d2n_dlambda2:real,out:out
-dispersion_parameter lambda:real,d2n_dlambda2:real,out:out
-abbe_number n_d:real,n_f:real,n_c:real,out:out
-gas lambda:real,a:real,terms:rows2,terms_len:len,out:out
-retro lambda:real,c:arr4,out:out
-exotic lambda:real,c:arr6,out:out
-gas_derivatives lambda:real,a:real,terms:rows2,terms_len:len,out:out3
-retro_derivatives lambda:real,c:arr4,out:out3
-exotic_derivatives lambda:real,c:arr6,out:out3
-parse_formula text:text,text_len:len,out:formula
-parse_tabulated text:text,text_len:len,out:buffer,out_len:len,written:written
-nk_from_permittivity eps:value_complex,out:complex
-permittivity_from_nk n:real,k:real,out:complex
-absorption_coefficient k:real,lambda:real,out:out
-photon_energy_ev lambda_um:real,out:out
-wavelength_um energy_ev:real,out:out
-extinction_coefficient alpha:real,lambda:real,out:out
-wavenumber_per_cm lambda_um:real,out:out
-wavelength_from_wavenumber_um wavenumber_per_cm:real,out:out
-frequency_thz lambda_um:real,out:out
-wavelength_from_frequency_um frequency_thz:real,out:out
-drude omega:real,eps_inf:real,omega_p:real,gamma:real,out:complex
-tauc_lorentz energy:real,eps_inf:real,a:real,e0:real,c:real,eg:real,out:complex
-lorentz omega:real,eps_inf:real,oscillators:rows3,oscillators_len:len,out:complex
-drude_lorentz omega:real,omega_p:real,f0:real,gamma0:real,oscillators:rows3,OL:len,out:complex
-polynomial lambda:real,a:real,terms:rows2,terms_len:len,out:out
-polynomial_derivatives lambda:real,a:real,terms:rows2,terms_len:len,out:out3
-sellmeier lambda:real,a:real,terms:rows2,terms_len:len,out:out
-sellmeier2 lambda:real,a:real,terms:rows2,terms_len:len,out:out
-sellmeier_derivatives lambda:real,a:real,terms:rows2,terms_len:len,out:out3
-formula4 lambda:real,c:arr17,out:out
-formula4_derivatives lambda:real,c:arr17,out:out3
-evaluate formula:byte,coefficients:values,coefficients_len:len,lambda:real,out:out
-material index:len,out:optional_material
-find name:text,name_len:len,out:optional_material
-refractive_index material:material,lambda_um:real,out:out
-interpolate_nk lambda:real,table:rows3,table_len:len,out:complex
-kk_eps1 energy:real,eps_inf:real,table:rows2,table_len:len,out:out
-""".strip().splitlines()
-)
+_KIND_NAMES = "real len rows2 rows4 arr4 arr6 out out3 complex value_complex text formula "
+_KIND_NAMES += "buffer written rows3 arr17 byte values material optional_material"
+_KIND_NAMES = dict(zip("rl24ABoDcztfbw3CuvmM", _KIND_NAMES.split(), strict=True))
+PROTOTYPES = []
+for _row in (
+    """
+brendel_bormann omega,omega_p,f0,gamma0,oscillators rrrr4lc;cauchy lambda,a,terms rr2lo
+conrady lambda,a,b,c rrrro;herzberger lambda,c rBo;cauchy_derivatives lambda,a,terms rr2lD
+conrady_derivatives lambda,a,b,c rrrrD;herzberger_derivatives lambda,c rBD
+group_index lambda,n,dn_dlambda rrro;group_velocity_dispersion lambda,d2n_dlambda2 rro
+dispersion_parameter lambda,d2n_dlambda2 rro;abbe_number n_d,n_f,n_c rrro;gas lambda,a,terms rr2lo
+retro lambda,c rAo;exotic lambda,c rBo;gas_derivatives lambda,a,terms rr2lD
+retro_derivatives lambda,c rAD;exotic_derivatives lambda,c rBD;parse_formula text tlf
+parse_tabulated text,out tlblw;nk_from_permittivity eps zc;permittivity_from_nk n,k rrc
+absorption_coefficient k,lambda rro;photon_energy_ev lambda_um ro;wavelength_um energy_ev ro
+extinction_coefficient alpha,lambda rro;wavenumber_per_cm lambda_um ro
+wavelength_from_wavenumber_um wavenumber_per_cm ro;frequency_thz lambda_um ro
+wavelength_from_frequency_um frequency_thz ro;drude omega,eps_inf,omega_p,gamma rrrrc
+tauc_lorentz energy,eps_inf,a,e0,c,eg rrrrrrc;lorentz omega,eps_inf,oscillators rr3lc
+drude_lorentz omega,omega_p,f0,gamma0,oscillators rrrr3lc;polynomial lambda,a,terms rr2lo
+polynomial_derivatives lambda,a,terms rr2lD;sellmeier lambda,a,terms rr2lo
+sellmeier2 lambda,a,terms rr2lo;sellmeier_derivatives lambda,a,terms rr2lD;formula4 lambda,c rCo
+formula4_derivatives lambda,c rCD;evaluate formula,coefficients,lambda uvlro;material  lM
+find name tlM;refractive_index material,lambda_um mro;interpolate_nk lambda,table r3lc
+kk_eps1 energy,eps_inf,table rr2lo
+""".replace("\n", ";")
+    .strip(";")
+    .split(";")
+):
+    _name, _params, _codes = _row.split()
+    _inputs = iter(_params.split(","))
+    _fields = []
+    for _code in _codes:
+        _kind = _KIND_NAMES[_code]
+        _param = (
+            "length"
+            if _kind == "len"
+            else "out"
+            if _kind in ("out", "out3", "complex", "formula", "written", "optional_material")
+            else next(_inputs)
+        )
+        _fields.append(_param + ":" + _kind)
+    PROTOTYPES.append((_name, ",".join(_fields)))
 FIXED = (
     ("error_kind", [ct.c_int32], ct.c_int32),
     ("error_kind_name", [ct.c_int32], ct.c_char_p),
@@ -121,47 +99,14 @@ FIXED = (
 def kinds(suffix: str) -> dict:
     """Resolve C argument kinds at the selected precision."""
     real = ct.c_float if suffix else ct.c_double
-    result = dict(
-        zip(
-            (
-                "real",
-                "len",
-                "byte",
-                "text",
-                "written",
-                "out",
-                "values",
-                "material",
-                "optional_material",
-                "value_complex",
-            ),
-            (
-                real,
-                ct.c_size_t,
-                ct.c_uint8,
-                ct.c_char_p,
-                ct.POINTER(ct.c_size_t),
-                ct.POINTER(real),
-                ct.POINTER(real),
-                ct.POINTER(Material),
-                ct.POINTER(OptionalMaterial),
-                STRUCTS["complex" + suffix],
-            ),
-            strict=True,
-        ),
-    )
-    result.update({n: ct.POINTER(STRUCTS[n + suffix]) for n in ("complex", "formula")})
-    result.update(
-        {
-            n: ct.POINTER(real * size)
-            for n, size in zip(
-                ("rows2", "rows3", "rows4", "arr4", "arr6", "arr17", "out3", "buffer"),
-                (2, 3, 4, 4, 6, 17, 3, 3),
-                strict=True,
-            )
-        },
-    )
-    return result
+    result = {"real": real, "len": ct.c_size_t, "byte": ct.c_uint8, "text": ct.c_char_p}
+    result["value_complex"] = STRUCTS["complex" + suffix]
+    targets = {"written": ct.c_size_t, "out": real, "values": real, "material": Material}
+    targets.update({"optional_material": OptionalMaterial})
+    targets.update({n: STRUCTS[n + suffix] for n in ("complex", "formula")})
+    names = ["rows2", "rows3", "rows4", "arr4", "arr6", "arr17", "out3", "buffer"]
+    targets.update({n: real * z for n, z in zip(names, (2, 3, 4, 4, 6, 17, 3, 3), strict=True)})
+    return result | {n: ct.POINTER(t) for n, t in targets.items()}
 
 
 def load() -> ct.CDLL:
