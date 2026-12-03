@@ -6,6 +6,7 @@ import struct
 import unittest
 from itertools import chain
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_materials_optical as api
@@ -125,7 +126,7 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
     return None if args[0] is None else args
 
 
-def flatten(name: str, args: tuple, result: object) -> list[float]:
+def flatten(name: str, args: tuple, result: Any) -> list[float]:
     """Return the result values in the order of the Rust core line."""
     if name in COMPLEX_RESULTS:
         return [result.re, result.im]
