@@ -13,7 +13,7 @@ use File::Temp qw(tempdir);
 use FindBin;
 
 my ($make) = grep { -f $_ && -x $_ }
-    map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
+    map { File::Spec->rel2abs( File::Spec->catfile( $_, 'make' ) ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !defined $make;
 
 # Given the dist, when built in a temporary copy, then the checkout gets no build files.
