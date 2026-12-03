@@ -5,11 +5,9 @@ import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
-from typing import cast
 
 from ._errors import check
 from ._native import _KIND_NAMES, LIB, PREFIX, PROTOTYPES, STRUCTS, ErrorDetail
-
 
 Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
 FormulaEntry = make_dataclass(
@@ -31,20 +29,14 @@ _RESULTS += "NullPointerError PanicError UnknownError LibraryNotFoundError"
 exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + _RESULTS.split()
 
 
-def _convert(
-    kind: str,
-    value: str | Sequence | float,
-    real: type[ct.c_float] | type[ct.c_double],
-) -> list:
+def _convert(kind: str, value: str | Sequence | float, real: type) -> list:
     if kind == "text":
-        data = cast("str", value).encode("utf-8")
+        data = value.encode("utf-8")
         return [data, len(data)]
     if kind.startswith("rows"):
-        value = cast("Sequence[Sequence[float]]", value)
         row = real * int(kind[-1])
         return [(row * len(value))(*(row(*r) for r in value)), len(value)]
     if kind.startswith("arr"):
-        value = cast("Sequence[float]", value)
         size = int(kind[3:])
         if len(value) != size:
             message = f"expected {size} coefficients"
