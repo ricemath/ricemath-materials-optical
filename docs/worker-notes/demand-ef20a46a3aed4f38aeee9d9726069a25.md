@@ -5,3 +5,4 @@ The existing endpoint assertions checked only the error kind; strengthened them 
 Full cargo-mutants run started (857 candidates); focused baseline test compilation is in progress.
 Focused tests pass (7 tests, 0.00s). Gate found pre-existing formatting issues in the task test file; formatted that file only.
 Clippy passes. Added a private real-axis Faddeeva test using exact Gaussian underflow to cover selection of the large-argument method.
+Added Faddeeva test is queued behind the gate build lock. Full mutation run has reported no MISSED/TIMEOUT lines yet.
