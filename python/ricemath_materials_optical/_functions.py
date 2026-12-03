@@ -31,6 +31,7 @@ class FormulaEntry:
 
 FUNCTIONS = PROTOTYPES[:19]
 
+
 def _convert(kind: str, value: object, real: type) -> list:
     if kind == "text":
         data = value.encode("utf-8")
@@ -49,8 +50,11 @@ def _convert(kind: str, value: object, real: type) -> list:
 
 def _factory(name: str, parameters: str, suffix: str) -> Callable:
     fields = [p.split(":") for p in parameters.split(",")]
-    inputs = [(n + "_" if n == "lambda" else n, k) for n, k in fields
-              if k not in ("len", "out", "out3", "complex", "formula", "written")]
+    inputs = [
+        (n + "_" if n == "lambda" else n, k)
+        for n, k in fields
+        if k not in ("len", "out", "out3", "complex", "formula", "written")
+    ]
     signature = inspect.Signature(
         [
             inspect.Parameter(
