@@ -2,77 +2,159 @@
 #![cfg(test)]
 use core::ffi::c_char;
 use ricemath_materials_optical::{self as optical, Error, Float};
-use ricemath_materials_optical_capi::{self as capi, RmMaterialsopticalComplex as Z,
-    RmMaterialsopticalErrorDetail as D, RmMaterialsopticalFormulaEntry as F,
-    RmMaterialsopticalOptionalMaterial as M};
+use ricemath_materials_optical_capi::{
+    self as capi, RmMaterialsopticalComplex as Z, RmMaterialsopticalErrorDetail as D,
+    RmMaterialsopticalFormulaEntry as F, RmMaterialsopticalOptionalMaterial as M,
+};
 
-trait Bits { fn bits(&self) -> Vec<u64>; }
-impl Bits for f64 { fn bits(&self) -> Vec<u64> { vec![self.to_bits()] } }
-impl Bits for f32 { fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] } }
-impl Bits for usize { fn bits(&self) -> Vec<u64> { vec![u64::try_from(*self).unwrap()] } }
+trait Bits {
+    fn bits(&self) -> Vec<u64>;
+}
+impl Bits for f64 {
+    fn bits(&self) -> Vec<u64> {
+        vec![self.to_bits()]
+    }
+}
+impl Bits for f32 {
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::from(self.to_bits())]
+    }
+}
+impl Bits for usize {
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::try_from(*self).unwrap()]
+    }
+}
 impl<T: Bits, const N: usize> Bits for [T; N] {
-    fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() }
+    fn bits(&self) -> Vec<u64> {
+        self.iter().flat_map(Bits::bits).collect()
+    }
 }
 impl<T: Bits> Bits for Z<T> {
-    fn bits(&self) -> Vec<u64> { [self.re.bits(), self.im.bits()].concat() }
+    fn bits(&self) -> Vec<u64> {
+        [self.re.bits(), self.im.bits()].concat()
+    }
 }
 impl<T: Bits> Bits for F<T> {
     fn bits(&self) -> Vec<u64> {
-        [vec![u64::from(self.formula)], self.count.bits(), self.range_um.bits(),
-            self.coefficients.bits(), self.references.addr().bits(), self.references_len.bits()].concat()
+        [
+            vec![u64::from(self.formula)],
+            self.count.bits(),
+            self.range_um.bits(),
+            self.coefficients.bits(),
+            self.references.addr().bits(),
+            self.references_len.bits(),
+        ]
+        .concat()
     }
 }
 impl Bits for M {
     fn bits(&self) -> Vec<u64> {
         let m = &self.value;
-        [vec![u64::try_from(self.present).unwrap(), u64::from(m.formula)],
-            m.name.addr().bits(), m.name_len.bits(), m.coefficients.addr().bits(),
-            m.coefficients_len.bits(), m.range_um.bits(), m.references.addr().bits(),
-            m.references_len.bits()].concat()
+        [
+            vec![u64::try_from(self.present).unwrap(), u64::from(m.formula)],
+            m.name.addr().bits(),
+            m.name_len.bits(),
+            m.coefficients.addr().bits(),
+            m.coefficients_len.bits(),
+            m.range_um.bits(),
+            m.references.addr().bits(),
+            m.references_len.bits(),
+        ]
+        .concat()
     }
 }
 fn text(chars: &[c_char]) -> String {
-    String::from_utf8(chars.iter().take_while(|c| **c != 0)
-        .flat_map(|c| c.to_ne_bytes()).collect()).unwrap()
+    String::from_utf8(
+        chars
+            .iter()
+            .take_while(|c| **c != 0)
+            .flat_map(|c| c.to_ne_bytes())
+            .collect(),
+    )
+    .unwrap()
 }
 fn unescape(s: &str) -> String {
     let mut chars = s.chars();
     let mut out = String::new();
     while let Some(c) = chars.next() {
-        out.push(if c == '\\' { match chars.next().unwrap() {
-            'n' => '\n', 'r' => '\r', 't' => '\t', '\\' => '\\', other => panic!("bad escape {other}")
-        }} else { c });
+        out.push(if c == '\\' {
+            match chars.next().unwrap() {
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                '\\' => '\\',
+                other => panic!("bad escape {other}"),
+            }
+        } else {
+            c
+        });
     }
     out
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Observation { code: i32, bits: Vec<u64>, field: String, difference: String }
-fn compare<O: Bits>(core: Result<O, Error>, out: &O, initial: &O, code: i32,
-    detail: &D, positions: &[(&str, i32)]) -> Observation {
+struct Observation {
+    code: i32,
+    bits: Vec<u64>,
+    field: String,
+    difference: String,
+}
+fn compare<O: Bits>(
+    core: Result<O, Error>,
+    out: &O,
+    initial: &O,
+    code: i32,
+    detail: &D,
+    positions: &[(&str, i32)],
+) -> Observation {
     let (expected_code, field, bits) = match core {
         Ok(value) => (0, "", value.bits()),
         Err(Error::NoValue { .. }) => (2, "", initial.bits()),
         Err(Error::InvalidInput { name, .. }) => {
-            let position = positions.iter().find(|(field, _)| *field == name)
-                .unwrap_or_else(|| panic!("core field missing from explicit table: {name}" )).1;
+            let position = positions
+                .iter()
+                .find(|(field, _)| *field == name)
+                .unwrap_or_else(|| panic!("core field missing from explicit table: {name}"))
+                .1;
             (1 + 256 * position, name, initial.bits())
         }
         Err(other) => panic!("core error missing from explicit table: {other:?}"),
     };
     let actual = (code, detail.code, text(&detail.field), out.bits());
     let expected = (expected_code, expected_code, field.to_string(), bits);
-    let difference = if actual == expected { String::new() }
-        else { format!("expected {expected:?}, got {actual:?}") };
-    Observation { code, bits: out.bits(), field: text(&detail.field), difference }
+    let difference = if actual == expected {
+        String::new()
+    } else {
+        format!("expected {expected:?}, got {actual:?}")
+    };
+    Observation {
+        code,
+        bits: out.bits(),
+        field: text(&detail.field),
+        difference,
+    }
 }
 macro_rules! pick {
-    (double, $a:ident, $b:ident) => { capi::$a };
-    (single, $a:ident, $b:ident) => { capi::$b };
+    (double, $a:ident, $b:ident) => {
+        capi::$a
+    };
+    (single, $a:ident, $b:ident) => {
+        capi::$b
+    };
 }
 macro_rules! initial {
-    (out, $t:ty) => { <$t>::from_f64(17.0) };
-    (out3, $t:ty) => { [<$t>::from_f64(17.0); 3] };
-    (complex, $t:ty) => { Z { re: <$t>::from_f64(17.0), im: <$t>::from_f64(19.0) } };
+    (out, $t:ty) => {
+        <$t>::from_f64(17.0)
+    };
+    (out3, $t:ty) => {
+        [<$t>::from_f64(17.0); 3]
+    };
+    (complex, $t:ty) => {
+        Z {
+            re: <$t>::from_f64(17.0),
+            im: <$t>::from_f64(19.0),
+        }
+    };
 }
 // Each row binds one core function to both exported precisions, with an independent field/position table.
 macro_rules! functions {
@@ -131,7 +213,7 @@ macro_rules! functions {
 macro_rules! case {
     ($t:ty, $precision:ident, $a:ident, $s:ident, $o:ident, $d:ident;
         $($path:ident)::+, $c64:ident, $c32:ident, $kind:ident;
-        [$($setup:tt)*]; ($($core:expr),*); ($($c:expr),*); $positions:expr $(.map($convert:path))?) => {{
+        [$($setup:tt)*]; ($($core:expr),*); ($($c:expr),*); $positions:tt $(.map($convert:path))?) => {{
         $($setup)*
         let result = optical::$($path)::+($($core),*)$(.map($convert))?;
         let initial = initial!($kind, $t);
@@ -146,41 +228,90 @@ macro_rules! case {
 }
 
 impl<A: Bits, B: Bits> Bits for (A, B) {
-    fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() }
+    fn bits(&self) -> Vec<u64> {
+        [self.0.bits(), self.1.bits()].concat()
+    }
 }
 impl<T: Bits> Bits for Vec<T> {
-    fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() }
+    fn bits(&self) -> Vec<u64> {
+        self.iter().flat_map(Bits::bits).collect()
+    }
 }
 macro_rules! exact {
     ($t:ty, $precision:ident, $s:ident; formula, $core:ident, $c64:ident, $c32:ident) => {{
         let input = unescape($s);
         let result = optical::loader::$core::<$t>(&input).map(F::from);
-        let initial = F { formula: 0, range_um: [<$t>::from_f64(17.0); 2],
-            coefficients: [<$t>::from_f64(19.0); 17], count: 0,
-            references: core::ptr::null(), references_len: 0 };
+        let initial = F {
+            formula: 0,
+            range_um: [<$t>::from_f64(17.0); 2],
+            coefficients: [<$t>::from_f64(19.0); 17],
+            count: 0,
+            references: core::ptr::null(),
+            references_len: 0,
+        };
         let mut out = initial;
         let mut detail = D::default();
         // SAFETY: input bytes are live; output and detail own disjoint writable storage.
-        let code = unsafe { pick!($precision, $c64, $c32)(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
-        Some(compare(result, &out, &initial, code, &detail,
-            &[("text", 1), ("type", 0), ("wavelength_range", 0), ("coefficients", 0)]))
+        let code = unsafe {
+            pick!($precision, $c64, $c32)(
+                input.as_ptr(),
+                input.len(),
+                &raw mut out,
+                &raw mut detail,
+            )
+        };
+        Some(compare(
+            result,
+            &out,
+            &initial,
+            code,
+            &detail,
+            &[
+                ("text", 1),
+                ("type", 0),
+                ("wavelength_range", 0),
+                ("coefficients", 0),
+            ],
+        ))
     }};
     ($t:ty, $precision:ident, $s:ident; table, $core:ident, $c64:ident, $c32:ident) => {{
         let (capacity, escaped) = $s.split_once(',').unwrap();
         let input = unescape(escaped);
-        let initial = (usize::MAX, vec![[<$t>::from_f64(17.0); 3]; capacity.parse().unwrap()]);
+        let initial = (
+            usize::MAX,
+            vec![[<$t>::from_f64(17.0); 3]; capacity.parse().unwrap()],
+        );
         let mut core_buffer = initial.1.clone();
         let result = optical::loader::$core(&input, &mut core_buffer).map(|n| (n, core_buffer));
         let mut out = initial.clone();
         let mut detail = D::default();
         // SAFETY: input bytes are live; row, count and detail outputs are aligned and disjoint.
-        let code = unsafe { pick!($precision, $c64, $c32)(input.as_ptr(), input.len(), out.1.as_mut_ptr(), out.1.len(), &raw mut out.0, &raw mut detail) };
-        Some(compare(result, &out, &initial, code, &detail, &[("text", 1), ("out", 3)]))
+        let code = unsafe {
+            pick!($precision, $c64, $c32)(
+                input.as_ptr(),
+                input.len(),
+                out.1.as_mut_ptr(),
+                out.1.len(),
+                &raw mut out.0,
+                &raw mut detail,
+            )
+        };
+        Some(compare(
+            result,
+            &out,
+            &initial,
+            code,
+            &detail,
+            &[("text", 1), ("out", 3)],
+        ))
     }};
     ($t:ty, $precision:ident, $s:ident; material, $core:ident, $c64:ident, $c32:ident) => {{
         let index = $s.parse().unwrap();
         let result = Ok(M::from(optical::materials::$core(index)));
-        let initial = M { present: 17, ..M::default() };
+        let initial = M {
+            present: 17,
+            ..M::default()
+        };
         let mut out = initial;
         let mut detail = D::default();
         // SAFETY: output and detail own aligned disjoint writable storage.
@@ -190,11 +321,15 @@ macro_rules! exact {
     ($t:ty, $precision:ident, $s:ident; find, $core:ident, $c64:ident, $c32:ident) => {{
         let input = unescape($s);
         let result = Ok(M::from(optical::materials::$core(&input)));
-        let initial = M { present: 17, ..M::default() };
+        let initial = M {
+            present: 17,
+            ..M::default()
+        };
         let mut out = initial;
         let mut detail = D::default();
         // SAFETY: input bytes are live; output and detail own disjoint writable storage.
-        let code = unsafe { capi::$c64(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
+        let code =
+            unsafe { capi::$c64(input.as_ptr(), input.len(), &raw mut out, &raw mut detail) };
         Some(compare(result, &out, &initial, code, &detail, &[]))
     }};
 }
@@ -262,7 +397,27 @@ macro_rules! precision {
         }
     };
 }
-precision!(double, f64, double, "values.tsv", "cauchy_derivatives.tsv", "forms_derivatives.tsv",
-    "kk_table.tsv", "optical_units.tsv", "polynomial_derivatives.tsv", "tauc_lorentz.tsv");
-precision!(single, f32, single, "values_f32.tsv", "cauchy_derivatives_f32.tsv", "forms_derivatives_f32.tsv",
-    "kk_table_f32.tsv", "optical_units_f32.tsv", "polynomial_derivatives_f32.tsv", "tauc_lorentz_f32.tsv");
+precision!(
+    double,
+    f64,
+    double,
+    "values.tsv",
+    "cauchy_derivatives.tsv",
+    "forms_derivatives.tsv",
+    "kk_table.tsv",
+    "optical_units.tsv",
+    "polynomial_derivatives.tsv",
+    "tauc_lorentz.tsv"
+);
+precision!(
+    single,
+    f32,
+    single,
+    "values_f32.tsv",
+    "cauchy_derivatives_f32.tsv",
+    "forms_derivatives_f32.tsv",
+    "kk_table_f32.tsv",
+    "optical_units_f32.tsv",
+    "polynomial_derivatives_f32.tsv",
+    "tauc_lorentz_f32.tsv"
+);
