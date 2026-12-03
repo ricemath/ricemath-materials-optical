@@ -23,10 +23,9 @@ class FormulaEntry:
     references: str
 
 
-FUNCTIONS = PROTOTYPES[:19]
 _RESULTS = "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
 _RESULTS += "NullPointerError PanicError UnknownError LibraryNotFoundError"
-exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + _RESULTS.split()
+exports = [n + s for n, _p, _c in PROTOTYPES[:19] for s in ("", "_f32")] + _RESULTS.split()
 
 
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
@@ -56,10 +55,9 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
                 row = real * int(kind[-1])
                 converted.extend(((row * len(value))(*(row(*r) for r in value)), len(value)))
             elif kind.startswith("arr"):
-                if len(value) != (size := int(kind[3:])):
-                    message = f"expected {size} coefficients"
-                    raise ValueError(message)
-                converted.append(ct.pointer((real * size)(*value)))
+                size = int(kind[3:])
+                values = [v for _, v in zip(range(size), value, strict=True)]
+                converted.append(ct.pointer((real * size)(*values)))
             else:
                 converted.append(value)
         result, detail = result_type(), ErrorDetail()
@@ -88,6 +86,6 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     return invoke
 
 
-for _name, _parameters, _codes in FUNCTIONS:
+for _name, _parameters, _codes in PROTOTYPES[:19]:
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _factory(_name, _parameters, _codes, _suffix)

@@ -38,7 +38,7 @@ def arguments(index: int, bits: str) -> tuple:
 @pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_replay(index: int, precision: str) -> None:
     """Given Rust hex, when called, then two valid inputs and errors match."""
-    name = _functions.FUNCTIONS[index][0] + ("_f32" if precision == "f32" else "")
+    name = _functions.PROTOTYPES[index][0] + ("_f32" if precision == "f32" else "")
     successes = 0
     source = "f64" if index in (FORMULA, TABLE) else precision
     path = Path(os.environ.get("RICEMATH_MATERIALS_OPTICAL_RESULTS", RESULTS))
