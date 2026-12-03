@@ -211,6 +211,45 @@ fn compute<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
                 _ => three(optical::forms::exotic_derivatives(lambda, &c), &names),
             }
         }
+        7 | 8 | 9 | 10 | 12 | 15 => short::<T>(function, args),
+        17 => {
+            let names = ["text", "text_len", "out"];
+            let source = text(args, &names)?;
+            let entry = core(optical::parse_formula::<T>(&source), &names)?;
+            let mut out = vec![T::from_f64(f64::from(entry.formula))];
+            out.extend(entry.range_um);
+            out.extend(entry.coefficients);
+            out.push(T::from_f64(float_of(entry.count)));
+            out.extend(entry.references.bytes().map(|b| T::from_f64(f64::from(b))));
+            Ok(out)
+        }
+        18 => tabulated::<T>(args),
+        19..=45 => bad("the function is not available yet"),
+        _ => bad("unknown function number"),
+    }
+}
+
+/// `parse_tabulated`: the row capacity, then the text bytes; the result is the count and the rows.
+fn tabulated<T: Float>(args: &[f64]) -> Result<Vec<T>, Fault> {
+    let names = ["text", "text_len", "out", "out_len", "written"];
+    let Some((&first, rest)) = args.split_first() else {
+        return bad("too few arguments");
+    };
+    let capacity = uint(first).map(usize::try_from).and_then(Result::ok);
+    let Some(capacity) = capacity.filter(|c| *c <= MAX_VALUES / 3) else {
+        return bad("the row capacity is not valid");
+    };
+    let source = text(rest, &names)?;
+    let mut table = vec![[T::from_f64(0.0); 3]; capacity];
+    let n = core(optical::parse_tabulated(&source, &mut table), &names)?;
+    let mut out = vec![T::from_f64(float_of(n))];
+    out.extend(table.iter().take(n).flatten());
+    Ok(out)
+}
+
+/// The calls with a fixed argument count (derived quantities and the retro form).
+fn short<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
+    match function {
         7 | 10 => {
             let [x, y, z] = fixed::<T, 3>(args)?;
             if function == 7 {
@@ -231,47 +270,16 @@ fn compute<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
                 one(optical::dispersion_parameter(lambda, d2n), &names)
             }
         }
-        12 | 15 => {
+        _ => {
             let ([lambda], rest) = head::<T, 1>(args)?;
             let c = fixed::<T, 4>(rest)?;
+            let names = ["lambda", "c", "out"];
             if function == 12 {
-                one(optical::retro(lambda, &c), &["lambda", "c", "out"])
+                one(optical::retro(lambda, &c), &names)
             } else {
-                three(
-                    optical::forms::retro_derivatives(lambda, &c),
-                    &["lambda", "c", "out"],
-                )
+                three(optical::forms::retro_derivatives(lambda, &c), &names)
             }
         }
-        17 => {
-            let names = ["text", "text_len", "out"];
-            let source = text(args, &names)?;
-            let entry = core(optical::parse_formula::<T>(&source), &names)?;
-            let mut out = vec![T::from_f64(f64::from(entry.formula))];
-            out.extend(entry.range_um);
-            out.extend(entry.coefficients);
-            out.push(T::from_f64(float_of(entry.count)));
-            out.extend(entry.references.bytes().map(|b| T::from_f64(f64::from(b))));
-            Ok(out)
-        }
-        18 => {
-            let names = ["text", "text_len", "out", "out_len", "written"];
-            let Some((&first, rest)) = args.split_first() else {
-                return bad("too few arguments");
-            };
-            let capacity = uint(first).map(usize::try_from).and_then(Result::ok);
-            let Some(capacity) = capacity.filter(|c| *c <= MAX_VALUES / 3) else {
-                return bad("the row capacity is not valid");
-            };
-            let source = text(rest, &names)?;
-            let mut table = vec![[T::from_f64(0.0); 3]; capacity];
-            let n = core(optical::parse_tabulated(&source, &mut table), &names)?;
-            let mut out = vec![T::from_f64(float_of(n))];
-            out.extend(table.iter().take(n).flatten());
-            Ok(out)
-        }
-        19..=45 => bad("the function is not available yet"),
-        _ => bad("unknown function number"),
     }
 }
 
@@ -584,7 +592,7 @@ mod tests {
             assert_eq!(rm_materialsoptical_wasm_call(n), code, "function {n}");
             assert_eq!(detail().code, code);
             assert_eq!(field(&detail()), name);
-            assert!(result().is_empty());
+            assert_eq!(result(), Vec::<u64>::new());
         }
         set_args(&text_args(&[], "x"));
         let e = bad_values(optical::parse_formula::<f64>("x"));
@@ -600,7 +608,7 @@ mod tests {
             set_args(&[]);
             assert_eq!(rm_materialsoptical_wasm_call(n), 100, "function {n}");
             assert_eq!(rm_materialsoptical_wasm_call_f32(n), 100, "function {n}");
-            assert!(result().is_empty());
+            assert_eq!(result(), Vec::<u64>::new());
             assert_eq!(detail().code, 100);
         }
         set_args(&[0.55, 1.5, 0.004]);
@@ -611,7 +619,7 @@ mod tests {
             call::<f64>(1, &long, &mut out),
             Err(Fault::BadCall(_))
         ));
-        assert!(out.is_empty());
+        assert_eq!(out, Vec::<f64>::new());
     }
 
     #[test]
