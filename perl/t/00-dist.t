@@ -1,6 +1,7 @@
 use strict;
 use warnings;
 use Test2::V0;
+use Carp qw(croak);
 use File::Find;
 use File::Spec;
 use FindBin;
@@ -8,13 +9,13 @@ use FindBin;
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
 my @listed;
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or die "MANIFEST: $!";
+open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
     push @listed, $line;
 }
-close $fh or die "MANIFEST: $!";
+close $fh or croak "MANIFEST: $!";
 
 my @found;
 find(
@@ -23,7 +24,7 @@ find(
         wanted   => sub {
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
-            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|Makefile\.old)};
+            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|Makefile[.]old)}xms;
             push @found, $rel;
         },
     },
@@ -37,15 +38,17 @@ for my $f (@listed) {
 }
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cf, '<', $cargo or die "Cargo.toml: $!";
+open my $cf, '<', $cargo or croak "Cargo.toml: $!";
 my $version;
 while ( my $line = <$cf> ) {
-    if ( $line =~ m{\Aversion\s*=\s*"([^"]+)"} ) { $version = $1; last }
+    if ( $line =~ m{\Aversion\s*=\s*"([^"]+)"}xms ) { $version = $1; last }
 }
-close $cf or die "Cargo.toml: $!";
+close $cf or croak "Cargo.toml: $!";
 
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 require_ok('Math::RiceMath::MaterialsOptical');
 is( $Math::RiceMath::MaterialsOptical::VERSION, $version, 'VERSION equals Cargo.toml version' );
 
 done_testing;
+
+1;
