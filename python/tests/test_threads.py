@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given eight threads, when fixtures run four times, then serial bits and errors agree."""
 
@@ -7,6 +8,8 @@ from time import monotonic
 
 import ricemath_materials_optical as api
 from test_replay import NAMES, arguments, flatten, read_lines, results_path, same
+
+TIME_LIMIT = 20
 
 
 def snapshot(row: list[str]) -> tuple:
@@ -37,4 +40,4 @@ def test_threads_equal_serial_bits() -> None:
         for repetition in range(4):
             for index, actual in enumerate(pool.map(snapshot, rows)):
                 same(actual, serial[index], f"repeat {repetition}, row {rows[index][1:4]}")
-    same(monotonic() - started < 20, second=True)
+    same(monotonic() - started < TIME_LIMIT, second=True)

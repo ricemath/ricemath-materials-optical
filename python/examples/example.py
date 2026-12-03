@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Print the C example's calculations and one error through the Python package."""
 
@@ -21,5 +22,5 @@ try:
 except api.InvalidInputError as error:
     sys.stdout.write(
         f"Failure code={error.status} kind={error.kind.value} name={error.kind_name} "
-        f"position={error.position} field={error.name} reason={error.reason}\n"
+        f"position={error.position} field={error.name} reason={error.reason}\n",
     )
