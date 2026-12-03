@@ -8,6 +8,7 @@ F: TypeAlias = float
 Triple: TypeAlias = tuple[float, float, float]
 R: TypeAlias = Sequence[Sequence[float]]
 __version__: str
+__all__: list[str]
 ErrorKind = _errors.ErrorKind
 MaterialsOpticalError = _errors.MaterialsOpticalError
 InvalidInputError = _errors.InvalidInputError

@@ -23,7 +23,11 @@ def _layout(name: str, spec: str, types: dict) -> type:
 
 
 _spec = "code:i set:u expected:q found:q index:q expected_value:d found_value:d field:f reason:r"
-ErrorDetail = _layout("ErrorDetail", _spec, _BASE)
+class ErrorDetail(ct.Structure):
+    """Caller-owned C error detail."""
+
+    _fields_ = [(n, _BASE[k]) for n, k in (field.split(":") for field in _spec.split())]
+
 STRUCTS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
     types = _BASE | dict(zip("vacb", (real, real * 2, real * 17, ct.c_uint8), strict=True))
@@ -90,12 +94,12 @@ def load() -> ct.CDLL:
     for name, _params, codes in PROTOTYPES:
         for suffix in ("", "_f32"):
             fn, types = getattr(lib, PREFIX + name + suffix), kinds(suffix)
-            fn.argtypes = [types[_KIND_NAMES[c]] for c in codes] + [ct.POINTER(ErrorDetail)]
-            fn.restype = ct.c_int32
+            setattr(fn, "argtypes", [types[_KIND_NAMES[c]] for c in codes] + [ct.POINTER(ErrorDetail)])
+            setattr(fn, "restype", ct.c_int32)
     for name in FIXED:
         fn = getattr(lib, PREFIX + name)
-        fn.argtypes = [] if name == "version" else [ct.c_int32]
-        fn.restype = ct.c_int32 if name == "error_kind" else ct.c_char_p
+        setattr(fn, "argtypes", [] if name == "version" else [ct.c_int32])
+        setattr(fn, "restype", ct.c_int32 if name == "error_kind" else ct.c_char_p)
     return lib
 
 
