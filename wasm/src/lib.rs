@@ -236,7 +236,6 @@ fn compute<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
 fn pair<T: Float>(r: Result<optical::Complex<T>, Error>, names: &[&str]) -> Result<Vec<T>, Fault> {
     core(r.map(|z| vec![z.re, z.im]), names)
 }
-
 fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
     match function {
         19..=28 => optical_call::<T>(function, args),
@@ -271,7 +270,6 @@ fn remaining<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
         _ => model_call::<T>(function, args),
     }
 }
-
 fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
     use optical::{polynomial as p, sellmeier as s};
     match function {
@@ -343,7 +341,6 @@ fn model_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
         _ => bad("unknown function number"),
     }
 }
-
 fn optical_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> {
     use optical::optical as o;
     match function {
@@ -373,7 +370,6 @@ fn optical_call<T: Float>(function: u32, args: &[f64]) -> Result<Vec<T>, Fault> 
         }
     }
 }
-
 fn lookup(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     let m = if function == 41 {
         let [index] = fixed::<f64, 1>(args)?;
@@ -387,20 +383,15 @@ fn lookup(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     let Some(m) = m else {
         return Ok(vec![0.0]);
     };
-    let mut out = vec![
-        1.0,
-        f64::from(m.formula),
-        m.range_um[0],
-        m.range_um[1],
-        float_of(m.coefficients.len()),
-    ];
+    let mut out = vec![1.0, f64::from(m.formula)];
+    out.extend(m.range_um);
+    out.push(float_of(m.coefficients.len()));
     out.extend(m.coefficients);
     out.push(float_of(m.name.len()));
     out.extend(m.name.bytes().map(f64::from));
     out.extend(m.references.bytes().map(f64::from));
     Ok(out)
 }
-
 /// `parse_tabulated`: the row capacity, then the text bytes; the result is the count and the rows.
 fn tabulated<T: Float>(args: &[f64]) -> Result<Vec<T>, Fault> {
     let names = ["text", "text_len", "out", "out_len", "written"];
@@ -930,7 +921,6 @@ mod tests {
         table_parity::<f64>();
         table_parity::<f32>();
     }
-
     #[test]
     fn remaining_module_errors_and_bad_counts() {
         for (n, args, code, name) in [
@@ -959,36 +949,20 @@ mod tests {
             assert_eq!(invoke::<f32>(n), 100, "function {n}");
             assert_eq!(result(), Vec::<u64>::new());
         }
-        for (n, args) in [
-            (19, vec![1.0, 0.0, 2.0]),
-            (31, vec![1.0, 1.0, 0.2]),
-            (33, vec![0.5, 1.0, 0.2]),
-            (38, vec![0.5, 1.0]),
-            (40, vec![1.5, 0.5]),
-            (41, vec![-1.0]),
-            (42, vec![256.0]),
-            (43, vec![0.5, 0.5]),
-            (44, vec![0.5, 1.0]),
-            (45, vec![0.5, 1.0, 1.0]),
-        ] {
-            set_args(&args);
+        for (n, count) in [19, 31, 33, 38, 40, 41, 42, 43, 44, 45].into_iter().zip([3, 3, 3, 2, 2, 1, 1, 2, 2, 3]) {
+            set_args(&vec![0.5; count]);
             assert_eq!(invoke::<f64>(n), 100, "function {n}");
             assert_eq!(invoke::<f32>(n), 100, "function {n}");
             assert_eq!(result(), Vec::<u64>::new());
         }
     }
-
     #[test]
     fn material_lookup_preserves_core_records() {
         for (index, m) in optical::materials::MATERIALS.iter().enumerate() {
             assert_eq!(optical::find(m.name), optical::material(index));
-            let mut want = vec![
-                1.0,
-                f64::from(m.formula),
-                m.range_um[0],
-                m.range_um[1],
-                float_of(m.coefficients.len()),
-            ];
+            let mut want = vec![1.0, f64::from(m.formula)];
+            want.extend(m.range_um);
+            want.push(float_of(m.coefficients.len()));
             want.extend(m.coefficients);
             want.push(float_of(m.name.len()));
             want.extend(m.name.bytes().map(f64::from));
