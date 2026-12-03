@@ -95,6 +95,36 @@ def _convert(kind: str, value: object, real: type, suffix: str, keep: list) -> l
     return [value]
 
 
+def _input_kinds(codes: str) -> list[str]:
+    """Name the Python-visible input kinds; a length after a pointer travels with it."""
+    pointers = "234tvb3"
+    return [
+        _KIND_NAMES[c]
+        for i, c in enumerate(codes)
+        if c not in "oDcfwM" and not (c == "l" and i and codes[i - 1] in pointers)
+    ]
+
+
+def _result_type(kind: str, real: type, suffix: str) -> type:
+    """Return the C type of the result slot."""
+    results = {"out": real, "out3": real * 3, "written": ct.c_size_t}
+    results["optional_material"] = OptionalMaterial
+    return results[kind] if kind in results else STRUCTS[kind + suffix]
+
+
+def _unpack(kind: str, result: object) -> object:
+    """Turn a C result slot into a Python value."""
+    if kind == "formula":
+        numbers = (result.formula, tuple(result.range_um), tuple(result.coefficients), result.count)
+        refs = ct.string_at(result.references, result.references_len).decode("utf-8")
+        return FormulaEntry(*numbers, refs)
+    if kind == "optional_material":
+        return _record(result.value) if result.present else None
+    if kind == "complex":
+        return Complex(result.re, result.im)
+    return tuple(result) if kind == "out3" else result.value
+
+
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     input_kinds = _input_kinds(codes)
     parameter = inspect.Parameter
