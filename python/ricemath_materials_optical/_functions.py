@@ -31,18 +31,10 @@ class FormulaEntry:
 
 
 FUNCTIONS = PROTOTYPES[:19]
-exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + [
-    "Complex",
-    "FormulaEntry",
-    "ErrorKind",
-    "MaterialsOpticalError",
-    "InvalidInputError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-    "LibraryNotFoundError",
-]
+exports = [n + s for n, _p, _c in FUNCTIONS for s in ("", "_f32")] + (
+    "Complex FormulaEntry ErrorKind MaterialsOpticalError InvalidInputError NoValueError "
+    "NullPointerError PanicError UnknownError LibraryNotFoundError"
+).split()
 
 
 def _convert(

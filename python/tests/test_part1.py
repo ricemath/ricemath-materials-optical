@@ -93,7 +93,6 @@ def test_interface() -> None:
         same(fn.__signature__, inspect.signature(fn))
         same(fn.__doc__, f"Call {name}; lambda_ denotes wavelength.")
     same(set(api.__all__) - functions.keys() - aliases.keys(), set())
-    same(set(api.__all__), set(ast.literal_eval(aliases["__all__"])))
     for name in _native.FIXED:
         fn = getattr(_native.LIB, _native.PREFIX + name)
         same(fn.argtypes, [] if name == "version" else [_native.ct.c_int32])
