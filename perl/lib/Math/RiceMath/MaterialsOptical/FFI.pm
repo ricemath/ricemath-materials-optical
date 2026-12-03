@@ -20,6 +20,11 @@ sub formula_layout {
         "${type}[17]:coefficients", qw(size_t:count opaque:references size_t:references_len)
     );
 }
+
+sub material_layout {
+    return map { split /:/smx, $_ } qw(opaque:name size_t:name_len uint8:formula opaque:coefficients
+        size_t:coefficients_len double[2]:range_um opaque:references size_t:references_len);
+}
 ## no critic (Modules::ProhibitMultiplePackages) -- C records live with their loader
 package Math::RiceMath::MaterialsOptical::FFI::Detail;
 FFI::Platypus::Record::record_layout_1(
@@ -41,6 +46,10 @@ FFI::Platypus::Record::record_layout_1(
 package Math::RiceMath::MaterialsOptical::FFI::Formula_f32;
 FFI::Platypus::Record::record_layout_1(
     Math::RiceMath::MaterialsOptical::FFI::formula_layout('float') );
+
+package Math::RiceMath::MaterialsOptical::FFI::Material;
+FFI::Platypus::Record::record_layout_1( Math::RiceMath::MaterialsOptical::FFI::material_layout(),
+    sint32 => 'present' );
 
 package Math::RiceMath::MaterialsOptical::FFI;
 my $FFI;

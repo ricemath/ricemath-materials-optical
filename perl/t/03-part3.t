@@ -19,8 +19,16 @@ my @NAMES = qw(nk_from_permittivity permittivity_from_nk absorption_coefficient
     drude tauc_lorentz lorentz drude_lorentz polynomial polynomial_derivatives
     sellmeier sellmeier2 sellmeier_derivatives formula4 formula4_derivatives
     evaluate material find refractive_index interpolate_nk kk_eps1);
-my %HEAD = ( formula4 => 1, lorentz => 2, drude_lorentz => 4,
-    polynomial => 2, sellmeier => 2, sellmeier2 => 2, interpolate_nk => 1, kk_eps1 => 2 );
+my %HEAD = (
+    formula4       => 1,
+    lorentz        => 2,
+    drude_lorentz  => 4,
+    polynomial     => 2,
+    sellmeier      => 2,
+    sellmeier2     => 2,
+    interpolate_nk => 1,
+    kk_eps1        => 2
+);
 my $CLASS = 'Math::RiceMath::MaterialsOptical::Error';
 
 sub _read {
@@ -35,7 +43,7 @@ my %rows;
 for my $line ( _read($results) ) {
     chomp $line;
     my ( $tag, $bits, $fn, undef, @data ) = split /\t/smx, $line;
-    push @{ $rows{$fn + 19}{$bits} }, \@data if $tag eq 'R' && $fn >= 19;
+    push @{ $rows{ $fn + 19 }{$bits} }, \@data if $tag eq 'R' && $fn >= 19;
 }
 
 sub _doubles {
@@ -50,7 +58,7 @@ sub _args {
     my ( $name, @a ) = @_;
     return ( { re => $a[0], im => $a[1] } ) if $name eq 'nk_from_permittivity';
     return ( pack 'C*', @a ) if $name eq 'find';
-    return ( Math::RiceMath::MaterialsOptical::material($a[0]), $a[1] )
+    return ( Math::RiceMath::MaterialsOptical::material( $a[0] ), $a[1] )
         if $name eq 'refractive_index';
     if ( $name eq 'evaluate' ) {
         my ( $formula, $lambda ) = splice @a, 0, 2;
@@ -64,12 +72,18 @@ sub _args {
 
 sub _flat {
     my ( $name, $r ) = @_;
-    return (0) if !defined $r;
-    return @{$r} if ref $r eq 'ARRAY';
+    return (0)                    if !defined $r;
+    return @{$r}                  if ref $r eq 'ARRAY';
     return ( $r->{re}, $r->{im} ) if ref $r eq 'HASH' && exists $r->{re};
-    return ( 1, $r->{formula}, @{ $r->{range_um} }, scalar @{ $r->{coefficients} },
-        @{ $r->{coefficients} }, length $r->{name}, unpack( 'C*', $r->{name} ),
-        unpack( 'C*', $r->{references} ) ) if ref $r eq 'HASH';
+    return (
+        1, $r->{formula},
+        @{ $r->{range_um} },
+        scalar @{ $r->{coefficients} },
+        @{ $r->{coefficients} },
+        length $r->{name},
+        unpack( 'C*', $r->{name} ),
+        unpack( 'C*', $r->{references} )
+    ) if ref $r eq 'HASH';
     return ($r);
 }
 
@@ -77,8 +91,8 @@ for my $fn ( 0 .. $#NAMES ) {
     my $name = $NAMES[$fn];
     for my $width ( 64, 32 ) {
         my $sub    = $width == 32 ? "${name}_f32" : $name;
-        my $source = ($name eq 'material' || $name eq 'find') ? 'f64'         : "f$width";
-        my @good   = grep { $_->[2] == 0 } @{ $rows{$fn + 19}{$source} || [] };
+        my $source = ( $name eq 'material' || $name eq 'find' ) ? 'f64' : "f$width";
+        my @good   = grep { $_->[2] == 0 } @{ $rows{ $fn + 19 }{$source} || [] };
         ok( @good >= 2, "$sub: two valid inputs" );
         my $call = Math::RiceMath::MaterialsOptical->can($sub);
         ok( $call, "$sub: exported binding" );
@@ -94,10 +108,10 @@ for my $fn ( 0 .. $#NAMES ) {
         }
     }
     next if !grep { $_ == $fn } ( 0, 10, 14, 16, 21, 24, 25 );
-    my ($row) = grep { ( $_->[2] & 255 ) == 1 } @{ $rows{$fn + 19}{f64} };
+    my ($row) = grep { ( $_->[2] & 255 ) == 1 } @{ $rows{ $fn + 19 }{f64} };
     my $call  = Math::RiceMath::MaterialsOptical->can($name);
     next if !$call;
-    my $err   = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
+    my $err = dies { $call->( _args( $name, _doubles( $row->[0] ) ) ) };
     isa_ok( $err, ["${CLASS}::InvalidInput"], "$name: error class" );
     is( [ map { $err->$_ } qw(status kind field position) ],
         [ $row->[2], 1, $row->[3], ( $row->[2] >> 8 ) - 1 ],
