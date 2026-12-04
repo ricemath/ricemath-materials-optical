@@ -22,3 +22,8 @@ Validation with cargo-mutants 27.1.0, filtering the four reported locations,
 finished with one caught mutant and three missed equivalents, with no timeouts.
 Both new Rust tests pass with default features and with `--no-default-features`;
 the focused unmutated tests finish in less than one second.
+
+The complete repository gate exits zero with `GATE GREEN` when run as
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`; the cache override
+keeps staticcheck's cache inside the writable checkout. No production source
+line was changed.
