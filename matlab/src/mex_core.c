@@ -3,6 +3,7 @@
  * Two outputs return [] and a detail struct instead of throwing. The table is generated
  * by tools/matlab/gen_mex.py. Real arguments broadcast; a single argument selects _f32. */
 #include <mex.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "ricemath_materialsoptical_mex_table.h"
@@ -363,8 +364,8 @@ static int rm_buffer(const RmEntry *e, const void *v, size_t n, mxArray *plhs[])
     double *rows = mxCalloc(n + 1U, 3U * sizeof(double));
     const double s[1] = {0};
     RmMaterialsopticalErrorDetail d;
-    const int32_t status = e->fn(0, s, v, n, rows, n, &wrote, &d);
     (void)memset(&d, 0, sizeof d);
+    const int32_t status = e->fn(0, s, v, n, rows, n, &wrote, &d);
     if (rm_status(status, &d) != 0) {
         mxFree(rows);
         return 1;
