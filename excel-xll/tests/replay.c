@@ -17,7 +17,12 @@ static const char *const k_names[REP_FUNCS] = {
     "formula4_derivatives", "evaluate", "material", "find", "refractive_index", "interpolate_nk", "kk_eps1"};
 static const char k_hex[] = "0123456789abcdef";
 static size_t g_cov[REP_FUNCS];
-static size_t g_total, g_f32, g_unreg, g_skip, g_same, g_diff;
+static size_t g_total;
+static size_t g_f32;
+static size_t g_unreg;
+static size_t g_skip;
+static size_t g_same;
+static size_t g_diff;
 static uint64_t g_abits[REP_ARGS];
 static uint64_t g_want[REP_RES];
 static double g_args[REP_ARGS];
@@ -159,17 +164,27 @@ static void replay_line(HMODULE dll, char *line) {
   replay_row(dll, f, idx);
 }
 /* Every R line of a registered function must agree; unregistered functions are counted, not failed. */
+static int64_t read_lines(HMODULE dll, FILE *fp) {
+  int64_t end = -1;
+  while (fgets(g_line, sizeof g_line, fp) != NULL) {
+    if (strncmp(g_line, "END ", 4U) == 0) {
+      end = parse_int(g_line + 4);
+    } else if (strchr(g_line, '\n') == NULL && !feof(fp)) {
+      g_skip++; /* a line longer than the buffer: count it, drop the rest of it */
+      while (fgetc(fp) != '\n' && !feof(fp)) { g_skip += 0U; }
+    } else {
+      replay_line(dll, g_line);
+    }
+  }
+  return end;
+}
 static void replay(HMODULE dll, const char *path) {
   FILE *fp = fopen(path, "r");
-  int64_t end = -1;
+  int64_t end;
   size_t i;
   check("results file opens", fp != NULL);
-  while (fp != NULL && fgets(g_line, sizeof g_line, fp) != NULL) {
-    if (strncmp(g_line, "END ", 4U) == 0) { end = parse_int(g_line + 4); }
-    else if (strchr(g_line, '\n') == NULL && !feof(fp)) { g_skip++; while (fgetc(fp) != '\n' && !feof(fp)) { } }
-    else { replay_line(dll, g_line); }
-  }
   if (fp == NULL) { return; }
+  end = read_lines(dll, fp);
   (void)fclose(fp);
   (void)printf("replay: %lu lines, %lu f64 same, %lu differences, %lu f32 not replayed, %lu of functions not registered yet, %lu skipped\n",
                (unsigned long)g_total, (unsigned long)g_same, (unsigned long)g_diff, (unsigned long)g_f32, (unsigned long)g_unreg, (unsigned long)g_skip);

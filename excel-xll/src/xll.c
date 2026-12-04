@@ -82,7 +82,7 @@ static _Thread_local Text g_info;
 #define XLL_PARAMS_FIND XLL_PARAMS_PF
 #define XLL_BODY_FIND(F) Bytes t = {{0U}, 0U}; double v[MAX_CELLS] = {0.0}; OptMat m = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0}; const int32_t err = load_text(q, &t); const int32_t rc = err == 0 ? F(t.b, t.n, &m, NULL) : 0; return finish(err, rc, v, err == 0 && rc == RM_MATERIALSOPTICAL_OK ? material_values(&m, v) : 1U);
 #define XLL_PARAMS_PT XLOPER12 *q, double a
-#define XLL_BODY_PT(F) Bytes t = {{0U}, 0U}; double v[MAX_CELLS] = {0.0}; double rows[MAX_ROWS][3] = {{0.0}}; size_t cap = 0U; size_t written = 0U; int32_t err = load_text(q, &t); err = err == 0 ? to_count(a, &cap) : err; err = err == 0 && cap > MAX_ROWS ? xlerrNum : err; const int32_t rc = err == 0 ? F(t.b, t.n, rows, cap, &written, NULL) : 0; return finish(err, rc, v, err == 0 && rc == RM_MATERIALSOPTICAL_OK ? table_values(rows, written, v) : 1U);
+#define XLL_BODY_PT(F) Bytes t = {{0U}, 0U}; double v[MAX_CELLS] = {0.0}; double rows[MAX_ROWS][3] = {{0.0}}; size_t cap = 0U; size_t written = 0U; int32_t err = load_text(q, &t); err = err == 0 ? to_count(a, &cap) : err; err = err == 0 && cap > MAX_ROWS ? xlerrNum : err; const int32_t rc = err == 0 ? F(t.b, t.n, rows, cap, &written, NULL) : 0; return finish(err, rc, v, err == 0 && rc == RM_MATERIALSOPTICAL_OK ? table_values(rows[0], written, v) : 1U);
 #define XLL_PARAMS_MAT double a
 #define XLL_BODY_MAT(F) double v[MAX_CELLS] = {0.0}; OptMat m = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0}; size_t idx = 0U; const int32_t err = to_count(a, &idx); const int32_t rc = err == 0 ? F(idx, &m, NULL) : 0; return finish(err, rc, v, err == 0 && rc == RM_MATERIALSOPTICAL_OK ? material_values(&m, v) : 1U);
 #define XLL_PARAMS_RI XLL_PARAMS_D2
@@ -204,11 +204,11 @@ static size_t material_values(const OptMat *m, double *v) {
   return put_bytes(v, n, x->references, x->references_len);
 }
 /* The row count, then the rows flat. */
-static size_t table_values(const double (*rows)[3], size_t written, double *v) {
+static size_t table_values(const double *flat, size_t written, double *v) {
   const size_t count = written > MAX_ROWS ? MAX_ROWS : written;
   size_t i;
   v[0] = (double)count;
-  for (i = 0U; i < count * 3U; i++) { v[i + 1U] = rows[i / 3U][i % 3U]; }
+  for (i = 0U; i < count * 3U; i++) { v[i + 1U] = flat[i]; }
   return count * 3U + 1U;
 }
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
