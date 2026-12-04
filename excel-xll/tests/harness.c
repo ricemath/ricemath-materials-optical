@@ -141,9 +141,15 @@ static void check_udfs(HMODULE dll) {
   XLOPER12 *r;
   RmMaterialsopticalComplex z = {0.0, 0.0};
   double want = 0.0;
-  const double oscv[4] = {0.3, 1.5, 0.2, 0.1};
-  const double termv[2] = {0.01, -2.0};
-  const double herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
+  double oscv[4] = {0.3, 1.5, 0.2, 0.1};
+  double termv[2] = {0.01, -2.0};
+  double herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
+  void *p4 = oscv;
+  void *p2 = termv;
+  void *p6 = herz;
+  const double(*rows4)[4] = p4;
+  const double(*rows2)[2] = p2;
+  const double(*rows6)[6] = p6;
   load_fn(dll, "xll_brendel_bormann", &osc, sizeof osc);
   load_fn(dll, "xll_cauchy", &terms, sizeof terms);
   load_fn(dll, "xll_conrady", &c4, sizeof c4);
@@ -152,7 +158,7 @@ static void check_udfs(HMODULE dll) {
     return;
   }
   multi(&m, cells, oscv, 4U, 1, 4);
-  (void)rm_materialsoptical_brendel_bormann(2.0, 9.0, 0.5, 0.05, (const double(*)[4])(const void *)oscv, 1U, &z, NULL);
+  (void)rm_materialsoptical_brendel_bormann(2.0, 9.0, 0.5, 0.05, rows4, 1U, &z, NULL);
   r = osc(2.0, 9.0, 0.5, 0.05, &m);
   check("brendel_bormann valid", r->xltype == xltypeMulti && r->val.array.columns == 2 &&
                                      is_num_bits(&r->val.array.lparray[0], z.re) &&
@@ -161,7 +167,7 @@ static void check_udfs(HMODULE dll) {
   multi(&m, cells, oscv, 3U, 1, 3);
   check("brendel_bormann shape", is_err(osc(2.0, 9.0, 0.5, 0.05, &m), xlerrNum));
   multi(&m, cells, termv, 2U, 1, 2);
-  (void)rm_materialsoptical_cauchy(0.55, 1.5, (const double(*)[2])(const void *)termv, 1U, &want, NULL);
+  (void)rm_materialsoptical_cauchy(0.55, 1.5, rows2, 1U, &want, NULL);
   check("cauchy valid", is_num_bits(terms(0.55, 1.5, &m), want));
   check("cauchy invalid", is_err(terms(-1.0, 1.5, &m), xlerrNum));
   cells[1].xltype = xltypeNil;
@@ -172,7 +178,7 @@ static void check_udfs(HMODULE dll) {
   {
     XLOPER12 hc[6];
     multi(&m, hc, herz, 6U, 2, 3);
-    (void)rm_materialsoptical_herzberger(0.55, (const double(*)[6])(const void *)herz, &want, NULL);
+    (void)rm_materialsoptical_herzberger(0.55, rows6, &want, NULL);
     check("herzberger valid", is_num_bits(c6(0.55, &m), want));
     check("herzberger invalid", is_err(c6(-1.0, &m), xlerrNum));
   }

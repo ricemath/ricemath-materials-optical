@@ -137,6 +137,9 @@ static int32_t load_cells(XLOPER12 *arg, Cells *cells) {
   return err;
 }
 
+/* The untyped pointer lets the caller view the flat cells as rows without a cast. */
+static void *cells_ptr(Cells *cells) { return cells->v; }
+
 static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   Cells cells = {{0.0}, 0U};
   RmMaterialsopticalComplex out = {0.0, 0.0};
@@ -148,7 +151,8 @@ static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   if (cells.n % 4U != 0U) {
     return err_result(xlerrNum);
   }
-  rc = fn(a, b, c, d, (const double(*)[4])(const void *)cells.v, cells.n / 4U, &out, NULL);
+  const double(*rows)[4] = cells_ptr(&cells);
+  rc = fn(a, b, c, d, rows, cells.n / 4U, &out, NULL);
   if (rc != RM_MATERIALSOPTICAL_OK) {
     return from_status(rc);
   }
@@ -174,7 +178,8 @@ static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
   if (cells.n % 2U != 0U) {
     return err_result(xlerrNum);
   }
-  rc = fn(a, b, (const double(*)[2])(const void *)cells.v, cells.n / 2U, &out, NULL);
+  const double(*rows)[2] = cells_ptr(&cells);
+  rc = fn(a, b, rows, cells.n / 2U, &out, NULL);
   return rc == RM_MATERIALSOPTICAL_OK ? num_result(out) : from_status(rc);
 }
 
@@ -195,7 +200,8 @@ static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   if (cells.n != 6U) {
     return err_result(xlerrNum);
   }
-  rc = fn(a, (const double(*)[6])(const void *)cells.v, &out, NULL);
+  const double(*rows)[6] = cells_ptr(&cells);
+  rc = fn(a, rows, &out, NULL);
   return rc == RM_MATERIALSOPTICAL_OK ? num_result(out) : from_status(rc);
 }
 
