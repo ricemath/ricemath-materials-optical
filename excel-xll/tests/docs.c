@@ -43,23 +43,23 @@ static int doc_read(void) {
 static void doc_compare(char (*want)[DOC_LINE], size_t count) {
   const char *p = strstr(g_doc, DOC_MARKER);
   size_t i;
-  int same = p != NULL;
+  int equal = p != NULL;
   if (p != NULL) { p = strstr(p, "```text\n"); }
-  same = same && p != NULL;
+  equal = equal && p != NULL;
   if (p != NULL) { p += 8; }
-  for (i = 0U; same && i < count; i++) {
+  for (i = 0U; equal && i < count; i++) {
     const char *eol = strchr(p, '\n');
     char have[DOC_LINE];
     size_t len = eol == NULL ? strlen(p) : (size_t)(eol - p);
     (void)snprintf(have, sizeof have, "%.*s", (int)(len < DOC_LINE - 1U ? len : DOC_LINE - 1U), p);
     if (strcmp(have, want[i]) != 0) {
       (void)printf("DOC differs at example line %u\n  document: %s\n  xll:      %s\n", (unsigned)(i + 1U), have, want[i]);
-      same = 0;
+      equal = 0;
     }
     p = eol == NULL ? p + len : eol + 1;
   }
-  if (same && strncmp(p, "```", 3U) != 0) { (void)printf("DOC has more example lines than the harness\n"); same = 0; }
-  check("document example equals the XLL output", same);
+  if (equal && strncmp(p, "```", 3U) != 0) { (void)printf("DOC has more example lines than the harness\n"); equal = 0; }
+  check("document example equals the XLL output", equal);
 }
 static void doc_check(HMODULE dll) {
   char want[DOC_LINES][DOC_LINE];
