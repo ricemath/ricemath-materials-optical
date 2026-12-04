@@ -23,7 +23,7 @@ end
 %! output = regexp(section{1}, [marker '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
 %! file = fullfile(root, 'matlab', 'examples', 'example.m');
 %! compare_lines(fileread(file), script{1}, 'example script');
-%! actual = evalc('run(file)');
+%! actual = evalc('eval(fileread(file))');
 %! compare_lines(actual, output{1}, 'example output');
 %! [status, names] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
 %! assert(status, 0);
