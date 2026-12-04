@@ -1,6 +1,2 @@
-# Worker notes: demand-a4ce3b46999e43b7a22c63ca4a6d0ee2
-
-- 2026-12-04T21:07:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-04T21:08:59Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-a4ce3b46999e43b7a22c63ca4a6d0ee2.md.
-- 2026-12-04T21:09:59Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-a4ce3b46999e43b7a22c63ca4a6d0ee2.md.
-- 2026-12-04T21:11:00Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-a4ce3b46999e43b7a22c63ca4a6d0ee2.md.
+Plan: add 42 UDF rows to excel-xll/src/udf_list.h (X-macro, shape token), expand them in xll.c with one body macro per shape (direct call of the C export), add excel-xll/tests/replay.c (included by harness.c because the gate compiles harness.c only), and extend harness.c (registration count, header export check, replay call).
+Why: the gate cannot be edited; replay compares every f64 R line bit by bit through GetProcAddress pointers.
