@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): the sub-headers below need windows.h first
 #include <libloaderapi.h>
 #include <minwindef.h>
 
@@ -207,10 +207,7 @@ static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   return rc == RM_MATERIALSOPTICAL_OK ? num_result(out) : from_status(rc);
 }
 
-#define XLL_UDF(shape, name, id, types, args, help, ah) \
-  XLOPER12 *xll_##name(XLL_PARAMS_##shape) { \
-    return XLL_HELPER_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); \
-  }
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return XLL_HELPER_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
 #include "udf_list.h"
 #undef XLL_UDF
 
