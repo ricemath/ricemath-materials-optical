@@ -158,10 +158,8 @@ static void check_udfs(HMODULE dll) {
   double herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
   void *p4 = oscv;
   void *p2 = termv;
-  void *p6 = herz;
   const double(*rows4)[4] = p4;
   const double(*rows2)[2] = p2;
-  const double(*rows6)[6] = p6;
   load_fn(dll, "xll_brendel_bormann", (void *)&osc, sizeof osc);
   load_fn(dll, "xll_cauchy", (void *)&terms, sizeof terms);
   load_fn(dll, "xll_conrady", (void *)&c4, sizeof c4);
@@ -189,6 +187,8 @@ static void check_udfs(HMODULE dll) {
   check("conrady invalid", is_err(c4(-1.0, 1.5, 0.01, 0.001), xlerrNum));
   {
     XLOPER12 hc[6];
+    void *p6 = herz;
+    const double(*rows6)[6] = p6;
     multi(&m, hc, herz, 6U, 2, 3);
     (void)rm_materialsoptical_herzberger(0.55, rows6, &want, NULL);
     check("herzberger valid", is_num_bits(c6(0.55, &m), want));
