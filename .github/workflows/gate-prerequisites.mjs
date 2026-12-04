@@ -30,12 +30,12 @@ function runGate(t, { missingTool, missingTarget, rustupFails = false, missingMo
     if (tool === missingTool) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
-      body = `if [[ "$2" == --version && ( "$1" == fmt || "$1" == clippy ) ]]; then
+      body = missingComponent ? `if [[ "$2" == --version && ( "$1" == fmt || "$1" == clippy ) ]]; then
   [[ "$1" != '${missingComponent ?? ''}' ]]
   exit $?
 fi
 echo 'unexpected cargo invocation' >&2
-exit 73`;
+exit 73` : "echo 'unexpected cargo invocation' >&2\nexit 73";
     } else if (tool === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter(target => target !== missingTarget).map(target => `'${target}'`).join(' ')}`;
     } else if (tool === 'perl' || tool === 'python3') {
