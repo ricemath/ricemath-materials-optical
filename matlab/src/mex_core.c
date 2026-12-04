@@ -8,11 +8,8 @@
 
 #include "ricemath_materialsoptical_mex_table.h"
 
-#define RM_ID "ricemath:materialsoptical:"
 #define RM_MAX_DIMS 16U
-#define RM_MAX_SCALARS 16U
 #define RM_MAX_VEC 32U
-#define RM_MAX_OUT 3U
 
 typedef struct {
     size_t count;         /* elements per broadcast argument */
@@ -23,38 +20,16 @@ typedef struct {
 static void rm_fail(const char *kind, const char *text)
 {
     char id[96];
-    (void)snprintf(id, sizeof id, RM_ID "%s", kind);
+    (void)snprintf(id, sizeof id, "ricemath:materialsoptical:%s", kind);
     mexErrMsgIdAndTxt(id, "%s", text);
 }
 
-static void rm_raise(int32_t status, const RmMaterialsopticalErrorDetail *d)
+static double rm_read(const void *p, int single, size_t i)
 {
-    const char *name = rm_materialsoptical_error_kind_name(status);
-    char text[192];
-    (void)snprintf(text, sizeof text, "%.31s: %.127s", d->field, d->reason);
-    rm_fail(name != NULL ? name : "unknown_error", text);
-}
-
-static double rm_read(const mxArray *a, size_t i)
-{
-    if (mxIsSingle(a)) {
-        const float *p = (const float *)mxGetData(a);
-        return (double)p[i];
-    }
-    const double *q = (const double *)mxGetData(a);
-    return q[i];
-}
-
-static double rm_read_imag(const mxArray *a, size_t i)
-{
-    const void *im = mxGetImagData(a);
-    if (im == NULL) {
+    if (p == NULL) {
         return 0.0;
     }
-    if (mxIsSingle(a)) {
-        return (double)((const float *)im)[i];
-    }
-    return ((const double *)im)[i];
+    return single != 0 ? (double)((const float *)p)[i] : ((const double *)p)[i];
 }
 
 static void rm_put(void *p, int single, size_t i, double x)
@@ -72,7 +47,6 @@ static RmShape rm_scan(const RmEntry *e, int nargs, const mxArray *args[])
     const size_t nk = strlen(e->kinds);
     if (nargs < 0 || (size_t)nargs != nk) {
         rm_fail("invalid_input", "wrong number of arguments");
-        return sh;
     }
     for (size_t i = 0; i < nk; i++) {
         const mxArray *a = args[i];
@@ -101,61 +75,36 @@ static mxArray *rm_make(const RmEntry *e, const RmShape *sh)
         nd = mxGetNumberOfDimensions(sh->shape);
         if (nd > RM_MAX_DIMS) {
             rm_fail("invalid_input", "too many dimensions");
-            return NULL;
         }
         (void)memcpy(dims, mxGetDimensions(sh->shape), nd * sizeof(mwSize));
     }
     if (e->nout > 1U) {
-        if (sh->shape == NULL) {
-            dims[1] = (mwSize)e->nout;
-        } else {
-            dims[nd] = (mwSize)e->nout;
-            nd++;
-        }
+        nd = sh->shape == NULL ? nd : nd + 1U;
+        dims[nd - 1U] = (mwSize)e->nout;
     }
     return mxCreateNumericArray(nd, dims, sh->single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
                                 e->cplx != 0 ? mxCOMPLEX : mxREAL);
 }
 
-static void rm_gather(const RmEntry *e, const mxArray *args[], size_t k, double *s)
+static void rm_gather(const RmEntry *e, const mxArray *args[], size_t k, double *s, double *v)
 {
     size_t pos = 0;
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         const mxArray *a = args[i];
+        const int sg = mxIsSingle(a) ? 1 : 0;
         const size_t at = mxGetNumberOfElements(a) == 1U ? 0U : k;
         if (e->kinds[i] == 'v') {
+            for (size_t j = 0; j < e->veclen && j < RM_MAX_VEC; j++) {
+                v[j] = rm_read(mxGetData(a), sg, j);
+            }
             continue;
         }
-        s[pos] = rm_read(a, at);
+        s[pos] = rm_read(mxGetData(a), sg, at);
         pos++;
         if (e->kinds[i] == 'c') {
-            s[pos] = rm_read_imag(a, at);
+            s[pos] = rm_read(mxGetImagData(a), sg, at);
             pos++;
         }
-    }
-}
-
-static void rm_vector(const RmEntry *e, const mxArray *args[], double *v)
-{
-    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
-        if (e->kinds[i] == 'v') {
-            for (size_t j = 0; j < e->veclen && j < RM_MAX_VEC; j++) {
-                v[j] = rm_read(args[i], j);
-            }
-        }
-    }
-}
-
-static void rm_store(mxArray *out, const RmEntry *e, size_t count, size_t k, const double *o)
-{
-    void *re = mxGetData(out);
-    if (e->cplx != 0) {
-        rm_put(re, mxIsSingle(out) ? 1 : 0, k, o[0]);
-        rm_put(mxGetImagData(out), mxIsSingle(out) ? 1 : 0, k, o[1]);
-        return;
-    }
-    for (size_t j = 0; j < e->nout; j++) {
-        rm_put(re, mxIsSingle(out) ? 1 : 0, k + j * count, o[j]);
     }
 }
 
@@ -163,34 +112,29 @@ static void rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *
 {
     const RmShape sh = rm_scan(e, nargs, args);
     mxArray *out = rm_make(e, &sh);
-    double s[RM_MAX_SCALARS] = {0};
+    double s[16] = {0};
     double v[RM_MAX_VEC] = {0};
-    double o[RM_MAX_OUT] = {0};
-    if (out == NULL) {
-        return;
-    }
-    rm_vector(e, args, v);
+    double o[3] = {0};
     for (size_t k = 0; k < sh.count; k++) {
         RmMaterialsopticalErrorDetail d;
         (void)memset(&d, 0, sizeof d);
-        rm_gather(e, args, k, s);
+        rm_gather(e, args, k, s, v);
         const int32_t status = e->fn(sh.single, s, v, o, &d);
         if (status != 0) {
-            rm_raise(status, &d);
-            return;
+            const char *kind = rm_materialsoptical_error_kind_name(status);
+            char text[192];
+            (void)snprintf(text, sizeof text, "%.31s: %.127s", d.field, d.reason);
+            rm_fail(kind != NULL ? kind : "unknown_error", text);
         }
-        rm_store(out, e, sh.count, k, o);
+        if (e->cplx != 0) {
+            rm_put(mxGetData(out), sh.single, k, o[0]);
+            rm_put(mxGetImagData(out), sh.single, k, o[1]);
+        }
+        for (size_t j = 0; e->cplx == 0 && j < e->nout; j++) {
+            rm_put(mxGetData(out), sh.single, k + j * sh.count, o[j]);
+        }
     }
     plhs[0] = out;
-}
-
-static void rm_functions(mxArray *plhs[])
-{
-    mxArray *list = mxCreateCellMatrix(1, (mwSize)RM_TABLE_LEN);
-    for (size_t i = 0; i < RM_TABLE_LEN; i++) {
-        mxSetCell(list, (mwIndex)i, mxCreateString(rm_table[i].name));
-    }
-    plhs[0] = list;
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
@@ -199,21 +143,20 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     (void)nlhs;
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, (mwSize)sizeof name) != 0) {
         rm_fail("invalid_input", "the first argument is a function name");
-        return;
-    }
-    if (strcmp(name, "version") == 0) {
+    } else if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_materialsoptical_version());
-        return;
-    }
-    if (strcmp(name, "functions") == 0) {
-        rm_functions(plhs);
-        return;
-    }
-    for (size_t i = 0; i < RM_TABLE_LEN; i++) {
-        if (strcmp(rm_table[i].name, name) == 0) {
-            rm_run(&rm_table[i], nrhs - 1, prhs + 1, plhs);
-            return;
+    } else if (strcmp(name, "functions") == 0) {
+        plhs[0] = mxCreateCellMatrix(1, (mwSize)RM_TABLE_LEN);
+        for (size_t i = 0; i < RM_TABLE_LEN; i++) {
+            mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_table[i].name));
         }
+    } else {
+        for (size_t i = 0; i < RM_TABLE_LEN; i++) {
+            if (strcmp(rm_table[i].name, name) == 0) {
+                rm_run(&rm_table[i], nrhs - 1, prhs + 1, plhs);
+                return;
+            }
+        }
+        rm_fail("invalid_input", "unknown function");
     }
-    rm_fail("invalid_input", "unknown function");
 }
