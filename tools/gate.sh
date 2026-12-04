@@ -356,8 +356,8 @@ fi
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 xll_skip() {
-  if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "SKIPPED: $XLL_CC missing"; return 0; fi
-  if ! ls "$(rustc --print target-libdir --target "$XLL_TARGET" 2>/dev/null)"/libcore-*.rlib >/dev/null 2>&1; then echo "SKIPPED: Rust target $XLL_TARGET missing"; return 0; fi
+  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC missing"; return 0; }
+  ls "$(rustc --print target-libdir --target "$XLL_TARGET" 2>/dev/null)"/libcore-*.rlib >/dev/null 2>&1 || { echo "SKIPPED: Rust target $XLL_TARGET missing"; return 0; }
   return 1
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
@@ -383,9 +383,7 @@ step "XLL: clang-tidy and cppcheck"
 if xll_skip; then :; else
   MINGW_INC="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"
   if command -v clang-tidy >/dev/null 2>&1; then
-    for f in excel-xll/src/xll.c excel-xll/tests/harness.c; do
-      clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
-    done
+    for f in excel-xll/src/xll.c excel-xll/tests/harness.c; do clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src; done
   else echo "SKIPPED: clang-tidy missing"; fi
   if command -v cppcheck >/dev/null 2>&1; then
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -D_Thread_local= -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c

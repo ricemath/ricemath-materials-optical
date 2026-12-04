@@ -30,16 +30,12 @@ static _Thread_local Text g_info;
 /* Shapes: parameter list and call of each helper. */
 #define XLL_PARAMS_OSC double a, double b, double c, double d, XLOPER12 *q
 #define XLL_CALL_OSC a, b, c, d, q
-#define XLL_HELPER_OSC shape_osc
 #define XLL_PARAMS_TERMS double a, double b, XLOPER12 *q
 #define XLL_CALL_TERMS a, b, q
-#define XLL_HELPER_TERMS shape_terms
 #define XLL_PARAMS_C4 double a, double b, double c, double d
 #define XLL_CALL_C4 a, b, c, d
-#define XLL_HELPER_C4 shape_c4
 #define XLL_PARAMS_C6 double a, XLOPER12 *q
 #define XLL_CALL_C6 a, q
-#define XLL_HELPER_C6 shape_c6
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
 #include "udf_list.h"
 #undef XLL_UDF
@@ -50,15 +46,13 @@ XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 static XLOPER12 *num_result(int32_t rc, double value) {
   const uint32_t kind = (uint32_t)rc & 0xFFU;
   if (rc != RM_MATERIALSOPTICAL_OK) { return ERR(kind == RM_MATERIALSOPTICAL_INVALID_INPUT || kind == RM_MATERIALSOPTICAL_NO_VALUE ? xlerrNum : xlerrValue); }
-  g_out.xltype = xltypeNum;
-  g_out.val.num = value;
+  g_out.xltype = xltypeNum; g_out.val.num = value;
   return &g_out;
 }
 static void free_oper(XLOPER12 *oper) {
   XLOPER12 *args[1] = {oper};
   XLOPER12 scratch;
-  (void)memset(&scratch, 0, sizeof scratch);
-  (void)g_excel12(xlFree, 1, args, &scratch);
+  (void)memset(&scratch, 0, sizeof scratch); (void)g_excel12(xlFree, 1, args, &scratch);
 }
 /* Coerce an argument to xltypeMulti and read it row by row; 0 or an error code. */
 static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
@@ -68,10 +62,8 @@ static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
   int32_t err = xlerrValue;
   cells->n = 0U;
   if (g_excel12 == NULL || arg == NULL) { return err; }
-  (void)memset(&want, 0, sizeof want);
-  (void)memset(&res, 0, sizeof res);
-  want.xltype = xltypeInt;
-  want.val.w = (int32_t)xltypeMulti;
+  (void)memset(&want, 0, sizeof want); (void)memset(&res, 0, sizeof res);
+  want.xltype = xltypeInt; want.val.w = (int32_t)xltypeMulti;
   if (g_excel12(xlCoerce, 2, ops, &res) != xlretSuccess) { return err; }
   if ((res.xltype & xltypeMask) == xltypeMulti && res.val.array.rows >= 0 && res.val.array.columns >= 0 && res.val.array.lparray != NULL) {
     const size_t count = (size_t)res.val.array.rows * (size_t)res.val.array.columns;
@@ -99,12 +91,8 @@ static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   XLOPER12 *res = err != 0 ? ERR(err) : num_result(rc, out.re);
   if (err != 0 || rc != RM_MATERIALSOPTICAL_OK) { return res; }
   g_cells[0] = *res;
-  g_cells[1].xltype = xltypeNum;
-  g_cells[1].val.num = out.im;
-  g_out.xltype = xltypeMulti;
-  g_out.val.array.lparray = g_cells;
-  g_out.val.array.rows = 1;
-  g_out.val.array.columns = 2;
+  g_cells[1].xltype = xltypeNum; g_cells[1].val.num = out.im;
+  g_out.xltype = xltypeMulti; g_out.val.array.lparray = g_cells; g_out.val.array.rows = 1; g_out.val.array.columns = 2;
   return &g_out;
 }
 static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
@@ -128,7 +116,7 @@ static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   const int32_t rc = err == 0 && cells.n == 6U ? fn(a, rows, &out, NULL) : 0;
   return err != 0 || cells.n != 6U ? ERR(err != 0 ? err : xlerrNum) : num_result(rc, out);
 }
-#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return XLL_HELPER_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return shape_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
 #include "udf_list.h"
 #undef XLL_UDF
 static const UdfRow k_rows[] = {
@@ -140,8 +128,7 @@ static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
   size_t i;
   for (i = 0U; i < len && i < TEXT_CHARS; i++) { text->s[i + 1U] = (XCHAR)(unsigned char)s[i]; }
   text->s[0] = (XCHAR)i;
-  oper->xltype = xltypeStr;
-  oper->val.str = text->s;
+  oper->xltype = xltypeStr; oper->val.str = text->s;
 }
 static void set_cstr(XLOPER12 *oper, Text *text, const char *s) { set_text(oper, text, s, strlen(s)); }
 static void register_row(const UdfRow *row, const XLOPER12 *dll) {
@@ -153,25 +140,19 @@ static void register_row(const UdfRow *row, const XLOPER12 *dll) {
   size_t n = FIXED_OPERS;
   size_t i;
   const char *p = row->arg_help;
-  (void)memset(ops, 0, sizeof ops);
-  (void)memset(texts, 0, sizeof texts);
-  (void)memset(&res, 0, sizeof res);
+  (void)memset(ops, 0, sizeof ops); (void)memset(texts, 0, sizeof texts); (void)memset(&res, 0, sizeof res);
   (void)strncat(fname, row->id, 200U);
   ops[0] = *dll;
-  set_cstr(&ops[1], &texts[1], row->proc);
-  set_cstr(&ops[2], &texts[2], row->types);
-  set_cstr(&ops[3], &texts[3], fname);
-  set_cstr(&ops[4], &texts[4], row->args);
-  ops[5].xltype = xltypeNum;
-  ops[5].val.num = 1.0;
+  set_cstr(&ops[1], &texts[1], row->proc); set_cstr(&ops[2], &texts[2], row->types);
+  set_cstr(&ops[3], &texts[3], fname); set_cstr(&ops[4], &texts[4], row->args);
+  ops[5].xltype = xltypeNum; ops[5].val.num = 1.0;
   set_cstr(&ops[6], &texts[6], k_category);
-  ops[7].xltype = ops[8].xltype = xltypeMissing;
+  ops[7].xltype = xltypeMissing; ops[8].xltype = xltypeMissing;
   set_cstr(&ops[9], &texts[9], row->help);
   for (; *p != '\0' && n < MAX_OPERS; n++) {
     size_t len = 0U;
     while (len < TEXT_CHARS && p[len] != '\0' && p[len] != '|') { len++; }
-    set_text(&ops[n], &texts[n], p, len);
-    p += len + (p[len] == '|' ? 1U : 0U);
+    set_text(&ops[n], &texts[n], p, len); p += len + (p[len] == '|' ? 1U : 0U);
   }
   for (i = 0U; i < n; i++) { ptrs[i] = &ops[i]; }
   if (g_excel12((int)xlfRegister, (int)n, ptrs, &res) == xlretSuccess) { free_oper(&res); }
@@ -182,12 +163,10 @@ int xlAutoOpen(void) {
   XLOPER12 dll;
   size_t i;
   if (proc == NULL) { return 0; }
-  (void)memcpy((void *)&g_excel12, (const void *)&proc, sizeof g_excel12);
-  (void)memset(&dll, 0, sizeof dll);
+  (void)memcpy((void *)&g_excel12, (const void *)&proc, sizeof g_excel12); (void)memset(&dll, 0, sizeof dll);
   if (g_excel12(xlGetName, 0, NULL, &dll) != xlretSuccess) { return 0; }
   for (i = 0U; i < sizeof k_rows / sizeof k_rows[0]; i++) { register_row(&k_rows[i], &dll); }
-  free_oper(&dll);
-  return 1;
+  free_oper(&dll); return 1;
 }
 int xlAutoClose(void) { return 1; }
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
