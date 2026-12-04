@@ -180,7 +180,7 @@ static void check_udfs(HMODULE dll) {
   (void)rm_materialsoptical_cauchy(0.55, 1.5, rows2, 1U, &want, NULL);
   check("cauchy valid", is_num_bits(terms(0.55, 1.5, &m), want));
   check("cauchy invalid", is_err(terms(-1.0, 1.5, &m), xlerrNum));
-  cells[1].xltype = xltypeNil;
+  m.val.array.lparray[1].xltype = xltypeNil;
   check("cauchy non-number cell", is_err(terms(0.55, 1.5, &m), xlerrValue));
   (void)rm_materialsoptical_conrady(0.55, 1.5, 0.01, 0.001, &want, NULL);
   check("conrady valid", is_num_bits(c4(0.55, 1.5, 0.01, 0.001), want));

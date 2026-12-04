@@ -60,7 +60,7 @@ typedef int32_t (*C6Fn)(double, const double (*)[6], double *, RmMaterialsoptica
 
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
-XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 
 static XLOPER12 *err_result(int32_t code) {
   g_out.xltype = xltypeErr;
@@ -140,6 +140,7 @@ static int32_t load_cells(XLOPER12 *arg, Cells *cells) {
 }
 
 /* The untyped pointer lets the caller view the flat cells as rows without a cast. */
+// cppcheck-suppress constParameterPointer ; the writable void pointer avoids a const array cast
 static void *cells_ptr(Cells *cells) { return cells->v; }
 
 static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
@@ -315,10 +316,10 @@ int xlAutoOpen(void) {
 
 int xlAutoClose(void) { return 1; }
 
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
-  const char name[] = "ricemath matoptical";
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
+  const char *const name = "ricemath matoptical";
   if (action != NULL && (action->xltype & xltypeMask) == xltypeNum && (int32_t)action->val.num == 1) {
-    set_text(&g_out, &g_info, name, bounded_len(name, sizeof name));
+    set_text(&g_out, &g_info, name, bounded_len(name, TEXT_CHARS));
     return &g_out;
   }
   return err_result(xlerrValue);
