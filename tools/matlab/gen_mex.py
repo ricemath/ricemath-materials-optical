@@ -310,11 +310,13 @@ def _shape(e: Entry) -> list[str]:
 def wrapper(e: Entry, notice: str) -> str:
     """Text of one wrapper function file."""
     ins, name = ", ".join(e["ins"]), e["name"]
+    call = f"ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins})"
     lines = [
-        f"function out = {name}({ins})",
+        f"function [out, err] = {name}({ins})",
         f"% {name.upper()} {e['doc']}",
         "%",
         f"%   out = ricemath.materialsoptical.{name}({ins})",
+        f"%   [out, err] = ricemath.materialsoptical.{name}({ins})",
         "%",
         "% Inputs:",
     ]
@@ -326,12 +328,19 @@ def wrapper(e: Entry, notice: str) -> str:
         "%",
         "% Outputs:",
         *_shape(e),
+        "%   err - [] on success; on a C status, out is [] and err holds status,",
+        "%   kind_name, message and the set fields of the detail.",
         "%",
         "% Errors:",
-        "%   ricemath:materialsoptical:<kind name> with the error detail text.",
+        "%   One output throws ricemath:materialsoptical:<kind name>.",
+        "%   The message uses the Rust display words. Two outputs do not throw.",
         "%",
         f"% {notice}",
-        f"out = ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins});",
+        "if nargout > 1",
+        f"    [out, err] = {call};",
+        "else",
+        f"    out = {call};",
+        "end",
         "end",
         "",
     ]
