@@ -20,15 +20,11 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex \
 In Octave, add the checkout paths, then build and install a package:
 
 ```matlab
-root = pwd();
-addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-        fullfile(root, 'target', 'matlab'));
-addpath(fullfile(root, 'matlab', 'pkg'));
-out_dir = tempname();
-archive = build_pkg(out_dir, which('ricemath_materialsoptical_mex'));
+addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath('matlab/pkg');
+archive = build_pkg(tempname(), which('ricemath_materialsoptical_mex'));
 pkg('install', '-local', archive);
-rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-        fullfile(root, 'target', 'matlab'));
+rmpath('matlab/src', 'matlab/generated', 'target/matlab');
 clear ricemath_materialsoptical_mex;
 pkg('load', 'ricemath-materialsoptical');
 ricemath.materialsoptical.photon_energy_ev(1)
