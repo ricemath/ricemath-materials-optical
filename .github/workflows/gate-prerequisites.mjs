@@ -118,3 +118,102 @@ test('Given the gate source, then only repository file guards can skip steps', (
   assert.doesNotMatch(source, /\bhave(?:_go)?\b/);
   assert.match(source, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
 });
+
+const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"\n';
+function checkRelease(t, change = () => {}) {
+  assert.ok(source.includes(releaseStep), 'gate must contain the release files step');
+  const root = sandbox(t);
+  const files = {
+    citation: readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8'),
+    zenodo: readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'),
+  };
+  change(files);
+  writeFileSync(join(root, 'CITATION.cff'), files.citation);
+  writeFileSync(join(root, '.zenodo.json'), files.zenodo);
+  const body = source.split(releaseStep)[1].split('\nstep "')[0];
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${body}`], {
+    cwd: root, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+test('Given the real release files, when the release step runs, then blank owner fields pass', t => {
+  const result = checkRelease(t);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'publication_date', 'orcid']) {
+  test(`Given filled Zenodo ${field}, when the release step runs, then it fails`, t => {
+    const result = checkRelease(t, files => {
+      const metadata = JSON.parse(files.zenodo);
+      if (field === 'orcid') metadata.creators.push({ name: 'Test', orcid: 'filled' });
+      else metadata[field] = 'filled';
+      files.zenodo = JSON.stringify(metadata);
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`Given filled citation ${field}, when the release step runs, then it fails`, t => {
+    const result = checkRelease(t, files => {
+      if (field === 'orcid') files.citation = files.citation.replace('    given-names: "Kevin J."', '    given-names: "Kevin J."\n    orcid: "filled"');
+      else files.citation = `${field}: "filled"\n${files.citation}`;
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('Given explicitly empty citation owner fields, when the release step runs, then it passes', t => {
+  const result = checkRelease(t, files => {
+    files.citation = `doi: ""\ndate-released: ""\n${files.citation}`.replace('    given-names: "Kevin J."', '    given-names: "Kevin J."\n    orcid: ""');
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, change] of [
+  ['invalid JSON', files => { files.zenodo = '{'; }],
+  ['mismatched title', files => { files.zenodo = files.zenodo.replace('ricemath-materials-optical', 'different'); }],
+  ['wrong Zenodo license', files => { files.zenodo = files.zenodo.replace('MIT OR Apache-2.0', 'MIT'); }],
+  ['wrong citation license', files => { files.citation = files.citation.replace('MIT OR Apache-2.0', 'MIT'); }],
+  ['wrong CFF version', files => { files.citation = files.citation.replace('1.2.0', '1.1.0'); }],
+  ['missing title', files => { files.citation = files.citation.replace(/^title:.*\n/m, ''); }],
+  ['missing Zenodo owner field', files => {
+    const metadata = JSON.parse(files.zenodo);
+    delete metadata.doi;
+    files.zenodo = JSON.stringify(metadata);
+  }],
+]) {
+  test(`Given ${name}, when the release step runs, then it fails`, t => {
+    const result = checkRelease(t, change);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('Given CI, when pushes or pull requests run, then pinned actions prepare and run the gate', t => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  const commands = [...workflow.matchAll(/^      - run: (.*)$/gm)].map(match => match[1]);
+  assert.deepEqual(commands, [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+});
