@@ -93,7 +93,7 @@ static void check_udfs(HMODULE dll) {
   double oscv[4] = {0.3, 1.5, 0.2, 0.1};
   double termv[2] = {0.01, -2.0};
   double herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
-  void *p[3] = {oscv, termv, herz};
+  void *const p[3] = {oscv, termv, herz};
   const double(*rows4)[4] = p[0]; const double(*rows2)[2] = p[1]; const double(*rows6)[6] = p[2];
   load_fn(dll, "xll_brendel_bormann", (void *)&osc); load_fn(dll, "xll_cauchy", (void *)&terms);
   load_fn(dll, "xll_conrady", (void *)&c4); load_fn(dll, "xll_herzberger", (void *)&c6);
