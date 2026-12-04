@@ -115,7 +115,7 @@ await test("Given lint suppressions, when checked, then malformed comments name 
     "// eslint-disable-next-line rule",
     "/* eslint-disable */",
   ]) {
-    const script: string = `from pathlib import Path
+    const script: string = String.raw`from pathlib import Path
 class Source:
     suffix = ".ts"
     def read_text(self): return ${JSON.stringify(comment)}
