@@ -27,6 +27,7 @@ typedef struct {
   const char *proc, *id, *types, *args, *help, *arg_help;
 } UdfRow;
 
+static const char *const k_category = "ricemath matoptical";
 static Excel12Fn g_excel12;
 static _Thread_local XLOPER12 g_out;
 static _Thread_local XLOPER12 g_cells[2];
@@ -266,7 +267,7 @@ static void register_row(const UdfRow *row, const XLOPER12 *dll) {
   set_cstr(&ops[4], &texts[4], row->args);
   ops[5].xltype = xltypeNum;
   ops[5].val.num = 1.0;
-  set_cstr(&ops[6], &texts[6], "ricemath matoptical");
+  set_cstr(&ops[6], &texts[6], k_category);
   set_missing(&ops[7]);
   set_missing(&ops[8]);
   set_cstr(&ops[9], &texts[9], row->help);
@@ -317,9 +318,8 @@ int xlAutoOpen(void) {
 int xlAutoClose(void) { return 1; }
 
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
-  const char *const name = "ricemath matoptical";
   if (action != NULL && (action->xltype & xltypeMask) == xltypeNum && (int32_t)action->val.num == 1) {
-    set_text(&g_out, &g_info, name, bounded_len(name, TEXT_CHARS));
+    set_cstr(&g_out, &g_info, k_category);
     return &g_out;
   }
   return err_result(xlerrValue);
