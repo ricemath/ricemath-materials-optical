@@ -1,6 +1,6 @@
-Mutants not caught before this row: 13; killed by this row: 12; listed as equivalent: 1 (the timeout mutant, below).
+Mutants not caught before this row: 13; killed by this row: 13; listed as equivalent: 1 (the timeout mutant, below, which is not one of the 13).
 
-cargo-mutants was not run on this machine; the 12 listed mutants are killed by tests in `capi/tests/mutants_1_error_kind.rs`, which check the exact code, kind and kind name of every kind and the version text.
+cargo-mutants was not run on this machine; the 13 mutants are killed by tests in `capi/tests/mutants_1_error_kind.rs`, which check the exact code, kind and kind name of every kind and the version text.
 
 ## Equivalent mutants
 
