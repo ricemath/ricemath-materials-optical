@@ -61,8 +61,7 @@ export function herzberger(lambda: number, c: number[][]): number {
   return call(() => engine().f64.herzberger(lambda, ...c.flat()));
 }
 
-/**
- * Cauchy index and wavelength derivatives.
+/** Cauchy index and wavelength derivatives.
  * @customfunction CAUCHY_DERIVATIVES
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param a Dimensionless constant coefficient, finite.
@@ -75,9 +74,7 @@ export function cauchy_derivatives(lambda: number, a: number, terms: number[][])
     return [[v.n, v.dn, v.d2n]];
   });
 }
-
-/**
- * Conrady index and wavelength derivatives.
+/** Conrady index and wavelength derivatives.
  * @customfunction CONRADY_DERIVATIVES
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param a Dimensionless constant coefficient, finite.
@@ -91,9 +88,7 @@ export function conrady_derivatives(lambda: number, a: number, b: number, c: num
     return [[v.n, v.dn, v.d2n]];
   });
 }
-
-/**
- * Herzberger index and wavelength derivatives.
+/** Herzberger index and wavelength derivatives.
  * @customfunction HERZBERGER_DERIVATIVES
  * @param lambda Wavelength in micrometres, finite and positive.
  * @param c Six finite coefficients; units match lambda in micrometres.
@@ -105,9 +100,7 @@ export function herzberger_derivatives(lambda: number, c: number[][]): number[][
     return [[v.n, v.dn, v.d2n]];
   });
 }
-
-/**
- * Group index.
+/** Group index.
  * @customfunction GROUP_INDEX
  * @param lambda Wavelength in micrometres, finite and positive.
  * @param n Dimensionless refractive index, finite and positive.
@@ -117,9 +110,7 @@ export function herzberger_derivatives(lambda: number, c: number[][]): number[][
 export function group_index(lambda: number, n: number, dn_dlambda: number): number {
   return call(() => engine().f64.groupIndex(lambda, n, dn_dlambda));
 }
-
-/**
- * Group velocity dispersion.
+/** Group velocity dispersion.
  * @customfunction GROUP_VELOCITY_DISPERSION
  * @param lambda Wavelength in micrometres, finite and positive.
  * @param d2n_dlambda2 Second derivative in inverse square micrometres, finite.
@@ -128,9 +119,7 @@ export function group_index(lambda: number, n: number, dn_dlambda: number): numb
 export function group_velocity_dispersion(lambda: number, d2n_dlambda2: number): number {
   return call(() => engine().f64.groupVelocityDispersion(lambda, d2n_dlambda2));
 }
-
-/**
- * Dispersion parameter.
+/** Dispersion parameter.
  * @customfunction DISPERSION_PARAMETER
  * @param lambda Wavelength in micrometres, finite and positive.
  * @param d2n_dlambda2 Second derivative in inverse square micrometres, finite.
@@ -139,9 +128,7 @@ export function group_velocity_dispersion(lambda: number, d2n_dlambda2: number):
 export function dispersion_parameter(lambda: number, d2n_dlambda2: number): number {
   return call(() => engine().f64.dispersionParameter(lambda, d2n_dlambda2));
 }
-
-/**
- * Abbe number.
+/** Abbe number.
  * @customfunction ABBE_NUMBER
  * @param n_d Dimensionless index at the d line, finite and positive.
  * @param n_f Dimensionless index at the f line, finite and positive.
@@ -151,9 +138,7 @@ export function dispersion_parameter(lambda: number, d2n_dlambda2: number): numb
 export function abbe_number(n_d: number, n_f: number, n_c: number): number {
   return call(() => engine().f64.abbeNumber(n_d, n_f, n_c));
 }
-
-/**
- * Gas refractive index.
+/** Gas refractive index.
  * @customfunction GAS
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param a Dimensionless constant coefficient, finite.
@@ -163,9 +148,7 @@ export function abbe_number(n_d: number, n_f: number, n_c: number): number {
 export function gas(lambda: number, a: number, terms: number[][]): number {
   return call(() => engine().f64.gas(lambda, a, ...terms));
 }
-
-/**
- * Gas index and wavelength derivatives.
+/** Gas index and wavelength derivatives.
  * @customfunction GAS_DERIVATIVES
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param a Dimensionless constant coefficient, finite.
@@ -178,9 +161,7 @@ export function gas_derivatives(lambda: number, a: number, terms: number[][]): n
     return [[v.n, v.dn, v.d2n]];
   });
 }
-
-/**
- * Retro refractive index.
+/** Retro refractive index.
  * @customfunction RETRO
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param c 4 finite coefficients, row by row; units match lambda.
@@ -189,9 +170,7 @@ export function gas_derivatives(lambda: number, a: number, terms: number[][]): n
 export function retro(lambda: number, c: number[][]): number {
   return call(() => engine().f64.retro(lambda, ...c.flat()));
 }
-
-/**
- * Retro index and wavelength derivatives.
+/** Retro index and wavelength derivatives.
  * @customfunction RETRO_DERIVATIVES
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param c 4 finite coefficients, row by row; units match lambda.
@@ -203,9 +182,7 @@ export function retro_derivatives(lambda: number, c: number[][]): number[][] {
     return [[v.n, v.dn, v.d2n]];
   });
 }
-
-/**
- * Exotic refractive index.
+/** Exotic refractive index.
  * @customfunction EXOTIC
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param c 6 finite coefficients, row by row; units match lambda.
@@ -214,9 +191,7 @@ export function retro_derivatives(lambda: number, c: number[][]): number[][] {
 export function exotic(lambda: number, c: number[][]): number {
   return call(() => engine().f64.exotic(lambda, ...c.flat()));
 }
-
-/**
- * Exotic index and wavelength derivatives.
+/** Exotic index and wavelength derivatives.
  * @customfunction EXOTIC_DERIVATIVES
  * @param lambda Wavelength in the coefficient unit, finite and positive.
  * @param c 6 finite coefficients, row by row; units match lambda.
@@ -228,9 +203,7 @@ export function exotic_derivatives(lambda: number, c: number[][]): number[][] {
     return [[v.n, v.dn, v.d2n]];
   });
 }
-
-/**
- * Read the first formula entry from the YAML subset.
+/** Read the first formula entry from the YAML subset.
  * @customfunction PARSE_FORMULA
  * @param text YAML text: formula 1 to 9, positive increasing range, 1 to 17 finite coefficients.
  * @returns One row [formula, lo, hi, C1 through C17, count, references]; range in micrometres.
@@ -249,9 +222,7 @@ export function parse_formula(text: string): (number | string)[][] {
     ];
   });
 }
-
-/**
- * Read the first tabulated n or nk item from the YAML subset.
+/** Read the first tabulated n or nk item from the YAML subset.
  * @customfunction PARSE_TABULATED
  * @param text YAML text with finite rows and strictly increasing wavelengths.
  * @param out Output row capacity, finite whole number from 0 to 33554431.
@@ -271,9 +242,7 @@ export function parse_tabulated(text: string, out: number): number[][] {
     return [[v.count, ...v.rows.flatMap((r) => [r.lambda, r.n, r.k])]];
   });
 }
-
-/**
- * Convert relative permittivity to refractive index and extinction.
+/** Convert relative permittivity to refractive index and extinction.
  * @customfunction NK_FROM_PERMITTIVITY
  * @param eps Two dimensionless components [re, im], finite; im nonnegative.
  * @returns One dimensionless row [n, k].
@@ -292,9 +261,7 @@ export function nk_from_permittivity(eps: number[][]): number[][] {
     return [[v.n, v.k]];
   });
 }
-
-/**
- * Convert refractive index and extinction to relative permittivity.
+/** Convert refractive index and extinction to relative permittivity.
  * @customfunction PERMITTIVITY_FROM_NK
  * @param n Dimensionless n, finite and nonnegative.
  * @param k Dimensionless k, finite and nonnegative.
@@ -306,9 +273,7 @@ export function permittivity_from_nk(n: number, k: number): number[][] {
     return [[v.re, v.im]];
   });
 }
-
-/**
- * Absorption coefficient.
+/** Absorption coefficient.
  * @customfunction ABSORPTION_COEFFICIENT
  * @param k Dimensionless extinction coefficient, finite and nonnegative.
  * @param lambda Wavelength in the coefficient unit, finite and positive.
@@ -317,9 +282,7 @@ export function permittivity_from_nk(n: number, k: number): number[][] {
 export function absorption_coefficient(k: number, lambda: number): number {
   return call(() => engine().f64.absorptionCoefficient(k, lambda));
 }
-
-/**
- * Photon energy ev.
+/** Photon energy ev.
  * @customfunction PHOTON_ENERGY_EV
  * @param lambda_um Vacuum wavelength in micrometres, finite and positive.
  * @returns Photon energy in eV.
@@ -327,9 +290,7 @@ export function absorption_coefficient(k: number, lambda: number): number {
 export function photon_energy_ev(lambda_um: number): number {
   return call(() => engine().f64.photonEnergyEv(lambda_um));
 }
-
-/**
- * Wavelength um.
+/** Wavelength um.
  * @customfunction WAVELENGTH_UM
  * @param energy_ev Photon energy in eV, finite and positive.
  * @returns Vacuum wavelength in micrometres.
@@ -337,9 +298,7 @@ export function photon_energy_ev(lambda_um: number): number {
 export function wavelength_um(energy_ev: number): number {
   return call(() => engine().f64.wavelengthUm(energy_ev));
 }
-
-/**
- * Extinction coefficient.
+/** Extinction coefficient.
  * @customfunction EXTINCTION_COEFFICIENT
  * @param alpha Absorption in inverse wavelength units, finite and nonnegative.
  * @param lambda Wavelength in the coefficient unit, finite and positive.
