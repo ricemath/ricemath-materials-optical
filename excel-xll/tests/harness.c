@@ -1,6 +1,4 @@
 /* Console harness: a stand-in for the Excel callback, loads the XLL, checks the registration and the UDFs. */
-#include <stddef.h>
-#include <corecrt.h> // NOLINT(misc-include-cleaner): clang-tidy 18 attributes MinGW size_t to corecrt.h; newer versions use stddef.h
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

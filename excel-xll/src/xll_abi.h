@@ -4,7 +4,9 @@
  * 4 byte xltype follows at offset 24; 8 byte alignment gives 32 bytes. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
-#include <stddef.h>
+/* Export the Windows CRT size type as well as its standard spelling for API callers. */
+#include <corecrt.h> // IWYU pragma: export
+#include <stddef.h> // IWYU pragma: export
 #include <stdint.h>
 #ifndef _WIN64
 #error "xll_abi.h: 64-bit Windows only"
