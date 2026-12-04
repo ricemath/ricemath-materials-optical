@@ -8,8 +8,8 @@ function out = formula4(lambda, c)
 %   c - real vector of 17 coefficients; unit: see the summary above
 %
 % Outputs:
-%   out - real array, the input shape
-%   A single input gives a single result and calls the _f32 export.
+%   out - real array, in the input shape; a single input gives
+%   a single result and calls the _f32 export.
 %
 % Errors:
 %   ricemath:materialsoptical:<kind name> with the error detail text.

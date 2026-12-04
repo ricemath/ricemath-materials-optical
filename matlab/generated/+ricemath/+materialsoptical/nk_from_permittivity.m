@@ -7,8 +7,8 @@ function out = nk_from_permittivity(epsilon)
 %   epsilon - complex array; unit: see the summary above
 %
 % Outputs:
-%   out - complex array, the input shape
-%   A single input gives a single result and calls the _f32 export.
+%   out - complex array, in the input shape; a single input gives
+%   a single result and calls the _f32 export.
 %
 % Errors:
 %   ricemath:materialsoptical:<kind name> with the error detail text.

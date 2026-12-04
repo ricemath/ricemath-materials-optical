@@ -8,8 +8,8 @@ function out = retro_derivatives(lambda, c)
 %   c - real vector of 4 coefficients; unit: see the summary above
 %
 % Outputs:
-%   out - real array with a last dimension of 3, the input shape
-%   A single input gives a single result and calls the _f32 export.
+%   out - real array with a last dimension of 3, in the input shape; a single input gives
+%   a single result and calls the _f32 export.
 %
 % Errors:
 %   ricemath:materialsoptical:<kind name> with the error detail text.

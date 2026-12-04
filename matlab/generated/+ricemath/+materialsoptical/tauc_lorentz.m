@@ -12,8 +12,8 @@ function out = tauc_lorentz(energy, eps_inf, a, e0, c, eg)
 %   eg - real array, scalar or the common size; unit: see the summary above
 %
 % Outputs:
-%   out - complex array, the input shape
-%   A single input gives a single result and calls the _f32 export.
+%   out - complex array, in the input shape; a single input gives
+%   a single result and calls the _f32 export.
 %
 % Errors:
 %   ricemath:materialsoptical:<kind name> with the error detail text.

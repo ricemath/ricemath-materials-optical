@@ -7,8 +7,8 @@ function out = wavelength_from_frequency_um(frequency_thz)
 %   frequency_thz - real array, scalar or the common size; unit: THz
 %
 % Outputs:
-%   out - real array, the input shape
-%   A single input gives a single result and calls the _f32 export.
+%   out - real array, in the input shape; a single input gives
+%   a single result and calls the _f32 export.
 %
 % Errors:
 %   ricemath:materialsoptical:<kind name> with the error detail text.

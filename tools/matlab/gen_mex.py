@@ -13,7 +13,6 @@ from typing import Any
 
 Entry = dict[str, Any]
 ROOT = Path(__file__).resolve().parents[2]
-HEADER = ROOT / "capi/include/ricemath_materialsoptical.h"
 OUT = ROOT / "matlab/generated"
 WRAP = OUT / "+ricemath/+materialsoptical"
 PREFIX = "rm_materialsoptical_"
@@ -25,52 +24,30 @@ KINDS = (
     ("v", re.compile(r"^const (?:double|float) \(\*(\w+)\)\[(\d+)\]$")),
 )
 DECL = re.compile(rf"^int32_t ({PREFIX}\w+)\((.*)\);$")
-VEC_OUT = re.compile(r"^(?:double|float) \(\*out\)\[(\d+)\]$")
-DETAIL = "RmMaterialsopticalErrorDetail *detail"
+OUTS = re.compile(r"^(?:double|float) (?:\*out|\(\*out\)\[(\d+)\])$")
 
 
 def classify(name: str, doc: str, params: list[str]) -> Entry | str:
     """Return an entry dict, or a reason text when the function is skipped."""
-    if params.pop() != DETAIL:
+    if params.pop() != "RmMaterialsopticalErrorDetail *detail":
         return "no detail argument"
     out = params.pop()
-    ins, kinds, veclen = [], "", 0
+    e: Entry = {"name": name, "doc": doc, "ins": [], "kinds": "", "veclen": 0, "nout": 1}
     for text in params:
         for kind, rx in KINDS:
             if match := rx.match(text):
-                ins.append("epsilon" if match.group(1) == "eps" else match.group(1))
-                kinds += kind
-                veclen = int(match.group(2)) if kind == "v" else veclen
+                e["ins"].append("epsilon" if match.group(1) == "eps" else match.group(1))
+                e["kinds"] += kind
+                e["veclen"] = int(match.group(2)) if kind == "v" else e["veclen"]
                 break
         else:
             return "slice, text, buffer or record argument"
-    cplx = out.startswith(CPLX)
-    if cplx or re.match(r"^(?:double|float) \*out$", out):
-        nout = 1
-    elif vec := VEC_OUT.match(out):
-        nout = int(vec.group(1))
-    else:
+    e["cplx"] = out.startswith(CPLX)
+    if match := OUTS.match(out):
+        e["nout"] = int(match.group(1) or 1)
+    elif not e["cplx"]:
         return "record or buffer output"
-    return {"name": name, "doc": doc, "ins": ins, "kinds": kinds, "veclen": veclen,
-            "nout": nout, "cplx": cplx}
-
-
-def parse() -> tuple[list[Entry], list[tuple[str, str]]]:
-    """Return (bound, skipped): bound is a list of dicts, skipped a list of (name, reason)."""
-    bound, skipped, doc = [], [], ""
-    for line in HEADER.read_text().splitlines():
-        if line.startswith("/* ") and line.endswith(" */"):
-            doc = line[3:-3]
-        match = DECL.match(line)
-        if not match or match.group(1).endswith("_f32"):
-            continue
-        name = match.group(1)[len(PREFIX) :]
-        entry = classify(name, doc, [p.strip() for p in match.group(2).split(",")])
-        if isinstance(entry, str):
-            skipped.append((name, entry))
-        elif name != "error_kind":
-            bound.append(entry)
-    return bound, skipped
+    return e
 
 
 def block(e: Entry, *, single: bool) -> str:
@@ -78,33 +55,23 @@ def block(e: Entry, *, single: bool) -> str:
     ct, sx = ("float", "_f32") if single else ("double", "")
     args, lines, n = [], [], 0
     for kind in e["kinds"]:
-        if kind == "r":
-            args.append(f"({ct})s[{n}]")
-        elif kind == "c":
+        if kind == "c":
             lines.append(f"{CPLX + sx} z{n} = {{({ct})s[{n}], ({ct})s[{n + 1}]}};")
-            args.append(f"z{n}")
-            n += 1
-        else:
-            args.append(f"(const {ct} (*)[{e['veclen']}])cv")
-        n += kind != "v"
+        args.append({"r": f"({ct})s[{n}]", "c": f"z{n}"}.get(kind, "cv"))
+        n += {"r": 1, "c": 2, "v": 0}[kind]
     if "v" in e["kinds"]:
-        lines.extend((f"{ct} cv[{e['veclen']}] = {{0}};",
-                      f"for (size_t i = 0; i < {e['veclen']}U; i++) {{ cv[i] = ({ct})v[i]; }}"))
-    nout = e["nout"]
+        lines.append(f"{ct} cv[{e['veclen']}] = {{0}};")
+        lines.append(f"for (size_t i = 0; i < {e['veclen']}U; i++) {{ cv[i] = ({ct})v[i]; }}")
+    n = e["nout"]
     if e["cplx"]:
         lines.append(f"{CPLX + sx} r = {{0}};")
-        args.append("&r")
         done = "o[0] = (double)r.re; o[1] = (double)r.im;"
-    elif nout == 1:
-        lines.append(f"{ct} r = 0;")
-        args.append("&r")
-        done = "o[0] = (double)r;"
     else:
-        lines.append(f"{ct} r[{nout}] = {{0}};")
-        args.append(f"({ct} (*)[{nout}])r")
-        done = f"for (size_t j = 0; j < {nout}U; j++) {{ o[j] = (double)r[j]; }}"
-    lines.extend((f"const int32_t k = {PREFIX}{e['name']}{sx}({', '.join(args)}, d);",
-                  done, "return k;"))
+        lines.append(f"{ct} r[{n}] = {{0}};")
+        done = f"for (size_t j = 0; j < {n}U; j++) {{ o[j] = (double)r[j]; }}"
+    args.append("&r" if e["cplx"] else "&r[0]" if n == 1 else f"({ct} (*)[{n}])r")
+    call = f"{PREFIX}{e['name']}{sx}({', '.join(args)}, d)"
+    lines += [f"const int32_t k = {call};", done, "return k;"]
     return "\n".join("        " + line for line in lines)
 
 
@@ -121,18 +88,19 @@ def table(bound: list[Entry]) -> str:
         "                 size_t nout; int cplx; } RmEntry;",
     ]
     for e in bound:
-        out.extend((
+        out += [
             f"static int32_t rm_call_{e['name']}(int f32, const double *s, const double *v,",
             "    double *o, RmMaterialsopticalErrorDetail *d)",
             "{",
             *([] if "v" in e["kinds"] else ["    (void)v;"]),
             "    if (f32 != 0) {", block(e, single=True), "    }",
-            "    {", block(e, single=False), "    }", "}"))
+            "    {", block(e, single=False), "    }", "}",
+        ]
     out.append("static const RmEntry rm_table[] = {")
-    out.extend(f'    {{"{e["name"]}", rm_call_{e["name"]}, "{e["kinds"]}", {e["veclen"]}U, '
-               f'{e["nout"]}U, {int(e["cplx"])}}},' for e in bound)
-    out.extend(("};", "#define RM_TABLE_LEN (sizeof(rm_table) / sizeof(rm_table[0]))", "#endif"))
-    return "\n".join(out) + "\n"
+    out += [f'    {{"{e["name"]}", rm_call_{e["name"]}, "{e["kinds"]}", {e["veclen"]}U, '
+            f'{e["nout"]}U, {int(e["cplx"])}}},' for e in bound]
+    return "\n".join(out + ["};", "#define RM_TABLE_LEN (sizeof(rm_table) / sizeof(rm_table[0]))",
+                            "#endif", ""])
 
 
 def wrapper(e: Entry, notice: str) -> str:
@@ -140,66 +108,53 @@ def wrapper(e: Entry, notice: str) -> str:
     ins, name = ", ".join(e["ins"]), e["name"]
     lines = [f"function out = {name}({ins})", f"% {name.upper()} {e['doc']}", "%",
              f"%   out = ricemath.materialsoptical.{name}({ins})", "%", "% Inputs:"]
+    if not ins:
+        lines.append("%   none")
     for arg, kind in zip(e["ins"], e["kinds"], strict=True):
         unit = next((u for s, u in UNITS.items() if arg.endswith(s)), "see the summary above")
         what = {"r": "real array, scalar or the common size", "c": "complex array",
                 "v": f"real vector of {e['veclen']} coefficients"}[kind]
         lines.append(f"%   {arg} - {what}; unit: {unit}")
-    shape = f"real array with a last dimension of {e['nout']}" if e["nout"] > 1 else "real array"
-    lines += ["%", "% Outputs:", f"%   out - {'complex array' if e['cplx'] else shape}, "
-              "the input shape",
-              "%   A single input gives a single result and calls the _f32 export.", "%",
-              "% Errors:", "%   ricemath:materialsoptical:<kind name> with the error detail text.",
-              "%", f"% {notice}", f"out = ricemath_materialsoptical_call('{name}', {ins});", "end"]
-    return "\n".join(lines) + "\n"
-
-
-def version_wrapper(notice: str) -> str:
-    """Text of the version function file."""
-    return ("function out = version()\n% VERSION Crate version of the C library.\n%\n"
-            "%   out = ricemath.materialsoptical.version()\n%\n% Outputs:\n"
-            "%   out - character vector, the version text\n%\n% Errors:\n%   none\n%\n"
-            f"% {notice}\nout = ricemath_materialsoptical_call('version');\nend\n")
-
-
-def build() -> tuple[dict[Path, str], list[Entry], list[tuple[str, str]]]:
-    """Return {path: text} of every generated file, and the lists."""
-    bound, skipped = parse()
-    licence = (ROOT / "LICENSE-MIT").read_text().splitlines()
-    notice = next(x for x in licence if x.startswith("Copyright"))
-    files = {OUT / "ricemath_materialsoptical_mex_table.h": table(bound),
-             OUT / "miss_hit.cfg": "enable: false\n",
-             WRAP / "version.m": version_wrapper(notice)}
-    files.update({WRAP / f"{e['name']}.m": wrapper(e, notice) for e in bound})
-    return files, bound, skipped
-
-
-def check(files: dict[Path, str]) -> int:
-    """Print a diff and return 1 when the disk differs from the generated text."""
-    bad = 0
-    for path, text in sorted(files.items()):
-        old = path.read_text() if path.exists() else ""
-        if old != text:
-            bad = 1
-            sys.stdout.writelines(difflib.unified_diff(
-                old.splitlines(keepends=True), text.splitlines(keepends=True),
-                f"{path} (disk)", f"{path} (generated)"))
-    for path in sorted(OUT.rglob("*")):
-        if path.is_file() and path not in files:
-            bad = 1
-            print(f"stale file: {path}")
-    return bad
+    shape = "real array" + (f" with a last dimension of {e['nout']}" if e["nout"] > 1 else "")
+    shape = "complex array" if e["cplx"] else shape if ins else "character vector"
+    lines += ["%", "% Outputs:", f"%   out - {shape}, in the input shape; a single input gives",
+              "%   a single result and calls the _f32 export.", "%", "% Errors:",
+              "%   ricemath:materialsoptical:<kind name> with the error detail text.", "%",
+              f"% {notice}",
+              f"out = ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins});", "end", ""]
+    return "\n".join(lines)
 
 
 def main(argv: list[str]) -> int:
-    """Entry point."""
-    files, bound, skipped = build()
-    if "--list" in argv:
-        print("\n".join(e["name"] for e in bound))
-    elif "--list-skipped" in argv:
-        print("\n".join(f"{n}: {r}" for n, r in skipped))
+    """Entry point: list, check or write the generated files."""
+    bound, skipped, doc = [], [], ""
+    for line in (ROOT / "capi/include/ricemath_materialsoptical.h").read_text().splitlines():
+        doc = line[3:-3] if line.startswith("/* ") and line.endswith(" */") else doc
+        match = DECL.match(line)
+        if match and not match.group(1).endswith("_f32"):
+            name = match.group(1)[len(PREFIX) :]
+            e = classify(name, doc, [p.strip() for p in match.group(2).split(",")])
+            if isinstance(e, str):
+                skipped.append((name, e))
+            elif name != "error_kind":
+                bound.append(e)
+    notice = next(x for x in (ROOT / "LICENSE-MIT").read_text().splitlines() if "Copyright" in x)
+    version = {"name": "version", "doc": "Crate version of the C library.", "ins": [],
+               "kinds": "", "veclen": 0, "nout": 1, "cplx": False}
+    files = {OUT / "ricemath_materialsoptical_mex_table.h": table(bound),
+             OUT / "miss_hit.cfg": "enable: false\n", WRAP / "version.m": wrapper(version, notice)}
+    files.update({WRAP / f"{e['name']}.m": wrapper(e, notice) for e in bound})
+    if "--list" in argv or "--list-skipped" in argv:
+        print("\n".join(e["name"] for e in bound) if "--list" in argv else
+              "\n".join(f"{n}: {r}" for n, r in skipped))
     elif "--check" in argv:
-        return check(files)
+        old = {p: p.read_text() if p.is_file() else "" for p in files}
+        old |= {p: p.read_text() for p in OUT.rglob("*") if p.is_file() and p not in files}
+        for p in sorted(old):
+            sys.stdout.writelines(difflib.unified_diff(
+                old[p].splitlines(True), files.get(p, "").splitlines(True), f"{p} (disk)",
+                f"{p} (generated)"))
+        return int(any(old[p] != files.get(p) for p in old))
     else:
         for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
