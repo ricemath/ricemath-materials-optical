@@ -4,3 +4,4 @@ Run focused XLL checks and the declared project gate; record results.
 Trimmed declarations and X-macro formatting; initial focused runner quoting failed, retrying with a temporary runner.
 Focused lint rejected combined declarations; separated their statements while retaining the smaller line count.
 XLL build and lint pass; Wine needs a writable XDG_RUNTIME_DIR in this sandbox. Removed XLL gate blank lines for notes budget.
+Full gate passed Rust checks but hit read-only Go cache; retrying with temporary cache. Wine retry uses a private runtime mount.
