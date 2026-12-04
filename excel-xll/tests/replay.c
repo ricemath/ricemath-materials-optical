@@ -154,7 +154,9 @@ static void replay_row(HMODULE dll, char **f, size_t idx) {
 static void replay_line(HMODULE dll, char *line) {
   char *f[8];
   size_t idx;
-  line[strcspn(line, "\r\n")] = '\0';
+  const size_t length = strcspn(line, "\r\n");
+  if (length >= REP_LINE) { show_diff("?", "?", "line exceeds buffer"); return; }
+  line[length] = '\0';
   if (split(line, f, 8U) != 8U || strcmp(f[0], "R") != 0 || f[1][0] != 'f' || parse_int(f[2]) < 0 || (size_t)parse_int(f[2]) >= REP_FUNCS) {
     show_diff("?", "?", "malformed line"); return;
   }
@@ -171,7 +173,8 @@ static int64_t read_lines(HMODULE dll, FILE *fp) {
       end = parse_int(g_line + 4);
     } else if (strchr(g_line, '\n') == NULL && !feof(fp)) {
       g_skip++; /* a line longer than the buffer: count it, drop the rest of it */
-      for (c = fgetc(fp); c != '\n' && c != EOF; c = fgetc(fp)) { continue; }
+      for (c = fgetc(fp); c != '\n' && c != EOF; c = fgetc(fp)) {}
+      if (c == EOF) { break; }
     } else {
       replay_line(dll, g_line);
     }
