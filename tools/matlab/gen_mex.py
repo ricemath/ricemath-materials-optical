@@ -30,23 +30,17 @@ INDEX = re.compile(r"^size_t (\w+)$")
 MAT = re.compile(r"^const RmMaterialsopticalMaterial \*(\w+)$")
 DECL = re.compile(rf"^int32_t ({PREFIX}\w+)\((.*)\);$")
 HELPERS = """
-static const void *rm_as_f32(const void *v, size_t n, size_t width, float **owned)
+static void *rm_copy(const void *v, size_t n, size_t width, int single)
 {
-    static const float pad[4];
-    *owned = NULL;
-    if (n == 0U) { return pad; }
-    if (v == NULL || width == 0U || n > SIZE_MAX / sizeof(float) / width) { return NULL; }
-    float *buf = malloc(n * width * sizeof(float));
-    if (buf == NULL) { return NULL; }
-    const double *src = (const double *)v;
-    for (size_t i = 0; i < n * width; i++) { buf[i] = (float)src[i]; }
-    *owned = buf;
+    const size_t size = single != 0 ? sizeof(float) : sizeof(double);
+    if (width == 0U || n > (SIZE_MAX / size - 1U) / width) { return NULL; }
+    void *buf = calloc(n * width + 1U, size);
+    if (buf == NULL || n == 0U) { return buf; }
+    if (single != 0) {
+        const double *src = (const double *)v;
+        for (size_t i = 0; i < n * width; i++) { ((float *)buf)[i] = (float)src[i]; }
+    } else { (void)memcpy(buf, v, n * width * size); }
     return buf;
-}
-static const void *rm_as_f64(const void *v, size_t n)
-{
-    static const double pad[4];
-    return n == 0U || v == NULL ? pad : (const double *)v;
 }
 """
 
@@ -208,24 +202,22 @@ def _call(e: Entry, *, single: bool) -> list[str]:
             f"{ct} cv[{w}] = {{0}};",
             f"for (size_t i = 0; i < {w}U; i++) {{ cv[i] = {cast}((const double *)v)[i]; }}",
         ]
-    if "s" in kinds and single:
+    if "s" in kinds:
         lines += [
-            "float *owned = NULL;",
-            f"const void *sv = rm_as_f32(v, n, {w}U, &owned);",
+            f"void *sv = rm_copy(v, n, {w}U, {int(single)});",
             "if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }",
         ]
-    elif "s" in kinds:
-        lines.append("const void *sv = rm_as_f64(v, n);")
     args = _arguments(e, ct, sx, cast, lines)
     _result(e, ct, sx, args, lines)
     lines.append(f"const int32_t k = {PREFIX}{e['name']}{sx}({', '.join(args)}, d);")
-    if "s" in kinds and single:
-        lines.append("free(owned);")
+    if "s" in kinds:
+        lines.append("free(sv);")
+    promote = "(double)" if single else ""
     if e["form"] == 0 and e["cplx"]:
-        lines.append(f"((double *)out)[0] = {cast}r.re; ((double *)out)[1] = {cast}r.im;")
+        lines.append(f"((double *)out)[0] = {promote}r.re; ((double *)out)[1] = {promote}r.im;")
     elif e["form"] == 0:
         n = e["nout"]
-        lines.append(f"for (size_t j = 0; j < {n}U; j++) {{ ((double *)out)[j] = {cast}r[j]; }}")
+        lines.append(f"for (size_t j = 0; j < {n}U; j++) {{ ((double *)out)[j] = {promote}r[j]; }}")
     lines.append("return k;")
     return lines
 
@@ -259,6 +251,7 @@ def table(bound: list[Entry]) -> str:
         "#ifndef RICEMATH_MATERIALSOPTICAL_MEX_TABLE_H",
         "#define RICEMATH_MATERIALSOPTICAL_MEX_TABLE_H",
         '#include "ricemath_materialsoptical.h"',
+        "#include <string.h>",
         "#include <stdlib.h>",
         "typedef int32_t (*RmAdapter)(int f32, const double *s, const void *v, size_t n,",
         "                             void *out, size_t cap, size_t *wrote,",

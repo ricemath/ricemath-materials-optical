@@ -37,6 +37,28 @@ static int rm_vector(const mxArray *arg)
            (mxIsEmpty(arg) || mxGetM(arg) == 1 || mxGetN(arg) == 1);
 }
 
+static void rm_argument(const RmEntry *e, const mxArray *arg, char kind)
+{
+    const size_t n = mxGetNumberOfElements(arg);
+    if (kind == 't') {
+            if (!mxIsUint8(arg) || !rm_vector(arg)) {
+                rm_fail("invalid_input", "text must be UTF-8 bytes");
+            }
+            return;
+        }
+        if (!(mxIsDouble(arg) || mxIsSingle(arg)) || mxIsSparse(arg) ||
+            (kind != 'c' && mxIsComplex(arg))) {
+            rm_fail("invalid_input", "arguments must be dense real arrays");
+        }
+        if (kind == 's' || kind == 'v') {
+            if (!rm_vector(arg) || (kind == 's' && n % e->veclen != 0U) ||
+                (kind == 'v' && n != e->veclen)) {
+                rm_fail("invalid_input", "invalid vector length");
+            }
+            return;
+        }
+ }
+
 /* Validate slices separately from the scalar arguments which broadcast. */
 static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const mxArray **shape)
 {
@@ -47,23 +69,8 @@ static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const 
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         const size_t n = mxGetNumberOfElements(args[i]);
         const char kind = e->kinds[i];
-        if (kind == 't') {
-            if (!mxIsUint8(args[i]) || !rm_vector(args[i])) {
-                rm_fail("invalid_input", "text must be UTF-8 bytes");
-            }
-            continue;
-        }
-        if (!(mxIsDouble(args[i]) || mxIsSingle(args[i])) || mxIsSparse(args[i]) ||
-            (kind != 'c' && mxIsComplex(args[i]))) {
-            rm_fail("invalid_input", "arguments must be dense real arrays");
-        }
-        if (kind == 's' || kind == 'v') {
-            if (!rm_vector(args[i]) || (kind == 's' && n % e->veclen != 0U) ||
-                (kind == 'v' && n != e->veclen)) {
-                rm_fail("invalid_input", "invalid vector length");
-            }
-            continue;
-        }
+        rm_argument(e, args[i], kind);
+        if (strchr("svt", kind) != NULL) { continue; }
         if (n != 1U && *shape != NULL &&
             (mxGetNumberOfDimensions(args[i]) != mxGetNumberOfDimensions(*shape) ||
              memcmp(mxGetDimensions(args[i]), mxGetDimensions(*shape),
