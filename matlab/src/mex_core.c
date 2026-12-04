@@ -31,7 +31,13 @@ static void rm_put(void *p, int single, size_t i, double x)
     if (single != 0) { ((float *)p)[i] = (float)x; } else { ((double *)p)[i] = x; }
 }
 
-/* Check the arguments; return the element count and set *shape to the first array argument. */
+static int rm_vector(const mxArray *arg)
+{
+    return mxGetNumberOfDimensions(arg) == 2 &&
+           (mxIsEmpty(arg) || mxGetM(arg) == 1 || mxGetN(arg) == 1);
+}
+
+/* Validate slices separately from the scalar arguments which broadcast. */
 static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const mxArray **shape)
 {
     size_t count = 1U;
@@ -40,17 +46,31 @@ static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const 
     }
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         const size_t n = mxGetNumberOfElements(args[i]);
-        const int bad = !(mxIsDouble(args[i]) || mxIsSingle(args[i])) ||
-                        (e->kinds[i] != 'c' && mxIsComplex(args[i])) ||
-                        (e->kinds[i] == 'v' && n != e->veclen) ||
-                        (e->kinds[i] != 'v' && n != 1U && *shape != NULL && n != count);
-        if (bad != 0) {
-            rm_fail("invalid_input", "arguments are real arrays of matching size");
+        const char kind = e->kinds[i];
+        if (kind == 't') {
+            if (!mxIsUint8(args[i]) || !rm_vector(args[i])) {
+                rm_fail("invalid_input", "text must be UTF-8 bytes");
+            }
+            continue;
         }
-        if (e->kinds[i] != 'v' && n != 1U) {
-            *shape = args[i];
-            count = n;
+        if (!(mxIsDouble(args[i]) || mxIsSingle(args[i])) || mxIsSparse(args[i]) ||
+            (kind != 'c' && mxIsComplex(args[i]))) {
+            rm_fail("invalid_input", "arguments must be dense real arrays");
         }
+        if (kind == 's' || kind == 'v') {
+            if (!rm_vector(args[i]) || (kind == 's' && n % e->veclen != 0U) ||
+                (kind == 'v' && n != e->veclen)) {
+                rm_fail("invalid_input", "invalid vector length");
+            }
+            continue;
+        }
+        if (n != 1U && *shape != NULL &&
+            (mxGetNumberOfDimensions(args[i]) != mxGetNumberOfDimensions(*shape) ||
+             memcmp(mxGetDimensions(args[i]), mxGetDimensions(*shape),
+                    mxGetNumberOfDimensions(*shape) * sizeof(mwSize)) != 0)) {
+            rm_fail("invalid_input", "arguments must have matching size");
+        }
+        if (n != 1U) { *shape = args[i]; count = n; }
     }
     return count;
 }
@@ -84,13 +104,60 @@ static void rm_gather(const RmEntry *e, const mxArray *args[], size_t k, double 
         for (size_t j = 0; e->kinds[i] == 'v' && j < e->veclen && j < RM_MAX_VEC; j++) {
             v[j] = rm_get(mxGetData(args[i]), sg, j);
         }
-        if (e->kinds[i] != 'v') {
+        if (e->kinds[i] != 'v' && e->kinds[i] != 's' && e->kinds[i] != 't') {
             s[pos++] = rm_get(mxGetData(args[i]), sg, at);
         }
         if (e->kinds[i] == 'c') {
             s[pos++] = rm_get(mxGetImagData(args[i]), sg, at);
         }
     }
+}
+
+static void rm_status(int32_t status, const RmMaterialsopticalErrorDetail *d)
+{
+    if (status != 0) {
+        const char *kind = rm_materialsoptical_error_kind_name(status);
+        char text[192];
+        (void)snprintf(text, sizeof text, "%.31s: %.127s", d->field, d->reason);
+        rm_fail(kind != NULL ? kind : "unknown_error", text);
+    }
+}
+
+/* Own a double copy so single slices can also feed the generated f32 adapter. */
+static void *rm_slice(const RmEntry *e, const mxArray *args[], size_t *n)
+{
+    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
+        if (e->kinds[i] == 't') {
+            *n = mxGetNumberOfElements(args[i]);
+            uint8_t *bytes = mxCalloc(*n + 1U, sizeof(uint8_t));
+            if (*n != 0U) { (void)memcpy(bytes, mxGetData(args[i]), *n); }
+            return bytes;
+        }
+        if (e->kinds[i] == 's') {
+            const size_t len = mxGetNumberOfElements(args[i]);
+            double *v = mxCalloc(len + 1U, sizeof(double));
+            *n = len / e->veclen;
+            for (size_t j = 0; j < len; j++) {
+                v[j] = rm_get(mxGetData(args[i]), mxIsSingle(args[i]) ? 1 : 0, j);
+            }
+            return v;
+        }
+    }
+    return NULL;
+}
+
+static void rm_buffer(const RmEntry *e, const void *v, size_t n, mxArray *plhs[])
+{
+    /* Each parsed row needs at least one byte, so the byte length bounds the row count. */
+    size_t wrote = 0;
+    double *rows = mxCalloc(n + 1U, 3U * sizeof(double));
+    const double s[1] = {0};
+    RmMaterialsopticalErrorDetail d = {0};
+    const int32_t status = e->fn(0, s, v, n, rows, n, &wrote, &d);
+    rm_status(status, &d);
+    plhs[0] = mxCreateDoubleMatrix((mwSize)(3U * wrote), 1, mxREAL);
+    if (wrote != 0U) { (void)memcpy(mxGetData(plhs[0]), rows, 3U * wrote * sizeof(double)); }
+    mxFree(rows);
 }
 
 static void rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *plhs[])
@@ -101,28 +168,31 @@ static void rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *
     double s[16] = {0};
     double v[RM_MAX_VEC] = {0};
     double o[3] = {0};
-    for (int i = 0; i < nargs; i++) {
-        single |= mxIsSingle(args[i]) ? 1 : 0;
+    size_t n = 0;
+    void *slice = rm_slice(e, args, &n);
+    if (e->form == 1) {
+        rm_buffer(e, slice, n, plhs);
+        mxFree(slice);
+        return;
     }
+    if (e->form != 0 || strchr(e->kinds, 'm') != NULL) {
+        mxFree(slice);
+        rm_fail("invalid_input", "record forms require a record wrapper");
+        return;
+    }
+    for (int i = 0; i < nargs; i++) { single |= mxIsSingle(args[i]) ? 1 : 0; }
     mxArray *out = rm_make(e, shape, single);
     for (size_t k = 0; k < count; k++) {
-        RmMaterialsopticalErrorDetail d;
-        (void)memset(&d, 0, sizeof d);
+        RmMaterialsopticalErrorDetail d = {0};
         rm_gather(e, args, k, s, v);
-        const int32_t status = e->fn(single, s, v, o, &d);
-        if (status != 0) {
-            const char *kind = rm_materialsoptical_error_kind_name(status);
-            char text[192];
-            (void)snprintf(text, sizeof text, "%.31s: %.127s", d.field, d.reason);
-            rm_fail(kind != NULL ? kind : "unknown_error", text);
-        }
+        const int32_t status = e->fn(single, s, slice == NULL ? v : slice, n, o, 0, NULL, &d);
+        rm_status(status, &d);
         for (size_t j = 0; j < e->nout; j++) {
             rm_put(mxGetData(out), single, k + j * count, o[j]);
         }
-        if (e->cplx != 0) {
-            rm_put(mxGetImagData(out), single, k, o[1]);
-        }
+        if (e->cplx != 0) { rm_put(mxGetImagData(out), single, k, o[1]); }
     }
+    mxFree(slice);
     plhs[0] = out;
 }
 
