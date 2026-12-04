@@ -50,6 +50,50 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    # Read scalar fields in this repository's CFF layout, not a general YAML parser.
+    fields = dict(re.findall(r"^([a-z-]+):[ \t]*(.*)$", citation, re.MULTILINE))
+    require(fields.get("cff-version") == "1.2.0", "CFF version must be 1.2.0")
+    title = fields.get("title", "").strip('"')
+    require(bool(title.strip()), "CFF title must be present")
+    require(fields.get("license") == '"MIT OR Apache-2.0"', "CFF license must be MIT OR Apache-2.0")
+    for key in ("orcid", "doi", "date-released"):
+        require(key not in fields or fields[key] == '""', f"CFF {key} must be absent or empty")
+    # Reference identifiers belong to cited works; preserve them. Only owners stay blank.
+    section = ""
+    for line in citation.splitlines():
+        if line and not line[0].isspace() and not line.startswith("#"):
+            section = line.split(":", 1)[0]
+        owner = re.match(r'\s+(?:-\s+)?orcid:\s*(.*)$', line)
+        if section == "authors" and owner:
+            require(owner[1] == '""', "CFF author orcid must be empty")
+    metadata = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    require(metadata["title"] == title, "release titles must match")
+    require(metadata["license"] == "MIT OR Apache-2.0", "Zenodo license must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        require(metadata[key] == "", f"Zenodo {key} must be empty")
+    creators = metadata["creators"]
+    require(isinstance(creators, list) and bool(creators), "Zenodo creators must be a nonempty list")
+    for creator in creators:
+        require(creator["orcid"] == "", "Zenodo creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"gate: ERROR: release files: {error}")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
