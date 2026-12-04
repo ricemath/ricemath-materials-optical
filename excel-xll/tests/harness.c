@@ -90,27 +90,25 @@ static void check_udfs(HMODULE dll) {
   XLOPER12 *r;
   RmMaterialsopticalComplex z = {0.0, 0.0};
   double want = 0.0;
-  double oscv[4] = {0.3, 1.5, 0.2, 0.1};
-  double termv[2] = {0.01, -2.0};
-  double herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
-  void *const p[3] = {oscv, termv, herz};
-  const double(*rows4)[4] = p[0]; const double(*rows2)[2] = p[1]; const double(*rows6)[6] = p[2];
+  const double rows4[1][4] = {{0.3, 1.5, 0.2, 0.1}};
+  const double rows2[1][2] = {{0.01, -2.0}};
+  const double rows6[1][6] = {{1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001}};
   load_fn(dll, "xll_brendel_bormann", (void *)&osc); load_fn(dll, "xll_cauchy", (void *)&terms);
   load_fn(dll, "xll_conrady", (void *)&c4); load_fn(dll, "xll_herzberger", (void *)&c6);
   if (osc == NULL || terms == NULL || c4 == NULL || c6 == NULL) { return; }
   (void)rm_materialsoptical_brendel_bormann(2.0, 9.0, 0.5, 0.05, rows4, 1U, &z, NULL);
-  r = osc(2.0, 9.0, 0.5, 0.05, multi(&m, cells, oscv, 4U, 4));
+  r = osc(2.0, 9.0, 0.5, 0.05, multi(&m, cells, rows4[0], 4U, 4));
   check("brendel_bormann valid", r->xltype == xltypeMulti && r->val.array.columns == 2 && is_num_bits(&r->val.array.lparray[0], z.re) &&
                                      is_num_bits(&r->val.array.lparray[1], z.im));
   check("brendel_bormann invalid", is_err(osc(-1.0, 9.0, 0.5, 0.05, &m), xlerrNum));
   (void)rm_materialsoptical_cauchy(0.55, 1.5, rows2, 1U, &want, NULL);
-  check("cauchy valid", is_num_bits(terms(0.55, 1.5, multi(&m, cells, termv, 2U, 2)), want));
+  check("cauchy valid", is_num_bits(terms(0.55, 1.5, multi(&m, cells, rows2[0], 2U, 2)), want));
   check("cauchy invalid", is_err(terms(-1.0, 1.5, &m), xlerrNum));
   (void)rm_materialsoptical_conrady(0.55, 1.5, 0.01, 0.001, &want, NULL);
   check("conrady valid", is_num_bits(c4(0.55, 1.5, 0.01, 0.001), want));
   check("conrady invalid", is_err(c4(-1.0, 1.5, 0.01, 0.001), xlerrNum));
   (void)rm_materialsoptical_herzberger(0.55, rows6, &want, NULL);
-  check("herzberger valid", is_num_bits(c6(0.55, multi(&m, cells, herz, 6U, 3)), want));
+  check("herzberger valid", is_num_bits(c6(0.55, multi(&m, cells, rows6[0], 6U, 3)), want));
   check("herzberger invalid", is_err(c6(-1.0, &m), xlerrNum));
 }
 int main(int argc, char **argv) {
