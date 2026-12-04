@@ -104,8 +104,8 @@ The harness prints these results with 12 significant digits. The last line is an
 
 <!-- expected output of the XLL harness example -->
 ```text
-L1
-L2
-L3
-L4
+=MATOPTICAL.CONRADY(0.55,1.5,0.01,0.001) -> 1.52628639955
+=MATOPTICAL.PHOTON_ENERGY_EV(0.55) -> 2.25425815333
+=MATOPTICAL.GROUP_INDEX(0.55,1.5,-0.1) -> 1.555
+=MATOPTICAL.CONRADY(-1,1.5,0.01,0.001) -> #NUM!
 ```
