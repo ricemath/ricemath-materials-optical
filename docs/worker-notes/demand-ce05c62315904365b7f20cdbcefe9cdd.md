@@ -14,3 +14,4 @@ Strict GCC MEX analysis passed. Writable-cache gate passed Go staticcheck and go
 Gate passed Go race tests and is cross-building Go targets. MATLAB tests remain green; waiting for remaining binding checks.
 Gate continues through cross-platform and binding checks; no new source changes after the passing Octave suite.
 Gate reached MATLAB after C, wasm, Python and Perl passed. Cppcheck requested narrower s/v scope in rm_run; moved arrays into the record branch.
+Cppcheck now passes after the scope fix. Final complete gate rerun is in progress with writable cache.
