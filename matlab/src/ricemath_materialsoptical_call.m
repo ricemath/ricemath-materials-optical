@@ -1,4 +1,4 @@
-function varargout = ricemath_materialsoptical_call(name, varargin)
+function out = ricemath_materialsoptical_call(name, varargin)
 % RICEMATH_MATERIALSOPTICAL_CALL Call one function of the MEX gateway by name.
 %
 %   out = ricemath_materialsoptical_call(name, args...)
@@ -15,6 +15,5 @@ function varargout = ricemath_materialsoptical_call(name, varargin)
 %   ricemath:materialsoptical:<kind name> with the error detail text.
 %
 % Copyright (c) 2026 Kevin J. Rice
-varargout = cell(1, 1);
-[varargout{:}] = ricemath_materialsoptical_mex(name, varargin{:});
+out = ricemath_materialsoptical_mex(name, varargin{:});
 end
