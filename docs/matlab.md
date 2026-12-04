@@ -99,6 +99,14 @@ Fixed vectors require exactly the stated number of coefficients. The `c` of
 `evaluate` is a variable-length coefficient vector. Text inputs are character
 vectors encoded as UTF-8, and record text outputs are decoded character vectors.
 
+Term rows have width 2: `[b, c]` for Sellmeier and gas, and `[c, p]` for
+Cauchy and polynomial. Lorentz rows are `[strength, resonance, damping]`;
+Drude-Lorentz rows are `[f, resonance, damping]`; Brendel-Bormann rows have
+width 4, `[f, resonance, damping, sigma]`. `interpolate_nk` uses width-3
+`[lambda, n, k]` rows; `kk_eps1` uses width-2 `[energy, eps2]` rows.
+The fixed `c` vectors have length 6 for Herzberger and exotic, 4 for retro,
+and 17 for formula4, including their derivative variants.
+
 Wavelengths use the coefficients' unit (um for built-in records). Photon energy
 uses eV, frequency conversions THz, and wavenumber conversions inverse cm.
 Oscillator frequencies share one unit per call. GVD is ps^2/km and dispersion
