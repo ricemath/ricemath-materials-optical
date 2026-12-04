@@ -55,6 +55,9 @@ function directory = external_directory(directory, root)
         assert(~isempty(leaf), 'build_pkg:path', 'Invalid output directory');
         suffix = fullfile([leaf ext], suffix);
     end
+    parts = strsplit(suffix, filesep);
+    assert(~any(strcmp(parts, '..')), 'build_pkg:path', ...
+           'Output directory must not traverse a missing parent');
     directory = fullfile(canonicalize_file_name(parent), suffix);
     root = canonicalize_file_name(root);
     assert(~strcmp(directory, root) && ~strncmp(directory, [root filesep], numel(root) + 1), ...
