@@ -41,10 +41,13 @@ function expected(name: string, values: number[]): Cell[] {
 await test("Given native results, when bound functions replay, then bits and Excel errors match", async (): Promise<void> => {
   const source = await fixtures();
   const rows = await fields(resultsPath);
+  assert.equal(rows.length, source.length + 1);
+  assert.equal(rows.at(-1)?.[0], `END ${String(source.length)}`);
   let replayed = 0;
   const unbound = new Map<string, number>();
   const exports: Record<string, unknown> = functions;
-  for (const r of rows) {
+  for (const [i, r] of rows.entries()) {
+    if (r[0] === "R") assert.equal(Number(r[3]), i + 1);
     if (r[0] !== "R" || r[1] !== "f64") continue;
     const name = loaded.functionNames[Number(r[2])];
     assert.ok(name);
@@ -76,6 +79,17 @@ await test("Given native results, when bound functions replay, then bits and Exc
     assert.equal(typeof exports[name], "function", `${name} must be bound`);
   assert.ok(replayed > 0);
   console.info(
-    `Excel replayed ${replayed} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Excel replayed ${String(replayed)} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
+});
+
+await test("Given loader capacities and complex ranges, when malformed, then Excel VALUE is returned", (): void => {
+  for (const capacity of [NaN, Infinity, -1, 0.5, 2 ** 25]) {
+    assert.throws(() => functions.parse_tabulated("", capacity), { code: "#VALUE!" });
+  }
+  for (const range of [[], [[1]], [[1, 0, 2]]]) {
+    assert.throws(() => functions.nk_from_permittivity(range), { code: "#VALUE!" });
+  }
+  assert.deepEqual(numbers("-"), []);
+  assert.equal(bits(numbers("8000000000000000")[0] ?? 0), bits(-0));
 });
