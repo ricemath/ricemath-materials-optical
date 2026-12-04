@@ -2,8 +2,8 @@
 #ifndef RICEMATH_MATERIALSOPTICAL_MEX_TABLE_H
 #define RICEMATH_MATERIALSOPTICAL_MEX_TABLE_H
 #include "ricemath_materialsoptical.h"
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 typedef int32_t (*RmAdapter)(int f32, const double *s, const void *v, size_t n,
                              void *out, size_t cap, size_t *wrote,
                              RmMaterialsopticalErrorDetail *d);
