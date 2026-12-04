@@ -11,3 +11,4 @@ Full gate stopped at staticcheck: default cache is read-only in sandbox. Rerun w
 Final focused suite: 13/13 blocks pass, 1900 rows, 46 functions, zero differences, 3.53223 seconds. Generator check, MATLAB lint/style/metrics and generator ruff pass.
 GCC strict MEX analysis is running; complete gate rerun has reached Go lint with writable cache. No fixture or gate edits.
 Strict GCC MEX analysis passed. Writable-cache gate passed Go staticcheck and golangci-lint; race tests next.
+Gate passed Go race tests and is cross-building Go targets. MATLAB tests remain green; waiting for remaining binding checks.
