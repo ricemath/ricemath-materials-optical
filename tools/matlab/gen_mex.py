@@ -63,24 +63,29 @@ def _output(params: list[str]) -> tuple[list[str], int, int, int] | str:
     if last.startswith(CPLX):
         return params[:-1], 0, 1, 1
     wide = re.match(r"^(?:double|float) \(\*out\)\[(\d+)\]$", last)
-    if wide:
-        return params[:-1], 0, int(wide.group(1)), 0
-    if re.match(r"^(?:double|float) \*out$", last):
-        return params[:-1], 0, 1, 0
+    if wide or re.match(r"^(?:double|float) \*out$", last):
+        return params[:-1], 0, int(wide.group(1)) if wide else 1, 0
     return "record or buffer output"
 
 
 def _one(text: str, nxt: str) -> tuple[str, str, int, bool] | None:
     """Classify one parameter. The bool is true when nxt is its length."""
     rules: tuple[tuple[str, re.Pattern[str], bool], ...] = (
-        ("r", REAL, False), ("u", BYTE, False), ("z", INDEX, False), ("c", CMPX, False),
-        ("m", MAT, False), ("t", TEXT, True), ("p", FLAT, True), ("a", ROW, True),
+        ("r", REAL, False),
+        ("u", BYTE, False),
+        ("z", INDEX, False),
+        ("c", CMPX, False),
+        ("m", MAT, False),
+        ("t", TEXT, True),
+        ("p", FLAT, True),
+        ("a", ROW, True),
     )
-    for kind, rx, paired in rules:
+    for original, rx, paired in rules:
+        kind = original
         if match := rx.match(text):
             name = "epsilon" if match.group(1) == "eps" else match.group(1)
             takes = paired and bool(re.match(rf"^size_t {re.escape(name)}_len$", nxt))
-            width = int(match.group(2)) if kind == "a" and match.lastindex and match.lastindex >= 2 else 0
+            width = 0
             if kind == "a":
                 kind = "s" if takes else "v"
                 width = int(match.group(2))
@@ -120,8 +125,16 @@ def classify(name: str, doc: str, params: list[str]) -> Entry | str:
     if isinstance(bound, str):
         return bound
     ins, kinds, width = bound
-    return {"name": name, "doc": doc, "ins": ins, "kinds": kinds, "veclen": width,
-            "nout": nout, "cplx": bool(cplx), "form": form}
+    return {
+        "name": name,
+        "doc": doc,
+        "ins": ins,
+        "kinds": kinds,
+        "veclen": width,
+        "nout": nout,
+        "cplx": bool(cplx),
+        "form": form,
+    }
 
 
 def _voids(e: Entry) -> list[str]:
@@ -139,28 +152,22 @@ def _voids(e: Entry) -> list[str]:
     return lines
 
 
-def _call(e: Entry, *, single: bool) -> list[str]:
-    """Lines that call one precision of one function."""
-    ct = "float" if single else "double"
-    sx = "_f32" if single else ""
-    cast = f"({ct})" if single else ""
+def _arguments(e: Entry, ct: str, sx: str, cast: str, lines: list[str]) -> list[str]:
+    """Build C arguments and complex temporaries."""
     kinds, w = e["kinds"], e["veclen"]
-    lines: list[str] = []
-    if "v" in kinds:
-        lines += [f"{ct} cv[{w}] = {{0}};",
-                  f"for (size_t i = 0; i < {w}U; i++) {{ cv[i] = {cast}((const double *)v)[i]; }}"]
-    if "s" in kinds and single:
-        lines += ["float *owned = NULL;", f"const float *sv = rm_as_f32(v, n, {w}U, &owned);",
-                  "if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }"]
-    elif "s" in kinds:
-        lines.append("const double *sv = rm_as_f64(v, n);")
     args, si, ci = [], 0, 0
     for kind in kinds:
         if kind == "c":
             lines.append(f"{CPLX + sx} z{ci} = {{{cast}s[{si}], {cast}s[{si + 1}]}};")
-        piece = {"r": f"{cast}s[{si}]", "u": f"(uint8_t)s[{si}]", "z": f"(size_t)s[{si}]",
-                 "c": f"z{ci}", "v": f"(const {ct} (*)[{w}])cv", "m": "(const RmMaterialsopticalMaterial *)v",
-                 "t": "(const uint8_t *)v"}.get(kind)
+        piece = {
+            "r": f"{cast}s[{si}]",
+            "u": f"(uint8_t)s[{si}]",
+            "z": f"(size_t)s[{si}]",
+            "c": f"z{ci}",
+            "v": f"(const {ct} (*)[{w}])cv",
+            "m": "(const RmMaterialsopticalMaterial *)v",
+            "t": "(const uint8_t *)v",
+        }.get(kind)
         if kind == "s":
             piece = f"(const {ct} *)sv" if w == 1 else f"(const {ct} (*)[{w}])sv"
             args += [piece, "n"]
@@ -170,6 +177,11 @@ def _call(e: Entry, *, single: bool) -> list[str]:
             args.append(piece or "")
         si += {"r": 1, "u": 1, "z": 1, "c": 2}.get(kind, 0)
         ci += kind == "c"
+    return args
+
+
+def _result(e: Entry, ct: str, sx: str, args: list[str], lines: list[str]) -> None:
+    """Append result storage and output arguments."""
     if e["form"] == 1:
         args += [f"({ct} (*)[3])out", "cap", "wrote"]
     elif e["form"] == 2:
@@ -182,6 +194,30 @@ def _call(e: Entry, *, single: bool) -> list[str]:
     else:
         lines.append(f"{ct} r[{e['nout']}] = {{0}};")
         args.append("&r[0]" if e["nout"] == 1 else f"({ct} (*)[{e['nout']}])r")
+
+
+def _call(e: Entry, *, single: bool) -> list[str]:
+    """Lines that call one precision of one function."""
+    ct = "float" if single else "double"
+    sx = "_f32" if single else ""
+    cast = f"({ct})" if single else ""
+    kinds, w = e["kinds"], e["veclen"]
+    lines: list[str] = []
+    if "v" in kinds:
+        lines += [
+            f"{ct} cv[{w}] = {{0}};",
+            f"for (size_t i = 0; i < {w}U; i++) {{ cv[i] = {cast}((const double *)v)[i]; }}",
+        ]
+    if "s" in kinds and single:
+        lines += [
+            "float *owned = NULL;",
+            f"const float *sv = rm_as_f32(v, n, {w}U, &owned);",
+            "if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }",
+        ]
+    elif "s" in kinds:
+        lines.append("const double *sv = rm_as_f64(v, n);")
+    args = _arguments(e, ct, sx, cast, lines)
+    _result(e, ct, sx, args, lines)
     lines.append(f"const int32_t k = {PREFIX}{e['name']}{sx}({', '.join(args)}, d);")
     if "s" in kinds and single:
         lines.append("free(owned);")
@@ -196,12 +232,21 @@ def _call(e: Entry, *, single: bool) -> list[str]:
 
 def _adapter(e: Entry) -> list[str]:
     """C text of one gateway adapter."""
-    head = [f"static int32_t rm_call_{e['name']}(int f32, const double *s, const void *v, size_t n,",
-            "    void *out, size_t cap, size_t *wrote, RmMaterialsopticalErrorDetail *d)", "{"]
+    head = [
+        f"static int32_t rm_call_{e['name']}(int f32, const double *s, const void *v, size_t n,",
+        "    void *out, size_t cap, size_t *wrote, RmMaterialsopticalErrorDetail *d)",
+        "{",
+    ]
     body = ["    " + line for line in _voids(e)]
     if e["form"] == 0:
-        body += ["    if (f32 != 0) {", *["        " + line for line in _call(e, single=True)],
-                 "    }", "    {", *["        " + line for line in _call(e, single=False)], "    }"]
+        body += [
+            "    if (f32 != 0) {",
+            *["        " + line for line in _call(e, single=True)],
+            "    }",
+            "    {",
+            *["        " + line for line in _call(e, single=False)],
+            "    }",
+        ]
     else:
         body += ["    (void)f32;", *["    " + line for line in _call(e, single=False)]]
     return [*head, *body, "}"]
@@ -213,7 +258,8 @@ def table(bound: list[Entry]) -> str:
         "/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */",
         "#ifndef RICEMATH_MATERIALSOPTICAL_MEX_TABLE_H",
         "#define RICEMATH_MATERIALSOPTICAL_MEX_TABLE_H",
-        '#include "ricemath_materialsoptical.h"', "#include <stdlib.h>",
+        '#include "ricemath_materialsoptical.h"',
+        "#include <stdlib.h>",
         "typedef int32_t (*RmAdapter)(int f32, const double *s, const void *v, size_t n,",
         "                             void *out, size_t cap, size_t *wrote,",
         "                             RmMaterialsopticalErrorDetail *d);",
@@ -224,8 +270,11 @@ def table(bound: list[Entry]) -> str:
     for e in bound:
         out += _adapter(e)
     out.append("static const RmEntry rm_table[] = {")
-    out += [f'    {{"{e["name"]}", rm_call_{e["name"]}, "{e["kinds"]}", {e["veclen"]}U, '
-            f'{e["nout"]}U, {int(e["cplx"])}, {e["form"]}}},' for e in bound]
+    out += [
+        f'    {{"{e["name"]}", rm_call_{e["name"]}, "{e["kinds"]}", {e["veclen"]}U, '
+        f"{e['nout']}U, {int(e['cplx'])}, {e['form']}}},"
+        for e in bound
+    ]
     out += ["};", "#define RM_TABLE_LEN (sizeof(rm_table) / sizeof(rm_table[0]))", "#endif", ""]
     return "\n".join(out)
 
@@ -238,9 +287,14 @@ def _what(e: Entry, kind: str) -> str:
         return f"real vector of rows of {e['veclen']}; an empty vector is allowed"
     if kind == "s":
         return "real vector; an empty vector is allowed"
-    return {"r": "real array, scalar or the common size", "c": "complex array",
-            "u": "real formula number", "z": "real index", "t": "character vector",
-            "m": "struct: name, formula, coefficients, range_um, references"}[kind]
+    return {
+        "r": "real array, scalar or the common size",
+        "c": "complex array",
+        "u": "real formula number",
+        "z": "real index",
+        "t": "character vector",
+        "m": "struct: name, formula, coefficients, range_um, references",
+    }[kind]
 
 
 def _shape(e: Entry) -> list[str]:
@@ -259,24 +313,41 @@ def _shape(e: Entry) -> list[str]:
     else:
         text = "real array" + (f" with a last dimension of {e['nout']}" if e["nout"] > 1 else "")
     if form == 0:
-        return [f"%   out - {text}, in the input shape; a single input gives",
-                "%   a single result and calls the _f32 export."]
+        return [
+            f"%   out - {text}, in the input shape; a single input gives",
+            "%   a single result and calls the _f32 export.",
+        ]
     return [f"%   out - {text}."]
 
 
 def wrapper(e: Entry, notice: str) -> str:
     """Text of one wrapper function file."""
     ins, name = ", ".join(e["ins"]), e["name"]
-    lines = [f"function out = {name}({ins})", f"% {name.upper()} {e['doc']}", "%",
-             f"%   out = ricemath.materialsoptical.{name}({ins})", "%", "% Inputs:"]
+    lines = [
+        f"function out = {name}({ins})",
+        f"% {name.upper()} {e['doc']}",
+        "%",
+        f"%   out = ricemath.materialsoptical.{name}({ins})",
+        "%",
+        "% Inputs:",
+    ]
     lines += ["%   none"] * (not ins)
     for arg, kind in zip(e["ins"], e["kinds"], strict=True):
         unit = next((u for s, u in UNITS.items() if arg.endswith(s)), "see the summary above")
         lines.append(f"%   {arg} - {_what(e, kind)}; unit: {unit}")
-    lines += ["%", "% Outputs:", *_shape(e), "%", "% Errors:",
-              "%   ricemath:materialsoptical:<kind name> with the error detail text.", "%",
-              f"% {notice}",
-              f"out = ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins});", "end", ""]
+    lines += [
+        "%",
+        "% Outputs:",
+        *_shape(e),
+        "%",
+        "% Errors:",
+        "%   ricemath:materialsoptical:<kind name> with the error detail text.",
+        "%",
+        f"% {notice}",
+        f"out = ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins});",
+        "end",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -287,7 +358,7 @@ def _read() -> tuple[list[Entry], list[tuple[str, str]]]:
         doc = line[3:-3] if line.startswith("/* ") and line.endswith(" */") else doc
         match = DECL.match(line)
         if match and not match.group(1).endswith("_f32"):
-            name = match.group(1)[len(PREFIX):]
+            name = match.group(1)[len(PREFIX) :]
             e = classify(name, doc, [p.strip() for p in match.group(2).split(",")])
             if e == "helper":
                 continue
@@ -302,21 +373,40 @@ def main(argv: list[str]) -> int:
     """Entry point: list, check or write the generated files."""
     bound, skipped = _read()
     notice = next(x for x in (ROOT / "LICENSE-MIT").read_text().splitlines() if "Copyright" in x)
-    version: Entry = {"name": "version", "doc": "Crate version of the C library.", "ins": [],
-                      "kinds": "", "veclen": 0, "nout": 1, "cplx": False, "form": 0}
-    files = {OUT / "ricemath_materialsoptical_mex_table.h": table(bound),
-             OUT / "miss_hit.cfg": "enable: false\n", WRAP / "version.m": wrapper(version, notice)}
+    version: Entry = {
+        "name": "version",
+        "doc": "Crate version of the C library.",
+        "ins": [],
+        "kinds": "",
+        "veclen": 0,
+        "nout": 1,
+        "cplx": False,
+        "form": 0,
+    }
+    files = {
+        OUT / "ricemath_materialsoptical_mex_table.h": table(bound),
+        OUT / "miss_hit.cfg": "enable: false\n",
+        WRAP / "version.m": wrapper(version, notice),
+    }
     files.update({WRAP / f"{e['name']}.m": wrapper(e, notice) for e in bound})
     if "--list" in argv or "--list-skipped" in argv:
-        print("\n".join(e["name"] for e in bound) if "--list" in argv else
-              "\n".join(f"{n}: {r}" for n, r in skipped))
+        print(
+            "\n".join(e["name"] for e in bound)
+            if "--list" in argv
+            else "\n".join(f"{n}: {r}" for n, r in skipped)
+        )
     elif "--check" in argv:
         old = {p: p.read_text() if p.is_file() else "" for p in files}
         old |= {p: p.read_text() for p in OUT.rglob("*") if p.is_file() and p not in files}
         for p in sorted(old):
-            sys.stdout.writelines(difflib.unified_diff(
-                old[p].splitlines(keepends=True), files.get(p, "").splitlines(keepends=True),
-                f"{p} (disk)", f"{p} (generated)"))
+            sys.stdout.writelines(
+                difflib.unified_diff(
+                    old[p].splitlines(keepends=True),
+                    files.get(p, "").splitlines(keepends=True),
+                    f"{p} (disk)",
+                    f"{p} (generated)",
+                )
+            )
         return int(any(old[p] != files.get(p) for p in old))
     else:
         for path, text in files.items():
