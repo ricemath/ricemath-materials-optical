@@ -433,8 +433,6 @@ static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *p
     size_t count = 0;
     size_t n = 0;
     void *slice;
-    double s[16] = {0};
-    double v[RM_MAX_VEC] = {0};
     const int capacity = e->form == 1 && nargs == 2;
     if (rm_scan(e, capacity != 0 ? 1 : nargs, args, &count, &shape) != 0) { return 1; }
     if (capacity != 0 && (!mxIsDouble(args[1]) || mxIsComplex(args[1]) ||
@@ -451,6 +449,8 @@ static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *p
         return rc;
     }
     if (e->form == 2 || e->form == 3) {
+        double s[16] = {0};
+        double v[RM_MAX_VEC] = {0};
         const int ready = rm_gather(e, args, 0, s, v);
         const int rc = ready == 0 ? rm_record(e, s, slice, n, plhs) : 1;
         mxFree(slice);

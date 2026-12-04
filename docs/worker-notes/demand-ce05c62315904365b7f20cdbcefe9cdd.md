@@ -12,3 +12,5 @@ Final focused suite: 13/13 blocks pass, 1900 rows, 46 functions, zero difference
 GCC strict MEX analysis is running; complete gate rerun has reached Go lint with writable cache. No fixture or gate edits.
 Strict GCC MEX analysis passed. Writable-cache gate passed Go staticcheck and golangci-lint; race tests next.
 Gate passed Go race tests and is cross-building Go targets. MATLAB tests remain green; waiting for remaining binding checks.
+Gate continues through cross-platform and binding checks; no new source changes after the passing Octave suite.
+Gate reached MATLAB after C, wasm, Python and Perl passed. Cppcheck requested narrower s/v scope in rm_run; moved arrays into the record branch.
