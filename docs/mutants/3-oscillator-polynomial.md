@@ -27,3 +27,9 @@ The complete repository gate exits zero with `GATE GREEN` when run as
 `XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`; the cache override
 keeps staticcheck's cache inside the writable checkout. No production source
 line was changed.
+
+The initial full sweep tested 503 mutants: 423 caught, 76 unviable, and the
+four reported misses, with no timeouts. The full-scope rerun used the same
+command with `--iterate`, which excluded the 499 previously caught or unviable
+candidates. Its remaining four candidates produced one caught mutant and
+exactly the three equivalents listed above, with no timeouts.
