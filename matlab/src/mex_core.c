@@ -14,13 +14,6 @@
 static int rm_report;
 static mxArray *rm_error;
 
-static mxArray *rm_scalar(double x)
-{
-    mxArray *a = mxCreateDoubleMatrix(1, 1, mxREAL);
-    if (a != NULL) { *(double *)mxGetData(a) = x; }
-    return a;
-}
-
 static mxArray *rm_u64(uint64_t x)
 {
     mxArray *a = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
@@ -46,39 +39,22 @@ static mxArray *rm_row(const double *p, size_t n)
     return a;
 }
 
-static void rm_words(int32_t status, const char *field, const char *reason, char *buf, size_t n)
-{
-    const int kind = status & 255;
-    const char *name = rm_materialsoptical_error_kind_name(status);
-    if (kind == 1 && field[0] != '\0') {
-        (void)snprintf(buf, n, "invalid input %s: %s", field, reason);
-    } else if (kind == 2) {
-        (void)snprintf(buf, n, "no value: %s", reason);
-    } else if (reason[0] != '\0') {
-        (void)snprintf(buf, n, "%s", reason);
-    } else if (kind == 4) {
-        (void)snprintf(buf, n, "the library had an internal error");
-    } else {
-        (void)snprintf(buf, n, "%s", name != NULL ? name : "unknown");
-    }
-}
-
 static mxArray *rm_detail(int32_t status, const RmMaterialsopticalErrorDetail *d)
 {
     const char *names[] = {"status", "kind_name", "field", "reason", "set", "expected", "found",
                            "index", "expected_value", "found_value"};
     const char *kind = rm_materialsoptical_error_kind_name(status);
     mxArray *s = mxCreateStructMatrix(1, 1, 10, names);
-    mxSetField(s, 0, "status", rm_scalar((double)status));
+    mxSetField(s, 0, "status", mxCreateDoubleScalar((double)status));
     mxSetField(s, 0, "kind_name", mxCreateString(kind != NULL ? kind : "unknown"));
     mxSetField(s, 0, "field", mxCreateString(d->field));
     mxSetField(s, 0, "reason", mxCreateString(d->reason));
-    mxSetField(s, 0, "set", rm_scalar((double)d->set));
+    mxSetField(s, 0, "set", mxCreateDoubleScalar((double)d->set));
     mxSetField(s, 0, "expected", rm_u64(d->expected));
     mxSetField(s, 0, "found", rm_u64(d->found));
     mxSetField(s, 0, "index", rm_u64(d->index));
-    mxSetField(s, 0, "expected_value", rm_scalar(d->expected_value));
-    mxSetField(s, 0, "found_value", rm_scalar(d->found_value));
+    mxSetField(s, 0, "expected_value", mxCreateDoubleScalar(d->expected_value));
+    mxSetField(s, 0, "found_value", mxCreateDoubleScalar(d->found_value));
     return s;
 }
 
@@ -108,7 +84,7 @@ static int rm_status(int32_t status, const RmMaterialsopticalErrorDetail *d)
         return 1;
     }
     kind = rm_materialsoptical_error_kind_name(status);
-    rm_words(status, d->field, d->reason, text, sizeof text);
+    (void)snprintf(text, sizeof text, "%s: %s", d->field, d->reason);
     return rm_fail(kind != NULL ? kind : "unknown_error", text);
 }
 
@@ -245,12 +221,6 @@ static void *rm_slice(const RmEntry *e, const mxArray *args[], size_t *n)
     return NULL;
 }
 
-static const mxArray *rm_member(const mxArray *s, const char *name)
-{
-    if (mxGetFieldNumber(s, name) < 0) { return NULL; }
-    return mxGetField(s, 0, name);
-}
-
 static int rm_copy_text(const mxArray *a, uint8_t **out, size_t *len)
 {
     *out = NULL;
@@ -286,12 +256,12 @@ static int rm_bind(const RmEntry *e, const mxArray *args[], RmMaterialsopticalMa
         if (e->kinds[i] == 'm') { arg = args[i]; }
     }
     if (arg == NULL) { return rm_fail("invalid_input", "material must be a struct"); }
-    formula = rm_member(arg, "formula");
-    coeff = rm_member(arg, "coefficients");
-    range = rm_member(arg, "range_um");
-    if (rm_copy_text(rm_member(arg, "name"), name, &m->name_len) != 0) { return 1; }
+    formula = mxGetField(arg, 0, "formula");
+    coeff = mxGetField(arg, 0, "coefficients");
+    range = mxGetField(arg, 0, "range_um");
+    if (rm_copy_text(mxGetField(arg, 0, "name"), name, &m->name_len) != 0) { return 1; }
     m->name = *name;
-    if (rm_copy_text(rm_member(arg, "references"), refs, &m->references_len) != 0) { return 1; }
+    if (rm_copy_text(mxGetField(arg, 0, "references"), refs, &m->references_len) != 0) { return 1; }
     m->references = *refs;
     if (formula == NULL || coeff == NULL || range == NULL || !mxIsDouble(coeff) ||
         !mxIsDouble(range) || mxGetNumberOfElements(range) != 2U) {
@@ -312,10 +282,10 @@ static int rm_formula(const RmMaterialsopticalFormulaEntry *e, mxArray *plhs[])
 {
     const char *names[] = {"formula", "range_um", "coefficients", "count", "references"};
     mxArray *s = mxCreateStructMatrix(1, 1, 5, names);
-    mxSetField(s, 0, "formula", rm_scalar((double)e->formula));
+    mxSetField(s, 0, "formula", mxCreateDoubleScalar((double)e->formula));
     mxSetField(s, 0, "range_um", rm_row(e->range_um, 2U));
     mxSetField(s, 0, "coefficients", rm_row(e->coefficients, 17U));
-    mxSetField(s, 0, "count", rm_scalar((double)e->count));
+    mxSetField(s, 0, "count", mxCreateDoubleScalar((double)e->count));
     mxSetField(s, 0, "references", rm_bytes(e->references, e->references_len));
     plhs[0] = s;
     return 0;
@@ -332,7 +302,7 @@ static int rm_optional(const RmMaterialsopticalOptionalMaterial *e, mxArray *plh
     }
     s = mxCreateStructMatrix(1, 1, 5, names);
     mxSetField(s, 0, "name", rm_bytes(m->name, m->name_len));
-    mxSetField(s, 0, "formula", rm_scalar((double)m->formula));
+    mxSetField(s, 0, "formula", mxCreateDoubleScalar((double)m->formula));
     mxSetField(s, 0, "coefficients", rm_row(m->coefficients, m->coefficients_len));
     mxSetField(s, 0, "range_um", rm_row(m->range_um, 2U));
     mxSetField(s, 0, "references", rm_bytes(m->references, m->references_len));
@@ -385,15 +355,12 @@ static int rm_values(const RmEntry *e, int nargs, const mxArray *args[], const m
     RmMaterialsopticalMaterial mat;
     uint8_t *name = NULL;
     uint8_t *refs = NULL;
-    mxArray *out;
+    mxArray *out = NULL;
+    int failed = 1;
     for (int i = 0; i < nargs; i++) { single |= mxIsSingle(args[i]) ? 1 : 0; }
-    if (strchr(e->kinds, 'm') != NULL && rm_bind(e, args, &mat, &name, &refs) != 0) { return 1; }
+    if (strchr(e->kinds, 'm') != NULL && rm_bind(e, args, &mat, &name, &refs) != 0) { goto cleanup; }
     out = rm_make(e, shape, single);
-    if (out == NULL) {
-        mxFree(name);
-        mxFree(refs);
-        return 1;
-    }
+    if (out == NULL) { goto cleanup; }
     for (size_t k = 0; k < count; k++) {
         double s[16] = {0};
         double v[RM_MAX_VEC] = {0};
@@ -401,30 +368,23 @@ static int rm_values(const RmEntry *e, int nargs, const mxArray *args[], const m
         void *extra = strchr(e->kinds, 'm') != NULL ? (void *)&mat : slice;
         RmMaterialsopticalErrorDetail d;
         (void)memset(&d, 0, sizeof d);
-        if (rm_gather(e, args, k, s, v) != 0) {
-            mxDestroyArray(out);
-            mxFree(name);
-            mxFree(refs);
-            return 1;
-        }
+        if (rm_gather(e, args, k, s, v) != 0) { goto cleanup; }
         {
             const int32_t status = e->fn(single, s, extra != NULL ? extra : v, n, o, 0, NULL, &d);
-            if (rm_status(status, &d) != 0) {
-                mxDestroyArray(out);
-                mxFree(name);
-                mxFree(refs);
-                return 1;
-            }
+            if (rm_status(status, &d) != 0) { goto cleanup; }
         }
         for (size_t j = 0; j < e->nout; j++) {
             rm_put(mxGetData(out), single, k + j * count, o[j]);
         }
         if (e->cplx != 0) { rm_put(mxGetImagData(out), single, k, o[1]); }
     }
+    plhs[0] = out;
+    failed = 0;
+cleanup:
+    if (failed != 0 && out != NULL) { mxDestroyArray(out); }
     mxFree(name);
     mxFree(refs);
-    plhs[0] = out;
-    return 0;
+    return failed;
 }
 
 static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *plhs[])
@@ -433,6 +393,7 @@ static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *p
     size_t count = 0;
     size_t n = 0;
     void *slice;
+    int rc;
     const int capacity = e->form == 1 && nargs == 2;
     if (rm_scan(e, capacity != 0 ? 1 : nargs, args, &count, &shape) != 0) { return 1; }
     if (capacity != 0 && (!mxIsDouble(args[1]) || mxIsComplex(args[1]) ||
@@ -444,27 +405,17 @@ static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *p
     slice = rm_slice(e, args, &n);
     if (e->form == 1) {
         const size_t cap = capacity != 0 ? (size_t)mxGetScalar(args[1]) : n;
-        const int rc = rm_buffer(e, slice, n, cap, plhs);
-        mxFree(slice);
-        return rc;
-    }
-    if (e->form == 2 || e->form == 3) {
+        rc = rm_buffer(e, slice, n, cap, plhs);
+    } else if (e->form == 2 || e->form == 3) {
         double s[16] = {0};
         double v[RM_MAX_VEC] = {0};
         const int ready = rm_gather(e, args, 0, s, v);
-        const int rc = ready == 0 ? rm_record(e, s, slice, n, plhs) : 1;
-        mxFree(slice);
-        return rc;
+        rc = ready == 0 ? rm_record(e, s, slice, n, plhs) : 1;
+    } else {
+        rc = rm_values(e, nargs, args, shape, count, slice, n, plhs);
     }
-    if (e->form != 0) {
-        mxFree(slice);
-        return rm_fail("invalid_input", "record forms require a record wrapper");
-    }
-    {
-        const int rc = rm_values(e, nargs, args, shape, count, slice, n, plhs);
-        mxFree(slice);
-        return rc;
-    }
+    mxFree(slice);
+    return rc;
 }
 
 static void rm_finish(mxArray *plhs[])
