@@ -1,0 +1,1182 @@
+{
+  "functions": [
+    {
+      "id": "BRENDEL_BORMANN",
+      "name": "BRENDEL_BORMANN",
+      "description": "Brendel-Bormann relative permittivity with Gaussian-broadened oscillators.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Frequency, finite and greater than zero; all frequencies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_p",
+          "description": "Plasma frequency in that unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f0",
+          "description": "Dimensionless Drude strength, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma0",
+          "description": "Damping frequency in that unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "oscillators",
+          "description": "Rows [f, wj, g, s]: finite strength; nonnegative resonance and damping; positive broadening, all frequencies in the same unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CAUCHY",
+      "name": "CAUCHY",
+      "description": "Refractive index from the Cauchy power series.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [coefficient, exponent], both finite; coefficient units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONRADY",
+      "name": "CONRADY",
+      "description": "Refractive index from the Conrady formula.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coefficient in wavelength units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Coefficient in wavelength units to power 3.5, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERZBERGER",
+      "name": "HERZBERGER",
+      "description": "Refractive index from the Herzberger formula.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Six finite coefficients, row by row, with units matching lambda in micrometres.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAUCHY_DERIVATIVES",
+      "name": "CAUCHY_DERIVATIVES",
+      "description": "Cauchy index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [coefficient, exponent], finite; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONRADY_DERIVATIVES",
+      "name": "CONRADY_DERIVATIVES",
+      "description": "Conrady index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite coefficient in wavelength units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Finite coefficient in wavelength units to power 3.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERZBERGER_DERIVATIVES",
+      "name": "HERZBERGER_DERIVATIVES",
+      "description": "Herzberger index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Six finite coefficients; units match lambda in micrometres.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GROUP_INDEX",
+      "name": "GROUP_INDEX",
+      "description": "Group index.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless refractive index, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dn_dlambda",
+          "description": "First derivative in inverse micrometres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROUP_VELOCITY_DISPERSION",
+      "name": "GROUP_VELOCITY_DISPERSION",
+      "description": "Group velocity dispersion.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2n_dlambda2",
+          "description": "Second derivative in inverse square micrometres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISPERSION_PARAMETER",
+      "name": "DISPERSION_PARAMETER",
+      "description": "Dispersion parameter.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2n_dlambda2",
+          "description": "Second derivative in inverse square micrometres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ABBE_NUMBER",
+      "name": "ABBE_NUMBER",
+      "description": "Abbe number.",
+      "parameters": [
+        {
+          "name": "n_d",
+          "description": "Dimensionless index at the d line, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_f",
+          "description": "Dimensionless index at the f line, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_c",
+          "description": "Dimensionless index at the c line, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAS",
+      "name": "GAS",
+      "description": "Gas refractive index.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [b, c], both finite; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAS_DERIVATIVES",
+      "name": "GAS_DERIVATIVES",
+      "description": "Gas index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [b, c], both finite; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RETRO",
+      "name": "RETRO",
+      "description": "Retro refractive index.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "4 finite coefficients, row by row; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RETRO_DERIVATIVES",
+      "name": "RETRO_DERIVATIVES",
+      "description": "Retro index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "4 finite coefficients, row by row; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXOTIC",
+      "name": "EXOTIC",
+      "description": "Exotic refractive index.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "6 finite coefficients, row by row; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXOTIC_DERIVATIVES",
+      "name": "EXOTIC_DERIVATIVES",
+      "description": "Exotic index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "6 finite coefficients, row by row; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARSE_FORMULA",
+      "name": "PARSE_FORMULA",
+      "description": "Read the first formula entry from the YAML subset.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "YAML text: formula 1 to 9, positive increasing range, 1 to 17 finite coefficients.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARSE_TABULATED",
+      "name": "PARSE_TABULATED",
+      "description": "Read the first tabulated n or nk item from the YAML subset.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "YAML text with finite rows and strictly increasing wavelengths.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Output row capacity, finite whole number from 0 to 33554431.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NK_FROM_PERMITTIVITY",
+      "name": "NK_FROM_PERMITTIVITY",
+      "description": "Convert relative permittivity to refractive index and extinction.",
+      "parameters": [
+        {
+          "name": "eps",
+          "description": "Two dimensionless components [re, im], finite; im nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PERMITTIVITY_FROM_NK",
+      "name": "PERMITTIVITY_FROM_NK",
+      "description": "Convert refractive index and extinction to relative permittivity.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless n, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless k, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABSORPTION_COEFFICIENT",
+      "name": "ABSORPTION_COEFFICIENT",
+      "description": "Absorption coefficient.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless extinction coefficient, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHOTON_ENERGY_EV",
+      "name": "PHOTON_ENERGY_EV",
+      "description": "Convert vacuum wavelength to photon energy.",
+      "parameters": [
+        {
+          "name": "lambda_um",
+          "description": "Vacuum wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVELENGTH_UM",
+      "name": "WAVELENGTH_UM",
+      "description": "Convert photon energy to vacuum wavelength.",
+      "parameters": [
+        {
+          "name": "energy_ev",
+          "description": "Photon energy in eV, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXTINCTION_COEFFICIENT",
+      "name": "EXTINCTION_COEFFICIENT",
+      "description": "Extinction coefficient.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Absorption in inverse wavelength units, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVENUMBER_PER_CM",
+      "name": "WAVENUMBER_PER_CM",
+      "description": "Convert vacuum wavelength in micrometres to wavenumber per cm.",
+      "parameters": [
+        {
+          "name": "lambda_um",
+          "description": "Vacuum wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVELENGTH_FROM_WAVENUMBER_UM",
+      "name": "WAVELENGTH_FROM_WAVENUMBER_UM",
+      "description": "Convert wavenumber per cm to vacuum wavelength in micrometres.",
+      "parameters": [
+        {
+          "name": "wavenumber_per_cm",
+          "description": "Wavenumber per cm, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FREQUENCY_THZ",
+      "name": "FREQUENCY_THZ",
+      "description": "Convert vacuum wavelength in micrometres to frequency in THz.",
+      "parameters": [
+        {
+          "name": "lambda_um",
+          "description": "Vacuum wavelength in micrometres, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVELENGTH_FROM_FREQUENCY_UM",
+      "name": "WAVELENGTH_FROM_FREQUENCY_UM",
+      "description": "Convert frequency in THz to vacuum wavelength in micrometres.",
+      "parameters": [
+        {
+          "name": "frequency_thz",
+          "description": "Frequency in THz, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRUDE",
+      "name": "DRUDE",
+      "description": "Relative permittivity from the drude model.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Frequency, finite and positive; all frequencies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf",
+          "description": "Dimensionless background permittivity, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_p",
+          "description": "Plasma frequency in the same unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Damping frequency in the same unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LORENTZ",
+      "name": "LORENTZ",
+      "description": "Relative permittivity from the lorentz model.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Frequency, finite and positive; all frequencies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf",
+          "description": "Dimensionless background permittivity, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "oscillators",
+          "description": "Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DRUDE_LORENTZ",
+      "name": "DRUDE_LORENTZ",
+      "description": "Relative permittivity from the drude-lorentz model.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Frequency, finite and positive; all frequencies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_p",
+          "description": "Plasma frequency in the same unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f0",
+          "description": "Dimensionless free-electron strength, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma0",
+          "description": "Damping frequency in the same unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "oscillators",
+          "description": "Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TAUC_LORENTZ",
+      "name": "TAUC_LORENTZ",
+      "description": "Relative permittivity from the tauc-lorentz model.",
+      "parameters": [
+        {
+          "name": "energy",
+          "description": "Energy, finite and positive; all energies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf",
+          "description": "Dimensionless background permittivity, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Amplitude in energy units, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e0",
+          "description": "Resonance energy, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Broadening energy, finite and positive, less than 2 e0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eg",
+          "description": "Gap energy, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYNOMIAL",
+      "name": "POLYNOMIAL",
+      "description": "Refractive index from polynomial.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [coefficient, exponent], both finite; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYNOMIAL_DERIVATIVES",
+      "name": "POLYNOMIAL_DERIVATIVES",
+      "description": "Index and wavelength derivatives from polynomial.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [coefficient, exponent], both finite; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SELLMEIER",
+      "name": "SELLMEIER",
+      "description": "Refractive index from sellmeier.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [dimensionless strength, resonance wavelength], finite; resonance nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SELLMEIER_DERIVATIVES",
+      "name": "SELLMEIER_DERIVATIVES",
+      "description": "Index and wavelength derivatives from sellmeier.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [dimensionless strength, resonance wavelength], finite; resonance nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SELLMEIER2",
+      "name": "SELLMEIER2",
+      "description": "Refractive index from sellmeier2.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Rows [dimensionless strength, squared resonance wavelength], finite; resonance nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FORMULA4",
+      "name": "FORMULA4",
+      "description": "Refractive index from formula 4.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "17 finite coefficients C1 to C17, row by row; C4 and C8 nonnegative; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FORMULA4_DERIVATIVES",
+      "name": "FORMULA4_DERIVATIVES",
+      "description": "Formula 4 index and wavelength derivatives.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "17 finite coefficients C1 to C17, row by row; C4 and C8 nonnegative; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVALUATE",
+      "name": "EVALUATE",
+      "description": "Evaluate refractiveindex.info formula 1 to 9.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "Dimensionless formula number, finite integer 1 to 9.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficients",
+          "description": "At most 17 finite coefficients C1 onward, row by row; units match lambda.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MATERIAL",
+      "name": "MATERIAL",
+      "description": "Look up a built-in material by index.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Dimensionless index, finite integer in [0, 33554432); records 0 to 12 exist.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIND",
+      "name": "FIND",
+      "description": "Look up a built-in material by exact name.",
+      "parameters": [
+        {
+          "name": "name",
+          "description": "Exact material name, case and spaces count; unitless text.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTIVE_INDEX",
+      "name": "REFRACTIVE_INDEX",
+      "description": "Refractive index of a built-in material.",
+      "parameters": [
+        {
+          "name": "material",
+          "description": "Dimensionless material index, finite integer in [0, 33554432); records 0 to 12 exist.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_um",
+          "description": "Wavelength in micrometres, finite and inside the material range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERPOLATE_NK",
+      "name": "INTERPOLATE_NK",
+      "description": "Interpolate a refractive index table without extrapolation.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in the coefficient unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "table",
+          "description": "At least two [wavelength, n, k] rows: positive wavelengths strictly increasing; n and k finite nonnegative; lambda inside range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KK_EPS1",
+      "name": "KK_EPS1",
+      "description": "Kramers-Kronig transform of piecewise linear loss.",
+      "parameters": [
+        {
+          "name": "energy",
+          "description": "Energy, finite and positive; all energies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf",
+          "description": "Dimensionless background permittivity, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "table",
+          "description": "At least two [energy, eps2] rows: positive strictly increasing energies; finite nonnegative dimensionless loss; zero loss outside table.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
