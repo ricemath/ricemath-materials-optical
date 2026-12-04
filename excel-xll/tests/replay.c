@@ -135,7 +135,7 @@ static int same(const XLOPER12 *r, size_t n, uint32_t status) {
   return 1;
 }
 static void replay_row(HMODULE dll, char **f, size_t idx) {
-  const Reg *reg; FARPROC p; XLOPER12 q; XLOPER12 *r;
+  const Reg *reg; FARPROC p; XLOPER12 q; const XLOPER12 *r;
   double d[6] = {0.0};
   size_t na = 0U; size_t nw = 0U; size_t i;
   char proc[96];
