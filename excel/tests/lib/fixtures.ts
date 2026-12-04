@@ -24,11 +24,20 @@ export async function fields(path: string | URL): Promise<string[][]> {
 
 export async function fixtures(): Promise<string[][]> {
   const paths = ["fixtures/exact.tsv", "fixtures/values.tsv", "fixtures/values_f32.tsv"];
-  for (const name of ["cauchy_derivatives", "forms_derivatives", "polynomial_derivatives", "optical_units", "tauc_lorentz", "kk_table"]) {
+  for (const name of [
+    "cauchy_derivatives",
+    "forms_derivatives",
+    "polynomial_derivatives",
+    "optical_units",
+    "tauc_lorentz",
+    "kk_table",
+  ]) {
     paths.push(`data/${name}.tsv`, `data/${name}_f32.tsv`);
   }
-  const files = await Promise.all(paths.map(async (path): Promise<string[][]> =>
-    (await fields(new URL(`../../../tests/${path}`, import.meta.url))).slice(1),
-  ));
+  const files = await Promise.all(
+    paths.map(async (path): Promise<string[][]> =>
+      (await fields(new URL(`../../../tests/${path}`, import.meta.url))).slice(1),
+    ),
+  );
   return files.flat();
 }

@@ -20,14 +20,16 @@ function argumentsFor(name: string, a: number[]): Argument[] {
   if (name === "parse_formula") return [text(a)];
   if (name === "parse_tabulated") return [text(a.slice(1)), a[0] ?? 0];
   if (name === "nk_from_permittivity") return [[a]];
-  const start = name === "brendel_bormann" ? 4 : /^(?:cauchy|gas)(?:_derivatives)?$/u.test(name) ? 2 : 0;
+  const start =
+    name === "brendel_bormann" ? 4 : /^(?:cauchy|gas)(?:_derivatives)?$/u.test(name) ? 2 : 0;
   if (start > 0) {
     const width = start === 4 ? 4 : 2;
     const rows = [];
     for (let i = start; i < a.length; i += width) rows.push(a.slice(i, i + width));
     return [...a.slice(0, start), rows];
   }
-  if (/^(?:herzberger|retro|exotic)(?:_derivatives)?$/u.test(name)) return [a[0] ?? 0, [a.slice(1)]];
+  if (/^(?:herzberger|retro|exotic)(?:_derivatives)?$/u.test(name))
+    return [a[0] ?? 0, [a.slice(1)]];
   return a;
 }
 
@@ -52,7 +54,8 @@ await test("Given native results, when bound functions replay, then bits and Exc
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
-    const invoke = (): unknown => (fn as (...args: Argument[]) => unknown)(...argumentsFor(name, numbers(r[4] ?? "-")));
+    const invoke = (): unknown =>
+      (fn as (...args: Argument[]) => unknown)(...argumentsFor(name, numbers(r[4] ?? "-")));
     const label = `${name} row ${r[3] ?? "?"}`;
     if (Number(r[6]) !== 0) {
       const kind = Number(r[6]) & 255;
@@ -61,11 +64,18 @@ await test("Given native results, when bound functions replay, then bits and Exc
       const actual = invoke();
       const cells: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
       const want = expected(name, numbers(r[5] ?? "-"));
-      assert.deepEqual(cells.map((v): unknown => typeof v === "number" ? bits(v) : v), want.map((v): unknown => typeof v === "number" ? bits(v) : v), label);
+      assert.deepEqual(
+        cells.map((v): unknown => (typeof v === "number" ? bits(v) : v)),
+        want.map((v): unknown => (typeof v === "number" ? bits(v) : v)),
+        label,
+      );
     }
     replayed += 1;
   }
-  for (const name of loaded.functionNames.slice(0, 25)) assert.equal(typeof exports[name], "function", `${name} must be bound`);
+  for (const name of loaded.functionNames.slice(0, 25))
+    assert.equal(typeof exports[name], "function", `${name} must be bound`);
   assert.ok(replayed > 0);
-  console.info(`Excel replayed ${replayed} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  console.info(
+    `Excel replayed ${replayed} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
