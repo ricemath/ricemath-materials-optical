@@ -12,3 +12,4 @@ Full gate continues through no_std tests; focused tests cover filled DOI in each
 First full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerun with XDG_CACHE_HOME under target/; no gate behavior change is needed.
 Final review confirms only the requested release and workflow paths plus the required worker note changed in this task; total additions remain below 400 lines.
 Rerun with a writable cache passed Go staticcheck and golangci-lint (zero issues), and is now running race tests.
+- 2026-12-04T19:01:22Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-53ee5be15b5749f4b2d26eac006ef6d9.md, tools/gate.sh.
