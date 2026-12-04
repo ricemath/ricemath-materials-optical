@@ -78,21 +78,23 @@ def _convert(kind: str, value: object, real: type, suffix: str, keep: list) -> l
     """Return the C arguments of one Python argument; keep holds buffers for the call."""
     if kind == "text":
         data = value.encode("utf-8")
-        return [data, len(data)]
-    if kind == "values":
-        return [(real * len(value))(*value), len(value)]
-    if kind == "value_complex":
-        return [STRUCTS["complex" + suffix](value.re, value.im)]
-    if kind == "material":
-        return [ct.byref(_raw(value, keep))]
-    if kind.startswith("rows"):
+        converted = [data, len(data)]
+    elif kind == "values":
+        converted = [(real * len(value))(*value), len(value)]
+    elif kind == "value_complex":
+        converted = [STRUCTS["complex" + suffix](value.re, value.im)]
+    elif kind == "material":
+        converted = [ct.byref(_raw(value, keep))]
+    elif kind.startswith("rows"):
         row = real * int(kind[-1])
-        return [(row * len(value))(*(row(*r) for r in value)), len(value)]
-    if kind.startswith("arr"):
+        converted = [(row * len(value))(*(row(*r) for r in value)), len(value)]
+    elif kind.startswith("arr"):
         size = int(kind[3:])
         values = [v for _, v in zip(range(size), value, strict=True)]
-        return [ct.pointer((real * size)(*values))]
-    return [value]
+        converted = [ct.pointer((real * size)(*values))]
+    else:
+        converted = [value]
+    return converted
 
 
 def _input_kinds(codes: str) -> list[str]:
