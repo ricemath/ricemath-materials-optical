@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the Rust core results, when every line is replayed, then the package keeps all bits."""
 
