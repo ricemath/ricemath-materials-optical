@@ -226,5 +226,36 @@ else
   cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+bad=$(grep -rnE 'mh:ignore_style([^-]|-[^-]|$)|pragma Justify\([^,]*,[^,]*\)' matlab --include='*.m' --exclude-dir=generated || true)
+if [ -n "$bad" ]; then echo "lint exception without a reason: $bad"; exit 1; fi
+for t in mh_style mh_lint mh_metric; do
+  if have "$t"; then "$t" --ci matlab; fi
+done
+
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then :
+else
+  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_FLAGS="-std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
+  if have gcc; then
+    gcc $M_FLAGS -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -c matlab/src/mex_core.c -o /dev/null
+  fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- $M_FLAGS; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave || ! have mkoctfile; then :
+else
+  cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_materials_optical_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_materialsoptical_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
 
 printf '\nGATE GREEN\n'
