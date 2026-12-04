@@ -1,0 +1,2 @@
+- Plan: write addin.mjs (functions-json/check-manifest/build), manifest.xml, register.ts, functions.html, addin.test.ts, generate functions.json.
+- Test first, then run tools/gate.sh excel steps.
