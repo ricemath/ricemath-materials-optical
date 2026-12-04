@@ -82,12 +82,18 @@ static XLOPER12 *multi(XLOPER12 *m, XLOPER12 *cells, const double *v, size_t n, 
   return m;
 }
 
-static int is_num_bits(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && memcmp(&r->val.num, &want, sizeof want) == 0; }
+static int is_num_bits(const XLOPER12 *r, double want) {
+  uint64_t got = 0U;
+  uint64_t exp = 0U;
+  (void)memcpy(&got, &r->val.num, sizeof got);
+  (void)memcpy(&exp, &want, sizeof exp);
+  return r->xltype == xltypeNum && got == exp;
+}
 
 static int is_err(const XLOPER12 *r, int32_t code) { return r->xltype == xltypeErr && r->val.err == code; }
 
 static void load_fn(HMODULE dll, const char *name, void *dst) {
-  const FARPROC p = GetProcAddress(dll, name);
+  FARPROC p = GetProcAddress(dll, name);
   check(name, p != NULL);
   (void)memcpy(dst, (const void *)&p, sizeof p);
 }
@@ -119,8 +125,13 @@ static void check_udfs(HMODULE dll) {
   XLOPER12 cells[8];
   XLOPER12 *r;
   RmMaterialsopticalComplex z = {0.0, 0.0};
-  double want = 0.0, oscv[4] = {0.3, 1.5, 0.2, 0.1}, termv[2] = {0.01, -2.0}, herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
-  void *p4 = oscv, *p2 = termv, *p6 = herz;
+  double want = 0.0;
+  double oscv[4] = {0.3, 1.5, 0.2, 0.1};
+  double termv[2] = {0.01, -2.0};
+  double herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
+  void *p4 = oscv;
+  void *p2 = termv;
+  void *p6 = herz;
   const double(*rows4)[4] = p4;
   const double(*rows2)[2] = p2;
   const double(*rows6)[6] = p6;
