@@ -349,10 +349,7 @@ export function wavelength_from_frequency_um(frequency_thz: number): number {
  * @returns One dimensionless row [re, im].
  */
 export function drude(omega: number, eps_inf: number, omega_p: number, gamma: number): number[][] {
-  return call(() => {
-    const v = engine().f64.drude(omega, eps_inf, omega_p, gamma);
-    return [[v.re, v.im]];
-  });
+  return call(() => complex(engine().f64.drude(omega, eps_inf, omega_p, gamma)));
 }
 /** Relative permittivity from the lorentz model.
  * @customfunction LORENTZ
@@ -362,10 +359,7 @@ export function drude(omega: number, eps_inf: number, omega_p: number, gamma: nu
  * @returns One dimensionless row [re, im].
  */
 export function lorentz(omega: number, eps_inf: number, oscillators: number[][]): number[][] {
-  return call(() => {
-    const v = engine().f64.lorentz(omega, eps_inf, ...oscillators);
-    return [[v.re, v.im]];
-  });
+  return call(() => complex(engine().f64.lorentz(omega, eps_inf, ...oscillators)));
 }
 /** Relative permittivity from the drude-lorentz model.
  * @customfunction DRUDE_LORENTZ
@@ -383,10 +377,7 @@ export function drude_lorentz(
   gamma0: number,
   oscillators: number[][],
 ): number[][] {
-  return call(() => {
-    const v = engine().f64.drudeLorentz(omega, omega_p, f0, gamma0, ...oscillators);
-    return [[v.re, v.im]];
-  });
+  return call(() => complex(engine().f64.drudeLorentz(omega, omega_p, f0, gamma0, ...oscillators)));
 }
 /** Relative permittivity from the tauc-lorentz model.
  * @customfunction TAUC_LORENTZ
@@ -406,10 +397,7 @@ export function tauc_lorentz(
   c: number,
   eg: number,
 ): number[][] {
-  return call(() => {
-    const v = engine().f64.taucLorentz(energy, eps_inf, a, e0, c, eg);
-    return [[v.re, v.im]];
-  });
+  return call(() => complex(engine().f64.taucLorentz(energy, eps_inf, a, e0, c, eg)));
 }
 /** Refractive index from polynomial.
  * @customfunction POLYNOMIAL
@@ -429,10 +417,7 @@ export function polynomial(lambda: number, a: number, terms: number[][]): number
  * @returns One row [n, dn, d2n]: dimensionless, inverse wavelength, inverse square wavelength.
  */
 export function polynomial_derivatives(lambda: number, a: number, terms: number[][]): number[][] {
-  return call(() => {
-    const v = engine().f64.polynomialDerivatives(lambda, a, ...terms);
-    return [[v.n, v.dn, v.d2n]];
-  });
+  return call(() => derivatives(engine().f64.polynomialDerivatives(lambda, a, ...terms)));
 }
 /** Refractive index from sellmeier.
  * @customfunction SELLMEIER
@@ -452,10 +437,7 @@ export function sellmeier(lambda: number, a: number, terms: number[][]): number 
  * @returns One row [n, dn, d2n]: dimensionless, inverse wavelength, inverse square wavelength.
  */
 export function sellmeier_derivatives(lambda: number, a: number, terms: number[][]): number[][] {
-  return call(() => {
-    const v = engine().f64.sellmeierDerivatives(lambda, a, ...terms);
-    return [[v.n, v.dn, v.d2n]];
-  });
+  return call(() => derivatives(engine().f64.sellmeierDerivatives(lambda, a, ...terms)));
 }
 /** Refractive index from sellmeier2.
  * @customfunction SELLMEIER2
@@ -483,10 +465,7 @@ export function formula4(lambda: number, c: number[][]): number {
  * @returns One row [n, dn, d2n]: dimensionless, inverse wavelength, inverse square wavelength.
  */
 export function formula4_derivatives(lambda: number, c: number[][]): number[][] {
-  return call(() => {
-    const v = engine().f64.formula4Derivatives(lambda, ...c.flat());
-    return [[v.n, v.dn, v.d2n]];
-  });
+  return call(() => derivatives(engine().f64.formula4Derivatives(lambda, ...c.flat())));
 }
 function integer(value: number, limit: number, name: string): number {
   if (!Number.isInteger(value) || value < 0 || value >= limit)
@@ -568,4 +547,12 @@ export function interpolate_nk(lambda: number, table: number[][]): number[][] {
  */
 export function kk_eps1(energy: number, eps_inf: number, table: number[][]): number {
   return call(() => engine().f64.kkEps1(energy, eps_inf, ...table));
+}
+
+function complex(v: { re: number; im: number }): number[][] {
+  return [[v.re, v.im]];
+}
+
+function derivatives(v: { n: number; dn: number; d2n: number }): number[][] {
+  return [[v.n, v.dn, v.d2n]];
 }
