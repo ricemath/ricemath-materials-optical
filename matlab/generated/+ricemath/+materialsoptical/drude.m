@@ -10,7 +10,7 @@ function out = drude(omega, eps_inf, omega_p, gamma)
 %   gamma - real array, scalar or the common size; unit: see the summary above
 %
 % Outputs:
-%   out - complex array of the input shape
+%   out - complex array, the input shape
 %   A single input gives a single result and calls the _f32 export.
 %
 % Errors:

@@ -7,7 +7,7 @@ function out = wavelength_um(energy_ev)
 %   energy_ev - real array, scalar or the common size; unit: eV
 %
 % Outputs:
-%   out - real array of the input shape
+%   out - real array, the input shape
 %   A single input gives a single result and calls the _f32 export.
 %
 % Errors:

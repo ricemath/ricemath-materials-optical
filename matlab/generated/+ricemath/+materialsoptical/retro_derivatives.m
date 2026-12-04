@@ -8,7 +8,7 @@ function out = retro_derivatives(lambda, c)
 %   c - real vector of 4 coefficients; unit: see the summary above
 %
 % Outputs:
-%   out - real array of the input shape with a last dimension of 3: n, dn, d2n
+%   out - real array with a last dimension of 3, the input shape
 %   A single input gives a single result and calls the _f32 export.
 %
 % Errors:

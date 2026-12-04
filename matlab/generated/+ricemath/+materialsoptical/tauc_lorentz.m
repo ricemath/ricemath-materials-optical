@@ -12,7 +12,7 @@ function out = tauc_lorentz(energy, eps_inf, a, e0, c, eg)
 %   eg - real array, scalar or the common size; unit: see the summary above
 %
 % Outputs:
-%   out - complex array of the input shape
+%   out - complex array, the input shape
 %   A single input gives a single result and calls the _f32 export.
 %
 % Errors:
