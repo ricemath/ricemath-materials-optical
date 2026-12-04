@@ -8,3 +8,4 @@ Gate reached Go checks, then staticcheck could not write its external cache. Rer
 Gate passed MATLAB lint but flagged MEX cognitive complexity; removed unnecessary pre-allocation cleanup jumps and moved invariant selection outside the loop. Recheck C lint and gate next.
 MEX C lint and the gate's Octave suite pass: 1,900 rows, 46 functions, zero differences; full gate now finishing Excel/XLL checks. Patch including notes remains below 400 net lines.
 Full gate reached Wine, which could not write the external runtime directory; rerun with task-local XDG_RUNTIME_DIR. Final timed Octave suite: 2.352 seconds, all tests pass.
+Finished: 387 net non-generated implementation/test lines, 398 including these notes; all task tests and lint pass, replay 1,900 rows/46 functions/zero differences in 2.352 seconds. Gate remains blocked only by Wine writing read-only /run/user/1001 despite runtime overrides; no gate changes or git writes made.
