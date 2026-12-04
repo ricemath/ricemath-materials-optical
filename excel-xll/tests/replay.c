@@ -166,12 +166,13 @@ static void replay_line(HMODULE dll, char *line) {
 /* Every R line of a registered function must agree; unregistered functions are counted, not failed. */
 static int64_t read_lines(HMODULE dll, FILE *fp) {
   int64_t end = -1;
+  int c;
   while (fgets(g_line, sizeof g_line, fp) != NULL) {
     if (strncmp(g_line, "END ", 4U) == 0) {
       end = parse_int(g_line + 4);
     } else if (strchr(g_line, '\n') == NULL && !feof(fp)) {
       g_skip++; /* a line longer than the buffer: count it, drop the rest of it */
-      while (fgetc(fp) != '\n' && !feof(fp)) { g_skip += 0U; }
+      for (c = fgetc(fp); c != '\n' && c != EOF; c = fgetc(fp)) { continue; }
     } else {
       replay_line(dll, g_line);
     }
