@@ -95,8 +95,8 @@ def table(bound: list[Entry]) -> str:
     out.append("static const RmEntry rm_table[] = {")
     out += [f'    {{"{e["name"]}", rm_call_{e["name"]}, "{e["kinds"]}", {e["veclen"]}U, '
             f'{e["nout"]}U, {int(e["cplx"])}}},' for e in bound]
-    return "\n".join(out + ["};", "#define RM_TABLE_LEN (sizeof(rm_table) / sizeof(rm_table[0]))",
-                            "#endif", ""])
+    out += ["};", "#define RM_TABLE_LEN (sizeof(rm_table) / sizeof(rm_table[0]))", "#endif", ""]
+    return "\n".join(out)
 
 
 def wrapper(e: Entry, notice: str) -> str:
@@ -147,7 +147,8 @@ def main(argv: list[str]) -> int:
         old |= {p: p.read_text() for p in OUT.rglob("*") if p.is_file() and p not in files}
         for p in sorted(old):
             sys.stdout.writelines(difflib.unified_diff(
-                old[p].splitlines(True), files.get(p, "").splitlines(True), f"{p} (disk)",
+                old[p].splitlines(keepends=True), files.get(p, "").splitlines(keepends=True),
+                f"{p} (disk)",
                 f"{p} (generated)"))
         return int(any(old[p] != files.get(p) for p in old))
     else:
