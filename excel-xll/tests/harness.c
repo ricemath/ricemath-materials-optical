@@ -66,7 +66,7 @@ static void load_fn(HMODULE dll, const char *name, void *dst) {
   check(name, p != NULL);
   (void)memcpy(dst, (const void *)&p, sizeof p);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and registration state in one translation unit.
 static void check_registration(void) {
   static const char *const expect[][3] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, "MATOPTICAL." id, types},

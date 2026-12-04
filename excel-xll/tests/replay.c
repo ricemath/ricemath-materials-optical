@@ -102,20 +102,19 @@ static int marshal(const char *name, const char *types, const double *a, size_t 
   if (text) { fill_text(q, a + head, m); } else { fill_cells(q, a + head, m); }
   return 1;
 }
-#define TRY(sig, params, ...) if (strcmp(types, sig) == 0) { XLOPER12 *(*f) params = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(__VA_ARGS__); } // NOLINT(bugprone-macro-parentheses): a declarator cannot be parenthesised
 /* The call by the type text of the registration; the parameters are doubles and one XLOPER12 pointer. */
 static XLOPER12 *call_udf(FARPROC p, const char *types, const double *d, XLOPER12 *q) {
-  TRY("QB$", (double), d[0])
-  TRY("QBB$", (double, double), d[0], d[1])
-  TRY("QBBB$", (double, double, double), d[0], d[1], d[2])
-  TRY("QBBBB$", (double, double, double, double), d[0], d[1], d[2], d[3])
-  TRY("QBBBBBB$", (double, double, double, double, double, double), d[0], d[1], d[2], d[3], d[4], d[5])
-  TRY("QQ$", (XLOPER12 *), q)
-  TRY("QBQ$", (double, XLOPER12 *), d[0], q)
-  TRY("QBBQ$", (double, double, XLOPER12 *), d[0], d[1], q)
-  TRY("QBBBBQ$", (double, double, double, double, XLOPER12 *), d[0], d[1], d[2], d[3], q)
-  TRY("QBQB$", (double, XLOPER12 *, double), d[0], q, d[2])
-  TRY("QQB$", (XLOPER12 *, double), q, d[1])
+  if (strcmp(types, "QB$") == 0) { XLOPER12 *(*f)(double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0]); }
+  if (strcmp(types, "QBB$") == 0) { XLOPER12 *(*f)(double, double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], d[1]); }
+  if (strcmp(types, "QBBB$") == 0) { XLOPER12 *(*f)(double, double, double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], d[1], d[2]); }
+  if (strcmp(types, "QBBBB$") == 0) { XLOPER12 *(*f)(double, double, double, double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], d[1], d[2], d[3]); }
+  if (strcmp(types, "QBBBBBB$") == 0) { XLOPER12 *(*f)(double, double, double, double, double, double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], d[1], d[2], d[3], d[4], d[5]); }
+  if (strcmp(types, "QQ$") == 0) { XLOPER12 *(*f)(XLOPER12 *) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(q); }
+  if (strcmp(types, "QBQ$") == 0) { XLOPER12 *(*f)(double, XLOPER12 *) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], q); }
+  if (strcmp(types, "QBBQ$") == 0) { XLOPER12 *(*f)(double, double, XLOPER12 *) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], d[1], q); }
+  if (strcmp(types, "QBBBBQ$") == 0) { XLOPER12 *(*f)(double, double, double, double, XLOPER12 *) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], d[1], d[2], d[3], q); }
+  if (strcmp(types, "QBQB$") == 0) { XLOPER12 *(*f)(double, XLOPER12 *, double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(d[0], q, d[2]); }
+  if (strcmp(types, "QQB$") == 0) { XLOPER12 *(*f)(XLOPER12 *, double) = NULL; (void)memcpy((void *)&f, (const void *)&p, sizeof f); return f(q, d[1]); }
   return NULL;
 }
 static int num_is(const XLOPER12 *c, uint64_t bits) {
