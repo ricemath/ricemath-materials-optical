@@ -4,6 +4,7 @@ Compute refractive index and complex relative permittivity in Rust for optical e
 
 A pure Go port of every function is in `go/` (package `materialsoptical`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 The Perl binding in `perl/` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions in `ricemath.materialsoptical` use the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 ## What you can compute
 
