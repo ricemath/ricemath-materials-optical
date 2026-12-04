@@ -55,8 +55,7 @@ static void free_oper(XLOPER12 *oper) {
 }
 /* Coerce an argument to xltypeMulti and read it row by row; 0 or an error code. */
 static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
-  XLOPER12 want;
-  XLOPER12 res;
+  XLOPER12 want, res;
   XLOPER12 *ops[2] = {arg, &want};
   int32_t err = xlerrValue;
   cells->n = 0U;
@@ -89,8 +88,7 @@ static XLOPER12 *shape_OSC(OscFn fn, XLL_PARAMS_OSC) {
   const int32_t rc = err == 0 ? fn(a, b, c, d, rows, cells.n / 4U, &out, NULL) : 0;
   XLOPER12 *res = err != 0 ? ERR(err) : num_result(rc, out.re);
   if (err != 0 || rc != RM_MATERIALSOPTICAL_OK) { return res; }
-  g_cells[0] = *res;
-  g_cells[1].xltype = xltypeNum; g_cells[1].val.num = out.im;
+  g_cells[0] = *res; g_cells[1].xltype = xltypeNum; g_cells[1].val.num = out.im;
   g_out.xltype = xltypeMulti; g_out.val.array.lparray = g_cells; g_out.val.array.rows = 1; g_out.val.array.columns = 2;
   return &g_out;
 }
@@ -131,13 +129,10 @@ static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
 }
 static void set_cstr(XLOPER12 *oper, Text *text, const char *s) { set_text(oper, text, s, strlen(s)); }
 static void register_row(const UdfRow *row, const XLOPER12 *dll) {
-  XLOPER12 ops[MAX_OPERS];
-  XLOPER12 *ptrs[MAX_OPERS];
-  XLOPER12 res;
+  XLOPER12 ops[MAX_OPERS], *ptrs[MAX_OPERS], res;
   Text texts[MAX_OPERS];
   char fname[TEXT_CHARS + 1U] = "MATOPTICAL.";
-  size_t n = FIXED_OPERS;
-  size_t i;
+  size_t n = FIXED_OPERS, i;
   const char *p = row->arg_help;
   (void)memset(ops, 0, sizeof ops); (void)memset(texts, 0, sizeof texts); (void)memset(&res, 0, sizeof res);
   (void)strncat(fname, row->id, 200U);
@@ -159,8 +154,7 @@ static void register_row(const UdfRow *row, const XLOPER12 *dll) {
 int xlAutoOpen(void) {
   const HMODULE host = GetModuleHandleW(NULL);
   FARPROC proc = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
-  XLOPER12 dll;
-  size_t i;
+  XLOPER12 dll; size_t i;
   if (proc == NULL) { return 0; }
   (void)memcpy((void *)&g_excel12, (const void *)&proc, sizeof g_excel12); (void)memset(&dll, 0, sizeof dll);
   if (g_excel12(xlGetName, 0, NULL, &dll) != xlretSuccess) { return 0; }
@@ -170,8 +164,7 @@ int xlAutoOpen(void) {
 int xlAutoClose(void) { return 1; }
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
   if (action != NULL && (action->xltype & xltypeMask) == xltypeNum && (int32_t)action->val.num == 1) {
-    set_cstr(&g_out, &g_info, k_category);
-    return &g_out;
+    set_cstr(&g_out, &g_info, k_category); return &g_out;
   }
   return ERR(xlerrValue);
 }
