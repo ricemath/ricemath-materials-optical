@@ -29,7 +29,7 @@ function compare_lines(actual, expected, label)
     for i = 1:max(numel(a), numel(e))
         assert(i <= numel(a) && i <= numel(e), sprintf('%s line %d missing', label, i));
         assert(strcmp(a{i}, e{i}), sprintf('%s line %d: expected <%s>, got <%s>', ...
-               label, i, e{i}, a{i}));
+                                           label, i, e{i}, a{i}));
     end
 end
 
