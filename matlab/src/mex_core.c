@@ -67,7 +67,7 @@ static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const 
         if (n != 1U && *shape != NULL &&
             (mxGetNumberOfDimensions(args[i]) != mxGetNumberOfDimensions(*shape) ||
              memcmp(mxGetDimensions(args[i]), mxGetDimensions(*shape),
-                    mxGetNumberOfDimensions(*shape) * sizeof(mwSize)) != 0)) {
+                    (size_t)mxGetNumberOfDimensions(*shape) * sizeof(mwSize)) != 0)) {
             rm_fail("invalid_input", "arguments must have matching size");
         }
         if (n != 1U) { *shape = args[i]; count = n; }

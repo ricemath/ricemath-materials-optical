@@ -30,12 +30,12 @@ INDEX = re.compile(r"^size_t (\w+)$")
 MAT = re.compile(r"^const RmMaterialsopticalMaterial \*(\w+)$")
 DECL = re.compile(rf"^int32_t ({PREFIX}\w+)\((.*)\);$")
 HELPERS = """
-static const float *rm_as_f32(const void *v, size_t n, size_t width, float **owned)
+static const void *rm_as_f32(const void *v, size_t n, size_t width, float **owned)
 {
     static const float pad[4];
     *owned = NULL;
     if (n == 0U) { return pad; }
-    if (v == NULL || width == 0U || n > SIZE_MAX / width) { return NULL; }
+    if (v == NULL || width == 0U || n > SIZE_MAX / sizeof(float) / width) { return NULL; }
     float *buf = malloc(n * width * sizeof(float));
     if (buf == NULL) { return NULL; }
     const double *src = (const double *)v;
@@ -43,7 +43,7 @@ static const float *rm_as_f32(const void *v, size_t n, size_t width, float **own
     *owned = buf;
     return buf;
 }
-static const double *rm_as_f64(const void *v, size_t n)
+static const void *rm_as_f64(const void *v, size_t n)
 {
     static const double pad[4];
     return n == 0U || v == NULL ? pad : (const double *)v;
@@ -211,11 +211,11 @@ def _call(e: Entry, *, single: bool) -> list[str]:
     if "s" in kinds and single:
         lines += [
             "float *owned = NULL;",
-            f"const float *sv = rm_as_f32(v, n, {w}U, &owned);",
+            f"const void *sv = rm_as_f32(v, n, {w}U, &owned);",
             "if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }",
         ]
     elif "s" in kinds:
-        lines.append("const double *sv = rm_as_f64(v, n);")
+        lines.append("const void *sv = rm_as_f64(v, n);")
     args = _arguments(e, ct, sx, cast, lines)
     _result(e, ct, sx, args, lines)
     lines.append(f"const int32_t k = {PREFIX}{e['name']}{sx}({', '.join(args)}, d);")
