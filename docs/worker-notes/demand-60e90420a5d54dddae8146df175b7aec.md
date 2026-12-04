@@ -5,3 +5,4 @@ Trimmed declarations and X-macro formatting; initial focused runner quoting fail
 Focused lint rejected combined declarations; separated their statements while retaining the smaller line count.
 XLL build and lint pass; Wine needs a writable XDG_RUNTIME_DIR in this sandbox. Removed XLL gate blank lines for notes budget.
 Full gate passed Rust checks but hit read-only Go cache; retrying with temporary cache. Wine retry uses a private runtime mount.
+Wine harness passes all registration and UDF checks; kept-prefix run took 0.626 s. Full gate passed Go, C, wasm and Python.
