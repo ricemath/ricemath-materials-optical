@@ -109,10 +109,12 @@ function manifestUrls(xml) {
   return [...xml.matchAll(/<bt:Url\s+id="([^"]+)"\s+DefaultValue="([^"]*)"/g)].map((m) => m[2]);
 }
 
-function outputNames() {
-  return ["functions.html", "functions.json", "manifest.xml", ...scriptNames()];
-}
-const scriptNames = () => ["excel/src/register.js"];
+const outputNames = () => [
+  "functions.html",
+  "functions.json",
+  "manifest.xml",
+  "excel/src/register.js",
+];
 
 function checkManifest() {
   const xml = readFileSync(join(excel, "manifest.xml"), "utf8");
