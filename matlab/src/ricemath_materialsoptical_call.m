@@ -13,6 +13,11 @@ function [out, err] = ricemath_materialsoptical_call(name, varargin)
         end
         varargin{1} = unicode2native(varargin{1}, 'UTF-8');
     end
+    if strcmp(name, 'refractive_index') && isstruct(varargin{1})
+        for field = {'name', 'references'}
+            varargin{1}.(field{1}) = unicode2native(varargin{1}.(field{1}), 'UTF-8');
+        end
+    end
     [out, err] = ricemath_materialsoptical_mex(name, varargin{:});
     if isempty(err)
         return

@@ -84,7 +84,8 @@ static int rm_status(int32_t status, const RmMaterialsopticalErrorDetail *d)
         return 1;
     }
     kind = rm_materialsoptical_error_kind_name(status);
-    (void)snprintf(text, sizeof text, "%s: %s", d->field, d->reason);
+    (void)snprintf(text, sizeof text, "%s%s%s%s", (status & 255) == 2 ? "no value: " :
+                   "invalid input ", d->field, d->field[0] != '\0' ? ": " : "", d->reason);
     return rm_fail(kind != NULL ? kind : "unknown_error", text);
 }
 
@@ -221,36 +222,13 @@ static void *rm_slice(const RmEntry *e, const mxArray *args[], size_t *n)
     return NULL;
 }
 
-static int rm_copy_text(const mxArray *a, uint8_t **out, size_t *len)
-{
-    *out = NULL;
-    *len = 0U;
-    if (a == NULL) { return rm_fail("invalid_input", "material text is missing"); }
-    if (mxIsUint8(a)) {
-        *len = mxGetNumberOfElements(a);
-        *out = mxCalloc(*len + 1U, 1);
-        if (*len != 0U) { (void)memcpy(*out, mxGetData(a), *len); }
-        return 0;
-    }
-    if (!mxIsChar(a)) { return rm_fail("invalid_input", "material text must be characters"); }
-    *len = mxGetNumberOfElements(a);
-    *out = mxCalloc(*len + 1U, 1);
-    if (mxGetString(a, (char *)*out, (mwSize)(*len + 1U)) != 0) {
-        return rm_fail("invalid_input", "material text must be characters");
-    }
-    return 0;
-}
-
-static int rm_bind(const RmEntry *e, const mxArray *args[], RmMaterialsopticalMaterial *m,
-                   uint8_t **name, uint8_t **refs)
+static int rm_bind(const RmEntry *e, const mxArray *args[], RmMaterialsopticalMaterial *m)
 {
     const mxArray *arg = NULL;
     const mxArray *formula;
     const mxArray *coeff;
     const mxArray *range;
     double number;
-    *name = NULL;
-    *refs = NULL;
     (void)memset(m, 0, sizeof *m);
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         if (e->kinds[i] == 'm') { arg = args[i]; }
@@ -259,10 +237,15 @@ static int rm_bind(const RmEntry *e, const mxArray *args[], RmMaterialsopticalMa
     formula = mxGetField(arg, 0, "formula");
     coeff = mxGetField(arg, 0, "coefficients");
     range = mxGetField(arg, 0, "range_um");
-    if (rm_copy_text(mxGetField(arg, 0, "name"), name, &m->name_len) != 0) { return 1; }
-    m->name = *name;
-    if (rm_copy_text(mxGetField(arg, 0, "references"), refs, &m->references_len) != 0) { return 1; }
-    m->references = *refs;
+    const mxArray *name = mxGetField(arg, 0, "name");
+    const mxArray *refs = mxGetField(arg, 0, "references");
+    if (name == NULL || refs == NULL || !mxIsUint8(name) || !mxIsUint8(refs)) {
+        return rm_fail("invalid_input", "material text must be UTF-8 bytes");
+    }
+    m->name = mxGetData(name);
+    m->name_len = mxGetNumberOfElements(name);
+    m->references = mxGetData(refs);
+    m->references_len = mxGetNumberOfElements(refs);
     if (formula == NULL || coeff == NULL || range == NULL || !mxIsDouble(coeff) ||
         !mxIsDouble(range) || mxGetNumberOfElements(range) != 2U) {
         return rm_fail("invalid_input", "material struct is incomplete");
@@ -353,12 +336,10 @@ static int rm_values(const RmEntry *e, int nargs, const mxArray *args[], const m
 {
     int single = 0;
     RmMaterialsopticalMaterial mat;
-    uint8_t *name = NULL;
-    uint8_t *refs = NULL;
     mxArray *out = NULL;
     int failed = 1;
     for (int i = 0; i < nargs; i++) { single |= mxIsSingle(args[i]) ? 1 : 0; }
-    if (strchr(e->kinds, 'm') != NULL && rm_bind(e, args, &mat, &name, &refs) != 0) { goto cleanup; }
+    if (strchr(e->kinds, 'm') != NULL && rm_bind(e, args, &mat) != 0) { goto cleanup; }
     out = rm_make(e, shape, single);
     if (out == NULL) { goto cleanup; }
     for (size_t k = 0; k < count; k++) {
@@ -382,8 +363,6 @@ static int rm_values(const RmEntry *e, int nargs, const mxArray *args[], const m
     failed = 0;
 cleanup:
     if (failed != 0 && out != NULL) { mxDestroyArray(out); }
-    mxFree(name);
-    mxFree(refs);
     return failed;
 }
 
