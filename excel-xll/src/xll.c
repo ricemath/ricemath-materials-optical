@@ -55,7 +55,7 @@ static void free_oper(XLOPER12 *oper) {
 }
 /* Coerce an argument to xltypeMulti and read it row by row; 0 or an error code. */
 static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
-  XLOPER12 want, res;
+  XLOPER12 want; XLOPER12 res;
   XLOPER12 *ops[2] = {arg, &want};
   int32_t err = xlerrValue;
   cells->n = 0U;
@@ -129,10 +129,10 @@ static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
 }
 static void set_cstr(XLOPER12 *oper, Text *text, const char *s) { set_text(oper, text, s, strlen(s)); }
 static void register_row(const UdfRow *row, const XLOPER12 *dll) {
-  XLOPER12 ops[MAX_OPERS], *ptrs[MAX_OPERS], res;
+  XLOPER12 ops[MAX_OPERS]; XLOPER12 *ptrs[MAX_OPERS]; XLOPER12 res;
   Text texts[MAX_OPERS];
   char fname[TEXT_CHARS + 1U] = "MATOPTICAL.";
-  size_t n = FIXED_OPERS, i;
+  size_t n = FIXED_OPERS; size_t i;
   const char *p = row->arg_help;
   (void)memset(ops, 0, sizeof ops); (void)memset(texts, 0, sizeof texts); (void)memset(&res, 0, sizeof res);
   (void)strncat(fname, row->id, 200U);

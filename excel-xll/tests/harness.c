@@ -53,7 +53,7 @@ static XLOPER12 *multi(XLOPER12 *m, XLOPER12 *cells, const double *v, size_t n, 
   return m;
 }
 static int is_num_bits(const XLOPER12 *r, double want) {
-  uint64_t got = 0U, exp = 0U;
+  uint64_t got = 0U; uint64_t exp = 0U;
   (void)memcpy(&got, &r->val.num, sizeof got);
   (void)memcpy(&exp, &want, sizeof exp);
   return r->xltype == xltypeNum && got == exp;
@@ -70,7 +70,7 @@ static void check_registration(void) {
 #include "udf_list.h"
 #undef XLL_UDF
   };
-  size_t i, j;
+  size_t i; size_t j;
   check("registration count", g_reg_count == sizeof expect / sizeof expect[0]);
   for (i = 0U; i < sizeof expect / sizeof expect[0]; i++) {
     int seen = 0;
@@ -82,7 +82,7 @@ static void check_registration(void) {
 }
 static void check_udfs(HMODULE dll) {
   FnOsc osc = NULL; FnTerms terms = NULL; FnC4 c4 = NULL; FnC6 c6 = NULL;
-  XLOPER12 m, cells[8], *r;
+  XLOPER12 m; XLOPER12 cells[8]; XLOPER12 *r;
   RmMaterialsopticalComplex z = {0.0, 0.0};
   double want = 0.0;
   const double rows4[1][4] = {{0.3, 1.5, 0.2, 0.1}};
@@ -107,7 +107,7 @@ static void check_udfs(HMODULE dll) {
   check("herzberger invalid", is_err(c6(-1.0, &m), xlerrNum));
 }
 int main(int argc, char **argv) {
-  wchar_t path[MAX_PATH], full[MAX_PATH];
+  wchar_t path[MAX_PATH]; wchar_t full[MAX_PATH];
   HMODULE dll = NULL;
   int (*open_fn)(void) = NULL;
   if (argc > 1 && MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) != 0 && GetFullPathNameW(path, MAX_PATH, full, NULL) != 0U) {
