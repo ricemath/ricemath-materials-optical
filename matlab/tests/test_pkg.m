@@ -9,9 +9,27 @@ function test_pkg()
     mkdir(folder);
     cleanup = onCleanup(@() restore_package(folder, saved_path, prefix, archprefix, local_list));
     addpath(fullfile(root, 'matlab', 'pkg'));
+    entries = strsplit(path(), pathsep());
+    for i = 1:numel(entries)
+        entries{i} = make_absolute_filename(entries{i});
+    end
+    path(strjoin(entries, pathsep()));
     mex_file = which('ricemath_materialsoptical_mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
+    contents = untar(archive, fullfile(folder, 'inspect'));
+    assert(numel(contents) >= 50);
+    metadata = dir(fullfile(folder, 'inspect', 'ricemath-materialsoptical-*'));
+    staged = fullfile(metadata(1).folder, metadata(1).name);
+    for file = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(staged, file{1})), fileread(fullfile(root, file{1})));
+    end
+    index = fileread(fullfile(staged, 'INDEX'));
+    names = ricemath_materialsoptical_mex('functions');
+    for i = 1:numel(names)
+        assert(~isempty(strfind(index, [' ricemath.materialsoptical.' names{i}])));
+    end
+    assert(numel(dir(fullfile(folder, 'build'))), 3);
     pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
@@ -52,3 +70,14 @@ end
 %!test
 %! # Given a built MEX file, when installed and loaded, then only temporary package paths are used.
 %! test_pkg();
+
+%!test
+%! # Given an in-tree output, when building, then rejection precedes directory creation.
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! saved_path = path();
+%! cleanup = onCleanup(@() path(saved_path));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! folder = tempname(fullfile(root, 'matlab', 'pkg'));
+%! fail('build_pkg(folder, which("ricemath_materialsoptical_mex"))', ...
+%!      'Output directory must be outside the checkout');
+%! assert(exist(folder, 'dir'), 0);
