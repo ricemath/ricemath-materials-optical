@@ -81,3 +81,15 @@ end
 %! fail('build_pkg(folder, which("ricemath_materialsoptical_mex"))', ...
 %!      'Output directory must be outside the checkout');
 %! assert(exist(folder, 'dir'), 0);
+
+%!test
+%! # Given traversal through a missing parent, when building, then no directory is created.
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! saved_path = path();
+%! cleanup = onCleanup(@() path(saved_path));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! folder = tempname(fullfile(root, 'matlab', 'pkg'));
+%! target = fullfile(folder, '..', 'uncreated');
+%! fail('build_pkg(target, which("ricemath_materialsoptical_mex"))', ...
+%!      'Output directory must not traverse a missing parent');
+%! assert(exist(folder, 'dir'), 0);
