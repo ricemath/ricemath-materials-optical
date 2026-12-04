@@ -9,3 +9,4 @@ Focused verification: all 53 Node prerequisite and release tests pass; both shel
 Added CI contract coverage; all 54 focused tests pass. Full gate has passed release checks, fixture checks, lint, and reached Rust tests.
 Review: CI uses the requested hashes and Rust run step; setup fetches the root and capi manifests used by the gate. No publication command added.
 Full gate continues through no_std tests; focused tests cover filled DOI in each file, owner ORCID, release dates, invalid JSON, titles, licenses, and CFF version.
+First full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerun with XDG_CACHE_HOME under target/; no gate behavior change is needed.
