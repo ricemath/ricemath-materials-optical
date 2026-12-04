@@ -1,8 +1,8 @@
 function test_part1()
     % TEST_PART1 Octave tests of the MEX gateway and wrappers of part 1; run by run_tests.m.
     %
-    % The expected bits come from one Rust run: the file named by RICEMATH_MATERIALS_OPTICAL_RESULTS,
-    % written by the example fixture_results, holds native results as hexadecimal IEEE bits.
+    % The expected bits come from one Rust run: the file named by the variable
+    % RICEMATH_MATERIALS_OPTICAL_RESULTS, written by fixture_results, holds IEEE bits in hex.
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
