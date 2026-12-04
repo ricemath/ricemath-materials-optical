@@ -362,12 +362,10 @@ xll_skip() {
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_materials_optical_capi.a"
-
 step "XLL: capi static library (windows-gnu)"
 if xll_skip; then :; else
   cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-materials-optical-capi
 fi
-
 step "XLL: cross build with -Werror"
 if xll_skip; then :; else
   mkdir -p target/xll
@@ -376,7 +374,6 @@ if xll_skip; then :; else
   # shellcheck disable=SC2086
   $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_materialsoptical.xll && $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
-
 step "XLL: clang-tidy and cppcheck"
 if xll_skip; then :; else
   MINGW_INC="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"
@@ -387,7 +384,6 @@ if xll_skip; then :; else
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -D_Thread_local= -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
   else echo "SKIPPED: cppcheck missing"; fi
 fi
-
 step "XLL: UDF harness under wine"
 if xll_skip; then :; elif ! command -v wine >/dev/null 2>&1; then echo "SKIPPED: wine missing"; else
   cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/xll/fixture_results.tsv
