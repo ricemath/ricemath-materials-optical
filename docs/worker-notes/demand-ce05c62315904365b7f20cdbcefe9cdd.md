@@ -4,3 +4,4 @@ No git writes; launcher retains changes.
 Retained generator emits two outputs, but generated wrappers and call helper still expose one. Add error tests first, then restore generated consistency.
 Error test failed first: photon_energy_ev called with too many outputs. Updated helper and regenerated wrappers from retained generator.
 MEX build exposed missing stdio declaration; fixed include and parser detail zeroing order. Replay now compares all wrapper rows and END count.
+Focused errors pass (3/3). First complete replay checked 1900 rows and exposed 47 text/record mismatches; added UTF-8 conversion for formula parsing and lookup.
