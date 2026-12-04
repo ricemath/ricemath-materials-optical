@@ -27,9 +27,10 @@ end
 %!     if n == 12 && strcmp(precision{1}, 'f32'), continue; end
 %!     prefix = sprintf("R\t%s\t%d\t", precision{1}, ids(n));
 %!     found = false;
-%!     for line = lines
+%!     matching = lines(strncmp(lines, prefix, numel(prefix)));
+%!     for line = matching
 %!       c = strsplit(line{1}, "\t");
-%!       if ~strncmp(line{1}, prefix, numel(prefix)) || ~strcmp(c{7}, '0'), continue; end
+%!       if ~strcmp(c{7}, '0'), continue; end
 %!       a = decode_bits(c{5});
 %!       expected = decode_bits(c{6});
 %!       if n == 12

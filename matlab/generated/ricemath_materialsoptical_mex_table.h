@@ -8,12 +8,12 @@ typedef int32_t (*RmAdapter)(int f32, const double *s, const void *v, size_t n,
                              RmMaterialsopticalErrorDetail *d);
 typedef struct { const char *name; RmAdapter fn; const char *kinds; size_t veclen;
                  size_t nout; int cplx; int form; } RmEntry;
-static const float *rm_as_f32(const void *v, size_t n, size_t width, float **owned)
+static const void *rm_as_f32(const void *v, size_t n, size_t width, float **owned)
 {
     static const float pad[4];
     *owned = NULL;
     if (n == 0U) { return pad; }
-    if (v == NULL || width == 0U || n > SIZE_MAX / width) { return NULL; }
+    if (v == NULL || width == 0U || n > SIZE_MAX / sizeof(float) / width) { return NULL; }
     float *buf = malloc(n * width * sizeof(float));
     if (buf == NULL) { return NULL; }
     const double *src = (const double *)v;
@@ -21,7 +21,7 @@ static const float *rm_as_f32(const void *v, size_t n, size_t width, float **own
     *owned = buf;
     return buf;
 }
-static const double *rm_as_f64(const void *v, size_t n)
+static const void *rm_as_f64(const void *v, size_t n)
 {
     static const double pad[4];
     return n == 0U || v == NULL ? pad : (const double *)v;
@@ -33,7 +33,7 @@ static int32_t rm_call_brendel_bormann(int f32, const double *s, const void *v, 
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 4U, &owned);
+        const void *sv = rm_as_f32(v, n, 4U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_brendel_bormann_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], (const float (*)[4])sv, n, &r, d);
@@ -42,7 +42,7 @@ static int32_t rm_call_brendel_bormann(int f32, const double *s, const void *v, 
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         RmMaterialsopticalComplex r = {0};
         const int32_t k = rm_materialsoptical_brendel_bormann(s[0], s[1], s[2], s[3], (const double (*)[4])sv, n, &r, d);
         ((double *)out)[0] = r.re; ((double *)out)[1] = r.im;
@@ -56,7 +56,7 @@ static int32_t rm_call_cauchy(int f32, const double *s, const void *v, size_t n,
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_cauchy_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, &r[0], d);
@@ -65,7 +65,7 @@ static int32_t rm_call_cauchy(int f32, const double *s, const void *v, size_t n,
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_cauchy(s[0], s[1], (const double (*)[2])sv, n, &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
@@ -122,7 +122,7 @@ static int32_t rm_call_cauchy_derivatives(int f32, const double *s, const void *
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[3] = {0};
         const int32_t k = rm_materialsoptical_cauchy_derivatives_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, (float (*)[3])r, d);
@@ -131,7 +131,7 @@ static int32_t rm_call_cauchy_derivatives(int f32, const double *s, const void *
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[3] = {0};
         const int32_t k = rm_materialsoptical_cauchy_derivatives(s[0], s[1], (const double (*)[2])sv, n, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { ((double *)out)[j] = r[j]; }
@@ -268,7 +268,7 @@ static int32_t rm_call_gas(int f32, const double *s, const void *v, size_t n,
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_gas_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, &r[0], d);
@@ -277,7 +277,7 @@ static int32_t rm_call_gas(int f32, const double *s, const void *v, size_t n,
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_gas(s[0], s[1], (const double (*)[2])sv, n, &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
@@ -337,7 +337,7 @@ static int32_t rm_call_gas_derivatives(int f32, const double *s, const void *v, 
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[3] = {0};
         const int32_t k = rm_materialsoptical_gas_derivatives_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, (float (*)[3])r, d);
@@ -346,7 +346,7 @@ static int32_t rm_call_gas_derivatives(int f32, const double *s, const void *v, 
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[3] = {0};
         const int32_t k = rm_materialsoptical_gas_derivatives(s[0], s[1], (const double (*)[2])sv, n, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { ((double *)out)[j] = r[j]; }
@@ -666,7 +666,7 @@ static int32_t rm_call_lorentz(int f32, const double *s, const void *v, size_t n
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 3U, &owned);
+        const void *sv = rm_as_f32(v, n, 3U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_lorentz_f32((float)s[0], (float)s[1], (const float (*)[3])sv, n, &r, d);
@@ -675,7 +675,7 @@ static int32_t rm_call_lorentz(int f32, const double *s, const void *v, size_t n
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         RmMaterialsopticalComplex r = {0};
         const int32_t k = rm_materialsoptical_lorentz(s[0], s[1], (const double (*)[3])sv, n, &r, d);
         ((double *)out)[0] = r.re; ((double *)out)[1] = r.im;
@@ -689,7 +689,7 @@ static int32_t rm_call_drude_lorentz(int f32, const double *s, const void *v, si
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 3U, &owned);
+        const void *sv = rm_as_f32(v, n, 3U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_drude_lorentz_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], (const float (*)[3])sv, n, &r, d);
@@ -698,7 +698,7 @@ static int32_t rm_call_drude_lorentz(int f32, const double *s, const void *v, si
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         RmMaterialsopticalComplex r = {0};
         const int32_t k = rm_materialsoptical_drude_lorentz(s[0], s[1], s[2], s[3], (const double (*)[3])sv, n, &r, d);
         ((double *)out)[0] = r.re; ((double *)out)[1] = r.im;
@@ -712,7 +712,7 @@ static int32_t rm_call_polynomial(int f32, const double *s, const void *v, size_
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_polynomial_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, &r[0], d);
@@ -721,7 +721,7 @@ static int32_t rm_call_polynomial(int f32, const double *s, const void *v, size_
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_polynomial(s[0], s[1], (const double (*)[2])sv, n, &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
@@ -735,7 +735,7 @@ static int32_t rm_call_polynomial_derivatives(int f32, const double *s, const vo
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[3] = {0};
         const int32_t k = rm_materialsoptical_polynomial_derivatives_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, (float (*)[3])r, d);
@@ -744,7 +744,7 @@ static int32_t rm_call_polynomial_derivatives(int f32, const double *s, const vo
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[3] = {0};
         const int32_t k = rm_materialsoptical_polynomial_derivatives(s[0], s[1], (const double (*)[2])sv, n, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { ((double *)out)[j] = r[j]; }
@@ -758,7 +758,7 @@ static int32_t rm_call_sellmeier(int f32, const double *s, const void *v, size_t
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_sellmeier_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, &r[0], d);
@@ -767,7 +767,7 @@ static int32_t rm_call_sellmeier(int f32, const double *s, const void *v, size_t
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_sellmeier(s[0], s[1], (const double (*)[2])sv, n, &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
@@ -781,7 +781,7 @@ static int32_t rm_call_sellmeier2(int f32, const double *s, const void *v, size_
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_sellmeier2_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, &r[0], d);
@@ -790,7 +790,7 @@ static int32_t rm_call_sellmeier2(int f32, const double *s, const void *v, size_
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_sellmeier2(s[0], s[1], (const double (*)[2])sv, n, &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
@@ -804,7 +804,7 @@ static int32_t rm_call_sellmeier_derivatives(int f32, const double *s, const voi
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[3] = {0};
         const int32_t k = rm_materialsoptical_sellmeier_derivatives_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, (float (*)[3])r, d);
@@ -813,7 +813,7 @@ static int32_t rm_call_sellmeier_derivatives(int f32, const double *s, const voi
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[3] = {0};
         const int32_t k = rm_materialsoptical_sellmeier_derivatives(s[0], s[1], (const double (*)[2])sv, n, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { ((double *)out)[j] = r[j]; }
@@ -873,7 +873,7 @@ static int32_t rm_call_evaluate(int f32, const double *s, const void *v, size_t 
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 1U, &owned);
+        const void *sv = rm_as_f32(v, n, 1U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_evaluate_f32((uint8_t)s[0], (const float *)sv, n, (float)s[1], &r[0], d);
@@ -882,7 +882,7 @@ static int32_t rm_call_evaluate(int f32, const double *s, const void *v, size_t 
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_evaluate((uint8_t)s[0], (const double *)sv, n, s[1], &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
@@ -936,7 +936,7 @@ static int32_t rm_call_interpolate_nk(int f32, const double *s, const void *v, s
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 3U, &owned);
+        const void *sv = rm_as_f32(v, n, 3U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_interpolate_nk_f32((float)s[0], (const float (*)[3])sv, n, &r, d);
@@ -945,7 +945,7 @@ static int32_t rm_call_interpolate_nk(int f32, const double *s, const void *v, s
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         RmMaterialsopticalComplex r = {0};
         const int32_t k = rm_materialsoptical_interpolate_nk(s[0], (const double (*)[3])sv, n, &r, d);
         ((double *)out)[0] = r.re; ((double *)out)[1] = r.im;
@@ -959,7 +959,7 @@ static int32_t rm_call_kk_eps1(int f32, const double *s, const void *v, size_t n
     (void)wrote;
     if (f32 != 0) {
         float *owned = NULL;
-        const float *sv = rm_as_f32(v, n, 2U, &owned);
+        const void *sv = rm_as_f32(v, n, 2U, &owned);
         if (sv == NULL) { return RM_MATERIALSOPTICAL_PANIC; }
         float r[1] = {0};
         const int32_t k = rm_materialsoptical_kk_eps1_f32((float)s[0], (float)s[1], (const float (*)[2])sv, n, &r[0], d);
@@ -968,7 +968,7 @@ static int32_t rm_call_kk_eps1(int f32, const double *s, const void *v, size_t n
         return k;
     }
     {
-        const double *sv = rm_as_f64(v, n);
+        const void *sv = rm_as_f64(v, n);
         double r[1] = {0};
         const int32_t k = rm_materialsoptical_kk_eps1(s[0], s[1], (const double (*)[2])sv, n, &r[0], d);
         for (size_t j = 0; j < 1U; j++) { ((double *)out)[j] = r[j]; }
