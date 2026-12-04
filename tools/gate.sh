@@ -381,11 +381,10 @@ fi
 
 step "XLL: clang-tidy and cppcheck"
 if xll_skip; then :; else
-  MINGW_INC=$("$XLL_CC" -print-file-name=include 2>/dev/null | sed 's#/lib/gcc/.*##')
-  MINGW_SYS=$(dirname "$("$XLL_CC" -print-file-name=include)")
+  MINGW_INC="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"
   if command -v clang-tidy >/dev/null 2>&1; then
     for f in excel-xll/src/xll.c excel-xll/tests/harness.c; do
-      clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -isystem "$("$XLL_CC" -print-sysroot 2>/dev/null)/include" -isystem /usr/x86_64-w64-mingw32/include -isystem "$MINGW_SYS/include" -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+      clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
     done
   else echo "SKIPPED: clang-tidy missing"; fi
   if command -v cppcheck >/dev/null 2>&1; then
