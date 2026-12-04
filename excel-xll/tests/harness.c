@@ -10,26 +10,20 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <wchar.h>
-
 #include "ricemath_materialsoptical.h"
 #include "xll_abi.h"
-
 #define MAX_REG 32U
 #define FIXED_OPERS 10
-
 typedef struct { char proc[64], types[32], name[64]; } Reg;
 typedef XLOPER12 *(*FnOsc)(double, double, double, double, XLOPER12 *);
 typedef XLOPER12 *(*FnTerms)(double, double, XLOPER12 *);
 typedef XLOPER12 *(*FnC4)(double, double, double, double);
 typedef XLOPER12 *(*FnC6)(double, XLOPER12 *);
-
 __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result);
-
 static Reg g_reg[MAX_REG];
 static size_t g_reg_count;
 static int g_failures;
 static XCHAR g_dll_name[16] = {10, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'x', 'l'};
-
 static void decode(const XLOPER12 *o, char *dst, size_t cap) {
   size_t i;
   dst[0] = '\0';
@@ -38,7 +32,6 @@ static void decode(const XLOPER12 *o, char *dst, size_t cap) {
     dst[i + 1U] = '\0';
   }
 }
-
 int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result) {
   if (xlfn == xlGetName) {
     result->xltype = xltypeStr;
@@ -61,12 +54,10 @@ int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result) {
   }
   return xlretFailed;
 }
-
 static void check(const char *what, int ok) {
   (void)printf("%s: %s\n", ok ? "ok  " : "FAIL", what);
   g_failures += ok ? 0 : 1;
 }
-
 static XLOPER12 *multi(XLOPER12 *m, XLOPER12 *cells, const double *v, size_t n, int32_t cols) {
   size_t i;
   (void)memset(m, 0, sizeof *m);
@@ -81,7 +72,6 @@ static XLOPER12 *multi(XLOPER12 *m, XLOPER12 *cells, const double *v, size_t n, 
   m->val.array.columns = cols;
   return m;
 }
-
 static int is_num_bits(const XLOPER12 *r, double want) {
   uint64_t got = 0U;
   uint64_t exp = 0U;
@@ -89,15 +79,12 @@ static int is_num_bits(const XLOPER12 *r, double want) {
   (void)memcpy(&exp, &want, sizeof exp);
   return r->xltype == xltypeNum && got == exp;
 }
-
 static int is_err(const XLOPER12 *r, int32_t code) { return r->xltype == xltypeErr && r->val.err == code; }
-
 static void load_fn(HMODULE dll, const char *name, void *dst) {
   FARPROC p = GetProcAddress(dll, name);
   check(name, p != NULL);
   (void)memcpy(dst, (const void *)&p, sizeof p);
 }
-
 static void check_registration(void) {
   static const char *const expect[][3] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, "MATOPTICAL." id, types},
@@ -115,7 +102,6 @@ static void check_registration(void) {
     check(expect[i][0], seen == 1);
   }
 }
-
 static void check_udfs(HMODULE dll) {
   FnOsc osc = NULL;
   FnTerms terms = NULL;
@@ -157,7 +143,6 @@ static void check_udfs(HMODULE dll) {
   check("herzberger valid", is_num_bits(c6(0.55, multi(&m, cells, herz, 6U, 3)), want));
   check("herzberger invalid", is_err(c6(-1.0, &m), xlerrNum));
 }
-
 int main(int argc, char **argv) {
   wchar_t path[MAX_PATH];
   wchar_t full[MAX_PATH];
