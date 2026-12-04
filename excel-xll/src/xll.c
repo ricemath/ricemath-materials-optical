@@ -26,6 +26,12 @@ typedef struct {
 typedef struct {
   const char *proc, *id, *types, *args, *help, *arg_help;
 } UdfRow;
+typedef int32_t (*OscFn)(double, double, double, double, const double (*)[4], size_t,
+                         RmMaterialsopticalComplex *, RmMaterialsopticalErrorDetail *);
+typedef int32_t (*TermsFn)(double, double, const double (*)[2], size_t, double *,
+                           RmMaterialsopticalErrorDetail *);
+typedef int32_t (*C4Fn)(double, double, double, double, double *, RmMaterialsopticalErrorDetail *);
+typedef int32_t (*C6Fn)(double, const double (*)[6], double *, RmMaterialsopticalErrorDetail *);
 
 static const char *const k_category = "ricemath matoptical";
 static Excel12Fn g_excel12;
@@ -47,15 +53,7 @@ static _Thread_local Text g_info;
 #define XLL_CALL_C6 a, q
 #define XLL_HELPER_C6 shape_c6
 
-typedef int32_t (*OscFn)(double, double, double, double, const double (*)[4], size_t,
-                         RmMaterialsopticalComplex *, RmMaterialsopticalErrorDetail *);
-typedef int32_t (*TermsFn)(double, double, const double (*)[2], size_t, double *,
-                           RmMaterialsopticalErrorDetail *);
-typedef int32_t (*C4Fn)(double, double, double, double, double *, RmMaterialsopticalErrorDetail *);
-typedef int32_t (*C6Fn)(double, const double (*)[6], double *, RmMaterialsopticalErrorDetail *);
-
-#define XLL_UDF(shape, name, id, types, args, help, ah) \
-  XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
 #include "udf_list.h"
 #undef XLL_UDF
 
@@ -72,70 +70,53 @@ static XLOPER12 *err_result(int32_t code) {
 /* invalid input and no value are #NUM!; every other status is #VALUE!. */
 static XLOPER12 *from_status(int32_t rc) {
   const uint32_t kind = (uint32_t)rc & 0xFFU;
-  const int num = kind == RM_MATERIALSOPTICAL_INVALID_INPUT || kind == RM_MATERIALSOPTICAL_NO_VALUE;
-  return err_result(num ? xlerrNum : xlerrValue);
+  return err_result(kind == RM_MATERIALSOPTICAL_INVALID_INPUT || kind == RM_MATERIALSOPTICAL_NO_VALUE ? xlerrNum : xlerrValue);
 }
 
-static XLOPER12 *num_result(double value) {
+static XLOPER12 *num_result(int32_t rc, double value) {
+  if (rc != RM_MATERIALSOPTICAL_OK) {
+    return from_status(rc);
+  }
   g_out.xltype = xltypeNum;
   g_out.val.num = value;
   return &g_out;
 }
 
 static void free_oper(XLOPER12 *oper) {
-  XLOPER12 *args[1];
+  XLOPER12 *args[1] = {oper};
   XLOPER12 scratch;
-  args[0] = oper;
   (void)memset(&scratch, 0, sizeof scratch);
   (void)g_excel12(xlFree, 1, args, &scratch);
 }
 
-static int32_t copy_cells(const XLOPER12 *multi, Cells *cells) {
-  const int32_t rows = multi->val.array.rows;
-  const int32_t columns = multi->val.array.columns;
-  size_t count;
-  size_t i;
-  if (rows < 0 || columns < 0) {
-    return xlerrValue;
-  }
-  count = (size_t)rows * (size_t)columns;
-  if (count > MAX_CELLS) {
-    return xlerrNum;
-  }
-  if (count > 0U && multi->val.array.lparray == NULL) {
-    return xlerrValue;
-  }
-  for (i = 0U; i < count && i < MAX_CELLS; i++) {
-    const XLOPER12 *cell = &multi->val.array.lparray[i];
-    if ((cell->xltype & xltypeMask) != xltypeNum) {
-      return xlerrValue;
-    }
-    cells->v[i] = cell->val.num;
-  }
-  cells->n = count;
-  return 0;
-}
-
 /* Coerce an argument to xltypeMulti and read it row by row; 0 or an error code. */
-static int32_t load_cells(XLOPER12 *arg, Cells *cells) {
-  XLOPER12 want;
-  XLOPER12 res;
-  XLOPER12 *ops[2];
-  int32_t err;
+static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
+  XLOPER12 want, res;
+  XLOPER12 *ops[2] = {arg, &want};
+  int32_t err = xlerrValue;
   cells->n = 0U;
   if (g_excel12 == NULL || arg == NULL) {
-    return xlerrValue;
+    return err;
   }
   (void)memset(&want, 0, sizeof want);
   (void)memset(&res, 0, sizeof res);
   want.xltype = xltypeInt;
   want.val.w = (int32_t)xltypeMulti;
-  ops[0] = arg;
-  ops[1] = &want;
   if (g_excel12(xlCoerce, 2, ops, &res) != xlretSuccess) {
-    return xlerrValue;
+    return err;
   }
-  err = (res.xltype & xltypeMask) == xltypeMulti ? copy_cells(&res, cells) : xlerrValue;
+  if ((res.xltype & xltypeMask) == xltypeMulti && res.val.array.rows >= 0 && res.val.array.columns >= 0 &&
+      res.val.array.lparray != NULL) {
+    const size_t count = (size_t)res.val.array.rows * (size_t)res.val.array.columns;
+    size_t i = 0U;
+    err = count > MAX_CELLS || count % width != 0U ? xlerrNum : 0;
+    for (; err == 0 && i < count && i < MAX_CELLS; i++) {
+      const XLOPER12 *cell = &res.val.array.lparray[i];
+      err = (cell->xltype & xltypeMask) == xltypeNum ? 0 : xlerrValue;
+      cells->v[i] = cell->val.num;
+    }
+    cells->n = count;
+  }
   free_oper(&res);
   return err;
 }
@@ -147,22 +128,14 @@ static void *cells_ptr(Cells *cells) { return cells->v; }
 static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   Cells cells = {{0.0}, 0U};
   RmMaterialsopticalComplex out = {0.0, 0.0};
-  const int32_t err = load_cells(q, &cells);
-  int32_t rc;
-  if (err != 0) {
-    return err_result(err);
-  }
-  if (cells.n % 4U != 0U) {
-    return err_result(xlerrNum);
-  }
+  const int32_t err = load_cells(q, &cells, 4U);
   const double(*rows)[4] = cells_ptr(&cells);
-  rc = fn(a, b, c, d, rows, cells.n / 4U, &out, NULL);
-  if (rc != RM_MATERIALSOPTICAL_OK) {
-    return from_status(rc);
+  const int32_t rc = err == 0 ? fn(a, b, c, d, rows, cells.n / 4U, &out, NULL) : 0;
+  if (err != 0 || rc != RM_MATERIALSOPTICAL_OK) {
+    return err != 0 ? err_result(err) : from_status(rc);
   }
-  g_cells[0].xltype = xltypeNum;
+  g_cells[0].xltype = g_cells[1].xltype = xltypeNum;
   g_cells[0].val.num = out.re;
-  g_cells[1].xltype = xltypeNum;
   g_cells[1].val.num = out.im;
   g_out.xltype = xltypeMulti;
   g_out.val.array.lparray = g_cells;
@@ -174,39 +147,22 @@ static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
 static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
   Cells cells = {{0.0}, 0U};
   double out = 0.0;
-  const int32_t err = load_cells(q, &cells);
-  int32_t rc;
-  if (err != 0) {
-    return err_result(err);
-  }
-  if (cells.n % 2U != 0U) {
-    return err_result(xlerrNum);
-  }
+  const int32_t err = load_cells(q, &cells, 2U);
   const double(*rows)[2] = cells_ptr(&cells);
-  rc = fn(a, b, rows, cells.n / 2U, &out, NULL);
-  return rc == RM_MATERIALSOPTICAL_OK ? num_result(out) : from_status(rc);
+  return err != 0 ? err_result(err) : num_result(fn(a, b, rows, cells.n / 2U, &out, NULL), out);
 }
 
 static XLOPER12 *shape_c4(C4Fn fn, XLL_PARAMS_C4) {
   double out = 0.0;
-  const int32_t rc = fn(a, b, c, d, &out, NULL);
-  return rc == RM_MATERIALSOPTICAL_OK ? num_result(out) : from_status(rc);
+  return num_result(fn(a, b, c, d, &out, NULL), out);
 }
 
 static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   Cells cells = {{0.0}, 0U};
   double out = 0.0;
-  const int32_t err = load_cells(q, &cells);
-  int32_t rc;
-  if (err != 0) {
-    return err_result(err);
-  }
-  if (cells.n != 6U) {
-    return err_result(xlerrNum);
-  }
+  const int32_t err = load_cells(q, &cells, 6U);
   const double(*rows)[6] = cells_ptr(&cells);
-  rc = fn(a, rows, &out, NULL);
-  return rc == RM_MATERIALSOPTICAL_OK ? num_result(out) : from_status(rc);
+  return err != 0 || cells.n != 6U ? err_result(err != 0 ? err : xlerrNum) : num_result(fn(a, rows, &out, NULL), out);
 }
 
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return XLL_HELPER_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
@@ -219,14 +175,6 @@ static const UdfRow k_rows[] = {
 #undef XLL_UDF
 };
 
-static size_t bounded_len(const char *s, size_t cap) {
-  size_t n = 0U;
-  while (n < cap && s[n] != '\0') {
-    n++;
-  }
-  return n;
-}
-
 static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
   size_t i;
   for (i = 0U; i < len && i < TEXT_CHARS; i++) {
@@ -237,51 +185,38 @@ static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
   oper->val.str = text->s;
 }
 
-static void set_cstr(XLOPER12 *oper, Text *text, const char *s) {
-  set_text(oper, text, s, bounded_len(s, TEXT_CHARS));
-}
-
-static void set_missing(XLOPER12 *oper) { oper->xltype = xltypeMissing; }
+static void set_cstr(XLOPER12 *oper, Text *text, const char *s) { set_text(oper, text, s, strlen(s)); }
 
 static void register_row(const UdfRow *row, const XLOPER12 *dll) {
-  static const char prefix[] = "MATOPTICAL.";
   XLOPER12 ops[MAX_OPERS];
   XLOPER12 *ptrs[MAX_OPERS];
   Text texts[MAX_OPERS];
   XLOPER12 res;
-  char fname[TEXT_CHARS + 1U] = {0};
+  char fname[TEXT_CHARS + 1U] = "MATOPTICAL.";
   size_t n = FIXED_OPERS;
-  const size_t plen = sizeof prefix - 1U;
-  const size_t idlen = bounded_len(row->id, 200U);
   size_t i;
   const char *p = row->arg_help;
   (void)memset(ops, 0, sizeof ops);
   (void)memset(texts, 0, sizeof texts);
   (void)memset(&res, 0, sizeof res);
-  (void)memcpy(fname, prefix, plen);
-  (void)memcpy(&fname[plen], row->id, idlen);
+  (void)strncat(fname, row->id, 200U);
   ops[0] = *dll;
   set_cstr(&ops[1], &texts[1], row->proc);
   set_cstr(&ops[2], &texts[2], row->types);
-  set_text(&ops[3], &texts[3], fname, plen + idlen);
+  set_cstr(&ops[3], &texts[3], fname);
   set_cstr(&ops[4], &texts[4], row->args);
   ops[5].xltype = xltypeNum;
   ops[5].val.num = 1.0;
   set_cstr(&ops[6], &texts[6], k_category);
-  set_missing(&ops[7]);
-  set_missing(&ops[8]);
+  ops[7].xltype = ops[8].xltype = xltypeMissing;
   set_cstr(&ops[9], &texts[9], row->help);
-  while (*p != '\0' && n < MAX_OPERS) {
+  for (; *p != '\0' && n < MAX_OPERS; n++) {
     size_t len = 0U;
     while (len < TEXT_CHARS && p[len] != '\0' && p[len] != '|') {
       len++;
     }
     set_text(&ops[n], &texts[n], p, len);
-    n++;
-    p += len;
-    if (*p == '|') {
-      p++;
-    }
+    p += len + (p[len] == '|' ? 1U : 0U);
   }
   for (i = 0U; i < n; i++) {
     ptrs[i] = &ops[i];
@@ -293,13 +228,9 @@ static void register_row(const UdfRow *row, const XLOPER12 *dll) {
 
 int xlAutoOpen(void) {
   const HMODULE host = GetModuleHandleW(NULL);
-  FARPROC proc;
+  const FARPROC proc = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
   XLOPER12 dll;
   size_t i;
-  if (host == NULL) {
-    return 0;
-  }
-  proc = GetProcAddress(host, "MdCallBack12");
   if (proc == NULL) {
     return 0;
   }
