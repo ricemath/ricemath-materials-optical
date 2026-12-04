@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
@@ -53,6 +54,7 @@ await test("Given invalid inputs, when called, then NUM names the input", (): vo
     assert.throws(() => cauchy(lambda, 1.5, []), { code: "#NUM!", message: /lambda/ });
   }
   assert.throws(() => herzberger(2, [[1]]), { code: "#VALUE!" });
+  assert.throws(() => cauchy(1, -1, []), { code: "#NUM!" });
 });
 
 await test("Given wrapper errors, when mapped, then kinds and factories are preserved", (): void => {
@@ -80,5 +82,48 @@ await test("Given wrapper errors, when mapped, then kinds and factories are pres
     assert.throws(() => conrady(0, 1, 0, 0), /#NUM!.*lambda/);
   } finally {
     setErrorFactory();
+  }
+});
+
+const gateSource = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelSteps = gateSource.slice(gateSource.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+
+await test("Given no Excel tools, when Excel steps run, then they skip and finish green", (): void => {
+  const result = spawnSync(
+    "/bin/bash",
+    [
+      "-c",
+      `set -eu
+step() { :; }
+command() { return 1; }
+${excelSteps}`,
+    ],
+    { encoding: "utf8", timeout: 5000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
+  }
+  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
+});
+
+await test("Given lint suppressions, when checked, then malformed comments name file and line", (): void => {
+  const checker = excelSteps.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
+  assert.ok(checker);
+  for (const comment of [
+    "// eslint-disable",
+    "// eslint-disable-next-line rule",
+    "/* eslint-disable */",
+  ]) {
+    const script = `from pathlib import Path
+class Source:
+    suffix = ".ts"
+    def read_text(self): return ${JSON.stringify(comment)}
+    def __str__(self): return "excel/src/example.ts"
+Path.rglob = lambda *_: [Source()]
+${checker}`;
+    const result = spawnSync("python3", ["-c", script], { encoding: "utf8", timeout: 5000 });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /excel\/src\/example.ts:1:.*named rules/);
   }
 });
