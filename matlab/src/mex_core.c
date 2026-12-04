@@ -59,8 +59,9 @@ static mxArray *rm_make(const RmEntry *e, const mxArray *shape, int single)
 {
     mwSize dims[RM_MAX_DIMS + 1U] = {1, 1};
     mwSize nd = shape == NULL ? 2 : mxGetNumberOfDimensions(shape);
-    if (nd > RM_MAX_DIMS) {
-        rm_fail("invalid_input", "too many dimensions");
+    if (nd < 2 || nd > RM_MAX_DIMS) {
+        rm_fail("invalid_input", "invalid number of dimensions");
+        return NULL;
     }
     if (shape != NULL) {
         (void)memcpy(dims, mxGetDimensions(shape), (size_t)nd * sizeof(mwSize));
