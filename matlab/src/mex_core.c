@@ -41,23 +41,22 @@ static void rm_argument(const RmEntry *e, const mxArray *arg, char kind)
 {
     const size_t n = mxGetNumberOfElements(arg);
     if (kind == 't') {
-            if (!mxIsUint8(arg) || !rm_vector(arg)) {
-                rm_fail("invalid_input", "text must be UTF-8 bytes");
-            }
-            return;
+        if (!mxIsUint8(arg) || !rm_vector(arg)) {
+            rm_fail("invalid_input", "text must be UTF-8 bytes");
         }
-        if (!(mxIsDouble(arg) || mxIsSingle(arg)) || mxIsSparse(arg) ||
-            (kind != 'c' && mxIsComplex(arg))) {
-            rm_fail("invalid_input", "arguments must be dense real arrays");
+        return;
+    }
+    if (!(mxIsDouble(arg) || mxIsSingle(arg)) || mxIsSparse(arg) ||
+        (kind != 'c' && mxIsComplex(arg))) {
+        rm_fail("invalid_input", "arguments must be dense real arrays");
+    }
+    if (kind == 's' || kind == 'v') {
+        if (!rm_vector(arg) || (kind == 's' && n % e->veclen != 0U) ||
+            (kind == 'v' && n != e->veclen)) {
+            rm_fail("invalid_input", "invalid vector length");
         }
-        if (kind == 's' || kind == 'v') {
-            if (!rm_vector(arg) || (kind == 's' && n % e->veclen != 0U) ||
-                (kind == 'v' && n != e->veclen)) {
-                rm_fail("invalid_input", "invalid vector length");
-            }
-            return;
-        }
- }
+    }
+}
 
 /* Validate slices separately from the scalar arguments which broadcast. */
 static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const mxArray **shape)
