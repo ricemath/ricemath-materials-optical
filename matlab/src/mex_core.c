@@ -111,7 +111,12 @@ static void rm_gather(const RmEntry *e, const mxArray *args[], size_t k, double 
             v[j] = rm_get(mxGetData(args[i]), sg, j);
         }
         if (e->kinds[i] != 'v' && e->kinds[i] != 's' && e->kinds[i] != 't') {
-            s[pos++] = rm_get(mxGetData(args[i]), sg, at);
+            const double value = rm_get(mxGetData(args[i]), sg, at);
+            if (e->kinds[i] == 'u' && !(value >= 0.0 && value <= 255.0 &&
+                                       value == (double)(uint8_t)value)) {
+                rm_fail("invalid_input", "formula must be an integer from 0 to 255");
+            }
+            s[pos++] = value;
         }
         if (e->kinds[i] == 'c') {
             s[pos++] = rm_get(mxGetImagData(args[i]), sg, at);
