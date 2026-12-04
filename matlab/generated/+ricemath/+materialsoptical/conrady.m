@@ -10,7 +10,7 @@ function out = conrady(lambda, a, b, c)
 %   c - real array, scalar or the common size; unit: see the summary above
 %
 % Outputs:
-%   out - real array of the input shape
+%   out - real array, the input shape
 %   A single input gives a single result and calls the _f32 export.
 %
 % Errors:
