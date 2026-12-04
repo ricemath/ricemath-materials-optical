@@ -111,12 +111,35 @@ for (const [name, contents, status] of [
   });
 }
 
-test('Given the gate source, then only repository file guards can skip steps', () => {
-  const skips = source.split('\n').filter(line => line.includes('SKIPPED'));
+test('Given the gate source, then only file guards skip outside Excel', () => {
+  const excelAt = source.indexOf('step "Excel:');
+  assert.ok(excelAt > 0, 'gate must contain the Excel steps');
+  const before = source.slice(0, excelAt);
+  const skips = before.split('\n').filter(line => line.includes('SKIPPED'));
   assert.equal(skips.length, 2);
   for (const line of skips) assert.match(line, /SKIPPED: no (C|JavaScript) files/);
+  const excelSkips = source.slice(excelAt).split('\n').filter(line => line.includes('SKIPPED'));
+  assert.ok(excelSkips.length > 0);
+  for (const line of excelSkips) {
+    assert.match(line, /SKIPPED:.*(tsc|eslint|prettier|node|@types\/node)/);
+  }
   assert.doesNotMatch(source, /\bhave(?:_go)?\b/);
   assert.match(source, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+});
+
+test('Given missing Excel tools, when the Excel section runs, then it skips and ends green', () => {
+  const marker = 'JS_TOOLS="${RICEMATH_JS_TOOLS:';
+  const at = source.indexOf(marker);
+  assert.ok(at > 0, 'gate must contain the Excel tool prefix');
+  const result = spawnSync('/bin/bash', ['-c', `set -eu\nstep() { :; }\ncommand() { return 1; }\n${source.slice(at)}`], {
+    encoding: 'utf8', timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const tool of ['tsc', 'eslint', 'prettier', 'node']) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
+  }
+  assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
 });
 
 const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"\n';
