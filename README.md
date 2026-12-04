@@ -152,8 +152,8 @@ See [docs/c-api.md](docs/c-api.md) for building, linking, function signatures an
 
 The unpublished `wasm/` crate builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds a private JavaScript wrapper for Node and browsers.
 See [docs/wasm.md](docs/wasm.md) for the build, the calls from Node and a checked example.
-- [Excel add-in](docs/excel.md)
 
+- [Excel add-in](docs/excel.md)
 ## Python
 
 The unpublished `ricemath_materials_optical` package in `python/` uses ctypes to call the C library.
