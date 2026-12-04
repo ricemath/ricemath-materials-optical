@@ -310,7 +310,11 @@ def _shape(e: Entry) -> list[str]:
 def wrapper(e: Entry, notice: str) -> str:
     """Text of one wrapper function file."""
     ins, name = ", ".join(e["ins"]), e["name"]
+    if e["form"] == 1:
+        ins += ", varargin"
     call = f"ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins})"
+    if e["form"] == 1:
+        call = call.replace("varargin)", "varargin{:})")
     lines = [
         f"function [out, err] = {name}({ins})",
         f"% {name.upper()} {e['doc']}",

@@ -7,7 +7,7 @@ function [out, err] = ricemath_materialsoptical_call(name, varargin)
     %
     % Copyright (c) 2026 Kevin J. Rice
     if any(strcmp(name, {'parse_tabulated', 'parse_formula', 'find'}))
-        if numel(varargin) ~= 1 || ~ischar(varargin{1}) || ...
+        if isempty(varargin) || ~ischar(varargin{1}) || ...
                 (~isempty(varargin{1}) && ~isrow(varargin{1}))
             error('ricemath:materialsoptical:invalid_input', 'text must be a character vector');
         end

@@ -68,9 +68,9 @@ end
 
 function args = replay_args(id, a, narrow)
     if any(id == [17 42])
-        args = {native2unicode(uint8(a), 'UTF-8')};
+        args = {char(a)};
     elseif id == 18
-        args = {native2unicode(uint8(a(2:end)), 'UTF-8')};
+        args = {native2unicode(uint8(a(2:end)), 'UTF-8'), a(1)};
     elseif any(id == [0 32])
         args = [num2cell(a(1:4)), {a(5:end)}];
     elseif any(id == [1 4 11 14 31 33 34 35 36 37 45])
