@@ -5,17 +5,14 @@
 #include <windows.h> // NOLINT(misc-include-cleaner): the sub-headers below need windows.h first
 #include <libloaderapi.h>
 #include <minwindef.h>
-
 #include "ricemath_materialsoptical.h"
 #include "xll_abi.h"
-
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_CELLS 256U
 #define TEXT_CHARS 255U
 #define MAX_OPERS 24U
 #define FIXED_OPERS 10U
 #define ERR(c) (g_out.xltype = xltypeErr, g_out.val.err = (c), &g_out)
-
 typedef int (*Excel12Fn)(int, int, XLOPER12 **, XLOPER12 *);
 typedef struct { double v[MAX_CELLS]; size_t n; } Cells;
 typedef struct { XCHAR s[TEXT_CHARS + 1U]; } Text;
@@ -25,13 +22,11 @@ typedef int32_t (*OscFn)(double, double, double, double, const double (*)[4], si
 typedef int32_t (*TermsFn)(double, double, const double (*)[2], size_t, double *, Detail *);
 typedef int32_t (*C4Fn)(double, double, double, double, double *, Detail *);
 typedef int32_t (*C6Fn)(double, const double (*)[6], double *, Detail *);
-
 static const char *const k_category = "ricemath matoptical";
 static Excel12Fn g_excel12;
 static _Thread_local XLOPER12 g_out;
 static _Thread_local XLOPER12 g_cells[2];
 static _Thread_local Text g_info;
-
 /* Shapes: parameter list and call of each helper. */
 #define XLL_PARAMS_OSC double a, double b, double c, double d, XLOPER12 *q
 #define XLL_CALL_OSC a, b, c, d, q
@@ -45,14 +40,12 @@ static _Thread_local Text g_info;
 #define XLL_PARAMS_C6 double a, XLOPER12 *q
 #define XLL_CALL_C6 a, q
 #define XLL_HELPER_C6 shape_c6
-
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
 #include "udf_list.h"
 #undef XLL_UDF
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
 XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
-
 /* Invalid input and no value are #NUM!; every other status is #VALUE!. */
 static XLOPER12 *num_result(int32_t rc, double value) {
   const uint32_t kind = (uint32_t)rc & 0xFFU;
@@ -61,14 +54,12 @@ static XLOPER12 *num_result(int32_t rc, double value) {
   g_out.val.num = value;
   return &g_out;
 }
-
 static void free_oper(XLOPER12 *oper) {
   XLOPER12 *args[1] = {oper};
   XLOPER12 scratch;
   (void)memset(&scratch, 0, sizeof scratch);
   (void)g_excel12(xlFree, 1, args, &scratch);
 }
-
 /* Coerce an argument to xltypeMulti and read it row by row; 0 or an error code. */
 static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
   XLOPER12 want;
@@ -96,11 +87,9 @@ static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
   free_oper(&res);
   return err;
 }
-
 /* The untyped pointer lets the caller view the flat cells as rows without a cast. */
 // cppcheck-suppress constParameterPointer ; the writable void pointer avoids a const array cast
 static void *cells_ptr(Cells *cells) { return cells->v; }
-
 static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   Cells cells = {{0.0}, 0U};
   RmMaterialsopticalComplex out = {0.0, 0.0};
@@ -118,7 +107,6 @@ static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   g_out.val.array.columns = 2;
   return &g_out;
 }
-
 static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
   Cells cells = {{0.0}, 0U};
   double out = 0.0;
@@ -127,13 +115,11 @@ static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
   const int32_t rc = err == 0 ? fn(a, b, rows, cells.n / 2U, &out, NULL) : 0;
   return err != 0 ? ERR(err) : num_result(rc, out);
 }
-
 static XLOPER12 *shape_c4(C4Fn fn, XLL_PARAMS_C4) {
   double out = 0.0;
   const int32_t rc = fn(a, b, c, d, &out, NULL);
   return num_result(rc, out);
 }
-
 static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   Cells cells = {{0.0}, 0U};
   double out = 0.0;
@@ -142,17 +128,14 @@ static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   const int32_t rc = err == 0 && cells.n == 6U ? fn(a, rows, &out, NULL) : 0;
   return err != 0 || cells.n != 6U ? ERR(err != 0 ? err : xlerrNum) : num_result(rc, out);
 }
-
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return XLL_HELPER_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
 #include "udf_list.h"
 #undef XLL_UDF
-
 static const UdfRow k_rows[] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, id, types, args, help, ah},
 #include "udf_list.h"
 #undef XLL_UDF
 };
-
 static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
   size_t i;
   for (i = 0U; i < len && i < TEXT_CHARS; i++) { text->s[i + 1U] = (XCHAR)(unsigned char)s[i]; }
@@ -160,9 +143,7 @@ static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
   oper->xltype = xltypeStr;
   oper->val.str = text->s;
 }
-
 static void set_cstr(XLOPER12 *oper, Text *text, const char *s) { set_text(oper, text, s, strlen(s)); }
-
 static void register_row(const UdfRow *row, const XLOPER12 *dll) {
   XLOPER12 ops[MAX_OPERS];
   XLOPER12 *ptrs[MAX_OPERS];
@@ -195,7 +176,6 @@ static void register_row(const UdfRow *row, const XLOPER12 *dll) {
   for (i = 0U; i < n; i++) { ptrs[i] = &ops[i]; }
   if (g_excel12((int)xlfRegister, (int)n, ptrs, &res) == xlretSuccess) { free_oper(&res); }
 }
-
 int xlAutoOpen(void) {
   const HMODULE host = GetModuleHandleW(NULL);
   FARPROC proc = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
@@ -209,9 +189,7 @@ int xlAutoOpen(void) {
   free_oper(&dll);
   return 1;
 }
-
 int xlAutoClose(void) { return 1; }
-
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
   if (action != NULL && (action->xltype & xltypeMask) == xltypeNum && (int32_t)action->val.num == 1) {
     set_cstr(&g_out, &g_info, k_category);
