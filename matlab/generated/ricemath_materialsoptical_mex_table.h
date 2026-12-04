@@ -9,6 +9,7 @@ typedef struct { const char *name; RmAdapter fn; const char *kinds; size_t vecle
 static int32_t rm_call_conrady(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_conrady_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], &r, d);
@@ -45,6 +46,7 @@ static int32_t rm_call_herzberger(int f32, const double *s, const double *v,
 static int32_t rm_call_conrady_derivatives(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r[3] = {0};
         const int32_t k = rm_materialsoptical_conrady_derivatives_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], (float (*)[3])r, d);
@@ -81,6 +83,7 @@ static int32_t rm_call_herzberger_derivatives(int f32, const double *s, const do
 static int32_t rm_call_group_index(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_group_index_f32((float)s[0], (float)s[1], (float)s[2], &r, d);
@@ -97,6 +100,7 @@ static int32_t rm_call_group_index(int f32, const double *s, const double *v,
 static int32_t rm_call_group_velocity_dispersion(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_group_velocity_dispersion_f32((float)s[0], (float)s[1], &r, d);
@@ -113,6 +117,7 @@ static int32_t rm_call_group_velocity_dispersion(int f32, const double *s, const
 static int32_t rm_call_dispersion_parameter(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_dispersion_parameter_f32((float)s[0], (float)s[1], &r, d);
@@ -129,6 +134,7 @@ static int32_t rm_call_dispersion_parameter(int f32, const double *s, const doub
 static int32_t rm_call_abbe_number(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_abbe_number_f32((float)s[0], (float)s[1], (float)s[2], &r, d);
@@ -225,6 +231,7 @@ static int32_t rm_call_exotic_derivatives(int f32, const double *s, const double
 static int32_t rm_call_nk_from_permittivity(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         RmMaterialsopticalComplex_f32 z0 = {(float)s[0], (float)s[1]};
         RmMaterialsopticalComplex_f32 r = {0};
@@ -243,6 +250,7 @@ static int32_t rm_call_nk_from_permittivity(int f32, const double *s, const doub
 static int32_t rm_call_permittivity_from_nk(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_permittivity_from_nk_f32((float)s[0], (float)s[1], &r, d);
@@ -259,6 +267,7 @@ static int32_t rm_call_permittivity_from_nk(int f32, const double *s, const doub
 static int32_t rm_call_absorption_coefficient(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_absorption_coefficient_f32((float)s[0], (float)s[1], &r, d);
@@ -275,6 +284,7 @@ static int32_t rm_call_absorption_coefficient(int f32, const double *s, const do
 static int32_t rm_call_photon_energy_ev(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_photon_energy_ev_f32((float)s[0], &r, d);
@@ -291,6 +301,7 @@ static int32_t rm_call_photon_energy_ev(int f32, const double *s, const double *
 static int32_t rm_call_wavelength_um(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_wavelength_um_f32((float)s[0], &r, d);
@@ -307,6 +318,7 @@ static int32_t rm_call_wavelength_um(int f32, const double *s, const double *v,
 static int32_t rm_call_extinction_coefficient(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_extinction_coefficient_f32((float)s[0], (float)s[1], &r, d);
@@ -323,6 +335,7 @@ static int32_t rm_call_extinction_coefficient(int f32, const double *s, const do
 static int32_t rm_call_wavenumber_per_cm(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_wavenumber_per_cm_f32((float)s[0], &r, d);
@@ -339,6 +352,7 @@ static int32_t rm_call_wavenumber_per_cm(int f32, const double *s, const double 
 static int32_t rm_call_wavelength_from_wavenumber_um(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_wavelength_from_wavenumber_um_f32((float)s[0], &r, d);
@@ -355,6 +369,7 @@ static int32_t rm_call_wavelength_from_wavenumber_um(int f32, const double *s, c
 static int32_t rm_call_frequency_thz(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_frequency_thz_f32((float)s[0], &r, d);
@@ -371,6 +386,7 @@ static int32_t rm_call_frequency_thz(int f32, const double *s, const double *v,
 static int32_t rm_call_wavelength_from_frequency_um(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         float r = 0;
         const int32_t k = rm_materialsoptical_wavelength_from_frequency_um_f32((float)s[0], &r, d);
@@ -387,6 +403,7 @@ static int32_t rm_call_wavelength_from_frequency_um(int f32, const double *s, co
 static int32_t rm_call_drude(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_drude_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], &r, d);
@@ -403,6 +420,7 @@ static int32_t rm_call_drude(int f32, const double *s, const double *v,
 static int32_t rm_call_tauc_lorentz(int f32, const double *s, const double *v,
     double *o, RmMaterialsopticalErrorDetail *d)
 {
+    (void)v;
     if (f32 != 0) {
         RmMaterialsopticalComplex_f32 r = {0};
         const int32_t k = rm_materialsoptical_tauc_lorentz_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], (float)s[4], (float)s[5], &r, d);
