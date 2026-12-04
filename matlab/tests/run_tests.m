@@ -6,7 +6,7 @@ function failures = run_tests()
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     failures = 0;
     for i = 1:numel(files)
-        [passed, total] = test(files(i).name(1:end-2), 'quiet');
+        [passed, total] = test(files(i).name(1:end - 2), 'quiet');
         printf('%s: %d of %d passed\n', files(i).name, passed, total);
         failures = failures + (total - passed);
     end
