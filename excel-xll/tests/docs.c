@@ -69,6 +69,7 @@ static void doc_check(HMODULE dll) {
   check("document opens", doc_read());
   if (g_doc[0] == '\0') { return; }
   count = doc_example(dll, want);
+  for (j = 0U; j < count; j++) { (void)printf("EX %s\n", want[j]); }
   doc_compare(want, count);
   for (j = 0U; j < g_reg_count; j++) {
     char id[80];
