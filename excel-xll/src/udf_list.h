@@ -1,6 +1,4 @@
-/* X-macro list of the UDFs: XLL_UDF(shape, C name, Excel id, type text, argument names, help, argument help).
- * The Excel name is MATOPTICAL.<id>; the exported procedure is xll_<C name>; the C export is
- * rm_materialsoptical_<C name>. Argument help texts are separated by '|'. */
+/* X-macro UDF list: XLL_UDF(shape, C name, Excel id, type text, argument names, help, argument help; '|' separates). */
 XLL_UDF(OSC, brendel_bormann, "BRENDEL_BORMANN", "QBBBBQ$", "omega,omega_p,f0,gamma0,oscillators",
         "Brendel-Bormann relative permittivity with Gaussian-broadened oscillators. Dimensionless; one row [re, im].",
         "Frequency, finite and greater than zero; all frequencies use one unit.|Plasma frequency in that unit, finite and nonnegative.|Dimensionless Drude strength, finite and nonnegative.|Damping frequency in that unit, finite and nonnegative.|Rows [f, wj, g, s]: finite strength; nonnegative resonance and damping; positive broadening, in the same unit.")
