@@ -7,3 +7,5 @@ MEX build exposed missing stdio declaration; fixed include and parser detail zer
 Focused errors pass (3/3). First complete replay checked 1900 rows and exposed 47 text/record mismatches; added UTF-8 conversion for formula parsing and lookup.
 Replay narrowed to two cases: empty lookup text and an explicit short parser buffer. Added optional parser capacity while preserving the existing text-only call.
 All 1900 rows across 46 functions now match bits, statuses and fields; Octave suite 4.3015 seconds. Added short-buffer detail and invalid-capacity edge tests.
+Full gate stopped at staticcheck: default cache is read-only in sandbox. Rerun with writable temporary cache; no repository configuration change.
+Final focused suite: 13/13 blocks pass, 1900 rows, 46 functions, zero differences, 3.53223 seconds. Generator check, MATLAB lint/style/metrics and generator ruff pass.
