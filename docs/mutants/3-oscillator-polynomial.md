@@ -17,3 +17,8 @@ The test uses exact powers of two and exact node values, not material data.
 
 `equal_gap_has_zero_loss_and_rejects_underflowed_normalization` covers the
 equality boundary and a rejected normalization edge in both float types.
+
+Validation with cargo-mutants 27.1.0, filtering the four reported locations,
+finished with one caught mutant and three missed equivalents, with no timeouts.
+Both new Rust tests pass with default features and with `--no-default-features`;
+the focused unmutated tests finish in less than one second.
