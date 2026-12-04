@@ -52,11 +52,7 @@ function values = replay_decode(text)
     if strcmp(text, '-')
         return
     end
-    parts = strsplit(text, ',');
-    values = zeros(1, numel(parts));
-    for j = 1:numel(parts)
-        values(j) = hex2num(parts{j});
-    end
+    values = hex2num(char(strsplit(text, ','))).';
 end
 
 function text = replay_bits(values)
@@ -104,21 +100,17 @@ function values = replay_values(id, r)
     elseif id == 18
         values = [numel(r) / 3 double(r(:).')];
     elseif any(id == [41 42])
-        values = replay_material(r);
+        values = 0;
+        if ~isempty(r)
+            name = double(unicode2native(r.name, 'UTF-8'));
+            refs = double(unicode2native(r.references, 'UTF-8'));
+            values = [1 r.formula r.range_um numel(r.coefficients) ...
+                      r.coefficients numel(name) name refs];
+        end
     elseif any(id == [0 19 20 29 30 31 32 44])
         values = double([real(r) imag(r)]);
     else
         values = double(r(:).');
-    end
-end
-
-function values = replay_material(r)
-    values = 0;
-    if ~isempty(r)
-        name = double(unicode2native(r.name, 'UTF-8'));
-        refs = double(unicode2native(r.references, 'UTF-8'));
-        values = [1 r.formula r.range_um numel(r.coefficients) ...
-                  r.coefficients numel(name) name refs];
     end
 end
 
