@@ -148,14 +148,13 @@ static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
 static int32_t load_text(XLOPER12 *arg, Bytes *text) {
   XLOPER12 res;
   int32_t err = coerce(arg, xltypeStr, &res);
-  size_t i = 0U;
   text->n = 0U;
   if (err != 0) { return err; }
   err = xlerrValue;
   if ((res.xltype & xltypeMask) == xltypeStr && res.val.str != NULL) {
     const size_t len = res.val.str[0];
     err = len > TEXT_MAX ? xlerrNum : 0;
-    for (; err == 0 && i < len; i++) {
+    for (size_t i = 0U; err == 0 && i < len; i++) {
       err = res.val.str[i + 1U] < 0x80U ? 0 : xlerrValue;
       text->b[i] = (uint8_t)res.val.str[i + 1U];
     }
