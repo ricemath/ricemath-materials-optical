@@ -19,3 +19,5 @@ Final gate passed MATLAB generation, lint, C checks and all 13 Octave blocks: 19
 Gate reached XLL Wine harness; Wine tried a read-only runtime directory. Rerun with temporary XDG_RUNTIME_DIR as well as temporary cache.
 Final gate rerun uses writable temporary cache and runtime directories; all source edits are complete.
 All implementation and replay tests are complete. Final gate result recorded below when the Wine harness finishes.
+Wine still selects /run/user/1001 despite XDG_RUNTIME_DIR. Checking the gate Wine invocation for a writable-runtime override; MATLAB work remains fully verified.
+Finished: MATLAB implementation and tests complete; 13/13 Octave blocks, 1900 rows across 46 functions, zero differences, 3.53223 seconds. Full gate passes through XLL compilation/lint but Wine harness cannot run: /run/user/1001/wine is read-only; XDG_RUNTIME_DIR and TMPDIR do not override it. No gate weakening or fixture edits.
