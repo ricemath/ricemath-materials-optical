@@ -30,16 +30,13 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
       [0.2, 3, 0.1],
       [-0.1, 4, 0.2],
     ];
-    for (const [actual, expected] of [
-      [f.drude(x, 1, 2, 0.1), w.drude(x, 1, 2, 0.1)],
-      [f.lorentz(x, 1, oscillators), w.lorentz(x, 1, ...oscillators)],
-      [
-        f.drude_lorentz(x, 2, 0.1, 0.2, oscillators),
-        w.drudeLorentz(x, 2, 0.1, 0.2, ...oscillators),
-      ],
-      [f.tauc_lorentz(x, 1, 2, 3, 0.5, 0.2), w.taucLorentz(x, 1, 2, 3, 0.5, 0.2)],
-    ] as const)
-      same(actual, [[expected.re, expected.im]]);
+    same(f.drude(x, 1, 2, 0.1), [Object.values(w.drude(x, 1, 2, 0.1))]);
+    same(f.lorentz(x, 1, oscillators), [Object.values(w.lorentz(x, 1, ...oscillators))]);
+    const dl = w.drudeLorentz(x, 2, 0.1, 0.2, ...oscillators);
+    same(f.drude_lorentz(x, 2, 0.1, 0.2, oscillators), [[dl.re, dl.im]]);
+    same(f.tauc_lorentz(x, 1, 2, 3, 0.5, 0.2), [
+      Object.values(w.taucLorentz(x, 1, 2, 3, 0.5, 0.2)),
+    ]);
     const terms = [
       [0.1, 0.01],
       [0.2, 0.02],
@@ -57,19 +54,12 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
       same(actual, [[expected.n, expected.dn, expected.d2n]]);
     same(f.evaluate(3, [[2, 0.1], [2]], x), w.evaluate(3, x, 2, 0.1, 2));
     const index = x === 0.5 ? 0 : 1;
-    const material = w.material(index);
-    assert.ok(material);
-    const row = [
-      [
-        material.formula,
-        ...material.range,
-        ...Array.from({ length: 17 }, (_, i) => material.coefficients[i] ?? 0),
-        material.name,
-        material.reference,
-      ],
-    ];
+    const m = w.material(index);
+    assert.ok(m);
+    const coefficients = Array.from({ length: 17 }, (_, i) => m.coefficients[i] ?? 0);
+    const row = [[m.formula, ...m.range, ...coefficients, m.name, m.reference]];
     same(f.material(index), row);
-    same(f.find(material.name), row);
+    same(f.find(m.name), row);
     same(f.refractive_index(index, x), w.refractiveIndex(index, x));
     const table = [
       [0.5, 1, 0],
@@ -77,13 +67,11 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
     ];
     const nk = w.interpolateNk(x, ...table);
     same(f.interpolate_nk(x, table), [[nk.n, nk.k]]);
-    same(
-      f.kk_eps1(x, 1, [
-        [2, 0.1],
-        [3, 0.2],
-      ]),
-      w.kkEps1(x, 1, [2, 0.1], [3, 0.2]),
-    );
+    const loss = [
+      [2, 0.1],
+      [3, 0.2],
+    ];
+    same(f.kk_eps1(x, 1, loss), w.kkEps1(x, 1, ...loss));
   }
 });
 
@@ -95,7 +83,7 @@ await test("Given invalid inputs per module, when called, then Excel errors matc
     (): unknown => f.sellmeier(0, 1, []),
     (): unknown => f.evaluate(0, [[1]], 1),
     (): unknown => f.refractive_index(13, 1),
-    () =>
+    (): unknown =>
       f.interpolate_nk(0, [
         [1, 1, 0],
         [2, 2, 0],
