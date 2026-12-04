@@ -111,7 +111,7 @@ static void load_fn(HMODULE dll, const char *name, void *dst, size_t size) {
 static void check_registration(void) {
   static const Expect expect[] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, id, types},
-#include "../src/udf_list.h"
+#include "udf_list.h"
 #undef XLL_UDF
   };
   size_t i;
