@@ -44,8 +44,12 @@ await test("Given one changed output line, when compared, then failure names tha
   const expected = block(document(), "text");
   const changed = expected.split("\n");
   changed[1] = "changed output";
-  assert.throws((): void => equalLines(changed.join("\n"), expected), /example output line 2/);
-  assert.throws((): void => equalLines(expected + "extra\n", expected), /example output line/);
+  assert.throws((): void => {
+    equalLines(changed.join("\n"), expected);
+  }, /example output line 2/);
+  assert.throws((): void => {
+    equalLines(expected + "extra\n", expected);
+  }, /example output line/);
 });
 
 await test("Given the source, when the ts block is read, then it matches exactly", (): void => {
