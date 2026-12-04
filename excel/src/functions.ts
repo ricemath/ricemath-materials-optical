@@ -39,7 +39,7 @@ export function cauchy(lambda: number, a: number, terms: number[][]): number {
 /**
  * Refractive index from the Conrady formula.
  * @customfunction CONRADY
- * @param lambda Wavelength in the coefficient unit, finite and greater than zero.
+ * @param lambda Wavelength in micrometres, finite and greater than zero.
  * @param a Dimensionless constant coefficient, finite.
  * @param b Coefficient in wavelength units, finite.
  * @param c Coefficient in wavelength units to power 3.5, finite.
