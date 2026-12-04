@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <fileapi.h>
 #include <libloaderapi.h>
 #include <minwindef.h>
 #include <stringapiset.h>
@@ -196,13 +197,14 @@ static void check_udfs(HMODULE dll) {
 
 int main(int argc, char **argv) {
   wchar_t path[MAX_PATH];
+  wchar_t full[MAX_PATH];
   HMODULE dll;
   int (*open_fn)(void) = NULL;
   if (argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) {
     (void)puts("usage: harness <xll> [fixture_results.tsv fixtures-dir]");
     return 2;
   }
-  dll = LoadLibraryW(path);
+  dll = GetFullPathNameW(path, MAX_PATH, full, NULL) == 0U ? NULL : LoadLibraryW(full);
   check("LoadLibraryW", dll != NULL);
   if (dll == NULL) {
     return 1;
