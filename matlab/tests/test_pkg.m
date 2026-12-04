@@ -72,24 +72,16 @@ end
 %! test_pkg();
 
 %!test
-%! # Given an in-tree output, when building, then rejection precedes directory creation.
+%! # Given an in-tree or missing-parent traversal output, reject it before creating folders.
 %! root = fileparts(fileparts(fileparts(which('test_pkg'))));
 %! saved_path = path();
 %! cleanup = onCleanup(@() path(saved_path));
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! folder = tempname(fullfile(root, 'matlab', 'pkg'));
-%! fail('build_pkg(folder, which("ricemath_materialsoptical_mex"))', ...
-%!      'Output directory must be outside the checkout');
-%! assert(exist(folder, 'dir'), 0);
-
-%!test
-%! # Given traversal through a missing parent, when building, then no directory is created.
-%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
-%! saved_path = path();
-%! cleanup = onCleanup(@() path(saved_path));
-%! addpath(fullfile(root, 'matlab', 'pkg'));
-%! folder = tempname(fullfile(root, 'matlab', 'pkg'));
-%! target = fullfile(folder, '..', 'uncreated');
-%! fail('build_pkg(target, which("ricemath_materialsoptical_mex"))', ...
-%!      'Output directory must not traverse a missing parent');
-%! assert(exist(folder, 'dir'), 0);
+%! targets = {folder, fullfile(folder, '..', 'uncreated')};
+%! messages = {'Output directory must be outside the checkout', ...
+%!             'Output directory must not traverse a missing parent'};
+%! for i = 1:numel(targets)
+%!   fail('build_pkg(targets{i}, which("ricemath_materialsoptical_mex"))', messages{i});
+%!   assert(exist(folder, 'dir'), 0);
+%! end
