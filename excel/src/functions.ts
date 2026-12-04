@@ -561,7 +561,7 @@ export function interpolate_nk(lambda: number, table: number[][]): number[][] {
 }
 /** Kramers-Kronig transform of piecewise linear loss.
  * @customfunction KK_EPS1
- * @param energy Energy, finite and nonnegative; all energies use one unit.
+ * @param energy Energy, finite and positive; all energies use one unit.
  * @param eps_inf Dimensionless background permittivity, finite.
  * @param table At least two [energy, eps2] rows: positive strictly increasing energies; finite nonnegative dimensionless loss; zero loss outside table.
  * @returns Dimensionless real relative permittivity.
