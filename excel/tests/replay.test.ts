@@ -127,15 +127,11 @@ await test("Given wrapper members, when bindings are checked, then every member 
   for (const member of Object.keys(loaded.f64).filter((name) => name !== "call")) {
     const name = member.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
     assert.throws(
-      () => requireBindings({ ...functions, [name]: undefined }, source),
-      (error: unknown): boolean => error instanceof Error && error.message.includes(member),
-    );
-    assert.throws(
-      () =>
-        requireBindings(
+      () => { { { { { { { { { { requireBindings({ ...functions, [name]: un; }de; }fi; }ne; }d ; }},; } s; }ou; }rc; }e); },
+      (error: unknown): boolean => error instanceof Error && error.message.includes(m { ndings(
           functions,
           source.replace(`@customfunction ${name.toUpperCase()}`, "removed"),
-        ),
+        );;;;;;;;;; } } } } } } } } } },
       (error: unknown): boolean => error instanceof Error && error.message.includes(member),
     );
   }

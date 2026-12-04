@@ -89,12 +89,12 @@ await test("Given two valid inputs per function, when dispatched, then wrapper b
 
 await test("Given invalid inputs per module, when called, then Excel errors match", (): void => {
   for (const invoke of [
-    () => f.frequency_thz(0),
-    () => f.drude(0, 1, 2, 0),
-    () => f.polynomial(0, 1, []),
-    () => f.sellmeier(0, 1, []),
-    () => f.evaluate(0, [[1]], 1),
-    () => f.refractive_index(13, 1),
+    (): unknown => f.frequency_thz(0),
+    (): unknown => f.drude(0, 1, 2, 0),
+    (): unknown => f.polynomial(0, 1, []),
+    (): unknown => f.sellmeier(0, 1, []),
+    (): unknown => f.evaluate(0, [[1]], 1),
+    (): unknown => f.refractive_index(13, 1),
     () =>
       f.interpolate_nk(0, [
         [1, 1, 0],
@@ -103,11 +103,11 @@ await test("Given invalid inputs per module, when called, then Excel errors matc
   ])
     assert.throws(invoke, { code: "#NUM!" });
   for (const value of [NaN, Infinity, -1, 0.5, 2 ** 25]) {
-    assert.throws(() => f.material(value), { code: "#VALUE!" });
-    assert.throws(() => f.refractive_index(value, 1), { code: "#VALUE!" });
+    assert.throws((): unknown => f.material(value), { code: "#VALUE!" });
+    assert.throws((): unknown => f.refractive_index(value, 1), { code: "#VALUE!" });
   }
   for (const value of [NaN, Infinity, -1, 0.5, 256])
-    assert.throws(() => f.evaluate(value, [[1]], 1), { code: "#VALUE!" });
+    assert.throws((): unknown => f.evaluate(value, [[1]], 1), { code: "#VALUE!" });
   assert.equal(f.material(13), false);
   assert.equal(f.find("not a material"), false);
 });
