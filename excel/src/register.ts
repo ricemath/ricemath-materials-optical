@@ -67,7 +67,9 @@ const codes = (): Record<string, unknown> => ({
 });
 
 await Office.onReady(async (): Promise<void> => {
-  const response = await fetch(new URL("../../ricemath_materials_optical_wasm.wasm", import.meta.url));
+  const response = await fetch(
+    new URL("../../ricemath_materials_optical_wasm.wasm", import.meta.url),
+  );
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory((code, message) => new CustomFunctions.Error(codes()[code], message));
   for (const [id, fn] of Object.entries(functionMap)) CustomFunctions.associate(id, fn);

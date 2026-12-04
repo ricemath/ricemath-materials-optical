@@ -29,7 +29,9 @@ const typeOf = (text, where) => {
 
 function parseSource(text) {
   const found = [];
-  for (const block of text.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g)) {
+  for (const block of text.matchAll(
+    /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g,
+  )) {
     const lines = block[1].split("\n").map((line) => line.replace(/^\s*\*? ?/, "").trim());
     const tags = [];
     const description = [];
@@ -98,7 +100,9 @@ function runFunctionsJson() {
   if (at < 0 && have.length === want.length) return;
   const line = Math.max(at, 0);
   const owner = owners[line - 3] ?? "file";
-  fail(`functions.json differs at line ${line + 1} (function ${owner}): expected ${want[line]}, found ${have[line]}`);
+  fail(
+    `functions.json differs at line ${line + 1} (function ${owner}): expected ${want[line]}, found ${have[line]}`,
+  );
 }
 
 function manifestUrls(xml) {
@@ -141,7 +145,16 @@ function build() {
   const out = resolve(rest[0] ?? fail("build needs an output directory"));
   runFunctionsJson();
   checkManifest();
-  run("tsc", ["-p", join(excel, "tsconfig.json"), "--outDir", out, "--rootDir", repo, "--noEmit", "false"]);
+  run("tsc", [
+    "-p",
+    join(excel, "tsconfig.json"),
+    "--outDir",
+    out,
+    "--rootDir",
+    repo,
+    "--noEmit",
+    "false",
+  ]);
   cpSync(join(repo, "wasm", "js"), join(out, "wasm", "js"), { recursive: true });
   const wasm = join(repo, "target", "wasm", "ricemath_materials_optical_wasm.wasm");
   if (existsSync(wasm)) cpSync(wasm, join(out, "ricemath_materials_optical_wasm.wasm"));
@@ -149,8 +162,12 @@ function build() {
   cpSync(join(excel, "src", "functions.html"), join(out, "functions.html"));
   cpSync(join(excel, "generated", "functions.json"), join(out, "functions.json"));
   cpSync(join(excel, "manifest.xml"), join(out, "manifest.xml"));
-  for (const name of outputNames()) if (!existsSync(join(out, name))) fail(`build: ${name} missing`);
+  for (const name of outputNames())
+    if (!existsSync(join(out, name))) fail(`build: ${name} missing`);
 }
 
 const commands = { "functions-json": runFunctionsJson, "check-manifest": checkManifest, build };
-(commands[command] ?? (() => fail("commands: functions-json [--check], check-manifest, build <out>")))();
+(
+  commands[command] ??
+  (() => fail("commands: functions-json [--check], check-manifest, build <out>"))
+)();

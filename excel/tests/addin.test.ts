@@ -28,7 +28,9 @@ function edit(file: string, from: string | RegExp, to: string): void {
 await test("Given the sources, when functions-json --check runs, then it passes", (): void => {
   const result = run(excel, "functions-json", "--check");
   assert.equal(result.status, 0, result.text);
-  const listed: unknown = JSON.parse(readFileSync(join(excel, "generated", "functions.json"), "utf8"));
+  const listed: unknown = JSON.parse(
+    readFileSync(join(excel, "generated", "functions.json"), "utf8"),
+  );
   assert.equal((listed as { functions: unknown[] }).functions.length, 46);
 });
 
@@ -69,8 +71,5 @@ await test("Given register.ts, when its map is read, then it holds every id and 
   const source = readFileSync(join(excel, "src", "register.ts"), "utf8");
   const map = /functionMap.*?= \{\n([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
   const ids = [...map.matchAll(/^\s+(\w+): f\.\w+,$/gm)].map((m) => m[1]);
-  assert.deepEqual(
-    [...ids].sort(),
-    listed.functions.map((entry) => entry.id).sort(),
-  );
+  assert.deepEqual([...ids].sort(), listed.functions.map((entry) => entry.id).sort());
 });
