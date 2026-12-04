@@ -216,7 +216,7 @@ function precision(ex, names, callName) {
     return readResult(row[3], result);
   }
 
-  /** @type {Record<string, any>} */
+  /** @type {Precision} */
   const out = { call };
   for (const [member, name] of TABLE) {
     out[member] = (/** @type {any[]} */ ...args) => call(name, args);
