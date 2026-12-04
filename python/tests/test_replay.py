@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the Rust core results, when every line is replayed, then the package keeps all bits."""
 
@@ -6,7 +7,7 @@ import struct
 import unittest
 from itertools import chain
 from pathlib import Path
-from typing import Any
+from typing import cast
 
 import pytest
 import ricemath_materials_optical as api
@@ -126,22 +127,28 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
     return None if args[0] is None else args
 
 
-def flatten(name: str, args: tuple, result: Any) -> list[float]:
+def flatten(name: str, args: tuple, result: object) -> list[float]:
     """Return the result values in the order of the Rust core line."""
     if name in COMPLEX_RESULTS:
-        return [result.re, result.im]
+        value = cast(api.Complex, result)
+        return [value.re, value.im]
     if name == "parse_formula":
-        numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
-        return [*numbers, *result.references.encode()]
+        entry = cast(api.FormulaEntry, result)
+        numbers = (entry.formula, *entry.range_um, *entry.coefficients, entry.count)
+        return [*numbers, *entry.references.encode()]
     if name == "parse_tabulated":
-        return [result, *chain.from_iterable(args[1][:result])]
+        count = cast(int, result)
+        return [count, *chain.from_iterable(args[1][:count])]
     if name in LOOKUPS and result is None:
         return [0.0]
     if name in LOOKUPS:
-        text, refs = result.name.encode(), result.references.encode()
-        head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
-        return [*head, *result.coefficients, float(len(text)), *text, *refs]
-    return list(result) if isinstance(result, tuple) else [result]
+        record = cast(api.MaterialRecord, result)
+        text, refs = record.name.encode(), record.references.encode()
+        head = (1.0, float(record.formula), *record.range_um, float(len(record.coefficients)))
+        return [*head, *record.coefficients, float(len(text)), *text, *refs]
+    if isinstance(result, tuple):
+        return [cast(float, item) for item in result]
+    return [cast(float, result)]
 
 
 def compare(row: list[str]) -> str | None:
