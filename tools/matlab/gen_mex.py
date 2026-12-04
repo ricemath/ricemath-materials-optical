@@ -158,13 +158,13 @@ def table(bound: list[Entry]) -> str:
     return "\n".join(out) + "\n"
 
 
-def wrapper(entry, copyright_line):
+def wrapper(entry: Entry, copyright_line: str) -> str:
     """Text of one wrapper function file."""
     ins = ", ".join(entry["ins"])
     name = entry["name"]
     lines = [f"function out = {name}({ins})", f"% {name.upper()} {entry['doc']}", "%",
              f"%   out = ricemath.materialsoptical.{name}({ins})", "%", "% Inputs:"]
-    for arg, kind in zip(entry["ins"], entry["kinds"]):
+    for arg, kind in zip(entry["ins"], entry["kinds"], strict=True):
         unit = next((u for s, u in UNITS.items() if arg.endswith(s)), "see the summary above")
         what = {"r": "real array, scalar or the common size", "c": "complex array",
                 "v": f"real vector of {entry['veclen']} coefficients"}[kind]
@@ -184,7 +184,7 @@ def wrapper(entry, copyright_line):
     return "\n".join(lines) + "\n"
 
 
-def version_wrapper(copyright_line):
+def version_wrapper(copyright_line: str) -> str:
     """Text of the version function file."""
     lines = ["function out = version()", "% VERSION Crate version of the C library.", "%",
              "%   out = ricemath.materialsoptical.version()", "%", "% Outputs:",
@@ -194,7 +194,7 @@ def version_wrapper(copyright_line):
     return "\n".join(lines) + "\n"
 
 
-def build():
+def build() -> tuple[dict[Path, str], list[Entry], list[tuple[str, str]]]:
     """Return {path: text} of every generated file, and the lists."""
     bound, skipped = parse()
     licence = (ROOT / "LICENSE-MIT").read_text().splitlines()
@@ -207,15 +207,21 @@ def build():
     return files, bound, skipped
 
 
-def check(files):
+def check(files: dict[Path, str]) -> int:
     """Print a diff and return 1 when the disk differs from the generated text."""
     bad = 0
     for path, text in sorted(files.items()):
         old = path.read_text() if path.exists() else ""
         if old != text:
             bad = 1
-            sys.stdout.writelines(difflib.unified_diff(
-                old.splitlines(True), text.splitlines(True), f"{path} (disk)", f"{path} (generated)"))
+            sys.stdout.writelines(
+                difflib.unified_diff(
+                    old.splitlines(keepends=True),
+                    text.splitlines(keepends=True),
+                    f"{path} (disk)",
+                    f"{path} (generated)",
+                )
+            )
     for path in sorted(OUT.rglob("*")):
         if path.is_file() and path not in files:
             bad = 1
@@ -223,7 +229,7 @@ def check(files):
     return bad
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Entry point."""
     files, bound, skipped = build()
     if "--list" in argv:
