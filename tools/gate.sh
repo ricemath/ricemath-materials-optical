@@ -185,6 +185,7 @@ node wasm/js/example.mjs target/wasm/ricemath_materials_optical_wasm.wasm > targ
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Python: ruff check and ruff format --check (python/)"
+# tools/lint/ruff.toml selects ALL and lists the ignores. CLI --select ALL re-enables ignored INP001.
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
