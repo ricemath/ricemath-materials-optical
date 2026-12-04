@@ -23,7 +23,9 @@ function test_pkg()
     assert(strncmp(which('ricemath.materialsoptical.photon_energy_ev'), folder, numel(folder)));
     assert(ricemath.materialsoptical.photon_energy_ev(1), ...
            ricemath.materialsoptical.photon_energy_ev(2) * 2);
-    assert(ricemath.materialsoptical.version(), '0.1.0');
+    description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
+    version = regexp(description, '^Version: (\S+)', 'tokens', 'once', 'lineanchors');
+    assert(ricemath.materialsoptical.version(), version{1});
 end
 
 function restore_package(folder, saved_path, prefix, archprefix, local_list)
@@ -37,7 +39,12 @@ function restore_package(folder, saved_path, prefix, archprefix, local_list)
     end
     clear ricemath_materialsoptical_mex;
     pkg('prefix', prefix, archprefix);
-    pkg('local_list', local_list);
+    if exist(local_list, 'file')
+        pkg('local_list', local_list);
+    else
+        clear pkg;
+        pkg('prefix', prefix, archprefix);
+    end
     path(saved_path);
     rmdir(folder, 's');
 end
