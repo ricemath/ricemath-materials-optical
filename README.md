@@ -154,6 +154,7 @@ The unpublished `wasm/` crate builds a WebAssembly module with a plain C ABI, an
 See [docs/wasm.md](docs/wasm.md) for the build, the calls from Node and a checked example.
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 ## Python
 
 The unpublished `ricemath_materials_optical` package in `python/` uses ctypes to call the C library.
