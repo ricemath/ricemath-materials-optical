@@ -7,3 +7,5 @@ Red test: all 15 release scenarios failed on the missing gate step before implem
 Added Zenodo metadata, pinned CI actions, runner setup, and standard-library release validation; citation content is unchanged.
 Focused verification: all 53 Node prerequisite and release tests pass; both shell scripts pass bash syntax checks. Full gate is running.
 Added CI contract coverage; all 54 focused tests pass. Full gate has passed release checks, fixture checks, lint, and reached Rust tests.
+Review: CI uses the requested hashes and Rust run step; setup fetches the root and capi manifests used by the gate. No publication command added.
+Full gate continues through no_std tests; focused tests cover filled DOI in each file, owner ORCID, release dates, invalid JSON, titles, licenses, and CFF version.
