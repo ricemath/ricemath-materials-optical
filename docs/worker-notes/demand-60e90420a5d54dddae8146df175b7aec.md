@@ -13,3 +13,4 @@ The gate stopped at Go staticcheck because its default cache is outside the writ
 No product changes beyond XLL header ownership are needed so far. The gate rerun uses writable build caches and continues toward the XLL cross-build and Wine harness.
 The writable-cache gate rerun passed Go static analysis and reached the race tests. I also started the exact XLL gate section to verify the Windows target and harness directly.
 The XLL static library and -Werror cross-build passed. The full gate passed Go race tests and is cross-building its supported Go targets; XLL static analysis is underway.
+XLL clang-tidy, cppcheck, and cross-build passed. Wine was blocked by the sandbox runtime directory /run/user/1001; I am testing with XDG_RUNTIME_DIR in /tmp and will use the same environment for final gate validation.
