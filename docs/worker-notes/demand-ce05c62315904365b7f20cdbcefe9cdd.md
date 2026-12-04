@@ -5,3 +5,4 @@ Run focused Octave checks and the declared project gate; record results here.
 Focused Octave suite passes: 1,900 rows, 46 functions, zero differences; consolidated error tests and centralized MEX cleanup. Rebuild and further reduce patch next.
 Rebuilt MEX replay passes all 1,900 rows in 2.781 seconds. Moved material UTF-8 conversion to the existing MATLAB helper and removed duplicate cleanup; correcting helper complexity before the gate.
 Gate reached Go checks, then staticcheck could not write its external cache. Rerun with task-local XDG cache; no gate or project configuration changes.
+Gate passed MATLAB lint but flagged MEX cognitive complexity; removed unnecessary pre-allocation cleanup jumps and moved invariant selection outside the loop. Recheck C lint and gate next.
