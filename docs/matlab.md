@@ -2,17 +2,11 @@
 
 ## Status
 
-Version 0.1.0 is not published. The functions in `ricemath.materialsoptical`
-call the Rust core through the C library and one MEX gateway. No formulas are
-recomputed in MATLAB or Octave. The package has no MATLAB toolbox dependency.
-The Octave tarball contains a prebuilt MEX file and is specific to its platform
-and Octave ABI; build it with the Octave installation that will load it.
+Version 0.1.0 is not published. `ricemath.materialsoptical` calls the Rust core through the C library and one MEX gateway; it requires no MATLAB toolbox. The Octave package contains a prebuilt binary specific to its platform and Octave ABI.
 
 ## Build with Octave
 
-Run from the repository root with Rust, Python 3 (standard library only), Octave
-8 or later, a C99 compiler and `mkoctfile` installed. These are the gate's Linux
-build commands, with two cargo jobs:
+From the repository root, with Rust, Python 3, Octave >= 8.0.0, a C99 compiler and `mkoctfile`, run the gate's Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-materials-optical-capi
@@ -23,26 +17,15 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex \
   -o target/matlab/ricemath_materialsoptical_mex
 ```
 
-In Octave, from the repository root, use the checkout directly:
+In Octave, add the checkout paths, then build and install a package:
 
 ```matlab
 root = pwd();
 addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
         fullfile(root, 'target', 'matlab'));
-ricemath.materialsoptical.photon_energy_ev(1)
-```
-
-Or build and install the binary package. The builder stages all files and the
-archive under `out_dir`, which must be outside the checkout (symlinks are resolved).
-It copies the source support files, generated namespace, MEX binary, DESCRIPTION,
-both licence files and COPYING, and writes INDEX from the generator's `--list`.
-The DESCRIPTION version must equal Cargo.toml. Staging is removed on return.
-
-```matlab
 addpath(fullfile(root, 'matlab', 'pkg'));
 out_dir = tempname();
-archive = build_pkg(out_dir, fullfile(root, 'target', 'matlab', ...
-                    ['ricemath_materialsoptical_mex.' mexext()]));
+archive = build_pkg(out_dir, which('ricemath_materialsoptical_mex'));
 pkg('install', '-local', archive);
 rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
         fullfile(root, 'target', 'matlab'));
@@ -51,17 +34,11 @@ pkg('load', 'ricemath-materialsoptical');
 ricemath.materialsoptical.photon_energy_ev(1)
 ```
 
-The archive is `ricemath-materialsoptical-0.1.0.tar.gz`. Use
-`pkg('unload', 'ricemath-materialsoptical')` and
-`pkg('uninstall', '-local', 'ricemath-materialsoptical')` to remove the installation.
-The package test uses a temporary prefix, architecture prefix and package list;
-it unloads, uninstalls, restores process state and removes its temporary folders
-with `onCleanup`. No package state is written in the checkout.
+`build_pkg` stages source support files, the generated namespace, MEX, DESCRIPTION, both licences, COPYING and an INDEX from `--list` under `out_dir`, outside the checkout (symlinks resolved). It checks the Cargo version, removes staging and returns `ricemath-materialsoptical-0.1.0.tar.gz`. Remove an installation with `pkg('unload', 'ricemath-materialsoptical')` then `pkg('uninstall', '-local', 'ricemath-materialsoptical')`.
 
 ## Build with MATLAB
 
-First build the C static library as above. On Linux, from MATLAB in the repository
-root, build against MATLAB's own headers and separate-complex API:
+Build the C static library as above, then run this Linux command in MATLAB from the repository root:
 
 ```matlab
 mex('-R2017b', 'CFLAGS=$CFLAGS -std=c99', '-Icapi/include', '-Imatlab/src', ...
@@ -71,47 +48,15 @@ mex('-R2017b', 'CFLAGS=$CFLAGS -std=c99', '-Icapi/include', '-Imatlab/src', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Other platforms need their native static-library name and linker options.
-An Octave MEX binary cannot be reused in MATLAB. The gate has no MATLAB licence
-and does not run this command. MATLAB compilation and `checkcode` are owner
-validation steps (D54); the automated checks below run in Octave.
+Other platforms need native library names and linker options. Build against MATLAB's headers and separate-complex API; Octave binaries cannot be reused. The gate has no MATLAB licence: MATLAB compilation and `checkcode` are owner validation steps (D54).
 
 ## API
 
-Every call in the table has the prefix `ricemath.materialsoptical.`. The argument
-column is the argument order inside the parentheses. C names have the prefix
-`rm_materialsoptical_`; the table spells out both exports for each numeric call.
-The helpers `rm_materialsoptical_error_kind` and
-`rm_materialsoptical_error_kind_name` support gateway error decoding and have
-no separate MATLAB wrappers. `version()` calls `rm_materialsoptical_version`.
+All MATLAB calls below have the prefix `ricemath.materialsoptical.`. Numeric inputs are full `double` or `single` arrays. Any `single` numeric argument selects `_f32` and single results; otherwise the calls use double. Scalars broadcast; nonscalars must have equal sizes. Complex results are native arrays; derivatives append a dimension of size 3 ordered `[n, dn, d2n]`.
 
-Numeric inputs are full `double` or `single` arrays. A `single` numeric argument
-selects the `_f32` export and a `single` numeric result; otherwise calculations
-use `double`. Scalars broadcast to the common size of the nonscalar arguments.
-Nonscalar numeric arguments must have equal sizes; there is no implicit expansion
-between two different nonscalar shapes. Complex outputs are native complex arrays.
-A derivative result appends a dimension of size 3, ordered `[n, dn, d2n]`.
+Slices are flat real vectors in row order: pass `[b1 c1 b2 c2]`, not a matrix. Row widths are 2 for Sellmeier/gas `[b,c]` and Cauchy/polynomial `[c,p]`; 3 for Lorentz `[strength,resonance,damping]`, Drude-Lorentz `[f,resonance,damping]` and interpolation `[lambda,n,k]`; 4 for Brendel-Bormann `[f,resonance,damping,sigma]`; 2 for `kk_eps1` `[energy,eps2]`. Empty slices are allowed subject to model rules. Fixed `c` lengths are 6 for Herzberger/exotic, 4 for retro and 17 for formula4, including derivatives; `evaluate` accepts variable-length coefficients.
 
-Slices are **flat real vectors** in row order, not matrices. For two rows
-`[b1, c1]`, `[b2, c2]`, pass `[b1 c1 b2 c2]`. The vector length must be a multiple
-of the stated row width. Empty slices are allowed; the model may reject them.
-Fixed vectors require exactly the stated number of coefficients. The `c` of
-`evaluate` is a variable-length coefficient vector. Text inputs are character
-vectors encoded as UTF-8, and record text outputs are decoded character vectors.
-
-Term rows have width 2: `[b, c]` for Sellmeier and gas, and `[c, p]` for
-Cauchy and polynomial. Lorentz rows are `[strength, resonance, damping]`;
-Drude-Lorentz rows are `[f, resonance, damping]`; Brendel-Bormann rows have
-width 4, `[f, resonance, damping, sigma]`. `interpolate_nk` uses width-3
-`[lambda, n, k]` rows; `kk_eps1` uses width-2 `[energy, eps2]` rows.
-The fixed `c` vectors have length 6 for Herzberger and exotic, 4 for retro,
-and 17 for formula4, including their derivative variants.
-
-Wavelengths use the coefficients' unit (um for built-in records). Photon energy
-uses eV, frequency conversions THz, and wavenumber conversions inverse cm.
-Oscillator frequencies share one unit per call. GVD is ps^2/km and dispersion
-is ps/(nm km), for wavelengths in um. See [the C API](c-api.md) and Rust module
-docs for model input rules and coefficient meanings.
+Wavelengths use the coefficients' unit (um for built-ins); photon energy uses eV, frequency THz, wavenumber inverse cm. Oscillator frequencies share one unit per call. GVD is ps^2/km and dispersion ps/(nm km) for wavelengths in um. See [the C API](c-api.md) for model rules. Text inputs/outputs are character vectors encoded/decoded as UTF-8; outputs are copied into MATLAB/Octave-owned storage.
 
 | C export(s) | MATLAB call | Arguments | Result or fields |
 |---|---|---|---|
@@ -163,81 +108,25 @@ docs for model input rules and coefficient meanings.
 | `rm_materialsoptical_wavelength_um`, `rm_materialsoptical_wavelength_um_f32` | `wavelength_um()` | `energy_ev` | real array, in the input shape |
 | `rm_materialsoptical_wavenumber_per_cm`, `rm_materialsoptical_wavenumber_per_cm_f32` | `wavenumber_per_cm()` | `lambda_um` | real array, in the input shape |
 
-`parse_formula` returns double coefficients (17 zero-padded entries), `count`,
-`formula`, `range_um` and `references`. `material(index)` uses a zero-based index;
-`material` and `find` return `[]` for an absent record. Present records have `name`,
-`formula`, `coefficients`, `range_um`, `references`, with double coefficients.
-These records can be passed to `refractive_index`. The record/parser entry points
-use the double C exports. `parse_tabulated(text, capacity)` returns a double column
-of flattened `[lambda, n, k]` triples; the number of rows is `numel(out)/3`.
-Its capacity defaults to the UTF-8 byte count of the input. All record text and
-arrays are copied into MATLAB/Octave-owned values.
+Record/parser wrappers use double exports. `parse_formula` returns 17 zero-padded double coefficients, `count`, `formula`, `range_um`, `references`. `material(index)` takes a zero-based index; `material` and `find` return `[]` if absent, otherwise `name`, `formula`, `coefficients`, `range_um`, `references`. Pass these records to `refractive_index`. `parse_tabulated` returns a double column of flattened triples (`numel(out)/3` rows); capacity defaults to the input's UTF-8 byte count. The C helpers `rm_materialsoptical_error_kind` and `rm_materialsoptical_error_kind_name` decode errors without separate MATLAB wrappers.
 
-Each wrapper supports two output forms:
-
-```matlab
-value = ricemath.materialsoptical.photon_energy_ev(1);
-[value, err] = ricemath.materialsoptical.photon_energy_ev(-1);
-```
-
-With one output, a native failure throws an identifier
-`ricemath:materialsoptical:<kind_name>` such as
-`ricemath:materialsoptical:invalid_input` or `ricemath:materialsoptical:no_value`.
-With two outputs, a native failure returns `value = []` and an error struct;
-success returns `err = []`. The error has `status`, `kind_name`, `field`, `reason`,
-`message` and only the set optional detail fields: `expected`, `found`, `index`,
-`expected_value`, `found_value`. Integer detail values retain their uint64 type.
-Messages use the Rust display words; status encoding follows the C API.
-Wrapper argument checks (for example a non-character text input) can still throw
-in the two-output form. An invalid argument in a broadcast call fails the whole
-call; no partial result is returned.
+Use `value = ricemath.materialsoptical.photon_energy_ev(1)` for one output, or `[value, err] = ricemath.materialsoptical.photon_energy_ev(-1)` for two. One output throws `ricemath:materialsoptical:<kind_name>`, such as `invalid_input` or `no_value`. Two outputs return `value = []` on native failure and `err = []` on success. Errors contain `status`, `kind_name`, `field`, `reason`, `message` and only present detail fields: `expected`, `found`, `index`, `expected_value`, `found_value`; integer details retain uint64. Messages and statuses follow the C API. Wrapper argument checks can still throw with two outputs; broadcast failures return no partial results.
 
 ## Bits
 
-The MEX gateway copies data without recomputing the optical formulas. At matching
-precision the results retain the Rust core's bits, including signed zero.
-`matlab/tests/test_replay.m` replays every native `R` fixture-result row and compares
-result bits, statuses and detail field names. The gate writes those native results
-using the Rust `fixture_results` example. Record parsers and lookups use double;
-the replay does not claim that single results equal double results. Checks cover
-the fixture inputs and the input shapes exercised by the tests.
+The gateway preserves Rust result bits at matching precision, including signed zero. `matlab/tests/test_replay.m` compares every native `R` fixture-result row's bits, statuses and detail fields against the Rust `fixture_results` example. Record operations use double; single results need not equal double. These checks cover fixture inputs and tested shapes.
 
 ## Lint and tests
 
-Run the full gate from the repository root:
+Run `nice -n 10 tools/gate.sh` from the repository root. It checks generation with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`, and lints the C gateway with GCC warnings/analyzer, clang-tidy and cppcheck. It builds the MEX and runs every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`, including shape, error, precision and fixture replay tests.
 
-```sh
-nice -n 10 tools/gate.sh
-```
+`test_docs.m` checks API coverage, script text and output, including a changed-output diagnostic naming the line. `test_pkg.m` builds, installs and loads the tarball with temporary prefixes and a package list, checks wrapper/MEX paths, then uninstalls and restores state with `onCleanup`. The new tests run in under one minute and write no package state into the checkout.
 
-The gate checks the generated files with `python3 -I tools/matlab/gen_mex.py --check`,
-then runs `mh_style matlab`, `mh_lint matlab`, and `mh_metric --ci matlab`.
-It lints the C gateway with GCC warnings and analyzer, clang-tidy and cppcheck,
-builds the MEX gateway and runs every `matlab/tests/test_*.m` via
-`matlab/tests/run_tests.m`. The existing tests check shapes, errors, precision,
-and native fixture replay. `test_docs.m` checks every API name, script text and
-output line, and proves that a changed output line produces a diagnostic naming
-that line. `test_pkg.m` installs and loads the temporary tarball and verifies that
-both a wrapper and the MEX resolve inside the temporary prefix.
-
-A focused run after building the MEX is:
-
-```sh
-octave --no-gui --no-window-system --norc --quiet --eval \
-  "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); [p,n]=test('test_docs'); assert(p==n); [p,n]=test('test_pkg'); assert(p==n)"
-```
-
-For the full replay, use the gate's `RICEMATH_MATERIALS_OPTICAL_RESULTS` environment
-variable pointing to its generated native results. The new tests run in under
-one minute. MATLAB lint exceptions require either
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`. No exceptions are needed by the example or builder.
+Full replay needs `RICEMATH_MATERIALS_OPTICAL_RESULTS` pointing to the gate's generated native results. MATLAB lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The example and builder need none.
 
 ## Example
 
-The script [example.m](../matlab/examples/example.m) uses test coefficients,
-four modules and a failed call in the two-output form. All numbers use `%.12g`.
-`test_docs.m` executes the script with `evalc` and compares each output line.
+[example.m](../matlab/examples/example.m) uses test coefficients, four modules and a two-output failure. Numbers use `%.12g`; `test_docs.m` runs it with `evalc` and compares every line.
 
 ```matlab
 % Example calls with test coefficients, not a material fit.
