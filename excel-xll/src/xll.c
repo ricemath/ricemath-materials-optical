@@ -1,0 +1,170 @@
+/* Excel XLL over the static library of capi/: registration, error mapping and the UDFs. */
+#include <stdint.h>
+#include <string.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): the sub-headers below need windows.h first
+#include <libloaderapi.h>
+#include <minwindef.h>
+#include "ricemath_materialsoptical.h"
+#include "xll_abi.h"
+#define XLL_EXPORT __declspec(dllexport)
+#define MAX_CELLS 256U
+#define TEXT_CHARS 255U
+#define MAX_OPERS 24U
+#define FIXED_OPERS 10U
+#define ERR(c) (g_out.xltype = xltypeErr, g_out.val.err = (c), &g_out)
+typedef int (*Excel12Fn)(int, int, XLOPER12 **, XLOPER12 *);
+typedef struct { double v[MAX_CELLS]; size_t n; } Cells;
+typedef struct { XCHAR s[TEXT_CHARS + 1U]; } Text;
+typedef struct { const char *proc, *id, *types, *args, *help, *arg_help; } UdfRow;
+typedef RmMaterialsopticalErrorDetail Detail;
+typedef int32_t (*OscFn)(double, double, double, double, const double (*)[4], size_t, RmMaterialsopticalComplex *, Detail *);
+typedef int32_t (*TermsFn)(double, double, const double (*)[2], size_t, double *, Detail *);
+typedef int32_t (*C4Fn)(double, double, double, double, double *, Detail *);
+typedef int32_t (*C6Fn)(double, const double (*)[6], double *, Detail *);
+static const char *const k_category = "ricemath matoptical";
+static Excel12Fn g_excel12;
+static _Thread_local XLOPER12 g_out;
+static _Thread_local XLOPER12 g_cells[2];
+static _Thread_local Text g_info;
+/* Shapes: parameter list and call of each helper. */
+#define XLL_PARAMS_OSC double a, double b, double c, double d, XLOPER12 *q
+#define XLL_CALL_OSC a, b, c, d, q
+#define XLL_PARAMS_TERMS double a, double b, XLOPER12 *q
+#define XLL_CALL_TERMS a, b, q
+#define XLL_PARAMS_C4 double a, double b, double c, double d
+#define XLL_CALL_C4 a, b, c, d
+#define XLL_PARAMS_C6 double a, XLOPER12 *q
+#define XLL_CALL_C6 a, q
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
+#include "udf_list.h"
+#undef XLL_UDF
+XLL_EXPORT int xlAutoOpen(void);
+XLL_EXPORT int xlAutoClose(void);
+XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
+/* Invalid input and no value are #NUM!; every other status is #VALUE!. */
+static XLOPER12 *num_result(int32_t rc, double value) {
+  const uint32_t kind = (uint32_t)rc & 0xFFU;
+  if (rc != RM_MATERIALSOPTICAL_OK) { return ERR(kind == RM_MATERIALSOPTICAL_INVALID_INPUT || kind == RM_MATERIALSOPTICAL_NO_VALUE ? xlerrNum : xlerrValue); }
+  g_out.xltype = xltypeNum; g_out.val.num = value;
+  return &g_out;
+}
+static void free_oper(XLOPER12 *oper) {
+  XLOPER12 *args[1] = {oper};
+  XLOPER12 scratch;
+  (void)memset(&scratch, 0, sizeof scratch); (void)g_excel12(xlFree, 1, args, &scratch);
+}
+/* Coerce an argument to xltypeMulti and read it row by row; 0 or an error code. */
+static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
+  XLOPER12 want; XLOPER12 res;
+  XLOPER12 *ops[2] = {arg, &want};
+  int32_t err = xlerrValue;
+  cells->n = 0U;
+  if (g_excel12 == NULL || arg == NULL) { return err; }
+  (void)memset(&want, 0, sizeof want); (void)memset(&res, 0, sizeof res);
+  want.xltype = xltypeInt; want.val.w = (int32_t)xltypeMulti;
+  if (g_excel12(xlCoerce, 2, ops, &res) != xlretSuccess) { return err; }
+  if ((res.xltype & xltypeMask) == xltypeMulti && res.val.array.rows >= 0 && res.val.array.columns >= 0 && res.val.array.lparray != NULL) {
+    const size_t count = (size_t)res.val.array.rows * (size_t)res.val.array.columns;
+    size_t i = 0U;
+    err = count > MAX_CELLS || count % width != 0U ? xlerrNum : 0;
+    for (; err == 0 && i < count && i < MAX_CELLS; i++) {
+      const XLOPER12 *cell = &res.val.array.lparray[i];
+      err = (cell->xltype & xltypeMask) == xltypeNum ? 0 : xlerrValue;
+      cells->v[i] = cell->val.num;
+    }
+    cells->n = count;
+  }
+  free_oper(&res);
+  return err;
+}
+/* The untyped pointer lets the caller view the flat cells as rows without a cast. */
+// cppcheck-suppress constParameterPointer ; the writable void pointer avoids a const array cast
+static void *cells_ptr(Cells *cells) { return cells->v; }
+static XLOPER12 *shape_OSC(OscFn fn, XLL_PARAMS_OSC) {
+  Cells cells = {{0.0}, 0U};
+  RmMaterialsopticalComplex out = {0.0, 0.0};
+  const int32_t err = load_cells(q, &cells, 4U);
+  const double(*rows)[4] = cells_ptr(&cells);
+  const int32_t rc = err == 0 ? fn(a, b, c, d, rows, cells.n / 4U, &out, NULL) : 0;
+  XLOPER12 *res = err != 0 ? ERR(err) : num_result(rc, out.re);
+  if (err != 0 || rc != RM_MATERIALSOPTICAL_OK) { return res; }
+  g_cells[0] = *res; g_cells[1].xltype = xltypeNum; g_cells[1].val.num = out.im;
+  g_out.xltype = xltypeMulti; g_out.val.array.lparray = g_cells; g_out.val.array.rows = 1; g_out.val.array.columns = 2;
+  return &g_out;
+}
+static XLOPER12 *shape_TERMS(TermsFn fn, XLL_PARAMS_TERMS) {
+  Cells cells = {{0.0}, 0U};
+  double out = 0.0;
+  const int32_t err = load_cells(q, &cells, 2U);
+  const double(*rows)[2] = cells_ptr(&cells);
+  const int32_t rc = err == 0 ? fn(a, b, rows, cells.n / 2U, &out, NULL) : 0;
+  return err != 0 ? ERR(err) : num_result(rc, out);
+}
+static XLOPER12 *shape_C4(C4Fn fn, XLL_PARAMS_C4) {
+  double out = 0.0;
+  const int32_t rc = fn(a, b, c, d, &out, NULL);
+  return num_result(rc, out);
+}
+static XLOPER12 *shape_C6(C6Fn fn, XLL_PARAMS_C6) {
+  Cells cells = {{0.0}, 0U};
+  double out = 0.0;
+  const int32_t err = load_cells(q, &cells, 6U);
+  const double(*rows)[6] = cells_ptr(&cells);
+  const int32_t rc = err == 0 && cells.n == 6U ? fn(a, rows, &out, NULL) : 0;
+  return err != 0 || cells.n != 6U ? ERR(err != 0 ? err : xlerrNum) : num_result(rc, out);
+}
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return shape_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
+#include "udf_list.h"
+#undef XLL_UDF
+static const UdfRow k_rows[] = {
+#define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, id, types, args, help, ah},
+#include "udf_list.h"
+#undef XLL_UDF
+};
+static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
+  size_t i;
+  for (i = 0U; i < len && i < TEXT_CHARS; i++) { text->s[i + 1U] = (XCHAR)(unsigned char)s[i]; }
+  text->s[0] = (XCHAR)i;
+  oper->xltype = xltypeStr; oper->val.str = text->s;
+}
+static void set_cstr(XLOPER12 *oper, Text *text, const char *s) { set_text(oper, text, s, strlen(s)); }
+static void register_row(const UdfRow *row, const XLOPER12 *dll) {
+  XLOPER12 ops[MAX_OPERS]; XLOPER12 *ptrs[MAX_OPERS]; XLOPER12 res;
+  Text texts[MAX_OPERS];
+  char fname[TEXT_CHARS + 1U] = "MATOPTICAL.";
+  size_t n = FIXED_OPERS; size_t i;
+  const char *p = row->arg_help;
+  (void)memset(ops, 0, sizeof ops); (void)memset(texts, 0, sizeof texts); (void)memset(&res, 0, sizeof res);
+  (void)strncat(fname, row->id, 200U);
+  ops[0] = *dll;
+  set_cstr(&ops[1], &texts[1], row->proc); set_cstr(&ops[2], &texts[2], row->types);
+  set_cstr(&ops[3], &texts[3], fname); set_cstr(&ops[4], &texts[4], row->args);
+  ops[5].xltype = xltypeNum; ops[5].val.num = 1.0;
+  set_cstr(&ops[6], &texts[6], k_category);
+  ops[7].xltype = xltypeMissing; ops[8].xltype = xltypeMissing;
+  set_cstr(&ops[9], &texts[9], row->help);
+  for (; *p != '\0' && n < MAX_OPERS; n++) {
+    size_t len = 0U;
+    while (len < TEXT_CHARS && p[len] != '\0' && p[len] != '|') { len++; }
+    set_text(&ops[n], &texts[n], p, len); p += len + (p[len] == '|' ? 1U : 0U);
+  }
+  for (i = 0U; i < n; i++) { ptrs[i] = &ops[i]; }
+  if (g_excel12((int)xlfRegister, (int)n, ptrs, &res) == xlretSuccess) { free_oper(&res); }
+}
+int xlAutoOpen(void) {
+  const HMODULE host = GetModuleHandleW(NULL);
+  FARPROC proc = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
+  XLOPER12 dll; size_t i;
+  if (proc == NULL) { return 0; }
+  (void)memcpy((void *)&g_excel12, (const void *)&proc, sizeof g_excel12); (void)memset(&dll, 0, sizeof dll);
+  if (g_excel12(xlGetName, 0, NULL, &dll) != xlretSuccess) { return 0; }
+  for (i = 0U; i < sizeof k_rows / sizeof k_rows[0]; i++) { register_row(&k_rows[i], &dll); }
+  free_oper(&dll); return 1;
+}
+int xlAutoClose(void) { return 1; }
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
+  if (action != NULL && (action->xltype & xltypeMask) == xltypeNum && (int32_t)action->val.num == 1) {
+    set_cstr(&g_out, &g_info, k_category); return &g_out;
+  }
+  return ERR(xlerrValue);
+}
