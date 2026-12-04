@@ -15,3 +15,5 @@ Gate passed Go race tests and is cross-building Go targets. MATLAB tests remain 
 Gate continues through cross-platform and binding checks; no new source changes after the passing Octave suite.
 Gate reached MATLAB after C, wasm, Python and Perl passed. Cppcheck requested narrower s/v scope in rm_run; moved arrays into the record branch.
 Cppcheck now passes after the scope fix. Final complete gate rerun is in progress with writable cache.
+Final gate passed MATLAB generation, lint, C checks and all 13 Octave blocks: 1900 rows, 46 functions, zero differences. Excel also passed; XLL checks are finishing.
+Gate reached XLL Wine harness; Wine tried a read-only runtime directory. Rerun with temporary XDG_RUNTIME_DIR as well as temporary cache.
