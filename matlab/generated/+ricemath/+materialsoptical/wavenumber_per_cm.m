@@ -1,7 +1,8 @@
-function out = wavenumber_per_cm(lambda_um)
+function [out, err] = wavenumber_per_cm(lambda_um)
 % WAVENUMBER_PER_CM Wavenumber per cm from wavelength in um.
 %
 %   out = ricemath.materialsoptical.wavenumber_per_cm(lambda_um)
+%   [out, err] = ricemath.materialsoptical.wavenumber_per_cm(lambda_um)
 %
 % Inputs:
 %   lambda_um - real array, scalar or the common size; unit: um
@@ -9,10 +10,17 @@ function out = wavenumber_per_cm(lambda_um)
 % Outputs:
 %   out - real array, in the input shape; a single input gives
 %   a single result and calls the _f32 export.
+%   err - [] on success; on a C status, out is [] and err holds status,
+%   kind_name, message and the set fields of the detail.
 %
 % Errors:
-%   ricemath:materialsoptical:<kind name> with the error detail text.
+%   One output throws ricemath:materialsoptical:<kind name>.
+%   The message uses the Rust display words. Two outputs do not throw.
 %
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_materialsoptical_call('wavenumber_per_cm', lambda_um);
+if nargout > 1
+    [out, err] = ricemath_materialsoptical_call('wavenumber_per_cm', lambda_um);
+else
+    out = ricemath_materialsoptical_call('wavenumber_per_cm', lambda_um);
+end
 end

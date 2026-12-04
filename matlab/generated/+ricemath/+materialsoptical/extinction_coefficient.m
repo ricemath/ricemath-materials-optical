@@ -1,7 +1,8 @@
-function out = extinction_coefficient(alpha, lambda)
+function [out, err] = extinction_coefficient(alpha, lambda)
 % EXTINCTION_COEFFICIENT Extinction coefficient from absorption and wavelength.
 %
 %   out = ricemath.materialsoptical.extinction_coefficient(alpha, lambda)
+%   [out, err] = ricemath.materialsoptical.extinction_coefficient(alpha, lambda)
 %
 % Inputs:
 %   alpha - real array, scalar or the common size; unit: see the summary above
@@ -10,10 +11,17 @@ function out = extinction_coefficient(alpha, lambda)
 % Outputs:
 %   out - real array, in the input shape; a single input gives
 %   a single result and calls the _f32 export.
+%   err - [] on success; on a C status, out is [] and err holds status,
+%   kind_name, message and the set fields of the detail.
 %
 % Errors:
-%   ricemath:materialsoptical:<kind name> with the error detail text.
+%   One output throws ricemath:materialsoptical:<kind name>.
+%   The message uses the Rust display words. Two outputs do not throw.
 %
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_materialsoptical_call('extinction_coefficient', alpha, lambda);
+if nargout > 1
+    [out, err] = ricemath_materialsoptical_call('extinction_coefficient', alpha, lambda);
+else
+    out = ricemath_materialsoptical_call('extinction_coefficient', alpha, lambda);
+end
 end
