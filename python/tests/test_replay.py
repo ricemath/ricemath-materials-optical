@@ -141,10 +141,12 @@ def flatten(name: str, args: tuple, result: object) -> list[float]:
         head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
         return [*head, *result.coefficients, float(len(text)), *text, *refs]
     if isinstance(result, tuple):
-        return list(result)
-    if isinstance(result, bool) or not isinstance(result, (int, float)):
+        values = list(result)
+    elif isinstance(result, bool) or not isinstance(result, (int, float)):
         raise TypeError(name)
-    return [result]
+    else:
+        values = [result]
+    return values
 
 
 def compare(row: list[str]) -> str | None:
