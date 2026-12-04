@@ -46,6 +46,7 @@ end
 %!       end
 %!       if strcmp(precision{1}, 'f32'), args = cellfun(@single, args, 'UniformOutput', false); end
 %!       r = feval(['ricemath.materialsoptical.' names{n}], args{:});
+%!       if n == 12, assert(size(r), [numel(expected), 1]); end
 %!       if any(n == [1 13 14 23]), r = [real(r), imag(r)]; end
 %!       assert(typecast(double(r(:).'), 'uint64'), typecast(expected, 'uint64'));
 %!       found = true; break
@@ -64,3 +65,19 @@ end
 %! end
 %! assert(ricemath.materialsoptical.cauchy(1, 2, []), 2);
 %! assert(size(ricemath.materialsoptical.cauchy([1; 2], 2, [])), [2 1]);
+
+%!test
+%! # Given malformed vectors and formula numbers, when called, then invalid_input is raised.
+%! calls = {@() ricemath.materialsoptical.herzberger(1, [1 2]), ...
+%!          @() ricemath.materialsoptical.cauchy(1, 1, ones(2)), ...
+%!          @() ricemath.materialsoptical.cauchy(1, 1, sparse([1 2])), ...
+%!          @() ricemath.materialsoptical.evaluate(NaN, [], 1), ...
+%!          @() ricemath.materialsoptical.evaluate(1.5, [], 1), ...
+%!          @() ricemath.materialsoptical.parse_tabulated(1)};
+%! for call = calls
+%!   try
+%!     call{1}(); error('test:missing_error', 'bad argument accepted');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:materialsoptical:invalid_input');
+%!   end
+%! end
