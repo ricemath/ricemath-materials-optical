@@ -3,3 +3,4 @@ Inspect the current patch and generator output to locate the gate failure.
 Reduce the task patch to the 400-line budget while preserving acceptance tests.
 Run focused Octave checks and the declared project gate; record results here.
 Focused Octave suite passes: 1,900 rows, 46 functions, zero differences; consolidated error tests and centralized MEX cleanup. Rebuild and further reduce patch next.
+Rebuilt MEX replay passes all 1,900 rows in 2.781 seconds. Moved material UTF-8 conversion to the existing MATLAB helper and removed duplicate cleanup; correcting helper complexity before the gate.
