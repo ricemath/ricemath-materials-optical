@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sideload manifest. The https://localhost:3000/ URLs are a placeholder for local sideloading;
+     serve the build output there, or replace the host before any other use. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xsi:type="TaskPaneApp"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0">
+  <Id>7c1d2e4a-5b3f-4a86-9d0e-3f6a8b1c2d45</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>ricemath</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Optical materials functions"/>
+  <Description DefaultValue="Optical material models as Excel custom functions."/>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="CustomFunctionsRuntime" MinVersion="1.1"/>
+      <Set Name="SharedRuntime" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:3000/functions.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <Runtimes>
+          <Runtime resid="Functions.Page" lifetime="long"/>
+        </Runtimes>
+        <AllFormFactors>
+          <ExtensionPoint xsi:type="CustomFunctions">
+            <Script>
+              <SourceLocation resid="Functions.Script"/>
+            </Script>
+            <Page>
+              <SourceLocation resid="Functions.Page"/>
+            </Page>
+            <Metadata>
+              <SourceLocation resid="Functions.Metadata"/>
+            </Metadata>
+            <Namespace resid="Functions.Namespace"/>
+          </ExtensionPoint>
+        </AllFormFactors>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Urls>
+        <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js"/>
+        <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/functions.html"/>
+        <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/functions.json"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Functions.Namespace" DefaultValue="MATOPTICAL"/>
+      </bt:ShortStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
