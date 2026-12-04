@@ -69,6 +69,8 @@ def block(e: Entry, *, single: bool) -> str:
     args.append("&r" if e["cplx"] else "&r[0]" if n == 1 else f"({ct} (*)[{n}])r")
     call = f"{PREFIX}{e['name']}{sx}({', '.join(args)}, d)"
     lines += [f"const int32_t k = {call};", done, "return k;"]
+    if not single:
+        lines = [line.replace("(double)", "") for line in lines]
     return "\n".join("        " + line for line in lines)
 
 
