@@ -4,8 +4,8 @@
 import os
 import struct
 import unittest
-from itertools import chain
 from pathlib import Path
+from typing import Protocol, runtime_checkable
 
 import pytest
 import ricemath_materials_optical as api
@@ -125,22 +125,73 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
     return None if args[0] is None else args
 
 
-def flatten(name: str, args: tuple, result: object) -> list[float]:
+@runtime_checkable
+class _ComplexResult(Protocol):
+    """Real and imaginary parts of one complex result."""
+
+    re: float
+    im: float
+
+
+def _text_bytes(text: str) -> list[float]:
+    """Return the bytes of a text as floats, in order."""
+    return [float(byte) for byte in text.encode()]
+
+
+def _formula(result: object) -> list[float]:
+    """Return a parsed formula in the order of the Rust core line."""
+    if not isinstance(result, api.FormulaEntry):
+        raise TypeError
+    head = (float(result.formula), *result.range_um, *result.coefficients, float(result.count))
+    return [*head, *_text_bytes(result.references)]
+
+
+def _rows(count: object, rows: object) -> list[float]:
+    """Return a tabulated count and its filled rows as floats."""
+    if isinstance(count, bool) or not isinstance(count, int) or not isinstance(rows, list):
+        raise TypeError
+    values = [float(count)]
+    for row in rows[:count]:
+        if not isinstance(row, tuple):
+            raise TypeError
+        values.extend(float(item) for item in row)
+    return values
+
+
+def _record(result: object) -> list[float]:
+    """Return a material record in the order of the Rust core line."""
+    if not isinstance(result, api.MaterialRecord):
+        raise TypeError
+    text = _text_bytes(result.name)
+    refs = _text_bytes(result.references)
+    head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
+    return [*head, *result.coefficients, float(len(text)), *text, *refs]
+
+
+def _scalar(result: object) -> list[float]:
+    """Return a tuple of numbers, or one number, as floats."""
+    if isinstance(result, tuple):
+        return [float(item) for item in result]
+    if isinstance(result, bool) or not isinstance(result, int | float):
+        raise TypeError
+    return [float(result)]
+
+
+def flatten(name: str, args: tuple[object, ...], result: object) -> list[float]:
     """Return the result values in the order of the Rust core line."""
     if name in COMPLEX_RESULTS:
+        if not isinstance(result, _ComplexResult):
+            raise TypeError
         return [result.re, result.im]
     if name == "parse_formula":
-        numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
-        return [*numbers, *result.references.encode()]
+        return _formula(result)
     if name == "parse_tabulated":
-        return [result, *chain.from_iterable(args[1][:result])]
+        return _rows(result, args[1])
     if name in LOOKUPS and result is None:
         return [0.0]
     if name in LOOKUPS:
-        text, refs = result.name.encode(), result.references.encode()
-        head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
-        return [*head, *result.coefficients, float(len(text)), *text, *refs]
-    return list(result) if isinstance(result, tuple) else [result]
+        return _record(result)
+    return _scalar(result)
 
 
 def compare(row: list[str]) -> str | None:
