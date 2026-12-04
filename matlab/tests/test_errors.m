@@ -45,3 +45,26 @@ end
 %! [r, err] = ricemath.materialsoptical.photon_energy_ev(1);
 %! assert(isempty(err));
 %! assert(r, ricemath.materialsoptical.photon_energy_ev(1));
+
+%!test
+%! # Given a short buffer, when the parser runs, then both forms preserve C detail.
+%! text = sprintf('DATA:\n  - type: tabulated nk\n    data: |\n        1 2 3\n');
+%! [r, err] = ricemath.materialsoptical.parse_tabulated(text, 0);
+%! assert(isempty(r));
+%! assert(err.status, 769);
+%! assert(err.field, 'out');
+%! assert(~isempty(err.reason));
+%! caught = false;
+%! try
+%!   r = ricemath.materialsoptical.parse_tabulated(text, 0);
+%! catch ex
+%!   caught = true;
+%!   assert(ex.identifier, 'ricemath:materialsoptical:invalid_input');
+%!   assert(ex.message, err.message);
+%! end
+%! assert(caught);
+%! for capacity = {-1, NaN, Inf, 0.5, sparse(1), [1 2]}
+%!   [r, err] = ricemath.materialsoptical.parse_tabulated(text, capacity{1});
+%!   assert(isempty(r));
+%!   assert(err.kind_name, 'invalid_input');
+%! end

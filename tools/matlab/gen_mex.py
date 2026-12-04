@@ -328,6 +328,8 @@ def wrapper(e: Entry, notice: str) -> str:
     for arg, kind in zip(e["ins"], e["kinds"], strict=True):
         unit = next((u for s, u in UNITS.items() if arg.endswith(s)), "see the summary above")
         lines.append(f"%   {arg} - {_what(e, kind)}; unit: {unit}")
+    if e["form"] == 1:
+        lines.append("%   varargin - optional row capacity; default is the UTF-8 byte count.")
     lines += [
         "%",
         "% Outputs:",

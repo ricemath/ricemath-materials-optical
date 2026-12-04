@@ -6,6 +6,7 @@ function [out, err] = parse_tabulated(text, varargin)
 %
 % Inputs:
 %   text - character vector; unit: see the summary above
+%   varargin - optional row capacity; default is the UTF-8 byte count.
 %
 % Outputs:
 %   out - real column of the written rows.
