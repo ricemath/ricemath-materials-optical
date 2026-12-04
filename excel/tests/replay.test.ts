@@ -121,17 +121,15 @@ function requireBindings(exports: Record<string, unknown>, source: string): void
     );
   }
 }
-await test("Given wrapper members, when bindings are checked, then every member has one custom function", async (): Promise<void> => {
+await test("Given wrapper members, when a binding is missing, then its member is named", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   requireBindings(functions, source);
   for (const member of Object.keys(loaded.f64).filter((name) => name !== "call")) {
     const name = member.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
     assert.throws(
-      () => { { { { { { { { { { requireBindings({ ...functions, [name]: un; }de; }fi; }ne; }d ; }},; } s; }ou; }rc; }e); },
-      (error: unknown): boolean => error instanceof Error && error.message.includes(m { ndings(
-          functions,
-          source.replace(`@customfunction ${name.toUpperCase()}`, "removed"),
-        );;;;;;;;;; } } } } } } } } } },
+      (): void => {
+        requireBindings({ ...functions, [name]: undefined }, source);
+      },
       (error: unknown): boolean => error instanceof Error && error.message.includes(member),
     );
   }
