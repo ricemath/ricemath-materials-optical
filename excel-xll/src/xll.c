@@ -124,12 +124,14 @@ static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
   double out = 0.0;
   const int32_t err = load_cells(q, &cells, 2U);
   const double(*rows)[2] = cells_ptr(&cells);
-  return err != 0 ? ERR(err) : num_result(fn(a, b, rows, cells.n / 2U, &out, NULL), out);
+  const int32_t rc = err == 0 ? fn(a, b, rows, cells.n / 2U, &out, NULL) : 0;
+  return err != 0 ? ERR(err) : num_result(rc, out);
 }
 
 static XLOPER12 *shape_c4(C4Fn fn, XLL_PARAMS_C4) {
   double out = 0.0;
-  return num_result(fn(a, b, c, d, &out, NULL), out);
+  const int32_t rc = fn(a, b, c, d, &out, NULL);
+  return num_result(rc, out);
 }
 
 static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
@@ -137,7 +139,8 @@ static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
   double out = 0.0;
   const int32_t err = load_cells(q, &cells, 6U);
   const double(*rows)[6] = cells_ptr(&cells);
-  return err != 0 || cells.n != 6U ? ERR(err != 0 ? err : xlerrNum) : num_result(fn(a, rows, &out, NULL), out);
+  const int32_t rc = err == 0 && cells.n == 6U ? fn(a, rows, &out, NULL) : 0;
+  return err != 0 || cells.n != 6U ? ERR(err != 0 ? err : xlerrNum) : num_result(rc, out);
 }
 
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { return XLL_HELPER_##shape(rm_materialsoptical_##name, XLL_CALL_##shape); } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
