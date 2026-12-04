@@ -98,7 +98,8 @@ static void check_registration(void) {
 #include "udf_list.h"
 #undef XLL_UDF
   };
-  size_t i, j;
+  size_t i;
+  size_t j;
   check("registration count", g_reg_count == sizeof expect / sizeof expect[0]);
   for (i = 0U; i < sizeof expect / sizeof expect[0]; i++) {
     int seen = 0;
@@ -114,7 +115,9 @@ static void check_udfs(HMODULE dll) {
   FnTerms terms = NULL;
   FnC4 c4 = NULL;
   FnC6 c6 = NULL;
-  XLOPER12 m, cells[8], *r;
+  XLOPER12 m;
+  XLOPER12 cells[8];
+  XLOPER12 *r;
   RmMaterialsopticalComplex z = {0.0, 0.0};
   double want = 0.0, oscv[4] = {0.3, 1.5, 0.2, 0.1}, termv[2] = {0.01, -2.0}, herz[6] = {1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
   void *p4 = oscv, *p2 = termv, *p6 = herz;
@@ -145,7 +148,8 @@ static void check_udfs(HMODULE dll) {
 }
 
 int main(int argc, char **argv) {
-  wchar_t path[MAX_PATH], full[MAX_PATH];
+  wchar_t path[MAX_PATH];
+  wchar_t full[MAX_PATH];
   HMODULE dll = NULL;
   int (*open_fn)(void) = NULL;
   if (argc > 1 && MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) != 0 && GetFullPathNameW(path, MAX_PATH, full, NULL) != 0U) {
