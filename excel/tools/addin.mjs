@@ -20,6 +20,7 @@ const TYPES = {
   string: ["string", "scalar"],
   "number[][]": ["number", "matrix"],
   "(number | string)[][]": ["any", "matrix"],
+  "(number | string)[][] | false": ["any", "matrix"],
 };
 const typeOf = (text, where) => {
   const found = TYPES[text.trim()];
