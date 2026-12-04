@@ -7,16 +7,19 @@ function test_replay()
     names = ricemath_materialsoptical_mex('functions');
     seen = false(size(names));
     differences = 0;
-    count = 0;
-    for line = 1:numel(lines) - 1
+    count = numel(lines) - 1;
+    for line = 1:count
         c = strsplit(lines{line}, '\t');
         assert(numel(c) == 8 && strcmp(c{1}, 'R'), 'invalid result row');
         id = str2double(c{3}) + 1;
         name = names{id};
         seen(id) = true;
-        count = count + 1;
         try
-            args = replay_args(id - 1, replay_decode(c{5}), strcmp(c{2}, 'f32'));
+            a = [];
+            if ~strcmp(c{5}, '-')
+                a = hex2num(char(strsplit(c{5}, ','))).';
+            end
+            args = replay_args(id - 1, a, strcmp(c{2}, 'f32'));
             [r, err] = feval(['ricemath.materialsoptical.' name], args{:});
             status = 0;
             field = '-';
@@ -31,7 +34,11 @@ function test_replay()
             end
             assert(status == str2double(c{7}), 'status differs');
             assert(strcmp(field, c{8}), 'detail field differs');
-            assert(strcmp(replay_bits(values), c{6}), 'result bits differ');
+            bits = '-';
+            if ~isempty(values)
+                bits = strjoin(cellstr(num2hex(double(values(:)))).', ',');
+            end
+            assert(strcmp(bits, c{6}), 'result bits differ');
         catch ex
             if differences < 10
                 fprintf('line %d, %s: %s\n', line, name, ex.message);
@@ -45,21 +52,6 @@ function test_replay()
     fprintf('Octave replay: %d rows, %d functions, %d differences\n', ...
             count, numel(names), differences);
     assert(differences == 0, 'native replay differs');
-end
-
-function values = replay_decode(text)
-    values = [];
-    if strcmp(text, '-')
-        return
-    end
-    values = hex2num(char(strsplit(text, ','))).';
-end
-
-function text = replay_bits(values)
-    text = '-';
-    if ~isempty(values)
-        text = strjoin(cellstr(num2hex(double(values(:)))).', ',');
-    end
 end
 
 function args = replay_args(id, a, narrow)

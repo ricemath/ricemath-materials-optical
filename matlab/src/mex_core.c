@@ -211,18 +211,14 @@ static void *rm_slice(const RmEntry *e, const mxArray *args[], size_t *n)
 static int rm_bind(const RmEntry *e, const mxArray *args[], RmMaterialsopticalMaterial *m)
 {
     const mxArray *arg = NULL;
-    const mxArray *formula;
-    const mxArray *coeff;
-    const mxArray *range;
-    double number;
     (void)memset(m, 0, sizeof *m);
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         if (e->kinds[i] == 'm') { arg = args[i]; }
     }
     if (arg == NULL) { return rm_fail("invalid_input", "material must be a struct"); }
-    formula = mxGetField(arg, 0, "formula");
-    coeff = mxGetField(arg, 0, "coefficients");
-    range = mxGetField(arg, 0, "range_um");
+    const mxArray *formula = mxGetField(arg, 0, "formula");
+    const mxArray *coeff = mxGetField(arg, 0, "coefficients");
+    const mxArray *range = mxGetField(arg, 0, "range_um");
     const mxArray *name = mxGetField(arg, 0, "name");
     const mxArray *refs = mxGetField(arg, 0, "references");
     if (name == NULL || refs == NULL || !mxIsUint8(name) || !mxIsUint8(refs)) {
@@ -236,7 +232,7 @@ static int rm_bind(const RmEntry *e, const mxArray *args[], RmMaterialsopticalMa
         !mxIsDouble(range) || mxGetNumberOfElements(range) != 2U) {
         return rm_fail("invalid_input", "material struct is incomplete");
     }
-    number = *(const double *)mxGetData(formula);
+    const double number = mxGetScalar(formula);
     if (!(number >= 0.0 && number <= 255.0 && number == (double)(uint8_t)number)) {
         return rm_fail("invalid_input", "formula must be an integer from 0 to 255");
     }
