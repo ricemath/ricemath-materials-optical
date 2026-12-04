@@ -1,3 +1,4 @@
 - Plan: write addin.mjs (functions-json/check-manifest/build), manifest.xml, register.ts, functions.html, addin.test.ts, generate functions.json.
 - Test first, then run tools/gate.sh excel steps.
 - 2026-12-04T20:48:45Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-3c13c1ecaf9d413ca5affbd7d60ec2a6.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs.
+- Done: all files written, tests/eslint/prettier/tsc pass; gate running. Commit next.
