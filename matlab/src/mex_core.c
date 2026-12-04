@@ -313,17 +313,17 @@ static int rm_values(const RmEntry *e, int nargs, const mxArray *args[], const m
 {
     int single = 0;
     RmMaterialsopticalMaterial mat;
-    mxArray *out = NULL;
+    mxArray *out;
     int failed = 1;
-    for (int i = 0; i < nargs; i++) { single |= mxIsSingle(args[i]) ? 1 : 0; }
-    if (strchr(e->kinds, 'm') != NULL && rm_bind(e, args, &mat) != 0) { goto cleanup; }
+    void *extra = strchr(e->kinds, 'm') != NULL ? (void *)&mat : slice;
+    for (int i = 0; i < nargs; i++) { single |= (int)mxIsSingle(args[i]); }
+    if (strchr(e->kinds, 'm') != NULL && rm_bind(e, args, &mat) != 0) { return 1; }
     out = rm_make(e, shape, single);
-    if (out == NULL) { goto cleanup; }
+    if (out == NULL) { return 1; }
     for (size_t k = 0; k < count; k++) {
         double s[16] = {0};
         double v[RM_MAX_VEC] = {0};
         double o[3] = {0};
-        void *extra = strchr(e->kinds, 'm') != NULL ? (void *)&mat : slice;
         RmMaterialsopticalErrorDetail d;
         (void)memset(&d, 0, sizeof d);
         if (rm_gather(e, args, k, s, v) != 0) { goto cleanup; }
@@ -339,7 +339,7 @@ static int rm_values(const RmEntry *e, int nargs, const mxArray *args[], const m
     plhs[0] = out;
     failed = 0;
 cleanup:
-    if (failed != 0 && out != NULL) { mxDestroyArray(out); }
+    if (failed != 0) { mxDestroyArray(out); }
     return failed;
 }
 static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *plhs[])
