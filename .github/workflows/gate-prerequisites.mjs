@@ -159,7 +159,7 @@ for (const field of ['doi', 'publication_date', 'orcid']) {
 for (const field of ['doi', 'date-released', 'orcid']) {
   test(`Given filled citation ${field}, when the release step runs, then it fails`, t => {
     const result = checkRelease(t, files => {
-      if (field === 'orcid') files.citation = files.citation.replace('authors:\n', 'authors:\n    orcid: "filled"\n');
+      if (field === 'orcid') files.citation = files.citation.replace('    given-names: "Kevin J."', '    given-names: "Kevin J."\n    orcid: "filled"');
       else files.citation = `${field}: "filled"\n${files.citation}`;
     });
     assert.ifError(result.error);
@@ -170,7 +170,7 @@ for (const field of ['doi', 'date-released', 'orcid']) {
 
 test('Given explicitly empty citation owner fields, when the release step runs, then it passes', t => {
   const result = checkRelease(t, files => {
-    files.citation = `doi: ""\ndate-released: ""\n${files.citation}`.replace('authors:\n', 'authors:\n    orcid: ""\n');
+    files.citation = `doi: ""\ndate-released: ""\n${files.citation}`.replace('    given-names: "Kevin J."', '    given-names: "Kevin J."\n    orcid: ""');
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -196,3 +196,24 @@ for (const [name, change] of [
     assert.match(result.stderr, /gate: ERROR: release files:/);
   });
 }
+
+test('Given CI, when pushes or pull requests run, then pinned actions prepare and run the gate', t => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  const commands = [...workflow.matchAll(/^      - run: (.*)$/gm)].map(match => match[1]);
+  assert.deepEqual(commands, [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+});
