@@ -20,8 +20,8 @@ function block(text: string, language: string): string {
 }
 
 function equalLines(actual: string, expected: string): void {
-  const lines = actual.trimEnd().split("\n");
-  const wanted = expected.trimEnd().split("\n");
+  const lines = actual.split("\n");
+  const wanted = expected.split("\n");
   for (let i = 0; i < Math.max(lines.length, wanted.length); i++) {
     assert.equal(lines[i], wanted[i], `example output line ${String(i + 1)}`);
   }
