@@ -11,7 +11,7 @@
 #include <wchar.h>
 #include "ricemath_materialsoptical.h"
 #include "xll_abi.h"
-#define MAX_REG 32U
+#define MAX_REG 64U
 #define FIXED_OPERS 10
 typedef struct { char proc[64], types[32], name[64]; } Reg;
 typedef XLOPER12 *(*FnOsc)(double, double, double, double, XLOPER12 *);
@@ -32,7 +32,9 @@ static void decode(const XLOPER12 *o, char *dst, size_t cap) {
 int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result) {
   if (xlfn == xlGetName) { result->xltype = xltypeStr; result->val.str = g_dll_name; return xlretSuccess; }
   if (xlfn == xlFree) { return xlretSuccess; }
-  if (xlfn == xlCoerce && count == 2 && (opers[0]->xltype & xltypeMask) == xltypeMulti) { *result = *opers[0]; return xlretSuccess; }
+  if (xlfn == xlCoerce && count == 2 && ((opers[0]->xltype & xltypeMask) == xltypeMulti || (opers[0]->xltype & xltypeMask) == xltypeStr)) {
+    *result = *opers[0]; return xlretSuccess;
+  }
   if (xlfn == xlfRegister && count >= FIXED_OPERS && g_reg_count < MAX_REG) {
     Reg *reg = &g_reg[g_reg_count++];
     decode(opers[1], reg->proc, sizeof reg->proc);
@@ -106,6 +108,28 @@ static void check_udfs(HMODULE dll) {
   check("herzberger valid", is_num_bits(c6(0.55, multi(&m, cells, rows6[0], 6U, 3)), want));
   check("herzberger invalid", is_err(c6(-1.0, &m), xlerrNum));
 }
+/* A C export of the header (no f32 variant, no error helper) without a UDF row fails and is named. */
+static void export_row(const char *line) {
+  static const char prefix[] = "int32_t rm_materialsoptical_";
+  const char *end = strchr(line, '(');
+  const char *name = line + sizeof prefix - 1U;
+  char proc[96] = "xll_";
+  size_t len;
+  if (strncmp(line, prefix, sizeof prefix - 1U) != 0 || end == NULL) { return; }
+  len = (size_t)(end - name);
+  if ((len > 4U && strncmp(name + len - 4U, "_f32", 4U) == 0) || strncmp(name, "error_kind", 10U) == 0 || len > 80U) { return; }
+  (void)strncat(proc, name, len);
+  check(proc, find_reg(proc) != NULL);
+}
+static void check_exports(const char *fixtures) {
+  char path[MAX_PATH]; char line[1024];
+  FILE *fp;
+  (void)snprintf(path, sizeof path, "%s/../../capi/include/ricemath_materialsoptical.h", fixtures);
+  fp = fopen(path, "r");
+  check("header opens", fp != NULL);
+  while (fp != NULL && fgets(line, sizeof line, fp) != NULL) { export_row(line); }
+  if (fp != NULL) { (void)fclose(fp); }
+}
 int main(int argc, char **argv) {
   wchar_t path[MAX_PATH]; wchar_t full[MAX_PATH];
   HMODULE dll = NULL;
@@ -118,6 +142,8 @@ int main(int argc, char **argv) {
   load_fn(dll, "xlAutoOpen", (void *)&open_fn);
   if (open_fn != NULL) {
     check("xlAutoOpen returns 1", open_fn() == 1); check_registration(); check_udfs(dll);
+    check_exports(argc > 3 ? argv[3] : "tests/fixtures");
+    replay(dll, argc > 2 ? argv[2] : "");
   }
   (void)printf("harness: %d failure(s)\n", g_failures);
   return g_failures == 0 ? 0 : 1;
