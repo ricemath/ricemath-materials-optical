@@ -57,7 +57,7 @@ def block(e: Entry, *, single: bool) -> str:
     for kind in e["kinds"]:
         if kind == "c":
             lines.append(f"{CPLX + sx} z{n} = {{({ct})s[{n}], ({ct})s[{n + 1}]}};")
-        args.append({"r": f"({ct})s[{n}]", "c": f"z{n}"}.get(kind, "cv"))
+        args.append({"r": f"({ct})s[{n}]", "c": f"z{n}"}.get(kind, f"(const {ct} (*)[{vn}])cv"))
         n += {"r": 1, "c": 2, "v": 0}[kind]
     if "v" in e["kinds"]:
         lines += [f"{ct} cv[{vn}] = {{0}};",

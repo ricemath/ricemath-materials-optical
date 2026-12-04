@@ -63,7 +63,7 @@ static mxArray *rm_make(const RmEntry *e, const mxArray *shape, int single)
         rm_fail("invalid_input", "too many dimensions");
     }
     if (shape != NULL) {
-        (void)memcpy(dims, mxGetDimensions(shape), nd * sizeof(mwSize));
+        (void)memcpy(dims, mxGetDimensions(shape), (size_t)nd * sizeof(mwSize));
     }
     if (e->nout > 1U) {
         nd = shape == NULL ? nd : nd + 1U;
