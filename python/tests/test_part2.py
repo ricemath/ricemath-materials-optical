@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given a C build, when called, then part 2 functions keep the Rust core bits and errors."""
 
