@@ -1,7 +1,8 @@
-function out = cauchy(lambda, a, terms)
+function [out, err] = cauchy(lambda, a, terms)
 % CAUCHY Cauchy index with power terms `[coefficient, power]`.
 %
 %   out = ricemath.materialsoptical.cauchy(lambda, a, terms)
+%   [out, err] = ricemath.materialsoptical.cauchy(lambda, a, terms)
 %
 % Inputs:
 %   lambda - real array, scalar or the common size; unit: see the summary above
@@ -11,10 +12,17 @@ function out = cauchy(lambda, a, terms)
 % Outputs:
 %   out - real array, in the input shape; a single input gives
 %   a single result and calls the _f32 export.
+%   err - [] on success; on a C status, out is [] and err holds status,
+%   kind_name, message and the set fields of the detail.
 %
 % Errors:
-%   ricemath:materialsoptical:<kind name> with the error detail text.
+%   One output throws ricemath:materialsoptical:<kind name>.
+%   The message uses the Rust display words. Two outputs do not throw.
 %
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_materialsoptical_call('cauchy', lambda, a, terms);
+if nargout > 1
+    [out, err] = ricemath_materialsoptical_call('cauchy', lambda, a, terms);
+else
+    out = ricemath_materialsoptical_call('cauchy', lambda, a, terms);
+end
 end

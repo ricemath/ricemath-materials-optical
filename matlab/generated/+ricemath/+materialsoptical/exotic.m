@@ -1,7 +1,8 @@
-function out = exotic(lambda, c)
+function [out, err] = exotic(lambda, c)
 % EXOTIC Exotic form with six coefficients.
 %
 %   out = ricemath.materialsoptical.exotic(lambda, c)
+%   [out, err] = ricemath.materialsoptical.exotic(lambda, c)
 %
 % Inputs:
 %   lambda - real array, scalar or the common size; unit: see the summary above
@@ -10,10 +11,17 @@ function out = exotic(lambda, c)
 % Outputs:
 %   out - real array, in the input shape; a single input gives
 %   a single result and calls the _f32 export.
+%   err - [] on success; on a C status, out is [] and err holds status,
+%   kind_name, message and the set fields of the detail.
 %
 % Errors:
-%   ricemath:materialsoptical:<kind name> with the error detail text.
+%   One output throws ricemath:materialsoptical:<kind name>.
+%   The message uses the Rust display words. Two outputs do not throw.
 %
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_materialsoptical_call('exotic', lambda, c);
+if nargout > 1
+    [out, err] = ricemath_materialsoptical_call('exotic', lambda, c);
+else
+    out = ricemath_materialsoptical_call('exotic', lambda, c);
+end
 end
