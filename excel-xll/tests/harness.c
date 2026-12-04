@@ -67,6 +67,7 @@ static void load_fn(HMODULE dll, const char *name, void *dst) {
   (void)memcpy(dst, (const void *)&p, sizeof p);
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and registration state in one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the document check shares the harness registration state in one translation unit.
 static void check_registration(void) {
   static const char *const expect[][3] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, "MATOPTICAL." id, types},
@@ -144,6 +145,7 @@ int main(int argc, char **argv) {
   if (open_fn != NULL) {
     check("xlAutoOpen returns 1", open_fn() == 1); check_registration(); check_udfs(dll);
     check_exports(argc > 3 ? argv[3] : "tests/fixtures");
+    doc_check(dll);
     replay(dll, argc > 2 ? argv[2] : "");
   }
   (void)printf("harness: %d failure(s)\n", g_failures);
