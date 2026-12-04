@@ -10,3 +10,4 @@ Exporting both MinGW corecrt.h and stddef.h from the ABI header passed focused c
 The second gate run passed the fixed lint baseline and standard Rust tests. It is continuing through no_std and language-wrapper checks.
 The rerun passed Rust tests in both std and no_std modes, documentation, and the microcontroller build. Go and other wrapper checks are now running; XLL timings follow at the end.
 The gate stopped at Go staticcheck because its default cache is outside the writable sandbox. I am rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/gate-cache.
+No product changes beyond XLL header ownership are needed so far. The gate rerun uses writable build caches and continues toward the XLL cross-build and Wine harness.
