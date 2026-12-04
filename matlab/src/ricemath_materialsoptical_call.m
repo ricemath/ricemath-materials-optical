@@ -4,12 +4,11 @@ function out = ricemath_materialsoptical_call(name, varargin)
     %   out = ricemath_materialsoptical_call(name, args...)
     %
     % Inputs:
-    %   name    - character vector, a Rust function name (see the wrappers in
-    %             +ricemath/+materialsoptical)
-    %   args    - real double or single arrays, broadcast; a single input gives a single result
+    %   name - character vector, a Rust function name
+    %   args - real double or single arrays, broadcast; a single input gives a single result
     %
     % Outputs:
-    %   out     - the result of the gateway; its shape follows the inputs
+    %   out - the result of the gateway; its shape follows the inputs
     %
     % Errors:
     %   ricemath:materialsoptical:<kind name> with the error detail text.

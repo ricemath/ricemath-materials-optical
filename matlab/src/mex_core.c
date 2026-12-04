@@ -11,12 +11,6 @@
 #define RM_MAX_DIMS 16U
 #define RM_MAX_VEC 32U
 
-typedef struct {
-    size_t count;         /* elements per broadcast argument */
-    int single;           /* 1 when any argument is single */
-    const mxArray *shape; /* the first argument that is not a scalar, or NULL */
-} RmShape;
-
 static void rm_fail(const char *kind, const char *text)
 {
     char id[96];
@@ -24,7 +18,7 @@ static void rm_fail(const char *kind, const char *text)
     mexErrMsgIdAndTxt(id, "%s", text);
 }
 
-static double rm_read(const void *p, int single, size_t i)
+static double rm_get(const void *p, int single, size_t i)
 {
     if (p == NULL) {
         return 0.0;
@@ -41,97 +35,97 @@ static void rm_put(void *p, int single, size_t i, double x)
     }
 }
 
-static RmShape rm_scan(const RmEntry *e, int nargs, const mxArray *args[])
+/* Check the arguments; return the element count and set *shape to the first array argument. */
+static size_t rm_scan(const RmEntry *e, int nargs, const mxArray *args[], const mxArray **shape)
 {
-    RmShape sh = {1U, 0, NULL};
-    const size_t nk = strlen(e->kinds);
-    if (nargs < 0 || (size_t)nargs != nk) {
+    size_t count = 1U;
+    if (nargs < 0 || (size_t)nargs != strlen(e->kinds)) {
         rm_fail("invalid_input", "wrong number of arguments");
     }
-    for (size_t i = 0; i < nk; i++) {
-        const mxArray *a = args[i];
-        const size_t n = mxGetNumberOfElements(a);
-        if (!(mxIsDouble(a) || mxIsSingle(a)) || (e->kinds[i] != 'c' && mxIsComplex(a))) {
+    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
+        const size_t n = mxGetNumberOfElements(args[i]);
+        if (!(mxIsDouble(args[i]) || mxIsSingle(args[i])) ||
+            (e->kinds[i] != 'c' && mxIsComplex(args[i]))) {
             rm_fail("invalid_input", "arguments are real double or single arrays");
         } else if (e->kinds[i] == 'v' && n != e->veclen) {
             rm_fail("invalid_input", "a coefficient vector has the wrong length");
         } else if (e->kinds[i] != 'v' && n != 1U) {
-            if (sh.shape != NULL && n != sh.count) {
+            if (*shape != NULL && n != count) {
                 rm_fail("invalid_input", "array arguments differ in size");
             }
-            sh.shape = a;
-            sh.count = n;
+            *shape = args[i];
+            count = n;
         }
-        sh.single |= mxIsSingle(a) ? 1 : 0;
     }
-    return sh;
+    return count;
 }
 
-static mxArray *rm_make(const RmEntry *e, const RmShape *sh)
+static mxArray *rm_make(const RmEntry *e, const mxArray *shape, int single)
 {
     mwSize dims[RM_MAX_DIMS + 1U] = {1, 1};
     mwSize nd = 2;
-    if (sh->shape != NULL) {
-        nd = mxGetNumberOfDimensions(sh->shape);
+    if (shape != NULL) {
+        nd = mxGetNumberOfDimensions(shape);
         if (nd > RM_MAX_DIMS) {
             rm_fail("invalid_input", "too many dimensions");
         }
-        (void)memcpy(dims, mxGetDimensions(sh->shape), nd * sizeof(mwSize));
+        (void)memcpy(dims, mxGetDimensions(shape), nd * sizeof(mwSize));
     }
     if (e->nout > 1U) {
-        nd = sh->shape == NULL ? nd : nd + 1U;
+        nd = shape == NULL ? nd : nd + 1U;
         dims[nd - 1U] = (mwSize)e->nout;
     }
-    return mxCreateNumericArray(nd, dims, sh->single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+    return mxCreateNumericArray(nd, dims, single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
                                 e->cplx != 0 ? mxCOMPLEX : mxREAL);
 }
 
+/* Copy element k of every argument into s (scalars, re and im) and the vector into v. */
 static void rm_gather(const RmEntry *e, const mxArray *args[], size_t k, double *s, double *v)
 {
     size_t pos = 0;
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
-        const mxArray *a = args[i];
-        const int sg = mxIsSingle(a) ? 1 : 0;
-        const size_t at = mxGetNumberOfElements(a) == 1U ? 0U : k;
-        if (e->kinds[i] == 'v') {
-            for (size_t j = 0; j < e->veclen && j < RM_MAX_VEC; j++) {
-                v[j] = rm_read(mxGetData(a), sg, j);
-            }
-            continue;
+        const int sg = mxIsSingle(args[i]) ? 1 : 0;
+        const size_t at = mxGetNumberOfElements(args[i]) == 1U ? 0U : k;
+        for (size_t j = 0; e->kinds[i] == 'v' && j < e->veclen && j < RM_MAX_VEC; j++) {
+            v[j] = rm_get(mxGetData(args[i]), sg, j);
         }
-        s[pos] = rm_read(mxGetData(a), sg, at);
-        pos++;
+        if (e->kinds[i] != 'v') {
+            s[pos++] = rm_get(mxGetData(args[i]), sg, at);
+        }
         if (e->kinds[i] == 'c') {
-            s[pos] = rm_read(mxGetImagData(a), sg, at);
-            pos++;
+            s[pos++] = rm_get(mxGetImagData(args[i]), sg, at);
         }
     }
 }
 
 static void rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *plhs[])
 {
-    const RmShape sh = rm_scan(e, nargs, args);
-    mxArray *out = rm_make(e, &sh);
+    const mxArray *shape = NULL;
+    const size_t count = rm_scan(e, nargs, args, &shape);
+    int single = 0;
     double s[16] = {0};
     double v[RM_MAX_VEC] = {0};
     double o[3] = {0};
-    for (size_t k = 0; k < sh.count; k++) {
+    for (int i = 0; i < nargs; i++) {
+        single |= mxIsSingle(args[i]) ? 1 : 0;
+    }
+    mxArray *out = rm_make(e, shape, single);
+    for (size_t k = 0; k < count; k++) {
         RmMaterialsopticalErrorDetail d;
         (void)memset(&d, 0, sizeof d);
         rm_gather(e, args, k, s, v);
-        const int32_t status = e->fn(sh.single, s, v, o, &d);
+        const int32_t status = e->fn(single, s, v, o, &d);
         if (status != 0) {
             const char *kind = rm_materialsoptical_error_kind_name(status);
             char text[192];
             (void)snprintf(text, sizeof text, "%.31s: %.127s", d.field, d.reason);
             rm_fail(kind != NULL ? kind : "unknown_error", text);
         }
-        if (e->cplx != 0) {
-            rm_put(mxGetData(out), sh.single, k, o[0]);
-            rm_put(mxGetImagData(out), sh.single, k, o[1]);
+        for (size_t j = 0; j < e->nout; j++) {
+            rm_put(mxGetData(out), single, k + j * count, o[j]);
         }
-        for (size_t j = 0; e->cplx == 0 && j < e->nout; j++) {
-            rm_put(mxGetData(out), sh.single, k + j * sh.count, o[j]);
+        if (e->cplx != 0) {
+            rm_put(mxGetImagData(out), single, k, o[1]);
         }
     }
     plhs[0] = out;
