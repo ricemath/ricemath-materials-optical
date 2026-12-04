@@ -282,7 +282,7 @@ export function permittivity_from_nk(n: number, k: number): number[][] {
 export function absorption_coefficient(k: number, lambda: number): number {
   return call(() => engine().f64.absorptionCoefficient(k, lambda));
 }
-/** Photon energy ev.
+/** Convert vacuum wavelength to photon energy.
  * @customfunction PHOTON_ENERGY_EV
  * @param lambda_um Vacuum wavelength in micrometres, finite and positive.
  * @returns Photon energy in eV.
@@ -290,7 +290,7 @@ export function absorption_coefficient(k: number, lambda: number): number {
 export function photon_energy_ev(lambda_um: number): number {
   return call(() => engine().f64.photonEnergyEv(lambda_um));
 }
-/** Wavelength um.
+/** Convert photon energy to vacuum wavelength.
  * @customfunction WAVELENGTH_UM
  * @param energy_ev Photon energy in eV, finite and positive.
  * @returns Vacuum wavelength in micrometres.
