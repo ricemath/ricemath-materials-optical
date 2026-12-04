@@ -3,6 +3,8 @@
 #include <stdint.h>
 #include <string.h>
 #include <windows.h>
+#include <libloaderapi.h>
+#include <minwindef.h>
 
 #include "ricemath_materialsoptical.h"
 #include "xll_abi.h"
@@ -302,7 +304,7 @@ int xlAutoOpen(void) {
   if (proc == NULL) {
     return 0;
   }
-  (void)memcpy(&g_excel12, &proc, sizeof g_excel12);
+  (void)memcpy((void *)&g_excel12, (const void *)&proc, sizeof g_excel12);
   (void)memset(&dll, 0, sizeof dll);
   if (g_excel12(xlGetName, 0, NULL, &dll) != xlretSuccess) {
     return 0;
