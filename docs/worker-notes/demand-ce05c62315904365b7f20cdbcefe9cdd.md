@@ -9,3 +9,5 @@ Replay narrowed to two cases: empty lookup text and an explicit short parser buf
 All 1900 rows across 46 functions now match bits, statuses and fields; Octave suite 4.3015 seconds. Added short-buffer detail and invalid-capacity edge tests.
 Full gate stopped at staticcheck: default cache is read-only in sandbox. Rerun with writable temporary cache; no repository configuration change.
 Final focused suite: 13/13 blocks pass, 1900 rows, 46 functions, zero differences, 3.53223 seconds. Generator check, MATLAB lint/style/metrics and generator ruff pass.
+GCC strict MEX analysis is running; complete gate rerun has reached Go lint with writable cache. No fixture or gate edits.
+Strict GCC MEX analysis passed. Writable-cache gate passed Go staticcheck and golangci-lint; race tests next.
