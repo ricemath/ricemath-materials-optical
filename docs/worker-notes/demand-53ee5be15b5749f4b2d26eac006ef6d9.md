@@ -13,3 +13,5 @@ First full gate stopped at Go staticcheck because its default cache is on a read
 Final review confirms only the requested release and workflow paths plus the required worker note changed in this task; total additions remain below 400 lines.
 Rerun with a writable cache passed Go staticcheck and golangci-lint (zero issues), and is now running race tests.
 - 2026-12-04T19:01:22Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-53ee5be15b5749f4b2d26eac006ef6d9.md, tools/gate.sh.
+Cross builds, C checks, WebAssembly replay (1900 fixture rows), and Python binding tests (113 passed) are green. Gate is finishing Perl checks.
+Completed: all 54 focused tests pass; full tools/gate.sh exits 0 with last line GATE GREEN using XDG_CACHE_HOME under target/ for this restricted environment. Final diff whitespace check passes.
