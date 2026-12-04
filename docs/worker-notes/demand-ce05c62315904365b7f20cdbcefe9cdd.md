@@ -17,3 +17,5 @@ Gate reached MATLAB after C, wasm, Python and Perl passed. Cppcheck requested na
 Cppcheck now passes after the scope fix. Final complete gate rerun is in progress with writable cache.
 Final gate passed MATLAB generation, lint, C checks and all 13 Octave blocks: 1900 rows, 46 functions, zero differences. Excel also passed; XLL checks are finishing.
 Gate reached XLL Wine harness; Wine tried a read-only runtime directory. Rerun with temporary XDG_RUNTIME_DIR as well as temporary cache.
+Final gate rerun uses writable temporary cache and runtime directories; all source edits are complete.
+All implementation and replay tests are complete. Final gate result recorded below when the Wine harness finishes.
