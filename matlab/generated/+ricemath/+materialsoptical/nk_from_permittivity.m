@@ -1,7 +1,8 @@
-function out = nk_from_permittivity(epsilon)
+function [out, err] = nk_from_permittivity(epsilon)
 % NK_FROM_PERMITTIVITY Refractive index n + i k from permittivity.
 %
 %   out = ricemath.materialsoptical.nk_from_permittivity(epsilon)
+%   [out, err] = ricemath.materialsoptical.nk_from_permittivity(epsilon)
 %
 % Inputs:
 %   epsilon - complex array; unit: see the summary above
@@ -9,10 +10,17 @@ function out = nk_from_permittivity(epsilon)
 % Outputs:
 %   out - complex array, in the input shape; a single input gives
 %   a single result and calls the _f32 export.
+%   err - [] on success; on a C status, out is [] and err holds status,
+%   kind_name, message and the set fields of the detail.
 %
 % Errors:
-%   ricemath:materialsoptical:<kind name> with the error detail text.
+%   One output throws ricemath:materialsoptical:<kind name>.
+%   The message uses the Rust display words. Two outputs do not throw.
 %
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_materialsoptical_call('nk_from_permittivity', epsilon);
+if nargout > 1
+    [out, err] = ricemath_materialsoptical_call('nk_from_permittivity', epsilon);
+else
+    out = ricemath_materialsoptical_call('nk_from_permittivity', epsilon);
+end
 end

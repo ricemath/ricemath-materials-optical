@@ -1,4 +1,4 @@
-function out = ricemath_materialsoptical_call(name, varargin)
+function [out, err] = ricemath_materialsoptical_call(name, varargin)
     % RICEMATH_MATERIALSOPTICAL_CALL Call one function of the MEX gateway by name.
     %
     %   out = ricemath_materialsoptical_call(name, args...)
@@ -13,5 +13,26 @@ function out = ricemath_materialsoptical_call(name, varargin)
         end
         varargin{1} = unicode2native(varargin{1}, 'UTF-8');
     end
-    out = ricemath_materialsoptical_mex(name, varargin{:});
+    [out, err] = ricemath_materialsoptical_mex(name, varargin{:});
+    if isempty(err)
+        return
+    end
+    if strcmp(err.kind_name, 'invalid_input') && ~isempty(err.field)
+        message = ['invalid input ' err.field ': ' err.reason];
+    elseif strcmp(err.kind_name, 'no_value')
+        message = ['no value: ' err.reason];
+    else
+        message = err.reason;
+    end
+    fields = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+    for i = 1:numel(fields)
+        if ~bitand(uint32(err.set), bitshift(uint32(1), i - 1))
+            err = rmfield(err, fields{i});
+        end
+    end
+    err = rmfield(err, 'set');
+    err.message = message;
+    if nargout < 2
+        error(['ricemath:materialsoptical:' err.kind_name], '%s', message);
+    end
 end
