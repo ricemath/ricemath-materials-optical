@@ -6,3 +6,4 @@ CITATION.cff has a reference DOI that must remain unchanged; blank-field checks 
 Red test: all 15 release scenarios failed on the missing gate step before implementation.
 Added Zenodo metadata, pinned CI actions, runner setup, and standard-library release validation; citation content is unchanged.
 Focused verification: all 53 Node prerequisite and release tests pass; both shell scripts pass bash syntax checks. Full gate is running.
+Added CI contract coverage; all 54 focused tests pass. Full gate has passed release checks, fixture checks, lint, and reached Rust tests.
