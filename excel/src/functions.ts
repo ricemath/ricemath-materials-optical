@@ -1,4 +1,5 @@
 import { MaterialsOpticalError, STATUS } from "../../wasm/js/materials-optical.js";
+import type { Material } from "../../wasm/js/materials-optical.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -308,7 +309,7 @@ export function extinction_coefficient(alpha: number, lambda: number): number {
   return call(() => engine().f64.extinctionCoefficient(alpha, lambda));
 }
 
-/** Convert Vacuum wavelength in micrometres to Wavenumber per cm.
+/** Convert vacuum wavelength in micrometres to wavenumber per cm.
  * @customfunction WAVENUMBER_PER_CM
  * @param lambda_um Vacuum wavelength in micrometres, finite and positive.
  * @returns Wavenumber per cm.
@@ -316,7 +317,7 @@ export function extinction_coefficient(alpha: number, lambda: number): number {
 export function wavenumber_per_cm(lambda_um: number): number {
   return call(() => engine().f64.wavenumberPerCm(lambda_um));
 }
-/** Convert Wavenumber per cm to Vacuum wavelength in micrometres.
+/** Convert wavenumber per cm to vacuum wavelength in micrometres.
  * @customfunction WAVELENGTH_FROM_WAVENUMBER_UM
  * @param wavenumber_per_cm Wavenumber per cm, finite and positive.
  * @returns Vacuum wavelength in micrometres.
@@ -324,7 +325,7 @@ export function wavenumber_per_cm(lambda_um: number): number {
 export function wavelength_from_wavenumber_um(wavenumber_per_cm: number): number {
   return call(() => engine().f64.wavelengthFromWavenumberUm(wavenumber_per_cm));
 }
-/** Convert Vacuum wavelength in micrometres to Frequency in THz.
+/** Convert vacuum wavelength in micrometres to frequency in THz.
  * @customfunction FREQUENCY_THZ
  * @param lambda_um Vacuum wavelength in micrometres, finite and positive.
  * @returns Frequency in THz.
@@ -332,7 +333,7 @@ export function wavelength_from_wavenumber_um(wavenumber_per_cm: number): number
 export function frequency_thz(lambda_um: number): number {
   return call(() => engine().f64.frequencyThz(lambda_um));
 }
-/** Convert Frequency in THz to Vacuum wavelength in micrometres.
+/** Convert frequency in THz to vacuum wavelength in micrometres.
  * @customfunction WAVELENGTH_FROM_FREQUENCY_UM
  * @param frequency_thz Frequency in THz, finite and positive.
  * @returns Vacuum wavelength in micrometres.
@@ -472,20 +473,10 @@ function integer(value: number, limit: number, name: string): number {
     throw new MaterialsOpticalError(STATUS.BAD_CALL, "bad_call", name, "integer outside range");
   return value;
 }
-function materialRow(
-  v: ReturnType<ReturnType<typeof engine>["f64"]["material"]>,
-): (number | string)[][] | false {
-  return v
-    ? [
-        [
-          v.formula,
-          ...v.range,
-          ...Array.from({ length: 17 }, (_, i) => v.coefficients[i] ?? 0),
-          v.name,
-          v.reference,
-        ],
-      ]
-    : false;
+function materialRow(v: Material | null): (number | string)[][] | false {
+  if (!v) return false;
+  const coefficients = Array.from({ length: 17 }, (_, i) => v.coefficients[i] ?? 0);
+  return [[v.formula, ...v.range, ...coefficients, v.name, v.reference]];
 }
 /** Evaluate refractiveindex.info formula 1 to 9.
  * @customfunction EVALUATE
