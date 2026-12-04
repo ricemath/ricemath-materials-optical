@@ -1,4 +1,5 @@
 import { MaterialsOpticalError, STATUS } from "../../wasm/js/materials-optical.js";
+import type { Material } from "../../wasm/js/materials-optical.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -306,4 +307,243 @@ export function wavelength_um(energy_ev: number): number {
  */
 export function extinction_coefficient(alpha: number, lambda: number): number {
   return call(() => engine().f64.extinctionCoefficient(alpha, lambda));
+}
+
+/** Convert vacuum wavelength in micrometres to wavenumber per cm.
+ * @customfunction WAVENUMBER_PER_CM
+ * @param lambda_um Vacuum wavelength in micrometres, finite and positive.
+ * @returns Wavenumber per cm.
+ */
+export function wavenumber_per_cm(lambda_um: number): number {
+  return call(() => engine().f64.wavenumberPerCm(lambda_um));
+}
+/** Convert wavenumber per cm to vacuum wavelength in micrometres.
+ * @customfunction WAVELENGTH_FROM_WAVENUMBER_UM
+ * @param wavenumber_per_cm Wavenumber per cm, finite and positive.
+ * @returns Vacuum wavelength in micrometres.
+ */
+export function wavelength_from_wavenumber_um(wavenumber_per_cm: number): number {
+  return call(() => engine().f64.wavelengthFromWavenumberUm(wavenumber_per_cm));
+}
+/** Convert vacuum wavelength in micrometres to frequency in THz.
+ * @customfunction FREQUENCY_THZ
+ * @param lambda_um Vacuum wavelength in micrometres, finite and positive.
+ * @returns Frequency in THz.
+ */
+export function frequency_thz(lambda_um: number): number {
+  return call(() => engine().f64.frequencyThz(lambda_um));
+}
+/** Convert frequency in THz to vacuum wavelength in micrometres.
+ * @customfunction WAVELENGTH_FROM_FREQUENCY_UM
+ * @param frequency_thz Frequency in THz, finite and positive.
+ * @returns Vacuum wavelength in micrometres.
+ */
+export function wavelength_from_frequency_um(frequency_thz: number): number {
+  return call(() => engine().f64.wavelengthFromFrequencyUm(frequency_thz));
+}
+/** Relative permittivity from the drude model.
+ * @customfunction DRUDE
+ * @param omega Frequency, finite and positive; all frequencies use one unit.
+ * @param eps_inf Dimensionless background permittivity, finite.
+ * @param omega_p Plasma frequency in the same unit, finite and nonnegative.
+ * @param gamma Damping frequency in the same unit, finite and nonnegative.
+ * @returns One dimensionless row [re, im].
+ */
+export function drude(omega: number, eps_inf: number, omega_p: number, gamma: number): number[][] {
+  return call(() => complex(engine().f64.drude(omega, eps_inf, omega_p, gamma)));
+}
+/** Relative permittivity from the lorentz model.
+ * @customfunction LORENTZ
+ * @param omega Frequency, finite and positive; all frequencies use one unit.
+ * @param eps_inf Dimensionless background permittivity, finite.
+ * @param oscillators Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit.
+ * @returns One dimensionless row [re, im].
+ */
+export function lorentz(omega: number, eps_inf: number, oscillators: number[][]): number[][] {
+  return call(() => complex(engine().f64.lorentz(omega, eps_inf, ...oscillators)));
+}
+/** Relative permittivity from the drude-lorentz model.
+ * @customfunction DRUDE_LORENTZ
+ * @param omega Frequency, finite and positive; all frequencies use one unit.
+ * @param omega_p Plasma frequency in the same unit, finite and nonnegative.
+ * @param f0 Dimensionless free-electron strength, finite and nonnegative.
+ * @param gamma0 Damping frequency in the same unit, finite and nonnegative.
+ * @param oscillators Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit.
+ * @returns One dimensionless row [re, im].
+ */
+export function drude_lorentz(
+  omega: number,
+  omega_p: number,
+  f0: number,
+  gamma0: number,
+  oscillators: number[][],
+): number[][] {
+  return call(() => complex(engine().f64.drudeLorentz(omega, omega_p, f0, gamma0, ...oscillators)));
+}
+/** Relative permittivity from the tauc-lorentz model.
+ * @customfunction TAUC_LORENTZ
+ * @param energy Energy, finite and positive; all energies use one unit.
+ * @param eps_inf Dimensionless background permittivity, finite.
+ * @param a Amplitude in energy units, finite and nonnegative.
+ * @param e0 Resonance energy, finite and positive.
+ * @param c Broadening energy, finite and positive, less than 2 e0.
+ * @param eg Gap energy, finite and nonnegative.
+ * @returns One dimensionless row [re, im].
+ */
+export function tauc_lorentz(
+  energy: number,
+  eps_inf: number,
+  a: number,
+  e0: number,
+  c: number,
+  eg: number,
+): number[][] {
+  return call(() => complex(engine().f64.taucLorentz(energy, eps_inf, a, e0, c, eg)));
+}
+/** Refractive index from polynomial.
+ * @customfunction POLYNOMIAL
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param a Dimensionless constant coefficient, finite.
+ * @param terms Rows [coefficient, exponent], both finite; units match lambda.
+ * @returns Dimensionless refractive index.
+ */
+export function polynomial(lambda: number, a: number, terms: number[][]): number {
+  return call(() => engine().f64.polynomial(lambda, a, ...terms));
+}
+/** Index and wavelength derivatives from polynomial.
+ * @customfunction POLYNOMIAL_DERIVATIVES
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param a Dimensionless constant coefficient, finite.
+ * @param terms Rows [coefficient, exponent], both finite; units match lambda.
+ * @returns One row [n, dn, d2n]: dimensionless, inverse wavelength, inverse square wavelength.
+ */
+export function polynomial_derivatives(lambda: number, a: number, terms: number[][]): number[][] {
+  return call(() => derivatives(engine().f64.polynomialDerivatives(lambda, a, ...terms)));
+}
+/** Refractive index from sellmeier.
+ * @customfunction SELLMEIER
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param a Dimensionless constant coefficient, finite.
+ * @param terms Rows [dimensionless strength, resonance wavelength], finite; resonance nonnegative.
+ * @returns Dimensionless refractive index.
+ */
+export function sellmeier(lambda: number, a: number, terms: number[][]): number {
+  return call(() => engine().f64.sellmeier(lambda, a, ...terms));
+}
+/** Index and wavelength derivatives from sellmeier.
+ * @customfunction SELLMEIER_DERIVATIVES
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param a Dimensionless constant coefficient, finite.
+ * @param terms Rows [dimensionless strength, resonance wavelength], finite; resonance nonnegative.
+ * @returns One row [n, dn, d2n]: dimensionless, inverse wavelength, inverse square wavelength.
+ */
+export function sellmeier_derivatives(lambda: number, a: number, terms: number[][]): number[][] {
+  return call(() => derivatives(engine().f64.sellmeierDerivatives(lambda, a, ...terms)));
+}
+/** Refractive index from sellmeier2.
+ * @customfunction SELLMEIER2
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param a Dimensionless constant coefficient, finite.
+ * @param terms Rows [dimensionless strength, squared resonance wavelength], finite; resonance nonnegative.
+ * @returns Dimensionless refractive index.
+ */
+export function sellmeier2(lambda: number, a: number, terms: number[][]): number {
+  return call(() => engine().f64.sellmeier2(lambda, a, ...terms));
+}
+/** Refractive index from formula 4.
+ * @customfunction FORMULA4
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param c 17 finite coefficients C1 to C17, row by row; C4 and C8 nonnegative; units match lambda.
+ * @returns Dimensionless refractive index.
+ */
+export function formula4(lambda: number, c: number[][]): number {
+  return call(() => engine().f64.formula4(lambda, ...c.flat()));
+}
+/** Formula 4 index and wavelength derivatives.
+ * @customfunction FORMULA4_DERIVATIVES
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param c 17 finite coefficients C1 to C17, row by row; C4 and C8 nonnegative; units match lambda.
+ * @returns One row [n, dn, d2n]: dimensionless, inverse wavelength, inverse square wavelength.
+ */
+export function formula4_derivatives(lambda: number, c: number[][]): number[][] {
+  return call(() => derivatives(engine().f64.formula4Derivatives(lambda, ...c.flat())));
+}
+function integer(value: number, limit: number, name: string): number {
+  if (!Number.isInteger(value) || value < 0 || value >= limit)
+    throw new MaterialsOpticalError(STATUS.BAD_CALL, "bad_call", name, "integer outside range");
+  return value;
+}
+function materialRow(v: Material | null): (number | string)[][] | false {
+  if (!v) return false;
+  const coefficients = Array.from({ length: 17 }, (_, i) => v.coefficients[i] ?? 0);
+  return [[v.formula, ...v.range, ...coefficients, v.name, v.reference]];
+}
+/** Evaluate refractiveindex.info formula 1 to 9.
+ * @customfunction EVALUATE
+ * @param formula Dimensionless formula number, finite integer 1 to 9.
+ * @param coefficients At most 17 finite coefficients C1 onward, row by row; units match lambda.
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @returns Dimensionless refractive index.
+ */
+export function evaluate(formula: number, coefficients: number[][], lambda: number): number {
+  return call(() =>
+    engine().f64.evaluate(integer(formula, 256, "formula"), lambda, ...coefficients.flat()),
+  );
+}
+/** Look up a built-in material by index.
+ * @customfunction MATERIAL
+ * @param index Dimensionless index, finite integer in [0, 33554432); records 0 to 12 exist.
+ * @returns One row [formula, lo, hi, C1 through C17, name, reference]; range in micrometres, absent coefficients zero; FALSE if absent.
+ */
+export function material(index: number): (number | string)[][] | false {
+  return call(() => materialRow(engine().f64.material(integer(index, 2 ** 25, "index"))));
+}
+/** Look up a built-in material by exact name.
+ * @customfunction FIND
+ * @param name Exact material name, case and spaces count; unitless text.
+ * @returns One row [formula, lo, hi, C1 through C17, name, reference]; range in micrometres, absent coefficients zero; FALSE if absent.
+ */
+export function find(name: string): (number | string)[][] | false {
+  return call(() => materialRow(engine().f64.find(name)));
+}
+/** Refractive index of a built-in material.
+ * @customfunction REFRACTIVE_INDEX
+ * @param material Dimensionless material index, finite integer in [0, 33554432); records 0 to 12 exist.
+ * @param lambda_um Wavelength in micrometres, finite and inside the material range.
+ * @returns Dimensionless refractive index.
+ */
+export function refractive_index(material: number, lambda_um: number): number {
+  return call(() =>
+    engine().f64.refractiveIndex(integer(material, 2 ** 25, "material"), lambda_um),
+  );
+}
+/** Interpolate a refractive index table without extrapolation.
+ * @customfunction INTERPOLATE_NK
+ * @param lambda Wavelength in the coefficient unit, finite and positive.
+ * @param table At least two [wavelength, n, k] rows: positive wavelengths strictly increasing; n and k finite nonnegative; lambda inside range.
+ * @returns One dimensionless row [n, k].
+ */
+export function interpolate_nk(lambda: number, table: number[][]): number[][] {
+  return call(() => {
+    const v = engine().f64.interpolateNk(lambda, ...table);
+    return [[v.n, v.k]];
+  });
+}
+/** Kramers-Kronig transform of piecewise linear loss.
+ * @customfunction KK_EPS1
+ * @param energy Energy, finite and positive; all energies use one unit.
+ * @param eps_inf Dimensionless background permittivity, finite.
+ * @param table At least two [energy, eps2] rows: positive strictly increasing energies; finite nonnegative dimensionless loss; zero loss outside table.
+ * @returns Dimensionless real relative permittivity.
+ */
+export function kk_eps1(energy: number, eps_inf: number, table: number[][]): number {
+  return call(() => engine().f64.kkEps1(energy, eps_inf, ...table));
+}
+
+function complex(v: { re: number; im: number }): number[][] {
+  return [[v.re, v.im]];
+}
+
+function derivatives(v: { n: number; dn: number; d2n: number }): number[][] {
+  return [[v.n, v.dn, v.d2n]];
 }
