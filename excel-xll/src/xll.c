@@ -82,7 +82,7 @@ static int32_t load_cells(XLOPER12 *arg, Cells *cells, size_t width) {
 /* The untyped pointer lets the caller view the flat cells as rows without a cast. */
 // cppcheck-suppress constParameterPointer ; the writable void pointer avoids a const array cast
 static void *cells_ptr(Cells *cells) { return cells->v; }
-static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
+static XLOPER12 *shape_OSC(OscFn fn, XLL_PARAMS_OSC) {
   Cells cells = {{0.0}, 0U};
   RmMaterialsopticalComplex out = {0.0, 0.0};
   const int32_t err = load_cells(q, &cells, 4U);
@@ -95,7 +95,7 @@ static XLOPER12 *shape_osc(OscFn fn, XLL_PARAMS_OSC) {
   g_out.xltype = xltypeMulti; g_out.val.array.lparray = g_cells; g_out.val.array.rows = 1; g_out.val.array.columns = 2;
   return &g_out;
 }
-static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
+static XLOPER12 *shape_TERMS(TermsFn fn, XLL_PARAMS_TERMS) {
   Cells cells = {{0.0}, 0U};
   double out = 0.0;
   const int32_t err = load_cells(q, &cells, 2U);
@@ -103,12 +103,12 @@ static XLOPER12 *shape_terms(TermsFn fn, XLL_PARAMS_TERMS) {
   const int32_t rc = err == 0 ? fn(a, b, rows, cells.n / 2U, &out, NULL) : 0;
   return err != 0 ? ERR(err) : num_result(rc, out);
 }
-static XLOPER12 *shape_c4(C4Fn fn, XLL_PARAMS_C4) {
+static XLOPER12 *shape_C4(C4Fn fn, XLL_PARAMS_C4) {
   double out = 0.0;
   const int32_t rc = fn(a, b, c, d, &out, NULL);
   return num_result(rc, out);
 }
-static XLOPER12 *shape_c6(C6Fn fn, XLL_PARAMS_C6) {
+static XLOPER12 *shape_C6(C6Fn fn, XLL_PARAMS_C6) {
   Cells cells = {{0.0}, 0U};
   double out = 0.0;
   const int32_t err = load_cells(q, &cells, 6U);
