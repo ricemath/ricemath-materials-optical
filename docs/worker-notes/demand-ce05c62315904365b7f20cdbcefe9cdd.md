@@ -6,3 +6,4 @@ Error test failed first: photon_energy_ev called with too many outputs. Updated 
 MEX build exposed missing stdio declaration; fixed include and parser detail zeroing order. Replay now compares all wrapper rows and END count.
 Focused errors pass (3/3). First complete replay checked 1900 rows and exposed 47 text/record mismatches; added UTF-8 conversion for formula parsing and lookup.
 Replay narrowed to two cases: empty lookup text and an explicit short parser buffer. Added optional parser capacity while preserving the existing text-only call.
+All 1900 rows across 46 functions now match bits, statuses and fields; Octave suite 4.3015 seconds. Added short-buffer detail and invalid-capacity edge tests.

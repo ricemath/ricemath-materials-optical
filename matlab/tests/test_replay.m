@@ -68,7 +68,11 @@ end
 
 function args = replay_args(id, a, narrow)
     if any(id == [17 42])
-        args = {char(a)};
+        text = '';
+        if ~isempty(a)
+            text = native2unicode(uint8(a), 'UTF-8');
+        end
+        args = {text};
     elseif id == 18
         args = {native2unicode(uint8(a(2:end)), 'UTF-8'), a(1)};
     elseif any(id == [0 32])
