@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-
 export function numbers(bits: string): number[] {
   if (bits === "-") return [];
   return bits.split(",").map((hex): number => {
