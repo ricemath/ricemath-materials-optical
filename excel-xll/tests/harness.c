@@ -3,6 +3,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <libloaderapi.h>
+#include <minwindef.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <wchar.h>
 
 #include "ricemath_materialsoptical.h"
 #include "xll_abi.h"
@@ -92,7 +97,11 @@ static void multi(XLOPER12 *m, XLOPER12 *cells, const double *v, size_t n, int32
 }
 
 static int is_num_bits(const XLOPER12 *r, double want) {
-  return r->xltype == xltypeNum && memcmp(&r->val.num, &want, sizeof want) == 0;
+  uint64_t got = 0U;
+  uint64_t exp = 0U;
+  (void)memcpy(&got, &r->val.num, sizeof got);
+  (void)memcpy(&exp, &want, sizeof exp);
+  return r->xltype == xltypeNum && got == exp;
 }
 
 static int is_err(const XLOPER12 *r, int32_t code) { return r->xltype == xltypeErr && r->val.err == code; }
@@ -105,7 +114,7 @@ static void load_fn(HMODULE dll, const char *name, void *dst, size_t size) {
     (void)memset(dst, 0, size);
     return;
   }
-  (void)memcpy(dst, &p, size);
+  (void)memcpy(dst, (const void *)&p, size);
 }
 
 static void check_registration(void) {
@@ -119,8 +128,8 @@ static void check_registration(void) {
   check("registration count", g_reg_count == sizeof expect / sizeof expect[0]);
   for (i = 0U; i < sizeof expect / sizeof expect[0]; i++) {
     int seen = 0;
-    char want[64] = "MATOPTICAL.";
-    (void)strcat(want, expect[i].id);
+    char want[64];
+    (void)snprintf(want, sizeof want, "MATOPTICAL.%s", expect[i].id);
     for (j = 0U; j < g_reg_count; j++) {
       if (strcmp(g_reg[j].proc, expect[i].proc) == 0) {
         seen++;
@@ -137,7 +146,8 @@ static void check_udfs(HMODULE dll) {
   FnTerms terms;
   FnC4 c4;
   FnC6 c6;
-  XLOPER12 m, cells[8];
+  XLOPER12 m;
+  XLOPER12 cells[8];
   XLOPER12 *r;
   RmMaterialsopticalComplex z = {0.0, 0.0};
   double want = 0.0;
@@ -150,10 +160,10 @@ static void check_udfs(HMODULE dll) {
   const double(*rows4)[4] = p4;
   const double(*rows2)[2] = p2;
   const double(*rows6)[6] = p6;
-  load_fn(dll, "xll_brendel_bormann", &osc, sizeof osc);
-  load_fn(dll, "xll_cauchy", &terms, sizeof terms);
-  load_fn(dll, "xll_conrady", &c4, sizeof c4);
-  load_fn(dll, "xll_herzberger", &c6, sizeof c6);
+  load_fn(dll, "xll_brendel_bormann", (void *)&osc, sizeof osc);
+  load_fn(dll, "xll_cauchy", (void *)&terms, sizeof terms);
+  load_fn(dll, "xll_conrady", (void *)&c4, sizeof c4);
+  load_fn(dll, "xll_herzberger", (void *)&c6, sizeof c6);
   if (osc == NULL || terms == NULL || c4 == NULL || c6 == NULL) {
     return;
   }
@@ -197,7 +207,7 @@ int main(int argc, char **argv) {
   if (dll == NULL) {
     return 1;
   }
-  load_fn(dll, "xlAutoOpen", &open_fn, sizeof open_fn);
+  load_fn(dll, "xlAutoOpen", (void *)&open_fn, sizeof open_fn);
   if (open_fn != NULL) {
     check("xlAutoOpen returns 1", open_fn() == 1);
     check_registration();
