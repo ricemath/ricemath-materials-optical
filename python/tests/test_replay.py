@@ -127,26 +127,20 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
 
 def flatten(name: str, args: tuple, result: object) -> list[float]:
     """Return the result values in the order of the Rust core line."""
-    if name in COMPLEX_RESULTS and isinstance(result, api.Complex):
+    if name in COMPLEX_RESULTS:
         return [result.re, result.im]
-    if name == "parse_formula" and isinstance(result, api.FormulaEntry):
+    if name == "parse_formula":
         numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
         return [*numbers, *result.references.encode()]
-    if name == "parse_tabulated" and isinstance(result, int):
+    if name == "parse_tabulated":
         return [result, *chain.from_iterable(args[1][:result])]
     if name in LOOKUPS and result is None:
         return [0.0]
-    if name in LOOKUPS and isinstance(result, api.MaterialRecord):
+    if name in LOOKUPS:
         text, refs = result.name.encode(), result.references.encode()
         head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
         return [*head, *result.coefficients, float(len(text)), *text, *refs]
-    if isinstance(result, tuple):
-        values = list(result)
-    elif isinstance(result, bool) or not isinstance(result, (int, float)):
-        raise TypeError(name)
-    else:
-        values = [result]
-    return values
+    return list(result) if isinstance(result, tuple) else [result]
 
 
 def compare(row: list[str]) -> str | None:
