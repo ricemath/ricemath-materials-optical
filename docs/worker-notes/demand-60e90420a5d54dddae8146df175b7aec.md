@@ -12,3 +12,4 @@ The rerun passed Rust tests in both std and no_std modes, documentation, and the
 The gate stopped at Go staticcheck because its default cache is outside the writable sandbox. I am rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/gate-cache.
 No product changes beyond XLL header ownership are needed so far. The gate rerun uses writable build caches and continues toward the XLL cross-build and Wine harness.
 The writable-cache gate rerun passed Go static analysis and reached the race tests. I also started the exact XLL gate section to verify the Windows target and harness directly.
+The XLL static library and -Werror cross-build passed. The full gate passed Go race tests and is cross-building its supported Go targets; XLL static analysis is underway.
