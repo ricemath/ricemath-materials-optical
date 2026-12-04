@@ -1,5 +1,5 @@
 /* Excel XLL over the static library of capi/: registration, error mapping and the UDFs. */
-#include <corecrt.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include <windows.h> // NOLINT(misc-include-cleaner): the sub-headers below need windows.h first
