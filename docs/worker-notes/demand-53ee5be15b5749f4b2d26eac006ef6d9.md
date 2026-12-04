@@ -3,3 +3,6 @@ Keep owner identifiers blank and preserve the existing citation text.
 Add failing release validation tests first, implement one gate step, then run focused tests and the project gate.
 Inspection: the existing CI prerequisite tests extract individual gate steps; release tests will use the same isolation pattern.
 CITATION.cff has a reference DOI that must remain unchanged; blank-field checks will apply to release and owner metadata.
+Red test: all 15 release scenarios failed on the missing gate step before implementation.
+Added Zenodo metadata, pinned CI actions, runner setup, and standard-library release validation; citation content is unchanged.
+Focused verification: all 53 Node prerequisite and release tests pass; both shell scripts pass bash syntax checks. Full gate is running.
