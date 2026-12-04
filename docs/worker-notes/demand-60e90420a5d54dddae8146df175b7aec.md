@@ -2,3 +2,4 @@ Check retained XLL implementation and review failures.
 Reduce task changes below the 400-line budget without removing coverage.
 Run focused XLL checks and the declared project gate; record results.
 Trimmed declarations and X-macro formatting; initial focused runner quoting failed, retrying with a temporary runner.
+Focused lint rejected combined declarations; separated their statements while retaining the smaller line count.
