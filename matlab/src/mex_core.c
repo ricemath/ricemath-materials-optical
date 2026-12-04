@@ -358,14 +358,14 @@ static int rm_record(const RmEntry *e, const double *s, const void *slice, size_
     }
 }
 
-static int rm_buffer(const RmEntry *e, const void *v, size_t n, mxArray *plhs[])
+static int rm_buffer(const RmEntry *e, const void *v, size_t n, size_t cap, mxArray *plhs[])
 {
     size_t wrote = 0;
-    double *rows = mxCalloc(n + 1U, 3U * sizeof(double));
+    double *rows = mxCalloc(cap + 1U, 3U * sizeof(double));
     const double s[1] = {0};
     RmMaterialsopticalErrorDetail d;
     (void)memset(&d, 0, sizeof d);
-    const int32_t status = e->fn(0, s, v, n, rows, n, &wrote, &d);
+    const int32_t status = e->fn(0, s, v, n, rows, cap, &wrote, &d);
     if (rm_status(status, &d) != 0) {
         mxFree(rows);
         return 1;
@@ -435,10 +435,18 @@ static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *p
     void *slice;
     double s[16] = {0};
     double v[RM_MAX_VEC] = {0};
-    if (rm_scan(e, nargs, args, &count, &shape) != 0) { return 1; }
+    const int capacity = e->form == 1 && nargs == 2;
+    if (rm_scan(e, capacity != 0 ? 1 : nargs, args, &count, &shape) != 0) { return 1; }
+    if (capacity != 0 && (!mxIsDouble(args[1]) || mxIsComplex(args[1]) ||
+        mxIsSparse(args[1]) || mxGetNumberOfElements(args[1]) != 1U ||
+        !(mxGetScalar(args[1]) >= 0.0 && mxGetScalar(args[1]) <= 16777216.0 &&
+          mxGetScalar(args[1]) == (double)(size_t)mxGetScalar(args[1])))) {
+        return rm_fail("invalid_input", "capacity must be an integer from 0 to 16777216");
+    }
     slice = rm_slice(e, args, &n);
     if (e->form == 1) {
-        const int rc = rm_buffer(e, slice, n, plhs);
+        const size_t cap = capacity != 0 ? (size_t)mxGetScalar(args[1]) : n;
+        const int rc = rm_buffer(e, slice, n, cap, plhs);
         mxFree(slice);
         return rc;
     }

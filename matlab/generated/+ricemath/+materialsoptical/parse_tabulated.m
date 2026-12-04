@@ -1,8 +1,8 @@
-function [out, err] = parse_tabulated(text)
+function [out, err] = parse_tabulated(text, varargin)
 % PARSE_TABULATED Parse UTF-8 table bytes into caller rows and write their count.
 %
-%   out = ricemath.materialsoptical.parse_tabulated(text)
-%   [out, err] = ricemath.materialsoptical.parse_tabulated(text)
+%   out = ricemath.materialsoptical.parse_tabulated(text, varargin)
+%   [out, err] = ricemath.materialsoptical.parse_tabulated(text, varargin)
 %
 % Inputs:
 %   text - character vector; unit: see the summary above
@@ -18,8 +18,8 @@ function [out, err] = parse_tabulated(text)
 %
 % Copyright (c) 2026 Kevin J. Rice
 if nargout > 1
-    [out, err] = ricemath_materialsoptical_call('parse_tabulated', text);
+    [out, err] = ricemath_materialsoptical_call('parse_tabulated', text, varargin{:});
 else
-    out = ricemath_materialsoptical_call('parse_tabulated', text);
+    out = ricemath_materialsoptical_call('parse_tabulated', text, varargin{:});
 end
 end
