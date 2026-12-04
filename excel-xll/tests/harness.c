@@ -1,5 +1,5 @@
 /* Console harness: a stand-in for the Excel callback, loads the XLL, checks the registration and the UDFs. */
-#include <corecrt.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
