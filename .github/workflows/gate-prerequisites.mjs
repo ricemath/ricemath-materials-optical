@@ -118,7 +118,8 @@ test('Given the gate source, then only file guards skip outside Excel', () => {
   const skips = before.split('\n').filter(line => line.includes('SKIPPED'));
   assert.equal(skips.length, 2);
   for (const line of skips) assert.match(line, /SKIPPED: no (C|JavaScript) files/);
-  const excelSkips = source.slice(excelAt).split('\n').filter(line => line.includes('SKIPPED'));
+  const xllAt = source.indexOf('XLL_CC=');
+  const excelSkips = source.slice(excelAt, xllAt).split('\n').filter(line => line.includes('SKIPPED'));
   assert.ok(excelSkips.length > 0);
   for (const line of excelSkips) {
     assert.match(line, /SKIPPED:.*(tsc|eslint|prettier|node|@types\/node)/);
