@@ -11,15 +11,15 @@ static int32_t rm_call_conrady(int f32, const double *s, const double *v,
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_conrady_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_conrady_f32((float)s[0], (float)s[1], (float)s[2], (float)s[3], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_conrady((double)s[0], (double)s[1], (double)s[2], (double)s[3], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_conrady((double)s[0], (double)s[1], (double)s[2], (double)s[3], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -29,17 +29,17 @@ static int32_t rm_call_herzberger(int f32, const double *s, const double *v,
     if (f32 != 0) {
         float cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (float)v[i]; }
-        float r = 0;
-        const int32_t k = rm_materialsoptical_herzberger_f32((float)s[0], (const float (*)[6])cv, &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_herzberger_f32((float)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
         double cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (double)v[i]; }
-        double r = 0;
-        const int32_t k = rm_materialsoptical_herzberger((double)s[0], (const double (*)[6])cv, &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_herzberger((double)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -67,7 +67,7 @@ static int32_t rm_call_herzberger_derivatives(int f32, const double *s, const do
         float cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (float)v[i]; }
         float r[3] = {0};
-        const int32_t k = rm_materialsoptical_herzberger_derivatives_f32((float)s[0], (const float (*)[6])cv, (float (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_herzberger_derivatives_f32((float)s[0], cv, (float (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -75,7 +75,7 @@ static int32_t rm_call_herzberger_derivatives(int f32, const double *s, const do
         double cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (double)v[i]; }
         double r[3] = {0};
-        const int32_t k = rm_materialsoptical_herzberger_derivatives((double)s[0], (const double (*)[6])cv, (double (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_herzberger_derivatives((double)s[0], cv, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -85,15 +85,15 @@ static int32_t rm_call_group_index(int f32, const double *s, const double *v,
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_group_index_f32((float)s[0], (float)s[1], (float)s[2], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_group_index_f32((float)s[0], (float)s[1], (float)s[2], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_group_index((double)s[0], (double)s[1], (double)s[2], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_group_index((double)s[0], (double)s[1], (double)s[2], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -102,15 +102,15 @@ static int32_t rm_call_group_velocity_dispersion(int f32, const double *s, const
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_group_velocity_dispersion_f32((float)s[0], (float)s[1], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_group_velocity_dispersion_f32((float)s[0], (float)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_group_velocity_dispersion((double)s[0], (double)s[1], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_group_velocity_dispersion((double)s[0], (double)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -119,15 +119,15 @@ static int32_t rm_call_dispersion_parameter(int f32, const double *s, const doub
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_dispersion_parameter_f32((float)s[0], (float)s[1], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_dispersion_parameter_f32((float)s[0], (float)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_dispersion_parameter((double)s[0], (double)s[1], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_dispersion_parameter((double)s[0], (double)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -136,15 +136,15 @@ static int32_t rm_call_abbe_number(int f32, const double *s, const double *v,
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_abbe_number_f32((float)s[0], (float)s[1], (float)s[2], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_abbe_number_f32((float)s[0], (float)s[1], (float)s[2], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_abbe_number((double)s[0], (double)s[1], (double)s[2], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_abbe_number((double)s[0], (double)s[1], (double)s[2], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -154,17 +154,17 @@ static int32_t rm_call_retro(int f32, const double *s, const double *v,
     if (f32 != 0) {
         float cv[4] = {0};
         for (size_t i = 0; i < 4U; i++) { cv[i] = (float)v[i]; }
-        float r = 0;
-        const int32_t k = rm_materialsoptical_retro_f32((float)s[0], (const float (*)[4])cv, &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_retro_f32((float)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
         double cv[4] = {0};
         for (size_t i = 0; i < 4U; i++) { cv[i] = (double)v[i]; }
-        double r = 0;
-        const int32_t k = rm_materialsoptical_retro((double)s[0], (const double (*)[4])cv, &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_retro((double)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -174,17 +174,17 @@ static int32_t rm_call_exotic(int f32, const double *s, const double *v,
     if (f32 != 0) {
         float cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (float)v[i]; }
-        float r = 0;
-        const int32_t k = rm_materialsoptical_exotic_f32((float)s[0], (const float (*)[6])cv, &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_exotic_f32((float)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
         double cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (double)v[i]; }
-        double r = 0;
-        const int32_t k = rm_materialsoptical_exotic((double)s[0], (const double (*)[6])cv, &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_exotic((double)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -195,7 +195,7 @@ static int32_t rm_call_retro_derivatives(int f32, const double *s, const double 
         float cv[4] = {0};
         for (size_t i = 0; i < 4U; i++) { cv[i] = (float)v[i]; }
         float r[3] = {0};
-        const int32_t k = rm_materialsoptical_retro_derivatives_f32((float)s[0], (const float (*)[4])cv, (float (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_retro_derivatives_f32((float)s[0], cv, (float (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -203,7 +203,7 @@ static int32_t rm_call_retro_derivatives(int f32, const double *s, const double 
         double cv[4] = {0};
         for (size_t i = 0; i < 4U; i++) { cv[i] = (double)v[i]; }
         double r[3] = {0};
-        const int32_t k = rm_materialsoptical_retro_derivatives((double)s[0], (const double (*)[4])cv, (double (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_retro_derivatives((double)s[0], cv, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -215,7 +215,7 @@ static int32_t rm_call_exotic_derivatives(int f32, const double *s, const double
         float cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (float)v[i]; }
         float r[3] = {0};
-        const int32_t k = rm_materialsoptical_exotic_derivatives_f32((float)s[0], (const float (*)[6])cv, (float (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_exotic_derivatives_f32((float)s[0], cv, (float (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -223,7 +223,7 @@ static int32_t rm_call_exotic_derivatives(int f32, const double *s, const double
         double cv[6] = {0};
         for (size_t i = 0; i < 6U; i++) { cv[i] = (double)v[i]; }
         double r[3] = {0};
-        const int32_t k = rm_materialsoptical_exotic_derivatives((double)s[0], (const double (*)[6])cv, (double (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_exotic_derivatives((double)s[0], cv, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -269,15 +269,15 @@ static int32_t rm_call_absorption_coefficient(int f32, const double *s, const do
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_absorption_coefficient_f32((float)s[0], (float)s[1], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_absorption_coefficient_f32((float)s[0], (float)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_absorption_coefficient((double)s[0], (double)s[1], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_absorption_coefficient((double)s[0], (double)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -286,15 +286,15 @@ static int32_t rm_call_photon_energy_ev(int f32, const double *s, const double *
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_photon_energy_ev_f32((float)s[0], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_photon_energy_ev_f32((float)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_photon_energy_ev((double)s[0], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_photon_energy_ev((double)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -303,15 +303,15 @@ static int32_t rm_call_wavelength_um(int f32, const double *s, const double *v,
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_wavelength_um_f32((float)s[0], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavelength_um_f32((float)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_wavelength_um((double)s[0], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavelength_um((double)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -320,15 +320,15 @@ static int32_t rm_call_extinction_coefficient(int f32, const double *s, const do
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_extinction_coefficient_f32((float)s[0], (float)s[1], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_extinction_coefficient_f32((float)s[0], (float)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_extinction_coefficient((double)s[0], (double)s[1], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_extinction_coefficient((double)s[0], (double)s[1], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -337,15 +337,15 @@ static int32_t rm_call_wavenumber_per_cm(int f32, const double *s, const double 
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_wavenumber_per_cm_f32((float)s[0], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavenumber_per_cm_f32((float)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_wavenumber_per_cm((double)s[0], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavenumber_per_cm((double)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -354,15 +354,15 @@ static int32_t rm_call_wavelength_from_wavenumber_um(int f32, const double *s, c
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_wavelength_from_wavenumber_um_f32((float)s[0], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavelength_from_wavenumber_um_f32((float)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_wavelength_from_wavenumber_um((double)s[0], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavelength_from_wavenumber_um((double)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -371,15 +371,15 @@ static int32_t rm_call_frequency_thz(int f32, const double *s, const double *v,
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_frequency_thz_f32((float)s[0], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_frequency_thz_f32((float)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_frequency_thz((double)s[0], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_frequency_thz((double)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -388,15 +388,15 @@ static int32_t rm_call_wavelength_from_frequency_um(int f32, const double *s, co
 {
     (void)v;
     if (f32 != 0) {
-        float r = 0;
-        const int32_t k = rm_materialsoptical_wavelength_from_frequency_um_f32((float)s[0], &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavelength_from_frequency_um_f32((float)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
-        double r = 0;
-        const int32_t k = rm_materialsoptical_wavelength_from_frequency_um((double)s[0], &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_wavelength_from_frequency_um((double)s[0], &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -440,17 +440,17 @@ static int32_t rm_call_formula4(int f32, const double *s, const double *v,
     if (f32 != 0) {
         float cv[17] = {0};
         for (size_t i = 0; i < 17U; i++) { cv[i] = (float)v[i]; }
-        float r = 0;
-        const int32_t k = rm_materialsoptical_formula4_f32((float)s[0], (const float (*)[17])cv, &r, d);
-        o[0] = (double)r;
+        float r[1] = {0};
+        const int32_t k = rm_materialsoptical_formula4_f32((float)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
     {
         double cv[17] = {0};
         for (size_t i = 0; i < 17U; i++) { cv[i] = (double)v[i]; }
-        double r = 0;
-        const int32_t k = rm_materialsoptical_formula4((double)s[0], (const double (*)[17])cv, &r, d);
-        o[0] = (double)r;
+        double r[1] = {0};
+        const int32_t k = rm_materialsoptical_formula4((double)s[0], cv, &r[0], d);
+        for (size_t j = 0; j < 1U; j++) { o[j] = (double)r[j]; }
         return k;
     }
 }
@@ -461,7 +461,7 @@ static int32_t rm_call_formula4_derivatives(int f32, const double *s, const doub
         float cv[17] = {0};
         for (size_t i = 0; i < 17U; i++) { cv[i] = (float)v[i]; }
         float r[3] = {0};
-        const int32_t k = rm_materialsoptical_formula4_derivatives_f32((float)s[0], (const float (*)[17])cv, (float (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_formula4_derivatives_f32((float)s[0], cv, (float (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }
@@ -469,7 +469,7 @@ static int32_t rm_call_formula4_derivatives(int f32, const double *s, const doub
         double cv[17] = {0};
         for (size_t i = 0; i < 17U; i++) { cv[i] = (double)v[i]; }
         double r[3] = {0};
-        const int32_t k = rm_materialsoptical_formula4_derivatives((double)s[0], (const double (*)[17])cv, (double (*)[3])r, d);
+        const int32_t k = rm_materialsoptical_formula4_derivatives((double)s[0], cv, (double (*)[3])r, d);
         for (size_t j = 0; j < 3U; j++) { o[j] = (double)r[j]; }
         return k;
     }

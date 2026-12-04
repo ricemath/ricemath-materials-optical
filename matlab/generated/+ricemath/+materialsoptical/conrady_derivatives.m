@@ -10,8 +10,8 @@ function out = conrady_derivatives(lambda, a, b, c)
 %   c - real array, scalar or the common size; unit: see the summary above
 %
 % Outputs:
-%   out - real array with a last dimension of 3, the input shape
-%   A single input gives a single result and calls the _f32 export.
+%   out - real array with a last dimension of 3, in the input shape; a single input gives
+%   a single result and calls the _f32 export.
 %
 % Errors:
 %   ricemath:materialsoptical:<kind name> with the error detail text.
