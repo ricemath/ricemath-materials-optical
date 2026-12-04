@@ -1,7 +1,5 @@
 function failures = run_tests()
     % RUN_TESTS Run test() on every test_*.m file of this folder.
-    %
-    % Outputs:
     %   failures - number of %!test blocks that failed (0 when all pass)
     %
     % Copyright (c) 2026 Kevin J. Rice

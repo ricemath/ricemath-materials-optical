@@ -52,15 +52,11 @@ end
 %! assert(typecast([real(r), imag(r)], 'uint64'), typecast(v, 'uint64'));
 
 %!test
-%! # Given single inputs, when conrady runs, then the result is single and equals the f32 row.
+%! # Given single or matrix inputs, when a wrapper runs, then the class and shape are kept.
 %! [a, v] = row_of(2, 'f32');
 %! s = num2cell(single(a));
 %! r = ricemath.materialsoptical.conrady(s{:});
-%! assert(class(r), 'single');
-%! assert(double(r), v(1));
-
-%!test
-%! # Given a matrix input, when the wrapper runs, then the shape is kept and each element agrees.
+%! assert([class(r), num2str(double(r) == v(1))], 'single1');
 %! r = ricemath.materialsoptical.photon_energy_ev(reshape(1:6, 3, 2));
 %! assert(size(r), [3 2]);
 %! assert(r(3, 2), ricemath.materialsoptical.photon_energy_ev(6));
