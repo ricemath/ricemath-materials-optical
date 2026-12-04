@@ -310,11 +310,17 @@ def _shape(e: Entry) -> list[str]:
 def wrapper(e: Entry, notice: str) -> str:
     """Text of one wrapper function file."""
     ins, name = ", ".join(e["ins"]), e["name"]
+    if e["form"] == 1:
+        ins += ", varargin"
+    call = f"ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins})"
+    if e["form"] == 1:
+        call = call.replace("varargin)", "varargin{:})")
     lines = [
-        f"function out = {name}({ins})",
+        f"function [out, err] = {name}({ins})",
         f"% {name.upper()} {e['doc']}",
         "%",
         f"%   out = ricemath.materialsoptical.{name}({ins})",
+        f"%   [out, err] = ricemath.materialsoptical.{name}({ins})",
         "%",
         "% Inputs:",
     ]
@@ -322,16 +328,25 @@ def wrapper(e: Entry, notice: str) -> str:
     for arg, kind in zip(e["ins"], e["kinds"], strict=True):
         unit = next((u for s, u in UNITS.items() if arg.endswith(s)), "see the summary above")
         lines.append(f"%   {arg} - {_what(e, kind)}; unit: {unit}")
+    if e["form"] == 1:
+        lines.append("%   varargin - optional row capacity; default is the UTF-8 byte count.")
     lines += [
         "%",
         "% Outputs:",
         *_shape(e),
+        "%   err - [] on success; on a C status, out is [] and err holds status,",
+        "%   kind_name, message and the set fields of the detail.",
         "%",
         "% Errors:",
-        "%   ricemath:materialsoptical:<kind name> with the error detail text.",
+        "%   One output throws ricemath:materialsoptical:<kind name>.",
+        "%   The message uses the Rust display words. Two outputs do not throw.",
         "%",
         f"% {notice}",
-        f"out = ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins});",
+        "if nargout > 1",
+        f"    [out, err] = {call};",
+        "else",
+        f"    out = {call};",
+        "end",
         "end",
         "",
     ]
