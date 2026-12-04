@@ -85,10 +85,11 @@ static int marshal(const char *name, const char *types, const double *a, size_t 
   const int tab = strcmp(name, "parse_tabulated") == 0;
   const int text = tab || strcmp(name, "parse_formula") == 0 || strcmp(name, "find") == 0;
   size_t head = 0U; size_t i; size_t m;
-  for (i = 1U; types[i] != '$'; i++) { head += types[i] == 'B' && !tab && strcmp(name, "evaluate") != 0; }
-  if (tab || strcmp(name, "evaluate") == 0) { head = tab ? 1U : 2U; }
+  for (i = 1U; types[i] != '$'; i++) { head += types[i] == 'B'; }
   if (n < head) { return 0; }
-  for (i = 0U; i < head; i++) { d[tab ? 1U : (strcmp(name, "evaluate") == 0 && i == 1U ? 2U : i)] = a[i]; }
+  for (i = 0U; i < head; i++) { d[i] = a[i]; }
+  if (tab) { d[1] = a[0]; d[0] = 0.0; }
+  if (strcmp(name, "evaluate") == 0) { d[2] = a[1]; }
   m = n - head;
   for (i = 0U; text && i < m; i++) { if (a[head + i] >= 128.0) { return 0; } }
   if (strchr(types + 1, 'Q') == NULL) { return m == 0U; }
@@ -150,7 +151,7 @@ static void replay_line(HMODULE dll, char *line) {
   char *f[8];
   size_t idx;
   line[strcspn(line, "\r\n")] = '\0';
-  if (split(line, f, 8U) != 8U || strcmp(f[0], "R") != 0 || (f[1][0] != 'f') || parse_int(f[2]) < 0 || (size_t)parse_int(f[2]) >= REP_FUNCS) {
+  if (split(line, f, 8U) != 8U || strcmp(f[0], "R") != 0 || f[1][0] != 'f' || parse_int(f[2]) < 0 || (size_t)parse_int(f[2]) >= REP_FUNCS) {
     show_diff("?", "?", "malformed line"); return;
   }
   idx = (size_t)parse_int(f[2]); g_total++;
@@ -176,7 +177,10 @@ static void replay(HMODULE dll, const char *path) {
   check("replay: END count", end == (int64_t)g_total);
   for (i = 0U; i < REP_FUNCS; i++) {
     char what[96];
-    (void)snprintf(what, sizeof what, "replay compared a row of %s", k_names[i]);
-    if (find_reg(what + 0) == NULL) { check(what, g_cov[i] > 0U || strlen(k_names[i]) == 0U); }
+    (void)snprintf(what, sizeof what, "xll_%s", k_names[i]);
+    if (find_reg(what) != NULL) {
+      (void)snprintf(what, sizeof what, "replay compared a row of %s", k_names[i]);
+      check(what, g_cov[i] > 0U);
+    }
   }
 }
