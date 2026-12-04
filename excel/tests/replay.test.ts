@@ -114,7 +114,7 @@ function requireBindings(exports: Record<string, unknown>, source: string): void
   for (const member of Object.keys(loaded.f64).filter((name) => name !== "call")) {
     const name = member.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof exports[name], "function", `${member} must have custom function ${name}`);
-    assert.ok(source.includes(`@customfunction ${name.toUpperCase()}\n`), `${member} needs an ID`);
+    assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);
   }
 }
 await test("Given wrapper members, when a binding is missing, then its member is named", async (): Promise<void> => {
