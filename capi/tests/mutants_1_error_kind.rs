@@ -1,6 +1,6 @@
 //! Tests for the error-kind helpers and the version text of the C library.
 #![cfg(test)]
-use core::ffi::{c_char, CStr};
+use core::ffi::{CStr, c_char};
 use ricemath_materials_optical_capi as capi;
 
 fn name(code: i32) -> String {
@@ -70,7 +70,7 @@ fn version_is_the_package_version() {
     // SAFETY: the exported function returns a static nul-terminated string.
     let s = unsafe { CStr::from_ptr(p) };
     assert_eq!(s.to_str().unwrap(), env!("CARGO_PKG_VERSION"));
-    assert!(!s.to_bytes().is_empty());
+    assert_ne!(s.to_bytes(), b"");
 }
 
 fn call_bb(
@@ -99,7 +99,7 @@ fn text(buf: &[c_char]) -> String {
 fn null_pointer_code_and_detail_text_through_export() {
     let mut d = capi::RmMaterialsopticalErrorDetail::default();
     let osc = [[1.0_f64; 4]; 1];
-    let code = call_bb(osc.as_ptr(), 1, core::ptr::null_mut(), &mut d);
+    let code = call_bb(osc.as_ptr(), 1, core::ptr::null_mut(), &raw mut d);
     // `out` is the seventh parameter: position 6, so the code is (6 + 1) * 256 + 3.
     assert_eq!(code, 7 * 256 + 3);
     assert_eq!(d.code, code);
@@ -116,7 +116,7 @@ fn invalid_input_code_and_detail_text_through_export() {
     let mut d = capi::RmMaterialsopticalErrorDetail::default();
     let mut z = capi::RmMaterialsopticalComplex { re: 0.0, im: 0.0 };
     let osc = [[1.0_f64; 4]; 1];
-    let code = call_bb(osc.as_ptr(), usize::MAX, &mut z, &mut d);
+    let code = call_bb(osc.as_ptr(), usize::MAX, &raw mut z, &raw mut d);
     // `oscillators` is the fifth parameter: position 4, so the code is (4 + 1) * 256 + 1.
     assert_eq!(code, 5 * 256 + 1);
     assert_eq!(capi::rm_materialsoptical_error_kind(code), 1);
@@ -127,11 +127,13 @@ fn invalid_input_code_and_detail_text_through_export() {
 
 #[test]
 fn success_code_is_zero_and_detail_is_zeroed() {
-    let mut d = capi::RmMaterialsopticalErrorDetail::default();
-    d.code = 99;
+    let mut d = capi::RmMaterialsopticalErrorDetail {
+        code: 99,
+        ..Default::default()
+    };
     let mut z = capi::RmMaterialsopticalComplex { re: 0.0, im: 0.0 };
     let osc = [[1.0_f64; 4]; 1];
-    let code = call_bb(osc.as_ptr(), 1, &mut z, &mut d);
+    let code = call_bb(osc.as_ptr(), 1, &raw mut z, &raw mut d);
     assert_eq!(code, 0);
     assert_eq!(d.code, 0);
     assert_eq!(d.field[0], 0);
