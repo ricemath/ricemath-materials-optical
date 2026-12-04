@@ -3,7 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import { load } from "../../wasm/js/materials-optical.js";
 
 // Ambient declarations for the parts of Office.js used here (no typings package).
-declare const Office: { onReady(callback: () => void): Promise<unknown> };
+declare const Office: { onReady(): Promise<unknown> };
 declare const ErrorCode: { invalidNumber: unknown; notAvailable: unknown; invalidValue: unknown };
 declare const CustomFunctions: {
   associate(id: string, fn: (...args: never[]) => unknown): void;
@@ -66,11 +66,12 @@ const codes = (): Record<string, unknown> => ({
   "#VALUE!": ErrorCode.invalidValue,
 });
 
-await Office.onReady(async (): Promise<void> => {
+await Office.onReady();
+{
   const response = await fetch(
     new URL("../../ricemath_materials_optical_wasm.wasm", import.meta.url),
   );
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory((code, message) => new CustomFunctions.Error(codes()[code], message));
   for (const [id, fn] of Object.entries(functionMap)) CustomFunctions.associate(id, fn);
-});
+}

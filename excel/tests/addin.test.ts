@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import type { functionMap } from "../src/register.ts";
 
 const excel = new URL("..", import.meta.url).pathname;
 const tool = join(excel, "tools", "addin.mjs");
@@ -70,6 +71,8 @@ await test("Given register.ts, when its map is read, then it holds every id and 
   };
   const source = readFileSync(join(excel, "src", "register.ts"), "utf8");
   const map = /functionMap.*?= \{\n([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
-  const ids = [...map.matchAll(/^\s+(\w+): f\.\w+,$/gm)].map((m) => m[1]);
+  const ids: (keyof typeof functionMap)[] = [...map.matchAll(/^\s+(\w+): f\.\w+,$/gm)].map(
+    (m) => m[1] ?? "",
+  );
   assert.deepEqual([...ids].sort(), listed.functions.map((entry) => entry.id).sort());
 });
