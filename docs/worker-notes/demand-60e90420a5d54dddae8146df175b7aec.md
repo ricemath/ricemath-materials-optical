@@ -7,3 +7,6 @@ clang-tidy 18 attributes MinGW size_t to corecrt.h even with stddef.h included. 
 Focused clang-tidy passed for both XLL files on version 18.1.3. The gate prerequisite regressions passed all 55 tests; Rust tests passed and the no_std gate run is underway.
 The first full gate stopped because the added lint exceptions changed the fixed baseline. I removed those exceptions and am testing an exported standard header in xll_abi.h instead; no baseline change is permitted or needed.
 Exporting both MinGW corecrt.h and stddef.h from the ABI header passed focused clang-tidy without adding lint exceptions. The full gate is running again with per-step elapsed times captured in memory.
+The second gate run passed the fixed lint baseline and standard Rust tests. It is continuing through no_std and language-wrapper checks.
+The rerun passed Rust tests in both std and no_std modes, documentation, and the microcontroller build. Go and other wrapper checks are now running; XLL timings follow at the end.
+The gate stopped at Go staticcheck because its default cache is outside the writable sandbox. I am rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/gate-cache.
