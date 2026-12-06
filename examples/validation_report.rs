@@ -265,4 +265,20 @@ mod cases {
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text).expect("write the report");
     }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn malformed_report_arguments_return_errors() {
+            // Given incomplete fixture arguments, when decoded, then adapters return errors.
+            assert!(fc::<f64>(&[], "").is_err());
+            assert!(fh::<f64>(&[1.0], "").is_err());
+            assert!(dispatch::<f64>(&[256.0, 1.0], "256,1").is_err());
+            assert!(index_row::<f64>(&[999.0, 1.0], "999,1").is_err());
+            assert!(tabulated_text(&[], "missing comma").is_err());
+        }
+    }
+
 }
