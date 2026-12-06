@@ -55,10 +55,20 @@ pub(crate) struct Row {
     pub(crate) value: String,
 }
 
+/// Asserts a fixture invariant before extracting a decoded value.
+fn checked<T: Default, E: core::fmt::Display>(
+    result: Result<T, E>,
+    context: impl core::fmt::Display,
+) -> T {
+    if let Err(error) = &result {
+        assert!(result.is_ok(), "{context}: {error}");
+    }
+    // The assertion above rejects every error; the default cannot be returned.
+    result.unwrap_or_default()
+}
+
 fn num(field: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    checked(field.parse(), format_args!("bad number {field:?}"))
 }
 
 fn list(field: &str) -> Vec<f64> {
@@ -82,24 +92,26 @@ fn read(name: &str) -> String {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    checked(fs::read_to_string(&path), path.display())
 }
 
 fn float_row(name: &str, l: &str) -> Row {
     let f: Vec<&str> = l.split('\t').collect();
     assert_eq!(f.len(), 9, "{name}: bad row {l:?}");
-    let value = f[2] == "-";
+    let [function, text, error, oracle, scale, k, x, mono, group] =
+        checked(<[&str; 9]>::try_from(f.as_slice()), "float row columns");
+    let value = error == "-";
     Row {
-        function: f[0].to_string(),
-        text: f[1].to_string(),
-        args: list(f[1]),
-        error: (!value).then(|| f[2].to_string()),
-        o: list(f[3]),
-        scale: list(f[4]),
-        k: if value { num(f[5]) } else { f64::NAN },
-        x: (f[6] != "-").then(|| list(f[6])),
-        mono: f[7].to_string(),
-        group: f[8].to_string(),
+        function: function.to_string(),
+        text: text.to_string(),
+        args: list(text),
+        error: (!value).then(|| error.to_string()),
+        o: list(oracle),
+        scale: list(scale),
+        k: if value { num(k) } else { f64::NAN },
+        x: (x != "-").then(|| list(x)),
+        mono: mono.to_string(),
+        group: group.to_string(),
         value: String::new(),
     }
 }
@@ -107,13 +119,15 @@ fn float_row(name: &str, l: &str) -> Row {
 fn exact_row(l: &str) -> Row {
     let f: Vec<&str> = l.split('\t').collect();
     assert_eq!(f.len(), 5, "exact.tsv: bad row {l:?}");
-    let value = f[2] == "-";
-    assert_eq!(f[4], "-", "exact.tsv: route X is not used: {l:?}");
+    let [function, text, error, result, x] =
+        checked(<[&str; 5]>::try_from(f.as_slice()), "exact row columns");
+    let value = error == "-";
+    assert_eq!(x, "-", "exact.tsv: route X is not used: {l:?}");
     Row {
-        function: f[0].to_string(),
-        text: f[1].to_string(),
+        function: function.to_string(),
+        text: text.to_string(),
         args: Vec::new(),
-        error: (!value).then(|| f[2].to_string()),
+        error: (!value).then(|| error.to_string()),
         o: Vec::new(),
         scale: Vec::new(),
         k: f64::NAN,
@@ -121,7 +135,7 @@ fn exact_row(l: &str) -> Row {
         mono: "-".to_string(),
         group: "-".to_string(),
         value: if value {
-            f[3].to_string()
+            result.to_string()
         } else {
             String::new()
         },
@@ -160,7 +174,11 @@ pub(crate) fn rows_of<T: Float, const W: usize>(flat: &[T]) -> Vec<[T; W]> {
         flat.len()
     );
     flat.chunks_exact(W)
-        .map(|c| core::array::from_fn(|i| c[i]))
+        .map(|c| {
+            let mut row = [T::ZERO; W];
+            row.copy_from_slice(c);
+            row
+        })
         .collect()
 }
 
@@ -168,8 +186,7 @@ pub(crate) fn rows_of<T: Float, const W: usize>(flat: &[T]) -> Vec<[T; W]> {
 /// index, a buffer length).
 pub(crate) fn index(s: &str) -> usize {
     let head = s.split(',').next().unwrap_or("");
-    head.parse()
-        .unwrap_or_else(|e| panic!("not an index {head:?}: {e}"))
+    checked(head.parse(), format_args!("not an index {head:?}"))
 }
 
 /// The text of a fixture text field: `\\`, `\n`, `\t` and `\r` back to their characters.
@@ -178,12 +195,17 @@ pub(crate) fn unescape(s: &str) -> String {
     let mut chars = s.chars();
     while let Some(c) = chars.next() {
         if c == '\\' {
-            match chars.next() {
+            let escaped = chars.next();
+            assert!(
+                matches!(escaped, Some('n' | 't' | 'r' | '\\')),
+                "bad escape {escaped:?} in {s:?}"
+            );
+            match escaped {
                 Some('n') => out.push('\n'),
                 Some('t') => out.push('\t'),
                 Some('r') => out.push('\r'),
                 Some('\\') => out.push('\\'),
-                other => panic!("bad escape {other:?} in {s:?}"),
+                _ => {} // Rejected by the assertion above.
             }
         } else {
             out.push(c);
@@ -229,7 +251,10 @@ pub(crate) fn pair<T: Float>(z: Complex<T>) -> Out<T> {
 fn check_decoders() {
     let r = rows_of::<f64, 2>(&[1.0, 2.0, 3.0, 4.0]);
     assert_eq!(r.len(), 2);
-    assert_eq!(r[1][0].to_bits(), 3.0_f64.to_bits());
+    assert_eq!(
+        r.get(1).and_then(|row| row.first()).map(|v| v.to_bits()),
+        Some(3.0_f64.to_bits())
+    );
     assert_eq!(index("12,a,b"), 12);
     assert_eq!(unescape(r"a\nb\tc\\d\re"), "a\nb\tc\\d\re");
     assert_eq!(hex(&[1.0, -0.0]), "3ff0000000000000,8000000000000000");
@@ -239,8 +264,9 @@ fn check_decoders() {
         pair(Complex::new(1.0, 2.0)),
         Out::Text("1".to_string()),
     ];
-    assert_ne!(kinds[0], kinds[3]);
-    assert_ne!(kinds[1], kinds[2]);
+    let [one, three, pair, text] = kinds;
+    assert_ne!(one, text);
+    assert_ne!(three, pair);
 }
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
@@ -323,15 +349,19 @@ fn float_checks<T: Float>(
         "down" => -1.0,
         _ => return,
     };
+    let Some((&first, &bound)) = y.first().zip(bounds.first()) else {
+        failures.push(format!("{at}: route P: missing first output or bound"));
+        return;
+    };
     if let Some(&(py, pb)) = last.get(&r.group) {
-        if !within(sign * (py - y[0]), 2.0 * bounds[0].max(pb)) {
+        if !within(sign * (py - first), 2.0 * bound.max(pb)) {
             failures.push(format!(
                 "{at}: route P: not {}: {py:e} then {:e}",
-                r.mono, y[0]
+                r.mono, first
             ));
         }
     }
-    last.insert(r.group.clone(), (y[0], bounds[0]));
+    last.insert(r.group.clone(), (first, bound));
 }
 
 /// Replays every row of `function` through `f(a, s)`, in the type `T`.
