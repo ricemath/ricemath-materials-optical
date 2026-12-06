@@ -36,6 +36,8 @@ in scope reconciliation, without treating an implemented spec as a release decis
   A pyo3 surface is not established by the read inputs: an owner choice and a
   separate dependency approval are needed before that row. Other existing language
   surfaces need a separate parity decision; no binding is silently exempted.
+- Tool/lint baseline: reuse the existing oracle environment and lint standard v1;
+  no new checker or dependency is requested. U items need research, not a library port.
 - O: mpmath 1.4.1 (BSD-3-Clause), 200-bit formulas; S: independent 100-digit form
   or differentiation; X: numpy 2.5.5/scipy 1.18.1 (BSD-3-Clause) plain expressions
   or documented calls only; P: Rust properties. These are planned, not run results.
@@ -58,12 +60,16 @@ only WAVE-3 and WAVE-4 neighbour names are established by PLAN.md.
 | S4 Sibling | `thermo_optic_index(n_ref: T, delta_temperature_k: T, coefficients: &[T]) -> Result<T, Error>` | Thermal design needs index change from user-supplied thermo-optic coefficients (PLAN scope cuts). | U; no model/source terms established; no embedded manufacturer data | O/S: approved polynomial model; X: numpy polynomial; P: reference-temperature identity | 2m +6m after research; WAVE-6; temperature-dependence cut still holds; select physical model and coefficient units; no new crate/tool authorized |
 | S5 Sibling | `kk_residual(energy: T, measured_eps1: T, eps_inf: T, loss_table: &[[T; 2]]) -> Result<T, Error>` | Users need a numerical discrepancy for tabulated-data consistency (PLAN Later; spec/kk_table.yaml). | R; KK source inherited unread; caller table with caller's terms | O: PV quadrature minus measured value; S: segment antiderivatives; X: numpy segments; P: zero loss, linearity | 1–2m +6m; WAVE-6; consistency-check cut still holds; establish tails and avoid claiming causality from finite support; no new tool/lint/crate |
 | S6 Sibling | `metal_nk(lambda_um: T, eps_inf: T, omega_p_ev: T, gamma_ev: T, oscillators: &[[T; 3]]) -> Result<Complex<T>, Error>` | Users with metal fit parameters want n/k directly from a wavelength (PLAN metal-record cut; spec/oscillator.yaml). | R+RA; caller parameters only; added metal records remain forbidden | O/S: oscillator then complex root; X: numpy complex; P: passivity and composition | 1–2m +6m; WAVE-6; missing papers/data cut still holds for records, wrapper avoids new records; choose oscillator layout/energy units; no new tool/lint/crate |
+| C5 Convenience | `evaluate_entry(entry: &FormulaEntry<'_, T>, lambda_um: T) -> Result<T, Error>` | Users loading an external glass record need range-checked evaluation without unpacking fields (spec/loader.yaml + formula.yaml; PLAN glass-catalogue cut). | R+D; caller supplies text and verifies maker terms; no catalogue is distributed | O/S: parsed-coefficient model and range checks; X: numpy expression; P: entry/scalar equality and rejected extrapolation | 1–2m +6m; WAVE-6; catalogue cut still holds for embedded data; decide range semantics, no new tool/lint/crate |
 | A1 Adjacent | `uniaxial_effective_index(n_o: T, n_e: T, angle_rad: T) -> Result<T, Error>` | Users of the two crystal-axis records need a direction-dependent index (PLAN birefringence cut). | U; crystal-optics source/licence not established; caller indices only | O/S: index ellipsoid forms; X: numpy trig; P: principal axes, isotropic limit | 2m +6m after research; provisional WAVE-6, owner to confirm; cut beyond two records still holds; define wave-normal angle, no polarization propagation |
 | A2 Adjacent | `fresnel_normal(nk_incident: Complex<T>, nk_transmitted: Complex<T>) -> Result<[Complex<T>; 2], Error>` | A material-index user next needs interface reflection/transmission amplitudes (PLAN WAVE-3 boundary). | U; textbook source/licence check required; no material data | O/S: boundary equations; X: numpy complex; P: identical media, lossless energy | 1–2m +6m in ricemath-thinfilm WAVE-3; Fresnel scope cut still holds here; define field normalization, no new WAVE-6 dependency |
 | A3 Adjacent | `film_rt(lambda_um: T, nk_incident: Complex<T>, nk_film: Complex<T>, nk_exit: Complex<T>, thickness_um: T) -> Result<[T; 2], Error>` | Coating users need reflectance/transmittance after obtaining n/k (PLAN WAVE-3). | U; source/licence check required; caller layer data | O/S: boundary solve vs transfer form; X: numpy linear solve; P: zero thickness, energy balance | At least 3m +6m in ricemath-thinfilm WAVE-3; thin-film cut still holds; fix normal incidence and passive conventions; split stability work |
 | A4 Adjacent | `sphere_efficiencies(size_parameter: T, relative_index: Complex<T>) -> Result<[T; 3], Error>` | Particle users need scattering from the index (PLAN WAVE-4 neighbour). | U; scattering source/licence check required; no miepython or other library source | O/S: independent series and small-particle limit; X: approved scipy special-function calls; P: nonnegative efficiencies and extinction balance | At least 4m +6m in ricemath-mie WAVE-4; new-topic boundary still holds; choose truncation/convergence rules and approve any dependency there |
 
 ## Implementation entry conditions
+
+A generated CC0 data crate remains a separate owner decision, not a way to relax
+the 13-record limit here. Manufacturer catalogues stay caller-owned runtime input.
 
 Drafts below are repository-derived algebra; they introduce no coefficients or fixture values.
 They preserve the spec/ field layout but are intentionally outside the implemented-spec checker.
@@ -85,11 +91,12 @@ Only ranks 1–4 have draft specs; the rest remain gated research sketches.
 4. C3 `evaluate_many` — [draft](proposed/evaluate_many.yaml); approve prefix-write failure semantics and binding buffer contracts.
 5. C4 `evaluate_energy_ev` — decide um-only coefficients and whether conversion composition alone merits API surface.
 6. S6 `metal_nk` — decide energy-unit wrapper and row layout; keep all metal parameter records external.
-7. S5 `kk_residual` — decide finite-support/tail disclaimer and reconcile existing kk_table scope first.
-8. A1 `uniaxial_effective_index` — decide ownership and wave-normal angle after an approved source read.
-9. S4 `thermo_optic_index` — select a sourced model without embedding any manufacturer coefficients.
-10. S3 `air_index` — read the permitted paper; approve additional model coefficients and humidity convention.
-11. S2 `cody_lorentz` — approve a source/licence check and fixed parameter/domain specification before implementation.
-12. A2 `fresnel_normal` — assign to WAVE-3 and approve amplitude normalization there.
-13. A3 `film_rt` — assign to WAVE-3 and split physical boundary, stable solver and binding work.
-14. A4 `sphere_efficiencies` — assign to WAVE-4 and approve series/convergence and dependency policy there.
+7. C5 `evaluate_entry` — approve loaded-entry range enforcement and keep manufacturer terms with caller data.
+8. S5 `kk_residual` — decide finite-support/tail disclaimer and reconcile existing kk_table scope first.
+9. A1 `uniaxial_effective_index` — decide ownership and wave-normal angle after an approved source read.
+10. S4 `thermo_optic_index` — select a sourced model without embedding any manufacturer coefficients.
+11. S3 `air_index` — read the permitted paper; approve additional model coefficients and humidity convention.
+12. S2 `cody_lorentz` — approve a source/licence check and fixed parameter/domain specification before implementation.
+13. A2 `fresnel_normal` — assign to WAVE-3 and approve amplitude normalization there.
+14. A3 `film_rt` — assign to WAVE-3 and split physical boundary, stable solver and binding work.
+15. A4 `sphere_efficiencies` — assign to WAVE-4 and approve series/convergence and dependency policy there.
