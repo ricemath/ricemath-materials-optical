@@ -1,0 +1,37 @@
+name: material_abbe_number
+module: materials
+status: proposed
+row: PROPOSED-MATERIAL-ABBE
+functions: [material_abbe_number]
+signatures: |
+  pub fn material_abbe_number<T: Float>(index: usize) -> Result<T, Error>
+summary: "Abbe number of an existing built-in record using the d/F/C line convention"
+fixture: "proposed: generator-owned values.tsv material_abbe_number"
+formula: "Evaluate existing material at lambda_d, lambda_F, lambda_C in um; return (n_d-1)/(n_F-n_C)"
+range_note: >
+  Entry condition: approve and source-check exact d/F/C vacuum/air wavelength
+  convention before adding constants or generating fixtures. No line values
+  are asserted here. Validate index first (InvalidInput index), then all three
+  wavelengths against the record range (InvalidInput index if any absent).
+  Evaluate d then F then C; propagate model NoValue and denominator-zero or
+  nonfinite-result NoValue. No extrapolation or new material data.
+  Preserve the approved built-in coefficient precision policy, Float/libm,
+  no_std and no allocation; use only the existing 13 records.
+citations:
+  - source: "Repository spec/materials.yaml and spec/derived.yaml, composed without new material coefficients"
+    locator: "formula and signatures fields"
+    read: direct
+  - source: "Papers of the 13 records and CC0 database as listed in PROVENANCE.md; no paper or line-definition text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Generate independently from oracle records at approved lines, 200 bits; S alternate ratio at 100 digits; mirror includes built-in coefficient rounding and sets k >=16 and >=4 times worst scaled error"
+    test: tests/material_abbe_number.rs
+  - route: X
+    what: "numpy plain material formulas and ratio; retained within 1e-9 scale, no crate calls; original record/source and wavelength checks remain owner prerequisites"
+    test: tests/material_abbe_number.rs
+  - route: P
+    what: "Given an in-range record, when evaluated, then agree with generated independent ratio (record_ratio); given invalid index or missing line range, then named InvalidInput (range_errors); test every existing record and singular-result behavior (record_edges)"
+    test: tests/material_abbe_number.rs
+types: [f32, f64]
