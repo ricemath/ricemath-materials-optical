@@ -82,18 +82,27 @@ No board reads, persistent settings, Petri changes, publishing or deployment are
 
 ## Validation environment
 
-The prescribed in-checkout TMPDIR conflicts with existing Octave test_pkg, which requires
-"Output directory must be outside the checkout". Use a unique run-local system-temp
-directory for TMPDIR and retain target/sverif-cache for XDG_CACHE_HOME.
-The isolated temporary/cache run clears the retained golangci-lint lock failure:
-Go lint reports `0 issues`, and race tests and benchmarks pass.
-The gate script and package test are unchanged. The earlier rerun passed the Octave
-package test, Excel checks and XLL cross-build/lint. It then exited 1: Wine
-could not create its server directory in the inherited read-only runtime
-location. A local XDG_RUNTIME_DIR override did not resolve that restriction.
-The remaining check is the XLL Wine UDF harness; GATE GREEN was not reached.
-Two temporary Rust document tests passed (candidate fields/ranking and draft
-spec shape/links); no test or fixture source was added to the repository.
+The prescribed in-checkout TMPDIR conflicts with Octave test_pkg, which requires
+"Output directory must be outside the checkout"; the prescribed gate exits 1 there.
+Both runs clear the retained golangci-lint lock failure: Go lint reports `0 issues`,
+and race tests and benchmarks pass with target/sverif-cache as XDG_CACHE_HOME.
+For package validation, use a unique run-local temporary directory outside the
+checkout, retaining the local cache:
+
+```sh
+sverif_temp=$(mktemp -d)
+TMPDIR="$sverif_temp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh
+```
+
+That rerun passes all preceding checks, including Octave package tests (2/2),
+Octave replay (1900 rows, zero differences), Excel (26 tests), and XLL cross-build/lint.
+It exits 1 at the final XLL Wine UDF harness: wineserver cannot create its server
+directory in the inherited read-only runtime location. A local XDG_RUNTIME_DIR
+override also fails. GATE GREEN remains unverified; rerun with writable Wine
+runtime storage. No gate, test, fixture or implementation source was changed.
+Two temporary Rust document tests pass: candidate_fields_and_ranking and
+proposed_spec_shape_and_links (candidate counts/fields, ranking, draft keys,
+proposed status, O/X/P routes, draft links and the 400-line limit).
 
 ## Ranked list and decisions before work starts
 
