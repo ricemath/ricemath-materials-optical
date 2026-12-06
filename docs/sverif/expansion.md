@@ -85,7 +85,13 @@ No board reads, persistent settings, Petri changes, publishing or deployment are
 The prescribed in-checkout TMPDIR makes existing Octave test_pkg fail with
 "Output directory must be outside the checkout". Use a unique system-temp
 directory for TMPDIR and retain target/sverif-cache for XDG_CACHE_HOME.
-The gate script and package test are unchanged.
+The gate script and package test are unchanged. The rerun passed the Octave
+package test, Excel checks and XLL cross-build/lint. It then exited 1: Wine
+could not create its server directory in the inherited read-only runtime
+location. A local XDG_RUNTIME_DIR override did not resolve that restriction.
+The remaining check is the XLL Wine UDF harness; GATE GREEN was not reached.
+Two temporary Rust document tests passed (candidate fields/ranking and draft
+spec shape/links); no test or fixture source was added to the repository.
 
 ## Ranked list and decisions before work starts
 
