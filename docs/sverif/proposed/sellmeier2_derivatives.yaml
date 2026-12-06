@@ -1,0 +1,38 @@
+name: sellmeier2_derivatives
+module: sellmeier
+status: proposed
+row: PROPOSED-SELLMEIER2-DERIVATIVES
+functions: [sellmeier2_derivatives]
+signatures: |
+  pub fn sellmeier2_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error>
+summary: "Formula-2 index and first two derivatives in inverse coefficient wavelength units"
+fixture: "proposed: generator-owned values.tsv sellmeier2_derivatives"
+formula: >
+  q = 1+a+sum b lambda^2/(lambda^2-c); n=sqrt(q).
+  q' = sum -2 b c lambda/(lambda^2-c)^2;
+  q'' = sum 2 b c (3 lambda^2+c)/(lambda^2-c)^3.
+  n'=q'/(2n); n''=q''/(2n)-(n')^2/n.
+  Use stable factored/scaled expressions, not naive powers near poles.
+range_note: >
+  Match sellmeier2 validation: lambda P then a F then terms rows [F,F];
+  preserve zero-strength omission and base index bits. Nonpositive q,
+  active pole or any nonfinite output gives NoValue. Derivatives use the
+  caller's wavelength unit. No allocation, no_std, Float/libm only.
+citations:
+  - source: "Repository spec/sellmeier.yaml formula-2 definition; differentiated here by algebra"
+    locator: "formula and signatures fields"
+    read: direct
+  - source: "refractiveindex.info database/doc, inherited unread source; CC0 per PROVENANCE.md, revision missing"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "200-bit analytic derivatives; S mpmath.diff at 100 digits, agree within 1e-30 scale; rounded-operation mirror sets k >=16 and >=4 times worst scaled error"
+    test: tests/sellmeier2_derivatives.rs
+  - route: X
+    what: "Independent numpy rational derivatives; retain within 1e-9 scale; no optics-library source or crate calls"
+    test: tests/sellmeier2_derivatives.rs
+  - route: P
+    what: "Given valid inputs, when evaluated, then n matches base bits (base_bits); constants have zero derivatives (constant); test near poles, zero strengths, signed c, invalid order and overflow (edges); generated outputs obey k(eps scale+tiny)"
+    test: tests/sellmeier2_derivatives.rs
+types: [f32, f64]

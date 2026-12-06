@@ -1,0 +1,37 @@
+name: evaluate_many
+module: formula
+status: proposed
+row: PROPOSED-EVALUATE-MANY
+functions: [evaluate_many]
+signatures: |
+  pub fn evaluate_many<T: Float>(formula: u8, coefficients: &[T], wavelengths: &[T], out: &mut [T]) -> Result<usize, Error>
+summary: "Allocation-free spectral sweep into caller storage with explicit prefix writes"
+fixture: "proposed: generator-owned values.tsv scalar rows plus Rust buffer properties"
+formula: "For each i in ascending order, out[i] = evaluate(formula, coefficients, wavelengths[i]); return wavelengths.len() on success"
+range_note: >
+  Validate formula number, coefficient count/content by formula rules even for
+  an empty sweep, then out capacity (InvalidInput out), then each wavelength
+  immediately before computing its element. Scalar coefficient faults keep
+  the coefficients name; wavelength faults name wavelengths. Empty valid sweep
+  returns zero without writes. Extra out capacity is untouched. On failure at
+  i, only prefix [0,i) is written, failed element and suffix are unchanged.
+  No rollback, extrapolation, allocation or hidden state. Wavelengths use
+  coefficient units; Float/libm and no_std. Scalar errors remain NoValue.
+citations:
+  - source: "Repository spec/formula.yaml and PLAN.md G7/G8; scalar dispatch composed with caller buffers"
+    locator: "formula.yaml formula/signatures; PLAN.md Design points G7/G8"
+    read: direct
+  - source: "refractiveindex.info database/doc; inherited unread source, CC0 per PROVENANCE.md, revision missing"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Generate 200-bit scalar references per formula and point; S independent forms at 100 digits; mirror sets k >=16 and >=4 times worst scaled error per output"
+    test: tests/evaluate_many.rs
+  - route: X
+    what: "Independent numpy vector expressions for formulas 1-9 within 1e-9 scale; no calls to crate"
+    test: tests/evaluate_many.rs
+  - route: P
+    what: "Given valid sweeps, when evaluated, then equal scalar bits (scalar_bits); empty/short/oversized buffers follow contract (buffers); given bad element after valid prefix, then only prefix changes (prefix_failure); test bad coefficients on empty sweep and validation order (error_order)"
+    test: tests/evaluate_many.rs
+types: [f32, f64]
