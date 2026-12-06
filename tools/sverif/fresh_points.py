@@ -5,7 +5,7 @@ import argparse
 import importlib
 import importlib.util
 import sys
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,8 +21,8 @@ def main() -> None:
     dest = ROOT / "tests/sverif/generated/fresh_points.tsv"
     dest.parent.mkdir(parents=True, exist_ok=True)
     version = "unavailable" if missing else importlib.import_module("mpmath").__version__
-    lines = [f"# generator: tools/sverif/fresh_points.py {date.today()} "
-             f"mpmath {version} upstream none",
+    lines = [(f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
+             f"mpmath {version} upstream none"),
              "# upstream code is not executed: AGENTS.md source restriction."]
     if args.upstream_src:
         lines.append("# SKIPPED: upstream execution prohibited by AGENTS.md.")
