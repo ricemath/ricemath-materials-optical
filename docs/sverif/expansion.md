@@ -82,8 +82,8 @@ No board reads, persistent settings, Petri changes, publishing or deployment are
 
 ## Validation environment
 
-The prescribed in-checkout TMPDIR makes existing Octave test_pkg fail with
-"Output directory must be outside the checkout". Use a unique system-temp
+The prescribed in-checkout TMPDIR conflicts with existing Octave test_pkg, which requires
+"Output directory must be outside the checkout". Use a unique run-local system-temp
 directory for TMPDIR and retain target/sverif-cache for XDG_CACHE_HOME.
 The gate script and package test are unchanged. The rerun passed the Octave
 package test, Excel checks and XLL cross-build/lint. It then exited 1: Wine
