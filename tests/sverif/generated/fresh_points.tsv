@@ -1,0 +1,4 @@
+# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath unavailable upstream none
+# upstream code is not executed: AGENTS.md source restriction.
+# SKIPPED: missing packages mpmath, scipy; no fresh oracle rows.
+type	function	args	error	o	scale	k	x	mono	group
