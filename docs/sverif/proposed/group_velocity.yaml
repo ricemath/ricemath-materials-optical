@@ -1,0 +1,35 @@
+name: group_velocity
+module: derived
+status: proposed
+row: PROPOSED-GROUP-VELOCITY
+functions: [group_velocity]
+signatures: |
+  pub fn group_velocity<T: Float>(group_index: T) -> Result<T, Error>
+summary: "Group velocity in m/s from a positive dimensionless group index"
+fixture: "proposed: generator-owned values.tsv group_velocity; no fixture added here"
+formula: "v_g = c / group_index; c is the existing SI vacuum light-speed constant"
+range_note: >
+  group_index P; InvalidInput names group_index; nonfinite output NoValue.
+  Positive-index branch only; anomalous negative group velocity is excluded.
+  Use Float/libm, no allocation and no_std. Test tiny, huge, unity and invalid
+  indices in both types. Constant construction follows existing optical units.
+citations:
+  - source: "Repository spec/derived.yaml and spec/optical_units.yaml; velocity is derived algebraically from the group-index definition"
+    locator: "formula fields"
+    read: direct
+validation:
+  - route: O
+    what: "Generate 200-bit exact-constant quotient; S computes reciprocal slowness at 100 digits; float mirror sets power-of-two k >=16 and >=4 times worst scaled error"
+    test: tests/group_velocity.rs
+  - route: X
+    what: "numpy division using scipy.constants.c; retain independently agreeing points within 1e-9 of scale; never call crate"
+    test: tests/group_velocity.rs
+  - route: P
+    what: >
+      Given unity index, when called, then return c; test unity_velocity.
+      Given positive ordered indices, when called, then velocity decreases;
+      test monotone_velocity. Given invalid/nonfinite inputs or overflow,
+      when called, then return named InvalidInput or NoValue; test errors.
+      For generated finite outputs assert |y-o| <= k(eps scale+tiny).
+    test: tests/group_velocity.rs
+types: [f32, f64]
