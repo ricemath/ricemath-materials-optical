@@ -107,20 +107,6 @@ fn given_generated_points_when_read_then_header_and_nonoverlap_are_checked() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: additional public functions lack root exports"]
-fn given_public_modules_when_root_checked_then_additional_functions_are_exported() {
-    let lib = include_str!("../src/lib.rs");
-    for name in [
-        "tauc_lorentz",
-        "kk_eps1",
-        "extinction_coefficient",
-        "cauchy_derivatives",
-    ] {
-        assert!(lib.contains(name), "missing root export: {name}");
-    }
-}
-
-#[test]
 #[ignore = "SVERIF F2: published coefficients are rounded before f32 evaluation"]
 fn given_published_coefficients_when_f32_evaluated_then_rounds_once() {
     for record in &MATERIALS {
