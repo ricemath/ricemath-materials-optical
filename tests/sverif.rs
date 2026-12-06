@@ -8,7 +8,7 @@ fn given_materials_when_looked_up_then_names_and_ranges_are_consistent() {
     for (index, record) in MATERIALS.iter().enumerate() {
         assert_eq!(ricemath_materials_optical::find(record.name), Some(record));
         assert_eq!(ricemath_materials_optical::material(index), Some(record));
-        assert!(!record.references.is_empty());
+        assert_ne!(record.references, "");
         assert!((1..=9).contains(&record.formula));
         for lambda in [record.range_um[0] * 0.999, record.range_um[1] * 1.001] {
             assert!(matches!(
