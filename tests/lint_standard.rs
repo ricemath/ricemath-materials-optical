@@ -52,3 +52,19 @@ for source, expected in cases:
 "##,
     ]);
 }
+
+#[test]
+fn validation_report_has_no_assigned_lint_exceptions() {
+    // Given the assigned files, when inspected, then no listed lint exception remains.
+    for source in [
+        include_str!("../examples/validation_report.rs"),
+        include_str!("lint_standard.rs"),
+    ] {
+        assert!(!source.lines().any(|line| line.trim_start().starts_with("#[expect(")));
+    }
+    // Given the baseline, when the cleared files are checked, then both entries are gone.
+    let baseline = include_str!("../tools/lint/baseline.txt");
+    for name in ["examples/validation_report.rs", "tests/lint_standard.rs"] {
+        assert!(!baseline.lines().any(|line| line.starts_with(name)));
+    }
+}
