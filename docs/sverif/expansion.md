@@ -85,7 +85,9 @@ No board reads, persistent settings, Petri changes, publishing or deployment are
 The prescribed in-checkout TMPDIR conflicts with existing Octave test_pkg, which requires
 "Output directory must be outside the checkout". Use a unique run-local system-temp
 directory for TMPDIR and retain target/sverif-cache for XDG_CACHE_HOME.
-The gate script and package test are unchanged. The rerun passed the Octave
+The isolated temporary/cache run clears the retained golangci-lint lock failure:
+Go lint reports `0 issues`, and race tests and benchmarks pass.
+The gate script and package test are unchanged. The earlier rerun passed the Octave
 package test, Excel checks and XLL cross-build/lint. It then exited 1: Wine
 could not create its server directory in the inherited read-only runtime
 location. A local XDG_RUNTIME_DIR override did not resolve that restriction.
