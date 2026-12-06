@@ -60,7 +60,11 @@ fn validation_report_has_no_assigned_lint_exceptions() {
         include_str!("../examples/validation_report.rs"),
         include_str!("lint_standard.rs"),
     ] {
-        assert!(!source.lines().any(|line| line.trim_start().starts_with("#[expect(")));
+        assert!(
+            !source
+                .lines()
+                .any(|line| line.trim_start().starts_with("#[expect("))
+        );
     }
     // Given the baseline, when the cleared files are checked, then both entries are gone.
     let baseline = include_str!("../tools/lint/baseline.txt");

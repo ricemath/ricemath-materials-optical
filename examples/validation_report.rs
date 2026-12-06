@@ -4,11 +4,6 @@
 //! files. The helper panics on a failed row, so a written report means that every row passed.
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    reason = "the fixture helper of the tests panics on a bad row and indexes fixed columns"
-)]
 mod common;
 
 fn main() -> Result<(), Box<dyn core::error::Error>> {
