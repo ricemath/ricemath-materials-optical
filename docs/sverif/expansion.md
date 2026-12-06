@@ -80,6 +80,13 @@ No proposed implementation row should exceed 40 minutes of writing; split larger
 into dependent rows, with tests separately budgeted and each new test under one minute.
 No board reads, persistent settings, Petri changes, publishing or deployment are involved.
 
+## Validation environment
+
+The prescribed in-checkout TMPDIR makes existing Octave test_pkg fail with
+"Output directory must be outside the checkout". Use a unique system-temp
+directory for TMPDIR and retain target/sverif-cache for XDG_CACHE_HOME.
+The gate script and package test are unchanged.
+
 ## Ranked list and decisions before work starts
 
 Ranking favors reusable composition and missing symmetry over new physical models.
