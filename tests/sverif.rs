@@ -203,7 +203,8 @@ fn meets_bounds<T: Float>(fields: &[&str], got: &[T]) -> bool {
             && (actual - oracle[i]).abs() <= bound
             && external
                 .as_ref()
-                .is_none_or(|x| (actual - x[i]).abs() <= bound + (x[i] - oracle[i]).abs())
+                .is_none_or(|x| (x[i] - oracle[i]).abs() <= 1e-9 * scale[i]
+                    && (actual - x[i]).abs() <= bound + 1e-9 * scale[i])
     })
 }
 
@@ -348,10 +349,8 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
             other => panic!("unknown fresh type {other}"),
         }
     }
-    if counts.is_empty() {
-        assert!(path.is_err() && data.contains("# SKIPPED:"));
-        eprintln!("SKIPPED: bundled fresh oracle evidence unavailable; set SVERIF_FRESH_POINTS");
-    } else {
+    {
+        assert!(!counts.is_empty(), "fresh oracle evidence is required");
         assert_eq!(counts.len(), 88); // 42 numerical functions in both types, four exact.
 
         assert!(
@@ -378,4 +377,11 @@ fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracl
     let second = std::thread::spawn(exercise_dispatch::<f64>);
     first.join().unwrap();
     second.join().unwrap();
+}
+
+#[test]
+fn given_mutated_route_x_when_checked_then_independent_disagreement_is_rejected() {
+    let fields = ["photon_energy_ev", "0.731", "-", "1", "1", "16", "100", "-", "-"];
+    assert!(!meets_bounds(&fields, &[1.0_f64]));
+    assert!(!meets_bounds(&fields, &[1.0_f32]));
 }
