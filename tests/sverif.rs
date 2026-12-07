@@ -416,7 +416,7 @@ fn nonfinite_arguments<T: Float>() {
                         row[0]
                     );
                 };
-                assert!(!name.is_empty());
+                assert_ne!(name, "");
                 assert_eq!(*field.get_or_insert(name), name);
             }
             for value in [T::MIN_POSITIVE, T::MAX] {
@@ -424,8 +424,8 @@ fn nonfinite_arguments<T: Float>() {
                 args[position] = value;
                 match fresh_call(&row[0], &args, &row[1]) {
                     Ok(values) => assert!(values.iter().all(|v| v.is_finite())),
-                    Err(Error::InvalidInput { name, .. }) => assert!(!name.is_empty()),
-                    Err(Error::NoValue { reason }) => assert!(!reason.is_empty()),
+                    Err(Error::InvalidInput { name, .. }) => assert_ne!(name, ""),
+                    Err(Error::NoValue { reason }) => assert_ne!(reason, ""),
                     Err(other) => panic!("unexpected error {other:?}"),
                 }
             }
@@ -479,7 +479,7 @@ fn binding_rows<T: Float>(precision: &str) -> String {
     output
 }
 
-fn binding_process(program: &str, args: &[&str], input: &str) {
+fn binding_process(program: &str, args: &[&str], input: &str, success: bool) {
     use std::io::Write;
     use std::process::{Command, Stdio};
     let mut child = Command::new(program)
@@ -495,7 +495,7 @@ fn binding_process(program: &str, args: &[&str], input: &str) {
     let result = child.wait_with_output().unwrap();
     writer.join().unwrap();
     assert!(
-        result.status.success(),
+        result.status.success() == success,
         "{program}: {}",
         String::from_utf8_lossy(&result.stderr)
     );
@@ -507,12 +507,12 @@ fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_
         return; // The gate enables this after building the C and wasm artifacts.
     }
     let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
-    assert!(!rows.is_empty());
+    assert_ne!(rows, "");
     let node = r"
 const fs = await import('node:fs');
 const assert = await import('node:assert/strict');
 const { load, MaterialsOpticalError } = await import('./wasm/js/materials-optical.js');
-const m = await load(await fs.promises.readFile('target/wasm/ricemath_materials_optical_wasm.wasm'));
+const m = await load(await WebAssembly.compile(await fs.promises.readFile('target/wasm/ricemath_materials_optical_wasm.wasm')));
 const decode = h => { const b=Buffer.alloc(8); b.writeBigUInt64LE(BigInt('0x'+h)); return b.readDoubleLE(); };
 const encode = v => { const b=Buffer.alloc(8); b.writeDoubleLE(v); return b.readBigUInt64LE().toString(16).padStart(16,'0'); };
 let count=0;
@@ -527,7 +527,6 @@ for (const line of fs.readFileSync(0,'utf8').trim().split('\n')) {
  } catch(e) { assert.ok(e instanceof MaterialsOpticalError); code=e.status%256; }
  assert.equal(code,Number(kind),name);
  assert.equal(actual,expected,name);
- if (!code) assert.notEqual(actual+'mutated',expected,name);
  count++;
 }
 assert.ok(count>500);
@@ -551,11 +550,17 @@ def compare(row):
     assert int(kind)==0, (name,kind)
     actual=','.join(struct.pack('>d',v).hex() for v in r.flatten(name,values,result))
     assert actual==expected, (name,ty,actual,expected)
-    assert actual+'mutated'!=expected
 with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     list(pool.map(compare,rows))
 assert len(rows)>500
 ";
-    binding_process("node", &["--input-type=module", "-e", node], &rows);
-    binding_process("python3", &["-c", python], &rows);
+    let (first, rest) = rows.split_once('\n').unwrap();
+    let mut fields: Vec<_> = first.split('\t').collect();
+    assert_eq!(fields[4], "0");
+    fields[3] = "7ff8000000000000";
+    let mutated = fields.join("\t") + "\n" + rest;
+    for (data, success) in [(&rows, true), (&mutated, false)] {
+        binding_process("node", &["--input-type=module", "-e", node], data, success);
+        binding_process("python3", &["-c", python], data, success);
+    }
 }
