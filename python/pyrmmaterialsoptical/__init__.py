@@ -19,7 +19,7 @@ try:
 except ImportError:
     _pyo3 = None
 
-_EXPORTS = list(_functions.exports)
+_EXPORTS = _functions.exports.copy()
 _FORMS = [n + s for n, _p, _c in _native.PROTOTYPES for s in ("", "_f32")]
 if _pyo3 is not None and all(hasattr(_pyo3, n) for n in _FORMS):
     _LAYERS = [_pyo3, _errors, _functions, _native]
