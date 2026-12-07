@@ -77,11 +77,37 @@ def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[l
     position = int(name in {"evaluate", "refractive_index"})
     result = [[*seed[:position], seed[position] * factor, *seed[position + 1:]]
               for factor in (1.00031, 1.0037, 1.019)]
+    # Three additional points select both sides of a regime and its boundary.
+    offset = 2**-17  # Distinct after f32 rounding, including near a pole.
+    resonance = None
     if name in {"lorentz", "drude_lorentz"}:
         resonance = seed[3] if name == "lorentz" else seed[5]
-        result.extend([resonance * (1 + side * 2**-17), *seed[1:]] for side in (-1, 1))
-    if name == "tauc_lorentz":
-        result.extend([seed[5] * (1 + side * 2**-17), *seed[1:]] for side in (-1, 0, 1))
+    elif name.startswith("sellmeier"):
+        resonance = seed[3] ** (0.5 if name == "sellmeier2" else 1)
+    elif name.startswith("herzberger"):
+        resonance = 0.028**0.5
+    elif name.startswith("gas"):
+        resonance = seed[3]**-0.5
+    elif name.startswith("formula4"):
+        resonance = seed[4] ** (seed[5] / 2)
+    elif name == "tauc_lorentz":
+        resonance = seed[5]
+    elif name == "kk_eps1":
+        # Move the interior node too, to keep the exact node fresh.
+        seed = [*seed[:4], seed[4] * 1.013, *seed[5:]]
+        resonance = seed[4]
+    if resonance is not None:
+        result.extend([resonance * (1 + side * offset), *seed[1:]] for side in (-1, 0, 1))
+    if name == "nk_from_permittivity":
+        result.extend([[v, 0.00037] for v in (-31.7, 0.0, 31.7)])
+    elif name == "permittivity_from_nk":
+        result.extend([[1.731 * (1 + side * offset), 1.731] for side in (-1, 0, 1)])
+    elif name == "group_index":
+        result.extend([[1.731 * (1 + side * offset), 1.731, 1.0] for side in (-1, 0, 1)])
+    elif name == "interpolate_nk":
+        # Fresh table: node, interior and upper endpoint, including both n and k.
+        table = [0.317, 1.417, 0.013, 0.819, 1.519, 0.027]
+        result.extend([[v, *table] for v in (table[0], (table[0] + table[3])/2, table[3])])
     if name == "refractive_index":
         result = []
         for index, record in enumerate(gen.ma.MATERIALS):
@@ -99,6 +125,8 @@ def float_rows(gen: ModuleType, ty: str) -> list[str]:
     """Use all existing oracle modules, rejecting overlap and any relaxed bound."""
     seeds, occupied, bounds = references(ty)
     ordinary = gen.FloatFile(ty)
+    # Published coefficients stay f64; only the wavelength is rounded to the caller type.
+    material = gen.FloatFile("f64")
     poly = importlib.import_module("gen_polynomial_derivatives").Rows(ty)
     output = []
     for name, seed in sorted(seeds.items()):
@@ -118,12 +146,14 @@ def float_rows(gen: ModuleType, ty: str) -> list[str]:
             output.extend(line for line in data.splitlines()
                           if not line.startswith(("#", "function")))
         else:
-            add = (poly.add if name in {"polynomial_derivatives", "formula4_derivatives"}
+            add = (material.row if name == "refractive_index" else
+                   poly.add if name in {"polynomial_derivatives", "formula4_derivatives"}
                    else ordinary.row)
             for values in fresh:
                 add(name, values)
     output.extend(ordinary.finish()[0])
     output.extend(poly.lines()[0])
+    output.extend(material.finish()[0])
     for i, row in enumerate(output):
         fields = row.split("\t")
         if fields[2] == "-":
@@ -141,9 +171,12 @@ def exact_rows(gen: ModuleType) -> list[str]:
     for index in range(3):
         text = gen.yaml_formula(gen.ma.MATERIALS[index], extra=f"# fresh parser case {index}\n")
         rows.add("parse_formula", gen.escape(text), gen.parse_formula_py(text))
-        table = gen.yaml_table(
-            "nk", [[0.317, 1.417, 0.013], [0.819, 1.519, 0.027]], ref=f'"fresh table {index}"'
-        )
+        kind = ("nk", "n", "k")[index]
+        values = [[0.317, 1.417, 0.013], [0.819, 1.519, 0.027]]
+        if kind != "nk":
+            column = 1 if kind == "n" else 2
+            values = [[row[0], row[column]] for row in values]
+        table = gen.yaml_table(kind, values, ref=f'"fresh table {index}"')
         value, error = gen.parse_tabulated_py(table, 2)
         assert error is None, error
         rows.add("parse_tabulated", f"2,{gen.escape(table)}", value)
@@ -155,7 +188,6 @@ def exact_rows(gen: ModuleType) -> list[str]:
 def main() -> None:
     """Write only complete evidence, or explicit SKIPPED metadata without numerical rows."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--upstream-src", type=Path)
     parser.add_argument("--output", type=Path, help="authorized destination (default: stdout)")
     parser.add_argument("--require-oracle", action="store_true")
     args = parser.parse_args()
