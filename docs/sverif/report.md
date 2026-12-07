@@ -156,4 +156,11 @@ Full-gate commands and actual results:
 - Earlier default-cache run stopped at staticcheck's read-only cache; checkout-local XDG_CACHE_HOME resolved that. Providing Wine a short writable TMPDIR/XDG_RUNTIME_DIR also failed with the same /run/user path. No external runtime permission or live service was changed.
 - The last full run again passed the fresh numerical binding test in 1.40 seconds, 113 Python tests, Go race/cross checks, 768 Perl tests, all MATLAB tests (including package tests), 1,900-row Octave replay, Excel checks, and XLL cross build/lint. These results do not establish the unrun Wine harness or the unfinished fresh Go/exact-binding and statement-specific checks.
 
-SVERIF: B 2026-12-06 partial verification; fresh numerical evidence passes; remaining checks SKIPPED and full gate blocked by Wine runtime permissions
+
+Recheck 1 (2026-12-06, base a8dc05a):
+- F2 closed: `cargo test --offline --locked -j 2 --test sverif` gives 7 passed, 0 failed, 0 ignored in 1.62 s; `given_published_coefficients_when_f32_evaluated_then_rounds_once` passes. No `#[ignore]` remains in tests/sverif.rs.
+- Oracle retry: `python3 -I -c "import mpmath"` fails; the sverif virtual environment python with `-I` has mpmath 1.4.1, numpy and scipy. `tools/sverif/fresh_points.py --require-oracle` regenerated the points with no difference from tests/sverif/generated/fresh_points.tsv outside the header comments. No new statement became checkable by this: SKIPPED rows named in F3 need extra cases or upstream files that are not in the repository.
+- F1 stays open (B): PLAN.md line 51 still lists a C ABI and other languages as later (D5.14); D1.6, D3.26 and D5.2 rows are unchanged; PLAN.md is outside this row. README.md and docs/c-api.md now state the kind/status split.
+- F3 stays open (B): SKIPPED rows D1.8, D1.12, D2.4, D2.7, D2.16, D2.23, D2.24, D3.x, D4.x, D5.9-13, D6.x, D7.x keep their reasons. F4: D7.9 stays no; the gate stops at the Wine harness runtime directory. No code was changed.
+
+SVERIF: B 2026-12-06 a8dc05a
