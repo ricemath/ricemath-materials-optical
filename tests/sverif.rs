@@ -529,49 +529,267 @@ fn given_each_d4_property_when_fresh_test_runs_then_it_passes_under_five_seconds
     assert!(start.elapsed().as_secs_f64() < 5.0);
 }
 
-const GO_MAIN: &str = r#"package main
+const GO_MAIN: &str = r##"package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"math"
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 
 	m "m"
 )
 
-func main() {
-	fns := map[string]func(float64) (float64, error){
-		"photon_energy_ev":              m.PhotonEnergyEv[float64],
-		"wavelength_um":                 m.WavelengthUm[float64],
-		"wavenumber_per_cm":             m.WavenumberPerCm[float64],
-		"wavelength_from_wavenumber_um": m.WavelengthFromWavenumberUm[float64],
-		"frequency_thz":                 m.FrequencyThz[float64],
-		"wavelength_from_frequency_um":  m.WavelengthFromFrequencyUm[float64],
+func pairs[T m.Float](a []T) [][2]T {
+	r := make([][2]T, 0, len(a)/2)
+	for i := 0; i+1 < len(a); i += 2 {
+		r = append(r, [2]T{a[i], a[i+1]})
 	}
-	s := bufio.NewScanner(os.Stdin)
-	for s.Scan() {
-		f := strings.Split(s.Text(), "\t")
-		bits, _ := strconv.ParseUint(f[2], 16, 64)
-		v, err := fns[f[0]](math.Float64frombits(bits))
-		got, kind := "", "0"
-		if err != nil {
-			kind = "1"
-			if strings.HasPrefix(err.Error(), "no value") {
-				kind = "2"
-			}
-		} else {
-			got = fmt.Sprintf("%016x", math.Float64bits(v))
+	return r
+}
+
+func triples[T m.Float](a []T) [][3]T {
+	r := make([][3]T, 0, len(a)/3)
+	for i := 0; i+2 < len(a); i += 3 {
+		r = append(r, [3]T{a[i], a[i+1], a[i+2]})
+	}
+	return r
+}
+
+func quads[T m.Float](a []T) [][4]T {
+	r := make([][4]T, 0, len(a)/4)
+	for i := 0; i+3 < len(a); i += 4 {
+		r = append(r, [4]T{a[i], a[i+1], a[i+2], a[i+3]})
+	}
+	return r
+}
+
+func c4[T m.Float](a []T) (c [4]T)   { copy(c[:], a[1:]); return }
+func c6[T m.Float](a []T) (c [6]T)   { copy(c[:], a[1:]); return }
+func c17[T m.Float](a []T) (c [17]T) { copy(c[:], a[1:]); return }
+
+func one[T m.Float](v T, err error) ([]T, error)          { return []T{v}, err }
+func three[T m.Float](v [3]T, err error) ([]T, error)     { return v[:], err }
+func pair[T m.Float](z m.Complex[T], err error) ([]T, error) { return []T{z.Re, z.Im}, err }
+
+func call[T m.Float](name string, a []T) ([]T, error) {
+	switch name {
+	case "cauchy":
+		return one(m.Cauchy(a[0], a[1], pairs(a[2:])))
+	case "conrady":
+		return one(m.Conrady(a[0], a[1], a[2], a[3]))
+	case "herzberger":
+		return one(m.Herzberger(a[0], c6(a)))
+	case "polynomial":
+		return one(m.Polynomial(a[0], a[1], pairs(a[2:])))
+	case "formula4":
+		return one(m.Formula4(a[0], c17(a)))
+	case "gas":
+		return one(m.Gas(a[0], a[1], pairs(a[2:])))
+	case "retro":
+		return one(m.Retro(a[0], c4(a)))
+	case "exotic":
+		return one(m.Exotic(a[0], c6(a)))
+	case "sellmeier":
+		return one(m.Sellmeier(a[0], a[1], pairs(a[2:])))
+	case "sellmeier2":
+		return one(m.Sellmeier2(a[0], a[1], pairs(a[2:])))
+	case "evaluate":
+		return one(m.Evaluate(uint8(a[0]), a[2:], a[1]))
+	case "refractive_index":
+		return one(m.RefractiveIndex(m.NewMaterial(int(a[0])), a[1]))
+	case "absorption_coefficient":
+		return one(m.AbsorptionCoefficient(a[0], a[1]))
+	case "photon_energy_ev":
+		return one(m.PhotonEnergyEv(a[0]))
+	case "wavelength_um":
+		return one(m.WavelengthUm(a[0]))
+	case "group_index":
+		return one(m.GroupIndex(a[0], a[1], a[2]))
+	case "group_velocity_dispersion":
+		return one(m.GroupVelocityDispersion(a[0], a[1]))
+	case "dispersion_parameter":
+		return one(m.DispersionParameter(a[0], a[1]))
+	case "abbe_number":
+		return one(m.AbbeNumber(a[0], a[1], a[2]))
+	case "extinction_coefficient":
+		return one(m.ExtinctionCoefficient(a[0], a[1]))
+	case "wavenumber_per_cm":
+		return one(m.WavenumberPerCm(a[0]))
+	case "wavelength_from_wavenumber_um":
+		return one(m.WavelengthFromWavenumberUm(a[0]))
+	case "frequency_thz":
+		return one(m.FrequencyThz(a[0]))
+	case "wavelength_from_frequency_um":
+		return one(m.WavelengthFromFrequencyUm(a[0]))
+	case "kk_eps1":
+		return one(m.KkEps1(a[0], a[1], pairs(a[2:])))
+	case "sellmeier_derivatives":
+		return three(m.SellmeierDerivatives(a[0], a[1], pairs(a[2:])))
+	case "cauchy_derivatives":
+		return three(m.CauchyDerivatives(a[0], a[1], pairs(a[2:])))
+	case "conrady_derivatives":
+		return three(m.ConradyDerivatives(a[0], a[1], a[2], a[3]))
+	case "herzberger_derivatives":
+		return three(m.HerzbergerDerivatives(a[0], c6(a)))
+	case "polynomial_derivatives":
+		return three(m.PolynomialDerivatives(a[0], a[1], pairs(a[2:])))
+	case "formula4_derivatives":
+		return three(m.Formula4Derivatives(a[0], c17(a)))
+	case "gas_derivatives":
+		return three(m.GasDerivatives(a[0], a[1], pairs(a[2:])))
+	case "retro_derivatives":
+		return three(m.RetroDerivatives(a[0], c4(a)))
+	case "exotic_derivatives":
+		return three(m.ExoticDerivatives(a[0], c6(a)))
+	case "drude":
+		return pair(m.Drude(a[0], a[1], a[2], a[3]))
+	case "lorentz":
+		return pair(m.Lorentz(a[0], a[1], triples(a[2:])))
+	case "drude_lorentz":
+		return pair(m.DrudeLorentz(a[0], a[1], a[2], a[3], triples(a[4:])))
+	case "brendel_bormann":
+		return pair(m.BrendelBormann(a[0], a[1], a[2], a[3], quads(a[4:])))
+	case "nk_from_permittivity":
+		return pair(m.NkFromPermittivity(m.NewComplex(a[0], a[1])))
+	case "permittivity_from_nk":
+		return pair(m.PermittivityFromNk(a[0], a[1]))
+	case "interpolate_nk":
+		return pair(m.InterpolateNk(a[0], triples(a[1:])))
+	case "tauc_lorentz":
+		return pair(m.TaucLorentz(a[0], a[1], a[2], a[3], a[4], a[5]))
+	}
+	panic("unrecognized function " + name)
+}
+
+func replay[T m.Float](f []string) string {
+	var a []T
+	for _, h := range strings.Split(f[2], ",") {
+		bits, _ := strconv.ParseUint(h, 16, 64)
+		a = append(a, T(math.Float64frombits(bits)))
+	}
+	values, err := call(f[0], a)
+	kind, field := "0", "-"
+	var invalid *m.InvalidInputError
+	if errors.As(err, &invalid) {
+		kind, field = "1", invalid.Name
+	} else if errors.Is(err, m.ErrNoValue) {
+		kind = "2"
+	} else if err != nil {
+		panic(err)
+	}
+	got := []string{}
+	if err == nil {
+		for _, v := range values {
+			got = append(got, fmt.Sprintf("%016x", math.Float64bits(float64(v))))
 		}
-		if got != f[3] || kind != f[4] {
-			fmt.Fprintln(os.Stderr, "mismatch", f[0], got, f[3], kind, f[4])
+	}
+	return strings.Join(got, ",") + "\t" + kind + "\t" + field
+}
+
+func unescape(s string) string {
+	return strings.NewReplacer(`\\`, `\`, `\n`, "\n", `\t`, "\t", `\r`, "\r").Replace(s)
+}
+
+func hexes(v []float64) string {
+	out := make([]string, len(v))
+	for i, x := range v {
+		out[i] = fmt.Sprintf("%016x", math.Float64bits(x))
+	}
+	return strings.Join(out, ",")
+}
+
+func exact(name, text string) string {
+	switch name {
+	case "material", "find":
+		var r *m.Material
+		if name == "material" {
+			i, _ := strconv.Atoi(strings.Split(text, ",")[0])
+			r = m.NewMaterial(i)
+		} else {
+			r = m.Find(unescape(text))
+		}
+		if r == nil {
+			return "none"
+		}
+		return "present " + r.Name
+	case "parse_formula":
+		e, err := m.ParseFormula[float64](unescape(text))
+		if err != nil {
+			return "error " + err.Error()
+		}
+		return fmt.Sprintf("%d|%d|%s|%s|%s", e.Formula, e.Count, hexes(e.RangeUm[:]), hexes(e.Coefficients[:]), e.References)
+	case "parse_tabulated":
+		head, rest, _ := strings.Cut(text, ",")
+		n, _ := strconv.Atoi(head)
+		out := make([][3]float64, n)
+		count, err := m.ParseTabulated(unescape(rest), out)
+		if err != nil {
+			return "error " + err.Error()
+		}
+		flat := []float64{}
+		for _, r := range out[:count] {
+			flat = append(flat, r[:]...)
+		}
+		return fmt.Sprintf("%d|%s", count, hexes(flat))
+	}
+	panic("unrecognized exact function " + name)
+}
+
+func check(line string) string {
+	f := strings.Split(line, "\t")
+	var got, want string
+	switch f[1] {
+	case "exact":
+		got, want = exact(f[0], f[2]), f[3]
+	case "f32":
+		got, want = replay[float32](f), strings.Join(f[3:], "\t")
+	default:
+		got, want = replay[float64](f), strings.Join(f[3:], "\t")
+	}
+	if got != want {
+		return fmt.Sprintf("mismatch %s %s: got %q want %q", f[0], f[1], got, want)
+	}
+	return ""
+}
+
+func main() {
+	var lines []string
+	s := bufio.NewScanner(os.Stdin)
+	s.Buffer(make([]byte, 1<<20), 1<<24)
+	for s.Scan() {
+		lines = append(lines, s.Text())
+	}
+	// Two runs over four goroutines: every row must give the same bits each time.
+	var wg sync.WaitGroup
+	bad := make([]string, 8)
+	for w := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := w % 4; i < len(lines); i += 4 {
+				if msg := check(lines[i]); msg != "" && bad[w] == "" {
+					bad[w] = msg
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	for _, msg := range bad {
+		if msg != "" {
+			fmt.Fprintln(os.Stderr, msg)
 			os.Exit(1)
 		}
 	}
+	if len(lines) < 6 {
+		os.Exit(1)
+	}
 }
-"#;
+"##;
 
 const WORKER_NODE: &str = r"
 const fs = await import('node:fs');
@@ -605,27 +823,8 @@ const results = await Promise.all([0,1,2,3].map(() => new Promise((res, rej) => 
 if (results.some(x => x !== 0) || lines.length < 6) process.exit(1);
 ";
 
-#[test]
-fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match_native() {
-    if std::env::var_os("SVERIF_BINDINGS").is_none() {
-        return; // The gate enables this after building the wasm artifact.
-    }
-    let rows = binding_rows::<f64>("f64");
-    let names = [
-        "photon_energy_ev",
-        "wavelength_um",
-        "wavenumber_per_cm",
-        "wavelength_from_wavenumber_um",
-        "frequency_thz",
-        "wavelength_from_frequency_um",
-    ];
-    let kept: Vec<_> = rows
-        .lines()
-        .filter(|l| names.contains(&l.split('\t').next().unwrap()))
-        .collect();
-    let unit = kept.join("\n") + "\n";
-    assert!(unit.lines().count() >= 6);
-    // Go: a temporary module in target/ replaces the Go module by path.
+/// Writes a temporary Go module in target/ that replaces the Go binding module by path.
+fn go_replay(input: &str, success: bool) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif_go");
     std::fs::create_dir_all(&dir).unwrap();
     let root = env!("CARGO_MANIFEST_DIR");
@@ -634,25 +833,53 @@ fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match
         format!("module sverifgo\n\ngo 1.24\n\nrequire m v0.0.0\n\nreplace m => {root}/go\n"),
     )
     .unwrap();
-
     std::fs::write(dir.join("main.go"), GO_MAIN).unwrap();
     let go_dir = dir.to_str().unwrap();
-    let mut mutated = unit.clone();
-    let first = mutated.find("\t0\t").unwrap();
-    mutated.replace_range(first..first + 3, "\t1\t");
-    for (data, success) in [(&unit, true), (&mutated, false)] {
-        binding_process(
-            "sh",
-            &["-c", &format!("cd {go_dir} && GOFLAGS=-mod=mod go run .")],
-            data,
-            success,
-        );
+    binding_process(
+        "sh",
+        &["-c", &format!("cd {go_dir} && GOFLAGS=-mod=mod go run .")],
+        input,
+        success,
+    );
+}
+
+/// The first value row of `rows` with its expected bits changed to a quiet NaN.
+fn mutate_first_value(rows: &str) -> String {
+    let mut lines: Vec<String> = rows.lines().map(str::to_string).collect();
+    let at = lines
+        .iter()
+        .position(|l| l.split('\t').nth(4) == Some("0"))
+        .unwrap();
+    let mut fields: Vec<&str> = lines[at].split('\t').collect();
+    fields[3] = "7ff8000000000000";
+    lines[at] = fields.join("\t");
+    lines.join("\n") + "\n"
+}
+
+#[test]
+fn given_fresh_binding_calls_through_go_when_all_functions_replay_in_both_types_then_bits_match() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the wasm artifact.
     }
+    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
+    let names: std::collections::BTreeSet<_> = rows
+        .lines()
+        .map(|l| {
+            let f: Vec<_> = l.split('\t').collect();
+            (f[0], f[1])
+        })
+        .collect();
+    assert_eq!(names.len(), 84, "42 numerical functions in f64 and f32");
+    let mutated = mutate_first_value(&rows);
+    assert_ne!(mutated, rows);
+    // Go runs every row twice over four goroutines: same bits on both runs.
+    go_replay(&rows, true);
+    go_replay(&mutated, false);
     // Wasm: four worker threads each load a fresh module and replay every row.
     binding_process(
         "node",
         &["--input-type=module", "-e", WORKER_NODE],
-        &unit,
+        &rows,
         true,
     );
     binding_process(
@@ -661,6 +888,147 @@ fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match
         &mutated,
         false,
     );
+}
+
+/// The fresh exact-text rows: function, `exact`, escaped text, native output.
+fn exact_binding_rows() -> String {
+    let mut output = String::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
+        let f: Vec<_> = line.split('\t').collect();
+        if f.first() == Some(&"exact") {
+            let native = exact_call(f[1], f[2]);
+            writeln!(output, "{}\texact\t{}\t{native}", f[1], f[2]).unwrap();
+        }
+    }
+    output
+}
+
+const EXACT_C: &str = r"
+import ctypes, os, re, struct, sys
+c = ctypes
+lib = c.CDLL(os.environ['RICEMATH_MATERIALS_OPTICAL_LIB'])
+P8 = c.POINTER(c.c_uint8)
+class Detail(c.Structure):
+    _fields_ = [('code', c.c_int32), ('set', c.c_uint32), ('expected', c.c_uint64), ('found', c.c_uint64), ('index', c.c_uint64), ('ev', c.c_double), ('fv', c.c_double), ('field', c.c_char * 32), ('reason', c.c_char * 128)]
+class Entry(c.Structure):
+    _fields_ = [('formula', c.c_uint8), ('range_um', c.c_double * 2), ('coefficients', c.c_double * 17), ('count', c.c_size_t), ('references', P8), ('references_len', c.c_size_t)]
+class Material(c.Structure):
+    _fields_ = [('name', P8), ('name_len', c.c_size_t), ('formula', c.c_uint8), ('coefficients', c.POINTER(c.c_double)), ('coefficients_len', c.c_size_t), ('range_um', c.c_double * 2), ('references', P8), ('references_len', c.c_size_t)]
+class Optional(c.Structure):
+    _fields_ = [('value', Material), ('present', c.c_int32)]
+def unescape(s):
+    return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t', 'r': '\r', '\\': '\\'}[m.group(1)], s)
+def hexes(v):
+    return ','.join(struct.pack('>d', x).hex() for x in v)
+def run(name, text):
+    d = Detail()
+    if name in ('material', 'find'):
+        o = Optional()
+        if name == 'material':
+            status = lib.rm_materialsoptical_material(c.c_size_t(int(text.split(',')[0])), c.byref(o), c.byref(d))
+        else:
+            b = unescape(text).encode()
+            status = lib.rm_materialsoptical_find(b, c.c_size_t(len(b)), c.byref(o), c.byref(d))
+        assert status == 0, status
+        return c.string_at(o.value.name, o.value.name_len).decode() if o.present else 'none'
+    if name == 'parse_formula':
+        b = unescape(text).encode()
+        e = Entry()
+        status = lib.rm_materialsoptical_parse_formula(b, c.c_size_t(len(b)), c.byref(e), c.byref(d))
+        assert status == 0, status
+        refs = c.string_at(e.references, e.references_len).decode()
+        return f'{e.formula}|{e.count}|{hexes(e.range_um)}|{hexes(e.coefficients)}|{refs}'
+    cap, rest = text.split(',', 1)
+    b = unescape(rest).encode()
+    out = ((c.c_double * 3) * int(cap))()
+    written = c.c_size_t()
+    status = lib.rm_materialsoptical_parse_tabulated(b, c.c_size_t(len(b)), out, c.c_size_t(int(cap)), c.byref(written), c.byref(d))
+    assert status == 0, status
+    return f'{written.value}|' + hexes([v for row in out[:written.value] for v in row])
+rows = [line.split('\t') for line in sys.stdin.read().splitlines()]
+for name, _, text, expected in rows:
+    actual = run(name, text)
+    assert actual == expected, (name, actual, expected)
+assert len(rows) >= 12
+";
+
+const EXACT_PYTHON: &str = r"
+import re, struct, sys
+import ricemath_materials_optical as api
+def unescape(s):
+    return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t', 'r': '\r', '\\': '\\'}[m.group(1)], s)
+def hexes(v):
+    return ','.join(struct.pack('>d', x).hex() for x in v)
+def run(name, text):
+    if name == 'material':
+        r = api.material(int(text.split(',')[0]))
+        return 'none' if r is None else r.name
+    if name == 'find':
+        r = api.find(unescape(text))
+        return 'none' if r is None else r.name
+    if name == 'parse_formula':
+        e = api.parse_formula(unescape(text))
+        coefficients = list(e.coefficients) + [0.0] * (17 - len(e.coefficients))
+        return f'{e.formula}|{e.count}|{hexes(e.range_um)}|{hexes(coefficients)}|{e.references}'
+    cap, rest = text.split(',', 1)
+    out = [(0.0, 0.0, 0.0)] * int(cap)
+    count = api.parse_tabulated(unescape(rest), out)
+    return f'{count}|' + hexes([v for row in out[:count] for v in row])
+rows = [line.split('\t') for line in sys.stdin.read().splitlines()]
+for name, _, text, expected in rows:
+    actual = run(name, text)
+    assert actual == expected, (name, actual, expected)
+assert len(rows) >= 12
+";
+
+const EXACT_NODE: &str = r"
+const fs = await import('node:fs');
+const assert = await import('node:assert/strict');
+const { load } = await import('./wasm/js/materials-optical.js');
+const m = await load(await WebAssembly.compile(await fs.promises.readFile('target/wasm/ricemath_materials_optical_wasm.wasm')));
+const unescape = s => s.replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t', r: '\r', '\\': '\\' })[c]);
+const encode = v => { const b=Buffer.alloc(8); b.writeDoubleLE(v); return b.readBigUInt64LE().toString(16).padStart(16,'0'); };
+const raw = () => { const ex=m.exports, n=ex.rm_materialsoptical_wasm_result_len(), p=ex.rm_materialsoptical_wasm_result_ptr(); return Array.from(new Float64Array(ex.memory.buffer, p, n)); };
+const rows = fs.readFileSync(0,'utf8').trim().split('\n').map(l => l.split('\t'));
+for (const [name, , text, expected] of rows) {
+  let actual;
+  if (name === 'material' || name === 'find') {
+    const r = name === 'material' ? m.f64.material(Number(text.split(',')[0])) : m.f64.find(unescape(text));
+    actual = r === null ? 'none' : r.name;
+  } else if (name === 'parse_formula') {
+    const e = m.f64.parseFormula(unescape(text));
+    const r = raw();
+    actual = `${e.formula}|${e.count}|${r.slice(1,3).map(encode).join(',')}|${r.slice(3,20).map(encode).join(',')}|${e.reference}`;
+  } else {
+    const comma = text.indexOf(',');
+    const t = m.f64.parseTabulated(Number(text.slice(0, comma)), unescape(text.slice(comma + 1)));
+    actual = `${t.count}|` + t.rows.flatMap(r => [r.lambda, r.n, r.k]).map(encode).join(',');
+  }
+  assert.equal(actual, expected, name);
+}
+assert.ok(rows.length >= 12);
+";
+
+#[test]
+fn given_fresh_binding_calls_of_exact_text_when_replayed_through_c_python_wasm_go_then_outputs_match() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the C and wasm artifacts.
+    }
+    let rows = exact_binding_rows();
+    let functions: std::collections::BTreeSet<_> =
+        rows.lines().map(|l| l.split('\t').next().unwrap()).collect();
+    assert_eq!(
+        functions.into_iter().collect::<Vec<_>>(),
+        ["find", "material", "parse_formula", "parse_tabulated"]
+    );
+    let (first, rest) = rows.split_once('\n').unwrap();
+    let mutated = format!("{first}x\n{rest}");
+    for (data, success) in [(&rows, true), (&mutated, false)] {
+        binding_process("python3", &["-c", EXACT_C], data, success);
+        binding_process("python3", &["-c", EXACT_PYTHON], data, success);
+        binding_process("node", &["--input-type=module", "-e", EXACT_NODE], data, success);
+        go_replay(data, success);
+    }
 }
 
 include!("sverif/boundary_cases.rs");
