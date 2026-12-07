@@ -236,6 +236,8 @@ fn d3_rule(function: &str, slot: usize) -> Option<char> {
     Some(match (base, name) {
         ("tauc_lorentz", "c") | ("group_index", "n") => 'P',
         ("tauc_lorentz", "a") | ("permittivity_from_nk", "n") => 'N',
+        // These coefficient arrays mix rules N and F; their own tests cover them.
+        ("herzberger" | "formula4" | "retro" | "exotic", "c") => return None,
         ("nk_from_permittivity", "eps") if slot == 0 => 'F',
         ("nk_from_permittivity", "eps") => 'N',
         (
@@ -441,7 +443,7 @@ fn d3_cancellation<T: Float>() {
     use ricemath_materials_optical::{group_index, permittivity_from_nk};
     let eps = T::EPSILON.to_f64();
     let tiny = T::MIN_POSITIVE.to_f64();
-    for (k, offset) in [(1.0, 30), (1.0, -30), (1.1, 30), (1.1, 20), (0.7, -20)] {
+    for (k, offset) in [(1.0, 30), (1.0, -30), (1.1, 30), (1.1, 20), (0.7, -20_i32)] {
         let step = 0.5_f64.powi(offset.abs()) * f64::from(offset.signum());
         let (n, kk) = (T::from_f64(k + step), T::from_f64(k));
         let (nf, kf) = (n.to_f64(), kk.to_f64());
