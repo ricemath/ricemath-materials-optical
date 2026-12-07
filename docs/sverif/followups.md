@@ -1,56 +1,80 @@
-KEY_TAIL: SVERIF-FIX-R3-1-D3-BOUNDARY-CASES
-TITLE: Add fresh boundary and validation-order cases for D3
+KEY_TAIL: SVERIF-FIX-R4-1-GO-BIT-IDENTITY
+TITLE: Make the Go binding bit-identical to Rust on fresh points
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3: D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.10, D3.11, D3.13, D3.14, D3.18, D3.21, D3.24. No ignored test is attached. Each statement needs its own cases: first bad argument in signature order for NaN and both infinities, formula4 pole within 2^-25, oscillator resonance offsets 2^-30 and 2^-20 and zero damping, n near k within 2^-30, group-index cancellation. Files it may change: tests/sverif.rs, tests/sverif/boundary_cases.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
-Limits: tests only.
+F3: D4.19, D5.9. No ignored test is attached. On fresh points Go differs from Rust by 1 to 2 ulps for brendel_bormann f64, cauchy_derivatives f64, conrady_derivatives f64 and f32, polynomial_derivatives f64, kk_eps1 f32 and refractive_index f32. The test given_fresh_binding_calls_through_go_when_all_functions_replay_then_bits_or_known_ulps_hold accepts these as known differences. Find the cause (the Go path must call the same core code and pass the same rounded inputs), then remove the known-difference list so that the test asks for equal bits.
+Files it may change: go/, tests/sverif.rs, docs/sverif/report.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each numerical function and each float argument, When the argument is NaN, +inf or -inf and all earlier arguments are valid, Then the error is InvalidInput naming that argument (tests/sverif.rs).
-2. Given formula4 and polynomial inputs with n^2 <= 0 or a pole within 2^-25, When evaluated in f64 and f32, Then the result is NoValue or meets the oracle bound (tests/sverif.rs).
-3. Given drude, lorentz and drude_lorentz at offsets 2^-30 and 2^-20 from a resonance, When evaluated, Then the result meets the oracle bound, and zero damping at the resonance gives NoValue (tests/sverif.rs).
-4. Given permittivity_from_nk with n within 2^-30 of k and group_index with cancellation in n - l dn, When evaluated, Then the result meets the oracle bound (tests/sverif.rs).
-5. Given docs/sverif/report.md, When read, Then each listed D3 row is yes or no with the test name (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+1. Given the fresh rows of all 42 numerical functions, When replayed through Go in f64 and f32, Then the bits and error kinds equal the native values with no known-difference list (tests/sverif.rs::given_fresh_binding_calls_through_go_when_all_functions_replay_then_bits_or_known_ulps_hold).
+2. Given a mutated expectation, When replayed through Go, Then the replay fails (tests/sverif.rs).
+3. Given docs/sverif/report.md, When read, Then D4.19 and D5.9 are yes with the test name (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
 
-KEY_TAIL: SVERIF-FIX-R3-2-D4-PROPERTY-TESTS
-TITLE: Add fresh property tests for D4.1, D4.6, D4.10, D4.15, D4.20
+KEY_TAIL: SVERIF-FIX-R4-2-D4-20-INDEX-RANGE
+TITLE: Settle the glass index range of D4.20 at the infrared band edges
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3: D4.1, D4.6, D4.10, D4.15, D4.20. No ignored test is attached. The present property test covers round trips only; these statements need monotone sweeps of each sellmeier, cauchy and herzberger record, photon energy times wavelength against the scipy.constants value, sellmeier limits, central-difference checks of each *_derivatives function, and the air and glass index ranges of the 13 records. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+F3: D4.20. No ignored test is attached. fused_silica, magnesium_fluoride_ordinary and magnesium_fluoride_extraordinary give n below 1.3 near the infrared edge of their bands (fused_silica n = 1.2996 at 5.567 um). The published coefficients give this value, so the statement range [1.3, 4.0] is too narrow for these records. Write the range from a cited source (or the owner's decision) and make the test check that range with no exception list. Do not change the material data.
+Files it may change: docs/sverif/dod.md, tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each sellmeier, cauchy and herzberger record away from resonance, When n is swept over its band, Then n falls as the wavelength rises (tests/sverif.rs).
-2. Given log-spaced wavelengths, When photon_energy_ev(l) * l is computed, Then it equals hc/e from the generated oracle file within the bound (tests/sverif.rs).
-3. Given each value function with a *_derivatives function, When a central difference is compared with the derivative, Then they agree within the stated bound (tests/sverif.rs).
-4. Given air at 0.5876 um and each glass or crystal record inside its band, When n is evaluated, Then air n is in [1.00027, 1.00029] and each other n is in [1.3, 4.0] (tests/sverif.rs).
-5. Given docs/sverif/report.md, When read, Then D4.1, D4.6, D4.10, D4.15 and D4.20 are yes or no with the test name (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+1. Given air at 0.5876 um, When n is evaluated in f64 and f32, Then n is in [1.00027, 1.00029] (tests/sverif.rs::given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20).
+2. Given each glass or crystal record swept over its full band, When n is evaluated, Then n is inside the range stated in docs/sverif/dod.md D4.20, with no exception list (tests/sverif.rs::given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20).
+3. Given docs/sverif/report.md, When read, Then D4.20 is yes with the test name (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
 
-KEY_TAIL: SVERIF-FIX-R3-3-GO-EXACT-BINDINGS
-TITLE: Extend fresh binding replay to all Go functions and exact text
+KEY_TAIL: SVERIF-FIX-R4-3-BINDING-FIXTURE-AND-FLAT-LENGTH
+TITLE: Replay fixture mutations and wrong flat lengths through each binding
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3: D4.19, D5.9, D5.10, D5.11, D5.12, D5.13. No ignored test is attached. Fresh Go calls cover only the six unit conversions in f64; the other 36 numerical functions, Go f32 and the exact-text functions in every binding are not replayed. Files it may change: tests/sverif.rs, docs/sverif/report.md.
+F3: D5.10, D5.12. No ignored test is attached. The fresh binding tests replay tests/sverif/generated/fresh_points.tsv only: no test replays the three fixture files through each binding with one changed value, and no test sends a flat term, oscillator or table array of wrong length through a binding and checks InvalidInput.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the fresh rows of all 42 numerical functions, When replayed through Go in f64 and f32, Then bits and error kinds equal the native values (tests/sverif.rs).
-2. Given the fresh exact-text rows, When replayed through C, Python, wasm and Go, Then outputs equal the native outputs (tests/sverif.rs).
-3. Given a mutated expectation, When replayed through each binding, Then the replay fails (tests/sverif.rs).
-4. Given docs/sverif/report.md, When read, Then D4.19 and D5.9 to D5.13 are yes or no with the test name (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+1. Given each of the three fixture files with one expected value changed, When replayed through C, Python, wasm and Go, Then each replay fails (tests/sverif.rs).
+2. Given a flat term, oscillator or table array whose length is not a multiple of the row width, When passed through C, Python, wasm and Go, Then the error is InvalidInput naming that argument (tests/sverif.rs).
+3. Given docs/sverif/report.md, When read, Then D5.10 and D5.12 are yes with the test name (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
 
-KEY_TAIL: SVERIF-FIX-R3-4-DOC-AND-TEST-AUDIT
-TITLE: Audit documentation claims and test expectations
+KEY_TAIL: SVERIF-FIX-R4-4-DOC-NUMBER-TYPE-AND-CITATIONS
+TITLE: State the number-type rule and the citation keys in the docs
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3: D6.1, D6.3, D6.6, D6.7, D7.2, D7.3, D7.4, D7.5, D7.7, D7.8. No ignored test is attached. check_fn_docs checks section structure only; the semantic documentation and citation claims and the repository-wide audit of expected values, tolerances, guards and error names are not done. Files it may change: tests/sverif.rs, docs/sverif/report.md.
+F3: D6.3, D6.6. No ignored test is attached. The D45 number-type rule is missing from the docs of interpolate_nk, photon_energy_ev and refractive_index (3 gaps). For 14 spec citations with `read: none`, the citation key is not in the function source or PROVENANCE.md (first: "Rakic" not in src/brendel_bormann.rs). Write only citation keys; never write a locator that was not read.
+Files it may change: src/tabulated.rs, src/optical.rs, src/materials.rs, src/*.rs doc comments only, PROVENANCE.md, docs/sverif/report.md.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the public function docs, When the D6.3 audit runs, Then it reports 0 gaps (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+2. Given each spec citation with `read: none`, When the D6.6 audit runs, Then its key is in the function source or PROVENANCE.md and the audit reports 0 gaps (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+3. Given docs/sverif/report.md, When read, Then D6.3 and D6.6 are yes with `audit: 0 gaps` (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+
+KEY_TAIL: SVERIF-FIX-R4-5-CHANGELOG-AND-ACCURACY-TABLE
+TITLE: List the functions in CHANGELOG.md and align the accuracy table
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+F3: D6.7. No ignored test is attached. The D6.7 audit finds 32 gaps: CHANGELOG.md does not list the public functions (first: abbe_number), and the PLAN.md accuracy table differs from docs/validation-report.json for refractive_index f32.
+Files it may change: CHANGELOG.md, PLAN.md (accuracy table row only), docs/sverif/report.md.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given CHANGELOG.md, When the D6.7 audit runs, Then every public function is listed (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+2. Given the PLAN.md accuracy table and docs/validation-report.json, When compared, Then refractive_index f32 agrees and the audit reports 0 gaps (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+3. Given docs/sverif/report.md, When read, Then D6.7 is yes with `audit: 0 gaps` (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+
+KEY_TAIL: SVERIF-FIX-R4-6-LITERAL-TOLERANCES
+TITLE: Replace wide literal tolerances in limit checks with stated bounds
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+F3: D7.3. No ignored test is attached. The D7.3 audit finds 5 literal tolerances of 1e-6 or wider on limit checks (first: tests/brendel_bormann.rs:106). Replace each with the bound stated in the spec or a derived ulp bound, keeping the expected values from their present independent source.
+Files it may change: tests/brendel_bormann.rs, tests/oscillator.rs, tests/tauc_lorentz.rs, tests/kk_table.rs, tests/sellmeier.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each public function doc, When its stated errors and bounds are compared with its spec file, Then a test in tests/sverif.rs reports no difference (tests/sverif.rs).
-2. Given each test file under tests/, When its expected values are traced, Then none comes from the code under test, and the result is recorded per file in the report (tests/sverif.rs).
-3. Given docs/sverif/report.md, When read, Then D6.1, D6.3, D6.6, D6.7 and D7.2 to D7.8 are yes or no with evidence (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+1. Given each test file under tests/, When the D7.3 audit runs, Then no limit check uses a literal tolerance of 1e-6 or wider and the audit reports 0 gaps (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+2. Given the changed limit checks, When `cargo test --offline` runs, Then they pass in f32 and f64 (tests/brendel_bormann.rs).
+3. Given docs/sverif/report.md, When read, Then D7.3 is yes with `audit: 0 gaps` (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
