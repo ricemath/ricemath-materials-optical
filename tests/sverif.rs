@@ -1,5 +1,6 @@
 //! Release verification: independent fixture evidence, edge checks and documented regressions.
 mod common;
+use core::fmt::Write as _;
 use ricemath_materials_optical::{Error, Float, MATERIALS, photon_energy_ev, refractive_index};
 
 #[test]
@@ -383,7 +384,7 @@ fn binding_rows<T: Float>(precision: &str) -> String {
                 Err(other) => panic!("unexpected error {other:?}"),
             };
             let (h, v) = (hex(&args).join(","), hex(&values).join(","));
-            output += &format!("{}\t{precision}\t{h}\t{v}\t{kind}\t{name}\n", f[1]);
+            writeln!(output, "{}\t{precision}\t{h}\t{v}\t{kind}\t{name}", f[1]).unwrap();
         }
     }
     output
