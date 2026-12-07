@@ -389,7 +389,7 @@ fn readme_distinguishes_records_indices_and_packed_status() -> Result<(), Error>
     let record = lookup(0).expect("first material");
     assert_eq!(named(record.name), Some(record));
     assert!(lookup(MATERIALS.len()).is_none());
-    let midpoint = (record.range_um[0] + record.range_um[1]) * 0.5;
+    let midpoint = f64::midpoint(record.range_um[0], record.range_um[1]);
     assert!(refractive_index(record, midpoint)?.is_finite());
     let readme = include_str!("../README.md");
     for statement in [
