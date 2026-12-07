@@ -774,7 +774,7 @@ fn given_log_spaced_wavelengths_when_energy_times_wavelength_then_equals_hc_over
             (product - hc_e).abs() <= 4.0 * f64::EPSILON * hc_e,
             "f64 at {l}: {product}"
         );
-        let l32 = l as f32;
+        let l32 = <f32 as Float>::from_f64(l);
         let product32 = f64::from(photon_energy_ev(l32).unwrap()) * f64::from(l32);
         assert!(
             (product32 - hc_e).abs() <= 4.0 * f64::from(f32::EPSILON) * hc_e,
@@ -813,8 +813,11 @@ fn given_sellmeier_records_when_lambda_goes_to_limits_then_n_tends_to_sum_d4_10(
             );
         }
         // f32 tends to the same limits.
-        let terms32: Vec<[f32; 2]> = terms.iter().map(|t| [t[0] as f32, t[1] as f32]).collect();
-        let n32 = sellmeier(1e9_f32, a as f32, &terms32).unwrap();
+        let terms32: Vec<[f32; 2]> = terms
+            .iter()
+            .map(|t| t.map(<f32 as Float>::from_f64))
+            .collect();
+        let n32 = sellmeier(1e9_f32, <f32 as Float>::from_f64(a), &terms32).unwrap();
         assert!((f64::from(n32) - far).abs() <= 1e-5 * far);
     }
 }
