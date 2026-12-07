@@ -10,3 +10,5 @@ The full multi-language gate remains active; no additional source edits are need
 Gate passed Rust and no_std checks, then Go staticcheck failed because its default cache is read-only. Retrying the unchanged gate with temporary XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directories under /tmp.
 The unchanged gate retry is still running with writable temporary caches. Focused tests, Clippy, formatting, and whitespace checks are already green; protected documentation changes remain the only unwritten task scope.
 Gate retry remains active; waiting for its final result without modifying checks or numerical implementations.
+Still awaiting the complete gate result; the retry uses the original gate and temporary cache environment only.
+Gate advanced through Excel checks and XLL builds, then Wine failed on read-only /run/user/1000. Retrying unchanged gate with a private temporary XDG_RUNTIME_DIR in addition to writable caches.
