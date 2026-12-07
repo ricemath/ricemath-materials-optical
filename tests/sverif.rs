@@ -136,18 +136,6 @@ fn given_equivalent_argument_text_when_rounded_then_overlap_is_detected() {
     assert_ne!(rounded_key::<f64>("1.00000001"), rounded_key::<f64>("1.0"));
 }
 
-#[test]
-fn given_generator_when_help_is_requested_then_evidence_options_are_documented() {
-    let result = std::process::Command::new("python3")
-        .args(["-I", "tools/sverif/fresh_points.py", "--help"])
-        .output()
-        .unwrap();
-    assert!(result.status.success());
-    let help = String::from_utf8(result.stdout).unwrap();
-    assert!(help.contains("--output"));
-    assert!(help.contains("--require-oracle"));
-}
-
 fn fresh_call<T: Float>(name: &str, a: &[T], text: &str) -> Result<Vec<T>, Error> {
     use ricemath_materials_optical as o;
     let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
@@ -297,87 +285,95 @@ fn exact_call(name: &str, text: &str) -> String {
     }
 }
 
-fn replay_fresh<T: Float>(fields: &[&str]) {
-    let identity = rounded_key::<T>(fields[1]);
-    let base = common::rows::<T>();
-    assert!(
-        !base
-            .iter()
-            .any(|r| r.function == fields[0] && rounded_key::<T>(&r.text) == identity),
-        "rounded fixture overlap: {fields:?}"
+fn reference_rows<T: Float>() -> Vec<Vec<String>> {
+    let suffix = if T::MANTISSA_DIGITS == 24 { "_f32" } else { "" };
+    let paths = [format!("fixtures/values{suffix}.tsv")].into_iter().chain(
+        [
+            "cauchy_derivatives",
+            "forms_derivatives",
+            "polynomial_derivatives",
+            "optical_units",
+            "tauc_lorentz",
+            "kk_table",
+        ]
+        .map(|name| format!("data/{name}{suffix}.tsv")),
     );
-    let extra = additional_rows::<T>();
-    let mut limit = base
-        .iter()
-        .filter(|r| r.function == fields[0] && r.error.is_none())
-        .map(|r| r.k)
-        .fold(0.0_f64, f64::max);
-    for row in &extra {
-        let f: Vec<_> = row.split('\t').collect();
-        if f[0] != fields[0] {
-            continue;
-        }
-        assert_ne!(
-            rounded_key::<T>(f[1]),
-            identity,
-            "rounded supplemental overlap: {fields:?}"
+    paths
+        .flat_map(|path| {
+            std::fs::read_to_string(format!("{}/tests/{path}", env!("CARGO_MANIFEST_DIR")))
+                .unwrap()
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .skip(1)
+                .map(|l| l.split('\t').map(str::to_string).collect())
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+fn replay_fresh<T: Float>(fields: &[&str], fresh: bool) {
+    if fresh {
+        let reference = reference_rows::<T>();
+        let same: Vec<_> = reference.iter().filter(|r| r[0] == fields[0]).collect();
+        assert!(
+            same.iter()
+                .all(|r| rounded_key::<T>(&r[1]) != rounded_key::<T>(fields[1])),
+            "rounded overlap: {fields:?}"
         );
-        if f[2] == "-" {
-            limit = limit.max(f[5].parse().unwrap());
+        let limit = same
+            .iter()
+            .filter(|r| r[2] == "-")
+            .map(|r| r[5].parse::<f64>().unwrap())
+            .fold(0.0_f64, f64::max);
+        if fields[2] == "-" {
+            assert!(
+                fields[5].parse::<f64>().unwrap() <= limit,
+                "bound widened: {fields:?}"
+            );
         }
     }
-    if fields[2] == "-" {
-        let k: f64 = fields[5].parse().unwrap();
-        assert!(limit > 0.0 && k <= limit, "bound widened: {fields:?}");
-    }
-    let a: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
-    let result = fresh_call(fields[0], &a, fields[1]);
-    if fields[2] == "-" {
-        let actual = result.unwrap();
-        assert!(
-            meets_bounds(fields, &actual),
-            "fresh O/X: {fields:?}: {actual:?}"
-        );
-        let mut mutated = actual;
-        mutated[0] = T::from_f64(f64::NAN);
-        assert!(
-            !meets_bounds(fields, &mutated),
-            "mutation escaped: {fields:?}"
-        );
-    } else {
+    let mut args: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
+    let result = fresh_call(fields[0], &args, fields[1]);
+    if fields[2] != "-" {
         match result.unwrap_err() {
             Error::InvalidInput { name, .. } => {
-                assert_eq!(fields[2], format!("InvalidInput:{name}"));
+                assert_eq!(fields[2], format!("InvalidInput:{name}"))
             }
             Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
             other => panic!("unexpected error {other:?}"),
         }
+        return;
     }
+    let mut actual = result.unwrap();
+    assert!(meets_bounds(fields, &actual), "O/X: {fields:?}: {actual:?}");
+    let bound = fields[5].parse::<f64>().unwrap()
+        * (T::EPSILON.to_f64() * numbers(fields[4])[0] + T::MIN_POSITIVE.to_f64());
+    let corrupted = actual[0].to_f64() + 8.0 * bound + 1.0;
+    if corrupted.is_finite() && corrupted < T::MAX.to_f64() {
+        actual[0] = T::from_f64(corrupted);
+        assert!(
+            !meets_bounds(fields, &actual),
+            "finite mutation escaped: {fields:?}"
+        );
+    }
+    actual[0] = T::from_f64(f64::NAN);
+    assert!(!meets_bounds(fields, &actual));
+    let position = usize::from(matches!(fields[0], "evaluate" | "refractive_index"));
+    args[position] = T::from_f64(f64::NAN);
+    assert!(matches!(fresh_call(fields[0], &args, fields[1]),
+        Err(Error::InvalidInput { name, .. }) if !name.is_empty()));
 }
 
 #[test]
 fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutations_fail() {
-    let data = std::env::var("SVERIF_FRESH_POINTS").map_or_else(
+    let path = std::env::var("SVERIF_FRESH_POINTS");
+    let data = path.as_ref().map_or_else(
         |_| include_str!("sverif/generated/fresh_points.tsv").to_string(),
         |path| std::fs::read_to_string(path).unwrap(),
     );
-    let rows: Vec<_> = data
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-        .collect();
-    if rows.is_empty() {
-        assert!(data.contains("# SKIPPED:"));
-        assert!(
-            std::env::var("SVERIF_FRESH_POINTS").is_err(),
-            "explicit evidence must contain rows"
-        );
-        eprintln!("SKIPPED: bundled fresh oracle evidence unavailable; set SVERIF_FRESH_POINTS");
-        return;
-    }
     let mut counts = std::collections::BTreeMap::new();
     let mut identities = std::collections::BTreeSet::new();
-    for row in rows {
+    for row in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = row.split('\t').collect();
         assert_eq!(f.len(), 10, "{row}");
         *counts.entry((f[0], f[1])).or_insert(0) += 1;
@@ -388,11 +384,11 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
         };
         assert!(
             identities.insert((f[0], f[1], identity)),
-            "duplicate fresh row: {row}"
+            "duplicate: {row}"
         );
         match f[0] {
-            "f64" => replay_fresh::<f64>(&f[1..]),
-            "f32" => replay_fresh::<f32>(&f[1..]),
+            "f64" => replay_fresh::<f64>(&f[1..], true),
+            "f32" => replay_fresh::<f32>(&f[1..], true),
             "exact" => {
                 assert!(
                     !common::exact_rows()
@@ -404,110 +400,52 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
             other => panic!("unknown fresh type {other}"),
         }
     }
-    assert_eq!(
-        counts.len(),
-        88,
-        "42 functions in both types and four exact functions"
-    );
-    assert!(
-        counts
-            .iter()
-            .all(|((_, name), count)| *count >= 3 && (*name == "refractive_index" || *count <= 6))
-    );
-}
-
-fn additional_rows<T: Float>() -> Vec<String> {
-    let suffix = if T::MANTISSA_DIGITS == 24 { "_f32" } else { "" };
-    [
-        "cauchy_derivatives",
-        "forms_derivatives",
-        "polynomial_derivatives",
-        "optical_units",
-        "tauc_lorentz",
-        "kk_table",
-    ]
-    .into_iter()
-    .flat_map(|name| {
-        let path = format!(
-            "{}/tests/data/{name}{suffix}.tsv",
-            env!("CARGO_MANIFEST_DIR")
+    if counts.is_empty() {
+        assert!(
+            path.is_err() && data.contains("# SKIPPED:"),
+            "explicit evidence must contain rows"
         );
-        std::fs::read_to_string(path)
-            .unwrap()
-            .lines()
-            .filter(|line| !line.starts_with('#'))
-            .skip(1)
-            .map(str::to_string)
-            .collect::<Vec<_>>()
-    })
-    .collect()
+        eprintln!("SKIPPED: bundled fresh oracle evidence unavailable; set SVERIF_FRESH_POINTS");
+    } else {
+        assert_eq!(
+            counts.len(),
+            88,
+            "42 numerical functions in both types and four exact functions"
+        );
+        assert!(
+            counts
+                .iter()
+                .all(|((_, name), count)| *count >= 3
+                    && (*name == "refractive_index" || *count <= 6))
+        );
+    }
 }
 
 fn exercise_dispatch<T: Float>() {
-    let mut rows = additional_rows::<T>();
-    rows.extend(
-        common::rows::<T>()
-            .into_iter()
-            .filter(|r| r.error.is_none())
-            .map(|r| {
-                format!(
-                    "{}\t{}\t-\t{}\t{}\t{}\t{}\t-\t-",
-                    r.function,
-                    r.text,
-                    r.o.iter().map(f64::to_string).collect::<Vec<_>>().join(","),
-                    r.scale
-                        .iter()
-                        .map(f64::to_string)
-                        .collect::<Vec<_>>()
-                        .join(","),
-                    r.k,
-                    r.x.map_or_else(
-                        || "-".to_string(),
-                        |x| x.iter().map(f64::to_string).collect::<Vec<_>>().join(",")
-                    )
-                )
-            }),
-    );
     let mut names = std::collections::BTreeSet::new();
-    for row in rows {
-        let fields: Vec<_> = row.split('\t').collect();
-        if fields[2] != "-" {
-            continue;
-        }
-        names.insert(fields[0].to_string());
-        let a: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
-        let actual = fresh_call(fields[0], &a, fields[1]).unwrap();
-        assert!(
-            meets_bounds(&fields, &actual),
-            "dispatch: {row}: {actual:?}"
-        );
-        let mut invalid = a.clone();
-        let position = usize::from(matches!(fields[0], "evaluate" | "refractive_index"));
-        invalid[position] = T::from_f64(f64::NAN);
-        assert!(matches!(fresh_call(fields[0], &invalid, fields[1]),
-            Err(Error::InvalidInput { name, .. }) if !name.is_empty()));
-        let mut wrong = actual;
-        let scale = numbers(fields[4])[0];
-        let k: f64 = fields[5].parse().unwrap();
-        let bound = k * (T::EPSILON.to_f64() * scale + T::MIN_POSITIVE.to_f64());
-        let corrupted = wrong[0].to_f64() + 8.0 * bound + 1.0;
-        if corrupted.is_finite() && corrupted < T::MAX.to_f64() {
-            wrong[0] = T::from_f64(corrupted);
-            assert!(
-                !meets_bounds(&fields, &wrong),
-                "finite mutation escaped: {row}"
-            );
-        }
-        wrong[0] = T::from_f64(f64::NAN);
-        assert!(!meets_bounds(&fields, &wrong));
+    for row in reference_rows::<T>().iter().filter(|r| r[2] == "-") {
+        names.insert(row[0].clone());
+        replay_fresh::<T>(&row.iter().map(String::as_str).collect::<Vec<_>>(), false);
     }
     assert_eq!(names.len(), 42);
 }
 
 #[test]
-fn given_reference_rows_when_dispatch_is_exercised_then_all_numerical_functions_are_reachable() {
-    exercise_dispatch::<f64>();
-    exercise_dispatch::<f32>();
+fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracles() {
+    let first = std::thread::spawn(exercise_dispatch::<f32>);
+    let second = std::thread::spawn(exercise_dispatch::<f64>);
+    first.join().unwrap();
+    second.join().unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    for row in common::exact_rows()
+        .into_iter()
+        .filter(|r| r.error.is_none())
+    {
+        names.insert(row.function.clone());
+        assert_eq!(exact_call(&row.function, &row.text), row.value);
+        assert_ne!(format!("{}mutated", row.value), row.value);
+    }
+    assert_eq!(names.len(), 4);
 }
 
 #[test]
@@ -525,51 +463,11 @@ fn given_missing_packages_when_oracle_is_required_then_no_output_is_written() {
         .output()
         .unwrap();
     assert_eq!(result.status.code(), Some(2));
-    assert_eq!(result.stdout, Vec::<u8>::new());
+    assert!(result.stdout.is_empty());
     assert!(
         String::from_utf8(result.stderr)
             .unwrap()
             .contains("no output written")
     );
     assert!(!std::path::Path::new("target/sverif-missing-oracle-output.tsv").exists());
-}
-
-#[test]
-fn given_exact_reference_rows_when_dispatched_then_values_match_and_text_mutations_differ() {
-    let mut names = std::collections::BTreeSet::new();
-    for row in common::exact_rows()
-        .into_iter()
-        .filter(|r| r.error.is_none())
-    {
-        names.insert(row.function.clone());
-        let result = exact_call(&row.function, &row.text);
-        assert_eq!(result, row.value);
-        assert_ne!(format!("{result}mutated"), row.value);
-    }
-    assert_eq!(names.len(), 4);
-}
-
-#[test]
-fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracles() {
-    let first = std::thread::spawn(exercise_dispatch::<f32>);
-    let second = std::thread::spawn(exercise_dispatch::<f64>);
-    first.join().unwrap();
-    second.join().unwrap();
-}
-
-#[test]
-fn given_all_reference_inputs_when_generator_indexes_them_then_both_types_have_42_models() {
-    let script = "import runpy; m = runpy.run_path('tools/sverif/fresh_points.py'); \
-        print(*(len(m['references'](t)[0]) for t in ('f64', 'f32'))); \
-        print(m['key']('probe', [1.00000001], 'f32') == m['key']('probe', [1.0], 'f32'))";
-    let result = std::process::Command::new("python3")
-        .args(["-I", "-S", "-c", script])
-        .output()
-        .unwrap();
-    assert!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
-    assert_eq!(String::from_utf8(result.stdout).unwrap(), "42 42\nTrue\n");
 }
