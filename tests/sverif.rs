@@ -306,7 +306,7 @@ fn replay_fresh<T: Float>(fields: &[&str], fresh: bool) {
     if fields[2] != "-" {
         match result.unwrap_err() {
             Error::InvalidInput { name, .. } => {
-                assert_eq!(fields[2], format!("InvalidInput:{name}"))
+                assert_eq!(fields[2], format!("InvalidInput:{name}"));
             }
             Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
             other => panic!("unexpected error {other:?}"),
