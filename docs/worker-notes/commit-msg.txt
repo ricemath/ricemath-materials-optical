@@ -1,6 +1,0 @@
-python/pyo3: smaller conversion layer to fit the size budget
-
-convert.rs keeps five generic helpers; the argument and result kinds are
-expanded inline by macros in functions.rs. Behaviour is unchanged.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
