@@ -664,3 +664,207 @@ fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match
 }
 
 include!("sverif/boundary_cases.rs");
+
+/// The f64 rows of the generated fresh-point file for `function` with no error:
+/// the arguments and the route X value.
+fn fresh_f64_rows(function: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|f| f.len() > 7 && f[0] == "f64" && f[1] == function && f[3] == "-")
+        .map(|f| (numbers(f[2]), numbers(f[7])))
+        .collect()
+}
+
+/// Log-spaced wavelengths from `lo` to `hi` (both inside), `count` points.
+fn log_band(lo: f64, hi: f64, count: u32) -> Vec<f64> {
+    (0..count)
+        .map(|i| lo * (hi / lo).powf(f64::from(i) / f64::from(count - 1)))
+        .map(|l| l.clamp(lo, hi))
+        .collect()
+}
+
+fn assert_falls<T: Float>(label: &str, band: &[f64], n: impl Fn(T) -> T) {
+    let values: Vec<f64> = band.iter().map(|&l| n(T::from_f64(l)).to_f64()).collect();
+    for (i, pair) in values.windows(2).enumerate() {
+        assert!(
+            pair[1] < pair[0],
+            "{label}: n({}) = {} is not below n({}) = {}",
+            band[i + 1],
+            pair[1],
+            band[i],
+            pair[0]
+        );
+    }
+}
+
+#[test]
+fn given_sellmeier_cauchy_herzberger_records_when_swept_then_n_falls_d4_1() {
+    use ricemath_materials_optical as o;
+    // The 13 records (formulas 1, 2 and 6) over their bands, away from resonance.
+    for record in &MATERIALS {
+        let band = log_band(record.range_um[0], record.range_um[1], 400);
+        assert_falls::<f64>(record.name, &band, |l| refractive_index(record, l).unwrap());
+        let band32 = log_band(record.range_um[0] * 1.001, record.range_um[1] * 0.999, 40);
+        assert_falls::<f32>(record.name, &band32, |l| refractive_index(record, l).unwrap());
+    }
+    // The generated sellmeier, sellmeier2, cauchy and herzberger coefficient sets, swept from
+    // their first valid fresh wavelength to 4 um (below every resonance of these sets).
+    for name in ["sellmeier", "sellmeier2", "cauchy", "herzberger"] {
+        let rows = fresh_f64_rows(name);
+        assert!(!rows.is_empty(), "{name}");
+        let start = rows.iter().map(|r| r.0[0]).fold(f64::INFINITY, f64::min);
+        let band = log_band(start, 4.0, 400);
+        for (args, _) in &rows {
+            assert_falls::<f64>(name, &band, |l| {
+                let mut a = args.clone();
+                a[0] = l;
+                fresh_call(name, &a, "").unwrap()[0]
+            });
+        }
+    }
+    // Monotone outside the band edges is not claimed; one cross-check for the direct API.
+    let silica = &MATERIALS[0];
+    let a = silica.coefficients[0];
+    let terms = common::rows_of::<f64, 2>(&silica.coefficients[1..]);
+    assert!(o::sellmeier(0.5, a, &terms).unwrap() > o::sellmeier(1.5, a, &terms).unwrap());
+}
+
+#[test]
+fn given_log_spaced_wavelengths_when_energy_times_wavelength_then_equals_hc_over_e_d4_6() {
+    // hc/e from route X (scipy.constants) of the generated file: x * lambda of each row.
+    let rows = fresh_f64_rows("photon_energy_ev");
+    assert!(rows.len() >= 3);
+    let products: Vec<f64> = rows.iter().map(|(a, x)| a[0] * x[0]).collect();
+    let hc_e = products[0];
+    for &p in &products {
+        assert!((p - hc_e).abs() <= 4.0 * f64::EPSILON * hc_e, "{p} vs {hc_e}");
+    }
+    // The physical value is about 1.2398 eV um.
+    assert!((1.2398..1.2399).contains(&hc_e));
+    for l in log_band(1e-3, 1e4, 500) {
+        let product = photon_energy_ev(l).unwrap() * l;
+        assert!(
+            (product - hc_e).abs() <= 4.0 * f64::EPSILON * hc_e,
+            "f64 at {l}: {product}"
+        );
+        let l32 = l as f32;
+        let product32 = f64::from(photon_energy_ev(l32).unwrap()) * f64::from(l32);
+        assert!(
+            (product32 - hc_e).abs() <= 4.0 * f64::from(f32::EPSILON) * hc_e,
+            "f32 at {l32}: {product32}"
+        );
+    }
+}
+
+#[test]
+fn given_sellmeier_records_when_lambda_goes_to_limits_then_n_tends_to_sum_d4_10() {
+    use ricemath_materials_optical::sellmeier;
+    let mut sets: Vec<Vec<f64>> = MATERIALS
+        .iter()
+        .filter(|r| r.formula == 1)
+        .map(|r| r.coefficients.to_vec())
+        .collect();
+    sets.extend(fresh_f64_rows("sellmeier").into_iter().map(|(a, _)| a[1..].to_vec()));
+    assert!(sets.len() > 10);
+    for c in &sets {
+        let a = c[0];
+        let terms = common::rows_of::<f64, 2>(&c[1..]);
+        let sum_b: f64 = terms.iter().map(|t| t[0]).sum();
+        // A term with c = 0 keeps b at every wavelength.
+        let zero_c: f64 = terms.iter().filter(|t| t[1] == 0.0).map(|t| t[0]).sum();
+        let far = (1.0 + a + sum_b).sqrt();
+        let near = (1.0 + a + zero_c).sqrt();
+        for (l, limit) in [(1e5, far), (1e7, far), (1e-5, near), (1e-7, near)] {
+            let n = sellmeier(l, a, &terms).unwrap();
+            assert!((n - limit).abs() <= 1e-8 * limit, "{c:?} at {l}: {n} vs {limit}");
+        }
+        // f32 tends to the same limits.
+        let terms32: Vec<[f32; 2]> = terms.iter().map(|t| [t[0] as f32, t[1] as f32]).collect();
+        let n32 = sellmeier(1e5_f32, a as f32, &terms32).unwrap();
+        assert!((f64::from(n32) - far).abs() <= 1e-5 * far);
+    }
+}
+
+fn central_difference_check<T: Float>(name: &str, args: &[f64], d1_tol: f64, d2_tol: f64) {
+    let value = name.trim_end_matches("_derivatives");
+    let l = args[0];
+    let at = |x: f64| -> f64 {
+        let mut a: Vec<T> = args.iter().map(|&v| T::from_f64(v)).collect();
+        a[0] = T::from_f64(x);
+        fresh_call(value, &a, "").unwrap()[0].to_f64()
+    };
+    let t_args: Vec<T> = args.iter().map(|&v| T::from_f64(v)).collect();
+    let d: Vec<f64> = fresh_call(name, &t_args, "")
+        .unwrap()
+        .iter()
+        .map(|v| v.to_f64())
+        .collect();
+    let lt = t_args[0].to_f64();
+    assert_eq!(d[0].to_bits(), at(lt).to_bits(), "{name} n at {l}");
+    let h1 = if T::EPSILON.to_f64() > 1e-10 { 3e-3 } else { 1e-5 } * lt;
+    let h2 = if T::EPSILON.to_f64() > 1e-10 { 3e-2 } else { 1e-3 } * lt;
+    let (p1, m1) = (lt + h1, lt - h1);
+    let cd1 = (at(p1) - at(m1)) / (p1 - m1);
+    let cd2 = (at(lt + h2) - 2.0 * at(lt) + at(lt - h2)) / (h2 * h2);
+    let s1 = d[1].abs().max(d[0].abs());
+    let s2 = d[2].abs().max(d[0].abs());
+    assert!((cd1 - d[1]).abs() <= d1_tol * s1, "{name} d1 at {l}: {cd1} vs {}", d[1]);
+    assert!((cd2 - d[2]).abs() <= d2_tol * s2, "{name} d2 at {l}: {cd2} vs {}", d[2]);
+}
+
+#[test]
+fn given_each_derivatives_function_when_central_difference_then_agrees_d4_15() {
+    let start = std::time::Instant::now();
+    let names = [
+        "sellmeier_derivatives",
+        "cauchy_derivatives",
+        "conrady_derivatives",
+        "herzberger_derivatives",
+        "polynomial_derivatives",
+        "formula4_derivatives",
+        "gas_derivatives",
+        "retro_derivatives",
+        "exotic_derivatives",
+    ];
+    for name in names {
+        // Generated points away from a pole: the first derivative is not huge there.
+        let rows: Vec<_> = fresh_f64_rows(name)
+            .into_iter()
+            .filter(|(_, x)| x[1].abs() < 1e3)
+            .collect();
+        assert!(rows.len() >= 3, "{name}");
+        for (args, _) in &rows {
+            // Also step through the band to 4 times the generated wavelength.
+            for k in [1.0, 1.7, 2.9, 4.0] {
+                let mut a = args.clone();
+                a[0] *= k;
+                central_difference_check::<f64>(name, &a, 1e-7, 1e-4);
+                central_difference_check::<f32>(name, &a, 1e-2, 5e-2);
+            }
+        }
+    }
+    assert!(start.elapsed().as_secs_f64() < 5.0);
+}
+
+#[test]
+fn given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20() {
+    let air: Vec<_> = MATERIALS
+        .iter()
+        .filter(|r| r.name.starts_with("air"))
+        .collect();
+    assert_eq!(air.len(), 2);
+    for record in &air {
+        let n: f64 = refractive_index(record, 0.5876).unwrap();
+        assert!((1.00027..=1.00029).contains(&n), "{} {n}", record.name);
+        let n32: f32 = refractive_index(record, 0.5876_f32).unwrap();
+        assert!((1.000_27..=1.000_29).contains(&n32), "{} {n32}", record.name);
+    }
+    for record in MATERIALS.iter().filter(|r| !r.name.starts_with("air")) {
+        for l in log_band(record.range_um[0], record.range_um[1], 300) {
+            let n: f64 = refractive_index(record, l).unwrap();
+            assert!((1.3..=4.0).contains(&n), "{} at {l}: {n}", record.name);
+        }
+    }
+}
