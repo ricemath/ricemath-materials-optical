@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-import pytest
 import pyrmmaterialsoptical as api
+import pytest
 from pyrmmaterialsoptical import _functions
 
 VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"

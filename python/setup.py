@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -35,8 +34,9 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH: install Rust to build the C library"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)
+        # The repository root manifest: cargo writes to the workspace target/ from any folder.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn([cargo, "build", "--release", "--locked", "-p", CRATE, "--manifest-path", manifest])
         target = os.environ.get("CARGO_BUILD_TARGET", "")
         release = ROOT / "target" / target / "release" if target else ROOT / "target/release"
         library = release / library_name()

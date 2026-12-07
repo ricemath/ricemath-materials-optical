@@ -6,8 +6,8 @@ import struct
 import unittest
 from pathlib import Path
 
-import pytest
 import pyrmmaterialsoptical as api
+import pytest
 from pyrmmaterialsoptical import _functions
 
 ROOT = Path(__file__).resolve().parents[2]

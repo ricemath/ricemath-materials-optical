@@ -12,8 +12,8 @@ import unittest
 from itertools import chain
 from pathlib import Path
 
-import pytest
 import pyrmmaterialsoptical as api
+import pytest
 from pyrmmaterialsoptical import _functions
 
 ROOT = Path(__file__).resolve().parents[2]

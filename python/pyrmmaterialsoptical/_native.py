@@ -81,10 +81,7 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / name
     default = here.parents[1] / "target/release" / name
     configured = os.environ.get("RICEMATH_MATERIALS_OPTICAL_LIB")
-    if configured:
-        path = Path(configured)
-    else:
-        path = bundled if bundled.is_file() else default
+    path = Path(configured) if configured else bundled if bundled.is_file() else default
     if not path.is_file():
         message = f"RICEMATH_MATERIALS_OPTICAL_LIB={configured!r}; "
         message += f"wheel library={bundled}; repository library={default}"
