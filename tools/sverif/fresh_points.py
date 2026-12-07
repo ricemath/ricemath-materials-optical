@@ -152,7 +152,7 @@ def float_rows(gen: ModuleType, ty: str) -> list[str]:
             raise ValueError(msg)
         if name in special:
             module = special[name]
-            module.CASES = fresh
+            module.CASES[:] = fresh
             data = module.generate(gen.TYPES[ty][0], str(datetime.now(UTC).date()))
             output.extend(
                 line for line in data.splitlines() if not line.startswith(("#", "function"))
