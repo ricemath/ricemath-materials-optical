@@ -228,6 +228,9 @@ test -s target/wasm/example-expected.txt
 node wasm/js/example.mjs target/wasm/ricemath_materials_optical_wasm.wasm > target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
+step "fresh independent verification through C/Python and WebAssembly bindings"
+SVERIF_BINDINGS=1 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" cargo test --offline --locked $J --test sverif given_fresh_binding_calls
+
 step "Python: ruff check and ruff format --check (python/)"
 # tools/lint/ruff.toml selects ALL and lists the ignores. CLI --select ALL re-enables ignored INP001.
 ruff check --config tools/lint/ruff.toml python
@@ -283,7 +286,8 @@ cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_materials_optical_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_materialsoptical_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+# Package-build tests require their temporary output to be outside the checkout.
+TMPDIR=/tmp RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
