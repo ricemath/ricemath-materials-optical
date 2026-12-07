@@ -8,3 +8,4 @@ Focused documentation tests pass (21 tests, 0.03 s), and focused Clippy passes a
 Final formatting and whitespace checks pass. Waiting for the complete gate; will preserve the planned allowed paths and record an owner question for the protected PLAN.md/source-comment portion of F1.
 The full multi-language gate remains active; no additional source edits are needed within the authorized paths. README policy distinguishes the known separate computation finding without changing numerical behavior.
 Gate passed Rust and no_std checks, then Go staticcheck failed because its default cache is read-only. Retrying the unchanged gate with temporary XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directories under /tmp.
+The unchanged gate retry is still running with writable temporary caches. Focused tests, Clippy, formatting, and whitespace checks are already green; protected documentation changes remain the only unwritten task scope.
