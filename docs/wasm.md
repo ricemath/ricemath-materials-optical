@@ -118,11 +118,13 @@ Function 43 uses a built-in index (absent: invalid `material`). Indices are exac
 
 ## JavaScript wrapper
 
-The files are in `wasm/js/`: `materials-optical.js` (ES module for Node 22 and browsers, JSDoc types, no import, no network), `materials-optical.d.ts` (hand-written declarations) and `package.json` (`@ricemath/materials-optical`, private, no dependency). The wrapper computes nothing: every number comes from the module.
+The files are in `wasm/js/`: `materials-optical.js` (ES module for Node 22 and browsers, JSDoc types, no static import), `materials-optical.d.ts` (hand-written declarations), `README.md` and `package.json` (npm package `@ricemath/materials-optical`, no dependency). The wrapper computes nothing: every number comes from the module.
+
+`wasm/build-npm.sh` builds the module for `wasm32-unknown-unknown` and copies it as `wasm/js/materials-optical.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the copied files are git-ignored. `node --test wasm/tests/package.mjs` packs the package with `npm pack`, installs the tarball offline into a temporary folder and checks `load()` and `load(bytes)` against the recorded fixture results. `.github/workflows/npm.yml` publishes the package on a `npm-v*` tag with npm trusted publishing (OIDC, no token).
 
 ### Exports
 
-`STATUS` is a frozen object: the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5) and `BAD_CALL` 100. `MaterialsOpticalError` is the error class. `load(source)` is async; `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. `load` returns exactly `version`, `exports` (the raw module exports), `functionNames` (the names of the module, in function-number order), `f64` and `f32`. The wrapper finds a function number by its name in `functionNames`; it has no table of numbers.
+`STATUS` is a frozen object: the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5) and `BAD_CALL` 100. `MaterialsOpticalError` is the error class. `load(source)` is async; `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. With no argument, `load()` loads the `materials-optical.wasm` file next to the `.js` file (`new URL(..., import.meta.url)`: Node reads the file, a browser fetches it). `load` returns exactly `version`, `exports` (the raw module exports), `functionNames` (the names of the module, in function-number order), `f64` and `f32`. The wrapper finds a function number by its name in `functionNames`; it has no table of numbers.
 
 ### Precision objects
 
@@ -199,8 +201,8 @@ missing function coverage, duplicate cases and an incorrect final count, prints 
 differences, and checks three named members against `call` in both precisions. These checks prove
 equal native and WebAssembly bits on the fixture inputs. They do not extend the oracle accuracy
 claims beyond those inputs. The types check compares runtime value exports with declarations,
-checks every `Functions` member against the loaded precision object, and verifies the package is
-private with no dependencies.
+checks every `Functions` member against the loaded precision object, and verifies the package has
+no `private` key and no dependencies.
 
 ## Example
 
