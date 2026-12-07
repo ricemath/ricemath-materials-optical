@@ -83,7 +83,6 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
 }
 
 #[test]
-#[ignore = "SVERIF F2: published coefficients are rounded before f32 evaluation"]
 fn given_published_coefficients_when_f32_evaluated_then_rounds_once() {
     for record in &MATERIALS {
         for lambda in [0.271_f32, 0.537, 1.731, 3.193] {
