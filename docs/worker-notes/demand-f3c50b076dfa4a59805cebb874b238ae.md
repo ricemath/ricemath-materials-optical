@@ -12,3 +12,4 @@ Plan: find the file, fix import order lint-only, run ruff + focused pytest + gat
 - pyo3 error position now counts C slots (ptr+len for values/rows) like the C library; rerunning gate
 - 2026-12-07T21:46:29Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-f3c50b076dfa4a59805cebb874b238ae.md, python/pyo3/src/functions.rs, python/pyrmmaterialsoptical.egg-info/SOURCES.txt, python/pyrmmaterialsoptical/__init__.py.
 - 2026-12-07T21:47:29Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-f3c50b076dfa4a59805cebb874b238ae.md, python/pyo3/src/functions.rs, python/pyrmmaterialsoptical.egg-info/SOURCES.txt, python/pyrmmaterialsoptical/__init__.py.
+- gate exits 0 with GATE GREEN; done
