@@ -4,3 +4,4 @@ Task: MATOPT-SVERIF-FIX-R3-4 doc and test audit.
 Plan: read AGENTS.md, tests/sverif.rs and docs/sverif/report.md; add Rust tests in tests/sverif.rs that compare public fn docs (errors, bounds) to spec files, and trace test expected values; check report verdicts.
 Why: definition_of_done names tests in tests/sverif.rs.
 - 06:43 added audit helpers to tests/sverif.rs; cargo not on PATH, locating it
+- 06:44 probe shows D6.1 clean, D6.3/D6.6/D6.7 gaps; fixing citation key then writing verdict tests
