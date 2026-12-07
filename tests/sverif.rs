@@ -766,24 +766,28 @@ func main() {
 	}
 	// Two runs over four goroutines: every row must give the same bits each time.
 	var wg sync.WaitGroup
-	bad := make([]string, 8)
+	bad := make([][]string, 8)
 	for w := range 8 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for i := w % 4; i < len(lines); i += 4 {
-				if msg := check(lines[i]); msg != "" && bad[w] == "" {
-					bad[w] = msg
+				if msg := check(lines[i]); msg != "" {
+					bad[w] = append(bad[w], msg)
 				}
 			}
 		}()
 	}
 	wg.Wait()
-	for _, msg := range bad {
-		if msg != "" {
+	failed := false
+	for _, msgs := range bad[:4] {
+		for _, msg := range msgs {
 			fmt.Fprintln(os.Stderr, msg)
-			os.Exit(1)
+			failed = true
 		}
+	}
+	if failed {
+		os.Exit(1)
 	}
 	if len(lines) < 6 {
 		os.Exit(1)
