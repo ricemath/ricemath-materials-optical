@@ -13,4 +13,5 @@ Keep pyo3 at the pinned =0.27.1 that part (a) locked (the offline gate builds wi
   core Material has 'static fields, so a Python record needs a design choice (no leak, no unsafe).
 - __init__.py: pyo3 first, ctypes for names pyo3 lacks; BACKEND attribute; parity test python/tests/test_bdd_pyo3_parity.py.
 - direct pytest call was refused by the permission layer; running tools/gate.sh instead.
+- gate 1 failed at lint standard v1 (noqa forbidden): removed noqa (importlib, narrow except, monkeypatch import test); ruff clean; gate rerun.
 - 2026-12-07T21:19:52Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-6e3fb1a8a7f54396a254003f6cd5dedf.md.

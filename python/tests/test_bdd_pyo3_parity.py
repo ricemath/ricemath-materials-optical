@@ -93,8 +93,9 @@ def default_arguments(name: str, parameters: str) -> tuple:
 def test_public_names_and_signatures_are_equal(native: ModuleType) -> None:
     """Scenario 'public names and signatures are equal'."""
     for name in FORMS:
-        ours, theirs = inspect.signature(getattr(native, name)), inspect.signature(
-            getattr(_functions, name)
+        ours, theirs = (
+            inspect.signature(getattr(native, name)),
+            inspect.signature(getattr(_functions, name)),
         )
         assert list(ours.parameters) == list(theirs.parameters), name
         for a, b in zip(ours.parameters.values(), theirs.parameters.values(), strict=True):
@@ -130,7 +131,7 @@ def test_buffer_protocol_input(native: ModuleType) -> None:
     for code, suffix in (("d", ""), ("f", "_f32")):
         c = array.array(code, COEFFICIENTS)
         for name in ("herzberger", "exotic_derivatives"):
-            theirs, ours = getattr(_functions, name + suffix)(0.5, c), None
+            theirs = getattr(_functions, name + suffix)(0.5, c)
             ours = getattr(native, name + suffix)(0.5, memoryview(c))
             assert same(theirs, ours)
             assert same(theirs, getattr(native, name + suffix)(0.5, c))
