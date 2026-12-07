@@ -224,22 +224,16 @@ fn meets_bounds<T: Float>(fields: &[&str], got: &[T]) -> bool {
 fn exact_call(name: &str, text: &str) -> String {
     use ricemath_materials_optical as o;
     match name {
-        "material" => o::material(common::index(text)).map_or_else(
-            || "none".to_string(),
-            |m| {
-                format!(
-                    "{}|{}|{}|{}|{}",
-                    m.name,
-                    m.formula,
-                    common::hex(m.coefficients),
-                    common::hex(&m.range_um),
-                    m.references
-                )
-            },
-        ),
-        "find" => o::find(&common::unescape(text))
-            .and_then(|m| MATERIALS.iter().position(|record| record == m))
-            .map_or_else(|| "none".to_string(), |i| i.to_string()),
+        "material" | "find" => {
+            // The generator supplies fresh out-of-range indices and absent names.
+            let absent = if name == "material" {
+                o::material(common::index(text)).is_none()
+            } else {
+                o::find(&common::unescape(text)).is_none()
+            };
+            assert!(absent, "unexpected lookup result: {text}");
+            "none".to_string()
+        }
         "parse_formula" => {
             let source = common::unescape(text);
             let e = o::parse_formula::<f64>(&source).unwrap();
