@@ -439,3 +439,123 @@ fn given_each_numeric_argument_when_nonfinite_then_invalid_and_extremes_do_not_p
     nonfinite_arguments::<f64>();
     nonfinite_arguments::<f32>();
 }
+
+fn binding_rows<T: Float>(precision: &str) -> String {
+    let mut output = String::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.first() != Some(&precision) {
+            continue;
+        }
+        let base: Vec<_> = numbers(fields[2]).into_iter().map(T::from_f64).collect();
+        let position = usize::from(matches!(fields[1], "evaluate" | "refractive_index"));
+        let mut invalid = base.clone();
+        invalid[position] = T::from_f64(f64::NAN);
+        let mut pole = base.clone();
+        pole[position] = T::ZERO;
+        for args in [base, invalid, pole] {
+            let result = fresh_call(fields[1], &args, fields[2]);
+            let (values, kind, name) = match result {
+                Ok(values) => (values, 0, "-"),
+                Err(Error::InvalidInput { name, .. }) => (Vec::new(), 1, name),
+                Err(Error::NoValue { .. }) => (Vec::new(), 2, "-"),
+                Err(other) => panic!("unexpected error {other:?}"),
+            };
+            let hex = |values: &[T]| {
+                values
+                    .iter()
+                    .map(|v| format!("{:016x}", v.to_f64().to_bits()))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            };
+            output.push_str(&format!(
+                "{}\t{precision}\t{}\t{}\t{kind}\t{name}\n",
+                fields[1],
+                hex(&args),
+                hex(&values)
+            ));
+        }
+    }
+    output
+}
+
+fn binding_process(program: &str, args: &[&str], input: &str) {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let owned = input.to_string();
+    let writer = std::thread::spawn(move || stdin.write_all(owned.as_bytes()).unwrap());
+    let result = child.wait_with_output().unwrap();
+    writer.join().unwrap();
+    assert!(
+        result.status.success(),
+        "{program}: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+#[test]
+fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the C and wasm artifacts.
+    }
+    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
+    assert!(!rows.is_empty());
+    let node = r"
+const fs = await import('node:fs');
+const assert = await import('node:assert/strict');
+const { load, MaterialsOpticalError } = await import('./wasm/js/materials-optical.js');
+const m = await load(await fs.promises.readFile('target/wasm/ricemath_materials_optical_wasm.wasm'));
+const decode = h => { const b=Buffer.alloc(8); b.writeBigUInt64LE(BigInt('0x'+h)); return b.readDoubleLE(); };
+const encode = v => { const b=Buffer.alloc(8); b.writeDoubleLE(v); return b.readBigUInt64LE().toString(16).padStart(16,'0'); };
+let count=0;
+for (const line of fs.readFileSync(0,'utf8').trim().split('\n')) {
+ const [name,type,args,expected,kind,field]=line.split('\t');
+ let actual='', code=0;
+ try {
+   m[type].call(name,args.split(',').map(decode));
+   const ex=m.exports, n=ex.rm_materialsoptical_wasm_result_len(), p=ex.rm_materialsoptical_wasm_result_ptr();
+   const view=new DataView(ex.memory.buffer);
+   actual=Array.from({length:n},(_,i)=>encode(view.getFloat64(p+i*8,true))).join(',');
+ } catch(e) { assert.ok(e instanceof MaterialsOpticalError); code=e.status%256; }
+ assert.equal(code,Number(kind),name);
+ assert.equal(actual,expected,name);
+ if (!code) assert.notEqual(actual+'mutated',expected,name);
+ count++;
+}
+assert.ok(count>500);
+";
+    let python = r"
+import concurrent.futures, importlib.util, struct, sys
+import ricemath_materials_optical as api
+spec=importlib.util.spec_from_file_location('replay','python/tests/test_replay.py')
+r=importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
+rows=[line.split('\t') for line in sys.stdin.read().splitlines()]
+def compare(row):
+    name,ty,args,expected,kind,field=row
+    suffix='_f32' if ty=='f32' else ''
+    values=r.arguments(name,args,suffix)
+    try:
+        result=getattr(api,name+suffix)(*values)
+    except api.MaterialsOpticalError as e:
+        assert e.status%256==int(kind), (name,e.status,kind)
+        assert e.name==('' if field=='-' else field), (name,e.name,field)
+        return
+    assert int(kind)==0, (name,kind)
+    actual=','.join(struct.pack('>d',v).hex() for v in r.flatten(name,values,result))
+    assert actual==expected, (name,ty,actual,expected)
+    assert actual+'mutated'!=expected
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    list(pool.map(compare,rows))
+assert len(rows)>500
+";
+    binding_process("node", &["--input-type=module", "-e", node], &rows);
+    binding_process("python3", &["-c", python], &rows);
+}
