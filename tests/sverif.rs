@@ -80,6 +80,22 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
         );
         assert!(!fields[3].trim().is_empty(), "missing evidence: {line}");
     }
+    // D4.1, D4.6, D4.10, D4.15 and D4.20 have a verdict and name an existing fresh test.
+    let source = include_str!("sverif.rs");
+    for id in ["D4.1", "D4.6", "D4.10", "D4.15", "D4.20"] {
+        let line = report
+            .lines()
+            .find(|s| s.starts_with(&format!("| {id} |")))
+            .unwrap();
+        let fields: Vec<_> = line.split('|').collect();
+        assert!(matches!(fields[2].trim(), "yes" | "no"), "{line}");
+        let test = fields[3]
+            .trim()
+            .strip_prefix("tests/sverif.rs::")
+            .and_then(|rest| rest.split(':').next())
+            .unwrap_or_else(|| panic!("no test name: {line}"));
+        assert!(source.contains(&format!("fn {test}()")), "{id}: {test}");
+    }
     assert!(report.lines().last().unwrap().starts_with("SVERIF: "));
 }
 
@@ -711,7 +727,9 @@ fn given_sellmeier_cauchy_herzberger_records_when_swept_then_n_falls_d4_1() {
         let band = log_band(record.range_um[0], record.range_um[1], 400);
         assert_falls::<f64>(record.name, &band, |l| refractive_index(record, l).unwrap());
         let band32 = log_band(record.range_um[0] * 1.001, record.range_um[1] * 0.999, 40);
-        assert_falls::<f32>(record.name, &band32, |l| refractive_index(record, l).unwrap());
+        assert_falls::<f32>(record.name, &band32, |l| {
+            refractive_index(record, l).unwrap()
+        });
     }
     // The generated sellmeier, sellmeier2, cauchy and herzberger coefficient sets, swept from
     // their first valid fresh wavelength to 4 um (below every resonance of these sets).
@@ -743,7 +761,10 @@ fn given_log_spaced_wavelengths_when_energy_times_wavelength_then_equals_hc_over
     let products: Vec<f64> = rows.iter().map(|(a, x)| a[0] * x[0]).collect();
     let hc_e = products[0];
     for &p in &products {
-        assert!((p - hc_e).abs() <= 4.0 * f64::EPSILON * hc_e, "{p} vs {hc_e}");
+        assert!(
+            (p - hc_e).abs() <= 4.0 * f64::EPSILON * hc_e,
+            "{p} vs {hc_e}"
+        );
     }
     // The physical value is about 1.2398 eV um.
     assert!((1.2398..1.2399).contains(&hc_e));
@@ -770,7 +791,11 @@ fn given_sellmeier_records_when_lambda_goes_to_limits_then_n_tends_to_sum_d4_10(
         .filter(|r| r.formula == 1)
         .map(|r| r.coefficients.to_vec())
         .collect();
-    sets.extend(fresh_f64_rows("sellmeier").into_iter().map(|(a, _)| a[1..].to_vec()));
+    sets.extend(
+        fresh_f64_rows("sellmeier")
+            .into_iter()
+            .map(|(a, _)| a[1..].to_vec()),
+    );
     assert!(sets.len() > 10);
     for c in &sets {
         let a = c[0];
@@ -782,7 +807,10 @@ fn given_sellmeier_records_when_lambda_goes_to_limits_then_n_tends_to_sum_d4_10(
         let near = (1.0 + a + zero_c).sqrt();
         for (l, limit) in [(1e9, far), (1e11, far), (1e-6, near), (1e-8, near)] {
             let n = sellmeier(l, a, &terms).unwrap();
-            assert!((n - limit).abs() <= 1e-9 * limit, "{c:?} at {l}: {n} vs {limit}");
+            assert!(
+                (n - limit).abs() <= 1e-9 * limit,
+                "{c:?} at {l}: {n} vs {limit}"
+            );
         }
         // f32 tends to the same limits.
         let terms32: Vec<[f32; 2]> = terms.iter().map(|t| [t[0] as f32, t[1] as f32]).collect();
@@ -807,7 +835,11 @@ fn central_difference_check<T: Float>(name: &str, args: &[f64], d1_tol: f64, d2_
         .collect();
     let lt = t_args[0].to_f64();
     assert_eq!(d[0].to_bits(), at(lt).to_bits(), "{name} n at {l}");
-    let h = if T::EPSILON.to_f64() > 1e-10 { 1e-2 } else { 1e-4 } * lt;
+    let h = if T::EPSILON.to_f64() > 1e-10 {
+        1e-2
+    } else {
+        1e-4
+    } * lt;
     // Central differences at h and h/2, combined by Richardson extrapolation (error O(h^4)).
     let first = |h: f64| (at(lt + h) - at(lt - h)) / (2.0 * h);
     let second = |h: f64| (at(lt + h) - 2.0 * at(lt) + at(lt - h)) / (h * h);
@@ -815,13 +847,25 @@ fn central_difference_check<T: Float>(name: &str, args: &[f64], d1_tol: f64, d2_
     let cd2 = (4.0 * second(h / 2.0) - second(h)) / 3.0;
     if d2_tol.is_infinite() {
         let s1 = d[1].abs().max(d[0].abs());
-        assert!((cd1 - d[1]).abs() <= d1_tol * s1, "{name} d1 at {l}: {cd1} vs {}", d[1]);
+        assert!(
+            (cd1 - d[1]).abs() <= d1_tol * s1,
+            "{name} d1 at {l}: {cd1} vs {}",
+            d[1]
+        );
         return;
     }
     let s1 = d[1].abs().max(d[0].abs());
     let s2 = d[2].abs().max(d[0].abs());
-    assert!((cd1 - d[1]).abs() <= d1_tol * s1, "{name} d1 at {l}: {cd1} vs {}", d[1]);
-    assert!((cd2 - d[2]).abs() <= d2_tol * s2, "{name} d2 at {l}: {cd2} vs {}", d[2]);
+    assert!(
+        (cd1 - d[1]).abs() <= d1_tol * s1,
+        "{name} d1 at {l}: {cd1} vs {}",
+        d[1]
+    );
+    assert!(
+        (cd2 - d[2]).abs() <= d2_tol * s2,
+        "{name} d2 at {l}: {cd2} vs {}",
+        d[2]
+    );
 }
 
 #[test]
@@ -870,7 +914,11 @@ fn given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d
         let n: f64 = refractive_index(record, 0.5876).unwrap();
         assert!((1.00027..=1.00029).contains(&n), "{} {n}", record.name);
         let n32: f32 = refractive_index(record, 0.5876_f32).unwrap();
-        assert!((1.000_27..=1.000_29).contains(&n32), "{} {n32}", record.name);
+        assert!(
+            (1.000_27..=1.000_29).contains(&n32),
+            "{} {n32}",
+            record.name
+        );
     }
     let mut below = Vec::new();
     for record in MATERIALS.iter().filter(|r| !r.name.starts_with("air")) {
