@@ -1,9 +1,4 @@
-"""Generate fresh O/S/X verification rows without changing the reference fixtures.
-
-By default print to stdout. Use --output only for an authorized evidence destination.
---require-oracle fails before writing when the numerical environment is incomplete.
-Upstream optics-library code is never imported or executed.
-"""
+"""Generate fresh O/S/X evidence to stdout, or --output; never execute upstream optics code."""
 
 from __future__ import annotations
 
@@ -177,8 +172,6 @@ def main() -> None:
         "# O/S/X: repository oracle definitions; upstream optics code never executed.",
         "# Bounds unchanged from reference rows; inputs compared after IEEE rounding.",
     ]
-    if args.upstream_src:
-        lines.append("# SKIPPED: upstream execution prohibited by AGENTS.md.")
     if missing:
         lines.append(f"# SKIPPED: missing packages {', '.join(missing)}; no fresh oracle rows.")
     lines.append(COLUMNS)
