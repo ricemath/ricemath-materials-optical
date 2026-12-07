@@ -473,3 +473,54 @@ fn given_cancellation_in_permittivity_and_group_index_when_evaluated_then_bound_
     d3_cancellation::<f64>();
     d3_cancellation::<f32>();
 }
+
+// D3.10, D3.11, D3.14: sellmeier without a resonance, herzberger and gas near their poles.
+fn d3_forms<T: Float>() -> bool {
+    use ricemath_materials_optical::{gas, herzberger, sellmeier};
+    let t = T::from_f64;
+    for lambda in [t(5e-4), t(1.25)] {
+        let plain = sellmeier(lambda, t(1.25), &[]).unwrap().to_f64();
+        assert!(d3_close::<T>(plain, 2.25_f64.sqrt(), 1.5), "no term {plain}");
+        let flat = sellmeier(lambda, t(1.25), &[[t(1.0), t(0.0)]]).unwrap().to_f64();
+        assert!(d3_close::<T>(flat, 3.25_f64.sqrt(), 2.0), "c = 0 {flat}");
+    }
+    // Herzberger: n = 1.5 + 0.001 / (lambda^2 - 0.028); the reference denominator is error free.
+    let pole = t(0.028).to_f64();
+    let coefficients = [t(1.5), t(0.001), T::ZERO, T::ZERO, T::ZERO, T::ZERO];
+    for offset in [0.5_f64.powi(20), -0.5_f64.powi(20)] {
+        let lambda = t(0.028_f64.sqrt() * (1.0 + offset));
+        let l = lambda.to_f64();
+        let (p, e) = two_product(l, l);
+        let n = 1.5 + 0.001 / ((p - pole) + e);
+        let got = herzberger(lambda, &coefficients).unwrap().to_f64();
+        assert!(d3_close::<T>(got, n, 1.5 + n.abs()), "herzberger {offset:e} {got} {n}");
+    }
+    // At the pole: search the floats next to sqrt(0.028) for lambda^2 = 0.028 without error.
+    let mut at_pole = false;
+    let mut lambda = t(0.028_f64.sqrt() * (1.0 - 8.0 * T::EPSILON.to_f64()));
+    for _ in 0..64 {
+        let l = lambda.to_f64();
+        let (p, e) = two_product(l, l);
+        if (p - pole) + e == 0.0 {
+            let got = herzberger(lambda, &coefficients);
+            assert!(matches!(got, Err(Error::NoValue { .. })), "herzberger at the pole {l}");
+            at_pole = true;
+        }
+        lambda = t(l * (1.0 + T::EPSILON.to_f64() / 2.0));
+    }
+    // Gas: n = 1 + b / (c - lambda^-2) with lambda = 2; c = 1/4 is the pole.
+    assert!(matches!(gas(t(2.0), T::ZERO, &[[t(1e-8), t(0.25)]]), Err(Error::NoValue { .. })));
+    for offset in [0.5_f64.powi(20), -0.5_f64.powi(20)] {
+        let (b, c) = (t(1e-8), t(0.25 + offset));
+        let n = 1.0 + b.to_f64() / (c.to_f64() - 0.25);
+        let got = gas(t(2.0), T::ZERO, &[[b, c]]).unwrap().to_f64();
+        assert!(d3_close::<T>(got, n, 1.0 + (n - 1.0).abs()), "gas {offset:e}");
+    }
+    at_pole
+}
+
+#[test]
+fn given_sellmeier_herzberger_and_gas_boundaries_when_evaluated_then_spec_holds() {
+    let found = (d3_forms::<f64>(), d3_forms::<f32>());
+    std::eprintln!("herzberger exact pole found: f64 {}, f32 {}", found.0, found.1);
+}
