@@ -686,6 +686,11 @@ fn repo_files(dir: &str, ext: &str) -> Vec<String> {
     names
 }
 
+/// True when `text` contains one of `needles`.
+fn has(text: &str, needles: &[&str]) -> bool {
+    needles.iter().any(|n| text.contains(n))
+}
+
 /// Each spec file as `(path, text)`.
 fn specs() -> Vec<(String, String)> {
     let paths = repo_files("spec", ".yaml");
@@ -709,11 +714,9 @@ fn list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
 
 /// The trimmed indented lines below the top-level `key` line.
 fn section<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
-    let below = text.lines().skip_while(|l| !l.starts_with(key)).skip(1);
-    below
-        .take_while(|l| l.starts_with(' '))
-        .map(str::trim)
-        .collect()
+    let below = text.lines().skip_while(|l| !l.starts_with(key));
+    let body = below.skip(1).take_while(|l| l.starts_with(' '));
+    body.map(str::trim).collect()
 }
 
 /// `file:line: text` for each trimmed non-comment line of `files` that `hit` accepts.
@@ -730,14 +733,17 @@ fn scan(files: &[String], hit: impl Fn(&str) -> bool) -> Vec<String> {
     out
 }
 
+/// True when `line` starts `fn name<` or `fn name(` after `prefix`.
+fn defines(line: &str, prefix: &str, name: &str) -> bool {
+    let rest = line.strip_prefix(prefix).and_then(|r| r.strip_prefix(name));
+    rest.is_some_and(|r| r.starts_with(['<', '(']))
+}
+
 /// The `///` doc block above `pub fn name` in `src/<module>.rs`, or `None` when absent.
 fn fn_doc(module: &str, name: &str) -> Option<String> {
     let text = repo_text(&format!("src/{module}.rs"));
     let lines: Vec<&str> = text.lines().map(str::trim_start).collect();
-    let (lt, paren) = (format!("pub fn {name}<"), format!("pub fn {name}("));
-    let at = lines
-        .iter()
-        .position(|l| l.starts_with(&lt) || l.starts_with(&paren))?;
+    let at = lines.iter().position(|l| defines(l, "pub fn ", name))?;
     let above = lines[..at].iter().rev();
     let block = above.take_while(|l| l.starts_with("///") || l.starts_with("#["));
     let mut doc: Vec<&str> = block.filter_map(|l| l.strip_prefix("///")).collect();
@@ -751,9 +757,8 @@ fn signature_args(signature: &str) -> Vec<&str> {
     let inner = rest.rsplit_once(") ->").or_else(|| rest.rsplit_once(')'));
     let pairs = inner.map_or("", |(a, _)| a).split(',');
     let names = pairs.filter_map(|a| a.split_once(": ").map(|(n, _)| n.trim()));
-    names
-        .filter(|n| !n.is_empty() && n.chars().all(|c| c.is_alphanumeric() || c == '_'))
-        .collect()
+    let ident = |n: &&str| n.chars().all(|c| c.is_alphanumeric() || c == '_');
+    names.filter(|n| !n.is_empty()).filter(ident).collect()
 }
 
 /// D6.1: differences between the errors and bounds of each spec and the doc of its functions.
@@ -762,61 +767,44 @@ fn doc_spec_differences() -> Vec<String> {
     for (path, text) in specs() {
         let (module, note) = (field(&text, "module:"), field(&text, "range_note:"));
         let joined = section(&text, "signatures:").join(" ");
-        let signatures: Vec<&str> = joined.split("pub fn ").collect();
+        let lower = note.to_lowercase();
+        let names_no_value = has(&lower, &["novalue", "nonfinite"]);
         for name in list(&text, "functions:") {
             let Some(own) = fn_doc(module, name) else {
-                out.push(format!(
-                    "{path}: no doc for pub fn {name} in src/{module}.rs"
-                ));
+                out.push(format!("{path}: no doc for {name}"));
                 continue;
             };
             // A derivative doc delegates its rules and errors to its base function by link.
-            let base = own
-                .split("errors of [`")
-                .nth(1)
-                .and_then(|r| r.split_once('`'));
+            let link = own.split("errors of [`").nth(1);
+            let base = link.and_then(|r| r.split_once('`'));
             let doc = match base.and_then(|(b, _)| fn_doc(module, b)) {
                 Some(base_doc) => format!("{own}\n{base_doc}"),
                 None => own,
             };
-            let (lt, paren) = (format!("{name}<"), format!("{name}("));
-            let found = signatures
-                .iter()
-                .find(|s| s.starts_with(&lt) || s.starts_with(&paren));
-            let Some(signature) = found.map(|s| format!("pub fn {}", s.trim())) else {
+            let Some(signature) = joined.split("pub fn ").find(|s| defines(s, "", name)) else {
                 out.push(format!("{path}: no signature for {name}"));
                 continue;
             };
             let fallible = signature.contains("Result<");
-            let lower = note.to_lowercase();
-            let names_no_value = lower.contains("novalue") || lower.contains("nonfinite");
             let mut gaps = Vec::new();
             if fallible != doc.contains("# Errors") {
-                gaps.push(format!(
-                    "Result={fallible} but # Errors section={}",
-                    !fallible
-                ));
+                gaps.push(format!("Result={fallible} vs # Errors"));
             }
             if fallible && !doc.contains("InvalidInput") {
-                gaps.push("doc does not name InvalidInput".to_owned());
+                gaps.push("lacks InvalidInput".to_owned());
             }
             if fallible && names_no_value && !doc.contains("NoValue") {
-                gaps.push("spec names NoValue, doc does not".to_owned());
+                gaps.push("lacks NoValue".to_owned());
             }
             for variant in doc.split("Error::").skip(1) {
-                let v: String = variant
-                    .chars()
-                    .take_while(char::is_ascii_alphanumeric)
-                    .collect();
-                if !matches!(v.as_str(), "InvalidInput" | "NoValue") {
-                    gaps.push(format!("doc names unknown Error::{v}"));
+                let v = variant.split(|c: char| !c.is_ascii_alphanumeric()).next();
+                if !matches!(v, Some("InvalidInput" | "NoValue")) {
+                    gaps.push(format!("unknown Error::{v:?}"));
                 }
             }
-            for arg in signature_args(&signature) {
+            for arg in signature_args(signature) {
                 if fallible && !doc.contains(arg) && !note.contains(arg) {
-                    gaps.push(format!(
-                        "argument {arg} has a bound in neither doc nor spec"
-                    ));
+                    gaps.push(format!("argument {arg} has no bound"));
                 }
             }
             out.extend(gaps.iter().map(|g| format!("{path}: {name} {g}")));
@@ -828,23 +816,23 @@ fn doc_spec_differences() -> Vec<String> {
 /// D6.3: the number-type rule (D45) in the doc of one function per class.
 fn number_type_rule_gaps() -> Vec<String> {
     let mut out = Vec::new();
-    let classes = [
+    let rule = ["f32", "number type", "caller"];
+    for (module, name) in [
         ("sellmeier", "sellmeier"),
         ("tabulated", "interpolate_nk"),
         ("optical", "photon_energy_ev"),
         ("materials", "refractive_index"),
-    ];
-    for (module, name) in classes {
-        let doc = fn_doc(module, name).unwrap_or_default();
-        if !(doc.contains("f32") || doc.contains("number type") || doc.contains("caller")) {
-            out.push(format!(
-                "src/{module}.rs: {name} doc states no number-type rule"
-            ));
+    ] {
+        if !has(&fn_doc(module, name).unwrap_or_default(), &rule) {
+            out.push(format!("src/{module}.rs: {name} has no type rule"));
         }
     }
-    let rule = |l: &str| l.starts_with("//") && (l.contains("f32") || l.contains("number type"));
-    if !repo_text("src/complex.rs").lines().any(rule) {
-        out.push("src/complex.rs: Complex doc states no number-type rule".to_owned());
+    let complex = repo_text("src/complex.rs");
+    if !complex
+        .lines()
+        .any(|l| l.starts_with("//") && has(l, &rule[..2]))
+    {
+        out.push("src/complex.rs: Complex has no type rule".to_owned());
     }
     out
 }
@@ -862,11 +850,7 @@ fn citation_gaps() -> Vec<String> {
                 continue;
             };
             let source = source.trim().trim_matches('"');
-            let at = |k: usize| {
-                lines
-                    .get(i + k)
-                    .map_or(String::new(), |l| l.replace('"', ""))
-            };
+            let at = |k: usize| lines.get(i + k).unwrap_or(&"").replace('"', "");
             let (locator, read) = (at(1), at(2));
             if read == "read: none" && locator != "locator: missing" {
                 out.push(format!("{path}: {locator} with {read}"));
@@ -877,10 +861,10 @@ fn citation_gaps() -> Vec<String> {
             let five = |w: &&str| w.chars().filter(char::is_ascii_alphabetic).count() >= 5;
             let key = words.find(five).unwrap_or(source);
             if !source_text.contains(key) {
-                out.push(format!("{path}: citation {key:?} not in src/{module}.rs"));
+                out.push(format!("{path}: {key:?} not in src/{module}.rs"));
             }
             if !provenance.contains(key) {
-                out.push(format!("{path}: citation {key:?} not in PROVENANCE.md"));
+                out.push(format!("{path}: {key:?} not in PROVENANCE.md"));
             }
         }
     }
@@ -890,39 +874,29 @@ fn citation_gaps() -> Vec<String> {
 /// D6.7: PLAN.md accuracy table, README and CHANGELOG against docs/validation-report.json.
 fn accuracy_table_gaps() -> Vec<String> {
     let plan = repo_text("PLAN.md");
-    let lists = [
-        ("README.md", repo_text("README.md")),
-        ("CHANGELOG.md", repo_text("CHANGELOG.md")),
-    ];
+    let lists = ["README.md", "CHANGELOG.md"].map(|f| (f, repo_text(f)));
     let mut out = Vec::new();
     for line in repo_text("docs/validation-report.json").lines() {
         let get = |key: &str| {
             let rest = line.split(&format!("\"{key}\":")).nth(1).unwrap_or("");
-            rest.split([',', '}'])
-                .next()
-                .unwrap_or("")
-                .trim_matches('"')
-                .to_owned()
+            let value = rest.split([',', '}']).next().unwrap_or("");
+            value.trim_matches('"').to_owned()
         };
         let (name, ty, worst) = (get("function"), get("type"), get("worst"));
         if name.is_empty() {
             continue;
         }
-        let column = ["f64", "f32"]
-            .iter()
-            .position(|t| *t == ty)
-            .map_or(4, |p| p + 2);
+        let column = ["f64", "f32"].iter().position(|t| *t == ty).map(|p| p + 2);
         let numeric = |v: &str| v.parse::<f64>().ok();
-        let cell = |r: &str| r.split('|').nth(column).map(str::trim).and_then(numeric);
+        let cell = |r: &str, c: usize| r.split('|').nth(c).map(str::trim).and_then(numeric);
         let row = format!("| `{name}` |");
         let mut rows = plan.lines().filter(|l| l.starts_with(&row));
-        if column < 4 && !rows.any(|r| cell(r) == numeric(&worst)) {
-            out.push(format!(
-                "PLAN.md accuracy table: {name} {ty} is not {worst}"
-            ));
+        if column.is_some_and(|c| !rows.any(|r| cell(r, c) == numeric(&worst))) {
+            out.push(format!("PLAN.md: {name} {ty} is not {worst}"));
         }
+        let names = [format!("`{name}`"), format!("{name}(")];
         for (file, text) in &lists {
-            if !text.contains(&format!("`{name}`")) && !text.contains(&format!("{name}(")) {
+            if !names.iter().any(|n| text.contains(n)) {
                 out.push(format!("{file}: {name} not listed"));
             }
         }
@@ -937,33 +911,25 @@ fn accuracy_table_gaps() -> Vec<String> {
 /// replayed against the independent fixtures (route O) in tests/materials.rs.
 fn expected_from_crate() -> Vec<String> {
     let specs = specs();
-    let functions: Vec<&str> = specs
-        .iter()
-        .flat_map(|(_, t)| list(t, "functions:"))
-        .collect();
+    let functions = specs.iter().flat_map(|(_, t)| list(t, "functions:"));
+    let mut functions: Vec<&str> = functions.collect();
+    functions.sort_unstable();
+    functions.dedup();
     let mut out = Vec::new();
     for file in repo_files("tests", ".rs") {
         let text = repo_text(&file);
         let lines: Vec<&str> = text.lines().map(str::trim).collect();
         for (i, t) in lines.iter().enumerate() {
-            if !["let expected", "let want", "let reference"]
-                .iter()
-                .any(|p| t.starts_with(p))
-            {
+            let starts = ["let expected", "let want", "let reference"];
+            if !starts.iter().any(|p| t.starts_with(p)) {
                 continue;
             }
-            let next = if t.ends_with(';') {
-                ""
-            } else {
-                lines.get(i + 1).unwrap_or(&"")
-            };
-            let binding = format!("{t} {next}");
+            let next = lines.get(i + 1).filter(|_| !t.ends_with(';'));
+            let binding = format!("{t} {}", next.unwrap_or(&""));
             let rhs = binding.split_once('=').map_or("", |(_, r)| r);
-            let mut called: Vec<&str> = functions.clone();
-            called.retain(|f| rhs.contains(&format!("{f}(")) || rhs.contains(&format!("{f}::<")));
-            called.dedup();
-            for f in called {
-                if !(file == "tests/sverif.rs" && f == "refractive_index") {
+            for f in &functions {
+                let calls = has(rhs, &[&format!("{f}("), &format!("{f}::<")]);
+                if calls && !(file == "tests/sverif.rs" && *f == "refractive_index") {
                     out.push(format!("{file}:{}: expected value from {f}", i + 1));
                 }
             }
@@ -976,35 +942,31 @@ fn expected_from_crate() -> Vec<String> {
 /// A finite-difference check carries truncation error; it is route P, not a fixture bound.
 fn wide_tolerances() -> Vec<String> {
     scan(&repo_files("tests", ".rs"), |t| {
-        let wide = ["1e-6", "1e-5", "1e-4", "1e-3", "1e-2"]
-            .iter()
-            .any(|w| t.contains(w));
-        let difference = t.contains("(plus - ") || t.contains("+ minus)");
-        wide && !difference && (t.contains("abs()") || t.contains("tol"))
+        let wide = has(t, &["1e-6", "1e-5", "1e-4", "1e-3", "1e-2"]);
+        let difference = has(t, &["(plus - ", "+ minus)"]);
+        wide && !difference && has(t, &["abs()", "tol"])
     })
 }
 
 /// D7.4: `#[ignore]` without a reason, `#[allow(` or `noqa` in sources and tests.
 fn lint_switch_offs() -> Vec<String> {
-    let dirs = [
+    let mut files = Vec::new();
+    for dir in [
         "src",
         "tests",
         "capi/src",
         "wasm/src",
         "tools/lint",
         "tools/oracle",
-    ];
-    let files: Vec<String> = dirs.iter().flat_map(|d| repo_files(d, ".py")).collect();
-    let files = [
-        files,
-        dirs.iter().flat_map(|d| repo_files(d, ".rs")).collect(),
-    ]
-    .concat();
+    ] {
+        files.extend(repo_files(dir, ".rs"));
+        files.extend(repo_files(dir, ".py"));
+    }
     scan(&files, |t| {
-        let quoted = t.contains("\"#[") || t.contains("'#[");
         let ignore = t.starts_with("#[ignore") && !t.contains("= \"");
         let allow = t.starts_with("#[allow(") || t.starts_with("#![allow(");
-        !quoted && (ignore || allow || t.contains(concat!("# no", "qa")))
+        let noqa = t.contains(concat!("# no", "qa"));
+        !has(t, &["\"#[", "'#["]) && (ignore || allow || noqa)
     })
 }
 
@@ -1016,18 +978,16 @@ fn type_coverage_gaps() -> Vec<String> {
         if !(types.contains("f32") && types.contains("f64")) {
             out.push(format!("{path}: types {types}"));
         }
-        let mut tests: Vec<&str> = text
-            .lines()
-            .filter_map(|l| l.trim().strip_prefix("test:"))
-            .collect();
+        let tests = text.lines().filter_map(|l| l.trim().strip_prefix("test:"));
+        let mut tests: Vec<&str> = tests.map(str::trim).collect();
         tests.dedup();
-        for test in tests.iter().map(|t| t.trim()) {
+        for test in tests {
             let text = repo_text(test);
             if !(text.contains("f32") && text.contains("f64")) {
                 out.push(format!("{test}: not both f32 and f64"));
             }
             // Fixture error rows replayed by tests/common name the argument of each InvalidInput.
-            if !text.contains("InvalidInput") && !text.contains("common::") {
+            if !has(&text, &["InvalidInput", "common::"]) {
                 out.push(format!("{test}: no InvalidInput case"));
             }
         }
@@ -1038,22 +998,19 @@ fn type_coverage_gaps() -> Vec<String> {
 /// D7.8: the hard cases of PLAN.md named in the fixture notes of each family that has them.
 fn hard_case_gaps() -> Vec<String> {
     let mut out = Vec::new();
-    let cases = [
+    for (family, needles) in [
         (
-            "spec/sellmeier.yaml",
+            "sellmeier",
             &["2^-30", "2^-20", "2^-10", "at a resonance"][..],
         ),
-        ("spec/oscillator.yaml", &["2^-30", "2^-20", "resonance"][..]),
-        ("spec/optical.yaml", &["n near k"][..]),
-        ("spec/tabulated.yaml", &["2^-40"][..]),
-    ];
-    for (spec, needles) in cases {
-        let text = repo_text(spec);
-        for needle in needles
-            .iter()
-            .filter(|n| !field(&text, "range_note:").contains(*n))
-        {
-            out.push(format!("{spec}: range_note lacks {needle}"));
+        ("oscillator", &["2^-30", "2^-20", "resonance"][..]),
+        ("optical", &["n near k"][..]),
+        ("tabulated", &["2^-40"][..]),
+    ] {
+        let text = repo_text(&format!("spec/{family}.yaml"));
+        let note = field(&text, "range_note:");
+        for needle in needles.iter().filter(|n| !note.contains(*n)) {
+            out.push(format!("spec/{family}.yaml: range_note lacks {needle}"));
         }
     }
     out
@@ -1063,16 +1020,13 @@ fn hard_case_gaps() -> Vec<String> {
 fn guard_gaps() -> Vec<String> {
     let mut out = Vec::new();
     let guard = repo_text("tests/replay_guard.rs");
-    if !["#[should_panic", "is_err()", "catch_unwind"]
-        .iter()
-        .any(|m| guard.contains(m))
-    {
-        out.push("tests/replay_guard.rs: no broken-value failure check".to_owned());
+    if !has(&guard, &["#[should_panic", "is_err()", "catch_unwind"]) {
+        out.push("tests/replay_guard.rs: no broken-value check".to_owned());
     }
     let own = repo_text("tests/sverif.rs");
     for marker in ["(&mutated, false)", "&mutated,\n        false"] {
         if !own.contains(marker) {
-            out.push(format!("tests/sverif.rs: no mutated replay {marker:?}"));
+            out.push(format!("tests/sverif.rs: no replay {marker:?}"));
         }
     }
     out
@@ -1109,16 +1063,17 @@ fn given_each_test_file_when_expected_values_traced_then_none_comes_from_the_cod
         "tests/fixtures.rs",
         "tests/replay_guard.rs",
     ];
+    let kinds = ["fixture", "literal", "property", "harness"];
     for file in repo_files("tests", ".rs") {
         let prefix = format!("| {file} |");
         let rows: Vec<&str> = report.lines().filter(|l| l.starts_with(&prefix)).collect();
         assert_eq!(rows.len(), 1, "{file}: one audit row in the report");
         let fields: Vec<&str> = rows[0].split('|').map(str::trim).collect();
-        let kind = fields[2];
-        let known = ["fixture", "literal", "property", "harness"].contains(&kind);
+        let known = kinds.contains(&fields[2]);
         assert!(known && fields[3] == "none from the crate", "{}", rows[0]);
-        let fixture = repo_text(&file).contains("common::") && !harness.contains(&file.as_str());
-        assert_eq!(kind == "fixture", fixture, "{}", rows[0]);
+        let common = repo_text(&file).contains("common::");
+        let fixture = common && !harness.contains(&file.as_str());
+        assert_eq!(fields[2] == "fixture", fixture, "{}", rows[0]);
     }
 }
 
@@ -1127,17 +1082,15 @@ fn given_audit_checks_when_run_then_report_verdicts_match() {
     let report = repo_text("docs/sverif/report.md");
     for (id, check) in AUDITS {
         let gaps = check();
-        let row = report.lines().find(|l| l.starts_with(&format!("| {id} |")));
-        let fields: Vec<&str> = row
-            .unwrap_or_else(|| panic!("{id}: no row"))
-            .split('|')
-            .collect();
+        let prefix = format!("| {id} |");
+        let row = report
+            .lines()
+            .find(|l| l.starts_with(&prefix))
+            .unwrap_or("");
+        let fields: Vec<&str> = row.split('|').map(str::trim).collect();
         let verdict = if gaps.is_empty() { "yes" } else { "no" };
-        assert_eq!(fields[2].trim(), verdict, "{id}: {gaps:#?}");
+        assert_eq!(fields.get(2), Some(&verdict), "{id}: {gaps:#?}");
         let evidence = format!("audit: {} gaps", gaps.len());
-        assert!(
-            fields[3].contains(&evidence),
-            "{id}: need `{evidence}`: {gaps:#?}"
-        );
+        assert!(fields[3].contains(&evidence), "{id}: {evidence}: {gaps:#?}");
     }
 }
