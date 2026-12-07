@@ -151,3 +151,233 @@ fn given_generator_when_help_is_requested_then_evidence_options_are_documented()
     assert!(help.contains("--output"));
     assert!(help.contains("--require-oracle"));
 }
+
+fn fresh_call<T: Float>(name: &str, a: &[T], text: &str) -> Result<Vec<T>, Error> {
+    use ricemath_materials_optical as o;
+    let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
+    let scalar = match name {
+        "cauchy" => o::cauchy(a[0], a[1], &pairs(2)),
+        "conrady" => o::conrady(a[0], a[1], a[2], a[3]),
+        "herzberger" => o::herzberger(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "polynomial" => o::polynomial(a[0], a[1], &pairs(2)),
+        "formula4" => o::formula4(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "gas" => o::gas(a[0], a[1], &pairs(2)),
+        "retro" => o::retro(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "exotic" => o::exotic(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "sellmeier" => o::sellmeier(a[0], a[1], &pairs(2)),
+        "sellmeier2" => o::sellmeier2(a[0], a[1], &pairs(2)),
+        "evaluate" => o::evaluate(u8::try_from(common::index(text)).unwrap(), &a[2..], a[1]),
+        "refractive_index" => o::refractive_index(&MATERIALS[common::index(text)], a[1]),
+        "absorption_coefficient" => o::absorption_coefficient(a[0], a[1]),
+        "photon_energy_ev" => o::photon_energy_ev(a[0]),
+        "wavelength_um" => o::wavelength_um(a[0]),
+        "group_index" => o::group_index(a[0], a[1], a[2]),
+        "group_velocity_dispersion" => o::group_velocity_dispersion(a[0], a[1]),
+        "dispersion_parameter" => o::dispersion_parameter(a[0], a[1]),
+        "abbe_number" => o::abbe_number(a[0], a[1], a[2]),
+        "extinction_coefficient" => o::optical::extinction_coefficient(a[0], a[1]),
+        "wavenumber_per_cm" => o::optical::wavenumber_per_cm(a[0]),
+        "wavelength_from_wavenumber_um" => o::optical::wavelength_from_wavenumber_um(a[0]),
+        "frequency_thz" => o::optical::frequency_thz(a[0]),
+        "wavelength_from_frequency_um" => o::optical::wavelength_from_frequency_um(a[0]),
+        "kk_eps1" => o::tabulated::kk_eps1(a[0], a[1], &pairs(2)),
+        _ => return fresh_multiple(name, a),
+    };
+    scalar.map(|v| vec![v])
+}
+
+fn fresh_multiple<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_materials_optical as o;
+    let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
+    let derivative = match name {
+        "sellmeier_derivatives" => o::sellmeier_derivatives(a[0], a[1], &pairs(2)),
+        "cauchy_derivatives" => o::cauchy::cauchy_derivatives(a[0], a[1], &pairs(2)),
+        "conrady_derivatives" => o::cauchy::conrady_derivatives(a[0], a[1], a[2], a[3]),
+        "herzberger_derivatives" => {
+            o::cauchy::herzberger_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
+        }
+        "polynomial_derivatives" => o::polynomial::polynomial_derivatives(a[0], a[1], &pairs(2)),
+        "formula4_derivatives" => {
+            o::polynomial::formula4_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
+        }
+        "gas_derivatives" => o::forms::gas_derivatives(a[0], a[1], &pairs(2)),
+        "retro_derivatives" => {
+            o::forms::retro_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
+        }
+        "exotic_derivatives" => {
+            o::forms::exotic_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
+        }
+        _ => {
+            let z = match name {
+                "drude" => o::drude(a[0], a[1], a[2], a[3]),
+                "lorentz" => o::lorentz(a[0], a[1], &common::rows_of::<T, 3>(&a[2..])),
+                "drude_lorentz" => {
+                    o::drude_lorentz(a[0], a[1], a[2], a[3], &common::rows_of::<T, 3>(&a[4..]))
+                }
+                "brendel_bormann" => {
+                    o::brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..]))
+                }
+                "nk_from_permittivity" => o::nk_from_permittivity(o::Complex::new(a[0], a[1])),
+                "permittivity_from_nk" => o::permittivity_from_nk(a[0], a[1]),
+                "interpolate_nk" => o::interpolate_nk(a[0], &common::rows_of::<T, 3>(&a[1..])),
+                "tauc_lorentz" => o::oscillator::tauc_lorentz(a[0], a[1], a[2], a[3], a[4], a[5]),
+                _ => panic!("unrecognized fresh function {name}"),
+            }?;
+            return Ok(vec![z.re, z.im]);
+        }
+    };
+    derivative.map(|v| v.to_vec())
+}
+
+fn numbers(text: &str) -> Vec<f64> {
+    text.split(',').map(|v| v.parse().unwrap()).collect()
+}
+
+fn meets_bounds<T: Float>(fields: &[&str], got: &[T]) -> bool {
+    let oracle = numbers(fields[3]);
+    let scale = numbers(fields[4]);
+    let k: f64 = fields[5].parse().unwrap();
+    assert!(k.is_finite() && k >= 16.0 && k.log2().fract().abs() <= f64::EPSILON);
+    assert_eq!(oracle.len(), scale.len());
+    assert_eq!(oracle.len(), got.len());
+    let external = (fields[6] != "-").then(|| numbers(fields[6]));
+    if let Some(x) = &external {
+        assert_eq!(x.len(), got.len());
+    }
+    got.iter().enumerate().all(|(i, y)| {
+        let bound = k * (T::EPSILON.to_f64() * scale[i] + T::MIN_POSITIVE.to_f64());
+        let actual = y.to_f64();
+        scale[i].is_finite()
+            && scale[i] >= 0.0
+            && (actual - oracle[i]).abs() <= bound
+            && external
+                .as_ref()
+                .is_none_or(|x| (actual - x[i]).abs() <= bound + (x[i] - oracle[i]).abs())
+    })
+}
+
+fn exact_call(name: &str, text: &str) -> String {
+    use ricemath_materials_optical as o;
+    match name {
+        "material" => o::material(common::index(text)).map_or_else(
+            || "none".to_string(),
+            |m| {
+                format!(
+                    "{}|{}|{}|{}|{}",
+                    m.name,
+                    m.formula,
+                    common::hex(m.coefficients),
+                    common::hex(&m.range_um),
+                    m.references
+                )
+            },
+        ),
+        "find" => o::find(&common::unescape(text))
+            .and_then(|m| MATERIALS.iter().position(|record| record == m))
+            .map_or_else(|| "none".to_string(), |i| i.to_string()),
+        "parse_formula" => {
+            let source = common::unescape(text);
+            let e = o::parse_formula::<f64>(&source).unwrap();
+            format!(
+                "{}|{}|{}|{}|{}",
+                e.formula,
+                e.count,
+                common::hex(&e.range_um),
+                common::hex(&e.coefficients),
+                e.references
+            )
+        }
+        "parse_tabulated" => {
+            let (len, escaped) = text.split_once(',').unwrap();
+            let source = common::unescape(escaped);
+            let mut out = vec![[0.0; 3]; len.parse().unwrap()];
+            let count = o::parse_tabulated(&source, &mut out).unwrap();
+            format!(
+                "{count}|{}",
+                common::hex(&out[..count].iter().flatten().copied().collect::<Vec<_>>())
+            )
+        }
+        _ => panic!("unrecognized exact function {name}"),
+    }
+}
+
+fn replay_fresh<T: Float>(fields: &[&str]) {
+    let existing = common::rows::<T>();
+    let identity = rounded_key::<T>(fields[1]);
+    assert!(
+        !existing
+            .iter()
+            .any(|r| r.function == fields[0] && rounded_key::<T>(&r.text) == identity),
+        "rounded fixture overlap: {fields:?}"
+    );
+    let a: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
+    let result = fresh_call(fields[0], &a, fields[1]);
+    if fields[2] == "-" {
+        let actual = result.unwrap();
+        assert!(
+            meets_bounds(fields, &actual),
+            "fresh O/X: {fields:?}: {actual:?}"
+        );
+        let mut mutated = actual;
+        mutated[0] = T::from_f64(f64::NAN);
+        assert!(
+            !meets_bounds(fields, &mutated),
+            "mutation escaped: {fields:?}"
+        );
+    } else {
+        match result.unwrap_err() {
+            Error::InvalidInput { name, .. } => {
+                assert_eq!(fields[2], format!("InvalidInput:{name}"))
+            }
+            Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
+            other => panic!("unexpected error {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutations_fail() {
+    let data = std::env::var("SVERIF_FRESH_POINTS").map_or_else(
+        |_| include_str!("sverif/generated/fresh_points.tsv").to_string(),
+        |path| std::fs::read_to_string(path).unwrap(),
+    );
+    let rows: Vec<_> = data
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .collect();
+    if rows.is_empty() {
+        assert!(data.contains("# SKIPPED:"));
+        assert!(
+            std::env::var("SVERIF_FRESH_POINTS").is_err(),
+            "explicit evidence must contain rows"
+        );
+        eprintln!("SKIPPED: bundled fresh oracle evidence unavailable; set SVERIF_FRESH_POINTS");
+        return;
+    }
+    let mut counts = std::collections::BTreeMap::new();
+    for row in rows {
+        let f: Vec<_> = row.split('\t').collect();
+        assert_eq!(f.len(), 10, "{row}");
+        *counts.entry((f[0], f[1])).or_insert(0) += 1;
+        match f[0] {
+            "f64" => replay_fresh::<f64>(&f[1..]),
+            "f32" => replay_fresh::<f32>(&f[1..]),
+            "exact" => {
+                assert!(
+                    !common::exact_rows()
+                        .iter()
+                        .any(|r| r.function == f[1] && r.text == f[2])
+                );
+                assert_eq!(exact_call(f[1], f[2]), f[4]);
+            }
+            other => panic!("unknown fresh type {other}"),
+        }
+    }
+    assert_eq!(
+        counts.len(),
+        88,
+        "42 functions in both types and four exact functions"
+    );
+    assert!(counts.values().all(|count| *count >= 3));
+}

@@ -15,7 +15,10 @@ import sys
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 COLUMNS = "type\tfunction\targs\terror\to\tscale\tk\tx\tmono\tgroup"
@@ -114,9 +117,9 @@ def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[l
             lower, upper = gen.to_type(lo, ty), gen.to_type(hi, ty)
             np = gen.np
             dtype = np.float32 if ty == "f32" else np.float64
-            if lower < lo:
+            if lower <= lo:
                 lower = float(np.nextafter(dtype(lower), dtype(hi)))
-            if upper > hi:
+            if upper >= hi:
                 upper = float(np.nextafter(dtype(upper), dtype(lo)))
             result.extend([[index, lower], [index, (lo + hi) / 2], [index, upper]])
     return [[gen.to_type(v, ty) for v in row] for row in result]
