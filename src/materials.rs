@@ -344,13 +344,13 @@ pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T
             "must be inside the material wavelength range",
         ));
     }
-    let mut c = [T::ZERO; 17];
+    // D45: published coefficients are f64; evaluate in f64 and round once.
+    let mut c = [0.0_f64; 17];
     let len = material.coefficients.len();
     let Some(coefficients) = c.get_mut(..len) else {
         return Err(invalid("coefficients", "must have at most 17 entries"));
     };
-    for (slot, &value) in coefficients.iter_mut().zip(material.coefficients) {
-        *slot = T::from_f64(value);
-    }
-    crate::formula::evaluate(material.formula, coefficients, lambda_um)
+    coefficients.copy_from_slice(material.coefficients);
+    let n = crate::formula::evaluate(material.formula, coefficients, lambda_um.to_f64())?;
+    Ok(T::from_f64(n))
 }
