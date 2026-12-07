@@ -578,9 +578,8 @@ const fs = await import('node:fs');
 const { Worker, isMainThread, workerData } = await import('node:worker_threads');
 const lines = fs.readFileSync(0,'utf8').trim().split('\n');
 const script = `
-const { workerData, parentPort } = require('node:worker_threads');
-(async () => {
-const fs = require('node:fs');
+import { workerData, parentPort } from 'node:worker_threads';
+import fs from 'node:fs';
 const { load } = await import(workerData.js);
 const m = await load(await WebAssembly.compile(fs.readFileSync(workerData.wasm)));
 const decode = h => { const b=Buffer.alloc(8); b.writeBigUInt64LE(BigInt('0x'+h)); return b.readDoubleLE(); };
@@ -597,11 +596,10 @@ for (const line of workerData.lines) {
   } catch(e) { code=e.status%256; }
   if (code!==Number(kind) || actual!==expected) bad++;
 }
-parentPort.postMessage(bad);
-})();`;
+parentPort.postMessage(bad);`;
 const js = new URL('./wasm/js/materials-optical.js', 'file://' + process.cwd() + '/').href;
 const results = await Promise.all([0,1,2,3].map(() => new Promise((res, rej) => {
-  const w = new Worker(script, { eval: true, workerData: { lines, js, wasm: 'target/wasm/ricemath_materials_optical_wasm.wasm' } });
+  const w = new Worker(new URL('data:text/javascript,' + encodeURIComponent(script)), { workerData: { lines, js, wasm: 'target/wasm/ricemath_materials_optical_wasm.wasm' } });
   w.on('message', res); w.on('error', rej);
 })));
 if (results.some(x => x !== 0) || lines.length < 6) process.exit(1);
