@@ -475,3 +475,5 @@ assert len(rows)>500
         binding_process("python3", &["-c", python], data, success);
     }
 }
+
+include!("sverif/boundary_cases.rs");
