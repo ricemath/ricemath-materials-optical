@@ -72,11 +72,9 @@ def register(gen: ModuleType) -> None:
             partial(units.method, name, None, route="X"), alt_tol=1e-30)
 
 
-def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[list[float]]:
-    """Draw three ordinary points and explicitly straddle selected regimes."""
-    position = int(name in {"evaluate", "refractive_index"})
-    result = [[*seed[:position], seed[position] * factor, *seed[position + 1:]]
-              for factor in (1.00031, 1.0037, 1.019)]
+def regime_points(name: str, seed: list[float]) -> list[list[float]]:
+    """Representable points on both sides of poles and model thresholds."""
+    result = []
     # Three additional points select both sides of a regime and its boundary.
     offset = 2**-17  # Distinct after f32 rounding, including near a pole.
     resonance = None
@@ -97,7 +95,16 @@ def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[l
         seed = [*seed[:4], seed[4] * 1.013, *seed[5:]]
         resonance = seed[4]
     if resonance is not None:
-        result.extend([resonance * (1 + side * offset), *seed[1:]] for side in (-1, 0, 1))
+        # Irrational poles have no exact representation; sample either side instead.
+        sides = (-1, 1, 2) if name.startswith(("herzberger", "gas", "formula4")) else (-1, 0, 1)
+        result.extend([resonance * (1 + side * offset), *seed[1:]] for side in sides)
+    return result
+
+
+def special_points(name: str) -> list[list[float]]:
+    """Fresh branch, cancellation and table-node inputs."""
+    result = []
+    offset = 2**-17
     if name == "nk_from_permittivity":
         result.extend([[v, 0.00037] for v in (-31.7, 0.0, 31.7)])
     elif name == "permittivity_from_nk":
@@ -108,6 +115,16 @@ def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[l
         # Fresh table: node, interior and upper endpoint, including both n and k.
         table = [0.317, 1.417, 0.013, 0.819, 1.519, 0.027]
         result.extend([[v, *table] for v in (table[0], (table[0] + table[3])/2, table[3])])
+    return result
+
+
+def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[list[float]]:
+    """Draw three ordinary points and explicitly straddle selected regimes."""
+    position = int(name in {"evaluate", "refractive_index"})
+    result = [[*seed[:position], seed[position] * factor, *seed[position + 1:]]
+              for factor in (1.00031, 1.0037, 1.019)]
+    result.extend(regime_points(name, seed))
+    result.extend(special_points(name))
     if name == "refractive_index":
         result = []
         for index, record in enumerate(gen.ma.MATERIALS):
