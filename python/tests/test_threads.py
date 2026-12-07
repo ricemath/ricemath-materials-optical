@@ -6,7 +6,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_materials_optical as api
+import pyrmmaterialsoptical as api
 from test_replay import NAMES, arguments, flatten, read_lines, results_path, same
 
 TIME_LIMIT = 20

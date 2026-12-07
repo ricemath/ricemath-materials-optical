@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Kevin J. Rice
+# Platform wheel: setup.py builds the C library of capi/ with cargo and puts it in _lib/.
+[build-system]
+# The SPDX licence expression and license-files need setuptools 77 or later (PEP 639).
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmmaterialsoptical"
+version = "0.1.0"
+description = "Optical refractive index and complex permittivity models over the ricemath C library."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+keywords = ["refractive-index", "sellmeier", "dispersion", "optics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-materials-optical-rust"
+
+[tool.setuptools]
+packages = ["pyrmmaterialsoptical"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmmaterialsoptical = ["_lib/*", "py.typed", "__init__.pyi"]

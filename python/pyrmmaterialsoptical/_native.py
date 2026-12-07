@@ -72,14 +72,19 @@ for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
 
 
 def load() -> ct.CDLL:
-    """Load an explicit environment path or the repository release build."""
-    ext = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
-    root = Path(__file__).resolve().parents[2]
-    default = root / "target/release" / f"libricemath_materials_optical_capi.{ext}"
+    """Load the environment path, the library of the installed wheel or the repository build."""
+    name = {"darwin": "libricemath_materials_optical_capi.dylib"}.get(sys.platform, "")
+    if sys.platform == "win32":
+        name = "ricemath_materials_optical_capi.dll"
+    name = name or "libricemath_materials_optical_capi.so"
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / name
+    default = here.parents[1] / "target/release" / name
     configured = os.environ.get("RICEMATH_MATERIALS_OPTICAL_LIB")
-    path = Path(configured) if configured else default
+    path = Path(configured) if configured else bundled if bundled.is_file() else default
     if not path.is_file():
-        message = f"RICEMATH_MATERIALS_OPTICAL_LIB={configured!r}; repository library={default}"
+        message = f"RICEMATH_MATERIALS_OPTICAL_LIB={configured!r}; "
+        message += f"wheel library={bundled}; repository library={default}"
         raise LibraryNotFoundError(message)
     lib = ct.CDLL(str(path.resolve()))
     for name, _params, codes in PROTOTYPES:
