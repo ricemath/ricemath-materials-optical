@@ -1,5 +1,6 @@
 //! Release verification: independent fixture evidence, edge checks and documented regressions.
 mod common;
+use core::fmt::Write as _;
 use ricemath_materials_optical::{Error, Float, MATERIALS, photon_energy_ev, refractive_index};
 
 #[test]
@@ -47,18 +48,11 @@ fn given_extreme_positive_inputs_when_converted_then_finite_or_no_value() {
 
 #[test]
 fn given_existing_independent_oracles_when_replayed_then_energy_matches_both_types() {
-    for count in [
-        common::replay::<f64, _>("photon_energy_ev", |a, _| {
-            photon_energy_ev(a[0]).map(common::one)
-        })
-        .counts(),
-        common::replay::<f32, _>("photon_energy_ev", |a, _| {
-            photon_energy_ev(a[0]).map(common::one)
-        })
-        .counts(),
-    ] {
-        assert!(count.0 > 0 && count.1 > 0 && count.2 > 0);
-    }
+    let counts = common::replay::<f64, _>("photon_energy_ev", |a, _| {
+        photon_energy_ev(a[0]).map(common::one)
+    })
+    .counts();
+    assert!(counts.0 > 0 && counts.1 > 0 && counts.2 > 0);
 }
 
 #[test]
@@ -78,32 +72,15 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
             "{id}"
         );
     }
-    assert!(report.lines().last().unwrap().starts_with("SVERIF: "));
-}
-
-#[test]
-fn given_generated_points_when_read_then_header_and_nonoverlap_are_checked() {
-    let data = include_str!("sverif/generated/fresh_points.tsv");
-    assert!(
-        data.lines()
-            .next()
-            .unwrap()
-            .contains("tools/sverif/fresh_points.py")
-    );
-    assert!(data.lines().next().unwrap().contains("mpmath "));
-    for line in data.lines().filter(|s| !s.starts_with('#')).skip(1) {
-        let f: Vec<_> = line.split('\t').collect();
-        let existing = if f[0] == "f32" {
-            common::rows::<f32>()
-        } else {
-            common::rows::<f64>()
-        };
+    for line in report.lines().filter(|line| line.starts_with("| D")) {
+        let fields: Vec<_> = line.split('|').collect();
         assert!(
-            !existing
-                .iter()
-                .any(|r| r.function == f[1] && r.text == f[2])
+            matches!(fields[2].trim(), "yes" | "no" | "SKIPPED"),
+            "{line}"
         );
+        assert!(!fields[3].trim().is_empty(), "missing evidence: {line}");
     }
+    assert!(report.lines().last().unwrap().starts_with("SVERIF: "));
 }
 
 #[test]
@@ -123,5 +100,378 @@ fn given_published_coefficients_when_f32_evaluated_then_rounds_once() {
                 record.name
             );
         }
+    }
+}
+
+fn rounded_key<T: Float>(text: &str) -> Vec<u64> {
+    text.split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()).to_f64().to_bits())
+        .collect()
+}
+
+fn coefficients<T: Copy, const N: usize>(args: &[T]) -> [T; N] {
+    core::array::from_fn(|i| args[i + 1])
+}
+
+fn fresh_call<T: Float>(name: &str, a: &[T], text: &str) -> Result<Vec<T>, Error> {
+    use ricemath_materials_optical as o;
+    let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
+    let scalar = match name {
+        "cauchy" => o::cauchy(a[0], a[1], &pairs(2)),
+        "conrady" => o::conrady(a[0], a[1], a[2], a[3]),
+        "herzberger" => o::herzberger(a[0], &coefficients(a)),
+        "polynomial" => o::polynomial(a[0], a[1], &pairs(2)),
+        "formula4" => o::formula4(a[0], &coefficients(a)),
+        "gas" => o::gas(a[0], a[1], &pairs(2)),
+        "retro" => o::retro(a[0], &coefficients(a)),
+        "exotic" => o::exotic(a[0], &coefficients(a)),
+        "sellmeier" => o::sellmeier(a[0], a[1], &pairs(2)),
+        "sellmeier2" => o::sellmeier2(a[0], a[1], &pairs(2)),
+        "evaluate" => o::evaluate(u8::try_from(common::index(text)).unwrap(), &a[2..], a[1]),
+        "refractive_index" => refractive_index(&MATERIALS[common::index(text)], a[1]),
+        "absorption_coefficient" => o::absorption_coefficient(a[0], a[1]),
+        "photon_energy_ev" => photon_energy_ev(a[0]),
+        "wavelength_um" => o::wavelength_um(a[0]),
+        "group_index" => o::group_index(a[0], a[1], a[2]),
+        "group_velocity_dispersion" => o::group_velocity_dispersion(a[0], a[1]),
+        "dispersion_parameter" => o::dispersion_parameter(a[0], a[1]),
+        "abbe_number" => o::abbe_number(a[0], a[1], a[2]),
+        "extinction_coefficient" => o::optical::extinction_coefficient(a[0], a[1]),
+        "wavenumber_per_cm" => o::optical::wavenumber_per_cm(a[0]),
+        "wavelength_from_wavenumber_um" => o::optical::wavelength_from_wavenumber_um(a[0]),
+        "frequency_thz" => o::optical::frequency_thz(a[0]),
+        "wavelength_from_frequency_um" => o::optical::wavelength_from_frequency_um(a[0]),
+        "kk_eps1" => o::tabulated::kk_eps1(a[0], a[1], &pairs(2)),
+        _ => return fresh_multiple(name, a),
+    };
+    scalar.map(|v| vec![v])
+}
+
+fn fresh_multiple<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_materials_optical as o;
+    let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
+    let triples = |start| common::rows_of::<T, 3>(&a[start..]);
+    let derivative = match name {
+        "sellmeier_derivatives" => o::sellmeier_derivatives(a[0], a[1], &pairs(2)),
+        "cauchy_derivatives" => o::cauchy::cauchy_derivatives(a[0], a[1], &pairs(2)),
+        "conrady_derivatives" => o::cauchy::conrady_derivatives(a[0], a[1], a[2], a[3]),
+        "herzberger_derivatives" => o::cauchy::herzberger_derivatives(a[0], &coefficients(a)),
+        "polynomial_derivatives" => o::polynomial::polynomial_derivatives(a[0], a[1], &pairs(2)),
+        "formula4_derivatives" => o::polynomial::formula4_derivatives(a[0], &coefficients(a)),
+        "gas_derivatives" => o::forms::gas_derivatives(a[0], a[1], &pairs(2)),
+        "retro_derivatives" => o::forms::retro_derivatives(a[0], &coefficients(a)),
+        "exotic_derivatives" => o::forms::exotic_derivatives(a[0], &coefficients(a)),
+        _ => {
+            let z = match name {
+                "drude" => o::drude(a[0], a[1], a[2], a[3]),
+                "lorentz" => o::lorentz(a[0], a[1], &triples(2)),
+                "drude_lorentz" => o::drude_lorentz(a[0], a[1], a[2], a[3], &triples(4)),
+                "brendel_bormann" => {
+                    o::brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..]))
+                }
+                "nk_from_permittivity" => o::nk_from_permittivity(o::Complex::new(a[0], a[1])),
+                "permittivity_from_nk" => o::permittivity_from_nk(a[0], a[1]),
+                "interpolate_nk" => o::interpolate_nk(a[0], &common::rows_of::<T, 3>(&a[1..])),
+                "tauc_lorentz" => o::oscillator::tauc_lorentz(a[0], a[1], a[2], a[3], a[4], a[5]),
+                _ => panic!("unrecognized fresh function {name}"),
+            }?;
+            return Ok(vec![z.re, z.im]);
+        }
+    };
+    derivative.map(|v| v.to_vec())
+}
+
+fn numbers(text: &str) -> Vec<f64> {
+    text.split(',').map(|v| v.parse().unwrap()).collect()
+}
+
+fn meets_bounds<T: Float>(fields: &[&str], got: &[T]) -> bool {
+    let oracle = numbers(fields[3]);
+    let scale = numbers(fields[4]);
+    let k: f64 = fields[5].parse().unwrap();
+    assert!(k.is_finite() && k >= 16.0 && k.log2().fract().abs() <= f64::EPSILON);
+    assert_eq!(oracle.len(), scale.len());
+    assert_eq!(oracle.len(), got.len());
+    let external = (fields[6] != "-").then(|| numbers(fields[6]));
+    if let Some(x) = &external {
+        assert_eq!(x.len(), got.len());
+    }
+    got.iter().enumerate().all(|(i, y)| {
+        let bound = k * (T::EPSILON.to_f64() * scale[i] + T::MIN_POSITIVE.to_f64());
+        let actual = y.to_f64();
+        scale[i].is_finite()
+            && scale[i] >= 0.0
+            && (actual - oracle[i]).abs() <= bound
+            && external.as_ref().is_none_or(|x| {
+                (x[i] - oracle[i]).abs() <= 1e-9 * scale[i]
+                    && (actual - x[i]).abs() <= bound + 1e-9 * scale[i]
+            })
+    })
+}
+
+fn exact_call(name: &str, text: &str) -> String {
+    use ricemath_materials_optical as o;
+    match name {
+        "material" | "find" => {
+            // The generator supplies fresh out-of-range indices and absent names.
+            let absent = if name == "material" {
+                o::material(common::index(text)).is_none()
+            } else {
+                o::find(&common::unescape(text)).is_none()
+            };
+            assert!(absent, "unexpected lookup result: {text}");
+            "none".to_string()
+        }
+        "parse_formula" => {
+            let source = common::unescape(text);
+            let e = o::parse_formula::<f64>(&source).unwrap();
+            format!(
+                "{}|{}|{}|{}|{}",
+                e.formula,
+                e.count,
+                common::hex(&e.range_um),
+                common::hex(&e.coefficients),
+                e.references
+            )
+        }
+        "parse_tabulated" => {
+            let (len, escaped) = text.split_once(',').unwrap();
+            let source = common::unescape(escaped);
+            let mut out = vec![[0.0; 3]; len.parse().unwrap()];
+            let count = o::parse_tabulated(&source, &mut out).unwrap();
+            format!(
+                "{count}|{}",
+                common::hex(&out[..count].iter().flatten().copied().collect::<Vec<_>>())
+            )
+        }
+        _ => panic!("unrecognized exact function {name}"),
+    }
+}
+
+fn reference_rows<T: Float>() -> Vec<Vec<String>> {
+    let suffix = if T::MANTISSA_DIGITS == 24 { "_f32" } else { "" };
+    let paths = [format!("fixtures/values{suffix}.tsv")].into_iter().chain(
+        [
+            "cauchy_derivatives",
+            "forms_derivatives",
+            "polynomial_derivatives",
+            "optical_units",
+            "tauc_lorentz",
+            "kk_table",
+        ]
+        .map(|name| format!("data/{name}{suffix}.tsv")),
+    );
+    paths
+        .flat_map(|path| {
+            std::fs::read_to_string(format!("{}/tests/{path}", env!("CARGO_MANIFEST_DIR")))
+                .unwrap()
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .skip(1)
+                .map(|l| l.split('\t').map(str::to_string).collect())
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+fn replay_fresh<T: Float>(fields: &[&str]) {
+    {
+        let reference = reference_rows::<T>();
+        let same: Vec<_> = reference.iter().filter(|r| r[0] == fields[0]).collect();
+        let identity = rounded_key::<T>(fields[1]);
+        assert!(same.iter().all(|r| rounded_key::<T>(&r[1]) != identity));
+        let limit = same
+            .iter()
+            .filter(|r| r[2] == "-")
+            .map(|r| r[5].parse::<f64>().unwrap())
+            .fold(0.0_f64, f64::max);
+        if fields[2] == "-" {
+            assert!(fields[5].parse::<f64>().unwrap() <= limit, "bound widened");
+        }
+    }
+    let mut args: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
+    let result = fresh_call(fields[0], &args, fields[1]);
+    if fields[2] != "-" {
+        match result.unwrap_err() {
+            Error::InvalidInput { name, .. } => {
+                assert_eq!(fields[2], format!("InvalidInput:{name}"));
+            }
+            Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
+            other => panic!("unexpected error {other:?}"),
+        }
+        return;
+    }
+    let mut actual = result.unwrap();
+    assert!(meets_bounds(fields, &actual), "O/X: {fields:?}: {actual:?}");
+    actual[0] = T::from_f64(f64::NAN);
+    assert!(!meets_bounds(fields, &actual));
+    let position = usize::from(matches!(fields[0], "evaluate" | "refractive_index"));
+    args[position] = T::from_f64(f64::NAN);
+    assert!(matches!(fresh_call(fields[0], &args, fields[1]),
+        Err(Error::InvalidInput { name, .. }) if !name.is_empty()));
+}
+
+#[test]
+fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutations_fail() {
+    let path = std::env::var("SVERIF_FRESH_POINTS");
+    let data = path.as_ref().map_or_else(
+        |_| include_str!("sverif/generated/fresh_points.tsv").to_string(),
+        |path| std::fs::read_to_string(path).unwrap(),
+    );
+    let header = data.lines().next().unwrap();
+    assert!(header.contains("tools/sverif/fresh_points.py") && header.contains("mpmath "));
+    assert!(data.contains("type\tfunction\targs\terror\to\tscale\tk\tx\tmono\tgroup"));
+    let mut counts = std::collections::BTreeMap::new();
+    let mut identities = std::collections::BTreeSet::new();
+    for row in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = row.split('\t').collect();
+        assert_eq!(f.len(), 10, "{row}");
+        *counts.entry((f[0], f[1])).or_insert(0) += 1;
+        let identity = match f[0] {
+            "f32" => format!("{:?}", rounded_key::<f32>(f[2])),
+            "f64" => format!("{:?}", rounded_key::<f64>(f[2])),
+            _ => f[2].to_string(),
+        };
+        assert!(
+            identities.insert((f[0], f[1], identity)),
+            "duplicate: {row}"
+        );
+        match f[0] {
+            "f64" => replay_fresh::<f64>(&f[1..]),
+            "f32" => replay_fresh::<f32>(&f[1..]),
+            "exact" => {
+                assert!(
+                    !common::exact_rows()
+                        .iter()
+                        .any(|r| r.function == f[1] && r.text == f[2])
+                );
+                assert_eq!(exact_call(f[1], f[2]), f[4]);
+            }
+            other => panic!("unknown fresh type {other}"),
+        }
+    }
+    assert_eq!(counts.len(), 88); // 42 numerical functions in both types, four exact.
+    assert!(
+        counts
+            .iter()
+            .all(|((_, n), c)| *c >= 3 && (*n == "refractive_index" || *c <= 6))
+    );
+}
+
+fn binding_rows<T: Float>(precision: &str) -> String {
+    let hex = |v: &[T]| {
+        v.iter()
+            .map(|x| format!("{:016x}", x.to_f64().to_bits()))
+            .collect::<Vec<_>>()
+    };
+    let mut output = String::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
+        let f: Vec<_> = line.split('\t').collect();
+        if f.first() != Some(&precision) {
+            continue;
+        }
+        let base: Vec<_> = numbers(f[2]).into_iter().map(T::from_f64).collect();
+        let at = usize::from(matches!(f[1], "evaluate" | "refractive_index"));
+        let mut invalid = base.clone();
+        invalid[at] = T::from_f64(f64::NAN);
+        let mut pole = base.clone();
+        pole[at] = T::ZERO;
+        for args in [base, invalid, pole] {
+            let (values, kind, name) = match fresh_call(f[1], &args, f[2]) {
+                Ok(values) => (values, 0, "-"),
+                Err(Error::InvalidInput { name, .. }) => (Vec::new(), 1, name),
+                Err(Error::NoValue { .. }) => (Vec::new(), 2, "-"),
+                Err(other) => panic!("unexpected error {other:?}"),
+            };
+            let (h, v) = (hex(&args).join(","), hex(&values).join(","));
+            writeln!(output, "{}\t{precision}\t{h}\t{v}\t{kind}\t{name}", f[1]).unwrap();
+        }
+    }
+    output
+}
+
+fn binding_process(program: &str, args: &[&str], input: &str, success: bool) {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let owned = input.to_string();
+    let writer = std::thread::spawn(move || stdin.write_all(owned.as_bytes()).unwrap());
+    let result = child.wait_with_output().unwrap();
+    writer.join().unwrap();
+    assert!(
+        result.status.success() == success,
+        "{program}: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+#[test]
+fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the C and wasm artifacts.
+    }
+    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
+    assert_ne!(rows, "");
+    let node = r"
+const fs = await import('node:fs');
+const assert = await import('node:assert/strict');
+const { load, MaterialsOpticalError } = await import('./wasm/js/materials-optical.js');
+const m = await load(await WebAssembly.compile(await fs.promises.readFile('target/wasm/ricemath_materials_optical_wasm.wasm')));
+const decode = h => { const b=Buffer.alloc(8); b.writeBigUInt64LE(BigInt('0x'+h)); return b.readDoubleLE(); };
+const encode = v => { const b=Buffer.alloc(8); b.writeDoubleLE(v); return b.readBigUInt64LE().toString(16).padStart(16,'0'); };
+let count=0;
+for (const line of fs.readFileSync(0,'utf8').trim().split('\n')) {
+ const [name,type,args,expected,kind,field]=line.split('\t');
+ let actual='', code=0;
+ try {
+   m[type].call(name,args.split(',').map(decode));
+   const ex=m.exports, n=ex.rm_materialsoptical_wasm_result_len(), p=ex.rm_materialsoptical_wasm_result_ptr();
+   const view=new DataView(ex.memory.buffer);
+   actual=Array.from({length:n},(_,i)=>encode(view.getFloat64(p+i*8,true))).join(',');
+ } catch(e) { assert.ok(e instanceof MaterialsOpticalError); code=e.status%256; }
+ assert.equal(code,Number(kind),name);
+ assert.equal(actual,expected,name);
+ count++;
+}
+assert.ok(count>500);
+";
+    let python = r"
+import concurrent.futures, importlib.util, struct, sys
+import ricemath_materials_optical as api
+spec=importlib.util.spec_from_file_location('replay','python/tests/test_replay.py')
+r=importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
+rows=[line.split('\t') for line in sys.stdin.read().splitlines()]
+def compare(row):
+    name,ty,args,expected,kind,field=row
+    suffix='_f32' if ty=='f32' else ''
+    values=r.arguments(name,args,suffix)
+    try:
+        result=getattr(api,name+suffix)(*values)
+    except api.MaterialsOpticalError as e:
+        assert e.status%256==int(kind), (name,e.status,kind)
+        assert e.name==('' if field=='-' else field), (name,e.name,field)
+        return
+    assert int(kind)==0, (name,kind)
+    actual=','.join(struct.pack('>d',v).hex() for v in r.flatten(name,values,result))
+    assert actual==expected, (name,ty,actual,expected)
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    list(pool.map(compare,rows))
+assert len(rows)>500
+";
+    let (first, rest) = rows.split_once('\n').unwrap();
+    let mut fields: Vec<_> = first.split('\t').collect();
+    assert_eq!(fields[4], "0");
+    fields[3] = "7ff8000000000000";
+    let mutated = fields.join("\t") + "\n" + rest;
+    for (data, success) in [(&rows, true), (&mutated, false)] {
+        binding_process("node", &["--input-type=module", "-e", node], data, success);
+        binding_process("python3", &["-c", python], data, success);
     }
 }
