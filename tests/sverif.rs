@@ -649,22 +649,16 @@ func replay[T m.Float](f []string) string {
 	}
 	got := []string{}
 	if err == nil {
-		for _, v := range values {
-			got = append(got, fmt.Sprintf("%016x", math.Float64bits(float64(v))))
-		}
+		for _, v := range values { got = append(got, fmt.Sprintf("%016x", math.Float64bits(float64(v)))) }
 	}
 	return strings.Join(got, ",") + "\t" + kind + "\t" + field
 }
 
-func unescape(s string) string {
-	return strings.NewReplacer(`\\`, `\`, `\n`, "\n", `\t`, "\t", `\r`, "\r").Replace(s)
-}
+func unescape(s string) string { return strings.NewReplacer(`\\`, `\`, `\n`, "\n", `\t`, "\t", `\r`, "\r").Replace(s) }
 
 func hexes(v []float64) string {
 	out := make([]string, len(v))
-	for i, x := range v {
-		out[i] = fmt.Sprintf("%016x", math.Float64bits(x))
-	}
+	for i, x := range v { out[i] = fmt.Sprintf("%016x", math.Float64bits(x)) }
 	return strings.Join(out, ",")
 }
 
@@ -672,34 +666,21 @@ func exact(name, text string) string {
 	switch name {
 	case "material", "find":
 		var r *m.Material
-		if name == "material" {
-			i, _ := strconv.Atoi(strings.Split(text, ",")[0])
-			r = m.NewMaterial(i)
-		} else {
-			r = m.Find(unescape(text))
-		}
-		if r == nil {
-			return "none"
-		}
+		if i, _ := strconv.Atoi(strings.Split(text, ",")[0]); name == "material" { r = m.NewMaterial(i) } else { r = m.Find(unescape(text)) }
+		if r == nil { return "none" }
 		return "present " + r.Name
 	case "parse_formula":
 		e, err := m.ParseFormula[float64](unescape(text))
-		if err != nil {
-			return "error " + err.Error()
-		}
+		if err != nil { return "error " + err.Error() }
 		return fmt.Sprintf("%d|%d|%s|%s|%s", e.Formula, e.Count, hexes(e.RangeUm[:]), hexes(e.Coefficients[:]), e.References)
 	case "parse_tabulated":
 		head, rest, _ := strings.Cut(text, ",")
 		n, _ := strconv.Atoi(head)
 		out := make([][3]float64, n)
 		count, err := m.ParseTabulated(unescape(rest), out)
-		if err != nil {
-			return "error " + err.Error()
-		}
+		if err != nil { return "error " + err.Error() }
 		flat := []float64{}
-		for _, r := range out[:count] {
-			flat = append(flat, r[:]...)
-		}
+		for _, r := range out[:count] { flat = append(flat, r[:]...) }
 		return fmt.Sprintf("%d|%s", count, hexes(flat))
 	}
 	panic("unrecognized exact function " + name)
@@ -716,14 +697,8 @@ func check(line string) string {
 	default:
 		got, want = replay[float64](f), strings.Join(f[3:], "\t")
 	}
-	if got != want && !(knownDiff[f[0]+" "+f[1]] && withinUlps(f[1], got, want)) {
-		return fmt.Sprintf("mismatch %s %s: got %q want %q", f[0], f[1], got, want)
-	}
-	if got != want {
-		mu.Lock()
-		seen[f[0]+" "+f[1]] = true
-		mu.Unlock()
-	}
+	if got != want && !(knownDiff[f[0]+" "+f[1]] && withinUlps(f[1], got, want)) { return fmt.Sprintf("mismatch %s %s: got %q want %q", f[0], f[1], got, want) }
+	if got != want { mu.Lock(); seen[f[0]+" "+f[1]] = true; mu.Unlock() }
 	return ""
 }
 
@@ -745,9 +720,7 @@ var (
 
 func ulps(ty string, a, b uint64) uint64 {
 	x, y := math.Float64frombits(a), math.Float64frombits(b)
-	if math.Signbit(x) != math.Signbit(y) || math.IsNaN(x) || math.IsNaN(y) {
-		return math.MaxUint64
-	}
+	if math.Signbit(x) != math.Signbit(y) || math.IsNaN(x) || math.IsNaN(y) { return math.MaxUint64 }
 	if ty == "f32" {
 		p, q := math.Float32bits(float32(x)), math.Float32bits(float32(y))
 		return uint64(max(p, q) - min(p, q))
@@ -758,19 +731,13 @@ func ulps(ty string, a, b uint64) uint64 {
 // withinUlps keeps the error kind and field and allows each value maxUlps apart.
 func withinUlps(ty, got, want string) bool {
 	g, w := strings.Split(got, "\t"), strings.Split(want, "\t")
-	if g[1] != w[1] || g[2] != w[2] {
-		return false
-	}
+	if g[1] != w[1] || g[2] != w[2] { return false }
 	gv, wv := strings.Split(g[0], ","), strings.Split(w[0], ",")
-	if len(gv) != len(wv) {
-		return false
-	}
+	if len(gv) != len(wv) { return false }
 	for i := range gv {
 		a, _ := strconv.ParseUint(gv[i], 16, 64)
 		b, _ := strconv.ParseUint(wv[i], 16, 64)
-		if ulps(ty, a, b) > maxUlps {
-			return false
-		}
+		if ulps(ty, a, b) > maxUlps { return false }
 	}
 	return true
 }
@@ -779,9 +746,7 @@ func main() {
 	var lines []string
 	s := bufio.NewScanner(os.Stdin)
 	s.Buffer(make([]byte, 1<<20), 1<<24)
-	for s.Scan() {
-		lines = append(lines, s.Text())
-	}
+	for s.Scan() { lines = append(lines, s.Text()) }
 	// Two runs over four goroutines: every row must give the same bits each time.
 	var wg sync.WaitGroup
 	bad := make([][]string, 8)
@@ -790,19 +755,14 @@ func main() {
 		go func() {
 			defer wg.Done()
 			for i := w % 4; i < len(lines); i += 4 {
-				if msg := check(lines[i]); msg != "" {
-					bad[w] = append(bad[w], msg)
-				}
+				if msg := check(lines[i]); msg != "" { bad[w] = append(bad[w], msg) }
 			}
 		}()
 	}
 	wg.Wait()
 	failed := false
-	for _, msgs := range bad[:4] {
-		for _, msg := range msgs {
-			fmt.Fprintln(os.Stderr, msg)
-			failed = true
-		}
+	for _, msgs := range bad {
+		for _, msg := range msgs { fmt.Fprintln(os.Stderr, msg); failed = true }
 	}
 	for _, line := range lines {
 		f := strings.Split(line, "\t")
@@ -812,9 +772,7 @@ func main() {
 			failed = true
 		}
 	}
-	if failed || len(lines) < 6 {
-		os.Exit(1)
-	}
+	if failed || len(lines) < 6 { os.Exit(1) }
 }
 "#;
 
@@ -936,8 +894,22 @@ fn exact_binding_rows() -> String {
     output
 }
 
+const PY_COMMON: &str = r"
+import re, struct, sys
+def unescape(s):
+    return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t', 'r': '\r', '\\': '\\'}[m.group(1)], s)
+def hexes(v):
+    return ','.join(struct.pack('>d', x).hex() for x in v)
+def replay(run):
+    rows = [line.split('\t') for line in sys.stdin.read().splitlines()]
+    for name, _, text, expected in rows:
+        actual = run(name, text)
+        assert actual == expected, (name, actual, expected)
+    assert len(rows) >= 12
+";
+
 const EXACT_C: &str = r"
-import ctypes, os, re, struct, sys
+import ctypes, os
 c = ctypes
 lib = c.CDLL(os.environ['RICEMATH_MATERIALS_OPTICAL_LIB'])
 P8 = c.POINTER(c.c_uint8)
@@ -949,10 +921,6 @@ class Material(c.Structure):
     _fields_ = [('name', P8), ('name_len', c.c_size_t), ('formula', c.c_uint8), ('coefficients', c.POINTER(c.c_double)), ('coefficients_len', c.c_size_t), ('range_um', c.c_double * 2), ('references', P8), ('references_len', c.c_size_t)]
 class Optional(c.Structure):
     _fields_ = [('value', Material), ('present', c.c_int32)]
-def unescape(s):
-    return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t', 'r': '\r', '\\': '\\'}[m.group(1)], s)
-def hexes(v):
-    return ','.join(struct.pack('>d', x).hex() for x in v)
 def run(name, text):
     d = Detail()
     if name in ('material', 'find'):
@@ -978,20 +946,11 @@ def run(name, text):
     status = lib.rm_materialsoptical_parse_tabulated(b, c.c_size_t(len(b)), out, c.c_size_t(int(cap)), c.byref(written), c.byref(d))
     assert status == 0, status
     return f'{written.value}|' + hexes([v for row in out[:written.value] for v in row])
-rows = [line.split('\t') for line in sys.stdin.read().splitlines()]
-for name, _, text, expected in rows:
-    actual = run(name, text)
-    assert actual == expected, (name, actual, expected)
-assert len(rows) >= 12
+replay(run)
 ";
 
 const EXACT_PYTHON: &str = r"
-import re, struct, sys
 import ricemath_materials_optical as api
-def unescape(s):
-    return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t', 'r': '\r', '\\': '\\'}[m.group(1)], s)
-def hexes(v):
-    return ','.join(struct.pack('>d', x).hex() for x in v)
 def run(name, text):
     if name == 'material':
         r = api.material(int(text.split(',')[0]))
@@ -1007,11 +966,7 @@ def run(name, text):
     out = [(0.0, 0.0, 0.0)] * int(cap)
     count = api.parse_tabulated(unescape(rest), out)
     return f'{count}|' + hexes([v for row in out[:count] for v in row])
-rows = [line.split('\t') for line in sys.stdin.read().splitlines()]
-for name, _, text, expected in rows:
-    actual = run(name, text)
-    assert actual == expected, (name, actual, expected)
-assert len(rows) >= 12
+replay(run)
 ";
 
 const EXACT_NODE: &str = r"
@@ -1059,8 +1014,10 @@ fn given_fresh_binding_calls_of_exact_text_when_replayed_then_all_bindings_match
     let (first, rest) = rows.split_once('\n').unwrap();
     let mutated = format!("{first}x\n{rest}");
     for (data, success) in [(&rows, true), (&mutated, false)] {
-        binding_process("python3", &["-c", EXACT_C], data, success);
-        binding_process("python3", &["-c", EXACT_PYTHON], data, success);
+        for script in [EXACT_C, EXACT_PYTHON] {
+            let code = format!("{PY_COMMON}{script}");
+            binding_process("python3", &["-c", &code], data, success);
+        }
         binding_process(
             "node",
             &["--input-type=module", "-e", EXACT_NODE],
