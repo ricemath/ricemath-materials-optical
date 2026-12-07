@@ -1,3 +1,0 @@
-MATOPT-PYTHON-PYO3-PYRMMATERIALSOPTICAL-3: worker notes, gate green
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
