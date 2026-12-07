@@ -188,7 +188,7 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 | property | tests/mutants_1_tabulated_brendel_bormann.rs, tests/mutants_2_oscillator_sellmeier.rs, tests/mutants_3_oscillator_polynomial.rs, tests/mutants_4_oscillator_polynomial.rs | none from the crate |
 | harness | tests/doc_examples.rs, tests/fixtures.rs, tests/lint_standard.rs, tests/replay_guard.rs, tests/sverif.rs | none from the crate |
 
-## Recheck 3 (2026-12-07, base 5bb2022, after MATOPT-SVERIF-FIX-R3-1 to R3-4)
+## Recheck 3 (2026-12-07, base 7fd971e, after MATOPT-SVERIF-FIX-R3-1 to R3-4 and MATOPT-MUTANTS-4)
 
 - Tests: `cargo test --offline --locked -j 2 --test sverif` gives 30 passed, 0 failed, 0 ignored in 1.91 s. tests/sverif.rs has no `#[ignore]`, so no ignored test names an open finding. New in this row: `given_subnormal_in_an_allowed_slot_when_evaluated_then_accepted_d3_5` and `given_report_when_d3_rows_read_then_each_names_a_passing_test`.
 - F3 partly closed (R3-1): D3.1-7, D3.10, D3.11, D3.13, D3.14, D3.18, D3.21 and D3.24 are yes with the tests of tests/sverif/boundary_cases.rs named in the table. D3.5 needed one more case (a subnormal in an allowed slot is accepted); the new test shows this, except that a subnormal wavelength is outside the table or material range of interpolate_nk and refractive_index, which the range rule rejects.
@@ -199,4 +199,4 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 - Code: no line of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml changed in this row.
 - Grade: F3 (B) is the only open finding, so the grade is B. Follow-up rows: docs/sverif/followups.md (SVERIF-FIX-R4-1 to R4-6).
 
-SVERIF: B 2026-12-07 5bb2022
+SVERIF: B 2026-12-07 7fd971e
