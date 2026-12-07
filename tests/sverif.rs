@@ -1671,10 +1671,14 @@ fn d3_subnormal_accepted<T: Float>() -> usize {
             match got {
                 Ok(v) => assert!(v.iter().all(|x| x.to_f64().is_finite()), "{context}"),
                 Err(Error::NoValue { .. }) => {}
-                Err(Error::InvalidInput { name, .. }) => {
-                    if Some(name) == d3_slot_name(&function, slot) {
-                        std::eprintln!("D3.5 GAP {context}");
-                    }
+                Err(Error::InvalidInput { name, reason }) => {
+                    // A wavelength outside the table or material range breaks the range rule.
+                    let range = matches!(
+                        (function.as_str(), slot),
+                        ("interpolate_nk", 0) | ("refractive_index", 1)
+                    );
+                    let own = Some(name) == d3_slot_name(&function, slot);
+                    assert!(!own || (range && reason.contains("range")), "{context}");
                 }
                 Err(_) => panic!("{context}"),
             }
@@ -1693,13 +1697,24 @@ fn given_subnormal_in_an_allowed_slot_when_evaluated_then_accepted_d3_5() {
 #[test]
 fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
     let report = include_str!("../docs/sverif/report.md");
-    let source = [include_str!("sverif.rs"), include_str!("sverif/boundary_cases.rs")].concat();
+    let source = [
+        include_str!("sverif.rs"),
+        include_str!("sverif/boundary_cases.rs"),
+    ]
+    .concat();
     for line in report.lines().filter(|s| s.starts_with("| D3.")) {
         let fields: Vec<_> = line.split('|').map(str::trim).collect();
         let Some(rest) = fields[3].split("tests/sverif.rs::").nth(1) else {
             continue;
         };
-        let test = rest.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap();
-        assert!(source.contains(&format!("fn {test}()")), "{}: {test}", fields[1]);
+        let test = rest
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .next()
+            .unwrap();
+        assert!(
+            source.contains(&format!("fn {test}()")),
+            "{}: {test}",
+            fields[1]
+        );
     }
 }
