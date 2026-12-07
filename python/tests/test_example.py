@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_materials_optical as api
+import pyrmmaterialsoptical as api
 from test_replay import same
 
 ROOT = Path(__file__).resolve().parents[2]

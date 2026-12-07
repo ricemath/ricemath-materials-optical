@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 import pytest
-import ricemath_materials_optical as api
-from ricemath_materials_optical import _functions
+import pyrmmaterialsoptical as api
+from pyrmmaterialsoptical import _functions
 
 VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
 REPORTED = 10

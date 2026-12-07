@@ -13,8 +13,8 @@ from itertools import chain
 from pathlib import Path
 
 import pytest
-import ricemath_materials_optical as api
-from ricemath_materials_optical import _functions
+import pyrmmaterialsoptical as api
+from pyrmmaterialsoptical import _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMULA, TABLE, MINIMUM = 17, 18, 2
@@ -75,7 +75,7 @@ def test_replay(index: int, precision: str) -> None:
 
 def test_interface() -> None:
     """Given stubs, when inspected, then exported names and signatures agree."""
-    tree = ast.parse((ROOT / "python/ricemath_materials_optical/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmmaterialsoptical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)}
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
@@ -84,7 +84,7 @@ def test_interface() -> None:
     same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
 
     child = subprocess.run(
-        [sys.executable, "-c", "import ricemath_materials_optical"],
+        [sys.executable, "-c", "import pyrmmaterialsoptical"],
         env=os.environ | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")},
         capture_output=True,
         text=True,
