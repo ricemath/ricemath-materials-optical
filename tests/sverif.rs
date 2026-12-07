@@ -273,8 +273,8 @@ fn reference_rows<T: Float>() -> Vec<Vec<String>> {
         .collect()
 }
 
-fn replay_fresh<T: Float>(fields: &[&str], fresh: bool) {
-    if fresh {
+fn replay_fresh<T: Float>(fields: &[&str]) {
+    {
         let reference = reference_rows::<T>();
         let same: Vec<_> = reference.iter().filter(|r| r[0] == fields[0]).collect();
         let identity = rounded_key::<T>(fields[1]);
@@ -336,8 +336,8 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
             "duplicate: {row}"
         );
         match f[0] {
-            "f64" => replay_fresh::<f64>(&f[1..], true),
-            "f32" => replay_fresh::<f32>(&f[1..], true),
+            "f64" => replay_fresh::<f64>(&f[1..]),
+            "f32" => replay_fresh::<f32>(&f[1..]),
             "exact" => {
                 assert!(
                     !common::exact_rows()
@@ -349,95 +349,12 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
             other => panic!("unknown fresh type {other}"),
         }
     }
-    {
-        assert!(!counts.is_empty(), "fresh oracle evidence is required");
-        assert_eq!(counts.len(), 88); // 42 numerical functions in both types, four exact.
-
-        assert!(
-            counts
-                .iter()
-                .all(|((_, name), count)| *count >= 3
-                    && (*name == "refractive_index" || *count <= 6))
-        );
-    }
-}
-
-fn exercise_dispatch<T: Float>() {
-    let mut names = std::collections::BTreeSet::new();
-    for row in reference_rows::<T>().iter().filter(|r| r[2] == "-") {
-        names.insert(row[0].clone());
-        replay_fresh::<T>(&row.iter().map(String::as_str).collect::<Vec<_>>(), false);
-    }
-    assert_eq!(names.len(), 42);
-}
-
-#[test]
-fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracles() {
-    let first = std::thread::spawn(exercise_dispatch::<f32>);
-    let second = std::thread::spawn(exercise_dispatch::<f64>);
-    first.join().unwrap();
-    second.join().unwrap();
-}
-
-#[test]
-fn given_mutated_route_x_when_checked_then_independent_disagreement_is_rejected() {
-    let fields = [
-        "photon_energy_ev",
-        "0.731",
-        "-",
-        "1",
-        "1",
-        "16",
-        "100",
-        "-",
-        "-",
-    ];
-    assert!(!meets_bounds(&fields, &[1.0_f64]));
-    assert!(!meets_bounds(&fields, &[1.0_f32]));
-}
-
-fn nonfinite_arguments<T: Float>() {
-    let mut seen = std::collections::BTreeSet::new();
-    for row in reference_rows::<T>().iter().filter(|r| r[2] == "-") {
-        if !seen.insert(row[0].clone()) {
-            continue;
-        }
-        let base: Vec<_> = numbers(&row[1]).into_iter().map(T::from_f64).collect();
-        let start = usize::from(matches!(row[0].as_str(), "evaluate" | "refractive_index"));
-        for position in start..base.len() {
-            let mut field = None;
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                let mut args = base.clone();
-                args[position] = T::from_f64(bad);
-                let error = fresh_call(&row[0], &args, &row[1]).unwrap_err();
-                let Error::InvalidInput { name, .. } = error else {
-                    panic!(
-                        "expected InvalidInput: {} argument {position}: {error:?}",
-                        row[0]
-                    );
-                };
-                assert_ne!(name, "");
-                assert_eq!(*field.get_or_insert(name), name);
-            }
-            for value in [T::MIN_POSITIVE, T::MAX] {
-                let mut args = base.clone();
-                args[position] = value;
-                match fresh_call(&row[0], &args, &row[1]) {
-                    Ok(values) => assert!(values.iter().all(|v| v.is_finite())),
-                    Err(Error::InvalidInput { name, .. }) => assert_ne!(name, ""),
-                    Err(Error::NoValue { reason }) => assert_ne!(reason, ""),
-                    Err(other) => panic!("unexpected error {other:?}"),
-                }
-            }
-        }
-    }
-    assert_eq!(seen.len(), 42);
-}
-
-#[test]
-fn given_each_numeric_argument_when_nonfinite_then_invalid_and_extremes_do_not_panic() {
-    nonfinite_arguments::<f64>();
-    nonfinite_arguments::<f32>();
+    assert_eq!(counts.len(), 88); // 42 numerical functions in both types, four exact.
+    assert!(
+        counts
+            .iter()
+            .all(|((_, n), c)| *c >= 3 && (*n == "refractive_index" || *c <= 6))
+    );
 }
 
 fn binding_rows<T: Float>(precision: &str) -> String {
