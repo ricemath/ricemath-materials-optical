@@ -904,8 +904,14 @@ const results = await Promise.all([0,1,2,3].map(() => new Promise((res, rej) => 
 if (results.some(x => x !== 0) || lines.length < 6) process.exit(1);
 ";
 
+/// Serializes Go replays: parallel tests share `target/sverif_go` and its `go.mod`.
+static GO_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// Writes a temporary Go module in target/ that replaces the Go binding module by path.
 fn go_replay(input: &str, success: bool) {
+    let _guard = GO_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif_go");
     std::fs::create_dir_all(&dir).unwrap();
     let root = env!("CARGO_MANIFEST_DIR");
