@@ -1,6 +1,5 @@
-MATOPT-PYTHON-PYO3-PYRMMATERIALSOPTICAL-3: gate SKIPPED count matches the non-skipping wheel step
+MATOPT-PYTHON-PYO3-PYRMMATERIALSOPTICAL-3: ruff line-length fixes in the pyo3 tests
 
-The pyo3 wheel step no longer prints a SKIPPED line, so the gate source has two
-file-guard skips before the Excel section, not three.
+Two lines over 100 characters failed the gate's ruff check of python/.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
