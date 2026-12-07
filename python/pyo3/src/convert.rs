@@ -43,7 +43,9 @@ pub(crate) fn rows<T: Real, const N: usize>(o: &Bound<'_, PyAny>) -> PyResult<Ve
     {
         let values = buffer.to_vec(o.py())?;
         if values.len() % N != 0 {
-            return Err(PyValueError::new_err(format!("length is not a multiple of {N}")));
+            return Err(PyValueError::new_err(format!(
+                "length is not a multiple of {N}"
+            )));
         }
         return Ok(values.chunks_exact(N).map(pad).collect());
     }
@@ -51,7 +53,9 @@ pub(crate) fn rows<T: Real, const N: usize>(o: &Bound<'_, PyAny>) -> PyResult<Ve
     for row in o.try_iter()? {
         let values = flat::<T>(&row?)?;
         if values.len() > N {
-            return Err(PyValueError::new_err(format!("a row has more than {N} values")));
+            return Err(PyValueError::new_err(format!(
+                "a row has more than {N} values"
+            )));
         }
         out.push(pad(&values));
     }
