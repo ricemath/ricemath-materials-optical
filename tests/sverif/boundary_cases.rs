@@ -492,7 +492,12 @@ fn d3_forms<T: Float>() -> bool {
         let l = lambda.to_f64();
         let (p, e) = two_product(l, l);
         let n = 1.5 + 0.001 / ((p - pole) + e);
-        let got = herzberger(lambda, &coefficients).unwrap().to_f64();
+        let got = herzberger(lambda, &coefficients);
+        if n <= 0.0 {
+            assert!(matches!(got, Err(Error::NoValue { .. })), "herzberger {offset:e} {n}");
+            continue;
+        }
+        let got = got.unwrap().to_f64();
         assert!(d3_close::<T>(got, n, 1.5 + n.abs()), "herzberger {offset:e} {got} {n}");
     }
     // At the pole: search the floats next to sqrt(0.028) for lambda^2 = 0.028 without error.
