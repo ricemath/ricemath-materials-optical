@@ -28,7 +28,7 @@
 {"function":"material","type":"exact","rows":14,"error_rows":0,"x_rows":0,"worst":0.000e0},
 {"function":"find","type":"exact","rows":18,"error_rows":0,"x_rows":0,"worst":0.000e0},
 {"function":"refractive_index","type":"f64","rows":105,"error_rows":27,"x_rows":78,"worst":8.219e-1},
-{"function":"refractive_index","type":"f32","rows":105,"error_rows":33,"x_rows":72,"worst":8.931e-1},
+{"function":"refractive_index","type":"f32","rows":105,"error_rows":33,"x_rows":72,"worst":4.967e-1},
 {"function":"nk_from_permittivity","type":"f64","rows":16,"error_rows":5,"x_rows":11,"worst":5.000e-1},
 {"function":"nk_from_permittivity","type":"f32","rows":16,"error_rows":7,"x_rows":9,"worst":2.358e-1},
 {"function":"permittivity_from_nk","type":"f64","rows":13,"error_rows":7,"x_rows":6,"worst":0.000e0},
