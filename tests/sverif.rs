@@ -1680,7 +1680,7 @@ fn d3_subnormal_accepted<T: Float>() -> usize {
                     let own = Some(name) == d3_slot_name(&function, slot);
                     assert!(!own || (range && reason.contains("range")), "{context}");
                 }
-                Err(_) => panic!("{context}"),
+                Err(other) => panic!("{context}: {other:?}"),
             }
             checked += 1;
         }
