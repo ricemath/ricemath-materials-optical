@@ -42,14 +42,16 @@ This crate gives them `n + i k`; it holds no Fresnel or transfer-matrix code.
 | `formula` | `evaluate` (formula number and C1 to C17 to a model) | FORMULA-DISPATCH |
 | `materials` | `Material`, `MATERIALS` (13 records), `material`, `find`, `refractive_index` | BUILT-IN-MATERIALS |
 
-Scope cuts of the 31-function baseline (later, not in 0.1; the README section "Supplementary functions accessed through modules" lists later additions: the Kramers-Kronig `tabulated::kk_eps1`, the unit conversions `optical::extinction_coefficient`, `optical::wavenumber_per_cm`, `optical::wavelength_from_wavenumber_um`, `optical::frequency_thz` and `optical::wavelength_from_frequency_um`, and the C library `capi/`; these are reached through their module path, not the crate root): the Tauc-Lorentz and Cody-Lorentz models (their closed forms were
-not available to check); metal records (Rakic 1998 parameters, Johnson and Christy tables: the papers
+Scope cuts of the 31-function baseline (the README section "Supplementary functions accessed through modules" lists later additions: the Kramers-Kronig `tabulated::kk_eps1`, the unit conversions `optical::extinction_coefficient`, `optical::wavenumber_per_cm`, `optical::wavelength_from_wavenumber_um`, `optical::frequency_thz` and `optical::wavelength_from_frequency_um`, and the C library `capi/`; these are reached through their module path, not the crate root): the Cody-Lorentz model (its closed form was
+not available to check; the Tauc-Lorentz model is implemented in `src/oscillator.rs`); metal records (Rakic 1998 parameters, Johnson and Christy tables: the papers
 and the CC0 files were not on disk); temperature and pressure dependence (for example the full
-Ciddor air model with humidity and CO2, the thermo-optic coefficients); Kramers-Kronig transforms;
+Ciddor air model with humidity and CO2, the thermo-optic coefficients); Kramers-Kronig transforms beyond `tabulated::kk_eps1`;
 birefringence and crystal axes beyond two records per crystal; Fresnel coefficients, thin films and
-colour (crate `ricemath-thinfilm`, WAVE-3); unit conversion beyond the photon energy; a glass
-catalogue (manufacturer data: use the reader); the Python package, calculator pages, a C ABI and
-other languages; the platform matrix.
+colour (crate `ricemath-thinfilm`, WAVE-3); unit conversion beyond the photon energy and the `optical::` conversions named above; a glass
+catalogue (manufacturer data: use the reader); calculator pages; the platform matrix. The C ABI
+(`capi/`) and the Python, WebAssembly, Go, Perl, MATLAB and Excel bindings are present in this
+repository and are not scope cuts; the C status word is a kind in the low byte plus
+`256 * argument position`, so 1 is the kind INVALID_INPUT, not the whole status.
 
 ## Data (hard limits of ricemathplan file 32)
 

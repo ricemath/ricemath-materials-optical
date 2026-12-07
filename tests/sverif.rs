@@ -662,3 +662,5 @@ fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match
         false,
     );
 }
+
+include!("sverif/boundary_cases.rs");
