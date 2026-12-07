@@ -85,7 +85,7 @@ fn dispatch_all_nine<T: Float>() {
     same(o::gas(lam, c6[0], &pairs(&c6)), 6, &c6);
     let c7 = v(&[1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001]);
     same(o::herzberger(lam, &core::array::from_fn(|i| c7[i])), 7, &c7);
-    let c8 = v(&[0.125, 0.25, 0.5, 0.75]);
+    let c8 = v(&[0.125, 0.0625, 0.5, 0.25]);
     same(o::retro(lam, &core::array::from_fn(|i| c8[i])), 8, &c8);
     let c9 = v(&[2.25, 0.1, 0.2, 0.3, 0.4, 1.0]);
     same(o::exotic(lam, &core::array::from_fn(|i| c9[i])), 9, &c9);
