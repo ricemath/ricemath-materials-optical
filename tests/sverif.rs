@@ -476,88 +476,60 @@ assert len(rows)>500
     }
 }
 
+fn close<T: Float>(a: T, b: T, tol: f64) -> bool {
+    let (a, b) = (a.to_f64(), b.to_f64());
+    (a - b).abs() <= tol * a.abs().max(b.abs())
+}
+fn sweep<T: Float>(tol: f64) {
+    use ricemath_materials_optical::{derived, optical as o};
+    // Log-spaced wavelengths 0.1 to 100 um, not taken from any fixture.
+    for i in 0..200 {
+        let l = T::from_f64(0.1 * 10f64.powf(f64::from(i) * 3.0 / 199.0 + 0.00137));
+        assert!(close(
+            o::wavelength_um(photon_energy_ev(l).unwrap()).unwrap(),
+            l,
+            tol
+        ));
+        assert!(close(
+            o::wavelength_from_wavenumber_um(o::wavenumber_per_cm(l).unwrap()).unwrap(),
+            l,
+            tol
+        ));
+        assert!(close(
+            o::wavelength_from_frequency_um(o::frequency_thz(l).unwrap()).unwrap(),
+            l,
+            tol
+        ));
+        // Energy falls and frequency falls as wavelength grows.
+        let l2 = T::from_f64(l.to_f64() * 1.01);
+        assert!(photon_energy_ev(l2).unwrap().to_f64() < photon_energy_ev(l).unwrap().to_f64());
+        assert!(o::frequency_thz(l2).unwrap().to_f64() < o::frequency_thz(l).unwrap().to_f64());
+        let n = T::from_f64(1.0 + f64::from(i) * 0.01);
+        let k = T::from_f64(f64::from(i % 17) * 0.05 + 0.01);
+        let eps = o::permittivity_from_nk(n, k).unwrap();
+        let back = o::nk_from_permittivity(eps).unwrap();
+        assert!(close(back.re, n, tol * 10.0) && close(back.im, k, tol * 10.0));
+        let alpha = o::absorption_coefficient(k, l).unwrap();
+        assert!(close(
+            o::extinction_coefficient(alpha, l).unwrap(),
+            k,
+            tol * 10.0
+        ));
+        // With no dispersion the group index is the index.
+        assert!(close(derived::group_index(l, n, T::ZERO).unwrap(), n, tol));
+    }
+}
+
 #[test]
 fn given_each_d4_property_when_fresh_test_runs_then_it_passes_under_five_seconds() {
     let start = std::time::Instant::now();
-    fn close<T: Float>(a: T, b: T, tol: f64) -> bool {
-        let (a, b) = (a.to_f64(), b.to_f64());
-        (a - b).abs() <= tol * a.abs().max(b.abs())
-    }
-    fn sweep<T: Float>(tol: f64) {
-        use ricemath_materials_optical::{derived, optical as o};
-        // Log-spaced wavelengths 0.1 to 100 um, not taken from any fixture.
-        for i in 0..200 {
-            let l = T::from_f64(0.1 * 10f64.powf(f64::from(i) * 3.0 / 199.0 + 0.00137));
-            assert!(close(
-                o::wavelength_um(photon_energy_ev(l).unwrap()).unwrap(),
-                l,
-                tol
-            ));
-            assert!(close(
-                o::wavelength_from_wavenumber_um(o::wavenumber_per_cm(l).unwrap()).unwrap(),
-                l,
-                tol
-            ));
-            assert!(close(
-                o::wavelength_from_frequency_um(o::frequency_thz(l).unwrap()).unwrap(),
-                l,
-                tol
-            ));
-            // Energy falls and frequency falls as wavelength grows.
-            let l2 = T::from_f64(l.to_f64() * 1.01);
-            assert!(photon_energy_ev(l2).unwrap().to_f64() < photon_energy_ev(l).unwrap().to_f64());
-            assert!(o::frequency_thz(l2).unwrap().to_f64() < o::frequency_thz(l).unwrap().to_f64());
-            let n = T::from_f64(1.0 + f64::from(i) * 0.01);
-            let k = T::from_f64(f64::from(i % 17) * 0.05 + 0.01);
-            let eps = o::permittivity_from_nk(n, k).unwrap();
-            let back = o::nk_from_permittivity(eps).unwrap();
-            assert!(close(back.re, n, tol * 10.0) && close(back.im, k, tol * 10.0));
-            let alpha = o::absorption_coefficient(k, l).unwrap();
-            assert!(close(
-                o::extinction_coefficient(alpha, l).unwrap(),
-                k,
-                tol * 10.0
-            ));
-            // With no dispersion the group index is the index.
-            assert!(close(derived::group_index(l, n, T::ZERO).unwrap(), n, tol));
-        }
-    }
     sweep::<f64>(1e-12);
     sweep::<f32>(1e-4);
     assert!(photon_energy_ev(f64::NAN).is_err());
     assert!(start.elapsed().as_secs_f64() < 5.0);
 }
 
-#[test]
-fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match_native() {
-    if std::env::var_os("SVERIF_BINDINGS").is_none() {
-        return; // The gate enables this after building the wasm artifact.
-    }
-    let rows = binding_rows::<f64>("f64");
-    let names = [
-        "photon_energy_ev",
-        "wavelength_um",
-        "wavenumber_per_cm",
-        "wavelength_from_wavenumber_um",
-        "frequency_thz",
-        "wavelength_from_frequency_um",
-    ];
-    let unit: String = rows
-        .lines()
-        .filter(|l| names.contains(&l.split('\t').next().unwrap()))
-        .map(|l| format!("{l}\n"))
-        .collect();
-    assert!(unit.lines().count() >= 6);
-    // Go: a temporary module in target/ replaces the Go module by path.
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif_go");
-    std::fs::create_dir_all(&dir).unwrap();
-    let root = env!("CARGO_MANIFEST_DIR");
-    std::fs::write(
-        dir.join("go.mod"),
-        format!("module sverifgo\n\ngo 1.24\n\nrequire m v0.0.0\n\nreplace m => {root}/go\n"),
-    )
-    .unwrap();
-    let go_main = r#"package main
+const GO_MAIN: &str = r#"package main
 
 import (
 	"bufio"
@@ -600,21 +572,8 @@ func main() {
 	}
 }
 "#;
-    std::fs::write(dir.join("main.go"), go_main).unwrap();
-    let go_dir = dir.to_str().unwrap();
-    let mut mutated = unit.clone();
-    let first = mutated.find("\t0\t").unwrap();
-    mutated.replace_range(first..first + 3, "\t1\t");
-    for (data, success) in [(&unit, true), (&mutated, false)] {
-        binding_process(
-            "sh",
-            &["-c", &format!("cd {go_dir} && GOFLAGS=-mod=mod go run .")],
-            data,
-            success,
-        );
-    }
-    // Wasm: four worker threads each load a fresh module and replay every row.
-    let node = r"
+
+const WORKER_NODE: &str = r"
 const fs = await import('node:fs');
 const { Worker, isMainThread, workerData } = await import('node:worker_threads');
 const lines = fs.readFileSync(0,'utf8').trim().split('\n');
@@ -647,10 +606,60 @@ const results = await Promise.all([0,1,2,3].map(() => new Promise((res, rej) => 
 })));
 if (results.some(x => x !== 0) || lines.length < 6) process.exit(1);
 ";
-    binding_process("node", &["--input-type=module", "-e", node], &unit, true);
+
+#[test]
+fn given_go_and_concurrent_wasm_bindings_when_fresh_calls_run_then_outputs_match_native() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the wasm artifact.
+    }
+    let rows = binding_rows::<f64>("f64");
+    let names = [
+        "photon_energy_ev",
+        "wavelength_um",
+        "wavenumber_per_cm",
+        "wavelength_from_wavenumber_um",
+        "frequency_thz",
+        "wavelength_from_frequency_um",
+    ];
+    let kept: Vec<_> = rows
+        .lines()
+        .filter(|l| names.contains(&l.split('\t').next().unwrap()))
+        .collect();
+    let unit = kept.join("\n") + "\n";
+    assert!(unit.lines().count() >= 6);
+    // Go: a temporary module in target/ replaces the Go module by path.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif_go");
+    std::fs::create_dir_all(&dir).unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    std::fs::write(
+        dir.join("go.mod"),
+        format!("module sverifgo\n\ngo 1.24\n\nrequire m v0.0.0\n\nreplace m => {root}/go\n"),
+    )
+    .unwrap();
+
+    std::fs::write(dir.join("main.go"), GO_MAIN).unwrap();
+    let go_dir = dir.to_str().unwrap();
+    let mut mutated = unit.clone();
+    let first = mutated.find("\t0\t").unwrap();
+    mutated.replace_range(first..first + 3, "\t1\t");
+    for (data, success) in [(&unit, true), (&mutated, false)] {
+        binding_process(
+            "sh",
+            &["-c", &format!("cd {go_dir} && GOFLAGS=-mod=mod go run .")],
+            data,
+            success,
+        );
+    }
+    // Wasm: four worker threads each load a fresh module and replay every row.
     binding_process(
         "node",
-        &["--input-type=module", "-e", node],
+        &["--input-type=module", "-e", WORKER_NODE],
+        &unit,
+        true,
+    );
+    binding_process(
+        "node",
+        &["--input-type=module", "-e", WORKER_NODE],
         &mutated,
         false,
     );
