@@ -248,7 +248,7 @@ def pyo3_module() -> ModuleType:
 
 
 def test_fixture_rows_replay_pyo3() -> None:
-    """Given the Rust core lines, when replayed through the pyo3 module, then f64 and f32 bits agree.
+    """Given the Rust core lines, when replayed through pyo3, then f64 and f32 bits agree.
 
     Lines of a function that the pyo3 module does not have yet are counted, not replayed.
     """

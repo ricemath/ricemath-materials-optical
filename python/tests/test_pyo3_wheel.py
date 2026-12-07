@@ -67,7 +67,9 @@ def test_installed_wheel_parity() -> None:
         want = inspect.signature(getattr(api, name))
         got = inspect.signature(getattr(module, name))
         assert list(got.parameters) == list(want.parameters), name
-    classes = [n for n in dir(_errors) if n.endswith("Error") and isinstance(getattr(_errors, n), type)]
+    classes = [
+        n for n in dir(_errors) if n.endswith("Error") and isinstance(getattr(_errors, n), type)
+    ]
     assert classes
     for name in classes:
         assert getattr(module, name).__name__ == getattr(_errors, name).__name__, name
