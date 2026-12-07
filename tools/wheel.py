@@ -54,11 +54,12 @@ def build(python_dir: Path, module: Path, out_dir: Path) -> Path:
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     wheel = out_dir / f"{name}-{version}-{TAG}-{platform}.whl"
     dist_info = f"{name}-{version}.dist-info"
-    files: list[tuple[str, bytes]] = []
     package = python_dir / PACKAGE
-    for path in sorted(package.iterdir()):
-        if path.is_file() and path.suffix in PACKAGE_SUFFIXES:
-            files.append((f"{PACKAGE}/{path.name}", path.read_bytes()))
+    files: list[tuple[str, bytes]] = [
+        (f"{PACKAGE}/{path.name}", path.read_bytes())
+        for path in sorted(package.iterdir())
+        if path.is_file() and path.suffix in PACKAGE_SUFFIXES
+    ]
     files += [
         (f"{PACKAGE}/_lib/{path.name}", path.read_bytes())
         for path in sorted((package / "_lib").iterdir())
@@ -67,7 +68,10 @@ def build(python_dir: Path, module: Path, out_dir: Path) -> Path:
     files.append((f"{PACKAGE}/_native_pyo3.abi3.so", module.read_bytes()))
     readme = (python_dir / project["readme"]).read_text()
     files.append((f"{dist_info}/METADATA", _metadata(project, readme).encode()))
-    wheel_text = f"Wheel-Version: 1.0\nGenerator: tools/wheel.py\nRoot-Is-Purelib: false\nTag: {TAG}-{platform}\n"
+    wheel_text = (
+        "Wheel-Version: 1.0\nGenerator: tools/wheel.py\nRoot-Is-Purelib: false\n"
+        f"Tag: {TAG}-{platform}\n"
+    )
     files.append((f"{dist_info}/WHEEL", wheel_text.encode()))
     for lic in project.get("license-files", []):
         files.append((f"{dist_info}/licenses/{lic}", (python_dir / lic).read_bytes()))
@@ -102,6 +106,7 @@ def install(wheel: Path) -> Path:
 
 
 def main(argv: list[str]) -> int:
+    """Run the build or install command of argv and return the exit status."""
     if len(argv) == 5 and argv[1] == "build":
         print(build(Path(argv[2]), Path(argv[3]), Path(argv[4])))
         return 0
