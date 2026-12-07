@@ -731,8 +731,8 @@ fn specs() -> Vec<Spec> {
             let mut lines = text.lines().skip_while(|l| !l.starts_with("citations:"));
             while let Some(line) = lines.next() {
                 if let Some(source) = line.trim().strip_prefix("- source:") {
-                    let locator = lines.next().unwrap_or("").trim().to_owned();
-                    let read = lines.next().unwrap_or("").trim().to_owned();
+                    let locator = lines.next().unwrap_or("").trim().replace('"', "");
+                    let read = lines.next().unwrap_or("").trim().replace('"', "");
                     citations.push((source.trim().trim_matches('"').to_owned(), locator, read));
                 } else if !line.starts_with(' ') && !line.starts_with("citations:") {
                     break;
@@ -890,7 +890,13 @@ fn citation_gaps() -> Vec<String> {
             if read == "read: none" && locator != "locator: missing" {
                 out.push(format!("{}: {locator} with {read}", spec.path));
             }
-            let key: String = source.chars().take(24).collect();
+            // The key is the first word of five or more letters: an author, a database or a term.
+            let key = source
+                .split(|c: char| !c.is_alphanumeric() && c != '.' && c != '-')
+                .map(|w| w.trim_end_matches('.'))
+                .find(|w| w.chars().filter(char::is_ascii_alphabetic).count() >= 5)
+                .unwrap_or(source)
+                .to_owned();
             if !source_text.contains(&key) {
                 out.push(format!("{}: citation {key:?} not in src/{}.rs", spec.path, spec.module));
             }
