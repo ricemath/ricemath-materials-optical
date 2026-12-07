@@ -1,5 +1,3 @@
-MATOPT-PYTHON-PYO3-PYRMMATERIALSOPTICAL-3: ruff line-length fixes in the pyo3 tests
-
-Two lines over 100 characters failed the gate's ruff check of python/.
+MATOPT-PYTHON-PYO3-PYRMMATERIALSOPTICAL-3: worker notes, gate green
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
