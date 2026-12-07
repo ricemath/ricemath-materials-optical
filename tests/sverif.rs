@@ -697,7 +697,10 @@ fn has(text: &str, needles: &[&str]) -> bool {
 /// Each spec file as `(path, text)`.
 fn specs() -> Vec<(String, String)> {
     let paths = repo_files("spec", ".yaml").into_iter();
-    paths.map(|p| (repo_text(&p), p)).map(|(t, p)| (p, t)).collect()
+    paths
+        .map(|p| (repo_text(&p), p))
+        .map(|(t, p)| (p, t))
+        .collect()
 }
 
 fn field<'a>(text: &'a str, key: &str) -> &'a str {
@@ -901,7 +904,10 @@ fn accuracy_table_gaps() -> Vec<String> {
 /// replayed against the independent fixtures (route O) in tests/materials.rs.
 fn expected_from_crate() -> Vec<String> {
     let specs = specs();
-    let functions: Vec<&str> = specs.iter().flat_map(|(_, t)| list(t, "functions:")).collect();
+    let functions: Vec<&str> = specs
+        .iter()
+        .flat_map(|(_, t)| list(t, "functions:"))
+        .collect();
     let mut out = Vec::new();
     for file in repo_files("tests", ".rs") {
         let text = repo_text(&file);
