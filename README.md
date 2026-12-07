@@ -123,8 +123,8 @@ positive; poles, nonpositive index squares and nonfinite outputs give `NoValue`.
 | `polynomial::polynomial_derivatives` | Derivatives; lambda U, finite a and [coefficient U⁻ᵖ, dimensionless power] terms | [Polynomial derivatives](spec/polynomial_derivatives.yaml) |
 | `polynomial::formula4_derivatives` | Derivatives; lambda U, 17 finite coefficients, C4 and C8 nonnegative; coefficient units make n² dimensionless | [Formula 4 derivatives](spec/polynomial_derivatives.yaml) |
 | `forms::gas_derivatives` | Derivatives; lambda U, finite a and [b U⁻², c U⁻²] rows | [Gas derivatives](spec/forms_derivatives.yaml) |
-| `forms::retro_derivatives` | Derivatives; lambda U, four finite coefficients; C1 dimensionless, C2 U⁻², C3 U², C4 U⁻² | [Retro derivatives](spec/forms_derivatives.yaml) |
-| `forms::exotic_derivatives` | Derivatives; lambda U, six finite coefficients; C1 dimensionless, C2 U², C3 U², C4 U⁻¹, C5 U, C6 U² | [Exotic derivatives](spec/forms_derivatives.yaml) |
+| `forms::retro_derivatives` | Derivatives; lambda U, four finite coefficients; coefficient units make the Lorentz-Lorenz ratio dimensionless | [Retro derivatives](spec/forms_derivatives.yaml) |
+| `forms::exotic_derivatives` | Derivatives; lambda U, six finite coefficients; coefficient units make n² dimensionless | [Exotic derivatives](spec/forms_derivatives.yaml) |
 | `oscillator::tauc_lorentz` | Dimensionless complex permittivity; energy, a, e0, c, eg in one energy unit; energy/e0/c positive, a/eg nonnegative, eps_inf finite, c < 2 e0 | [Tauc-Lorentz](spec/tauc_lorentz.yaml) |
 | `optical::extinction_coefficient` | Dimensionless k; alpha U⁻¹ nonnegative, lambda U positive, both finite | [Optical units](spec/optical_units.yaml) |
 | `optical::wavenumber_per_cm` | cm⁻¹ from vacuum lambda_um in um, finite positive input | [Optical units](spec/optical_units.yaml) |
@@ -138,9 +138,10 @@ positive; poles, nonpositive index squares and nonfinite outputs give `NoValue`.
 Each specification provides the formula, argument order, input domain (`range_note` and
 signature rules), citations and validation routes for its functions. Fixture sweeps are tested
 ranges, not additional physical validity claims. Coefficients carry the powers of U required
-by the formula. All refractive indices, extinction coefficients, strengths and relative
+by the formula. All refractive indices, extinction coefficients and relative
 permittivities are dimensionless; frequency or energy parameters share one unit within a call.
-In particular, oscillator eps_inf and strengths are dimensionless, rather than frequencies.
+In particular, oscillator eps_inf is dimensionless, rather than a frequency; oscillator
+row coefficient units follow the formula in its specification.
 Herzberger uses um because its fixed denominator constant is 0.028 um².
 
 | Baseline functions | Units, input rules/ranges and citations |
