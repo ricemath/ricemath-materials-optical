@@ -481,6 +481,11 @@ fn exercise_dispatch<T: Float>() {
             meets_bounds(&fields, &actual),
             "dispatch: {row}: {actual:?}"
         );
+        let mut invalid = a.clone();
+        let position = usize::from(matches!(fields[0], "evaluate" | "refractive_index"));
+        invalid[position] = T::from_f64(f64::NAN);
+        assert!(matches!(fresh_call(fields[0], &invalid, fields[1]),
+            Err(Error::InvalidInput { name, .. }) if !name.is_empty()));
         let mut wrong = actual;
         wrong[0] = T::from_f64(f64::NAN);
         assert!(!meets_bounds(&fields, &wrong));
@@ -539,4 +544,21 @@ fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracl
     let second = std::thread::spawn(exercise_dispatch::<f64>);
     first.join().unwrap();
     second.join().unwrap();
+}
+
+#[test]
+fn given_all_reference_inputs_when_generator_indexes_them_then_both_types_have_42_models() {
+    let script = "import runpy; m = runpy.run_path('tools/sverif/fresh_points.py'); \
+        print(*(len(m['references'](t)[0]) for t in ('f64', 'f32'))); \
+        print(m['key']('probe', [1.00000001], 'f32') == m['key']('probe', [1.0], 'f32'))";
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-S", "-c", script])
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(String::from_utf8(result.stdout).unwrap(), "42 42\nTrue\n");
 }
