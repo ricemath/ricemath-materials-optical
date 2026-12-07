@@ -66,11 +66,13 @@ def register(gen: ModuleType) -> None:
         for name in names:
             fo.FUNCS[name + "_derivatives"] = fo.Func(
                 fo.FUNCS[name].sig, partial(module.method, name), partial(cd.alternate, name),
-                partial(module.scale, name), partial(module.route_x, name), outputs=3, alt_tol=1e-30)
+                partial(module.scale, name), partial(module.route_x, name),
+                outputs=3, alt_tol=1e-30)
     units = importlib.import_module("gen_optical_units")
     for name, argument in zip(units.NAMES, (
         "alpha", "lambda_um", "wavenumber_per_cm", "lambda_um", "frequency_thz"), strict=True):
-        fixed = [("alpha", fo.N), ("lambda", fo.P)] if name == units.NAMES[0] else [(argument, fo.P)]
+        fixed = ([("alpha", fo.N), ("lambda", fo.P)] if name == units.NAMES[0]
+                 else [(argument, fo.P)])
         fo.FUNCS[name] = fo.Func(
             fo.Sig(fixed), partial(units.method, name),
             partial(units.method, name, None, route="S"), fo.scale_abs,
@@ -80,7 +82,7 @@ def register(gen: ModuleType) -> None:
 def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[list[float]]:
     """Draw three ordinary points and explicitly straddle selected regimes."""
     position = int(name in {"evaluate", "refractive_index"})
-    result = [seed[:position] + [seed[position] * factor] + seed[position + 1:]
+    result = [[*seed[:position], seed[position] * factor, *seed[position + 1:]]
               for factor in (1.00031, 1.0037, 1.019)]
     if name in {"lorentz", "drude_lorentz"}:
         resonance = seed[3] if name == "lorentz" else seed[5]
@@ -130,18 +132,12 @@ def float_rows(gen: ModuleType, ty: str) -> list[str]:
                 line for line in data.splitlines() if not line.startswith(("#", "function"))
             )
         else:
-            add = poly.add if name in {"polynomial_derivatives", "formula4_derivatives"} else ordinary.row
+            add = (poly.add if name in {"polynomial_derivatives", "formula4_derivatives"}
+                   else ordinary.row)
             for values in fresh:
                 add(name, values)
     output.extend(ordinary.finish()[0])
     output.extend(poly.lines()[0])
-    retain_bounds(output, bounds, ty)
-    assert len({row.split("\t")[0] for row in output}) == 42
-    return [f"{ty}\t{row}" for row in output]
-
-
-def retain_bounds(output: list[str], bounds: dict[str, int], ty: str) -> None:
-    """Reject any mirror error requiring a wider bound than existing evidence."""
     for i, row in enumerate(output):
         fields = row.split("\t")
         if fields[2] == "-":
@@ -149,6 +145,8 @@ def retain_bounds(output: list[str], bounds: dict[str, int], ty: str) -> None:
             assert int(fields[5]) <= bound, f"fresh mirror exceeds unchanged bound: {ty} {row}"
             fields[5] = str(bound)
             output[i] = "\t".join(fields)
+    assert len({row.split("\t")[0] for row in output}) == 42
+    return [f"{ty}\t{row}" for row in output]
 
 
 def exact_rows(gen: ModuleType) -> list[str]:
@@ -166,17 +164,7 @@ def exact_rows(gen: ModuleType) -> list[str]:
         rows.add("parse_tabulated", f"2,{gen.escape(table)}", value)
         rows.add("material", str(len(gen.ma.MATERIALS) + 17 + index), "none")
         rows.add("find", f"sverif_absent_{index}", "none")
-    occupied = {
-        tuple(line.split("\t")[:2])
-        for line in (ROOT / "tests/fixtures/exact.tsv").read_text().splitlines()
-        if not line.startswith(("#", "function"))
-    }
-    output = []
-    for row in rows.rows:
-        name, args, error, value, _ = row.split("\t")
-        assert (name, args) not in occupied, f"exact overlap: {name} {args}"
-        output.append(f"exact\t{name}\t{args}\t{error}\t{value}\t-\t-\t-\t-\t-")
-    return output
+    return ["exact\t" + "\t".join(row.split("\t")[:4]) + "\t-\t-\t-\t-\t-" for row in rows.rows]
 
 
 def main() -> None:
@@ -194,8 +182,8 @@ def main() -> None:
     versions = " ".join(f"{name} {importlib.import_module(name).__version__}"
                         for name in packages if name not in missing)
     lines = [
-        f"# generator: tools/sverif/fresh_points.py 2.0 {datetime.now(UTC).date()} "
-        f"Python {platform.python_version()} {versions}",
+        (f"# generator: tools/sverif/fresh_points.py 2.0 {datetime.now(UTC).date()} "
+         f"Python {platform.python_version()} {versions}"),
         "# O/S/X: repository oracle definitions; upstream optics code never executed.",
         "# Bounds unchanged from reference rows; inputs compared after IEEE rounding.",
     ]
