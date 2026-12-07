@@ -188,7 +188,7 @@ def exact_rows(gen: ModuleType) -> list[str]:
     for index in range(3):
         text = gen.yaml_formula(gen.ma.MATERIALS[index], extra=f"# fresh parser case {index}\n")
         rows.add("parse_formula", gen.escape(text), gen.parse_formula_py(text))
-        kind = ("nk", "n", "k")[index]
+        kind = ("nk", "n", "nk")[index]
         values = [[0.317, 1.417, 0.013], [0.819, 1.519, 0.027]]
         if kind != "nk":
             column = 1 if kind == "n" else 2

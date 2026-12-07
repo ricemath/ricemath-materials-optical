@@ -395,3 +395,47 @@ fn given_mutated_route_x_when_checked_then_independent_disagreement_is_rejected(
     assert!(!meets_bounds(&fields, &[1.0_f64]));
     assert!(!meets_bounds(&fields, &[1.0_f32]));
 }
+
+fn nonfinite_arguments<T: Float>() {
+    let mut seen = std::collections::BTreeSet::new();
+    for row in reference_rows::<T>().iter().filter(|r| r[2] == "-") {
+        if !seen.insert(row[0].clone()) {
+            continue;
+        }
+        let base: Vec<_> = numbers(&row[1]).into_iter().map(T::from_f64).collect();
+        let start = usize::from(matches!(row[0].as_str(), "evaluate" | "refractive_index"));
+        for position in start..base.len() {
+            let mut field = None;
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut args = base.clone();
+                args[position] = T::from_f64(bad);
+                let error = fresh_call(&row[0], &args, &row[1]).unwrap_err();
+                let Error::InvalidInput { name, .. } = error else {
+                    panic!(
+                        "expected InvalidInput: {} argument {position}: {error:?}",
+                        row[0]
+                    );
+                };
+                assert!(!name.is_empty());
+                assert_eq!(*field.get_or_insert(name), name);
+            }
+            for value in [T::MIN_POSITIVE, T::MAX] {
+                let mut args = base.clone();
+                args[position] = value;
+                match fresh_call(&row[0], &args, &row[1]) {
+                    Ok(values) => assert!(values.iter().all(|v| v.is_finite())),
+                    Err(Error::InvalidInput { name, .. }) => assert!(!name.is_empty()),
+                    Err(Error::NoValue { reason }) => assert!(!reason.is_empty()),
+                    Err(other) => panic!("unexpected error {other:?}"),
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 42);
+}
+
+#[test]
+fn given_each_numeric_argument_when_nonfinite_then_invalid_and_extremes_do_not_panic() {
+    nonfinite_arguments::<f64>();
+    nonfinite_arguments::<f32>();
+}
