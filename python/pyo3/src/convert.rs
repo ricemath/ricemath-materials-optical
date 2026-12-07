@@ -67,5 +67,6 @@ pub(crate) fn complex<T: Real>(o: &Bound<'_, PyAny>) -> PyResult<Complex<T>> {
 /// A complex result, as the module class `Complex`.
 pub(crate) fn to_complex<T: Real>(py: Python<'_>, v: Complex<T>) -> PyResult<Py<PyAny>> {
     let class = py.import(crate::MODULE)?.getattr("Complex")?;
-    Ok(class.call1((v.re.into(), v.im.into()))?.unbind())
+    let parts: (f64, f64) = (v.re.into(), v.im.into());
+    Ok(class.call1(parts)?.unbind())
 }
