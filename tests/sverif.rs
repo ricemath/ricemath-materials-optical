@@ -141,7 +141,7 @@ fn given_equivalent_argument_text_when_rounded_then_overlap_is_detected() {
 }
 
 #[test]
-fn given_generator_when_required_oracles_are_missing_then_output_is_preserved() {
+fn given_generator_when_help_is_requested_then_evidence_options_are_documented() {
     let result = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/fresh_points.py", "--help"])
         .output()
