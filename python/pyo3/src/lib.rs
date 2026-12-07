@@ -91,8 +91,8 @@ fn class_for_status(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
 
 /// Test probe: raise the exception of a core error of the kind `kind` (`"invalid_input"` or
 /// `"no_value"`), with the fixed argument name `"probe"` and reason `"probe"`.
-#[pyfunction]
-fn _raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
+#[pyfunction(name = "_raise_core_error")]
+fn raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
     let e = match kind {
         "invalid_input" => Error::InvalidInput {
             name: "probe",
@@ -105,14 +105,14 @@ fn _raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
 }
 
 /// The exception class for a C status, as the ctypes layer picks it.
-#[pyfunction]
-fn _class_for_status(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
+#[pyfunction(name = "_class_for_status")]
+fn status_class(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
     class_for_status(py, code)
 }
 
 /// The module `pyrmmaterialsoptical._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let errors = PyModule::from_code(
         py,
@@ -131,7 +131,7 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         }
         m.add(name, item)?;
     }
-    m.add_function(wrap_pyfunction!(_raise_core_error, m)?)?;
-    m.add_function(wrap_pyfunction!(_class_for_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    m.add_function(wrap_pyfunction!(status_class, m)?)?;
     Ok(())
 }
