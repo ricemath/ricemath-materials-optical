@@ -683,30 +683,21 @@ fn repo_text(path: &str) -> String {
 /// Sorted `dir/name` paths of the files in `dir` that end with `ext`; empty when `dir` is absent.
 fn repo_files(dir: &str, ext: &str) -> Vec<String> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(dir);
-    let mut names = Vec::new();
-    for entry in std::fs::read_dir(root).into_iter().flatten().flatten() {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if name.ends_with(ext) {
-            names.push(format!("{dir}/{name}"));
-        }
-    }
+    let entries = std::fs::read_dir(root).into_iter().flatten().flatten();
+    let names = entries.map(|e| format!("{dir}/{}", e.file_name().to_string_lossy()));
+    let mut names: Vec<String> = names.filter(|n| n.ends_with(ext)).collect();
     names.sort();
     names
 }
 
-/// True when `text` contains one of `needles`.
 fn has(text: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| text.contains(n))
 }
 
 /// Each spec file as `(path, text)`.
 fn specs() -> Vec<(String, String)> {
-    let paths = repo_files("spec", ".yaml");
-    paths
-        .into_iter()
-        .map(|p| (repo_text(&p), p))
-        .map(|(t, p)| (p, t))
-        .collect()
+    let paths = repo_files("spec", ".yaml").into_iter();
+    paths.map(|p| (repo_text(&p), p)).map(|(t, p)| (p, t)).collect()
 }
 
 fn field<'a>(text: &'a str, key: &str) -> &'a str {
@@ -714,7 +705,6 @@ fn field<'a>(text: &'a str, key: &str) -> &'a str {
     value.map_or("", |v| v.trim().trim_matches('"'))
 }
 
-/// The items of a `key: [a, b]` list.
 fn list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
     let items = field(text, key).trim_matches(['[', ']']).split(',');
     items.map(str::trim).filter(|s| !s.is_empty()).collect()
@@ -794,16 +784,11 @@ fn doc_spec_differences() -> Vec<String> {
                 continue;
             };
             let fallible = signature.contains("Result<");
+            let (inv, nov) = (doc.contains("InvalidInput"), doc.contains("NoValue"));
             let checks = [
                 (fallible != doc.contains("# Errors"), "Result vs # Errors"),
-                (
-                    fallible && !doc.contains("InvalidInput"),
-                    "lacks InvalidInput",
-                ),
-                (
-                    fallible && names_no_value && !doc.contains("NoValue"),
-                    "lacks NoValue",
-                ),
+                (fallible && !inv, "lacks InvalidInput"),
+                (fallible && names_no_value && !nov, "lacks NoValue"),
             ];
             let failed = checks.iter().filter(|c| c.0);
             let mut gaps: Vec<String> = failed.map(|c| c.1.to_owned()).collect();
@@ -828,23 +813,15 @@ fn doc_spec_differences() -> Vec<String> {
 fn number_type_rule_gaps() -> Vec<String> {
     let mut out = Vec::new();
     let rule = ["f32", "number type", "caller"];
-    let modules = ["sellmeier", "tabulated", "optical", "materials"];
-    let names = [
-        "sellmeier",
-        "interpolate_nk",
-        "photon_energy_ev",
-        "refractive_index",
-    ];
-    for (module, name) in modules.into_iter().zip(names) {
+    let classes = "sellmeier.sellmeier tabulated.interpolate_nk optical.photon_energy_ev";
+    for class in classes.split(' ').chain(["materials.refractive_index"]) {
+        let (module, name) = class.split_once('.').unwrap();
         if !has(&fn_doc(module, name).unwrap_or_default(), &rule) {
             out.push(format!("src/{module}.rs: {name} has no type rule"));
         }
     }
-    let complex = repo_text("src/complex.rs");
-    if !complex
-        .lines()
-        .any(|l| l.starts_with("//") && has(l, &rule[..2]))
-    {
+    let commented = |l: &str| l.starts_with("//") && has(l, &rule[..2]);
+    if !repo_text("src/complex.rs").lines().any(commented) {
         out.push("src/complex.rs: Complex has no type rule".to_owned());
     }
     out
@@ -924,10 +901,7 @@ fn accuracy_table_gaps() -> Vec<String> {
 /// replayed against the independent fixtures (route O) in tests/materials.rs.
 fn expected_from_crate() -> Vec<String> {
     let specs = specs();
-    let functions = specs.iter().flat_map(|(_, t)| list(t, "functions:"));
-    let mut functions: Vec<&str> = functions.collect();
-    functions.sort_unstable();
-    functions.dedup();
+    let functions: Vec<&str> = specs.iter().flat_map(|(_, t)| list(t, "functions:")).collect();
     let mut out = Vec::new();
     for file in repo_files("tests", ".rs") {
         let text = repo_text(&file);
@@ -964,8 +938,7 @@ fn wide_tolerances() -> Vec<String> {
 /// D7.4: `#[ignore]` without a reason, `#[allow(` or `noqa` in sources and tests.
 fn lint_switch_offs() -> Vec<String> {
     let mut files = Vec::new();
-    let dirs = "src tests capi/src wasm/src tools/lint tools/oracle";
-    for dir in dirs.split(' ') {
+    for dir in "src tests capi/src wasm/src tools/lint tools/oracle".split(' ') {
         files.extend(repo_files(dir, ".rs"));
         files.extend(repo_files(dir, ".py"));
     }
@@ -1047,39 +1020,25 @@ fn given_each_test_file_when_expected_values_traced_then_none_comes_from_the_cod
     let found = expected_from_crate();
     assert!(found.is_empty(), "{found:#?}");
     let report = repo_text("docs/sverif/report.md");
-    let harness = [
-        "tests/sverif.rs",
-        "tests/fixtures.rs",
-        "tests/replay_guard.rs",
-    ];
-    let kinds = ["fixture", "literal", "property", "harness"];
+    let harness = "tests/sverif.rs tests/fixtures.rs tests/replay_guard.rs";
     let mut recorded = Vec::new();
-    for kind in kinds {
+    for kind in ["fixture", "literal", "property", "harness"] {
         let prefix = format!("| {kind} | ");
-        let row = report
-            .lines()
-            .find(|l| l.starts_with(&prefix))
-            .unwrap_or("");
-        let fields: Vec<&str> = row.split('|').map(str::trim).collect();
+        let row = report.lines().find(|l| l.starts_with(&prefix));
+        let fields: Vec<&str> = row.unwrap_or("").split('|').map(str::trim).collect();
         assert_eq!(fields.get(3), Some(&"none from the crate"), "{kind}");
         for file in fields[2].split(", ") {
             let common = repo_text(file).contains("common::");
-            let fixture = common && !harness.contains(&file);
+            let fixture = common && !harness.split(' ').any(|h| h == file);
             assert_eq!(kind == "fixture", fixture, "{file}");
             recorded.push(file.to_owned());
         }
     }
     recorded.sort();
-    assert_eq!(
-        recorded,
-        repo_files("tests", ".rs"),
-        "one record per test file"
-    );
+    assert_eq!(recorded, repo_files("tests", ".rs"), "one record per file");
 }
 
-type Check = (&'static str, fn() -> Vec<String>);
-
-const AUDITS: [Check; 10] = [
+const AUDITS: [(&str, fn() -> Vec<String>); 10] = [
     ("D6.1", doc_spec_differences),
     ("D6.3", number_type_rule_gaps),
     ("D6.6", citation_gaps),
