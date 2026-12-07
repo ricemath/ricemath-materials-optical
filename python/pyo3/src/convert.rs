@@ -40,7 +40,9 @@ fn rows<T: Real, const N: usize>(o: &Bound<'_, PyAny>) -> PyResult<Vec<[T; N]>> 
     {
         let values = buffer.to_vec(o.py())?;
         if values.len() % N != 0 {
-            return Err(PyValueError::new_err(format!("buffer length is not a multiple of {N}")));
+            return Err(PyValueError::new_err(format!(
+                "buffer length is not a multiple of {N}"
+            )));
         }
         return Ok(values
             .chunks_exact(N)
@@ -51,7 +53,9 @@ fn rows<T: Real, const N: usize>(o: &Bound<'_, PyAny>) -> PyResult<Vec<[T; N]>> 
     for row in o.try_iter()? {
         let values = flat::<T>(&row?)?;
         if values.len() > N {
-            return Err(PyValueError::new_err(format!("a row has more than {N} values")));
+            return Err(PyValueError::new_err(format!(
+                "a row has more than {N} values"
+            )));
         }
         out.push(core::array::from_fn(|i| {
             values.get(i).copied().unwrap_or(T::ZERO)
@@ -73,7 +77,10 @@ pub(crate) trait Real: Float + Element + Into<f64> + Send + Sync {
     }
     /// A complex value: an object with the attributes `re` and `im`.
     fn z(o: &Bound<'_, PyAny>) -> PyResult<Complex<Self>> {
-        Ok(Complex::new(Self::r(&o.getattr("re")?)?, Self::r(&o.getattr("im")?)?))
+        Ok(Complex::new(
+            Self::r(&o.getattr("re")?)?,
+            Self::r(&o.getattr("im")?)?,
+        ))
     }
     /// Any number of values.
     fn values(o: &Bound<'_, PyAny>) -> PyResult<Vec<Self>> {
@@ -133,7 +140,9 @@ pub(crate) fn d3<T: Real>(
     names: &[&str],
 ) -> PyResult<Py<PyAny>> {
     let v = fail(py, result, names)?;
-    Ok(PyTuple::new(py, v.map(Into::<f64>::into))?.into_any().unbind())
+    Ok(PyTuple::new(py, v.map(Into::<f64>::into))?
+        .into_any()
+        .unbind())
 }
 
 /// A complex result, as the module class `Complex`.
