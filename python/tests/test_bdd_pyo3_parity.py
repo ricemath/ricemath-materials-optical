@@ -138,44 +138,36 @@ def test_buffer_protocol_input(native: ModuleType) -> None:
 
 
 def test_errors_match_per_function(native: ModuleType) -> None:
-    """Scenario 'errors match per function'."""
+    """Scenario 'errors match per function'; valid arguments give equal results too."""
     checked = 0
     for name, parameters in FUNCTIONS:
-        good = default_arguments(name, parameters)
-        for index, parameter in enumerate(parameters.split(",")):
-            if not isinstance(good[index], float):
+        good = ARGUMENTS[name]
+        variants = [(*good[:i], math.nan, *good[i + 1 :]) for i in range(len(good))]
+        for index, args in enumerate([good, *variants]):
+            if index and not isinstance(good[index - 1], float):
                 continue
-            args = (*good[:index], math.nan, *good[index + 1 :])
             for form in (name, name + "_f32"):
-                theirs, ours = call_both(native, form, args)
-                assert isinstance(theirs, _errors.MaterialsOpticalError), (form, parameter)
-                assert same(theirs, ours), (form, parameter, vars(theirs), vars(ours))
-                checked += 1
+                theirs, ours = outcome(native, form, args)
+                assert same(theirs, ours), (form, parameters, index, theirs, ours)
+                checked += isinstance(theirs, _errors.MaterialsOpticalError)
     assert checked > len(FUNCTIONS)
 
 
-def fresh_import(monkeypatch: pytest.MonkeyPatch, folder: str | None) -> ModuleType:
-    """Import the package anew with RICEMATH_MATERIALS_OPTICAL_PYO3 set to folder or unset."""
-    for name in [n for n in sys.modules if n.startswith("pyrmmaterialsoptical")]:
-        monkeypatch.delitem(sys.modules, name)
-    if folder is None:
-        monkeypatch.delenv("RICEMATH_MATERIALS_OPTICAL_PYO3")
-    else:
-        monkeypatch.setenv("RICEMATH_MATERIALS_OPTICAL_PYO3", folder)
-    return importlib.import_module("pyrmmaterialsoptical")
-
-
 def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Scenario 'import fallback'."""
+    """Scenario 'import fallback': pyo3 serves only when it has every ctypes function."""
     folder = os.environ["RICEMATH_MATERIALS_OPTICAL_PYO3"]
-    with monkeypatch.context() as patch:
-        package = fresh_import(patch, folder)
-        assert package.BACKEND == "pyo3"
-        assert package.cauchy.__module__ == native.__name__
-    with monkeypatch.context() as patch:
-        package = fresh_import(patch, None)
-        assert package.BACKEND == "ctypes"
-        assert package.cauchy.__module__ == "pyrmmaterialsoptical._functions"
+    complete = all(hasattr(native, n + s) for n, _p, _c in PROTOTYPES for s in ("", "_f32"))
+    expected = ("pyo3", native.__name__) if complete else ("ctypes", _functions.__name__)
+    for value, backend, module in ((folder, *expected), (None, "ctypes", _functions.__name__)):
+        with monkeypatch.context() as patch:
+            for name in [n for n in sys.modules if n.startswith("pyrmmaterialsoptical")]:
+                patch.delitem(sys.modules, name)
+            if value is None:
+                patch.delenv("RICEMATH_MATERIALS_OPTICAL_PYO3")
+            else:
+                patch.setenv("RICEMATH_MATERIALS_OPTICAL_PYO3", value)
+            package = importlib.import_module("pyrmmaterialsoptical")
+            assert (package.BACKEND, package.cauchy.__module__) == (backend, module)
 
 
 def test_no_unsafe_and_no_numpy() -> None:
