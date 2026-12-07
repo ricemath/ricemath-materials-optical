@@ -9,14 +9,20 @@ use pyo3::prelude::*;
 use pyo3::types::PyList;
 use ricemath_materials_optical::Error;
 
+mod convert;
+mod functions;
+
 /// The module name, as Python imports it.
-const MODULE: &str = "pyrmmaterialsoptical._native_pyo3";
+pub(crate) const MODULE: &str = "pyrmmaterialsoptical._native_pyo3";
 
 /// The exception classes. They follow `python/pyrmmaterialsoptical/_errors.py`: the status
 /// layout of the C library (kind in the low byte, argument position plus one above it) and
 /// the detail fields, given here as keyword arguments instead of a C detail structure.
 const ERRORS_SOURCE: &core::ffi::CStr = cr#"
+from dataclasses import make_dataclass
 from enum import IntEnum
+
+Complex = make_dataclass("Complex", [("re", float), ("im", float)], frozen=True)
 
 _KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
 ErrorKind = IntEnum("ErrorKind", _KINDS.split(), start=0)
@@ -49,7 +55,8 @@ for _stem in _NAMES.split():
 "#;
 
 /// The names that the module takes from [`ERRORS_SOURCE`].
-const EXPORTS: [&str; 8] = [
+const EXPORTS: [&str; 9] = [
+    "Complex",
     "ErrorKind",
     "MaterialsOpticalError",
     "InvalidInputError",
@@ -60,18 +67,26 @@ const EXPORTS: [&str; 8] = [
     "_CLASSES",
 ];
 
-/// The C status of a core error: the codes of `capi` (`fault_of`) without an argument position.
-const fn status(e: &Error) -> i32 {
-    match e {
-        Error::InvalidInput { .. } => 1,
+/// The C status of a core error: the codes of `capi` (`fault_of`). An invalid input carries
+/// the position plus one of its parameter in `names` above the kind byte (`lambda_` stands
+/// for the core name `lambda`).
+fn status(e: &Error, names: &[&str]) -> i32 {
+    match *e {
+        Error::InvalidInput { name, .. } => names
+            .iter()
+            .position(|n| n.trim_end_matches('_') == name)
+            .and_then(|p| i32::try_from(p).ok())
+            .and_then(|p| p.checked_add(1))
+            .and_then(|p| p.checked_mul(256))
+            .map_or(1, |p| p + 1),
         Error::NoValue { .. } => 2,
         _ => 5,
     }
 }
 
 /// The Python exception for a core error: the class at index `status & 255` of `_CLASSES`.
-fn to_pyerr(py: Python<'_>, e: &Error) -> PyResult<PyErr> {
-    let code = status(e);
+pub(crate) fn to_pyerr(py: Python<'_>, e: &Error, names: &[&str]) -> PyResult<PyErr> {
+    let code = status(e, names);
     let (name, reason) = match *e {
         Error::InvalidInput { name, reason } => (name, reason),
         Error::NoValue { reason } => ("", reason),
@@ -101,7 +116,7 @@ fn raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
         "no_value" => Error::NoValue { reason: "probe" },
         _ => return Err(PyValueError::new_err(format!("unknown kind {kind}"))),
     };
-    Err(to_pyerr(py, &e)?)
+    Err(to_pyerr(py, &e, &[])?)
 }
 
 /// The exception class for a C status, as the ctypes layer picks it.
@@ -133,5 +148,5 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     m.add_function(wrap_pyfunction!(status_class, m)?)?;
-    Ok(())
+    functions::register(m)
 }
