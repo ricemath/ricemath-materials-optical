@@ -358,9 +358,16 @@ fn guide_refractive_index_from_materials_and_tables_block_1() -> Result<(), Erro
 fn readme_covers_supplementary_access_paths() {
     let readme = include_str!("../README.md");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    for module in ["cauchy", "polynomial", "forms", "oscillator", "optical", "tabulated"] {
-        let source = std::fs::read_to_string(root.join(format!("src/{module}.rs")))
-            .expect("public module");
+    for module in [
+        "cauchy",
+        "polynomial",
+        "forms",
+        "oscillator",
+        "optical",
+        "tabulated",
+    ] {
+        let source =
+            std::fs::read_to_string(root.join(format!("src/{module}.rs"))).expect("public module");
         for function in source.split("\npub fn ").skip(1) {
             let name = function.split(['<', '(']).next().expect("function name");
             assert!(
@@ -393,7 +400,10 @@ fn readme_distinguishes_records_indices_and_packed_status() -> Result<(), Error>
         "`status & 255`",
         "`(status / 256) - 1`",
     ] {
-        assert!(readme.contains(statement), "missing API distinction: {statement}");
+        assert!(
+            readme.contains(statement),
+            "missing API distinction: {statement}"
+        );
     }
     Ok(())
 }
@@ -408,7 +418,10 @@ fn readme_covers_function_specs_and_computation_policy() {
         if path.extension().is_some_and(|ext| ext == "yaml") {
             let spec = std::fs::read_to_string(&path).expect("spec");
             let filename = path.file_name().expect("filename").to_str().expect("UTF-8");
-            assert!(readme.contains(&format!("](spec/{filename})")), "{filename}");
+            assert!(
+                readme.contains(&format!("](spec/{filename})")),
+                "{filename}"
+            );
             for key in ["range_note:", "citations:", "read:", "locator:"] {
                 assert!(spec.contains(key), "{filename}: {key}");
             }
