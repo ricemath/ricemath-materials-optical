@@ -9,6 +9,8 @@ package never mixes the result and error classes of two layers.
 import os
 from importlib import import_module
 
+from . import _errors, _functions, _native
+
 _FOLDER = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
 if _FOLDER and _FOLDER not in __path__:
     __path__.append(_FOLDER)
@@ -16,8 +18,6 @@ try:
     _pyo3 = import_module(__name__ + "._native_pyo3")
 except ImportError:
     _pyo3 = None
-
-from . import _errors, _functions, _native
 
 _EXPORTS = list(_functions.exports)
 _FORMS = [n + s for n, _p, _c in _native.PROTOTYPES for s in ("", "_f32")]
