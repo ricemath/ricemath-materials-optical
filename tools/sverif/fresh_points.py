@@ -234,8 +234,10 @@ def main() -> None:
         if name not in missing
     )
     lines = [
-        f"# generator: tools/sverif/fresh_points.py 2.0 {datetime.now(UTC).date()} "
-        f"Python {platform.python_version()} {versions}",
+        (
+            f"# generator: tools/sverif/fresh_points.py 2.0 {datetime.now(UTC).date()} "
+            f"Python {platform.python_version()} {versions}"
+        ),
         "# O/S/X: repository oracle definitions; upstream optics code never executed.",
         "# Bounds unchanged from reference rows; inputs compared after IEEE rounding.",
     ]
