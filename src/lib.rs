@@ -12,9 +12,14 @@
 //! the layout of the CC0 refractiveindex.info database. Every float function is generic over
 //! the sealed trait [`Float`] and returns a value or an [`Error`].
 //!
-//! Every public function is in its own module and is also re-exported at the crate root, for
+//! Every baseline function is in its own module and is also re-exported at the crate root, for
 //! example `ricemath_materials_optical::sellmeier::sellmeier` and
-//! `ricemath_materials_optical::sellmeier`.
+//! `ricemath_materials_optical::sellmeier`. The supplementary functions
+//! `optical::extinction_coefficient`, `optical::wavenumber_per_cm`,
+//! `optical::wavelength_from_wavenumber_um`, `optical::frequency_thz`,
+//! `optical::wavelength_from_frequency_um` and `tabulated::kk_eps1` are reached only through
+//! their module path. `materials::material` takes a position, `materials::find` a name, and
+//! `materials::refractive_index` a `&Material`, not an index.
 //!
 //! Wavelengths are in the unit of the coefficients: micrometres for the coefficients of
 //! refractiveindex.info and of the built-in records. Frequencies of the permittivity models
