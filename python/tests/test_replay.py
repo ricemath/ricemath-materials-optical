@@ -194,8 +194,8 @@ def flatten(name: str, args: tuple[object, ...], result: object) -> list[float]:
     return _scalar(result)
 
 
-def compare(row: list[str]) -> str | None:
-    """Replay one R line through the package; return a difference text or None."""
+def compare(row: list[str], layer: ModuleType = api) -> str | None:
+    """Replay one R line through the package (or one layer); return a difference text or None."""
     precision, index, number, bits, expected, status, field = row[1:8]
     name = NAMES[int(index)]
     suffix = "_f32" if precision == "f32" else ""
@@ -203,18 +203,18 @@ def compare(row: list[str]) -> str | None:
     args = arguments(name, bits, suffix)
     if args is None:  # an unknown material number has no record to pass from Python
         return None if int(status) else f"{where}: no record but status 0"
-    call = getattr(api, name + suffix)
+    call = getattr(layer, name + suffix)
     if int(status):
         try:
             call(*args)
-        except api.MaterialsOpticalError as e:
+        except layer.MaterialsOpticalError as e:
             want = (int(status), "" if field == "-" else field)
             seen = (e.status, e.name)
             return None if seen == want else f"{where}: got {seen} want {want}"
         return f"{where}: no error, want status {status}"
     try:
         actual = flatten(name, args, call(*args))
-    except api.MaterialsOpticalError as e:
+    except layer.MaterialsOpticalError as e:
         return f"{where}: unexpected {type(e).__name__}: {e}"
     fmt = "<d" if name in LOOKUPS or not suffix else "<f"
     got = [struct.pack(fmt, v).hex() for v in actual]
@@ -229,6 +229,33 @@ def test_fixture_rows_replay() -> None:
     differences = [d for d in map(compare, rows) if d]
     if differences:
         pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
+
+
+def pyo3_module() -> ModuleType:
+    """Return the compiled module; fail when the gate (folder or wheel) says it must exist."""
+    try:
+        return import_module("pyrmmaterialsoptical._native_pyo3")
+    except ImportError:
+        if os.environ.get(PYO3_FOLDER) or os.environ.get(WHEEL):
+            raise
+        pytest.skip(f"{PYO3_FOLDER} and {WHEEL} are not set (tools/gate.sh sets them)")
+
+
+def test_fixture_rows_replay_pyo3() -> None:
+    """Given the Rust core lines, when replayed through the pyo3 module, then f64 and f32 bits agree.
+
+    Lines of a function that the pyo3 module does not have yet are counted, not replayed.
+    """
+    native = pyo3_module()
+    rows, _end = read_lines(results_path())
+    present = [r for r in rows if hasattr(native, NAMES[int(r[2])])]
+    same(bool(present), second=True)
+    same({r[1] for r in present}, {"f64", "f32"})
+    differences = [d for d in (compare(r, native) for r in present) if d]
+    if differences:
+        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
+    missing = sorted({NAMES[int(r[2])] for r in rows} - {NAMES[int(r[2])] for r in present})
+    same(missing, sorted(PYO3_PENDING))
 
 
 def test_every_function_covered() -> None:
