@@ -239,6 +239,32 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  cmp LICENSE-MIT python/LICENSE-MIT
+  cmp LICENSE-APACHE python/LICENSE-APACHE
+  # A new folder per run, so the check counts only the wheel of this run.
+  wheel_dir="target/wheels/$(date +%Y%m%dT%H%M%S)-$$"
+  mkdir -p "$wheel_dir"
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" python
+  wheels=("$wheel_dir"/*.whl)
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
+  wheel_file="${wheels[0]}"
+  case "$(basename "$wheel_file")" in
+    pyrmmaterialsoptical-0.1.0-py3-none-any.whl) fail "the wheel is pure (-any): $wheel_file" ;;
+    pyrmmaterialsoptical-0.1.0-py3-none-*.whl) ;;
+    *) fail "unexpected wheel name: $wheel_file" ;;
+  esac
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmmaterialsoptical/_lib/libricemath_materials_optical_capi.") for n in names) else "no C library in pyrmmaterialsoptical/_lib/")' "$wheel_file"
+  [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall "$wheel_file"
+  mkdir -p target/wheel-run
+  # Outside python/, with no library path and no PYTHONPATH: the installed wheel must load its own library.
+  (cd target/wheel-run && env -u RICEMATH_MATERIALS_OPTICAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+  target/wheel-venv/bin/python -I -c 'import pathlib, sys, pyrmmaterialsoptical; p = pathlib.Path(pyrmmaterialsoptical.__file__); sys.exit(0 if "site-packages" in p.parts else f"not the installed package: {p}")'
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"

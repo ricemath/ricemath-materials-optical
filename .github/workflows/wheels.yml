@@ -1,0 +1,57 @@
+# Platform wheels of the Python package pyrmmaterialsoptical (C library of capi/ inside).
+# Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+          - os: macos-13
+            arch: x86_64
+          - os: macos-14
+            arch: arm64
+          - os: windows-2022
+            arch: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@95d2f3a92fbf80abe066b09418bbf128a8923df2 # v3.0.1
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          # One py3-none-<platform> wheel per platform: build it with one CPython only.
+          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup show
+          CIBW_BEFORE_ALL_WINDOWS: rustup show
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+          # The test runs outside the checkout, with no library path: the wheel loads its own library.
+          CIBW_BEFORE_TEST: >-
+            cargo run --release --locked --quiet -p ricemath-materials-optical-wasm --example fixture_results
+            --manifest-path {project}/Cargo.toml > {project}/target/fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_ENVIRONMENT: RICEMATH_MATERIALS_OPTICAL_RESULTS={project}/target/fixture_results.tsv
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
