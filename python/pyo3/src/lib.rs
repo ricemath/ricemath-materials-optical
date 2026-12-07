@@ -148,5 +148,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     m.add_function(wrap_pyfunction!(status_class, m)?)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     functions::register(m)
 }

@@ -8,6 +8,8 @@ F: TypeAlias = float
 Triple: TypeAlias = tuple[float, float, float]
 R: TypeAlias = Sequence[Sequence[float]]
 __version__: str
+# "pyo3" when the module _native_pyo3 is present, else "ctypes". Both have these signatures.
+BACKEND: str
 
 ErrorKind = _errors.ErrorKind
 MaterialsOpticalError = _errors.MaterialsOpticalError
