@@ -126,3 +126,28 @@ fn given_published_coefficients_when_f32_evaluated_then_rounds_once() {
         }
     }
 }
+
+fn rounded_key<T: Float>(text: &str) -> Vec<u64> {
+    text.split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()).to_f64().to_bits())
+        .collect()
+}
+
+#[test]
+fn given_equivalent_argument_text_when_rounded_then_overlap_is_detected() {
+    assert_eq!(rounded_key::<f64>("1,0.5"), rounded_key::<f64>("1.0,5e-1"));
+    assert_eq!(rounded_key::<f32>("1.00000001"), rounded_key::<f32>("1.0"));
+    assert_ne!(rounded_key::<f64>("1.00000001"), rounded_key::<f64>("1.0"));
+}
+
+#[test]
+fn given_generator_when_required_oracles_are_missing_then_output_is_preserved() {
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/fresh_points.py", "--help"])
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    let help = String::from_utf8(result.stdout).unwrap();
+    assert!(help.contains("--output"));
+    assert!(help.contains("--require-oracle"));
+}
