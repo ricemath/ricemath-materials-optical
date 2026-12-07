@@ -201,10 +201,10 @@ fn meets_bounds<T: Float>(fields: &[&str], got: &[T]) -> bool {
         scale[i].is_finite()
             && scale[i] >= 0.0
             && (actual - oracle[i]).abs() <= bound
-            && external
-                .as_ref()
-                .is_none_or(|x| (x[i] - oracle[i]).abs() <= 1e-9 * scale[i]
-                    && (actual - x[i]).abs() <= bound + 1e-9 * scale[i])
+            && external.as_ref().is_none_or(|x| {
+                (x[i] - oracle[i]).abs() <= 1e-9 * scale[i]
+                    && (actual - x[i]).abs() <= bound + 1e-9 * scale[i]
+            })
     })
 }
 
@@ -381,7 +381,17 @@ fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracl
 
 #[test]
 fn given_mutated_route_x_when_checked_then_independent_disagreement_is_rejected() {
-    let fields = ["photon_energy_ev", "0.731", "-", "1", "1", "16", "100", "-", "-"];
+    let fields = [
+        "photon_energy_ev",
+        "0.731",
+        "-",
+        "1",
+        "1",
+        "16",
+        "100",
+        "-",
+        "-",
+    ];
     assert!(!meets_bounds(&fields, &[1.0_f64]));
     assert!(!meets_bounds(&fields, &[1.0_f32]));
 }
