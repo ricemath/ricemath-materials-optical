@@ -83,19 +83,6 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
 }
 
 #[test]
-fn given_generated_points_when_read_then_header_names_generator_and_oracle() {
-    let data = include_str!("sverif/generated/fresh_points.tsv");
-    assert!(
-        data.lines()
-            .next()
-            .unwrap()
-            .contains("tools/sverif/fresh_points.py")
-    );
-    assert!(data.lines().next().unwrap().contains("mpmath "));
-    assert!(data.contains("type\tfunction\targs\terror\to\tscale\tk\tx\tmono\tgroup"));
-}
-
-#[test]
 #[ignore = "SVERIF F2: published coefficients are rounded before f32 evaluation"]
 fn given_published_coefficients_when_f32_evaluated_then_rounds_once() {
     for record in &MATERIALS {
@@ -330,6 +317,9 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
         |_| include_str!("sverif/generated/fresh_points.tsv").to_string(),
         |path| std::fs::read_to_string(path).unwrap(),
     );
+    let header = data.lines().next().unwrap();
+    assert!(header.contains("tools/sverif/fresh_points.py") && header.contains("mpmath "));
+    assert!(data.contains("type\tfunction\targs\terror\to\tscale\tk\tx\tmono\tgroup"));
     let mut counts = std::collections::BTreeMap::new();
     let mut identities = std::collections::BTreeSet::new();
     for row in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
