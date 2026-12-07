@@ -511,7 +511,7 @@ fn d3_forms<T: Float>() -> bool {
             assert!(matches!(got, Err(Error::NoValue { .. })), "herzberger at the pole {l}");
             at_pole = true;
         }
-        lambda = t(l * (1.0 + T::EPSILON.to_f64() / 2.0));
+        lambda = t(l + l * T::EPSILON.to_f64());
     }
     // Gas: n = 1 + b / (c - lambda^-2) with lambda = 2; c = 1/4 is the pole.
     assert!(matches!(gas(t(2.0), T::ZERO, &[[t(1e-8), t(0.25)]]), Err(Error::NoValue { .. })));
