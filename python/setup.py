@@ -36,7 +36,9 @@ class BuildWithLibrary(build_py):
             raise RuntimeError(message)
         # The repository root manifest: cargo writes to the workspace target/ from any folder.
         manifest = str(ROOT / "Cargo.toml")
-        self.spawn([cargo, "build", "--release", "--locked", "-p", CRATE, "--manifest-path", manifest])
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "-p", CRATE, "--manifest-path", manifest]
+        )
         target = os.environ.get("CARGO_BUILD_TARGET", "")
         release = ROOT / "target" / target / "release" if target else ROOT / "target/release"
         library = release / library_name()
