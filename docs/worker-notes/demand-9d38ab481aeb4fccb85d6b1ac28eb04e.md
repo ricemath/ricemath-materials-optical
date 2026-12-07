@@ -2,3 +2,4 @@
 Goal: fix bloat finding (439 added lines > 400) for R3-4 audit.
 Plan: compact tests/sverif.rs additions (merge helpers, shorten tables) without dropping any criterion; keep report verdicts; run sverif tests + gate.
 - bloat fix: compacting helpers (repo_files, specs, checks array, harness list, AUDITS), dropping helper doc lines
+- cut to 384 added lines; next: run sverif tests + clippy + gate
