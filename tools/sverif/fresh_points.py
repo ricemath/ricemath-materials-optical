@@ -44,8 +44,6 @@ def references(ty: str) -> tuple[dict[str, list[float]], set, dict[str, int]]:
             if line.startswith(("#", "function")):
                 continue
             fields = line.split("\t")
-            if len(fields) != 9:
-                continue
             values = [float(v) for v in fields[1].split(",")]
             occupied.add(key(fields[0], values, ty))
             if fields[2] == "-":
@@ -94,25 +92,19 @@ def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[l
         for index, record in enumerate(gen.ma.MATERIALS):
             lo, hi = record.range_um
             # Round inward: a rounded endpoint may lie outside the f64 stored range.
-            lower, upper = gen.to_type(lo, ty), gen.to_type(hi, ty)
-            np = gen.np
-            dtype = np.float32 if ty == "f32" else np.float64
-            if lower <= lo:
-                lower = float(np.nextafter(dtype(lower), dtype(hi)))
-            if upper >= hi:
-                upper = float(np.nextafter(dtype(upper), dtype(lo)))
+            dtype = gen.np.float32 if ty == "f32" else gen.np.float64
+            lower = float(gen.np.nextafter(dtype(lo), dtype(hi)))
+            upper = float(gen.np.nextafter(dtype(hi), dtype(lo)))
             result.extend([[index, lower], [index, (lo + hi) / 2], [index, upper]])
-    return [
-        [int(v) if i == 0 and position else gen.to_type(v, ty) for i, v in enumerate(row)]
-        for row in result
-    ]
+    return [[int(v) if i == 0 and position else gen.to_type(v, ty)
+             for i, v in enumerate(row)] for row in result]
 
 
 def float_rows(gen: ModuleType, ty: str) -> list[str]:
     """Use all existing oracle modules, rejecting overlap and any relaxed bound."""
     seeds, occupied, bounds = references(ty)
-    ordinary, polynomial = gen.FloatFile(ty), importlib.import_module("gen_polynomial_derivatives")
-    poly = polynomial.Rows(ty)
+    ordinary = gen.FloatFile(ty)
+    poly = importlib.import_module("gen_polynomial_derivatives").Rows(ty)
     output = []
     for name, seed in sorted(seeds.items()):
         fresh = []
@@ -128,9 +120,8 @@ def float_rows(gen: ModuleType, ty: str) -> list[str]:
                 "gen_tauc_lorentz" if name == "tauc_lorentz" else "gen_kk_table")
             module.CASES[:] = fresh
             data = module.generate(gen.TYPES[ty][0], str(datetime.now(UTC).date()))
-            output.extend(
-                line for line in data.splitlines() if not line.startswith(("#", "function"))
-            )
+            output.extend(line for line in data.splitlines()
+                          if not line.startswith(("#", "function")))
         else:
             add = (poly.add if name in {"polynomial_derivatives", "formula4_derivatives"}
                    else ordinary.row)
@@ -159,8 +150,7 @@ def exact_rows(gen: ModuleType) -> list[str]:
             "nk", [[0.317, 1.417, 0.013], [0.819, 1.519, 0.027]], ref=f'"fresh table {index}"'
         )
         value, error = gen.parse_tabulated_py(table, 2)
-        if error:
-            raise ValueError(error)
+        assert error is None, error
         rows.add("parse_tabulated", f"2,{gen.escape(table)}", value)
         rows.add("material", str(len(gen.ma.MATERIALS) + 17 + index), "none")
         rows.add("find", f"sverif_absent_{index}", "none")
