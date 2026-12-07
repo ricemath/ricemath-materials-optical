@@ -4,7 +4,9 @@
 import os
 import struct
 import unittest
+from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 from typing import Protocol, runtime_checkable
 
 import pyrmmaterialsoptical as api
@@ -12,6 +14,10 @@ import pytest
 from pyrmmaterialsoptical import _functions
 
 VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
+PYO3_FOLDER = "RICEMATH_MATERIALS_OPTICAL_PYO3"
+WHEEL = "RICEMATH_MATERIALS_OPTICAL_WHEEL"
+# The loader and materials functions: the pyo3 module does not have them yet (continuation row).
+PYO3_PENDING = {"parse_formula", "parse_tabulated", "material", "find", "refractive_index"}
 REPORTED = 10
 same = unittest.TestCase().assertEqual
 # The expected bits are not typed here: they come from the fixture_results example, which runs
