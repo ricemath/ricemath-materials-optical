@@ -172,3 +172,44 @@ Files reported by the command (including Cargo-generated metadata):
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/materials.py`
+
+## crates.io package
+
+The `include` key of `Cargo.toml` limits the package to the crate and its release files.
+The gate step `crates.io package: file list and size` checks the list and the size.
+
+Output line of the gate step on this repository:
+
+    crates.io package: 71 files, archive 157092 bytes
+
+Extra paths beyond `src/`, `tests/`, `examples/` and the release files: none (`EXTRA = ()`).
+The tests of the crate's functions read only `tests/data/` and `tests/fixtures/`, which are
+in `/tests/**`.
+
+Left-out files (owner answer 2026-12-07: the package holds the tests of the crate's
+functions, not the tests of the repository). Each is an entry `"!/tests/<file>.rs"`:
+
+- `tests/doc_examples.rs`: reads `docs/` and `spec/` with `include_str!`, so it does not
+  build without the documents.
+- `tests/lint_standard.rs`: reads `tools/lint/` and runs the lint tools on the repository.
+- `tests/sverif.rs`: reads `docs/sverif/`, `docs/validation-report.json` and `PLAN.md`, and
+  runs the Go, wasm and Python bindings.
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io, crate `ricemath-materials-optical`, Settings, Trusted Publishing: add
+   repository `ricemath/ricemath-materials-optical-rust`, workflow `release.yml`,
+   environment `crates-io`.
+2. GitHub, repository settings, Environments: create `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, then push the tag `v<version>`. The
+   workflow `.github/workflows/release.yml` publishes nothing for a version that is on
+   crates.io.
+
+Proof (step 7, run once, not a gate step). The packed folder was copied to a new temporary
+folder outside the repository and tested there:
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.15s``
+- `cargo test --offline` in the copy, last line:
+  `all doctests ran in 0.60s; merged doctests compilation took 0.54s`
+  (every test binary and the doc tests: `test result: ok`, 0 failed).
