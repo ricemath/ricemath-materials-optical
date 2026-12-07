@@ -1,36 +1,33 @@
-KEY_TAIL: SVERIF-FIX-1-MATERIAL-F32
-TITLE: Apply D45 to published material coefficients
+KEY_TAIL: SVERIF-FIX-R2-1-PLAN-SCOPE-DOCS
+TITLE: Reconcile PLAN.md scope cuts with bindings
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2: evaluate published f64 material coefficients in f64 at the caller's exact wavelength and round the result once. Enable tests/sverif.rs::given_published_coefficients_when_f32_evaluated_then_rounds_once. May change src/materials.rs, its spec and tests, tests/sverif.rs; oracle/fixture changes require a separately authorized generator row. Preserve general caller-type algorithms and error ordering.
+F1: D1.6, D3.26, D5.2, D5.14. No ignored test is attached. PLAN.md scope cuts still list the C ABI and other languages as later, and the supplementary functions as cut. Files it may change: PLAN.md, docs/sverif/report.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given a built-in material and an in-range f32 wavelength, When evaluated, Then the result equals f64 evaluation rounded once (tests/sverif.rs::given_published_coefficients_when_f32_evaluated_then_rounds_once).
-2. Given nonfinite or out-of-range f32 inputs, When evaluated, Then InvalidInput still names lambda_um (tests/materials.rs).
-3. Given existing f64 material fixtures, When replayed, Then values and errors remain within their existing bounds (tests/materials.rs::refractive_index_replays).
+1. Given PLAN.md, When the scope cuts are read, Then they match the implemented bindings and supplementary functions (tests/doc_examples.rs).
+2. Given the report, When read, Then D1.6, D3.26, D5.2 and D5.14 are closed with evidence (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
 
-KEY_TAIL: SVERIF-FIX-2-SCOPE-DOCS
-TITLE: Reconcile scope and computation policy documentation
+KEY_TAIL: SVERIF-FIX-R2-2-FRESH-CASES
+TITLE: Add missing fresh cases for SKIPPED numerical rows
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F1: reconcile PLAN.md scope cuts with the implemented supplementary functions, crate-root export claims, material-index wording and packed C status description. May change PLAN.md, README.md, docs/, spec/ and public source doc comments; no algorithm changes. No ignored test is attached to this grade B finding.
+F3: D2.4, D2.7, D2.16, D2.24, D3.x boundary and validation-order cases. No ignored test is attached. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the public function list, When compared with release scope and crate docs, Then each implemented supplementary module function is described with its actual access path (tests/doc_examples.rs).
-2. Given C InvalidInput and Rust material signatures, When documentation is checked, Then status kind/argument position and Material versus index distinctions agree with the API (tests/doc_examples.rs).
-3. Given every public function, When docs are checked, Then units, range, citation provenance and caller-type or round-once computation policy are present (tests/doc_examples.rs).
+1. Given fractional and zero exponents and a zero coefficient at a pole, When replayed, Then O/S/X bounds hold (tests/sverif.rs).
+2. Given all nine formula numbers, When dispatched, Then each matches the oracle (tests/sverif.rs).
+3. Given offsets 2^-30, 2^-20 and 2^-10, When stable and plain methods are compared, Then the D2.24 claim is recorded with the result (tests/sverif.rs).
 
-KEY_TAIL: SVERIF-FIX-3-VERIFICATION
-TITLE: Complete skipped independent verification and binding evidence
+KEY_TAIL: SVERIF-FIX-R2-3-BINDING-PROPS
+TITLE: Complete property and binding evidence
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3/F4: resolve the checkout-local TMPDIR versus package-build-outside-checkout gate conflict in an owner-authorized gate/MATLAB row; these protected changes are not authorized here. Complete all SKIPPED statement checks in report.md using an available oracle environment and licensed upstream material files. Extend tools/sverif/fresh_points.py and tests/sverif.rs to cover all 46 functions, fresh exact rows, regime sides, material endpoints and both float types, with route O/S/X bounds and rounding-aware nonoverlap. May change tools/sverif/, tests/sverif.rs, tests/sverif/generated/ and docs/sverif/; product paths stay unchanged. Limits: tests only. No ignored test is attached to this grade B finding. Do not execute upstream optics-library code. Record missing source/tool checks as SKIPPED, and obtain merge status only through authorized task-id access.
+F3: D4.x, D5.9-D5.13, D6.x, D7.2-D7.8. No ignored test is attached. Limits: tests only. Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given available oracle packages, When the generator runs, Then each numerical public function has 3 to 6 fresh rounded-input points and each exact function has new text/lookup cases (tests/sverif.rs).
-2. Given generated points, When Rust replay runs, Then f32/f64 outputs meet unchanged O/X route bounds and no rounded input matches the existing fixtures (tests/sverif.rs).
-3. Given each base binding, When fresh points, error variants, thread calls and mutated replay copies run, Then outputs match native values and mutations fail (tests/sverif.rs with authorized language-specific binding checks).
-4. Given every skipped statement, When evidence is obtained, Then report.md records the actual result, source and command without inferring correctness from coverage (tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict).
+1. Given each D4 property, When a fresh property test runs, Then it passes in under 5 seconds (tests/sverif.rs).
+2. Given the Go, exact-text and wasm concurrent bindings, When fresh calls run, Then outputs match native values (tests/sverif.rs).
