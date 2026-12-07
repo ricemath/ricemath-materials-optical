@@ -1022,7 +1022,8 @@ fn given_each_test_file_when_expected_values_traced_then_none_comes_from_the_cod
     assert_eq!(recorded, repo_files("tests", ".rs"), "one record per file");
 }
 
-const AUDITS: [(&str, fn() -> Vec<String>); 10] = [
+type Check = fn() -> Vec<String>;
+const AUDITS: [(&str, Check); 10] = [
     ("D6.1", doc_spec_differences),
     ("D6.3", number_type_rule_gaps),
     ("D6.6", citation_gaps),
