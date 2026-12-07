@@ -298,14 +298,38 @@ fn exact_call(name: &str, text: &str) -> String {
 }
 
 fn replay_fresh<T: Float>(fields: &[&str]) {
-    let existing = common::rows::<T>();
     let identity = rounded_key::<T>(fields[1]);
+    let base = common::rows::<T>();
     assert!(
-        !existing
+        !base
             .iter()
             .any(|r| r.function == fields[0] && rounded_key::<T>(&r.text) == identity),
         "rounded fixture overlap: {fields:?}"
     );
+    let extra = additional_rows::<T>();
+    let mut limit = base
+        .iter()
+        .filter(|r| r.function == fields[0] && r.error.is_none())
+        .map(|r| r.k)
+        .fold(0.0_f64, f64::max);
+    for row in &extra {
+        let f: Vec<_> = row.split('\t').collect();
+        if f[0] != fields[0] {
+            continue;
+        }
+        assert_ne!(
+            rounded_key::<T>(f[1]),
+            identity,
+            "rounded supplemental overlap: {fields:?}"
+        );
+        if f[2] == "-" {
+            limit = limit.max(f[5].parse().unwrap());
+        }
+    }
+    if fields[2] == "-" {
+        let k: f64 = fields[5].parse().unwrap();
+        assert!(limit > 0.0 && k <= limit, "bound widened: {fields:?}");
+    }
     let a: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
     let result = fresh_call(fields[0], &a, fields[1]);
     if fields[2] == "-" {
@@ -323,7 +347,7 @@ fn replay_fresh<T: Float>(fields: &[&str]) {
     } else {
         match result.unwrap_err() {
             Error::InvalidInput { name, .. } => {
-                assert_eq!(fields[2], format!("InvalidInput:{name}"))
+                assert_eq!(fields[2], format!("InvalidInput:{name}"));
             }
             Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
             other => panic!("unexpected error {other:?}"),
@@ -352,10 +376,20 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
         return;
     }
     let mut counts = std::collections::BTreeMap::new();
+    let mut identities = std::collections::BTreeSet::new();
     for row in rows {
         let f: Vec<_> = row.split('\t').collect();
         assert_eq!(f.len(), 10, "{row}");
         *counts.entry((f[0], f[1])).or_insert(0) += 1;
+        let identity = match f[0] {
+            "f32" => format!("{:?}", rounded_key::<f32>(f[2])),
+            "f64" => format!("{:?}", rounded_key::<f64>(f[2])),
+            _ => f[2].to_string(),
+        };
+        assert!(
+            identities.insert((f[0], f[1], identity)),
+            "duplicate fresh row: {row}"
+        );
         match f[0] {
             "f64" => replay_fresh::<f64>(&f[1..]),
             "f32" => replay_fresh::<f32>(&f[1..]),
@@ -375,7 +409,11 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
         88,
         "42 functions in both types and four exact functions"
     );
-    assert!(counts.values().all(|count| *count >= 3));
+    assert!(
+        counts
+            .iter()
+            .all(|((_, name), count)| *count >= 3 && (*name == "refractive_index" || *count <= 6))
+    );
 }
 
 fn additional_rows<T: Float>() -> Vec<String> {
@@ -471,11 +509,34 @@ fn given_missing_packages_when_oracle_is_required_then_no_output_is_written() {
         .output()
         .unwrap();
     assert_eq!(result.status.code(), Some(2));
-    assert!(result.stdout.is_empty());
+    assert_eq!(result.stdout, Vec::<u8>::new());
     assert!(
         String::from_utf8(result.stderr)
             .unwrap()
             .contains("no output written")
     );
     assert!(!std::path::Path::new("target/sverif-missing-oracle-output.tsv").exists());
+}
+
+#[test]
+fn given_exact_reference_rows_when_dispatched_then_values_match_and_text_mutations_differ() {
+    let mut names = std::collections::BTreeSet::new();
+    for row in common::exact_rows()
+        .into_iter()
+        .filter(|r| r.error.is_none())
+    {
+        names.insert(row.function.clone());
+        let result = exact_call(&row.function, &row.text);
+        assert_eq!(result, row.value);
+        assert_ne!(format!("{result}mutated"), row.value);
+    }
+    assert_eq!(names.len(), 4);
+}
+
+#[test]
+fn given_concurrent_native_calls_when_replayed_then_both_float_types_match_oracles() {
+    let first = std::thread::spawn(exercise_dispatch::<f32>);
+    let second = std::thread::spawn(exercise_dispatch::<f64>);
+    first.join().unwrap();
+    second.join().unwrap();
 }
