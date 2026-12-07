@@ -58,28 +58,36 @@ fn given_existing_independent_oracles_when_replayed_then_energy_matches_both_typ
 #[test]
 fn given_report_when_read_then_each_statement_has_a_verdict() {
     let report = include_str!("../docs/sverif/report.md");
+    let row = |id: &str| {
+        report
+            .lines()
+            .filter(|s| s.starts_with(&format!("| {id} |")))
+            .count()
+    };
     for line in include_str!("../docs/sverif/dod.md")
         .lines()
         .filter(|s| s.starts_with("| D"))
     {
         let id = line.split('|').nth(1).unwrap().trim();
-        assert_eq!(
-            report
-                .lines()
-                .filter(|s| s.starts_with(&format!("| {id} |")))
-                .count(),
-            1,
-            "{id}"
-        );
+        assert_eq!(row(id), 1, "{id}");
     }
+    let mut audits = AUDITS.iter();
     for line in report.lines().filter(|line| line.starts_with("| D")) {
-        let fields: Vec<_> = line.split('|').collect();
-        assert!(
-            matches!(fields[2].trim(), "yes" | "no" | "SKIPPED"),
-            "{line}"
-        );
-        assert!(!fields[3].trim().is_empty(), "missing evidence: {line}");
+        let fields: Vec<_> = line.split('|').map(str::trim).collect();
+        assert!(matches!(fields[2], "yes" | "no" | "SKIPPED"), "{line}");
+        assert!(!fields[3].is_empty(), "missing evidence: {line}");
+        // The F3 audit rows carry the verdict and gap count of their check.
+        let Some((_, check)) = audits.clone().find(|a| a.0 == fields[1]) else {
+            continue;
+        };
+        let gaps = check();
+        let verdict = if gaps.is_empty() { "yes" } else { "no" };
+        assert_eq!(fields[2], verdict, "{line}: {gaps:#?}");
+        let evidence = format!("audit: {} gaps", gaps.len());
+        assert!(fields[3].contains(&evidence), "{evidence}: {gaps:#?}");
+        audits.next();
     }
+    assert_eq!(audits.count(), 0, "every F3 audit has a report row");
     assert!(report.lines().last().unwrap().starts_with("SVERIF: "));
 }
 
@@ -786,16 +794,19 @@ fn doc_spec_differences() -> Vec<String> {
                 continue;
             };
             let fallible = signature.contains("Result<");
-            let mut gaps = Vec::new();
-            if fallible != doc.contains("# Errors") {
-                gaps.push(format!("Result={fallible} vs # Errors"));
-            }
-            if fallible && !doc.contains("InvalidInput") {
-                gaps.push("lacks InvalidInput".to_owned());
-            }
-            if fallible && names_no_value && !doc.contains("NoValue") {
-                gaps.push("lacks NoValue".to_owned());
-            }
+            let checks = [
+                (fallible != doc.contains("# Errors"), "Result vs # Errors"),
+                (
+                    fallible && !doc.contains("InvalidInput"),
+                    "lacks InvalidInput",
+                ),
+                (
+                    fallible && names_no_value && !doc.contains("NoValue"),
+                    "lacks NoValue",
+                ),
+            ];
+            let failed = checks.iter().filter(|c| c.0);
+            let mut gaps: Vec<String> = failed.map(|c| c.1.to_owned()).collect();
             for variant in doc.split("Error::").skip(1) {
                 let v = variant.split(|c: char| !c.is_ascii_alphanumeric()).next();
                 if !matches!(v, Some("InvalidInput" | "NoValue")) {
@@ -817,12 +828,14 @@ fn doc_spec_differences() -> Vec<String> {
 fn number_type_rule_gaps() -> Vec<String> {
     let mut out = Vec::new();
     let rule = ["f32", "number type", "caller"];
-    for (module, name) in [
-        ("sellmeier", "sellmeier"),
-        ("tabulated", "interpolate_nk"),
-        ("optical", "photon_energy_ev"),
-        ("materials", "refractive_index"),
-    ] {
+    let modules = ["sellmeier", "tabulated", "optical", "materials"];
+    let names = [
+        "sellmeier",
+        "interpolate_nk",
+        "photon_energy_ev",
+        "refractive_index",
+    ];
+    for (module, name) in modules.into_iter().zip(names) {
         if !has(&fn_doc(module, name).unwrap_or_default(), &rule) {
             out.push(format!("src/{module}.rs: {name} has no type rule"));
         }
@@ -951,14 +964,8 @@ fn wide_tolerances() -> Vec<String> {
 /// D7.4: `#[ignore]` without a reason, `#[allow(` or `noqa` in sources and tests.
 fn lint_switch_offs() -> Vec<String> {
     let mut files = Vec::new();
-    for dir in [
-        "src",
-        "tests",
-        "capi/src",
-        "wasm/src",
-        "tools/lint",
-        "tools/oracle",
-    ] {
+    let dirs = "src tests capi/src wasm/src tools/lint tools/oracle";
+    for dir in dirs.split(' ') {
         files.extend(repo_files(dir, ".rs"));
         files.extend(repo_files(dir, ".py"));
     }
@@ -999,17 +1006,14 @@ fn type_coverage_gaps() -> Vec<String> {
 fn hard_case_gaps() -> Vec<String> {
     let mut out = Vec::new();
     for (family, needles) in [
-        (
-            "sellmeier",
-            &["2^-30", "2^-20", "2^-10", "at a resonance"][..],
-        ),
-        ("oscillator", &["2^-30", "2^-20", "resonance"][..]),
-        ("optical", &["n near k"][..]),
-        ("tabulated", &["2^-40"][..]),
+        ("sellmeier", "2^-30|2^-20|2^-10|at a resonance"),
+        ("oscillator", "2^-30|2^-20|resonance"),
+        ("optical", "n near k"),
+        ("tabulated", "2^-40"),
     ] {
         let text = repo_text(&format!("spec/{family}.yaml"));
         let note = field(&text, "range_note:");
-        for needle in needles.iter().filter(|n| !note.contains(*n)) {
+        for needle in needles.split('|').filter(|n| !note.contains(n)) {
             out.push(format!("spec/{family}.yaml: range_note lacks {needle}"));
         }
     }
@@ -1032,21 +1036,6 @@ fn guard_gaps() -> Vec<String> {
     out
 }
 
-type Check = (&'static str, fn() -> Vec<String>);
-
-const AUDITS: [Check; 10] = [
-    ("D6.1", doc_spec_differences),
-    ("D6.3", number_type_rule_gaps),
-    ("D6.6", citation_gaps),
-    ("D6.7", accuracy_table_gaps),
-    ("D7.2", expected_from_crate),
-    ("D7.3", wide_tolerances),
-    ("D7.4", lint_switch_offs),
-    ("D7.5", guard_gaps),
-    ("D7.7", type_coverage_gaps),
-    ("D7.8", hard_case_gaps),
-];
-
 #[test]
 fn given_each_public_function_doc_when_compared_with_its_spec_then_no_difference() {
     let differences = doc_spec_differences();
@@ -1064,33 +1053,41 @@ fn given_each_test_file_when_expected_values_traced_then_none_comes_from_the_cod
         "tests/replay_guard.rs",
     ];
     let kinds = ["fixture", "literal", "property", "harness"];
-    for file in repo_files("tests", ".rs") {
-        let prefix = format!("| {file} |");
-        let rows: Vec<&str> = report.lines().filter(|l| l.starts_with(&prefix)).collect();
-        assert_eq!(rows.len(), 1, "{file}: one audit row in the report");
-        let fields: Vec<&str> = rows[0].split('|').map(str::trim).collect();
-        let known = kinds.contains(&fields[2]);
-        assert!(known && fields[3] == "none from the crate", "{}", rows[0]);
-        let common = repo_text(&file).contains("common::");
-        let fixture = common && !harness.contains(&file.as_str());
-        assert_eq!(fields[2] == "fixture", fixture, "{}", rows[0]);
-    }
-}
-
-#[test]
-fn given_audit_checks_when_run_then_report_verdicts_match() {
-    let report = repo_text("docs/sverif/report.md");
-    for (id, check) in AUDITS {
-        let gaps = check();
-        let prefix = format!("| {id} |");
+    let mut recorded = Vec::new();
+    for kind in kinds {
+        let prefix = format!("| {kind} | ");
         let row = report
             .lines()
             .find(|l| l.starts_with(&prefix))
             .unwrap_or("");
         let fields: Vec<&str> = row.split('|').map(str::trim).collect();
-        let verdict = if gaps.is_empty() { "yes" } else { "no" };
-        assert_eq!(fields.get(2), Some(&verdict), "{id}: {gaps:#?}");
-        let evidence = format!("audit: {} gaps", gaps.len());
-        assert!(fields[3].contains(&evidence), "{id}: {evidence}: {gaps:#?}");
+        assert_eq!(fields.get(3), Some(&"none from the crate"), "{kind}");
+        for file in fields[2].split(", ") {
+            let common = repo_text(file).contains("common::");
+            let fixture = common && !harness.contains(&file);
+            assert_eq!(kind == "fixture", fixture, "{file}");
+            recorded.push(file.to_owned());
+        }
     }
+    recorded.sort();
+    assert_eq!(
+        recorded,
+        repo_files("tests", ".rs"),
+        "one record per test file"
+    );
 }
+
+type Check = (&'static str, fn() -> Vec<String>);
+
+const AUDITS: [Check; 10] = [
+    ("D6.1", doc_spec_differences),
+    ("D6.3", number_type_rule_gaps),
+    ("D6.6", citation_gaps),
+    ("D6.7", accuracy_table_gaps),
+    ("D7.2", expected_from_crate),
+    ("D7.3", wide_tolerances),
+    ("D7.4", lint_switch_offs),
+    ("D7.5", guard_gaps),
+    ("D7.7", type_coverage_gaps),
+    ("D7.8", hard_case_gaps),
+];
