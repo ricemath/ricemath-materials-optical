@@ -6,3 +6,4 @@ Git metadata is read-only for me; the launcher commits.
 
 - Found 2 hunks: lines 90-109 (imports/helpers) and 695-1326 (test bodies).
 - Removed markers: union of both sides in both hunks (HEAD F3 audit + dev-001 D4 fresh tests).
+- D7.3 audit now finds 5 gaps (dev-001 D4.10 f32 1e-5 limit check); updated report.md row 4->5 gaps. Next: cargo test + gate.
