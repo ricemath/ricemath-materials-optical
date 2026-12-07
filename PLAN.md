@@ -42,7 +42,7 @@ This crate gives them `n + i k`; it holds no Fresnel or transfer-matrix code.
 | `formula` | `evaluate` (formula number and C1 to C17 to a model) | FORMULA-DISPATCH |
 | `materials` | `Material`, `MATERIALS` (13 records), `material`, `find`, `refractive_index` | BUILT-IN-MATERIALS |
 
-Scope cuts (later, not in 0.1): the Tauc-Lorentz and Cody-Lorentz models (their closed forms were
+Scope cuts of the 31-function baseline (later, not in 0.1; the README section "Supplementary functions accessed through modules" lists later additions: the Kramers-Kronig `tabulated::kk_eps1`, the unit conversions `optical::extinction_coefficient`, `optical::wavenumber_per_cm`, `optical::wavelength_from_wavenumber_um`, `optical::frequency_thz` and `optical::wavelength_from_frequency_um`, and the C library `capi/`; these are reached through their module path, not the crate root): the Tauc-Lorentz and Cody-Lorentz models (their closed forms were
 not available to check); metal records (Rakic 1998 parameters, Johnson and Christy tables: the papers
 and the CC0 files were not on disk); temperature and pressure dependence (for example the full
 Ciddor air model with humidity and CO2, the thermo-optic coefficients); Kramers-Kronig transforms;

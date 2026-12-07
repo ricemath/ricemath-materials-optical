@@ -352,3 +352,88 @@ fn guide_refractive_index_from_materials_and_tables_block_1() -> Result<(), Erro
     }
     main()
 }
+
+// Given public module functions, when the README is checked, then each has an access path.
+#[test]
+fn readme_covers_supplementary_access_paths() {
+    let readme = include_str!("../README.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for module in [
+        "cauchy",
+        "polynomial",
+        "forms",
+        "oscillator",
+        "optical",
+        "tabulated",
+    ] {
+        let source =
+            std::fs::read_to_string(root.join(format!("src/{module}.rs"))).expect("public module");
+        for function in source.split("\npub fn ").skip(1) {
+            let name = function.split(['<', '(']).next().expect("function name");
+            assert!(
+                readme.contains(&format!("| `{name}` |"))
+                    || readme.contains(&format!("| `{module}::{name}` |")),
+                "missing access path: {module}::{name}"
+            );
+        }
+    }
+    assert!(readme.contains("31 root re-exports and 15 supplementary module functions"));
+}
+
+// Given Rust records and C statuses, when documented, then record and position semantics agree.
+#[test]
+fn readme_distinguishes_records_indices_and_packed_status() -> Result<(), Error> {
+    use ricemath_materials_optical::{MATERIALS, Material, find, material, refractive_index};
+    let lookup: fn(usize) -> Option<&'static Material> = material;
+    let named: fn(&str) -> Option<&'static Material> = find;
+    let record = lookup(0).expect("first material");
+    assert_eq!(named(record.name), Some(record));
+    assert!(lookup(MATERIALS.len()).is_none());
+    let midpoint = f64::midpoint(record.range_um[0], record.range_um[1]);
+    assert!(refractive_index(record, midpoint)?.is_finite());
+    let readme = include_str!("../README.md");
+    for statement in [
+        "`refractive_index(&Material, lambda_um)`",
+        "fixture and binding indices select a record before evaluation",
+        "`kind + 256 * (position + 1)`",
+        "zero-based C signature position",
+        "`status & 255`",
+        "`(status / 256) - 1`",
+    ] {
+        assert!(
+            readme.contains(statement),
+            "missing API distinction: {statement}"
+        );
+    }
+    Ok(())
+}
+
+// Given public function specs, when the README is read, then units, rules and policy are reachable.
+#[test]
+fn readme_covers_function_specs_and_computation_policy() {
+    let readme = include_str!("../README.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for entry in std::fs::read_dir(root.join("spec")).expect("spec directory") {
+        let path = entry.expect("spec entry").path();
+        if path.extension().is_some_and(|ext| ext == "yaml") {
+            let spec = std::fs::read_to_string(&path).expect("spec");
+            let filename = path.file_name().expect("filename").to_str().expect("UTF-8");
+            assert!(
+                readme.contains(&format!("](spec/{filename})")),
+                "{filename}"
+            );
+            for key in ["range_note:", "citations:", "read:", "locator:"] {
+                assert!(spec.contains(key), "{filename}: {key}");
+            }
+        }
+    }
+    for statement in [
+        "caller type",
+        "round once",
+        "converts published f64 coefficients to T before evaluation",
+        "read: none",
+        "locator: missing",
+    ] {
+        assert!(readme.contains(statement), "missing policy: {statement}");
+    }
+}
