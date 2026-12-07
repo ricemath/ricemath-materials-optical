@@ -358,42 +358,32 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
 }
 
 fn binding_rows<T: Float>(precision: &str) -> String {
-    use core::fmt::Write;
+    let hex = |v: &[T]| {
+        v.iter()
+            .map(|x| format!("{:016x}", x.to_f64().to_bits()))
+            .collect::<Vec<_>>()
+    };
     let mut output = String::new();
     for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
-        let fields: Vec<_> = line.split('\t').collect();
-        if fields.first() != Some(&precision) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f.first() != Some(&precision) {
             continue;
         }
-        let base: Vec<_> = numbers(fields[2]).into_iter().map(T::from_f64).collect();
-        let position = usize::from(matches!(fields[1], "evaluate" | "refractive_index"));
+        let base: Vec<_> = numbers(f[2]).into_iter().map(T::from_f64).collect();
+        let at = usize::from(matches!(f[1], "evaluate" | "refractive_index"));
         let mut invalid = base.clone();
-        invalid[position] = T::from_f64(f64::NAN);
+        invalid[at] = T::from_f64(f64::NAN);
         let mut pole = base.clone();
-        pole[position] = T::ZERO;
+        pole[at] = T::ZERO;
         for args in [base, invalid, pole] {
-            let result = fresh_call(fields[1], &args, fields[2]);
-            let (values, kind, name) = match result {
+            let (values, kind, name) = match fresh_call(f[1], &args, f[2]) {
                 Ok(values) => (values, 0, "-"),
                 Err(Error::InvalidInput { name, .. }) => (Vec::new(), 1, name),
                 Err(Error::NoValue { .. }) => (Vec::new(), 2, "-"),
                 Err(other) => panic!("unexpected error {other:?}"),
             };
-            let hex = |values: &[T]| {
-                values
-                    .iter()
-                    .map(|v| format!("{:016x}", v.to_f64().to_bits()))
-                    .collect::<Vec<_>>()
-                    .join(",")
-            };
-            writeln!(
-                output,
-                "{}\t{precision}\t{}\t{}\t{kind}\t{name}",
-                fields[1],
-                hex(&args),
-                hex(&values)
-            )
-            .unwrap();
+            let (h, v) = (hex(&args).join(","), hex(&values).join(","));
+            output += &format!("{}\t{precision}\t{h}\t{v}\t{kind}\t{name}\n", f[1]);
         }
     }
     output
