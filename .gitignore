@@ -8,3 +8,9 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# npm package files copied by wasm/build-npm.sh; never commit a built .wasm file
+/wasm/js/materials-optical.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+/wasm/js/*.tgz

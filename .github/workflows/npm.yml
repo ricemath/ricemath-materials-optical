@@ -1,0 +1,38 @@
+# Publish the npm package @ricemath/materials-optical from wasm/js/.
+# npm trusted publishing (OIDC) only: no NPM_TOKEN and no other secret is used.
+name: npm
+on:
+  push:
+    tags: ["npm-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Rust with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11
+      - run: bash wasm/build-npm.sh
+      - name: Replay the recorded fixture results through the wrapper
+        run: |
+          mkdir -p target/wasm
+          cp target/wasm32-unknown-unknown/release/ricemath_materials_optical_wasm.wasm target/wasm/
+          cargo run --locked --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          node wasm/tests/check-types.mjs
+          node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+      - run: node --test wasm/tests/package.mjs
+      - name: npm publish
+        working-directory: wasm/js
+        run: npm publish --access public
