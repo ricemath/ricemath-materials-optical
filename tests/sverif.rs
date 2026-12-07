@@ -560,28 +560,19 @@ import (
 	m "m"
 )
 
-func pairs[T m.Float](a []T) [][2]T {
-	r := make([][2]T, 0, len(a)/2)
-	for i := 0; i+1 < len(a); i += 2 {
-		r = append(r, [2]T{a[i], a[i+1]})
-	}
-	return r
+func pairs[T m.Float](a []T) (r [][2]T) {
+	for i := 0; i+1 < len(a); i += 2 { r = append(r, [2]T{a[i], a[i+1]}) }
+	return
 }
 
-func triples[T m.Float](a []T) [][3]T {
-	r := make([][3]T, 0, len(a)/3)
-	for i := 0; i+2 < len(a); i += 3 {
-		r = append(r, [3]T{a[i], a[i+1], a[i+2]})
-	}
-	return r
+func triples[T m.Float](a []T) (r [][3]T) {
+	for i := 0; i+2 < len(a); i += 3 { r = append(r, [3]T{a[i], a[i+1], a[i+2]}) }
+	return
 }
 
-func quads[T m.Float](a []T) [][4]T {
-	r := make([][4]T, 0, len(a)/4)
-	for i := 0; i+3 < len(a); i += 4 {
-		r = append(r, [4]T{a[i], a[i+1], a[i+2], a[i+3]})
-	}
-	return r
+func quads[T m.Float](a []T) (r [][4]T) {
+	for i := 0; i+3 < len(a); i += 4 { r = append(r, [4]T{a[i], a[i+1], a[i+2], a[i+3]}) }
+	return
 }
 
 func c4[T m.Float](a []T) (c [4]T)   { copy(c[:], a[1:]); return }
@@ -594,90 +585,48 @@ func pair[T m.Float](z m.Complex[T], err error) ([]T, error) { return []T{z.Re, 
 
 func call[T m.Float](name string, a []T) ([]T, error) {
 	switch name {
-	case "cauchy":
-		return one(m.Cauchy(a[0], a[1], pairs(a[2:])))
-	case "conrady":
-		return one(m.Conrady(a[0], a[1], a[2], a[3]))
-	case "herzberger":
-		return one(m.Herzberger(a[0], c6(a)))
-	case "polynomial":
-		return one(m.Polynomial(a[0], a[1], pairs(a[2:])))
-	case "formula4":
-		return one(m.Formula4(a[0], c17(a)))
-	case "gas":
-		return one(m.Gas(a[0], a[1], pairs(a[2:])))
-	case "retro":
-		return one(m.Retro(a[0], c4(a)))
-	case "exotic":
-		return one(m.Exotic(a[0], c6(a)))
-	case "sellmeier":
-		return one(m.Sellmeier(a[0], a[1], pairs(a[2:])))
-	case "sellmeier2":
-		return one(m.Sellmeier2(a[0], a[1], pairs(a[2:])))
-	case "evaluate":
-		return one(m.Evaluate(uint8(a[0]), a[2:], a[1]))
-	case "refractive_index":
-		return one(m.RefractiveIndex(m.NewMaterial(int(a[0])), a[1]))
-	case "absorption_coefficient":
-		return one(m.AbsorptionCoefficient(a[0], a[1]))
-	case "photon_energy_ev":
-		return one(m.PhotonEnergyEv(a[0]))
-	case "wavelength_um":
-		return one(m.WavelengthUm(a[0]))
-	case "group_index":
-		return one(m.GroupIndex(a[0], a[1], a[2]))
-	case "group_velocity_dispersion":
-		return one(m.GroupVelocityDispersion(a[0], a[1]))
-	case "dispersion_parameter":
-		return one(m.DispersionParameter(a[0], a[1]))
-	case "abbe_number":
-		return one(m.AbbeNumber(a[0], a[1], a[2]))
-	case "extinction_coefficient":
-		return one(m.ExtinctionCoefficient(a[0], a[1]))
-	case "wavenumber_per_cm":
-		return one(m.WavenumberPerCm(a[0]))
-	case "wavelength_from_wavenumber_um":
-		return one(m.WavelengthFromWavenumberUm(a[0]))
-	case "frequency_thz":
-		return one(m.FrequencyThz(a[0]))
-	case "wavelength_from_frequency_um":
-		return one(m.WavelengthFromFrequencyUm(a[0]))
-	case "kk_eps1":
-		return one(m.KkEps1(a[0], a[1], pairs(a[2:])))
-	case "sellmeier_derivatives":
-		return three(m.SellmeierDerivatives(a[0], a[1], pairs(a[2:])))
-	case "cauchy_derivatives":
-		return three(m.CauchyDerivatives(a[0], a[1], pairs(a[2:])))
-	case "conrady_derivatives":
-		return three(m.ConradyDerivatives(a[0], a[1], a[2], a[3]))
-	case "herzberger_derivatives":
-		return three(m.HerzbergerDerivatives(a[0], c6(a)))
-	case "polynomial_derivatives":
-		return three(m.PolynomialDerivatives(a[0], a[1], pairs(a[2:])))
-	case "formula4_derivatives":
-		return three(m.Formula4Derivatives(a[0], c17(a)))
-	case "gas_derivatives":
-		return three(m.GasDerivatives(a[0], a[1], pairs(a[2:])))
-	case "retro_derivatives":
-		return three(m.RetroDerivatives(a[0], c4(a)))
-	case "exotic_derivatives":
-		return three(m.ExoticDerivatives(a[0], c6(a)))
-	case "drude":
-		return pair(m.Drude(a[0], a[1], a[2], a[3]))
-	case "lorentz":
-		return pair(m.Lorentz(a[0], a[1], triples(a[2:])))
-	case "drude_lorentz":
-		return pair(m.DrudeLorentz(a[0], a[1], a[2], a[3], triples(a[4:])))
-	case "brendel_bormann":
-		return pair(m.BrendelBormann(a[0], a[1], a[2], a[3], quads(a[4:])))
-	case "nk_from_permittivity":
-		return pair(m.NkFromPermittivity(m.NewComplex(a[0], a[1])))
-	case "permittivity_from_nk":
-		return pair(m.PermittivityFromNk(a[0], a[1]))
-	case "interpolate_nk":
-		return pair(m.InterpolateNk(a[0], triples(a[1:])))
-	case "tauc_lorentz":
-		return pair(m.TaucLorentz(a[0], a[1], a[2], a[3], a[4], a[5]))
+	case "cauchy": return one(m.Cauchy(a[0], a[1], pairs(a[2:])))
+	case "conrady": return one(m.Conrady(a[0], a[1], a[2], a[3]))
+	case "herzberger": return one(m.Herzberger(a[0], c6(a)))
+	case "polynomial": return one(m.Polynomial(a[0], a[1], pairs(a[2:])))
+	case "formula4": return one(m.Formula4(a[0], c17(a)))
+	case "gas": return one(m.Gas(a[0], a[1], pairs(a[2:])))
+	case "retro": return one(m.Retro(a[0], c4(a)))
+	case "exotic": return one(m.Exotic(a[0], c6(a)))
+	case "sellmeier": return one(m.Sellmeier(a[0], a[1], pairs(a[2:])))
+	case "sellmeier2": return one(m.Sellmeier2(a[0], a[1], pairs(a[2:])))
+	case "evaluate": return one(m.Evaluate(uint8(a[0]), a[2:], a[1]))
+	case "refractive_index": return one(m.RefractiveIndex(m.NewMaterial(int(a[0])), a[1]))
+	case "absorption_coefficient": return one(m.AbsorptionCoefficient(a[0], a[1]))
+	case "photon_energy_ev": return one(m.PhotonEnergyEv(a[0]))
+	case "wavelength_um": return one(m.WavelengthUm(a[0]))
+	case "group_index": return one(m.GroupIndex(a[0], a[1], a[2]))
+	case "group_velocity_dispersion": return one(m.GroupVelocityDispersion(a[0], a[1]))
+	case "dispersion_parameter": return one(m.DispersionParameter(a[0], a[1]))
+	case "abbe_number": return one(m.AbbeNumber(a[0], a[1], a[2]))
+	case "extinction_coefficient": return one(m.ExtinctionCoefficient(a[0], a[1]))
+	case "wavenumber_per_cm": return one(m.WavenumberPerCm(a[0]))
+	case "wavelength_from_wavenumber_um": return one(m.WavelengthFromWavenumberUm(a[0]))
+	case "frequency_thz": return one(m.FrequencyThz(a[0]))
+	case "wavelength_from_frequency_um": return one(m.WavelengthFromFrequencyUm(a[0]))
+	case "kk_eps1": return one(m.KkEps1(a[0], a[1], pairs(a[2:])))
+	case "sellmeier_derivatives": return three(m.SellmeierDerivatives(a[0], a[1], pairs(a[2:])))
+	case "cauchy_derivatives": return three(m.CauchyDerivatives(a[0], a[1], pairs(a[2:])))
+	case "conrady_derivatives": return three(m.ConradyDerivatives(a[0], a[1], a[2], a[3]))
+	case "herzberger_derivatives": return three(m.HerzbergerDerivatives(a[0], c6(a)))
+	case "polynomial_derivatives": return three(m.PolynomialDerivatives(a[0], a[1], pairs(a[2:])))
+	case "formula4_derivatives": return three(m.Formula4Derivatives(a[0], c17(a)))
+	case "gas_derivatives": return three(m.GasDerivatives(a[0], a[1], pairs(a[2:])))
+	case "retro_derivatives": return three(m.RetroDerivatives(a[0], c4(a)))
+	case "exotic_derivatives": return three(m.ExoticDerivatives(a[0], c6(a)))
+	case "drude": return pair(m.Drude(a[0], a[1], a[2], a[3]))
+	case "lorentz": return pair(m.Lorentz(a[0], a[1], triples(a[2:])))
+	case "drude_lorentz": return pair(m.DrudeLorentz(a[0], a[1], a[2], a[3], triples(a[4:])))
+	case "brendel_bormann": return pair(m.BrendelBormann(a[0], a[1], a[2], a[3], quads(a[4:])))
+	case "nk_from_permittivity": return pair(m.NkFromPermittivity(m.NewComplex(a[0], a[1])))
+	case "permittivity_from_nk": return pair(m.PermittivityFromNk(a[0], a[1]))
+	case "interpolate_nk": return pair(m.InterpolateNk(a[0], triples(a[1:])))
+	case "tauc_lorentz": return pair(m.TaucLorentz(a[0], a[1], a[2], a[3], a[4], a[5]))
 	}
 	panic("unrecognized function " + name)
 }
@@ -863,10 +812,7 @@ func main() {
 			failed = true
 		}
 	}
-	if failed {
-		os.Exit(1)
-	}
-	if len(lines) < 6 {
+	if failed || len(lines) < 6 {
 		os.Exit(1)
 	}
 }
