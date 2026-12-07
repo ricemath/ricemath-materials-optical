@@ -3,3 +3,4 @@
 Goal: make tools/gate.sh green again (review found ruff E402 in a python file around `_EXPORTS = list(_functions.exports)`).
 Plan: find the file, fix import order lint-only, run ruff + focused pytest + gate, commit.
 - moved relative import above pyo3 probe (E402 fix); running ruff + gate
+- 2026-12-07T21:39:26Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f3c50b076dfa4a59805cebb874b238ae.md, python/pyrmmaterialsoptical/__init__.py.
