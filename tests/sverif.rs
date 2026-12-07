@@ -560,20 +560,9 @@ import (
 	m "m"
 )
 
-func pairs[T m.Float](a []T) (r [][2]T) {
-	for i := 0; i+1 < len(a); i += 2 { r = append(r, [2]T{a[i], a[i+1]}) }
-	return
-}
-
-func triples[T m.Float](a []T) (r [][3]T) {
-	for i := 0; i+2 < len(a); i += 3 { r = append(r, [3]T{a[i], a[i+1], a[i+2]}) }
-	return
-}
-
-func quads[T m.Float](a []T) (r [][4]T) {
-	for i := 0; i+3 < len(a); i += 4 { r = append(r, [4]T{a[i], a[i+1], a[i+2], a[i+3]}) }
-	return
-}
+func pairs[T m.Float](a []T) (r [][2]T) { for i := 0; i+1 < len(a); i += 2 { r = append(r, [2]T{a[i], a[i+1]}) }; return }
+func triples[T m.Float](a []T) (r [][3]T) { for i := 0; i+2 < len(a); i += 3 { r = append(r, [3]T{a[i], a[i+1], a[i+2]}) }; return }
+func quads[T m.Float](a []T) (r [][4]T) { for i := 0; i+3 < len(a); i += 4 { r = append(r, [4]T{a[i], a[i+1], a[i+2], a[i+3]}) }; return }
 
 func c4[T m.Float](a []T) (c [4]T)   { copy(c[:], a[1:]); return }
 func c6[T m.Float](a []T) (c [6]T)   { copy(c[:], a[1:]); return }
