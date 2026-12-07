@@ -13,6 +13,10 @@ Keep pyo3 at the pinned =0.27.1 that part (a) locked (the offline gate builds wi
   core Material has 'static fields, so a Python record needs a design choice (no leak, no unsafe).
 - __init__.py: pyo3 first, ctypes for names pyo3 lacks; BACKEND attribute; parity test python/tests/test_bdd_pyo3_parity.py.
 - direct pytest call was refused by the permission layer; running tools/gate.sh instead.
+- gate 2 failed at cargo fmt (fmt never ran: cargo not on PATH); formatted. gate 3: pytest 17 failed, 109 passed.
+  Cause: with the pyo3 module present, __init__ mixes layers (ctypes parse_formula/material records fed to pyo3
+  evaluate etc.), plus parity mismatches in test_results_match / test_errors_match. Next: switch __init__ to pyo3
+  only when the pyo3 module has every ctypes name, or finish the loader/materials wrappers; then debug the 2 parity tests.
 - gate 1 failed at lint standard v1 (noqa forbidden): removed noqa (importlib, narrow except, monkeypatch import test); ruff clean; gate rerun.
 - 2026-12-07T21:19:52Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-6e3fb1a8a7f54396a254003f6cd5dedf.md.
 - 2026-12-07T21:24:25Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-6e3fb1a8a7f54396a254003f6cd5dedf.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/convert.rs, python/pyo3/src/functions.rs, python/pyo3/src/lib.rs, python/pyrmmaterialsoptical/__init__.py, python/pyrmmaterialsoptical/__init__.pyi, python/tests/test_bdd_pyo3_parity.py.
