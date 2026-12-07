@@ -17,8 +17,13 @@ crate-type = ["cdylib"]
 ricemath-materials-optical = { path = "../.." }
 pyo3 = { version = "=0.27.1", features = ["abi3-py311", "extension-module"] }
 
-# The lint tables of the root Cargo.toml, copied (this package is outside the root workspace).
-[lints.rust]
+[lints]
+workspace = true
+
+# Own workspace (the root excludes python/pyo3) with the lint tables of the root Cargo.toml, copied.
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -28,7 +33,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"

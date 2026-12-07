@@ -56,8 +56,8 @@ def test_pyo3_package_manifest():
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
     assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
     assert manifest["dependencies"]["ricemath-materials-optical"] == {"path": "../.."}
-    assert manifest["lints"]["rust"] == root["workspace"]["lints"]["rust"]
-    assert manifest["lints"]["clippy"] == root["workspace"]["lints"]["clippy"]
+    assert manifest["lints"] == {"workspace": True}
+    assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
     assert (ROOT / "python/pyo3/Cargo.lock").is_file()
 
 
