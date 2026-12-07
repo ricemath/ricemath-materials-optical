@@ -246,7 +246,7 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   # A new folder per run, so the check counts only the wheel of this run.
   wheel_dir="target/wheels/$(date +%Y%m%dT%H%M%S)-$$"
   mkdir -p "$wheel_dir"
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" python
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
   wheels=("$wheel_dir"/*.whl)
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
   wheel_file="${wheels[0]}"
