@@ -12,9 +12,8 @@ import tomllib
 from pathlib import Path
 from types import ModuleType
 
-import pytest
-
 import pyrmmaterialsoptical
+import pytest
 from pyrmmaterialsoptical import _errors
 from pyrmmaterialsoptical._native import ErrorDetail
 
