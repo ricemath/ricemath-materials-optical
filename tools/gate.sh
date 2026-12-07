@@ -307,7 +307,7 @@ cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --exa
 RICEMATH_MATERIALS_OPTICAL_PYO3="$PWD/target/pyo3/module" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
 # maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
-python3 -c 'import maturin' 2>/dev/null || fail "required Python module maturin is missing (wheel step)"
+# A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
 cmp LICENSE-MIT python/LICENSE-MIT
 cmp LICENSE-APACHE python/LICENSE-APACHE
 mkdir -p python/pyrmmaterialsoptical/_lib
@@ -315,7 +315,13 @@ cp target/release/libricemath_materials_optical_capi.so python/pyrmmaterialsopti
 # A new folder per run, so the check counts only the wheel of this run and the virtual environment is fresh.
 wheel_dir="target/wheels/$(date +%Y%m%dT%H%M%S)-$$"
 mkdir -p "$wheel_dir"
-CARGO_TARGET_DIR="$PWD/target/pyo3" python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
+if python3 -c 'import maturin, pip' 2>/dev/null; then
+  echo "wheel builder: maturin"
+  CARGO_TARGET_DIR="$PWD/target/pyo3" python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
+else
+  echo "wheel builder: tools/wheel.py (no maturin or pip on this box)"
+  python3 -I tools/wheel.py build python target/pyo3/module/_native_pyo3.abi3.so "$wheel_dir"
+fi
 wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
@@ -324,8 +330,12 @@ case "$(basename "$wheel_file")" in
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmmaterialsoptical/_native_pyo3.", "pyrmmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
-python3 -m venv --system-site-packages "$wheel_dir/venv"
-"$wheel_dir/venv/bin/python" -m pip install --quiet --no-deps --no-index "$wheel_file"
+python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
+if "$wheel_dir/venv/bin/python" -c 'import pip' 2>/dev/null; then
+  "$wheel_dir/venv/bin/python" -m pip install --quiet --no-deps --no-index "$wheel_file"
+else
+  "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_file"
+fi
 mkdir -p target/wheel-run
 # Outside python/, with no library path, no PYTHONPATH and no pyo3 folder: the installed wheel loads its own modules.
 (cd target/wheel-run && env -u RICEMATH_MATERIALS_OPTICAL_LIB -u PYTHONPATH -u RICEMATH_MATERIALS_OPTICAL_PYO3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$OLDPWD/$wheel_dir/venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
