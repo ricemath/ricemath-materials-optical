@@ -76,4 +76,5 @@ export interface Precision extends Functions {
 
 export interface Loaded { readonly version: string; readonly exports: WebAssembly.Exports; readonly functionNames: readonly string[]; readonly f64: Precision; readonly f32: Precision }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;
+/** With no argument, load the materials-optical.wasm file packaged next to the .js file. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;

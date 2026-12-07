@@ -2,7 +2,6 @@
   "name": "@ricemath/materials-optical",
   "version": "0.1.0",
   "description": "JavaScript wrapper of the optical materials WebAssembly module",
-  "private": true,
   "type": "module",
   "main": "materials-optical.js",
   "types": "materials-optical.d.ts",
@@ -11,6 +10,26 @@
       "types": "./materials-optical.d.ts",
       "default": "./materials-optical.js"
     }
+  },
+  "files": [
+    "materials-optical.js",
+    "materials-optical.d.ts",
+    "materials-optical.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-materials-optical-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

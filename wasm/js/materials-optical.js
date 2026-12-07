@@ -1,5 +1,7 @@
 // JavaScript wrapper of the optical materials WebAssembly module (ES module, Node 22 and browsers).
-// The wrapper computes nothing: every number comes from the module. No import, no network.
+// The wrapper computes nothing: every number comes from the module. No static import; load() with
+// no argument reads the packaged materials-optical.wasm file next to this file (Node: file read,
+// browser: fetch of that URL only).
 
 /**
  * Result object types are in materials-optical.d.ts.
@@ -237,12 +239,36 @@ function cstr(ex, at) {
   return decoder.decode(bytes.subarray(at, end));
 }
 
+/** File name of the module packaged next to this file. */
+const WASM_FILE = 'materials-optical.wasm';
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the bytes of the packaged module: Node reads the file, a browser fetches the URL.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const proc = /** @type {{process?: {versions?: {node?: string}}}} */ (/** @type {unknown} */ (globalThis)).process;
+  if (url.protocol === 'file:' && proc?.versions?.node) {
+    // Module names in variables: no static import, and no Node type declarations needed.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module. With no argument, load the materials-optical.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<Loaded>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instance =
     source instanceof WebAssembly.Module
       ? await WebAssembly.instantiate(source, {})

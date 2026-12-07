@@ -17,7 +17,7 @@ const m = await api.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath
 assert.deepEqual(['call', ...members].sort(), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
 const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.equal(Object.hasOwn(pkg, 'private'), false, 'package.json must have no private key');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.deepEqual(Object.keys(pkg[key] ?? {}), [], key);
 }
