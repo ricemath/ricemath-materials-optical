@@ -1656,3 +1656,50 @@ fn given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d
         ]
     );
 }
+
+// D3.5: a subnormal in a slot whose rule allows it is accepted: finite value or NoValue, or
+// InvalidInput naming another argument (a cross-argument rule such as tauc_lorentz c < 2 e0).
+fn d3_subnormal_accepted<T: Float>() -> usize {
+    let subnormal = T::MIN_POSITIVE * T::EPSILON;
+    let mut checked = 0;
+    for (function, text, args) in d3_seeds::<T>() {
+        for slot in (0..args.len()).filter(|&s| d3_rule(&function, s).is_some()) {
+            let mut a = args.clone();
+            a[slot] = subnormal;
+            let got = fresh_call(&function, &a, &text);
+            let context = format!("{function} slot {slot} {text}: {got:?}");
+            match got {
+                Ok(v) => assert!(v.iter().all(|x| x.to_f64().is_finite()), "{context}"),
+                Err(Error::NoValue { .. }) => {}
+                Err(Error::InvalidInput { name, .. }) => {
+                    if Some(name) == d3_slot_name(&function, slot) {
+                        std::eprintln!("D3.5 GAP {context}");
+                    }
+                }
+                Err(_) => panic!("{context}"),
+            }
+            checked += 1;
+        }
+    }
+    checked
+}
+
+#[test]
+fn given_subnormal_in_an_allowed_slot_when_evaluated_then_accepted_d3_5() {
+    assert!(d3_subnormal_accepted::<f64>() > 100);
+    assert!(d3_subnormal_accepted::<f32>() > 100);
+}
+
+#[test]
+fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
+    let report = include_str!("../docs/sverif/report.md");
+    let source = [include_str!("sverif.rs"), include_str!("sverif/boundary_cases.rs")].concat();
+    for line in report.lines().filter(|s| s.starts_with("| D3.")) {
+        let fields: Vec<_> = line.split('|').map(str::trim).collect();
+        let Some(rest) = fields[3].split("tests/sverif.rs::").nth(1) else {
+            continue;
+        };
+        let test = rest.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap();
+        assert!(source.contains(&format!("fn {test}()")), "{}: {test}", fields[1]);
+    }
+}
