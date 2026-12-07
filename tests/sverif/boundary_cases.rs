@@ -234,18 +234,20 @@ fn d3_rule(function: &str, slot: usize) -> Option<char> {
     let name = d3_slot_name(function, slot)?;
     let base = function.trim_end_matches("_derivatives");
     Some(match (base, name) {
-        ("tauc_lorentz", "c") | ("group_index", "n") => 'P',
-        ("tauc_lorentz", "a") | ("permittivity_from_nk", "n") => 'N',
         // These coefficient arrays mix rules N and F; their own tests cover them.
         ("herzberger" | "formula4" | "retro" | "exotic", "c") => return None,
         ("nk_from_permittivity", "eps") if slot == 0 => 'F',
         ("nk_from_permittivity", "eps") => 'N',
-        (
+        ("tauc_lorentz", "c")
+        | ("group_index", "n")
+        | (
             _,
             "lambda" | "lambda_um" | "omega" | "energy" | "energy_ev" | "wavenumber_per_cm"
             | "frequency_thz" | "n_d" | "n_f" | "n_c" | "e0",
         ) => 'P',
-        (_, "omega_p" | "gamma" | "gamma0" | "f0" | "k" | "alpha" | "eg") => 'N',
+        ("tauc_lorentz", "a")
+        | ("permittivity_from_nk", "n")
+        | (_, "omega_p" | "gamma" | "gamma0" | "f0" | "k" | "alpha" | "eg") => 'N',
         (_, "a" | "b" | "c" | "eps_inf" | "dn_dlambda" | "d2n_dlambda2") if slot < 6 => 'F',
         _ => return None,
     })
@@ -317,10 +319,10 @@ fn d3_extremes<T: Float>() {
 
 #[test]
 fn given_subnormal_and_largest_inputs_when_evaluated_then_finite_or_error() {
+    use ricemath_materials_optical::optical::wavenumber_per_cm;
     d3_extremes::<f64>();
     d3_extremes::<f32>();
     // D3.7: a result finite in f64 but not in f32 has no value in f32.
-    use ricemath_materials_optical::optical::wavenumber_per_cm;
     let tiny = f32::from_bits(1);
     assert!(wavenumber_per_cm(f64::from(tiny)).unwrap().is_finite());
     assert!(matches!(wavenumber_per_cm(tiny), Err(Error::NoValue { .. })));
