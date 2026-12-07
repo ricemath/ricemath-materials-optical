@@ -1,0 +1,10 @@
+python: pyo3 only when complete; parity test fits the budget and pyright
+
+__init__.py uses the pyo3 module only when it has every function form of
+the ctypes table, so the package never mixes two layers. __all__ is set
+through globals(), and _native is no longer possibly unbound.
+
+The parity test drops from 12 to 10 functions. The results check is now
+part of the errors test, and `same` narrows its argument types.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
