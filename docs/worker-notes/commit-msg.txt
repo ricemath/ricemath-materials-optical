@@ -1,7 +1,0 @@
-MATOPT-PYTHON-PYO3-PYRMMATERIALSOPTICAL-3: wheel step builds without maturin or pip
-
-The review box has no maturin module, so the gate wheel step failed. tools/wheel.py builds
-the same cp311-abi3 wheel layout from the cargo-built pyo3 module with the standard library,
-and installs it into the fresh venv when the venv has no pip. maturin stays the builder when present.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
