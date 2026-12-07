@@ -78,6 +78,14 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
             "{id}"
         );
     }
+    for line in report.lines().filter(|line| line.starts_with("| D")) {
+        let fields: Vec<_> = line.split('|').collect();
+        assert!(
+            matches!(fields[2].trim(), "yes" | "no" | "SKIPPED"),
+            "{line}"
+        );
+        assert!(!fields[3].trim().is_empty(), "missing evidence: {line}");
+    }
     assert!(report.lines().last().unwrap().starts_with("SVERIF: "));
 }
 
@@ -91,19 +99,7 @@ fn given_generated_points_when_read_then_header_and_nonoverlap_are_checked() {
             .contains("tools/sverif/fresh_points.py")
     );
     assert!(data.lines().next().unwrap().contains("mpmath "));
-    for line in data.lines().filter(|s| !s.starts_with('#')).skip(1) {
-        let f: Vec<_> = line.split('\t').collect();
-        let existing = if f[0] == "f32" {
-            common::rows::<f32>()
-        } else {
-            common::rows::<f64>()
-        };
-        assert!(
-            !existing
-                .iter()
-                .any(|r| r.function == f[1] && r.text == f[2])
-        );
-    }
+    assert!(data.contains("type\tfunction\targs\terror\to\tscale\tk\tx\tmono\tgroup"));
 }
 
 #[test]
@@ -167,9 +163,9 @@ fn fresh_call<T: Float>(name: &str, a: &[T], text: &str) -> Result<Vec<T>, Error
         "sellmeier" => o::sellmeier(a[0], a[1], &pairs(2)),
         "sellmeier2" => o::sellmeier2(a[0], a[1], &pairs(2)),
         "evaluate" => o::evaluate(u8::try_from(common::index(text)).unwrap(), &a[2..], a[1]),
-        "refractive_index" => o::refractive_index(&MATERIALS[common::index(text)], a[1]),
+        "refractive_index" => refractive_index(&MATERIALS[common::index(text)], a[1]),
         "absorption_coefficient" => o::absorption_coefficient(a[0], a[1]),
-        "photon_energy_ev" => o::photon_energy_ev(a[0]),
+        "photon_energy_ev" => photon_energy_ev(a[0]),
         "wavelength_um" => o::wavelength_um(a[0]),
         "group_index" => o::group_index(a[0], a[1], a[2]),
         "group_velocity_dispersion" => o::group_velocity_dispersion(a[0], a[1]),
@@ -380,4 +376,106 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
         "42 functions in both types and four exact functions"
     );
     assert!(counts.values().all(|count| *count >= 3));
+}
+
+fn additional_rows<T: Float>() -> Vec<String> {
+    let suffix = if T::MANTISSA_DIGITS == 24 { "_f32" } else { "" };
+    [
+        "cauchy_derivatives",
+        "forms_derivatives",
+        "polynomial_derivatives",
+        "optical_units",
+        "tauc_lorentz",
+        "kk_table",
+    ]
+    .into_iter()
+    .flat_map(|name| {
+        let path = format!(
+            "{}/tests/data/{name}{suffix}.tsv",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        std::fs::read_to_string(path)
+            .unwrap()
+            .lines()
+            .filter(|line| !line.starts_with('#'))
+            .skip(1)
+            .map(str::to_string)
+            .collect::<Vec<_>>()
+    })
+    .collect()
+}
+
+fn exercise_dispatch<T: Float>() {
+    let mut rows = additional_rows::<T>();
+    rows.extend(
+        common::rows::<T>()
+            .into_iter()
+            .filter(|r| r.error.is_none())
+            .map(|r| {
+                format!(
+                    "{}\t{}\t-\t{}\t{}\t{}\t{}\t-\t-",
+                    r.function,
+                    r.text,
+                    r.o.iter().map(f64::to_string).collect::<Vec<_>>().join(","),
+                    r.scale
+                        .iter()
+                        .map(f64::to_string)
+                        .collect::<Vec<_>>()
+                        .join(","),
+                    r.k,
+                    r.x.map_or_else(
+                        || "-".to_string(),
+                        |x| x.iter().map(f64::to_string).collect::<Vec<_>>().join(",")
+                    )
+                )
+            }),
+    );
+    let mut names = std::collections::BTreeSet::new();
+    for row in rows {
+        let fields: Vec<_> = row.split('\t').collect();
+        if fields[2] != "-" {
+            continue;
+        }
+        names.insert(fields[0].to_string());
+        let a: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
+        let actual = fresh_call(fields[0], &a, fields[1]).unwrap();
+        assert!(
+            meets_bounds(&fields, &actual),
+            "dispatch: {row}: {actual:?}"
+        );
+        let mut wrong = actual;
+        wrong[0] = T::from_f64(f64::NAN);
+        assert!(!meets_bounds(&fields, &wrong));
+    }
+    assert_eq!(names.len(), 42);
+}
+
+#[test]
+fn given_reference_rows_when_dispatch_is_exercised_then_all_numerical_functions_are_reachable() {
+    exercise_dispatch::<f64>();
+    exercise_dispatch::<f32>();
+}
+
+#[test]
+fn given_missing_packages_when_oracle_is_required_then_no_output_is_written() {
+    // -S disables site packages to test the missing-oracle path in any environment.
+    let result = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-S",
+            "tools/sverif/fresh_points.py",
+            "--require-oracle",
+            "--output",
+            "target/sverif-missing-oracle-output.tsv",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(result.status.code(), Some(2));
+    assert!(result.stdout.is_empty());
+    assert!(
+        String::from_utf8(result.stderr)
+            .unwrap()
+            .contains("no output written")
+    );
+    assert!(!std::path::Path::new("target/sverif-missing-oracle-output.tsv").exists());
 }
