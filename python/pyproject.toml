@@ -1,17 +1,19 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Platform wheel: setup.py builds the C library of capi/ with cargo and puts it in _lib/.
+# Platform wheel built by maturin: the compiled pyo3 module pyrmmaterialsoptical._native_pyo3
+# (stable ABI, abi3 from Python 3.11) and the ctypes layer with the C library of capi/ in _lib/.
+# Copy the C library into pyrmmaterialsoptical/_lib/ before the build (tools/gate.sh and
+# .github/workflows/wheels.yml do it); the folder is ignored by git.
 [build-system]
-# The SPDX licence expression and license-files need setuptools 77 or later (PEP 639).
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmmaterialsoptical"
 version = "0.1.0"
-description = "Optical refractive index and complex permittivity models over the ricemath C library."
+description = "Optical refractive index and complex permittivity models over the ricemath library."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
 keywords = ["refractive-index", "sellmeier", "dispersion", "optics"]
@@ -31,9 +33,12 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-materials-optical-rust"
 
-[tool.setuptools]
-packages = ["pyrmmaterialsoptical"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmmaterialsoptical = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmmaterialsoptical._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+# Stable ABI: one cp311-abi3 wheel per platform serves Python 3.11 and later.
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+include = [{ path = "pyrmmaterialsoptical/_lib/*", format = "wheel" }]

@@ -116,10 +116,10 @@ test('Given the gate source, then only file guards skip outside Excel', () => {
   assert.ok(excelAt > 0, 'gate must contain the Excel steps');
   const before = source.slice(0, excelAt);
   const skips = before.split('\n').filter(line => line.includes('SKIPPED'));
-  assert.equal(skips.length, 3);
-  // The wheel step skips only when the Python build modules setuptools and wheel are missing.
+  assert.equal(skips.length, 2);
+  // The pyo3 wheel step never skips: only the C and JavaScript file guards may skip here.
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (no (C|JavaScript) files|setuptools or wheel is not installed)/);
+    assert.match(line, /SKIPPED: no (C|JavaScript) files/);
   }
   const xllAt = source.indexOf('XLL_CC=');
   const excelSkips = source.slice(excelAt, xllAt).split('\n').filter(line => line.includes('SKIPPED'));

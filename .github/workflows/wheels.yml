@@ -1,4 +1,6 @@
-# Platform wheels of the Python package pyrmmaterialsoptical (C library of capi/ inside).
+# Platform wheels of the Python package pyrmmaterialsoptical, built by maturin: the compiled pyo3
+# module pyrmmaterialsoptical._native_pyo3 (abi3, Python 3.11 and later) and the ctypes layer with
+# the C library of capi/ in _lib/.
 # Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
 name: wheels
 
@@ -20,38 +22,60 @@ jobs:
         include:
           - os: ubuntu-24.04
             arch: x86_64
+            library: libricemath_materials_optical_capi.so
           - os: ubuntu-24.04-arm
             arch: aarch64
+            library: libricemath_materials_optical_capi.so
           - os: macos-13
             arch: x86_64
+            library: libricemath_materials_optical_capi.dylib
           - os: macos-14
             arch: arm64
+            library: libricemath_materials_optical_capi.dylib
           - os: windows-2022
-            arch: AMD64
+            arch: x64
+            library: ricemath_materials_optical_capi.dll
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: pypa/cibuildwheel@95d2f3a92fbf80abe066b09418bbf128a8923df2 # v3.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          CIBW_ARCHS: ${{ matrix.arch }}
-          # One py3-none-<platform> wheel per platform: build it with one CPython only.
-          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-          CIBW_BEFORE_ALL_MACOS: rustup show
-          CIBW_BEFORE_ALL_WINDOWS: rustup show
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
-          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
-          # The test runs outside the checkout, with no library path: the wheel loads its own library.
-          CIBW_BEFORE_TEST: >-
-            cargo run --release --locked --quiet -p ricemath-materials-optical-wasm --example fixture_results
-            --manifest-path {project}/Cargo.toml > {project}/target/fixture_results.tsv
-          CIBW_TEST_REQUIRES: pytest
-          CIBW_TEST_ENVIRONMENT: RICEMATH_MATERIALS_OPTICAL_RESULTS={project}/target/fixture_results.tsv
-          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          python-version: "3.12"
+      # The C library of the ctypes layer goes into the package before maturin builds the wheel.
+      # Linux builds it inside the manylinux container of maturin-action (before-script-linux).
+      - name: C library (macOS, Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-materials-optical-capi
+          mkdir -p python/pyrmmaterialsoptical/_lib
+          cp target/release/${{ matrix.library }} python/pyrmmaterialsoptical/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.arch }}
+          manylinux: auto
+          args: --release --locked --out ../wheelhouse
+          before-script-linux: |
+            command -v cargo || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            export PATH="$HOME/.cargo/bin:$PATH"
+            cargo build --release --locked -p ricemath-materials-optical-capi --manifest-path ../Cargo.toml
+            mkdir -p pyrmmaterialsoptical/_lib
+            cp ../target/release/${{ matrix.library }} pyrmmaterialsoptical/_lib/
+      # The test runs outside the checkout, with no library path: the wheel loads its own modules.
+      - name: Install the wheel and replay the fixtures
+        shell: bash
+        run: |
+          cargo run --release --locked --quiet -p ricemath-materials-optical-wasm --example fixture_results > fixture_results.tsv
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then py=wheel-venv/Scripts/python.exe; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmmaterialsoptical
+          mkdir -p wheel-run
+          cd wheel-run
+          RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \
+            "../$py" -m pytest -q -p no:cacheprovider --rootdir . \
+            "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.arch }}
           path: wheelhouse/*.whl
