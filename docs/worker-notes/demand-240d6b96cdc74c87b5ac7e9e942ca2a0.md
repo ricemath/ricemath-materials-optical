@@ -6,3 +6,4 @@ Three new README checks failed before documentation edits; all 21 documentation 
 The first gate run caught formatting; formatted the test file. Focused Clippy then required f64::midpoint in the new material example; corrected it and restarted focused validation and the gate.
 Focused documentation tests pass (21 tests, 0.03 s), and focused Clippy passes after midpoint correction. Full gate is running with output streamed, without a logfile; remaining scope issue is direct edits to PLAN.md and source documentation.
 Final formatting and whitespace checks pass. Waiting for the complete gate; will preserve the planned allowed paths and record an owner question for the protected PLAN.md/source-comment portion of F1.
+The full multi-language gate remains active; no additional source edits are needed within the authorized paths. README policy distinguishes the known separate computation finding without changing numerical behavior.
