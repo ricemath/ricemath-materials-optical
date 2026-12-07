@@ -40,6 +40,20 @@ macro_rules! arg {
     };
 }
 
+/// The C parameter slots of one argument of input kind `v` or `n` (a pointer and its length)
+/// or of any other kind (one slot), so an error status names the same position as the C library.
+macro_rules! slots {
+    (v, $x:ident) => {
+        &[stringify!($x), ""][..]
+    };
+    (n, $x:ident) => {
+        &[stringify!($x), ""][..]
+    };
+    ($kind:ident, $x:ident) => {
+        &[stringify!($x)][..]
+    };
+}
+
 /// The Python value of a result of kind `o` (real), `d3` (value and two derivatives, a tuple)
 /// or `c` (complex, the module class `Complex`).
 macro_rules! out {
@@ -82,7 +96,7 @@ macro_rules! one {
             $( let $arg = arg!($kind, $t, $arg); )*
             match py.detach(|| rmo::$core($($arg),*)) {
                 Ok(v) => Ok(out!($out, py, v)),
-                Err(e) => Err(crate::to_pyerr(py, &e, &[$(stringify!($arg)),*])?),
+                Err(e) => Err(crate::to_pyerr(py, &e, &[$(slots!($kind, $arg)),*].concat())?),
             }
         }
     };

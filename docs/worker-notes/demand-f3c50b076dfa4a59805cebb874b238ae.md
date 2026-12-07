@@ -9,3 +9,4 @@ Plan: find the file, fix import order lint-only, run ruff + focused pytest + gat
 - 2026-12-07T21:42:27Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-f3c50b076dfa4a59805cebb874b238ae.md, python/pyrmmaterialsoptical/__init__.py.
 - 2026-12-07T21:43:28Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-f3c50b076dfa4a59805cebb874b238ae.md, python/pyrmmaterialsoptical/__init__.py.
 - gate: ruff ok; parity test fails: evaluate lambda error index ctypes=2 vs pyo3=3; investigating
+- pyo3 error position now counts C slots (ptr+len for values/rows) like the C library; rerunning gate
