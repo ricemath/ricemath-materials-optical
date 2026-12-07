@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import importlib.util
+import platform
 import struct
 import sys
 from datetime import UTC, datetime
@@ -122,7 +123,10 @@ def candidates(name: str, seed: list[float], ty: str, gen: ModuleType) -> list[l
             if upper >= hi:
                 upper = float(np.nextafter(dtype(upper), dtype(lo)))
             result.extend([[index, lower], [index, (lo + hi) / 2], [index, upper]])
-    return [[gen.to_type(v, ty) for v in row] for row in result]
+    return [
+        [int(v) if i == 0 and position else gen.to_type(v, ty) for i, v in enumerate(row)]
+        for row in result
+    ]
 
 
 def float_rows(gen: ModuleType, ty: str) -> list[str]:
@@ -230,7 +234,8 @@ def main() -> None:
         if name not in missing
     )
     lines = [
-        f"# generator: tools/sverif/fresh_points.py 2.0 {datetime.now(UTC).date()} {versions}",
+        f"# generator: tools/sverif/fresh_points.py 2.0 {datetime.now(UTC).date()} "
+        f"Python {platform.python_version()} {versions}",
         "# O/S/X: repository oracle definitions; upstream optics code never executed.",
         "# Bounds unchanged from reference rows; inputs compared after IEEE rounding.",
     ]
