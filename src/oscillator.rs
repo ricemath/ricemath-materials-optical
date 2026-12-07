@@ -266,7 +266,7 @@ pub fn tauc_lorentz<T: Float>(
     let delta = ((e0 - energy) / e0) * ((e0 + energy) / e0);
     let den = delta * delta + width * width * e * e;
     let re = eps_inf + T::TWO / T::PI * strength * tauc_integral(e, g, width, den);
-    let im = if energy > eg {
+    let im = if energy >= eg {
         strength * ((energy - eg) / e0) * ((energy - eg) / e0) / (den * e)
     } else {
         T::ZERO
