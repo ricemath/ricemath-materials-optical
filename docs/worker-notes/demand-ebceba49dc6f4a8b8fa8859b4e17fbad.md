@@ -7,3 +7,4 @@ Git metadata is read-only for me; the launcher commits.
 - Found 2 hunks: lines 90-109 (imports/helpers) and 695-1326 (test bodies).
 - Removed markers: union of both sides in both hunks (HEAD F3 audit + dev-001 D4 fresh tests).
 - D7.3 audit now finds 5 gaps (dev-001 D4.10 f32 1e-5 limit check); updated report.md row 4->5 gaps. Next: cargo test + gate.
+- 2026-12-07T07:27:58Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ebceba49dc6f4a8b8fa8859b4e17fbad.md, tests/sverif.rs.
