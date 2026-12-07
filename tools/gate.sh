@@ -228,6 +228,9 @@ test -s target/wasm/example-expected.txt
 node wasm/js/example.mjs target/wasm/ricemath_materials_optical_wasm.wasm > target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
+step "fresh independent verification through C/Python and WebAssembly bindings"
+SVERIF_BINDINGS=1 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" cargo test --offline --locked $J --test sverif given_fresh_binding_calls
+
 step "Python: ruff check and ruff format --check (python/)"
 # tools/lint/ruff.toml selects ALL and lists the ignores. CLI --select ALL re-enables ignored INP001.
 ruff check --config tools/lint/ruff.toml python
