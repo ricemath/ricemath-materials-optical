@@ -91,7 +91,7 @@ fn class_for_status(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
 
 /// Test probe: raise the exception of a core error of the kind `kind` (`"invalid_input"` or
 /// `"no_value"`), with the fixed argument name `"probe"` and reason `"probe"`.
-#[pyfunction(name = "_raise_core_error")]
+#[pyfunction]
 fn raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
     let e = match kind {
         "invalid_input" => Error::InvalidInput {
@@ -105,7 +105,7 @@ fn raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
 }
 
 /// The exception class for a C status, as the ctypes layer picks it.
-#[pyfunction(name = "_class_for_status")]
+#[pyfunction(name = "class_for_status")]
 fn status_class(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
     class_for_status(py, code)
 }
