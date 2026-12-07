@@ -441,6 +441,7 @@ fn given_each_numeric_argument_when_nonfinite_then_invalid_and_extremes_do_not_p
 }
 
 fn binding_rows<T: Float>(precision: &str) -> String {
+    use std::fmt::Write;
     let mut output = String::new();
     for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
         let fields: Vec<_> = line.split('\t').collect();
@@ -468,12 +469,14 @@ fn binding_rows<T: Float>(precision: &str) -> String {
                     .collect::<Vec<_>>()
                     .join(",")
             };
-            output.push_str(&format!(
-                "{}\t{precision}\t{}\t{}\t{kind}\t{name}\n",
+            writeln!(
+                output,
+                "{}\t{precision}\t{}\t{}\t{kind}\t{name}",
                 fields[1],
                 hex(&args),
                 hex(&values)
-            ));
+            )
+            .unwrap();
         }
     }
     output
