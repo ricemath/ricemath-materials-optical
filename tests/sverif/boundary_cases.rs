@@ -237,7 +237,10 @@ fn d3_rule(function: &str, slot: usize) -> Option<char> {
         // These coefficient arrays mix rules N and F; their own tests cover them.
         ("herzberger" | "formula4" | "retro" | "exotic", "c") => return None,
         ("nk_from_permittivity", "eps") if slot == 0 => 'F',
-        ("nk_from_permittivity", "eps") => 'N',
+        ("nk_from_permittivity", "eps")
+        | ("tauc_lorentz", "a")
+        | ("permittivity_from_nk", "n")
+        | (_, "omega_p" | "gamma" | "gamma0" | "f0" | "k" | "alpha" | "eg") => 'N',
         ("tauc_lorentz", "c")
         | ("group_index", "n")
         | (
@@ -245,9 +248,6 @@ fn d3_rule(function: &str, slot: usize) -> Option<char> {
             "lambda" | "lambda_um" | "omega" | "energy" | "energy_ev" | "wavenumber_per_cm"
             | "frequency_thz" | "n_d" | "n_f" | "n_c" | "e0",
         ) => 'P',
-        ("tauc_lorentz", "a")
-        | ("permittivity_from_nk", "n")
-        | (_, "omega_p" | "gamma" | "gamma0" | "f0" | "k" | "alpha" | "eg") => 'N',
         (_, "a" | "b" | "c" | "eps_inf" | "dn_dlambda" | "d2n_dlambda2") if slot < 6 => 'F',
         _ => return None,
     })
