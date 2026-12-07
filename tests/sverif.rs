@@ -922,7 +922,7 @@ fn mutate_first_value(rows: &str) -> String {
 }
 
 #[test]
-fn given_fresh_binding_calls_through_go_when_all_functions_replay_in_both_types_then_bits_match() {
+fn given_fresh_binding_calls_through_go_when_all_functions_replay_then_bits_or_known_ulps_hold() {
     if std::env::var_os("SVERIF_BINDINGS").is_none() {
         return; // The gate enables this after building the wasm artifact.
     }
@@ -1075,13 +1075,15 @@ assert.ok(rows.length >= 12);
 ";
 
 #[test]
-fn given_fresh_binding_calls_of_exact_text_when_replayed_through_c_python_wasm_go_then_outputs_match() {
+fn given_fresh_binding_calls_of_exact_text_when_replayed_then_all_bindings_match() {
     if std::env::var_os("SVERIF_BINDINGS").is_none() {
         return; // The gate enables this after building the C and wasm artifacts.
     }
     let rows = exact_binding_rows();
-    let functions: std::collections::BTreeSet<_> =
-        rows.lines().map(|l| l.split('\t').next().unwrap()).collect();
+    let functions: std::collections::BTreeSet<_> = rows
+        .lines()
+        .map(|l| l.split('\t').next().unwrap())
+        .collect();
     assert_eq!(
         functions.into_iter().collect::<Vec<_>>(),
         ["find", "material", "parse_formula", "parse_tabulated"]
@@ -1091,7 +1093,12 @@ fn given_fresh_binding_calls_of_exact_text_when_replayed_through_c_python_wasm_g
     for (data, success) in [(&rows, true), (&mutated, false)] {
         binding_process("python3", &["-c", EXACT_C], data, success);
         binding_process("python3", &["-c", EXACT_PYTHON], data, success);
-        binding_process("node", &["--input-type=module", "-e", EXACT_NODE], data, success);
+        binding_process(
+            "node",
+            &["--input-type=module", "-e", EXACT_NODE],
+            data,
+            success,
+        );
         go_replay(data, success);
     }
 }
