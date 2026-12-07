@@ -7,10 +7,10 @@ Given / When / Then criterion of the row; the test name is the scenario name.
 
 import array
 import ast
+import importlib
 import inspect
 import math
 import os
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -48,22 +48,20 @@ def native() -> ModuleType:
     folder = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
     if not folder:
         pytest.skip("RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)")
-    import pyrmmaterialsoptical  # noqa: PLC0415 - imported after the folder check
-
-    if folder not in pyrmmaterialsoptical.__path__:
-        pyrmmaterialsoptical.__path__.append(folder)
-    from pyrmmaterialsoptical import _native_pyo3  # noqa: PLC0415 - built module, optional
-
-    return _native_pyo3
+    package = importlib.import_module("pyrmmaterialsoptical")
+    if folder not in package.__path__:
+        package.__path__.append(folder)
+    return importlib.import_module("pyrmmaterialsoptical._native_pyo3")
 
 
 def call_both(native: ModuleType, name: str, args: tuple) -> tuple[object, object]:
     """Return the ctypes result and the pyo3 result (or raised exception) of one call."""
     results = []
+    errors = (_errors.MaterialsOpticalError, native.MaterialsOpticalError, ValueError, TypeError)
     for function in (getattr(_functions, name), getattr(native, name)):
         try:
             results.append(function(*args))
-        except Exception as error:  # noqa: BLE001 - the exception is the compared result
+        except errors as error:
             results.append(error)
     return results[0], results[1]
 
@@ -165,22 +163,28 @@ def test_errors_match_per_function(native: ModuleType) -> None:
     assert checked > len(FUNCTIONS)
 
 
-def run_import(env: dict) -> str:
-    """Return the backend that a fresh interpreter reports after `import pyrmmaterialsoptical`."""
-    code = "import pyrmmaterialsoptical as p; print(p.BACKEND, p.cauchy.__module__)"
-    out = subprocess.run(  # noqa: S603 - fixed interpreter and arguments
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
-    )
-    return out.stdout.strip()
+def fresh_import(monkeypatch: pytest.MonkeyPatch, folder: str | None) -> ModuleType:
+    """Import the package anew with RICEMATH_MATERIALS_OPTICAL_PYO3 set to folder or unset."""
+    for name in [n for n in sys.modules if n.startswith("pyrmmaterialsoptical")]:
+        monkeypatch.delitem(sys.modules, name)
+    if folder is None:
+        monkeypatch.delenv("RICEMATH_MATERIALS_OPTICAL_PYO3")
+    else:
+        monkeypatch.setenv("RICEMATH_MATERIALS_OPTICAL_PYO3", folder)
+    return importlib.import_module("pyrmmaterialsoptical")
 
 
-def test_import_fallback(native: ModuleType) -> None:
+def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario 'import fallback'."""
-    env = dict(os.environ)
-    assert native.cauchy is not None
-    assert run_import(env).startswith("pyo3")
-    env.pop("RICEMATH_MATERIALS_OPTICAL_PYO3")
-    assert run_import(env) == "ctypes pyrmmaterialsoptical._functions"
+    folder = os.environ["RICEMATH_MATERIALS_OPTICAL_PYO3"]
+    with monkeypatch.context() as patch:
+        package = fresh_import(patch, folder)
+        assert package.BACKEND == "pyo3"
+        assert package.cauchy.__module__ == native.__name__
+    with monkeypatch.context() as patch:
+        package = fresh_import(patch, None)
+        assert package.BACKEND == "ctypes"
+        assert package.cauchy.__module__ == "pyrmmaterialsoptical._functions"
 
 
 def test_no_unsafe_and_no_numpy() -> None:
