@@ -1067,7 +1067,11 @@ fn lint_switch_offs() -> Vec<String> {
         };
         let mut files: Vec<String> = entries
             .filter_map(|e| e.ok()?.file_name().into_string().ok())
-            .filter(|n| n.ends_with(".rs") || n.ends_with(".py"))
+            .filter(|n| {
+                std::path::Path::new(n)
+                    .extension()
+                    .is_some_and(|e| e == "rs" || e == "py")
+            })
             .collect();
         files.sort();
         for name in files {

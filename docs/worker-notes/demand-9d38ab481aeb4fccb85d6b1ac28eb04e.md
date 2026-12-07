@@ -5,3 +5,4 @@ Plan: read AGENTS.md, tests/sverif.rs and docs/sverif/report.md; add Rust tests 
 Why: definition_of_done names tests in tests/sverif.rs.
 - 06:43 added audit helpers to tests/sverif.rs; cargo not on PATH, locating it
 - 06:44 probe shows D6.1 clean, D6.3/D6.6/D6.7 gaps; fixing citation key then writing verdict tests
+- 06:45 3 audit tests pass (16/16 in sverif); report verdicts D6.1/D6.3/D6.6/D6.7/D7.2-D7.8 set from audits; per-file table added; running gate
