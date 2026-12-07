@@ -824,12 +824,10 @@ fn citation_gaps() -> Vec<String> {
         let source_text = repo_text(&format!("src/{module}.rs"));
         let lines = section(&text, "citations:");
         for (i, line) in lines.iter().enumerate() {
-            let Some(source) = line
-                .strip_prefix("- source:")
-                .map(|s| s.trim().replace('"', ""))
-            else {
+            let Some(source) = line.strip_prefix("- source:") else {
                 continue;
             };
+            let source = source.trim().trim_matches('"');
             let at = |k: usize| lines.get(i + k).unwrap_or(&"").replace('"', "");
             let (locator, read) = (at(1), at(2));
             if read == "read: none" && locator != "locator: missing" {
@@ -839,7 +837,7 @@ fn citation_gaps() -> Vec<String> {
             let words = source.split(|c: char| !c.is_alphanumeric() && c != '.' && c != '-');
             let mut words = words.map(|w| w.trim_end_matches('.'));
             let five = |w: &&str| w.chars().filter(char::is_ascii_alphabetic).count() >= 5;
-            let key = words.find(five).unwrap_or(&source);
+            let key = words.find(five).unwrap_or(source);
             for (file, text) in [(module, &source_text), ("PROVENANCE.md", &provenance)] {
                 out.extend((!text.contains(key)).then(|| format!("{path}: {key:?} not in {file}")));
             }
