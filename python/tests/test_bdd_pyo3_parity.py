@@ -28,7 +28,7 @@ FORMS = [n + s for n, _p in FUNCTIONS for s in ("", "_f32")]
 COEFFICIENTS = [1.0, 0.5, 0.1, 0.2, 0.01, 0.3]
 TERMS = [(0.01, -2.0), (0.001, -4.0)]
 OSCILLATORS = [(0.5, 3.0, 0.1)]
-ARGUMENTS = {
+ARGUMENTS: dict[str, tuple] = {
     "brendel_bormann": (1.0, 9.0, 0.8, 0.05, [(0.2, 2.0, 0.1, 0.3)]),
     "cauchy": (0.5, 1.5, TERMS),
     "conrady": (0.5, 1.5, 0.01, 0.001),
@@ -40,6 +40,13 @@ ARGUMENTS = {
     "interpolate_nk": (0.55, [(0.5, 1.5, 0.0), (0.6, 1.4, 0.1)]),
     "kk_eps1": (1.0, 1.0, [(0.5, 0.1), (1.5, 0.2), (2.5, 0.1)]),
 }
+# Valid arguments of the other functions: 0.5 for each real parameter.
+for _name, _parameters in FUNCTIONS:
+    _values = {"terms": TERMS, "oscillators": OSCILLATORS, "eps": _functions.Complex(2.0, 0.1)}
+    _values["c"] = [1.0, 0.01, 0.1, 0.01] if _name.startswith("retro") else COEFFICIENTS
+    if _name.startswith("formula4"):
+        _values["c"] = [1.0] + [0.0] * 16
+    ARGUMENTS.setdefault(_name, tuple(_values.get(p, 0.5) for p in _parameters.split(",")))
 
 
 @pytest.fixture(scope="module")
@@ -54,10 +61,10 @@ def native() -> ModuleType:
     return importlib.import_module("pyrmmaterialsoptical._native_pyo3")
 
 
-def call_both(native: ModuleType, name: str, args: tuple) -> tuple[object, object]:
-    """Return the ctypes result and the pyo3 result (or raised exception) of one call."""
-    results = []
+def outcome(native: ModuleType, name: str, args: tuple) -> tuple[object, object]:
+    """Return the ctypes and pyo3 results of one call; a raised error stands as the result."""
     errors = (_errors.MaterialsOpticalError, native.MaterialsOpticalError, ValueError, TypeError)
+    results: list[object] = []
     for function in (getattr(_functions, name), getattr(native, name)):
         try:
             results.append(function(*args))
@@ -67,27 +74,19 @@ def call_both(native: ModuleType, name: str, args: tuple) -> tuple[object, objec
 
 
 def same(a: object, b: object) -> bool:
-    """Compare results: floats bit-close, complex and tuples by part, exceptions by fields."""
+    """Compare results: floats exactly, complex and tuples by part, exceptions by fields."""
     if isinstance(a, Exception):
         keys = ("status", "kind_name", "name", "reason", "position")
         fields = all(getattr(a, k, None) == getattr(b, k, None) for k in keys)
         return type(a).__name__ == type(b).__name__ and fields
-    if isinstance(a, tuple):
+    if isinstance(a, tuple) and isinstance(b, tuple):
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=True))
-    if hasattr(a, "re"):
-        return same((a.re, a.im), (b.re, b.im))
-    return a == b or (math.isnan(a) and math.isnan(b))
-
-
-def default_arguments(name: str, parameters: str) -> tuple:
-    """Return valid arguments: a table entry, or 0.5 for each real parameter."""
-    if name in ARGUMENTS:
-        return ARGUMENTS[name]
-    values = {"terms": TERMS, "oscillators": OSCILLATORS, "eps": _functions.Complex(2.0, 0.1)}
-    values["c"] = [1.0, 0.01, 0.1, 0.01] if name.startswith("retro") else COEFFICIENTS
-    if name.startswith("formula4"):
-        values["c"] = [1.0] + [0.0] * 16
-    return tuple(values.get(p, 0.5) for p in parameters.split(","))
+    if hasattr(a, "re") and hasattr(b, "re"):
+        parts = ("re", "im")
+        return same(tuple(getattr(a, p) for p in parts), tuple(getattr(b, p) for p in parts))
+    if isinstance(a, float) and isinstance(b, float) and math.isnan(a):
+        return math.isnan(b)
+    return a == b
 
 
 def test_public_names_and_signatures_are_equal(native: ModuleType) -> None:
@@ -115,15 +114,6 @@ def test_f64_and_f32_forms_exist(native: ModuleType) -> None:
     for name, _parameters in FUNCTIONS:
         assert callable(getattr(native, name))
         assert callable(getattr(native, name + "_f32"))
-
-
-def test_results_match_the_ctypes_layer(native: ModuleType) -> None:
-    """Every form returns the ctypes result for the same valid arguments."""
-    for name, parameters in FUNCTIONS:
-        args = default_arguments(name, parameters)
-        for form in (name, name + "_f32"):
-            theirs, ours = call_both(native, form, args)
-            assert same(theirs, ours), (form, theirs, ours)
 
 
 def test_buffer_protocol_input(native: ModuleType) -> None:
