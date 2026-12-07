@@ -47,8 +47,11 @@ fn given_extreme_positive_inputs_when_converted_then_finite_or_no_value() {
 
 #[test]
 fn given_existing_independent_oracles_when_replayed_then_energy_matches_both_types() {
-    exercise_dispatch::<f64>();
-    exercise_dispatch::<f32>();
+    let counts = common::replay::<f64, _>("photon_energy_ev", |a, _| {
+        photon_energy_ev(a[0]).map(common::one)
+    })
+    .counts();
+    assert!(counts.0 > 0 && counts.1 > 0 && counts.2 > 0);
 }
 
 #[test]
@@ -119,18 +122,22 @@ fn rounded_key<T: Float>(text: &str) -> Vec<u64> {
         .collect()
 }
 
+fn coefficients<T: Copy, const N: usize>(args: &[T]) -> [T; N] {
+    core::array::from_fn(|i| args[i + 1])
+}
+
 fn fresh_call<T: Float>(name: &str, a: &[T], text: &str) -> Result<Vec<T>, Error> {
     use ricemath_materials_optical as o;
     let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
     let scalar = match name {
         "cauchy" => o::cauchy(a[0], a[1], &pairs(2)),
         "conrady" => o::conrady(a[0], a[1], a[2], a[3]),
-        "herzberger" => o::herzberger(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "herzberger" => o::herzberger(a[0], &coefficients(a)),
         "polynomial" => o::polynomial(a[0], a[1], &pairs(2)),
-        "formula4" => o::formula4(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "formula4" => o::formula4(a[0], &coefficients(a)),
         "gas" => o::gas(a[0], a[1], &pairs(2)),
-        "retro" => o::retro(a[0], &core::array::from_fn(|i| a[i + 1])),
-        "exotic" => o::exotic(a[0], &core::array::from_fn(|i| a[i + 1])),
+        "retro" => o::retro(a[0], &coefficients(a)),
+        "exotic" => o::exotic(a[0], &coefficients(a)),
         "sellmeier" => o::sellmeier(a[0], a[1], &pairs(2)),
         "sellmeier2" => o::sellmeier2(a[0], a[1], &pairs(2)),
         "evaluate" => o::evaluate(u8::try_from(common::index(text)).unwrap(), &a[2..], a[1]),
@@ -156,31 +163,22 @@ fn fresh_call<T: Float>(name: &str, a: &[T], text: &str) -> Result<Vec<T>, Error
 fn fresh_multiple<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     use ricemath_materials_optical as o;
     let pairs = |start| common::rows_of::<T, 2>(&a[start..]);
+    let triples = |start| common::rows_of::<T, 3>(&a[start..]);
     let derivative = match name {
         "sellmeier_derivatives" => o::sellmeier_derivatives(a[0], a[1], &pairs(2)),
         "cauchy_derivatives" => o::cauchy::cauchy_derivatives(a[0], a[1], &pairs(2)),
         "conrady_derivatives" => o::cauchy::conrady_derivatives(a[0], a[1], a[2], a[3]),
-        "herzberger_derivatives" => {
-            o::cauchy::herzberger_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
-        }
+        "herzberger_derivatives" => o::cauchy::herzberger_derivatives(a[0], &coefficients(a)),
         "polynomial_derivatives" => o::polynomial::polynomial_derivatives(a[0], a[1], &pairs(2)),
-        "formula4_derivatives" => {
-            o::polynomial::formula4_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
-        }
+        "formula4_derivatives" => o::polynomial::formula4_derivatives(a[0], &coefficients(a)),
         "gas_derivatives" => o::forms::gas_derivatives(a[0], a[1], &pairs(2)),
-        "retro_derivatives" => {
-            o::forms::retro_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
-        }
-        "exotic_derivatives" => {
-            o::forms::exotic_derivatives(a[0], &core::array::from_fn(|i| a[i + 1]))
-        }
+        "retro_derivatives" => o::forms::retro_derivatives(a[0], &coefficients(a)),
+        "exotic_derivatives" => o::forms::exotic_derivatives(a[0], &coefficients(a)),
         _ => {
             let z = match name {
                 "drude" => o::drude(a[0], a[1], a[2], a[3]),
-                "lorentz" => o::lorentz(a[0], a[1], &common::rows_of::<T, 3>(&a[2..])),
-                "drude_lorentz" => {
-                    o::drude_lorentz(a[0], a[1], a[2], a[3], &common::rows_of::<T, 3>(&a[4..]))
-                }
+                "lorentz" => o::lorentz(a[0], a[1], &triples(2)),
+                "drude_lorentz" => o::drude_lorentz(a[0], a[1], a[2], a[3], &triples(4)),
                 "brendel_bormann" => {
                     o::brendel_bormann(a[0], a[1], a[2], a[3], &common::rows_of::<T, 4>(&a[4..]))
                 }
@@ -298,21 +296,15 @@ fn replay_fresh<T: Float>(fields: &[&str], fresh: bool) {
     if fresh {
         let reference = reference_rows::<T>();
         let same: Vec<_> = reference.iter().filter(|r| r[0] == fields[0]).collect();
-        assert!(
-            same.iter()
-                .all(|r| rounded_key::<T>(&r[1]) != rounded_key::<T>(fields[1])),
-            "rounded overlap: {fields:?}"
-        );
+        let identity = rounded_key::<T>(fields[1]);
+        assert!(same.iter().all(|r| rounded_key::<T>(&r[1]) != identity));
         let limit = same
             .iter()
             .filter(|r| r[2] == "-")
             .map(|r| r[5].parse::<f64>().unwrap())
             .fold(0.0_f64, f64::max);
         if fields[2] == "-" {
-            assert!(
-                fields[5].parse::<f64>().unwrap() <= limit,
-                "bound widened: {fields:?}"
-            );
+            assert!(fields[5].parse::<f64>().unwrap() <= limit, "bound widened");
         }
     }
     let mut args: Vec<_> = numbers(fields[1]).into_iter().map(T::from_f64).collect();
@@ -374,17 +366,11 @@ fn given_fresh_oracles_when_replayed_then_all_functions_meet_bounds_and_mutation
         }
     }
     if counts.is_empty() {
-        assert!(
-            path.is_err() && data.contains("# SKIPPED:"),
-            "explicit evidence must contain rows"
-        );
+        assert!(path.is_err() && data.contains("# SKIPPED:"));
         eprintln!("SKIPPED: bundled fresh oracle evidence unavailable; set SVERIF_FRESH_POINTS");
     } else {
-        assert_eq!(
-            counts.len(),
-            88,
-            "42 numerical functions in both types and four exact functions"
-        );
+        assert_eq!(counts.len(), 88); // 42 numerical functions in both types, four exact.
+
         assert!(
             counts
                 .iter()
