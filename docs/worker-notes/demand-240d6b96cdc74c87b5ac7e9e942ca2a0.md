@@ -13,3 +13,4 @@ Gate retry remains active; waiting for its final result without modifying checks
 Still awaiting the complete gate result; the retry uses the original gate and temporary cache environment only.
 Gate advanced through Excel checks and XLL builds, then Wine failed on read-only /run/user/1000. Retrying unchanged gate with a private temporary XDG_RUNTIME_DIR in addition to writable caches.
 - 2026-12-07T01:14:13Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-240d6b96cdc74c87b5ac7e9e942ca2a0.md, tests/doc_examples.rs.
+Final gate retry is active with temporary writable cache and Wine runtime paths; no repository configuration or gate logic was changed.
