@@ -90,7 +90,7 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
 }
 
 #[test]
-fn given_generated_points_when_read_then_header_and_nonoverlap_are_checked() {
+fn given_generated_points_when_read_then_header_names_generator_and_oracle() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
     assert!(
         data.lines()
@@ -487,6 +487,17 @@ fn exercise_dispatch<T: Float>() {
         assert!(matches!(fresh_call(fields[0], &invalid, fields[1]),
             Err(Error::InvalidInput { name, .. }) if !name.is_empty()));
         let mut wrong = actual;
+        let scale = numbers(fields[4])[0];
+        let k: f64 = fields[5].parse().unwrap();
+        let bound = k * (T::EPSILON.to_f64() * scale + T::MIN_POSITIVE.to_f64());
+        let corrupted = wrong[0].to_f64() + 8.0 * bound + 1.0;
+        if corrupted.is_finite() && corrupted < T::MAX.to_f64() {
+            wrong[0] = T::from_f64(corrupted);
+            assert!(
+                !meets_bounds(&fields, &wrong),
+                "finite mutation escaped: {row}"
+            );
+        }
         wrong[0] = T::from_f64(f64::NAN);
         assert!(!meets_bounds(&fields, &wrong));
     }
