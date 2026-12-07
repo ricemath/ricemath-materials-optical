@@ -16,10 +16,19 @@ The Perl binding in `perl/` uses FFI::Platypus and the C library; see [docs/perl
 - [Compute complex relative permittivity with Gaussian resonance broadening using Brendel-Bormann](docs/guide/permittivity-from-brendel-bormann.md).
 
 Each guide includes a runnable example, input units and ranges, error handling and validation limits.
-All 31 public functions are implemented and re-exported at the crate root, including conversions,
-derived dispersion quantities, tabulated interpolation, the YAML loader, formula dispatch and
-lookup of the 13 built-in records. The [owner release checklist](docs/release-checklist-0.1.md)
+The implemented API has 31 root re-exports and 15 supplementary module functions.
+The tables below distinguish their access paths, including conversions, derived dispersion
+quantities, tabulated interpolation, the YAML loader, formula dispatch and the 13 built-in records. The [owner release checklist](docs/release-checklist-0.1.md)
 blocks publishing until the material data and source formulas have been checked.
+
+The release scope table and accuracy table in [`PLAN.md`](PLAN.md) describe the original
+31-function baseline. Its scope cuts still list Tauc-Lorentz, Kramers-Kronig transforms,
+additional unit conversions, the C ABI and other languages as later work. Those items now have
+implementations in this checkout: see the supplementary table and binding sections below.
+Cody-Lorentz, temperature/pressure dependence, embedded metal records, Fresnel/thin-film/colour
+calculations and manufacturer catalogues remain outside the implemented core scope.
+The crate-level claim that every public function has a root re-export applies to the baseline;
+the supplementary functions use their module paths.
 
 ## Install and compute a refractive index
 
@@ -99,6 +108,64 @@ Exact rows compare decoded values exactly; a dash means that type has no separat
 `FormulaEntry`, `Material` and `MATERIALS` are also re-exported; see the [`spec/`](spec/) files
 for signatures, formulas, units and input rules.
 
+### Supplementary functions accessed through modules
+
+Prefix each path below with `ricemath_materials_optical::`. These functions have no root
+re-export. Derivatives return `[n, dn/dlambda, d²n/dlambda²]` in dimensionless, U⁻¹ and U⁻²
+units; their input rules match the corresponding base model. Wavelengths must be finite and
+positive; poles, nonpositive index squares and nonfinite outputs give `NoValue`.
+
+| Access path | Output and input units; range/rules | Specification and citation provenance |
+|---|---|---|
+| `cauchy::cauchy_derivatives` | Derivatives; lambda U, terms [coefficient U⁻ᵖ, dimensionless power], finite a and terms | [Cauchy derivatives](spec/cauchy_derivatives.yaml) |
+| `cauchy::conrady_derivatives` | Derivatives; lambda U, a dimensionless, b U, c U³⋅⁵, all finite | [Conrady derivatives](spec/cauchy_derivatives.yaml) |
+| `cauchy::herzberger_derivatives` | Derivatives; lambda um; six finite coefficients, constant 0.028 um² | [Herzberger derivatives](spec/cauchy_derivatives.yaml) |
+| `polynomial::polynomial_derivatives` | Derivatives; lambda U, finite a and [coefficient U⁻ᵖ, dimensionless power] terms | [Polynomial derivatives](spec/polynomial_derivatives.yaml) |
+| `polynomial::formula4_derivatives` | Derivatives; lambda U, 17 finite coefficients, C4 and C8 nonnegative; coefficient units make n² dimensionless | [Formula 4 derivatives](spec/polynomial_derivatives.yaml) |
+| `forms::gas_derivatives` | Derivatives; lambda U, finite a and [b U⁻², c U⁻²] rows | [Gas derivatives](spec/forms_derivatives.yaml) |
+| `forms::retro_derivatives` | Derivatives; lambda U, four finite coefficients; C1 dimensionless, C2 U⁻², C3 U², C4 U⁻² | [Retro derivatives](spec/forms_derivatives.yaml) |
+| `forms::exotic_derivatives` | Derivatives; lambda U, six finite coefficients; C1 dimensionless, C2 U², C3 U², C4 U⁻¹, C5 U, C6 U² | [Exotic derivatives](spec/forms_derivatives.yaml) |
+| `oscillator::tauc_lorentz` | Dimensionless complex permittivity; energy, a, e0, c, eg in one energy unit; energy/e0/c positive, a/eg nonnegative, eps_inf finite, c < 2 e0 | [Tauc-Lorentz](spec/tauc_lorentz.yaml) |
+| `optical::extinction_coefficient` | Dimensionless k; alpha U⁻¹ nonnegative, lambda U positive, both finite | [Optical units](spec/optical_units.yaml) |
+| `optical::wavenumber_per_cm` | cm⁻¹ from vacuum lambda_um in um, finite positive input | [Optical units](spec/optical_units.yaml) |
+| `optical::wavelength_from_wavenumber_um` | um from cm⁻¹, finite positive input | [Optical units](spec/optical_units.yaml) |
+| `optical::frequency_thz` | THz from vacuum lambda_um in um, finite positive input | [Optical units](spec/optical_units.yaml) |
+| `optical::wavelength_from_frequency_um` | um from THz, finite positive input | [Optical units](spec/optical_units.yaml) |
+| `tabulated::kk_eps1` | Dimensionless real permittivity; energy positive, eps_inf finite, at least two [energy, dimensionless loss] rows; positive increasing energies, nonnegative loss, zero loss outside table; positive-loss endpoints give NoValue | [Kramers-Kronig table](spec/kk_table.yaml) |
+
+### Input domains and provenance for the baseline
+
+Each specification provides the formula, argument order, input domain (`range_note` and
+signature rules), citations and validation routes for its functions. Fixture sweeps are tested
+ranges, not additional physical validity claims. Coefficients carry the powers of U required
+by the formula. All refractive indices, extinction coefficients, strengths and relative
+permittivities are dimensionless; frequency or energy parameters share one unit within a call.
+In particular, oscillator eps_inf and strengths are dimensionless, rather than frequencies.
+Herzberger uses um because its fixed denominator constant is 0.028 um².
+
+| Baseline functions | Units, input rules/ranges and citations |
+|---|---|
+| sellmeier, sellmeier2, sellmeier_derivatives | [Sellmeier](spec/sellmeier.yaml) |
+| cauchy, conrady, herzberger | [Cauchy family](spec/cauchy.yaml) |
+| polynomial, formula4 | [Polynomial models](spec/polynomial.yaml) |
+| gas, retro, exotic | [Formulas 6, 8, 9](spec/forms.yaml) |
+| drude, lorentz, drude_lorentz | [Oscillators](spec/oscillator.yaml) |
+| brendel_bormann | [Brendel-Bormann](spec/brendel_bormann.yaml) |
+| nk_from_permittivity, permittivity_from_nk, absorption_coefficient, photon_energy_ev, wavelength_um | [Optical conversions](spec/optical.yaml) |
+| group_index, group_velocity_dispersion, dispersion_parameter, abbe_number | [Derived quantities](spec/derived.yaml) |
+| interpolate_nk | [Tabulated interpolation](spec/tabulated.yaml) |
+| parse_formula, parse_tabulated | [YAML reader](spec/loader.yaml) |
+| evaluate | [Formula dispatch](spec/formula.yaml) |
+| material, find | [Material lookup](spec/material_table.yaml) |
+| refractive_index | [Material evaluation](spec/materials.yaml) |
+
+`material(index)` accepts a zero-based usize and returns None at or beyond MATERIALS.len();
+`find(name)` matches the exact name and returns None when absent. Neither performs floating
+point arithmetic. `refractive_index(&Material, lambda_um)` takes a record, including a
+caller-provided record; fixture and binding indices select a record before evaluation.
+Its wavelength must be finite and within the record's inclusive range_um in um.
+The fixture argument layout `index,lambda_um` is a serialization convention, not the Rust signature.
+
 ## Handle errors and choose a float type
 
 The crate uses the non-exhaustive [`Error`](src/error.rs) enum. The Sellmeier functions check
@@ -114,6 +181,28 @@ The model does not return a real index inside a band where `n² <= 0`.
 Choose the type with a suffix such as `2.0_f32` or `2.0_f64`; all coefficients in a call use that
 type through `Float`. An input that overflows to infinity in `f32` is invalid; a nonfinite result
 is `NoValue`. Keep wavelengths in the unit used to fit the coefficients.
+
+All generic model, derivative, optical conversion, dispersion, interpolation, KK and
+formula-dispatch algorithms compute in the caller type T (`f32` or `f64`), including `Complex`
+operations and the internal Brendel-Bormann calculation. Constants are converted to T before
+use. `parse_formula` and `parse_tabulated` parse numeric text into T using the loader's
+arithmetic; they do not evaluate a material model.
+
+The required policy for published f64 material coefficients is to evaluate in f64 and
+round once at the return boundary for an f32 caller. The current `refractive_index`
+implementation converts published f64 coefficients to T before evaluation, so it does not
+meet that policy. This known computation discrepancy is tracked in
+[the verification report](docs/sverif/report.md) and [the regression test](tests/sverif.rs).
+Documentation changes do not resolve that separate implementation finding.
+
+For the C ABI, distinguish the full status from its kind. InvalidInput has kind 1;
+a known argument position produces `kind + 256 * (position + 1)`, where position is the
+zero-based C signature position, including pointer lengths. Thus the first argument gives
+257, the second 513. An unassociated error returns its kind alone. Decode the kind with
+`status & 255` and, when the high part is nonzero, the position with `(status / 256) - 1`.
+NoValue has kind/status 2. The caller-owned detail preserves the Rust field name and reason;
+a null pointer names the C argument. See [the C API guide](docs/c-api.md) and
+[the encoding implementation](capi/src/lib.rs).
 
 For `no_std`, add `default-features = false` to the dependency. The library allocates nothing
 and forbids unsafe code. Its only dependency is `libm`; floating-point math beyond plain
