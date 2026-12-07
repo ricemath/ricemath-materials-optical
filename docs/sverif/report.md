@@ -110,22 +110,22 @@ Evidence below separates fresh-point requirements from existing fixture evidence
 | D5.12 | SKIPPED | Gate-enabled fresh numerical C/Python and wasm replay compares native bits and error kinds, runs concurrent C calls and rejects mutated expectations. Fresh Go, exact-binding and concurrent wasm coverage remain unwritten; the full statement is not established. Source: tests/sverif/generated/fresh_points.tsv and docs/sverif/dod.md; command: cargo test --offline --locked -j 2 --test sverif (binding mode via tools/gate.sh). |
 | D5.13 | SKIPPED | Gate-enabled fresh numerical C/Python and wasm replay compares native bits and error kinds, runs concurrent C calls and rejects mutated expectations. Fresh Go, exact-binding and concurrent wasm coverage remain unwritten; the full statement is not established. Source: tests/sverif/generated/fresh_points.tsv and docs/sverif/dod.md; command: cargo test --offline --locked -j 2 --test sverif (binding mode via tools/gate.sh). |
 | D5.14 | yes | F1 closed: PLAN.md scope cuts no longer list the C ABI and other languages as later; the kind/status split is in PLAN.md, README.md and docs/c-api.md. |
-| D6.1 | SKIPPED | The inherited material-rounding failure is resolved by the merged fix and its enabled Rust regression. The complete documentation/citation semantic statement was not re-audited in this verification row. Source: docs/sverif/dod.md; command: python3 -I tools/lint/check_fn_docs.py checks structure only. |
+| D6.1 | yes | audit: 0 gaps. Public function docs agree with their spec files: Result functions have `# Errors` naming InvalidInput, NoValue where the spec names it, only known variants, and each argument bound is stated (derivative docs link the rules of their base function). Test: tests/sverif.rs::given_each_public_function_doc_when_compared_with_its_spec_then_no_difference. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
 | D6.2 | yes | cargo test --doc via gate; python3 -I tools/lint/check_fn_docs.py: check_fn_docs: ok (section structure, not semantic accuracy). |
-| D6.3 | SKIPPED | The inherited material-rounding failure is resolved by the merged fix and its enabled Rust regression. The complete documentation/citation semantic statement was not re-audited in this verification row. Source: docs/sverif/dod.md; command: python3 -I tools/lint/check_fn_docs.py checks structure only. |
+| D6.3 | no | audit: 3 gaps. The number-type rule (D45) is stated in the sellmeier doc (`f32` and `f64` supported) but not in the docs of interpolate_nk, photon_energy_ev and refractive_index. First: src/tabulated.rs: interpolate_nk doc states no number-type rule. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
 | D6.4 | yes | src/lib.rs wavelength units; src/derived.rs units; src/cauchy.rs 0.028 constant; src/complex.rs sign convention; README.md and docs/release-checklist-0.1.md provenance warnings. |
 | D6.5 | yes | src/lib.rs wavelength units; src/derived.rs units; src/cauchy.rs 0.028 constant; src/complex.rs sign convention; README.md and docs/release-checklist-0.1.md provenance warnings. |
-| D6.6 | SKIPPED | The inherited material-rounding failure is resolved by the merged fix and its enabled Rust regression. The complete documentation/citation semantic statement was not re-audited in this verification row. Source: docs/sverif/dod.md; command: python3 -I tools/lint/check_fn_docs.py checks structure only. |
-| D6.7 | SKIPPED | The inherited material-rounding failure is resolved by the merged fix and its enabled Rust regression. The complete documentation/citation semantic statement was not re-audited in this verification row. Source: docs/sverif/dod.md; command: python3 -I tools/lint/check_fn_docs.py checks structure only. |
+| D6.6 | no | audit: 14 gaps. Every `read: none` citation has locator `missing`, but citation keys are absent from the function source or PROVENANCE.md (key = first word of five or more letters of the spec source). First: spec/brendel_bormann.yaml: citation "Rakic" not in src/brendel_bormann.rs. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
+| D6.7 | no | audit: 32 gaps. PLAN.md accuracy table matches docs/validation-report.json except refractive_index f32; CHANGELOG.md does not list the functions. First: CHANGELOG.md: abbe_number not listed. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
 | D6.8 | yes | src/lib.rs wavelength units; src/derived.rs units; src/cauchy.rs 0.028 constant; src/complex.rs sign convention; README.md and docs/release-checklist-0.1.md provenance warnings. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py and generator headers in tests/data; MANIFEST protects tests/fixtures and its generator sources, not every tests/data file. |
-| D7.2 | SKIPPED | F3: sampled per-module independent oracle comparisons and property tests; repository-wide expected-value/tolerance/guard/error-name audit not completed. Self-replay in tests/fixtures.rs tests the harness, not model accuracy. |
-| D7.3 | SKIPPED | F3: sampled per-module independent oracle comparisons and property tests; repository-wide expected-value/tolerance/guard/error-name audit not completed. Self-replay in tests/fixtures.rs tests the harness, not model accuracy. |
-| D7.4 | SKIPPED | F3: sampled per-module independent oracle comparisons and property tests; repository-wide expected-value/tolerance/guard/error-name audit not completed. Self-replay in tests/fixtures.rs tests the harness, not model accuracy. |
-| D7.5 | SKIPPED | F3: sampled per-module independent oracle comparisons and property tests; repository-wide expected-value/tolerance/guard/error-name audit not completed. Self-replay in tests/fixtures.rs tests the harness, not model accuracy. |
+| D7.2 | yes | audit: 0 gaps. No `expected`, `want` or `reference` binding in tests/*.rs calls a public crate function, except the D45 cross-type check in tests/sverif.rs whose f64 reference is replayed against route O fixtures in tests/materials.rs. Per-file table below. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
+| D7.3 | no | audit: 4 gaps. Finite-difference checks (route P) excluded; literal tolerances of 1e-6 or wider remain on limit checks. First: tests/brendel_bormann.rs:106: assert!((got - Complex::real(1.0) - term).abs() <= 1e-6 * term.abs());. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
+| D7.4 | yes | audit: 0 gaps. No `#[ignore]` without a reason, no `#[allow(` and no noqa in src, tests, capi/src, wasm/src, tools/lint, tools/oracle. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
+| D7.5 | yes | audit: 0 gaps. tests/replay_guard.rs checks that a broken value fails; the Go, wasm and C binding replays in tests/sverif.rs feed a mutated row and expect failure. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
 | D7.6 | yes | docs/mutants/{1-tabulated-brendel-bormann,2-oscillator-sellmeier,3-oscillator-polynomial,capi-1-error-kind}.md explain surviving equivalents; no new mutation run claimed. |
-| D7.7 | SKIPPED | F3: sampled per-module independent oracle comparisons and property tests; repository-wide expected-value/tolerance/guard/error-name audit not completed. Self-replay in tests/fixtures.rs tests the harness, not model accuracy. |
-| D7.8 | SKIPPED | F3: sampled per-module independent oracle comparisons and property tests; repository-wide expected-value/tolerance/guard/error-name audit not completed. Self-replay in tests/fixtures.rs tests the harness, not model accuracy. |
+| D7.7 | yes | audit: 0 gaps. Each spec lists f32 and f64; each spec test file uses both types and has an InvalidInput case or replays fixture error rows that name the argument through tests/common. Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
+| D7.8 | yes | audit: 0 gaps. The range notes of sellmeier, oscillator, optical and tabulated name the PLAN.md hard cases (2^-30, 2^-20, 2^-10, at a resonance, n near k, 2^-40). Test: tests/sverif.rs::given_audit_checks_when_run_then_report_verdicts_match. |
 | D7.9 | yes | F4 closed in recheck 2: `bash tools/gate.sh` at base 97b403a exits 0 and its last line is GATE GREEN, including the Wine harness (`harness: 0 failure(s)`). Earlier runs stopped at a read-only Wine runtime directory; the full history is below. |
 
 F1 (B, closed in recheck 2: PLAN.md scope cuts fixed by MATOPT-SVERIF-FIX-R2-1; D6 rows moved to F3), documentation/scope contradictions: D1.6, D3.26, D5.2, D5.14 and D6.1/3/6/7. Commands `python3 -I tools/check_specs.py` and `python3 -I tools/lint/check_fn_docs.py` pass; these check structure, not those semantic claims. Additional public module functions exist; their missing root exports are a documentation gap, not a missing implementation. No C/D/F ignored test is attached to a B finding.
@@ -174,5 +174,39 @@ Recheck 2 (2026-12-06, base 97b403a, after MATOPT-SVERIF-FIX-R2-1, -R2-2 and -R2
 - Code: no check showed wrong product code; no line of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml changed in this row.
 - F4 closed: `bash tools/gate.sh` exits 0; its output ends with `harness: 0 failure(s)` and then `GATE GREEN`, so the Wine harness now runs and D7.9 is yes. The run-local form `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` was not run in this row (the command needed an approval that was not given); the default form passed.
 - Grade: F3 (B) is the only open finding, so the grade is B. Follow-up rows: docs/sverif/followups.md (SVERIF-FIX-R3-1 to R3-4).
+
+
+## Test expected-value audit (F3, D7.2)
+
+Source of the expected values of each test file. `fixture`: route O/X rows through tests/common; `literal`: test numbers and closed forms typed in the test; `property`: identities and round trips; `harness`: fixture reader, guard or verification code. Checked by tests/sverif.rs::given_each_test_file_when_expected_values_traced_then_none_comes_from_the_code_under_test.
+
+| File | Source | Crate as oracle |
+|---|---|---|
+| tests/brendel_bormann.rs | fixture | none from the crate |
+| tests/cauchy.rs | fixture | none from the crate |
+| tests/cauchy_derivatives.rs | fixture | none from the crate |
+| tests/derived.rs | fixture | none from the crate |
+| tests/doc_examples.rs | harness | none from the crate |
+| tests/fixtures.rs | harness | none from the crate |
+| tests/forms.rs | fixture | none from the crate |
+| tests/forms_derivatives.rs | fixture | none from the crate |
+| tests/formula.rs | fixture | none from the crate |
+| tests/kk_table.rs | fixture | none from the crate |
+| tests/lint_standard.rs | harness | none from the crate |
+| tests/loader.rs | fixture | none from the crate |
+| tests/materials.rs | fixture | none from the crate |
+| tests/mutants_1_tabulated_brendel_bormann.rs | property | none from the crate |
+| tests/mutants_2_oscillator_sellmeier.rs | property | none from the crate |
+| tests/mutants_3_oscillator_polynomial.rs | property | none from the crate |
+| tests/optical.rs | fixture | none from the crate |
+| tests/optical_units.rs | literal | none from the crate |
+| tests/oscillator.rs | fixture | none from the crate |
+| tests/polynomial.rs | fixture | none from the crate |
+| tests/polynomial_derivatives.rs | fixture | none from the crate |
+| tests/replay_guard.rs | harness | none from the crate |
+| tests/sellmeier.rs | fixture | none from the crate |
+| tests/sverif.rs | harness | none from the crate |
+| tests/tabulated.rs | fixture | none from the crate |
+| tests/tauc_lorentz.rs | literal | none from the crate |
 
 SVERIF: B 2026-12-06 97b403a
