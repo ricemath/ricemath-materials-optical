@@ -83,7 +83,7 @@ fn dispatch_all_nine<T: Float>() {
     same(o::cauchy(lam, c5[0], &pairs(&c5)), 5, &c5);
     let c6 = v(&[0.0003, 0.002, 70.0]);
     same(o::gas(lam, c6[0], &pairs(&c6)), 6, &c6);
-    let c7 = v(&[1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001]);
+    let c7 = v(&[1.5, 0.01, 0.001, 0.0001, 0.000_01, 0.000_001]);
     same(o::herzberger(lam, &core::array::from_fn(|i| c7[i])), 7, &c7);
     let c8 = v(&[0.125, 0.0625, 0.5, 0.25]);
     same(o::retro(lam, &core::array::from_fn(|i| c8[i])), 8, &c8);
@@ -106,9 +106,11 @@ fn given_all_nine_formula_numbers_when_dispatched_then_each_matches_direct_funct
 // D2.24: stable formula 1 against the plain form. With resonance c = 1 and lambda = 1 + 2^-k:
 // lambda^2 / (lambda^2 - 1) = (2^k + 1)^2 / (2^(k+1) + 1), exact in integers.
 fn exact_q(k: u32) -> f64 {
-    let n = (1_u128 << k) + 1;
-    let (num, den) = (n * n, (1_u128 << (k + 1)) + 1);
-    (num / den) as f64 + (num % den) as f64 / den as f64
+    let n = (1_u64 << k) + 1;
+    let (num, den) = (n * n, (1_u64 << (k + 1)) + 1);
+    let whole = f64::from(u32::try_from(num / den).unwrap());
+    let part = f64::from(u32::try_from(num % den).unwrap());
+    whole + part / f64::from(u32::try_from(den).unwrap())
 }
 
 #[test]
