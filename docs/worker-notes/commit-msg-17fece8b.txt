@@ -1,0 +1,9 @@
+MATOPT-PYPI-VERSION-0-1-1-IN-THE-WHOLE-TREE: version 0.1.1 in the whole tree
+
+Every current-version statement of this repository's packages states 0.1.1:
+Cargo.toml files, own entries of both Cargo.lock files, python/pyproject.toml,
+CITATION.cff, go, perl, matlab, excel, wasm/js, docs and the gate wheel name.
+The gate fails when python/pyproject.toml and the root Cargo.toml differ.
+docs/python-release.md says the first PyPI release is 0.1.1 with tag py-v0.1.1.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
