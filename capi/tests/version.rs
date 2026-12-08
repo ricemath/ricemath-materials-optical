@@ -1,7 +1,7 @@
 //! Every package of the repository has the version of the root crate, and the gate checks the
 //! Python package. This test is outside the root crate because it reads `tools/`.
 
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
