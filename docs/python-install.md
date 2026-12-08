@@ -69,10 +69,9 @@ Do this procedure only when no wheel matches your platform.
 5. Build the wheel with pip and maturin:
 
    ```sh
-   python3 -m pip wheel --no-deps -w target/wheels python
+   python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
    ```
 
-   The repository check uses the same command, with `--no-build-isolation --no-index` added.
 6. Install the wheel from `target/wheels`:
 
    ```sh
@@ -89,8 +88,7 @@ This path comes before all other locations.
 export RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so"
 ```
 
-Without the variable, the package looks for the library in `_lib/` of the installed package.
-Then it looks in `target/release/` of the repository.
+Without the variable, the package looks in `_lib/` of the package, then in `target/release/`.
 
 ## When no library is found
 
