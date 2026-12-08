@@ -10,3 +10,4 @@
 - Merged head: tools/gate.sh GATE GREEN. Added capi/tests/version.rs (4 tests pass) to prove the version criteria and the gate check; next: commit, rerun gate.
 - 2026-12-08T23:16:30Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: capi/tests/version.rs, docs/mutants/6-oscillator-polynomial.md, docs/worker-notes/demand-526f87ec45644fed80369adeebea8cb6.md.
 - 2026-12-08T23:17:31Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: capi/tests/version.rs, docs/mutants/6-oscillator-polynomial.md, docs/worker-notes/demand-526f87ec45644fed80369adeebea8cb6.md.
+- Last: gate rerun on final code is GATE GREEN; locked metadata passes for both lock files. PLAN.md:4 0.1.0 status text left as release-0.1.0 history. Done.
