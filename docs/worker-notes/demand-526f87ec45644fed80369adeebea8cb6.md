@@ -7,3 +7,4 @@
 - 2026-12-08T23:11:58Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/mutants/6-oscillator-polynomial.md, docs/worker-notes/demand-526f87ec45644fed80369adeebea8cb6.md.
 - 2026-12-08T23:12:59Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/mutants/6-oscillator-polynomial.md, docs/worker-notes/demand-526f87ec45644fed80369adeebea8cb6.md.
 - 2026-12-08T23:13:59Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/mutants/6-oscillator-polynomial.md, docs/worker-notes/demand-526f87ec45644fed80369adeebea8cb6.md.
+- Merged head: tools/gate.sh GATE GREEN. Added capi/tests/version.rs (4 tests pass) to prove the version criteria and the gate check; next: commit, rerun gate.
