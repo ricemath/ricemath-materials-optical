@@ -84,7 +84,8 @@ def test_maturin_build_configuration() -> None:
     assert tool["module-name"] == "pyrmathmaterialsoptical._native_pyo3"
     assert any(f.startswith("pyo3/abi3") for f in tool["features"])
     assert tool["python-source"] == "."
-    assert (ROOT / "python" / tool["python-source"] / "pyrmathmaterialsoptical/_native.py").is_file()
+    package = ROOT / "python" / tool["python-source"] / "pyrmathmaterialsoptical"
+    assert (package / "_native.py").is_file()
     assert {"path": "pyrmathmaterialsoptical/_lib/*", "format": "wheel"} in tool["include"]
 
 
