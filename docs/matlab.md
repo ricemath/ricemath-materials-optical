@@ -2,7 +2,7 @@
 
 ## Status
 
-Version 0.1.0 is not published. `ricemath.materialsoptical` calls the Rust core through the C library and one MEX gateway; it requires no MATLAB toolbox. The Octave package contains a prebuilt binary specific to its platform and Octave ABI.
+Version 0.1.1 is not published. `ricemath.materialsoptical` calls the Rust core through the C library and one MEX gateway; it requires no MATLAB toolbox. The Octave package contains a prebuilt binary specific to its platform and Octave ABI.
 
 ## Build with Octave
 
@@ -30,7 +30,7 @@ pkg('load', 'ricemath-materialsoptical');
 ricemath.materialsoptical.photon_energy_ev(1)
 ```
 
-`build_pkg` stages source support files, the generated namespace, MEX, DESCRIPTION, both licences, COPYING and an INDEX from `--list` under `out_dir`, outside the checkout (symlinks resolved). It checks the Cargo version, removes staging and returns `ricemath-materialsoptical-0.1.0.tar.gz`. Remove an installation with `pkg('unload', 'ricemath-materialsoptical')` then `pkg('uninstall', '-local', 'ricemath-materialsoptical')`.
+`build_pkg` stages source support files, the generated namespace, MEX, DESCRIPTION, both licences, COPYING and an INDEX from `--list` under `out_dir`, outside the checkout (symlinks resolved). It checks the Cargo version, removes staging and returns `ricemath-materialsoptical-0.1.1.tar.gz`. Remove an installation with `pkg('unload', 'ricemath-materialsoptical')` then `pkg('uninstall', '-local', 'ricemath-materialsoptical')`.
 
 ## Build with MATLAB
 
