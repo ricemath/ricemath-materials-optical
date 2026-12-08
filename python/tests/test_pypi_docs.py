@@ -15,10 +15,7 @@ BASE = "https://github.com/ricemath/ricemath-materials-optical/blob/main/"
 DOCUMENTS = {
     "Install": ("docs/python-install.md", "# Install pyrmathmaterialsoptical"),
     "Wheels": ("docs/python-wheels.md", "# pyrmathmaterialsoptical wheels"),
-    "Python notes": (
-        "docs/python-notes.md",
-        "# pyrmathmaterialsoptical: notes for Python users",
-    ),
+    "Python notes": ("docs/python-notes.md", "# pyrmathmaterialsoptical: notes for Python users"),
 }
 RUN = ("docs/python-install.md", "docs/python-notes.md")
 

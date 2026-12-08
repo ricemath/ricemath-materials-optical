@@ -91,27 +91,12 @@ All functions accept positional or keyword arguments.
 No argument has a default value.
 The wavelength argument `lambda` of the C and Rust API has the Python name `lambda_`, because `lambda` is a Python keyword.
 
-```python
-import pyrmathmaterialsoptical as optical
-
-print(optical.cauchy(lambda_=0.5, a=1.5, terms=[(0.004, -2.0)]))
-```
-
 ## Threads and the GIL
 
 The C library keeps no state, and each call uses its own error detail.
 The ctypes layer releases the GIL during each call into the C library.
 The pyo3 module releases the GIL while the Rust core calculates (`py.detach`).
 `python/tests/test_threads.py` runs all fixtures in eight threads and gets the same bits as one thread.
-
-```python
-from concurrent.futures import ThreadPoolExecutor
-
-import pyrmathmaterialsoptical as optical
-
-with ThreadPoolExecutor(max_workers=4) as pool:
-    print(list(pool.map(optical.photon_energy_ev, [0.4, 0.5, 0.6, 0.7])))
-```
 
 ## pyo3 module or ctypes layer
 
@@ -132,7 +117,6 @@ print(optical.cauchy.__module__)
 
 - The Rust functions are generic over `f32` and `f64`. Python has one function for each type, with the `_f32` suffix for f32.
 - A Rust function returns `Result`. A Python function returns the value or raises an exception.
-- The Rust argument `lambda` is `lambda_` in Python.
 - A derivatives function returns a tuple `(n, dn/dλ, d²n/dλ²)` of three floats.
 - A complex result is the frozen dataclass `Complex` with the fields `re` and `im`.
 - `find` and `material` return a `MaterialRecord`, or `None` when no record matches.
