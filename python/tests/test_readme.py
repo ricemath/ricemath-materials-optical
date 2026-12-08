@@ -26,7 +26,8 @@ def test_example_output() -> None:
     code, rest = fenced_block(README, "python")
     expected, _ = fenced_block(rest, "text")
     child = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         cwd=PYTHON.parent,
         capture_output=True,
         text=True,
