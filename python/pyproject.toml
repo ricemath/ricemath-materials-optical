@@ -31,7 +31,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-materials-optical-rust"
+Homepage = "https://github.com/ricemath/ricemath-materials-optical"
+Documentation = "https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-materials-optical"
+Issues = "https://github.com/ricemath/ricemath-materials-optical/issues"
 
 [tool.maturin]
 bindings = "pyo3"

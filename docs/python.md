@@ -17,13 +17,21 @@ pip install pyrmathmaterialsoptical
 import pyrmathmaterialsoptical
 ```
 
+- Python: 3.11 and later (one `cp311-abi3` wheel for each platform).
+- Platforms: Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows x64.
+- The wheel has no runtime dependency.
+
 The wheel finds its own library: no environment variable is needed. maturin builds the wheel
 (`python/pyproject.toml`). The wheel uses the compiled pyo3 module `pyrmathmaterialsoptical._native_pyo3`
 (stable ABI, one `cp311-abi3` wheel per platform for Python 3.11 and later). The wheel also holds the
 ctypes layer and its C library in `_lib/`. The package uses the pyo3 module only when the module has
 every function of the ctypes layer. Otherwise it uses the ctypes layer (`pyrmathmaterialsoptical.BACKEND`
-names the layer). To build a wheel from this checkout (Rust, cargo and maturin required), copy the C
-library into the package first:
+names the layer).
+
+### Build from source
+
+To build a wheel from a checkout (Rust, cargo and maturin required), copy the C library into the
+package first:
 
 ```sh
 cargo build --release --locked -p ricemath-materials-optical-capi
