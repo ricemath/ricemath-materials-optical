@@ -109,9 +109,9 @@ if "pattern: wheels-*" not in publish or "merge-multiple: true" not in publish:
     fail("publish must download the wheels-* artifacts merged")
 for name in build_jobs:
     if "id-token" in (block(name, 2) or ""):
-        fail(f"job {name} must not have id-token")
+        fail(f"job {name} must not set id-token")
 if "id-token: write" not in publish:
-    fail("publish must have id-token: write")
+    fail("publish must set id-token: write")
 if sum(1 for line in lines if "id-token:" in line) != 1:
     fail("id-token must appear only in publish")
 for line in lines:
