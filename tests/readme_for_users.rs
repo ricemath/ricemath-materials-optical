@@ -27,7 +27,10 @@ fn introduction_describes_the_calculation() {
         .split("\n\n")
         .nth(1)
         .expect("a paragraph after the title");
-    assert!(!intro.starts_with('#'), "the introduction must not be a heading");
+    assert!(
+        !intro.starts_with('#'),
+        "the introduction must not be a heading"
+    );
     assert!(intro.contains("refractive index"), "{intro}");
     assert!(intro.contains("permittivity"), "{intro}");
 }
@@ -40,7 +43,10 @@ fn main_headings_are_in_order() {
     let citations = heading_at("## Citations and licence").expect("## Citations and licence");
     assert!(install < example && example < citations);
     if let Some(other) = heading_at("## Other languages") {
-        assert!(example < other, "## Other languages must come after ## Example");
+        assert!(
+            example < other,
+            "## Other languages must come after ## Example"
+        );
         assert!(other < citations);
     }
 }
@@ -98,7 +104,8 @@ fn each_language_has_a_header_status_and_link() {
             .and_then(|(_, rest)| rest.split("\n\n").next())
             .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{heading}: status"
         );
         assert!(body.contains(&format!("]({document})")), "{heading}: link");
