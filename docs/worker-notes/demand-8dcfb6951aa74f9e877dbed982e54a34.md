@@ -9,3 +9,4 @@
 - 2026-12-08T20:26:04Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-8dcfb6951aa74f9e877dbed982e54a34.md, python/README.md, python/pyproject.toml, python/tests/test_pyo3_wheel.py, python/tests/test_readme.py.
 - 2026-12-08T20:27:05Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-8dcfb6951aa74f9e877dbed982e54a34.md, python/README.md, python/pyproject.toml, python/tests/test_pyo3_wheel.py, python/tests/test_readme.py.
 - 2026-12-08T20:28:05Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-8dcfb6951aa74f9e877dbed982e54a34.md, python/README.md, python/pyproject.toml, python/tests/test_pyo3_wheel.py, python/tests/test_readme.py.
+- Gate GREEN after fixing ruff E501 in the renamed test. Committing.
