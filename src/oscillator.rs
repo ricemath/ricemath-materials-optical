@@ -266,7 +266,7 @@ pub fn tauc_lorentz<T: Float>(
     let delta = ((e0 - energy) / e0) * ((e0 + energy) / e0);
     let den = delta * delta + width * width * e * e;
     let re = eps_inf + T::TWO / T::PI * strength * tauc_integral(e, g, width, den);
-    let im = if energy >= eg {
+    let im = if energy > eg {
         strength * ((energy - eg) / e0) * ((energy - eg) / e0) / (den * e)
     } else {
         T::ZERO
@@ -276,7 +276,7 @@ pub fn tauc_lorentz<T: Float>(
 
 /// Integrals of 1, x, x² over the normalized quartic, followed by the PV terms.
 fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
-    let four = T::TWO + T::TWO;
+    let four = T::TWO * T::TWO;
     let alpha = ((T::TWO - c) * (T::TWO + c)).sqrt();
     let h = c * c - T::TWO;
     let qp = g * g + alpha * g + T::ONE;

@@ -303,7 +303,7 @@ pub fn formula4_derivatives<T: Float>(lambda: T, c: &[T; 17]) -> Result<[T; 3], 
         }
         let t = k * lambda.powf(e) / d;
         let u = e / lambda - T::TWO * lambda / d;
-        let four = T::TWO + T::TWO;
+        let four = T::TWO * T::TWO;
         let q = u * u - e / (lambda * lambda) - T::TWO / d + four * (lambda * lambda) / (d * d);
         sums[0] = sums[0] + t;
         sums[1] = sums[1] + t * u;
