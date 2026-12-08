@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Build and install the pyrmmaterialsoptical wheel with the standard library only.
+"""Build and install the pyrmathmaterialsoptical wheel with the standard library only.
 
 tools/gate.sh uses this script when the maturin module (or pip) is missing on the box.
 The wheel has the same layout as the maturin wheel of python/pyproject.toml: the package
-files of python/pyrmmaterialsoptical/, the C library in _lib/, the compiled pyo3 module
+files of python/pyrmathmaterialsoptical/, the C library in _lib/, the compiled pyo3 module
 _native_pyo3.abi3.so (built by cargo from python/pyo3/) and the dist-info with the licenses.
 
     python3 tools/wheel.py build <python dir> <pyo3 module .so> <out dir>
@@ -20,7 +20,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-PACKAGE = "pyrmmaterialsoptical"
+PACKAGE = "pyrmathmaterialsoptical"
 TAG = "cp311-abi3"
 PACKAGE_SUFFIXES = (".py", ".pyi", ".typed")
 

@@ -17,8 +17,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmmaterialsoptical import _errors, _functions
-from pyrmmaterialsoptical._native import PROTOTYPES
+from pyrmathmaterialsoptical import _errors, _functions
+from pyrmathmaterialsoptical._native import PROTOTYPES
 
 ROOT = Path(__file__).resolve().parents[2]
 # Functions of the loader and materials source modules: the continuation row adds them.
@@ -50,10 +50,10 @@ def native() -> ModuleType:
     folder = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
     if not folder:
         pytest.skip("RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)")
-    package = importlib.import_module("pyrmmaterialsoptical")
+    package = importlib.import_module("pyrmathmaterialsoptical")
     if folder not in package.__path__:
         package.__path__.append(folder)
-    return importlib.import_module("pyrmmaterialsoptical._native_pyo3")
+    return importlib.import_module("pyrmathmaterialsoptical._native_pyo3")
 
 
 def key(value: object) -> str:
@@ -133,13 +133,13 @@ def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) ->
     expected = ("pyo3", native.__name__) if complete else ("ctypes", _functions.__name__)
     for value, backend, module in ((folder, *expected), (None, "ctypes", _functions.__name__)):
         with monkeypatch.context() as patch:
-            for name in [n for n in sys.modules if n.startswith("pyrmmaterialsoptical")]:
+            for name in [n for n in sys.modules if n.startswith("pyrmathmaterialsoptical")]:
                 patch.delitem(sys.modules, name)
             if value is None:
                 patch.delenv("RICEMATH_MATERIALS_OPTICAL_PYO3")
             else:
                 patch.setenv("RICEMATH_MATERIALS_OPTICAL_PYO3", value)
-            package = importlib.import_module("pyrmmaterialsoptical")
+            package = importlib.import_module("pyrmathmaterialsoptical")
             assert (package.BACKEND, package.cauchy.__module__) == (backend, module)
 
 
@@ -153,7 +153,7 @@ def test_no_unsafe_and_no_numpy() -> None:
 
 def test_stubs_match_the_module(native: ModuleType) -> None:
     """Scenario 'stubs match the module'."""
-    text = (ROOT / "python/pyrmmaterialsoptical/__init__.pyi").read_text(encoding="utf-8")
+    text = (ROOT / "python/pyrmathmaterialsoptical/__init__.pyi").read_text(encoding="utf-8")
     tree = ast.parse(text).body
     stubs = {n.name: [a.arg for a in n.args.args] for n in tree if isinstance(n, ast.FunctionDef)}
     for name in FORMS:

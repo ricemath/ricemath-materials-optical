@@ -1,2 +1,2 @@
 # The C library that tools/gate.sh and the wheels workflow copy in before the maturin build.
-pyrmmaterialsoptical/_lib/
+pyrmathmaterialsoptical/_lib/

@@ -1,6 +1,6 @@
-//! The pyo3 module `pyrmmaterialsoptical._native_pyo3`.
+//! The pyo3 module `pyrmathmaterialsoptical._native_pyo3`.
 //!
-//! Part (a) of the pyo3 route: the exception classes of `pyrmmaterialsoptical._errors` (same
+//! Part (a) of the pyo3 route: the exception classes of `pyrmathmaterialsoptical._errors` (same
 //! names, bases, fields and status numbers) and the map from a core [`Error`] to the class that
 //! the ctypes layer raises for the same C status.
 
@@ -13,9 +13,9 @@ mod convert;
 mod functions;
 
 /// The module name, as Python imports it.
-pub(crate) const MODULE: &str = "pyrmmaterialsoptical._native_pyo3";
+pub(crate) const MODULE: &str = "pyrmathmaterialsoptical._native_pyo3";
 
-/// The exception classes. They follow `python/pyrmmaterialsoptical/_errors.py`: the status
+/// The exception classes. They follow `python/pyrmathmaterialsoptical/_errors.py`: the status
 /// layout of the C library (kind in the low byte, argument position plus one above it) and
 /// the detail fields, given here as keyword arguments instead of a C detail structure.
 const ERRORS_SOURCE: &core::ffi::CStr = cr#"
@@ -125,15 +125,15 @@ fn status_class(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
     class_for_status(py, code)
 }
 
-/// The module `pyrmmaterialsoptical._native_pyo3`.
+/// The module `pyrmathmaterialsoptical._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let errors = PyModule::from_code(
         py,
         ERRORS_SOURCE,
-        c"pyrmmaterialsoptical/_native_pyo3_errors.py",
-        c"pyrmmaterialsoptical._native_pyo3_errors",
+        c"pyrmathmaterialsoptical/_native_pyo3_errors.py",
+        c"pyrmathmaterialsoptical._native_pyo3_errors",
     )?;
     for name in EXPORTS {
         let item = errors.getattr(name)?;

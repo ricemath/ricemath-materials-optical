@@ -2,33 +2,33 @@
 
 ## Status
 
-The `pyrmmaterialsoptical` package in `python/` is built as platform wheels
-(`py3-none-<platform>`) that hold the C library of `capi/` in `pyrmmaterialsoptical/_lib/`.
+The `pyrmathmaterialsoptical` package in `python/` is built as platform wheels
+(`py3-none-<platform>`) that hold the C library of `capi/` in `pyrmathmaterialsoptical/_lib/`.
 It uses the Python standard library only at run time; the tests use pytest. From a
 checkout, the native C library must be built separately.
 
 ## Install
 
 ```sh
-pip install pyrmmaterialsoptical
+pip install pyrmathmaterialsoptical
 ```
 
 ```python
-import pyrmmaterialsoptical
+import pyrmathmaterialsoptical
 ```
 
 The wheel finds its own library: no environment variable is needed. maturin builds the wheel
-(`python/pyproject.toml`). The wheel uses the compiled pyo3 module `pyrmmaterialsoptical._native_pyo3`
+(`python/pyproject.toml`). The wheel uses the compiled pyo3 module `pyrmathmaterialsoptical._native_pyo3`
 (stable ABI, one `cp311-abi3` wheel per platform for Python 3.11 and later). The wheel also holds the
 ctypes layer and its C library in `_lib/`. The package uses the pyo3 module only when the module has
-every function of the ctypes layer. Otherwise it uses the ctypes layer (`pyrmmaterialsoptical.BACKEND`
+every function of the ctypes layer. Otherwise it uses the ctypes layer (`pyrmathmaterialsoptical.BACKEND`
 names the layer). To build a wheel from this checkout (Rust, cargo and maturin required), copy the C
 library into the package first:
 
 ```sh
 cargo build --release --locked -p ricemath-materials-optical-capi
-mkdir -p python/pyrmmaterialsoptical/_lib
-cp target/release/libricemath_materials_optical_capi.so python/pyrmmaterialsoptical/_lib/
+mkdir -p python/pyrmathmaterialsoptical/_lib
+cp target/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/
 python3 -m pip wheel --no-deps -w target/wheels python
 ```
 
@@ -73,7 +73,7 @@ native library can raise `OSError` or `AttributeError`.
 
 ## API
 
-Import the package as `import pyrmmaterialsoptical as api`. The table lists
+Import the package as `import pyrmathmaterialsoptical as api`. The table lists
 every name in `api.__all__`. Calls accept positional or keyword arguments;
 `lambda_` is the Python spelling of the C argument `lambda`. The native library
 version is available as `api.__version__`.

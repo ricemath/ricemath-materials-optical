@@ -1,4 +1,4 @@
-# pyrmmaterialsoptical
+# pyrmathmaterialsoptical
 
 Optical refractive index and complex permittivity models (Sellmeier, Cauchy, Conrady,
 Herzberger, Drude, Lorentz, Brendel-Bormann and others) for Python. The package calls the C
@@ -6,11 +6,11 @@ library of the Rust crate `ricemath-materials-optical` through ctypes; the platf
 that library, so no compiler is needed at install time.
 
 ```sh
-pip install pyrmmaterialsoptical
+pip install pyrmathmaterialsoptical
 ```
 
 ```python
-import pyrmmaterialsoptical
+import pyrmathmaterialsoptical
 ```
 
 Licence: MIT OR Apache-2.0. Source and documentation:

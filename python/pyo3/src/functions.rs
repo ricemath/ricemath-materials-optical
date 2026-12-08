@@ -1,5 +1,5 @@
 //! The public functions of the ctypes layer, in the f64 form and the `_f32` form, with the
-//! parameter names of `PROTOTYPES` in `python/pyrmmaterialsoptical/_native.py` (`lambda_` for
+//! parameter names of `PROTOTYPES` in `python/pyrmathmaterialsoptical/_native.py` (`lambda_` for
 //! the wavelength). Each wrapper converts its arguments, releases the GIL around the core
 //! call (pure math, no Python callback) and converts the result or the error.
 
