@@ -15,9 +15,9 @@ import tomllib
 from importlib import import_module
 from pathlib import Path
 
-import pyrmmaterialsoptical as api
+import pyrmathmaterialsoptical as api
 import pytest
-from pyrmmaterialsoptical import _errors, _functions
+from pyrmathmaterialsoptical import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL = "RICEMATH_MATERIALS_OPTICAL_WHEEL"
@@ -37,7 +37,7 @@ PLATFORMS = {
 def native() -> object:
     """Return the compiled module; skip only when neither the wheel nor a folder is given."""
     try:
-        return import_module("pyrmmaterialsoptical._native_pyo3")
+        return import_module("pyrmathmaterialsoptical._native_pyo3")
     except ImportError:
         if os.environ.get(WHEEL) or os.environ.get(PYO3_FOLDER):
             raise
@@ -49,7 +49,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     module = native()
     origin = Path(inspect.getfile(module))  # type: ignore[arg-type]
     assert any(origin.name.endswith(s) for s in importlib.machinery.EXTENSION_SUFFIXES), origin
-    assert module.__name__ == "pyrmmaterialsoptical._native_pyo3"  # type: ignore[attr-defined]
+    assert module.__name__ == "pyrmathmaterialsoptical._native_pyo3"  # type: ignore[attr-defined]
     if os.environ.get(WHEEL):
         package = Path(api.__file__).resolve().parent
         assert "site-packages" in package.parts, package
@@ -81,11 +81,11 @@ def test_maturin_build_configuration() -> None:
     assert data["build-system"]["build-backend"] == "maturin"
     tool = data["tool"]["maturin"]
     assert tool["bindings"] == "pyo3"
-    assert tool["module-name"] == "pyrmmaterialsoptical._native_pyo3"
+    assert tool["module-name"] == "pyrmathmaterialsoptical._native_pyo3"
     assert any(f.startswith("pyo3/abi3") for f in tool["features"])
     assert tool["python-source"] == "."
-    assert (ROOT / "python" / tool["python-source"] / "pyrmmaterialsoptical/_native.py").is_file()
-    assert {"path": "pyrmmaterialsoptical/_lib/*", "format": "wheel"} in tool["include"]
+    assert (ROOT / "python" / tool["python-source"] / "pyrmathmaterialsoptical/_native.py").is_file()
+    assert {"path": "pyrmathmaterialsoptical/_lib/*", "format": "wheel"} in tool["include"]
 
 
 def test_wheels_workflow_has_no_publish() -> None:

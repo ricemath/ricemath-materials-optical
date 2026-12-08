@@ -12,10 +12,10 @@ import tomllib
 from pathlib import Path
 from types import ModuleType
 
-import pyrmmaterialsoptical
+import pyrmathmaterialsoptical
 import pytest
-from pyrmmaterialsoptical import _errors
-from pyrmmaterialsoptical._native import ErrorDetail
+from pyrmathmaterialsoptical import _errors
+from pyrmathmaterialsoptical._native import ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = (
@@ -36,9 +36,9 @@ def native() -> ModuleType:
     folder = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
     if not folder:
         pytest.skip("RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)")
-    if folder not in pyrmmaterialsoptical.__path__:
-        pyrmmaterialsoptical.__path__.append(folder)
-    return importlib.import_module("pyrmmaterialsoptical._native_pyo3")
+    if folder not in pyrmathmaterialsoptical.__path__:
+        pyrmathmaterialsoptical.__path__.append(folder)
+    return importlib.import_module("pyrmathmaterialsoptical._native_pyo3")
 
 
 def read_toml(relative: str) -> dict:
@@ -70,7 +70,7 @@ def test_pyo3_package_manifest() -> None:
 
 def test_native_module_imports(native: ModuleType) -> None:
     """Scenario 'native module imports'."""
-    assert native.__name__ == "pyrmmaterialsoptical._native_pyo3"
+    assert native.__name__ == "pyrmathmaterialsoptical._native_pyo3"
 
 
 def ctypes_error(cls: type, status: int) -> Exception:

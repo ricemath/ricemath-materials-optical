@@ -295,7 +295,7 @@ step "Python: ruff check and ruff format --check (python/)"
 # tools/lint/ruff.toml selects ALL and lists the ignores. CLI --select ALL re-enables ignored INP001.
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python pyo3: fmt, clippy and build of python/pyo3 (module pyrmmaterialsoptical._native_pyo3)"
+step "Python pyo3: fmt, clippy and build of python/pyo3 (module pyrmathmaterialsoptical._native_pyo3)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
@@ -310,8 +310,8 @@ step "Python: wheel build, install and replay"
 # A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
 cmp LICENSE-MIT python/LICENSE-MIT
 cmp LICENSE-APACHE python/LICENSE-APACHE
-mkdir -p python/pyrmmaterialsoptical/_lib
-cp target/release/libricemath_materials_optical_capi.so python/pyrmmaterialsoptical/_lib/
+mkdir -p python/pyrmathmaterialsoptical/_lib
+cp target/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/
 # A new folder per run, so the check counts only the wheel of this run and the virtual environment is fresh.
 wheel_dir="target/wheels/$(date +%Y%m%dT%H%M%S)-$$"
 mkdir -p "$wheel_dir"
@@ -326,10 +326,10 @@ wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmmaterialsoptical-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathmaterialsoptical-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
-python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmmaterialsoptical/_native_pyo3.", "pyrmmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmathmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmathmaterialsoptical/_native_pyo3.", "pyrmathmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
 python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 if "$wheel_dir/venv/bin/python" -c 'import pip' 2>/dev/null; then
   "$wheel_dir/venv/bin/python" -m pip install --quiet --no-deps --no-index "$wheel_file"

@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmmaterialsoptical-pyo3"
+name = "pyrmathmaterialsoptical-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",
