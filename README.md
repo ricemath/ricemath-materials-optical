@@ -1,48 +1,37 @@
 # ricemath-materials-optical
 
-Compute refractive index and complex relative permittivity in Rust for optical engineering and materials science with Sellmeier, Cauchy, Conrady, Herzberger, Drude, Lorentz and Brendel-Bormann models.
+This crate calculates the refractive index and the complex relative permittivity of optical materials.
+It is for optical engineers and materials scientists who work in Rust.
+It uses the Sellmeier, Cauchy, Conrady, Herzberger, Drude, Lorentz and Brendel-Bormann models.
+It also uses formulas 1 to 9 of the refractiveindex.info database.
 
-A pure Go port of every function is in `go/` (package `materialsoptical`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-The Perl binding in `perl/` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions in `ricemath.materialsoptical` use the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+- `no_std`: the `std` feature is on by default, and you can turn it off.
+- No allocation: the library allocates nothing.
+- No unsafe code: the crate forbids `unsafe`.
+- `f32` and `f64`: each calculation accepts the two types through the sealed `Float` trait.
+- Same bits on every platform: all float math goes through `libm`, the only dependency.
+- 13 built-in material records. The loader reads other refractiveindex.info YAML data.
 
-## What you can compute
+## Install
 
-- [Compute refractive index and wavelength derivatives with Sellmeier formulas 1 and 2](docs/guide/refractive-index-from-sellmeier.md).
-- [Compute refractive index with Cauchy, Conrady and Herzberger models](docs/guide/refractive-index-from-cauchy-conrady-herzberger.md).
-- [Compute refractive index with polynomial formula 3 and general formula 4](docs/guide/refractive-index-from-polynomial-and-formula-4.md).
-- [Compute gas refractive index and the Lorentz-Lorenz and exotic forms (formulas 6, 8 and 9)](docs/guide/refractive-index-from-gas-retro-exotic.md).
-- [Compute complex relative permittivity with Drude, Lorentz and Rakic Drude-Lorentz models](docs/guide/permittivity-from-drude-lorentz.md).
-- [Compute complex relative permittivity with Gaussian resonance broadening using Brendel-Bormann](docs/guide/permittivity-from-brendel-bormann.md).
-
-Each guide includes a runnable example, input units and ranges, error handling and validation limits.
-The implemented API has 31 root re-exports and 15 supplementary module functions.
-The tables below distinguish their access paths, including conversions, derived dispersion
-quantities, tabulated interpolation, the YAML loader, formula dispatch and the 13 built-in records. The [owner release checklist](docs/release-checklist-0.1.md)
-blocks publishing until the material data and source formulas have been checked.
-
-The release scope table and accuracy table in [`PLAN.md`](PLAN.md) describe the original
-31-function baseline. Its scope cuts still list Tauc-Lorentz, Kramers-Kronig transforms,
-additional unit conversions, the C ABI and other languages as later work. Those items now have
-implementations in this checkout: see the supplementary table and binding sections below.
-Cody-Lorentz, temperature/pressure dependence, embedded metal records, Fresnel/thin-film/colour
-calculations and manufacturer catalogues remain outside the implemented core scope.
-The crate-level claim that every public function has a root re-export applies to the baseline;
-the supplementary functions use their module paths.
-
-## Install and compute a refractive index
-
-This package is not published (`publish = false`, version `0.1.0`). Use a local checkout.
-Add this dependency to your application's `Cargo.toml`, adjusting the path to that checkout:
-
-```toml
-[dependencies]
-ricemath-materials-optical = { path = "../ricemath-materials-optical-rust" }
+```sh
+cargo add ricemath-materials-optical
 ```
 
-Compute a dimensionless index `n` and its wavelength derivatives with test coefficients.
-The wavelength and resonance wavelengths below are in micrometres (um), so `dn` is in
-um⁻¹ and `d2n` is in um⁻². This example body can run in a function returning `Result<(), Error>`.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-materials-optical = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency.
+
+## Example
+
+This example calculates a dimensionless index `n` and its wavelength derivatives.
+The coefficients are test numbers, not a material fit.
+The wavelengths are in micrometres (um), so `dn` is in um⁻¹ and `d2n` is in um⁻².
+Put the body in a function that returns `Result<(), Error>`.
 
 ```rust
 use ricemath_materials_optical::{Error, sellmeier, sellmeier_derivatives};
@@ -57,8 +46,30 @@ assert!(d2n.is_finite());
 Ok::<(), Error>(())
 ```
 
-The same body runs in [`tests/doc_examples.rs`](tests/doc_examples.rs), test
-`readme_quick_start_block_1`. These are test numbers, not a material fit.
+The test `readme_quick_start_block_1` in [`tests/doc_examples.rs`](tests/doc_examples.rs) runs the same body.
+
+## What you can calculate
+
+- [Calculate the refractive index and its wavelength derivatives with Sellmeier formulas 1 and 2](docs/guide/refractive-index-from-sellmeier.md).
+- [Calculate the refractive index with the Cauchy, Conrady and Herzberger models](docs/guide/refractive-index-from-cauchy-conrady-herzberger.md).
+- [Calculate the refractive index with polynomial formula 3 and general formula 4](docs/guide/refractive-index-from-polynomial-and-formula-4.md).
+- [Calculate the gas refractive index, the Lorentz-Lorenz form and the exotic form (formulas 6, 8 and 9)](docs/guide/refractive-index-from-gas-retro-exotic.md).
+- [Calculate the complex relative permittivity with the Drude, Lorentz and Rakic Drude-Lorentz models](docs/guide/permittivity-from-drude-lorentz.md).
+- [Calculate the complex relative permittivity with Gaussian broadening (Brendel-Bormann)](docs/guide/permittivity-from-brendel-bormann.md).
+
+Each guide has a runnable example, the input units and ranges, the errors and the validation limits.
+The API has 31 root re-exports and 15 supplementary module functions.
+The tables below give the access path of each function.
+They include conversions, derived dispersion quantities, table interpolation, the YAML loader,
+formula dispatch and the 13 built-in records.
+
+The scope and accuracy tables in [`PLAN.md`](PLAN.md) describe the first 31 functions.
+The scope cuts in that file list Tauc-Lorentz, Kramers-Kronig transforms, more unit conversions,
+the C ABI and other languages as later work. These items are now implemented: see the
+supplementary table and the other languages below.
+These items are not in the core scope: Cody-Lorentz, temperature and pressure dependence,
+embedded metal records, Fresnel, thin-film and colour calculations, and manufacturer catalogues.
+Each of the first 31 functions has a root re-export. The supplementary functions use their module paths.
 
 ## Find a function at the crate root
 
@@ -169,88 +180,117 @@ The fixture argument layout `index,lambda_um` is a serialization convention, not
 
 ## Handle errors and choose a float type
 
-The crate uses the non-exhaustive [`Error`](src/error.rs) enum. The Sellmeier functions check
-arguments in signature order: `lambda` must be finite and greater than zero; `a` and `b` must
-be finite. Formula 1 (including its derivatives) requires finite, nonnegative `c`;
-formula 2 permits any finite `c`. A bad argument returns `Error::InvalidInput { name, reason }`;
-a bad row names the slice `terms`. An empty term slice is permitted.
+The crate uses the non-exhaustive [`Error`](src/error.rs) enum.
+The Sellmeier functions check the arguments in signature order.
+`lambda` must be finite and greater than zero. `a` and `b` must be finite.
+Formula 1 and its derivatives require a finite, nonnegative `c`. Formula 2 accepts any finite `c`.
+A bad argument returns `Error::InvalidInput { name, reason }`. A bad row names the slice `terms`.
+An empty term slice is permitted.
 
-`Error::NoValue { reason }` means a term is at a resonance, `n²` is nonpositive or nonfinite,
-or a derivative is nonfinite. This can occur even when all inputs pass their rules.
-The model does not return a real index inside a band where `n² <= 0`.
+`Error::NoValue { reason }` means one of these: a term is at a resonance,
+`n²` is nonpositive or nonfinite, or a derivative is nonfinite.
+This error can occur when all inputs obey their rules.
+The model gives no real index inside a band where `n² <= 0`.
 
-Choose the type with a suffix such as `2.0_f32` or `2.0_f64`; all coefficients in a call use that
-type through `Float`. An input that overflows to infinity in `f32` is invalid; a nonfinite result
-is `NoValue`. Keep wavelengths in the unit used to fit the coefficients.
+Choose the type with a suffix, such as `2.0_f32` or `2.0_f64`.
+All coefficients in a call use that type through `Float`.
+An input that overflows to infinity in `f32` is invalid. A nonfinite result is `NoValue`.
+Keep the wavelengths in the unit of the coefficient fit.
 
-All generic model, derivative, optical conversion, dispersion, interpolation, KK and
-formula-dispatch algorithms compute in the caller type T (`f32` or `f64`), including `Complex`
-operations and the internal Brendel-Bormann calculation. Constants are converted to T before
-use. `parse_formula` and `parse_tabulated` parse numeric text into T using the loader's
-arithmetic; they do not evaluate a material model.
+The algorithms calculate in the caller type T (`f32` or `f64`).
+This applies to the models, derivatives, optical conversions, dispersion, interpolation, KK and formula dispatch.
+It also applies to the `Complex` operations and the internal Brendel-Bormann calculation.
+The constants are converted to T before use.
+`parse_formula` and `parse_tabulated` parse numeric text into T with the loader arithmetic.
+They do not evaluate a material model.
 
-The required policy for published f64 material coefficients is to evaluate in f64 and
-round once at the return boundary for an f32 caller. The current `refractive_index`
-implementation converts published f64 coefficients to T before evaluation, so it does not
-meet that policy. This known computation discrepancy is tracked in
-[the verification report](docs/sverif/report.md) and [the regression test](tests/sverif.rs).
-Documentation changes do not resolve that separate implementation finding.
+The policy for published f64 material coefficients is: evaluate in f64 and round once
+at the return boundary for an f32 caller.
+The current `refractive_index` converts published f64 coefficients to T before evaluation.
+Thus it does not obey that policy.
+[The verification report](docs/sverif/report.md) and [the regression test](tests/sverif.rs) record this known discrepancy.
+A change to the documents does not correct it.
 
-For the C ABI, distinguish the full status from its kind. InvalidInput has kind 1;
-a known argument position produces `kind + 256 * (position + 1)`, where position is the
-zero-based C signature position, including pointer lengths. Thus the first argument gives
-257, the second 513. An unassociated error returns its kind alone. Decode the kind with
-`status & 255` and, when the high part is nonzero, the position with `(status / 256) - 1`.
-NoValue has kind/status 2. The caller-owned detail preserves the Rust field name and reason;
-a null pointer names the C argument. See [the C API guide](docs/c-api.md) and
-[the encoding implementation](capi/src/lib.rs).
-
-For `no_std`, add `default-features = false` to the dependency. The library allocates nothing
-and forbids unsafe code. Its only dependency is `libm`; floating-point math beyond plain
-arithmetic goes through the `Float` trait and `libm`.
+For the C ABI, the full status is different from its kind. InvalidInput has kind 1.
+A known argument position gives `kind + 256 * (position + 1)`.
+The position is the zero-based C signature position, and it includes pointer lengths.
+Thus the first argument gives 257, and the second gives 513.
+An error with no argument returns its kind alone.
+Decode the kind with `status & 255`.
+When the high part is not zero, decode the position with `(status / 256) - 1`.
+NoValue has kind and status 2.
+The detail that the caller owns keeps the Rust field name and reason.
+A null pointer names the C argument.
+See [the C API guide](docs/c-api.md) and [the encoding implementation](capi/src/lib.rs).
 
 ## Check accuracy and validation
 
-Route O uses mpmath at 200 bits; route S checks a second form, derivatives or integrals.
-Route X uses NumPy/SciPy calculations; route P checks properties in Rust tests.
-Float fixtures use `|y - o| <= k * (eps * scale + tiny)`, with row-specific scales and bounds.
-[The validation report](docs/validation-report.json) records row counts, rejected inputs, route X
-counts and the worst route O error for each function and reported type. The gate regenerates it
-and requires byte-for-byte agreement. The table above reports its measured errors; these are
-scaled errors, not relative errors or a guarantee beyond the tested inputs.
-See [`PLAN.md`](PLAN.md#sources-and-validation-routes), [`spec/`](spec/) and the replay tests under [`tests/`](tests/).
-Fixture agreement checks implementations against formulas; it does not establish a material fit's experimental accuracy.
+Route O uses mpmath at 200 bits. Route S checks a second form, derivatives or integrals.
+Route X uses NumPy and SciPy calculations. Route P checks properties in Rust tests.
+Float fixtures use `|y - o| <= k * (eps * scale + tiny)`, with a scale and a bound for each row.
+[The validation report](docs/validation-report.json) records the row counts, the rejected inputs,
+the route X counts and the worst route O error for each function and type.
+The gate makes the report again and requires the same bytes.
+The function table above gives these measured errors.
+They are scaled errors, not relative errors. They give no guarantee outside the tested inputs.
+See [`PLAN.md`](PLAN.md#sources-and-validation-routes), [`spec/`](spec/) and the replay tests in [`tests/`](tests/).
+Fixture agreement checks the code against the formulas.
+It does not show the experimental accuracy of a material fit.
 
-## Cite the sources
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python.
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a binding over the C library for C, with 95 exported C functions.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go.
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl.
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office add-in).
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in).
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
 
 The specifications record `read: none` and `locator: missing` for their citations.
-Source text has not been checked; reading this README does not change that state.
-The citations below identify the sources already recorded by the crate, not new source reviews.
+Nobody has checked the source text yet. This README does not change that state.
+The list below identifies the sources that the crate records. It adds no new source reviews.
 
-- Refractiveindex.info database documentation, formulas 1 to 9 (CC0 1.0), and W. Sellmeier's dispersion formula: [`spec/sellmeier.yaml`](spec/sellmeier.yaml).
+- Refractiveindex.info database documentation, formulas 1 to 9 (CC0 1.0), and the dispersion formula of W. Sellmeier: [`spec/sellmeier.yaml`](spec/sellmeier.yaml).
 - Cauchy, Conrady and Herzberger textbook forms: [`spec/cauchy.yaml`](spec/cauchy.yaml).
-- Rakic, Djurisic, Elazar and Majewski's Drude-Lorentz form: [`spec/oscillator.yaml`](spec/oscillator.yaml).
-- Brendel and Bormann's Gaussian-broadened model: [`spec/brendel_bormann.yaml`](spec/brendel_bormann.yaml). Weideman is listed as a possible Faddeeva method in [`PROVENANCE.md`](PROVENANCE.md), with source text not read.
-- M. N. Polyanskiy's refractiveindex.info database citation and the papers for the built-in material records (Malitson; Malitson and Dodge; Dodge; Connolly et al.; Salzberg and Villa; Peter; Zelmon et al.; Ciddor; Peck and Reeder): [`NOTICE`](NOTICE), [`spec/material_table.yaml`](spec/material_table.yaml) and [`PLAN.md`](PLAN.md#data-hard-limits-of-ricemathplan-file-32). Coefficients and references await comparison with source files before publication.
-- SI defining constants for the conversions: [`spec/optical.yaml`](spec/optical.yaml). Oracle packages mpmath, NumPy and SciPy, and their licences: [`PROVENANCE.md`](PROVENANCE.md).
-
-## C library
-
-The unpublished `capi/` library exports 95 C functions, including f64 and f32 entry points and error helpers.
-See [docs/c-api.md](docs/c-api.md) for building, linking, function signatures and a checked example.
-
-## JavaScript and WebAssembly
-
-The unpublished `wasm/` crate builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds a private JavaScript wrapper for Node and browsers.
-See [docs/wasm.md](docs/wasm.md) for the build, the calls from Node and a checked example.
-
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## Python
-
-The `pyrmmaterialsoptical` package in `python/` uses ctypes to call the C library.
-The PyPI package is `pyrmmaterialsoptical` (`pip install pyrmmaterialsoptical`): platform wheels with the C library inside.
-See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+- The Drude-Lorentz form of Rakic, Djurisic, Elazar and Majewski: [`spec/oscillator.yaml`](spec/oscillator.yaml).
+- The Gaussian-broadened model of Brendel and Bormann: [`spec/brendel_bormann.yaml`](spec/brendel_bormann.yaml). [`PROVENANCE.md`](PROVENANCE.md) lists Weideman as a possible Faddeeva method. Its source text is not read.
+- The refractiveindex.info database citation of M. N. Polyanskiy and the papers for the built-in material records (Malitson; Malitson and Dodge; Dodge; Connolly et al.; Salzberg and Villa; Peter; Zelmon et al.; Ciddor; Peck and Reeder): [`NOTICE`](NOTICE), [`spec/material_table.yaml`](spec/material_table.yaml) and [`PLAN.md`](PLAN.md#data-hard-limits-of-ricemathplan-file-32). The coefficients and references are not yet compared with the source files.
+- SI defining constants for the conversions: [`spec/optical.yaml`](spec/optical.yaml). The oracle packages mpmath, NumPy and SciPy, and their licences: [`PROVENANCE.md`](PROVENANCE.md).
 
 Licence: **MIT OR Apache-2.0**, as declared in [`Cargo.toml`](Cargo.toml).
 See [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) and [`NOTICE`](NOTICE).

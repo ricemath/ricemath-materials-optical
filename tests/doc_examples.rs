@@ -29,12 +29,14 @@ fn readme_indexes_root_functions_and_sections() {
     }
     let mut remaining = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute a refractive index",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function at the crate root",
         "## Handle errors and choose a float type",
         "## Check accuracy and validation",
-        "## Cite the sources",
+        "## Other languages",
+        "## Citations and licence",
     ] {
         let (_, tail) = remaining.split_once(heading).unwrap_or_default();
         assert!(!tail.is_empty(), "missing or out of order: {heading}");
