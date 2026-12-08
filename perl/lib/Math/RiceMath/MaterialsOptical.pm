@@ -5,7 +5,7 @@ use Carp qw(croak);
 use Exporter 'import';
 use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 # name, arguments (*N rows, =N fixed), output; C names add rm_materialsoptical_ and _f32.
 my @TABLE = (
