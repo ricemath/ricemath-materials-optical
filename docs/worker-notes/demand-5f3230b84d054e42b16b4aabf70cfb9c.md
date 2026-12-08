@@ -1,0 +1,6 @@
+# demand-5f3230b84d054e42b16b4aabf70cfb9c notes
+
+Plan: rewrite README.md for crates.io users (section order from task), remove factory text,
+add tests/readme_for_users.rs, keep README example copy in tests/doc_examples.rs in sync, run gate.
+- start: reading AGENTS.md, README.md, tests/doc_examples.rs, docs status sections.
+- read README and tests: doc_examples.rs heading-order test needs the old headings; I will update that list too (needed for gate), and note it.
