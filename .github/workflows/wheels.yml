@@ -1,5 +1,5 @@
-# Platform wheels of the Python package pyrmmaterialsoptical, built by maturin: the compiled pyo3
-# module pyrmmaterialsoptical._native_pyo3 (abi3, Python 3.11 and later) and the ctypes layer with
+# Platform wheels of the Python package pyrmathmaterialsoptical, built by maturin: the compiled pyo3
+# module pyrmathmaterialsoptical._native_pyo3 (abi3, Python 3.11 and later) and the ctypes layer with
 # the C library of capi/ in _lib/.
 # Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
 name: wheels
@@ -47,8 +47,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-materials-optical-capi
-          mkdir -p python/pyrmmaterialsoptical/_lib
-          cp target/release/${{ matrix.library }} python/pyrmmaterialsoptical/_lib/
+          mkdir -p python/pyrmathmaterialsoptical/_lib
+          cp target/release/${{ matrix.library }} python/pyrmathmaterialsoptical/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -59,8 +59,8 @@ jobs:
             command -v cargo || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
             export PATH="$HOME/.cargo/bin:$PATH"
             cargo build --release --locked -p ricemath-materials-optical-capi --manifest-path ../Cargo.toml
-            mkdir -p pyrmmaterialsoptical/_lib
-            cp ../target/release/${{ matrix.library }} pyrmmaterialsoptical/_lib/
+            mkdir -p pyrmathmaterialsoptical/_lib
+            cp ../target/release/${{ matrix.library }} pyrmathmaterialsoptical/_lib/
       # The test runs outside the checkout, with no library path: the wheel loads its own modules.
       - name: Install the wheel and replay the fixtures
         shell: bash
@@ -69,7 +69,7 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python.exe ]; then py=wheel-venv/Scripts/python.exe; else py=wheel-venv/bin/python; fi
           "$py" -m pip install pytest
-          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmmaterialsoptical
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathmaterialsoptical
           mkdir -p wheel-run
           cd wheel-run
           RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \

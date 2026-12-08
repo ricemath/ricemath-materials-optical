@@ -9,9 +9,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Protocol, runtime_checkable
 
-import pyrmmaterialsoptical as api
+import pyrmathmaterialsoptical as api
 import pytest
-from pyrmmaterialsoptical import _functions
+from pyrmathmaterialsoptical import _functions
 
 VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
 PYO3_FOLDER = "RICEMATH_MATERIALS_OPTICAL_PYO3"
@@ -240,7 +240,7 @@ def test_fixture_rows_replay() -> None:
 def pyo3_module() -> ModuleType:
     """Return the compiled module; fail when the gate (folder or wheel) says it must exist."""
     try:
-        return import_module("pyrmmaterialsoptical._native_pyo3")
+        return import_module("pyrmathmaterialsoptical._native_pyo3")
     except ImportError:
         if os.environ.get(PYO3_FOLDER) or os.environ.get(WHEEL):
             raise

@@ -1,9 +1,9 @@
 [package]
-name = "pyrmmaterialsoptical-pyo3"
+name = "pyrmathmaterialsoptical-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 module pyrmmaterialsoptical._native_pyo3 over ricemath-materials-optical."
+description = "pyo3 module pyrmathmaterialsoptical._native_pyo3 over ricemath-materials-optical."
 license = "MIT OR Apache-2.0"
 # Guard: refuses `cargo publish`.
 publish = false

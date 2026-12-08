@@ -468,7 +468,7 @@ assert.ok(count>500);
 ";
     let python = r"
 import concurrent.futures, importlib.util, struct, sys
-import pyrmmaterialsoptical as api
+import pyrmathmaterialsoptical as api
 spec=importlib.util.spec_from_file_location('replay','python/tests/test_replay.py')
 r=importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
 rows=[line.split('\t') for line in sys.stdin.read().splitlines()]
@@ -947,7 +947,7 @@ replay(run)
 ";
 
 const EXACT_PYTHON: &str = r"
-import pyrmmaterialsoptical as api
+import pyrmathmaterialsoptical as api
 def run(name, text):
     if name == 'material':
         r = api.material(int(text.split(',')[0]))
