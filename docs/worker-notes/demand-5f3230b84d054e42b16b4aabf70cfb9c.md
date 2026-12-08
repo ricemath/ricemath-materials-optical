@@ -4,3 +4,4 @@ Plan: rewrite README.md for crates.io users (section order from task), remove fa
 add tests/readme_for_users.rs, keep README example copy in tests/doc_examples.rs in sync, run gate.
 - start: reading AGENTS.md, README.md, tests/doc_examples.rs, docs status sections.
 - read README and tests: doc_examples.rs heading-order test needs the old headings; I will update that list too (needed for gate), and note it.
+- README rewritten and committed; added tests/readme_for_users.rs; updated heading list in doc_examples.rs. Next: run focused tests and gate.
