@@ -1,2 +1,0 @@
-- Renamed macos-13 to macos-15-intel and macos-14 to macos-15 in wheels.yml, python/tests/test_pyo3_wheel.py, docs/python-wheels.md.
-- Added retired-runner check to tools/gate.sh wheels step. tools/gate.sh ended GATE GREEN.
