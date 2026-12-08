@@ -7,5 +7,5 @@ Previously uncaught: 3; killed by this row: 0; equivalent: 3.
 | `src/polynomial.rs:306`, `formula4_derivatives` | `T::TWO * T::TWO` to `T::TWO + T::TWO` | Both expressions give the exact value 4 in every floating-point type. |
 
 These are the same three mutants that `docs/mutants/4-oscillator-polynomial.md` lists. The tests in
-`tests/mutants_5_oscillator_polynomial.rs` pin the gap boundary from both sides: the first value
-above `eg` gives a positive loss and the last value below `eg` gives a positive-zero loss.
+`tests/mutants_4_oscillator_polynomial.rs` already pin the gap boundary that the first entry relies
+on, so this row adds no test.
