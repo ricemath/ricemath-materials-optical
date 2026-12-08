@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the PyPI readme, when checked, then its example runs and its text is fit for PyPI."""
 
