@@ -9,3 +9,4 @@ python/pyproject.toml version equals root Cargo.toml version. Update docs/python
 - edited 23 files to 0.1.1; lock files: only own package entries. Left history: CHANGELOG, PLAN.md, release-checklist-0.1.md.
 - gate step "python version" added; checked it by hand: equal versions exit 0, 0.1.0 vs 0.1.1 exits 1.
 - direct cargo metadata call needed a permission prompt; not retried. Running tools/gate.sh (it builds with --locked).
+- 2026-12-08T22:33:25Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/tests/smoke.c, docs/matlab.md, docs/perl.md, docs/python-release.md, docs/wasm.md, docs/worker-notes/commit-msg-17fece8b.txt, docs/worker-notes/demand-17fece8b3a5442d496cda342ee1a82d2.md, excel/manifest.xml.
