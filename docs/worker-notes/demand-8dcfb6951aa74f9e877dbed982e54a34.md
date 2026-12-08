@@ -1,0 +1,2 @@
+- Plan: wheels.yml already has the publish job; the failing pytest test_wheels_workflow_has_no_publish asserts the old no-publish state. Update that test to the trusted-publishing form, then run tools/gate.sh.
+- Next: edit python/tests/test_pyo3_wheel.py, run gate, commit.

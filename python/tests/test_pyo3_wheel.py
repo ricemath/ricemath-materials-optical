@@ -89,17 +89,20 @@ def test_maturin_build_configuration() -> None:
     assert {"path": "pyrmathmaterialsoptical/_lib/*", "format": "wheel"} in tool["include"]
 
 
-def test_wheels_workflow_has_no_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the same platforms, no publish."""
+def test_wheels_workflow_publishes_by_trusted_publishing() -> None:
+    """Given wheels.yml, when read, then maturin-action builds the same platforms and publish uses OIDC only."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     assert pairs == PLATFORMS, pairs
     lowered = text.lower()
-    for word in ("secrets.", "publish:", "pypi", "twine", "maturin upload", "command: upload"):
+    for word in ("secrets.", "twine", "maturin upload", "command: upload", "password:"):
         assert word not in lowered, word
     assert "permissions:\n  contents: read" in text
+    assert "publish:\n" in text
+    assert "pypa/gh-action-pypi-publish@" in text
+    assert text.count("id-token: write") == 1
 
 
 def test_docs_describe_the_compiled_module() -> None:
