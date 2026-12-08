@@ -117,6 +117,14 @@ if sum(1 for line in lines if "id-token:" in line) != 1:
 for line in lines:
     if re.match(r"^\s*(-\s*)?uses:", line) and not re.search(r"@[0-9a-f]{40} # \S", line):
         fail(f"action not pinned by a full commit hash with a version comment: {line.strip()}")
+for retired in ("macos-13", "macos-14"):
+    if retired in text:
+        fail(f"{path} names retired runner {retired}; use macos-15-intel or macos-15")
+for other in sorted(Path(".github/workflows").glob("*.yml")):
+    other_text = other.read_text(encoding="utf-8")
+    for retired in ("macos-13", "macos-14"):
+        if re.search(rf"{retired}(?![0-9])", other_text):
+            fail(f"{other} names retired runner {retired}; use macos-15-intel or macos-15")
 print("wheels workflow: py-v* trigger, publish job with pypi trusted publishing")
 PY
 
