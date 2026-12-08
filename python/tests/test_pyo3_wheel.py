@@ -90,7 +90,7 @@ def test_maturin_build_configuration() -> None:
 
 
 def test_wheels_workflow_publishes_by_trusted_publishing() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the same platforms and publish uses OIDC only."""
+    """Given wheels.yml, when read, then the platforms are built and publish uses OIDC only."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
