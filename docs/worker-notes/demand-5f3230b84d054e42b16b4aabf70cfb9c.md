@@ -5,3 +5,4 @@ add tests/readme_for_users.rs, keep README example copy in tests/doc_examples.rs
 - start: reading AGENTS.md, README.md, tests/doc_examples.rs, docs status sections.
 - read README and tests: doc_examples.rs heading-order test needs the old headings; I will update that list too (needed for gate), and note it.
 - README rewritten and committed; added tests/readme_for_users.rs; updated heading list in doc_examples.rs. Next: run focused tests and gate.
+- sverif needs each test file recorded in docs/sverif/report.md: added readme_for_users.rs to the harness row (one line, outside the stated scope; reported). Next: gate.
