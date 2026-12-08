@@ -248,7 +248,8 @@ See [docs/wasm.md](docs/wasm.md) for the build, the calls from Node and a checke
 - [Excel XLL](docs/excel-xll.md)
 ## Python
 
-The unpublished `ricemath_materials_optical` package in `python/` uses ctypes to call the C library.
+The `pyrmmaterialsoptical` package in `python/` uses ctypes to call the C library.
+The PyPI package is `pyrmmaterialsoptical` (`pip install pyrmmaterialsoptical`): platform wheels with the C library inside.
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
 Licence: **MIT OR Apache-2.0**, as declared in [`Cargo.toml`](Cargo.toml).

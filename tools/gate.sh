@@ -94,6 +94,66 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list beyond src/, tests/ and examples/.
+EXTRA = ()
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ALLOWED or path in EXTRA or path.startswith(FOLDERS):
+        return True
+    return any(path.startswith(extra.rstrip("/") + "/") for extra in EXTRA)
+
+
+try:
+    listed = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail(f"cannot run cargo package --list: {error}")
+if listed.returncode != 0:
+    fail(f"cargo package --list failed (exit {listed.returncode}): {listed.stderr.strip()}")
+paths = [line.strip() for line in listed.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -235,10 +295,50 @@ step "Python: ruff check and ruff format --check (python/)"
 # tools/lint/ruff.toml selects ALL and lists the ignores. CLI --select ALL re-enables ignored INP001.
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python pyo3: fmt, clippy and build of python/pyo3 (module pyrmmaterialsoptical._native_pyo3)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+mkdir -p target/pyo3/module
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+step "Python: package tests under pytest (ctypes over the C library, pyo3 error classes)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+RICEMATH_MATERIALS_OPTICAL_PYO3="$PWD/target/pyo3/module" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+# maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
+# A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
+cmp LICENSE-MIT python/LICENSE-MIT
+cmp LICENSE-APACHE python/LICENSE-APACHE
+mkdir -p python/pyrmmaterialsoptical/_lib
+cp target/release/libricemath_materials_optical_capi.so python/pyrmmaterialsoptical/_lib/
+# A new folder per run, so the check counts only the wheel of this run and the virtual environment is fresh.
+wheel_dir="target/wheels/$(date +%Y%m%dT%H%M%S)-$$"
+mkdir -p "$wheel_dir"
+if python3 -c 'import maturin, pip' 2>/dev/null; then
+  echo "wheel builder: maturin"
+  CARGO_TARGET_DIR="$PWD/target/pyo3" python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
+else
+  echo "wheel builder: tools/wheel.py (no maturin or pip on this box)"
+  python3 -I tools/wheel.py build python target/pyo3/module/_native_pyo3.abi3.so "$wheel_dir"
+fi
+wheels=("$wheel_dir"/*.whl)
+[ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
+wheel_file="${wheels[0]}"
+case "$(basename "$wheel_file")" in
+  pyrmmaterialsoptical-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
+esac
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmmaterialsoptical/_native_pyo3.", "pyrmmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
+python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
+if "$wheel_dir/venv/bin/python" -c 'import pip' 2>/dev/null; then
+  "$wheel_dir/venv/bin/python" -m pip install --quiet --no-deps --no-index "$wheel_file"
+else
+  "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_file"
+fi
+mkdir -p target/wheel-run
+# Outside python/, with no library path, no PYTHONPATH and no pyo3 folder: the installed wheel loads its own modules.
+(cd target/wheel-run && env -u RICEMATH_MATERIALS_OPTICAL_LIB -u PYTHONPATH -u RICEMATH_MATERIALS_OPTICAL_PYO3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$OLDPWD/$wheel_dir/venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"

@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_materials_optical as api
+import pyrmmaterialsoptical as api
 
 # Test coefficients, not a material fit; wavelengths in micrometres.
 n = api.sellmeier(2.0, 0.0, [[1.25, 1.0]])

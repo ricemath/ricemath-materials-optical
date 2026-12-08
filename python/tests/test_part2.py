@@ -6,9 +6,9 @@ import struct
 import unittest
 from pathlib import Path
 
+import pyrmmaterialsoptical as api
 import pytest
-import ricemath_materials_optical as api
-from ricemath_materials_optical import _functions
+from pyrmmaterialsoptical import _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "target/python/fixture_results.tsv"

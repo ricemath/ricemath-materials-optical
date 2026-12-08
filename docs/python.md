@@ -2,9 +2,42 @@
 
 ## Status
 
-The `ricemath_materials_optical` package in `python/` is not published. No wheel
-is provided. It uses the Python standard library only at run time; the tests use
-pytest. The native C library must be built separately.
+The `pyrmmaterialsoptical` package in `python/` is built as platform wheels
+(`py3-none-<platform>`) that hold the C library of `capi/` in `pyrmmaterialsoptical/_lib/`.
+It uses the Python standard library only at run time; the tests use pytest. From a
+checkout, the native C library must be built separately.
+
+## Install
+
+```sh
+pip install pyrmmaterialsoptical
+```
+
+```python
+import pyrmmaterialsoptical
+```
+
+The wheel finds its own library: no environment variable is needed. maturin builds the wheel
+(`python/pyproject.toml`). The wheel uses the compiled pyo3 module `pyrmmaterialsoptical._native_pyo3`
+(stable ABI, one `cp311-abi3` wheel per platform for Python 3.11 and later). The wheel also holds the
+ctypes layer and its C library in `_lib/`. The package uses the pyo3 module only when the module has
+every function of the ctypes layer. Otherwise it uses the ctypes layer (`pyrmmaterialsoptical.BACKEND`
+names the layer). To build a wheel from this checkout (Rust, cargo and maturin required), copy the C
+library into the package first:
+
+```sh
+cargo build --release --locked -p ricemath-materials-optical-capi
+mkdir -p python/pyrmmaterialsoptical/_lib
+cp target/release/libricemath_materials_optical_capi.so python/pyrmmaterialsoptical/_lib/
+python3 -m pip wheel --no-deps -w target/wheels python
+```
+
+### Call overhead: ctypes and pyo3
+
+A ctypes call converts each argument in Python and goes through libffi. A pyo3 call converts the
+arguments in compiled code and calls the Rust core directly. For short scalar functions most of the
+time is call overhead, so the pyo3 call is faster. For long coefficient lists the core computation
+takes most of the time. The measured numbers are in the commit message of the maturin switch.
 
 ## Why ctypes
 
@@ -21,10 +54,12 @@ cargo build --release -p ricemath-materials-optical-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The default library path is `target/release/libricemath_materials_optical_capi.so`
-on Linux, with `.dylib` on macOS and `.dll` on Windows. To use another build, set
+The library is searched in this order: the path in `RICEMATH_MATERIALS_OPTICAL_LIB`,
+then `_lib/` next to `_native.py` (the installed wheel), then the repository build
+`target/release/libricemath_materials_optical_capi.so` on Linux, with `.dylib` on macOS
+and `ricemath_materials_optical_capi.dll` on Windows. To use another build, set
 `RICEMATH_MATERIALS_OPTICAL_LIB` to its shared library path before importing the
-package. An explicit path takes precedence over repository discovery:
+package. An explicit path takes precedence over every other location:
 
 ```sh
 export RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so"
@@ -38,7 +73,7 @@ native library can raise `OSError` or `AttributeError`.
 
 ## API
 
-Import the package as `import ricemath_materials_optical as api`. The table lists
+Import the package as `import pyrmmaterialsoptical as api`. The table lists
 every name in `api.__all__`. Calls accept positional or keyword arguments;
 `lambda_` is the Python spelling of the C argument `lambda`. The native library
 version is available as `api.__version__`.
