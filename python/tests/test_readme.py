@@ -72,13 +72,14 @@ def test_no_repository_work_text() -> None:
 
 
 def test_pyproject_metadata() -> None:
-    """Given pyproject.toml, when parsed, then it names README.md and has the four project URLs."""
+    """Given pyproject.toml, when parsed, then it names README.md and has the project URLs."""
     text = (PYTHON / "pyproject.toml").read_text()
     same('readme = "README.md"' in text.splitlines(), second=True)
     project = tomllib.loads(text)["project"]
     same(project["readme"], "README.md")
     same(len(project["description"]) <= 120, second=True)
-    same(sorted(project["urls"]), ["Documentation", "Homepage", "Issues", "Repository"])
+    keys = {"Documentation", "Homepage", "Issues", "Repository", "Install", "Wheels"}
+    same(keys | {"Python notes", "Changelog"}, set(project["urls"]))
     same(all(url.startswith("https://") for url in project["urls"].values()), second=True)
 
 
