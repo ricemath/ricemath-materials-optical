@@ -16,6 +16,8 @@ pip install pyrmathmaterialsoptical
 - Platforms: Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows x64.
 - The wheel has no runtime dependency. It holds the compiled library, so you need no compiler.
 
+For more information, read the [install guide](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python
