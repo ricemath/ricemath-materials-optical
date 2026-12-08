@@ -10,7 +10,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathmaterialsoptical"
 version = "0.1.0"
-description = "Optical refractive index and complex permittivity models over the ricemath library."
+description = "Refractive index, dispersion and complex permittivity models of optical materials for Python."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -31,7 +31,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-materials-optical-rust"
+Homepage = "https://github.com/ricemath/ricemath-materials-optical"
+Documentation = "https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-materials-optical"
+Issues = "https://github.com/ricemath/ricemath-materials-optical/issues"
 
 [tool.maturin]
 bindings = "pyo3"
