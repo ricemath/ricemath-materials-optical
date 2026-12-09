@@ -22,30 +22,40 @@ USES = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def problems_in(name, text):
+def problems_in(name: str, text: str) -> list[str]:
+    """Return one message per bad pin, naming the file and the line number."""
     found = []
     for number, line in enumerate(text.splitlines(), start=1):
         if BAD_PYPI_PIN in line:
-            found.append(f"{name}:{number}: pins the nonexistent commit of {BAD_PYPI_PIN}")
+            found.append(
+                f"{name}:{number}: pins the nonexistent commit of {BAD_PYPI_PIN}"
+            )
         match = USES.match(line)
         if not match:
             continue
         target = match.group(1)
-        if target.startswith("./") or target.startswith("docker://") or "@" not in target:
+        if target.startswith(("./", "docker://")) or "@" not in target:
             continue
         ref = target.rsplit("@", 1)[1]
         if not SHA.match(ref):
-            found.append(f"{name}:{number}: action ref {ref!r} is not a 40-character lowercase hex sha")
+            found.append(
+                f"{name}:{number}: action ref {ref!r} is not a 40-character lowercase hex sha"
+            )
     return found
 
 
-def self_test():
+def self_test() -> int:
+    """Run the three self-test cases: bad pin, short sha, correct file."""
     bad = "    steps:\n      - uses: " + BAD_PYPI_PIN + " # v1.14.3\n"
-    short = "    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1ab # v4\n"
+    short = (
+        "    steps:\n"
+        "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1ab # v4\n"
+    )
     good = (
         "    steps:\n"
         "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish"
+        "@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
     )
     failures = []
     if not problems_in("bad.yml", bad):
@@ -62,17 +72,21 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
+    """Check every workflow file in .github/workflows and report problems."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
     problems = []
-    for path in sorted(WORKFLOWS.glob("*.yml")):
-        problems += problems_in(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"))
+    files = sorted(WORKFLOWS.glob("*.yml"))
+    for path in files:
+        problems += problems_in(
+            path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
+        )
     if problems:
         for problem in problems:
             print(problem, file=sys.stderr)
         return 1
-    print(f"action pins: {len(list(WORKFLOWS.glob('*.yml')))} workflow files checked")
+    print(f"action pins: {len(files)} workflow files checked")
     return 0
 
 
