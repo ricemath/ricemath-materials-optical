@@ -132,8 +132,10 @@ def publish_line_findings(
             (
                 index + 1,
                 "dispatch",
-                "npm publish without --dry-run can run on workflow_dispatch "
-                f"(job {job} has no if: limited to npm-v* tags)",
+                (
+                    "npm publish without --dry-run can run on workflow_dispatch "
+                    f"(job {job} has no if: limited to npm-v* tags)"
+                ),
             )
         )
     if not environment_ok:
