@@ -254,6 +254,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "GitHub Actions pins are 40-hex shas and not the nonexistent publish commit (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
