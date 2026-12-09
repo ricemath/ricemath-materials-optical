@@ -2,6 +2,19 @@
   "name": "@ricemath/materials-optical",
   "version": "0.1.1",
   "description": "JavaScript wrapper of the optical materials WebAssembly module",
+  "keywords": [
+    "refractive-index",
+    "sellmeier",
+    "dispersion",
+    "optics",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
+  "homepage": "https://github.com/ricemath/ricemath-materials-optical/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-materials-optical/issues"
+  },
   "type": "module",
   "main": "materials-optical.js",
   "types": "materials-optical.d.ts",
@@ -25,7 +38,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-materials-optical-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-materials-optical.git",
     "directory": "wasm/js"
   },
   "engines": {
