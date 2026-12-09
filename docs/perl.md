@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::MaterialsOptical` version 0.1.0 is in `perl/` and is not on CPAN.
+`Math::RiceMath::MaterialsOptical` version 0.1.1 is in `perl/` and is not on CPAN.
 Use a local checkout. The native C library is built separately; the distribution
 contains no native binary. Nothing in the setup below uploads a distribution.
 

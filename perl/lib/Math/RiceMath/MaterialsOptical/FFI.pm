@@ -7,7 +7,7 @@ use Exporter 'import';
 use Math::RiceMath::MaterialsOptical::Error;
 use FFI::Platypus;
 use FFI::Platypus::Record ();
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(ffi library_path record_type throw_detail);
 my $ERR     = 'Math::RiceMath::MaterialsOptical::Error';
 my $BASE    = 'Math::RiceMath::MaterialsOptical::FFI';

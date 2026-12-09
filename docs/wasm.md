@@ -216,7 +216,7 @@ The inputs are test numbers. Every result and error field comes from the module.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version: "0.1.0"
+version: "0.1.1"
 photonEnergyEv(0.55): 2.2542581533309134
 conrady(0.55, 1.5, 0.004, 0.0001): 1.5080831854094223
 nkFromPermittivity(2.25, 0.1): {"n":1.5003701419834776,"k":0.033325109985127}

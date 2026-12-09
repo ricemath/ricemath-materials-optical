@@ -9,7 +9,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathmaterialsoptical"
-version = "0.1.0"
+version = "0.1.1"
 description = "Refractive index, dispersion and complex permittivity models of optical materials for Python."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

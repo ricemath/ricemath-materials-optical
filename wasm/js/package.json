@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/materials-optical",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the optical materials WebAssembly module",
   "type": "module",
   "main": "materials-optical.js",

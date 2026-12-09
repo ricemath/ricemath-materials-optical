@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: pyrmathmaterialsoptical
-Version: 0.1.0
+Version: 0.1.1
 Summary: Optical refractive index and complex permittivity models over the ricemath C library.
 License-Expression: MIT OR Apache-2.0
 Project-URL: Repository, https://github.com/ricemath/ricemath-materials-optical-rust

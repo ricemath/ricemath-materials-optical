@@ -117,7 +117,31 @@ if sum(1 for line in lines if "id-token:" in line) != 1:
 for line in lines:
     if re.match(r"^\s*(-\s*)?uses:", line) and not re.search(r"@[0-9a-f]{40} # \S", line):
         fail(f"action not pinned by a full commit hash with a version comment: {line.strip()}")
+for retired in ("macos-13", "macos-14"):
+    if retired in text:
+        fail(f"{path} names retired runner {retired}; use macos-15-intel or macos-15")
+for other in sorted(Path(".github/workflows").glob("*.yml")):
+    other_text = other.read_text(encoding="utf-8")
+    for retired in ("macos-13", "macos-14"):
+        if re.search(rf"{retired}(?![0-9])", other_text):
+            fail(f"{other} names retired runner {retired}; use macos-15-intel or macos-15")
 print("wheels workflow: py-v* trigger, publish job with pypi trusted publishing")
+PY
+
+step "python version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+try:
+    crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+except (OSError, KeyError, tomllib.TOMLDecodeError) as error:
+    sys.exit(f"gate: ERROR: python version: {error}")
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+print(f"python version {python} equals the crate version")
 PY
 
 step "release files: CITATION.cff and .zenodo.json"
@@ -400,7 +424,7 @@ wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathmaterialsoptical-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathmaterialsoptical-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmathmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmathmaterialsoptical/_native_pyo3.", "pyrmathmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
