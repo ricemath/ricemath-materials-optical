@@ -1,3 +1,4 @@
 - Plan: point repository URLs in Cargo.toml and wasm/js/package.json to ricemath-materials-optical; add package-test checks in wasm/tests/package.mjs.
 - Then run node --test wasm/tests/package.mjs and tools/gate.sh.
 - Fixed wasm/js/README.md line 23 (old repo URL); reran package test.
+- 2026-12-09T11:23:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-f894e78fb0ff46c4b7c825c4dd22d70b.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
