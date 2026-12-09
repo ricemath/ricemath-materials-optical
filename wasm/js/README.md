@@ -20,7 +20,7 @@ try {
 ```
 
 `load(bytes)` still takes an `ArrayBuffer`, a typed array or a `WebAssembly.Module`.
-The full API is in [docs/wasm.md](https://github.com/ricemath/ricemath-materials-optical-rust/blob/main/docs/wasm.md).
+The full API is in [docs/wasm.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/wasm.md).
 
 ## Licence
 

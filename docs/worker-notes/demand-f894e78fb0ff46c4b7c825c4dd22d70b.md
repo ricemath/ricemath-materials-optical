@@ -1,0 +1,3 @@
+- Plan: point repository URLs in Cargo.toml and wasm/js/package.json to ricemath-materials-optical; add package-test checks in wasm/tests/package.mjs.
+- Then run node --test wasm/tests/package.mjs and tools/gate.sh.
+- Fixed wasm/js/README.md line 23 (old repo URL); reran package test.
