@@ -21,6 +21,7 @@ import sys
 
 TAG_PATTERN = "npm-v*"
 PUBLISH_RE = re.compile(r"\bnpm\s+publish\b")
+NAME_RE = re.compile(r"^\s*(?:-\s*)?name:")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)")
 SHA_PIN_RE = re.compile(r"@[0-9a-f]{40}(?![0-9a-zA-Z])")
 TAG_IF_RE = re.compile(r"github\.ref_type == 'tag'")
@@ -91,7 +92,7 @@ def check_text(text):
 
     publish_seen = False
     for i, line in enumerate(lines):
-        if is_comment(line) or not PUBLISH_RE.search(line):
+        if is_comment(line) or NAME_RE.match(line) or not PUBLISH_RE.search(line):
             continue
         if "--dry-run" in line:
             continue
