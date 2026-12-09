@@ -260,7 +260,7 @@ static void fixed_functions(Checks *state)
         CHECK(strcmp(rm_materialsoptical_error_kind_name(kind + 768), names[kind]) == 0);
     }
     CHECK(strcmp(rm_materialsoptical_error_kind_name(255), "unknown") == 0);
-    CHECK(strcmp(rm_materialsoptical_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_materialsoptical_version(), "0.1.1") == 0);
 }
 
 int main(void)

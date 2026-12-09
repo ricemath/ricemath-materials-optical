@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use overload q{""} => \&message, fallback => 1;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 my %CLASS_OF = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );

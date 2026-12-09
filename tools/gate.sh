@@ -128,6 +128,22 @@ for other in sorted(Path(".github/workflows").glob("*.yml")):
 print("wheels workflow: py-v* trigger, publish job with pypi trusted publishing")
 PY
 
+step "python version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+try:
+    crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+except (OSError, KeyError, tomllib.TOMLDecodeError) as error:
+    sys.exit(f"gate: ERROR: python version: {error}")
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+print(f"python version {python} equals the crate version")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -408,7 +424,7 @@ wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathmaterialsoptical-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathmaterialsoptical-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmathmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmathmaterialsoptical/_native_pyo3.", "pyrmathmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
