@@ -4,6 +4,15 @@ The workspace member `wasm/` builds a WebAssembly module with a plain C ABI: no 
 wasm-bindgen. It has no formula of its own. It calls the Rust core, and it uses the error codes and
 the detail record of the C library `capi/`. The crate is not published.
 
+## Install from npm
+
+```sh
+npm install @ricemath/materials-optical
+```
+
+The package needs Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/materials-optical.
+To build from source instead, see "Build" below.
+
 ## Status
 
 | Part | Content | State |
