@@ -258,6 +258,10 @@ step "GitHub Actions pins are 40-hex shas and not the nonexistent publish commit
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm workflow: publish only from an npm-v* tag and environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
