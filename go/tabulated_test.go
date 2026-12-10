@@ -2,8 +2,6 @@ package materialsoptical
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -63,6 +61,7 @@ func nkProperties[T Float](t *testing.T) {
 		for step := 0; step <= 64; step++ {
 			lambda := fma(b[0]-a[0], T(float64(step)/64), a[0])
 			z, e := InterpolateNk(lambda, table)
+			require(t, e == nil, e)
 			for j, v := range []T{z.Re, z.Im} {
 				require(t, (a[j+1] <= v && v <= b[j+1]) || (b[j+1] <= v && v <= a[j+1]), lambda, z)
 			}

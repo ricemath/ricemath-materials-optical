@@ -315,11 +315,19 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
+for fixture_copy in go/testdata/fixtures/*; do
+  fixture_name=${fixture_copy##*/}
+  cmp -s "$fixture_copy" "tests/fixtures/$fixture_name" || fail "$fixture_copy differs from tests/fixtures/$fixture_name"
+done
+for fixture_file in tests/fixtures/*; do
+  test -f "go/testdata/fixtures/${fixture_file##*/}" || fail "$fixture_file has no copy in go/testdata/fixtures/"
+done
 (cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -341,6 +349,23 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="$go_os" GOARCH="$go_arch" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+if have_go; then
+  go_tmp=$(mktemp -d)
+  git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+  (
+    cd "$go_tmp/go"
+    unset RICEMATH_REPO_TESTS
+    export CGO_ENABLED=0
+    test "$(go list -m)" = ricemath.com/materials-optical
+    go build ./...
+    go vet ./...
+    go test -count=1 ./...
+    go mod tidy -diff
+  )
+  rm -rf "$go_tmp"
+fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
