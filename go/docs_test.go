@@ -132,13 +132,13 @@ func readmeExampleProblems(doc, source string) []string {
 	_, after, _ := strings.Cut(doc, "```go\n")
 	block, _, _ := strings.Cut(after, "```\n")
 	skip := map[string]bool{
-		"package main": true, "func main() {": true, "}": true, "import (": true,
+		"package main": true, "func main() {": true, "import (": true,
 		")": true, "\"fmt\"": true, "": true,
 	}
 	var kept strings.Builder
 	for _, line := range strings.SplitAfter(block, "\n") {
 		trimmed := strings.TrimSpace(line)
-		if skip[trimmed] || strings.HasPrefix(trimmed, "materialsoptical \"") {
+		if skip[trimmed] || line == "}\n" || strings.HasPrefix(trimmed, "materialsoptical \"") {
 			continue
 		}
 		kept.WriteString(strings.TrimPrefix(line, "\t"))
