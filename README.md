@@ -267,6 +267,12 @@ See [docs/wasm.md](docs/wasm.md).
 The repository of this crate also contains a complete port for Go.
 Status: complete, not yet published. See [docs/go.md](docs/go.md).
 
+```sh
+go get ricemath.com/materials-optical@latest
+```
+
+Package page: https://pkg.go.dev/ricemath.com/materials-optical
+
 ### Perl
 
 The repository of this crate also contains a binding over the C library for Perl.
