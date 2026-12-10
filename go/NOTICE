@@ -1,0 +1,33 @@
+ricemath-materials-optical
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. refractiveindex.info database (M. N. Polyanskiy), CC0 1.0 (public domain dedication).
+   The 13 records of src/materials.rs follow the layout of its data files (formula numbers,
+   coefficient order C1, C2, ...). Please cite: M. N. Polyanskiy, Refractiveindex.info
+   database of optical constants, Sci. Data 11, 94 (2024), doi:10.1038/s41597-023-02898-2,
+   and the paper of each record (field `references`). The coefficients come from the papers
+   named there; they were typed from memory by the seed author and are checked against the
+   CC0 files before the first publish (PLAN.md, section "Data"). No manufacturer datasheet
+   (the "specs" shelf) is embedded.
+
+2. The dispersion and permittivity models (Sellmeier, Cauchy, Conrady, Herzberger, the
+   refractiveindex.info formulas 1 to 9, Drude, Lorentz, Drude-Lorentz and Brendel-Bormann
+   in the form of Rakic et al. 1998) and the SI defining constants h, c and e, as the seed
+   author recalls the general forms. No book or paper was read for the seed (every citation
+   is read: none).
+
+3. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures. No code of it is in this
+   repository; the generator imports it.
+
+4. numpy (Python package), version 2.5.5, BSD-3-Clause, and scipy (Python package), version
+   1.18.1, BSD-3-Clause
+   Called only by the generator for the route X values (numpy float64 and complex128 forms,
+   scipy.special.wofz, scipy.constants). Their source code was not read.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
