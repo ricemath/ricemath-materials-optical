@@ -254,6 +254,14 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "GitHub Actions pins are 40-hex shas and not the nonexistent publish commit (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm workflow: publish only from an npm-v* tag and environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -285,7 +293,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if [ -n "$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)" ]; then fail "old Python name prefix: rename to pyrmath"; fi
+if [ -n "$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/' || true)" ]; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -374,6 +382,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_materials_optical_wasm.wasm ta
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '

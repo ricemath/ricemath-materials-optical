@@ -254,6 +254,14 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
+For JavaScript, install the npm package `@ricemath/materials-optical` (Node 22 or later):
+
+```sh
+npm install @ricemath/materials-optical
+```
+
+See [docs/wasm.md](docs/wasm.md).
+
 ### Go
 
 The repository of this crate also contains a complete port for Go.
