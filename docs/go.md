@@ -20,17 +20,13 @@ Material data shares the Rust crate's [release checks](release-checklist-0.1.md)
 
 Module `ricemath.com/materials-optical`, package `materialsoptical`,
 requires Go 1.24 or newer and uses the standard library only.
-Use a clone with a `replace` line in your application's `go.mod` (adjust the path):
+Install it from the module proxy:
 
-```go
-module example.com/optics
-
-go 1.24
-
-require ricemath.com/materials-optical v0.0.0
-
-replace ricemath.com/materials-optical => ../ricemath-materials-optical-rust/go
+```sh
+go get ricemath.com/materials-optical@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 ## API
 
