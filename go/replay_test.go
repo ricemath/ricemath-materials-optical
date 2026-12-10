@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
+	"ricemath.com/materials-optical/internal/fixture"
 )
 
 type out[T Float] struct {
@@ -36,7 +36,7 @@ func must[V any](v V, err error) V {
 }
 
 func readTable(name, header string) [][]string {
-	table := must(fixture.Read("../tests/fixtures/" + name))
+	table := must(fixture.Read("testdata/fixtures/" + name))
 	invariant(strings.Join(table.Columns, "\t") == header)
 	return table.Rows
 }

@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-materials-optical-rust/go
+module ricemath.com/materials-optical
 
 go 1.24

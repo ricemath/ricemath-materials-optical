@@ -59,7 +59,7 @@ func docsExampleProblems(doc, source string) []string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "example_test.go")
 	for _, problem := range docsExampleProblems(doc, source) {
 		t.Error(problem)
@@ -67,7 +67,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "tabulated_test.go")
 	_, mapping, found := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
 	if !found {
@@ -86,7 +86,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 }
 
 func TestDocsGoReportsChangedOutputLine(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "example_test.go")
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
 	before, after, found := strings.Cut(doc, marker)

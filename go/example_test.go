@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	materialsoptical "github.com/ricemath/ricemath-materials-optical-rust/go"
+	materialsoptical "ricemath.com/materials-optical"
 )
 
 // The inputs below are the first good rows of each function in values.tsv.
