@@ -351,21 +351,19 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Go: the module alone (a copy of go/ outside the repository)"
-if have_go; then
-  go_tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
-  (
-    cd "$go_tmp/go"
-    unset RICEMATH_REPO_TESTS
-    export CGO_ENABLED=0
-    test "$(go list -m)" = ricemath.com/materials-optical
-    go build ./...
-    go vet ./...
-    go test -count=1 ./...
-    go mod tidy -diff
-  )
-  rm -rf "$go_tmp"
-fi
+go_tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+(
+  cd "$go_tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/materials-optical
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+rm -rf "$go_tmp"
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
