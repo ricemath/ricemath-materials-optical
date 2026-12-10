@@ -1665,3 +1665,198 @@ warning: called from
     run_tests at line 9 column 10
 
 test_pkg.m: 2 of 2 passed
+Octave replay: 1900 rows, 46 functions, 0 differences
+test_replay.m: 2 of 2 passed
+test_shapes.m: 3 of 3 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the sources, when functions-json --check runs, then it passes
+ok 1 - Given the sources, when functions-json --check runs, then it passes
+  ---
+  duration_ms: 52.576613
+  type: 'test'
+  ...
+# Subtest: Given one changed @param, when --check runs, then it names the function
+ok 2 - Given one changed @param, when --check runs, then it names the function
+  ---
+  duration_ms: 52.869363
+  type: 'test'
+  ...
+# Subtest: Given a @param without text, when generating, then it names the function
+ok 3 - Given a @param without text, when generating, then it names the function
+  ---
+  duration_ms: 45.364379
+  type: 'test'
+  ...
+# Subtest: Given the manifest, when check-manifest runs, then it passes
+ok 4 - Given the manifest, when check-manifest runs, then it passes
+  ---
+  duration_ms: 53.934972
+  type: 'test'
+  ...
+# Subtest: Given a wrong namespace or missing resource, when checked, then it fails
+ok 5 - Given a wrong namespace or missing resource, when checked, then it fails
+  ---
+  duration_ms: 136.203563
+  type: 'test'
+  ...
+# Subtest: Given register.ts, when its map is read, then it holds every id and no other
+ok 6 - Given register.ts, when its map is read, then it holds every id and no other
+  ---
+  duration_ms: 3.902427
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization is required
+ok 7 - Given no engine, when accessed, then initialization is required
+  ---
+  duration_ms: 1.991075
+  type: 'test'
+  ...
+# Subtest: Given wasm, when functions dispatch, then wrapper bits match
+    # Subtest: Brendel-Bormann returns re, im in one row
+    ok 1 - Brendel-Bormann returns re, im in one row
+      ---
+      duration_ms: 4.712841
+      type: 'test'
+      ...
+    # Subtest: Cauchy forwards rows including an empty range
+    ok 2 - Cauchy forwards rows including an empty range
+      ---
+      duration_ms: 0.933151
+      type: 'test'
+      ...
+    # Subtest: Conrady forwards all scalar arguments
+    ok 3 - Conrady forwards all scalar arguments
+      ---
+      duration_ms: 0.563884
+      type: 'test'
+      ...
+    # Subtest: Herzberger flattens coefficient ranges row by row
+    ok 4 - Herzberger flattens coefficient ranges row by row
+      ---
+      duration_ms: 0.612532
+      type: 'test'
+      ...
+    1..4
+ok 8 - Given wasm, when functions dispatch, then wrapper bits match
+  ---
+  duration_ms: 8.088809
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when called, then NUM names the input
+ok 9 - Given invalid inputs, when called, then NUM names the input
+  ---
+  duration_ms: 1.701755
+  type: 'test'
+  ...
+# Subtest: Given wrapper errors, when mapped, then kinds and factories are preserved
+ok 10 - Given wrapper errors, when mapped, then kinds and factories are preserved
+  ---
+  duration_ms: 1.428716
+  type: 'test'
+  ...
+# Subtest: Given no Excel tools, when Excel steps run, then they skip and finish green
+ok 11 - Given no Excel tools, when Excel steps run, then they skip and finish green
+  ---
+  duration_ms: 44.956228
+  type: 'test'
+  ...
+# Subtest: Given lint suppressions, when checked, then malformed comments name file and line
+ok 12 - Given lint suppressions, when checked, then malformed comments name file and line
+  ---
+  duration_ms: 170.430289
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the example runs, then each output line matches
+ok 13 - Given the guide, when the example runs, then each output line matches
+  ---
+  duration_ms: 139.140832
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then failure names that line
+ok 14 - Given one changed output line, when compared, then failure names that line
+  ---
+  duration_ms: 4.752569
+  type: 'test'
+  ...
+# Subtest: Given the source, when the ts block is read, then it matches exactly
+ok 15 - Given the source, when the ts block is read, then it matches exactly
+  ---
+  duration_ms: 1.080433
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when the guide is read, then every Excel id is listed
+ok 16 - Given functions.json, when the guide is read, then every Excel id is listed
+  ---
+  duration_ms: 1.909294
+  type: 'test'
+  ...
+# Subtest: Given the guide, when read, then owner steps and all sections are present
+ok 17 - Given the guide, when read, then owner steps and all sections are present
+  ---
+  duration_ms: 3.374338
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per function, when dispatched, then wrapper bits match
+ok 18 - Given two valid inputs per function, when dispatched, then wrapper bits match
+  ---
+  duration_ms: 14.784107
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs per module, when called, then Excel errors match
+ok 19 - Given invalid inputs per module, when called, then Excel errors match
+  ---
+  duration_ms: 2.688912
+  type: 'test'
+  ...
+# Excel replayed 986 f64 lines
+# Subtest: Given native results, when bound functions replay, then bits and Excel errors match
+ok 20 - Given native results, when bound functions replay, then bits and Excel errors match
+  ---
+  duration_ms: 142.495142
+  type: 'test'
+  ...
+# Subtest: Given loader capacities and complex ranges, when malformed, then Excel VALUE is returned
+ok 21 - Given loader capacities and complex ranges, when malformed, then Excel VALUE is returned
+  ---
+  duration_ms: 0.693592
+  type: 'test'
+  ...
+# Subtest: Given wrapper members, when a binding is missing, then its member is named
+ok 22 - Given wrapper members, when a binding is missing, then its member is named
+  ---
+  duration_ms: 27.531838
+  type: 'test'
+  ...
+1..22
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 525.132289
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-materials-optical v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120108-2d13e3a7966a409b9fe69e8b65707e89/demand-360503c8962d4102b295bece82f59ba4-20261209-201939/work)
+   Compiling ricemath-materials-optical-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120108-2d13e3a7966a409b9fe69e8b65707e89/demand-360503c8962d4102b295bece82f59ba4-20261209-201939/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.34s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
