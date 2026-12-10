@@ -18,7 +18,7 @@ Material data shares the Rust crate's [release checks](release-checklist-0.1.md)
 
 ## Use
 
-Module `github.com/ricemath/ricemath-materials-optical-rust/go`, package `materialsoptical`,
+Module `ricemath.com/materials-optical`, package `materialsoptical`,
 requires Go 1.24 or newer and uses the standard library only.
 Use a clone with a `replace` line in your application's `go.mod` (adjust the path):
 
@@ -27,9 +27,9 @@ module example.com/optics
 
 go 1.24
 
-require github.com/ricemath/ricemath-materials-optical-rust/go v0.0.0
+require ricemath.com/materials-optical v0.0.0
 
-replace github.com/ricemath/ricemath-materials-optical-rust/go => ../ricemath-materials-optical-rust/go
+replace ricemath.com/materials-optical => ../ricemath-materials-optical-rust/go
 ```
 
 ## API
@@ -170,7 +170,7 @@ For examples and document checks, run `go test -race -run 'Example|Docs' -v ./..
 
 ## Example
 
-Import `github.com/ricemath/ricemath-materials-optical-rust/go`, `fmt` and `errors`.
+Import `ricemath.com/materials-optical`, `fmt` and `errors`.
 [`go/example_test.go`](../go/example_test.go) checks these bodies and output to 10 significant
 digits using the first good Brendel-Bormann and first Sellmeier NoValue fixture rows.
 It also checks `ExampleCauchy`, `ExampleGas` and `ExampleNkFromPermittivity`.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
+	"ricemath.com/materials-optical/internal/fixture"
 )
 
 func formsEvaluate[T Float](name string, a []T) (T, [3]T, error, error) {
@@ -38,7 +38,7 @@ func replayForms[T Float](t *testing.T) {
 		t.Logf("%s: %+v", name, r)
 		require(t, r.Rows == map[string]int{"gas": 20, "retro": 18, "exotic": 18}[name], r)
 	}
-	table := must(fixture.Read("../tests/data/" + forType[T]("forms_derivatives_f32.tsv", "forms_derivatives.tsv")))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+forType[T]("forms_derivatives_f32.tsv", "forms_derivatives.tsv"))))
 	s := replayState{last: make(map[string][2]float64)}
 	require(t, len(table.Rows) == 24, len(table.Rows))
 	for _, r := range table.Rows {

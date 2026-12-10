@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
+	"ricemath.com/materials-optical/internal/fixture"
 )
 
 // replayCounts replays a tests/data table; counts are {value rows, error rows, rows with route X} per function.
 func replayCounts[T Float](t *testing.T, name string, f func(string, []T) (out[T], error)) map[string][3]int {
 	t.Helper()
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+name)))
 	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tscale\tk\tx\tmono\tgroup", table.Columns)
 	counts, s := map[string][3]int{}, replayState{last: map[string][2]float64{}}
 	for _, r := range table.Rows {

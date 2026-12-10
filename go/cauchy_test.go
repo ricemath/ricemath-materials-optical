@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
+	"ricemath.com/materials-optical/internal/fixture"
 )
 
 func cauchyModel[T Float](name string, a []T) (T, error) {
@@ -47,7 +47,7 @@ func replayCauchy[T Float](t *testing.T) {
 			require(t, r.Rows == want.Rows && r.ErrorRows == want.ErrorRows && r.XRows == want.XRows, r)
 		}
 	}
-	table := must(fixture.Read("../tests/data/" + forType[T]("cauchy_derivatives_f32.tsv", "cauchy_derivatives.tsv")))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+forType[T]("cauchy_derivatives_f32.tsv", "cauchy_derivatives.tsv"))))
 	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tscale\tk\tx\tmono\tgroup", table.Columns)
 	counts := map[string][3]int{}
 	s := replayState{last: make(map[string][2]float64)}
