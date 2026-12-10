@@ -1462,3 +1462,10 @@ all doctests ran in 0.70s; merged doctests compilation took 0.68s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-materials-optical-rust/go	1.376s
+?   	github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-materials-optical-rust/go	0.007s
+?   	github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
