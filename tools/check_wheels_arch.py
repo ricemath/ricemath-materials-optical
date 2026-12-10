@@ -30,7 +30,7 @@ def _self_test() -> None:
     """Check that a head-style entry passes and an arm64 entry fails."""
     head = "matrix:\n  include:\n    - os: macos-15\n      arch: aarch64\n"
     base = head.replace("arch: aarch64", "arch: arm64")
-    assert _bad_arches(head) == [], "head must pass"
+    assert not _bad_arches(head), "head must pass"
     assert _bad_arches(base) == ["arm64"], "arm64 must fail"
     print("check_wheels_arch self-test passed")
 
