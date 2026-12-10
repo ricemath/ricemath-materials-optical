@@ -9,7 +9,7 @@ The workflow `.github/workflows/wheels.yml` builds these wheels with maturin:
 | Linux | x86_64 | `ubuntu-24.04` | `manylinux_*_x86_64` | `cp311-abi3` |
 | Linux | aarch64 | `ubuntu-24.04-arm` | `manylinux_*_aarch64` | `cp311-abi3` |
 | macOS | x86_64 | `macos-15-intel` | `macosx_*_x86_64` | `cp311-abi3` |
-| macOS | arm64 | `macos-15` | `macosx_*_arm64` | `cp311-abi3` |
+| macOS | aarch64 | `macos-15` | `macosx_*_arm64` | `cp311-abi3` |
 | Windows | x64 | `windows-2022` | `win_amd64` | `cp311-abi3` |
 
 The workflow sets `manylinux: auto`, so maturin selects the manylinux version.

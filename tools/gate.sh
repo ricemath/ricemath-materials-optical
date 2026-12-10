@@ -261,6 +261,8 @@ python3 -I tools/check_action_pins.py
 step "npm workflow: publish only from an npm-v* tag and environment npm, manual run is a dry run (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+python3 -I tools/check_wheels_arch.py --self-test
+python3 -I tools/check_wheels_arch.py .github/workflows/wheels.yml
 
 step "cargo fmt --check"
 cargo fmt --all --check
