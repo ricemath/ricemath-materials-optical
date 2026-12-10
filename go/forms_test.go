@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-materials-optical-rust/go/internal/fixture"
+	"ricemath.com/materials-optical/internal/fixture"
 )
 
 func formsEvaluate[T Float](name string, a []T) (T, [3]T, error, error) {
