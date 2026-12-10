@@ -14,7 +14,7 @@ import (
 )
 
 func TestVersionAndModule(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
+	data, err := os.ReadFile(repoPath(t, "Cargo.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}

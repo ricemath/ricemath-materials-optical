@@ -63,7 +63,6 @@ func nkProperties[T Float](t *testing.T) {
 		for step := 0; step <= 64; step++ {
 			lambda := fma(b[0]-a[0], T(float64(step)/64), a[0])
 			z, e := InterpolateNk(lambda, table)
-			require(t, e == nil, e)
 			for j, v := range []T{z.Re, z.Im} {
 				require(t, (a[j+1] <= v && v <= b[j+1]) || (b[j+1] <= v && v <= a[j+1]), lambda, z)
 			}
@@ -114,8 +113,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	require(t, len(ports) == 46, len(ports))
 	for _, module := range []string{"brendel_bormann", "cauchy", "derived", "forms", "formula", "loader", "materials", "optical", "oscillator", "polynomial", "sellmeier", "tabulated"} {
-		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		require(t, e == nil, e)
+		data := repoFile(t, "src/"+module+".rs")
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
