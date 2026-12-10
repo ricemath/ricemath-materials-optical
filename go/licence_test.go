@@ -2,6 +2,7 @@ package materialsoptical
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -10,7 +11,7 @@ var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
 func TestLicenceFilesExistInModule(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -23,7 +24,7 @@ func TestLicenceFilesExistInModule(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		root := repoFile(t, name)
-		local, err := os.ReadFile(name)
+		local, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
