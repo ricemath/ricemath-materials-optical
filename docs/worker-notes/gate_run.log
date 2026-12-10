@@ -1860,3 +1860,176 @@ ok 22 - Given wrapper members, when a binding is missing, then its member is nam
 == XLL: cross build with -Werror
 
 == XLL: clang-tidy and cppcheck
+77884 warnings generated.
+81810 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-120108-2d13e3a7966a409b9fe69e8b65707e89/demand-360503c8962d4102b295bece82f59ba4-20261209-201939/work/target/xll/wine'
+ok  : LoadLibraryW
+ok  : xlAutoOpen
+ok  : xlAutoOpen returns 1
+ok  : registration count
+ok  : xll_brendel_bormann
+ok  : xll_cauchy
+ok  : xll_conrady
+ok  : xll_herzberger
+ok  : xll_cauchy_derivatives
+ok  : xll_conrady_derivatives
+ok  : xll_herzberger_derivatives
+ok  : xll_group_index
+ok  : xll_group_velocity_dispersion
+ok  : xll_dispersion_parameter
+ok  : xll_abbe_number
+ok  : xll_gas
+ok  : xll_retro
+ok  : xll_exotic
+ok  : xll_gas_derivatives
+ok  : xll_retro_derivatives
+ok  : xll_exotic_derivatives
+ok  : xll_parse_formula
+ok  : xll_parse_tabulated
+ok  : xll_nk_from_permittivity
+ok  : xll_permittivity_from_nk
+ok  : xll_absorption_coefficient
+ok  : xll_photon_energy_ev
+ok  : xll_wavelength_um
+ok  : xll_extinction_coefficient
+ok  : xll_wavenumber_per_cm
+ok  : xll_wavelength_from_wavenumber_um
+ok  : xll_frequency_thz
+ok  : xll_wavelength_from_frequency_um
+ok  : xll_drude
+ok  : xll_lorentz
+ok  : xll_drude_lorentz
+ok  : xll_tauc_lorentz
+ok  : xll_polynomial
+ok  : xll_formula4
+ok  : xll_polynomial_derivatives
+ok  : xll_formula4_derivatives
+ok  : xll_sellmeier
+ok  : xll_sellmeier2
+ok  : xll_sellmeier_derivatives
+ok  : xll_evaluate
+ok  : xll_material
+ok  : xll_find
+ok  : xll_refractive_index
+ok  : xll_interpolate_nk
+ok  : xll_kk_eps1
+ok  : xll_brendel_bormann
+ok  : xll_cauchy
+ok  : xll_conrady
+ok  : xll_herzberger
+ok  : brendel_bormann valid
+ok  : brendel_bormann invalid
+ok  : cauchy valid
+ok  : cauchy invalid
+ok  : conrady valid
+ok  : conrady invalid
+ok  : herzberger valid
+ok  : herzberger invalid
+ok  : header opens
+ok  : xll_brendel_bormann
+ok  : xll_cauchy
+ok  : xll_conrady
+ok  : xll_herzberger
+ok  : xll_cauchy_derivatives
+ok  : xll_conrady_derivatives
+ok  : xll_herzberger_derivatives
+ok  : xll_group_index
+ok  : xll_group_velocity_dispersion
+ok  : xll_dispersion_parameter
+ok  : xll_abbe_number
+ok  : xll_gas
+ok  : xll_retro
+ok  : xll_exotic
+ok  : xll_gas_derivatives
+ok  : xll_retro_derivatives
+ok  : xll_exotic_derivatives
+ok  : xll_parse_formula
+ok  : xll_parse_tabulated
+ok  : xll_nk_from_permittivity
+ok  : xll_permittivity_from_nk
+ok  : xll_absorption_coefficient
+ok  : xll_photon_energy_ev
+ok  : xll_wavelength_um
+ok  : xll_extinction_coefficient
+ok  : xll_wavenumber_per_cm
+ok  : xll_wavelength_from_wavenumber_um
+ok  : xll_frequency_thz
+ok  : xll_wavelength_from_frequency_um
+ok  : xll_drude
+ok  : xll_tauc_lorentz
+ok  : xll_lorentz
+ok  : xll_drude_lorentz
+ok  : xll_polynomial
+ok  : xll_polynomial_derivatives
+ok  : xll_sellmeier
+ok  : xll_sellmeier2
+ok  : xll_sellmeier_derivatives
+ok  : xll_formula4
+ok  : xll_formula4_derivatives
+ok  : xll_evaluate
+ok  : xll_material
+ok  : xll_find
+ok  : xll_refractive_index
+ok  : xll_interpolate_nk
+ok  : xll_kk_eps1
+ok  : document opens
+ok  : xll_conrady
+ok  : xll_photon_energy_ev
+ok  : xll_group_index
+ok  : document example equals the XLL output
+ok  : document names every registered id
+ok  : results file opens
+replay: 1900 lines, 986 f64 same, 0 differences, 914 f32 not replayed, 0 of functions not registered yet, 0 skipped
+ok  : replay: no differences
+ok  : replay: END count
+ok  : replay compared a row of brendel_bormann
+ok  : replay compared a row of cauchy
+ok  : replay compared a row of conrady
+ok  : replay compared a row of herzberger
+ok  : replay compared a row of cauchy_derivatives
+ok  : replay compared a row of conrady_derivatives
+ok  : replay compared a row of herzberger_derivatives
+ok  : replay compared a row of group_index
+ok  : replay compared a row of group_velocity_dispersion
+ok  : replay compared a row of dispersion_parameter
+ok  : replay compared a row of abbe_number
+ok  : replay compared a row of gas
+ok  : replay compared a row of retro
+ok  : replay compared a row of exotic
+ok  : replay compared a row of gas_derivatives
+ok  : replay compared a row of retro_derivatives
+ok  : replay compared a row of exotic_derivatives
+ok  : replay compared a row of parse_formula
+ok  : replay compared a row of parse_tabulated
+ok  : replay compared a row of nk_from_permittivity
+ok  : replay compared a row of permittivity_from_nk
+ok  : replay compared a row of absorption_coefficient
+ok  : replay compared a row of photon_energy_ev
+ok  : replay compared a row of wavelength_um
+ok  : replay compared a row of extinction_coefficient
+ok  : replay compared a row of wavenumber_per_cm
+ok  : replay compared a row of wavelength_from_wavenumber_um
+ok  : replay compared a row of frequency_thz
+ok  : replay compared a row of wavelength_from_frequency_um
+ok  : replay compared a row of drude
+ok  : replay compared a row of tauc_lorentz
+ok  : replay compared a row of lorentz
+ok  : replay compared a row of drude_lorentz
+ok  : replay compared a row of polynomial
+ok  : replay compared a row of polynomial_derivatives
+ok  : replay compared a row of sellmeier
+ok  : replay compared a row of sellmeier2
+ok  : replay compared a row of sellmeier_derivatives
+ok  : replay compared a row of formula4
+ok  : replay compared a row of formula4_derivatives
+ok  : replay compared a row of evaluate
+ok  : replay compared a row of material
+ok  : replay compared a row of find
+ok  : replay compared a row of refractive_index
+ok  : replay compared a row of interpolate_nk
+ok  : replay compared a row of kk_eps1
+harness: 0 failure(s)
+
+GATE GREEN
