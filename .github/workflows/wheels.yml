@@ -31,7 +31,7 @@ jobs:
             arch: x86_64
             library: libricemath_materials_optical_capi.dylib
           - os: macos-15
-            arch: arm64
+            arch: aarch64
             library: libricemath_materials_optical_capi.dylib
           - os: windows-2022
             arch: x64
