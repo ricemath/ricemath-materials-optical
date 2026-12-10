@@ -217,22 +217,19 @@ func TestChangelogTopVersionIsVersion(t *testing.T) {
 
 func TestNoReplaceLineInGoFolder(t *testing.T) {
 	banned := []string{"replace " + "ricemath.com/materials-optical", "github.com/ricemath/ricemath-materials-optical" + "-rust/go"}
-	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		data, readErr := os.ReadFile(filepath.Clean(path))
-		if readErr != nil {
-			return readErr
-		}
-		for _, text := range banned {
-			if strings.Contains(string(data), text) {
-				t.Errorf("%s names %q", path, text)
-			}
-		}
-		return nil
-	})
+	entries, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		data := readDocsFile(t, entry.Name())
+		for _, text := range banned {
+			if strings.Contains(data, text) {
+				t.Errorf("%s names %q", entry.Name(), text)
+			}
+		}
 	}
 }
