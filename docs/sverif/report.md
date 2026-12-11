@@ -185,7 +185,7 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 |---|---|---|
 | fixture | tests/brendel_bormann.rs, tests/cauchy.rs, tests/cauchy_derivatives.rs, tests/derived.rs, tests/forms.rs, tests/forms_derivatives.rs, tests/formula.rs, tests/kk_table.rs, tests/loader.rs, tests/materials.rs, tests/optical.rs, tests/oscillator.rs, tests/polynomial.rs, tests/polynomial_derivatives.rs, tests/sellmeier.rs, tests/tabulated.rs | none from the crate |
 | literal | tests/optical_units.rs, tests/tauc_lorentz.rs | none from the crate |
-| property | tests/mutants_1_tabulated_brendel_bormann.rs, tests/mutants_2_oscillator_sellmeier.rs, tests/mutants_3_oscillator_polynomial.rs, tests/mutants_4_oscillator_polynomial.rs | none from the crate |
+| property | tests/mutants_1_tabulated_brendel_bormann.rs, tests/mutants_2_oscillator_sellmeier.rs, tests/mutants_3_oscillator_polynomial.rs, tests/mutants_4_oscillator_polynomial.rs, tests/mutants_7_oscillator_polynomial.rs | none from the crate |
 | harness | tests/doc_examples.rs, tests/fixtures.rs, tests/lint_standard.rs, tests/readme_for_users.rs, tests/replay_guard.rs, tests/sverif.rs | none from the crate |
 
 ## Recheck 3 (2026-12-07, base 7fd971e, after MATOPT-SVERIF-FIX-R3-1 to R3-4 and MATOPT-MUTANTS-4)
