@@ -2,3 +2,4 @@ Plan: read the 3 mutant sites, write boundary tests in tests/mutants_8_oscillato
 All 3 mutants equivalent; doc written. Running gate.
 - 2026-12-13T20:35:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
 - 2026-12-13T20:36:51Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
+- 2026-12-13T20:37:51Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
