@@ -1,2 +1,3 @@
 Plan: read the 3 mutant sites, write boundary tests in tests/mutants_8_oscillator_polynomial.rs, doc equivalents.
 All 3 mutants equivalent; doc written. Running gate.
+- 2026-12-13T20:35:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
