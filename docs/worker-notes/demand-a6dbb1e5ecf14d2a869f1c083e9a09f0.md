@@ -6,3 +6,4 @@ All 3 mutants equivalent; doc written. Running gate.
 - 2026-12-13T20:38:52Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
 - 2026-12-13T20:39:52Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
 - 2026-12-13T20:40:52Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
+- 2026-12-13T20:42:23Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/mutants/8-oscillator-polynomial.md, docs/worker-notes/demand-a6dbb1e5ecf14d2a869f1c083e9a09f0.md.
