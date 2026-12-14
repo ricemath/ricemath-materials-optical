@@ -9,3 +9,4 @@ Start: run gate, find the failure (ruff 2 errors likely in python tests), fix it
 - 2026-12-14T09:38:35Z launcher: no commit for 60 s; 639 s elapsed. Files changed so far: docs/worker-notes/demand-9f67fd746ec841eeb018e9fefe2639c6.md, python/tests/test_readme.py.
 - 2026-12-14T09:39:36Z launcher: no commit for 60 s; 701 s elapsed. Files changed so far: docs/worker-notes/demand-9f67fd746ec841eeb018e9fefe2639c6.md, python/tests/test_readme.py.
 - 2026-12-14T09:40:37Z launcher: no commit for 60 s; 762 s elapsed. Files changed so far: docs/worker-notes/demand-9f67fd746ec841eeb018e9fefe2639c6.md, python/tests/test_readme.py.
+Fixed ruff E501/RET504/format in python/tests/test_readme.py; gate green.
