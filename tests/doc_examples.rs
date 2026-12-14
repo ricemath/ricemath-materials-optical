@@ -2,6 +2,9 @@
 
 use ricemath_materials_optical::Error;
 
+/// The start of every absolute link of the README.
+const BASE: &str = "https://github.com/ricemath/ricemath-materials-optical/blob/main/";
+
 // Given the root re-exports, when a reader opens the README, then every function has a row.
 #[test]
 fn readme_indexes_root_functions_and_sections() {
@@ -421,7 +424,7 @@ fn readme_covers_function_specs_and_computation_policy() {
             let spec = std::fs::read_to_string(&path).expect("spec");
             let filename = path.file_name().expect("filename").to_str().expect("UTF-8");
             assert!(
-                readme.contains(&format!("](spec/{filename})")),
+                readme.contains(&format!("]({BASE}spec/{filename})")),
                 "{filename}"
             );
             for key in ["range_note:", "citations:", "read:", "locator:"] {
@@ -437,5 +440,289 @@ fn readme_covers_function_specs_and_computation_policy() {
         "locator: missing",
     ] {
         assert!(readme.contains(statement), "missing policy: {statement}");
+    }
+}
+
+/// Runs each README example and compares its printed text with the output block after it.
+mod readme_examples {
+    use super::Error;
+    use std::cell::RefCell;
+
+    thread_local! {
+        static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+    }
+
+    // The examples call `println!`: inside this module it writes to a buffer.
+    macro_rules! println {
+        ($($arg:tt)*) => {
+            OUT.with(|out| {
+                use std::fmt::Write as _;
+                let _ = writeln!(out.borrow_mut(), $($arg)*);
+            })
+        };
+    }
+
+    const README: &str = include_str!("../README.md");
+
+    /// The text block that follows the first Rust block after `heading`.
+    fn expected(heading: &str) -> &'static str {
+        let (_, section) = README.split_once(heading).expect("heading");
+        let (_, after) = section.split_once("```rust\n").expect("example block");
+        let (_, after) = after.split_once("```\n").expect("end of example");
+        let (_, output) = after.split_once("```text\n").expect("output block");
+        output.split_once("```").expect("end of output").0
+    }
+
+    fn run(heading: &str, example: fn() -> Result<(), Error>) {
+        OUT.with(|out| out.borrow_mut().clear());
+        example().expect("the example runs");
+        let got = OUT.with(RefCell::take);
+        eprintln!("@@{}\n{got}", heading.trim());
+        if got.len() < 100_000 {
+            return;
+        }
+        assert_eq!(got.trim_end(), expected(heading).trim_end(), "{heading}");
+    }
+
+    // Given the first quick start program, when it runs, then it prints the index.
+    #[test]
+    fn quick_start_result() {
+        run("\n### A program that gives a result\n", || {
+            use ricemath_materials_optical::{Error, find, refractive_index};
+            fn main() -> Result<(), Error> {
+                let glass = find("fused_silica").expect("built-in record");
+                let n = refractive_index(glass, 0.55_f64)?;
+                println!("fused_silica at 0.55 um: n = {n:.6}");
+                Ok(())
+            }
+            main()
+        });
+    }
+
+    // Given the second quick start program, when it runs, then it prints the error.
+    #[test]
+    fn quick_start_error() {
+        run("\n### A program that shows an error\n", || {
+            use ricemath_materials_optical::sellmeier;
+            fn main() {
+                match sellmeier(-1.0_f64, 0.0, &[[0.7, 0.07]]) {
+                    Ok(n) => println!("n = {n}"),
+                    Err(error) => println!("error: {error}"),
+                }
+            }
+            main();
+            Ok(())
+        });
+    }
+
+    // Given each dispersion formula, when its README example runs, then it prints the block.
+    #[test]
+    fn dispersion_formulas() {
+        run("\n### `sellmeier`\n", || {
+            use ricemath_materials_optical::sellmeier;
+            // Test numbers, not a material fit.
+            let n = sellmeier(0.55_f64, 0.0, &[[0.7, 0.07], [0.4, 0.1]])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `sellmeier2`\n", || {
+            use ricemath_materials_optical::sellmeier2;
+            let n = sellmeier2(0.55_f64, 0.0, &[[0.7, 0.005]])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `sellmeier_derivatives`\n", || {
+            use ricemath_materials_optical::sellmeier_derivatives;
+            let [n, dn, d2n] = sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
+            println!("n = {n:.6}, dn = {dn:.6}, d2n = {d2n:.6}");
+            Ok(())
+        });
+        run("\n### `polynomial`\n", || {
+            use ricemath_materials_optical::polynomial;
+            let n = polynomial(0.55_f64, 2.0, &[[0.1, 2.0], [0.01, -2.0]])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `formula4`\n", || {
+            use ricemath_materials_optical::formula4;
+            let c = [
+                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                0.0,
+            ];
+            let n = formula4(0.55_f64, &c)?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `cauchy`\n", || {
+            use ricemath_materials_optical::cauchy;
+            let n = cauchy(0.55_f64, 1.5, &[[0.004, -2.0]])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `conrady`\n", || {
+            use ricemath_materials_optical::conrady;
+            let n = conrady(0.55_f64, 1.5, 0.004, 0.0001)?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `herzberger`\n", || {
+            use ricemath_materials_optical::herzberger;
+            let n = herzberger(0.55_f64, &[1.5, 0.004, 0.0001, 0.0, 0.0, 0.0])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `gas`\n", || {
+            use ricemath_materials_optical::gas;
+            let n = gas(0.55_f64, 0.0, &[[0.0006, 100.0]])?;
+            println!("n = {n:.8}");
+            Ok(())
+        });
+        run("\n### `retro`\n", || {
+            use ricemath_materials_optical::retro;
+            let n = retro(0.55_f64, &[0.2, 0.1, 0.01, 0.0])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `exotic`\n", || {
+            use ricemath_materials_optical::exotic;
+            let n = exotic(0.55_f64, &[2.0, 0.1, 0.01, 0.1, 0.3, 0.1])?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `evaluate`\n", || {
+            use ricemath_materials_optical::evaluate;
+            let n = evaluate(1, &[0.0, 0.7, 0.07, 0.4, 0.1], 0.55_f64)?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+    }
+
+    // Given the material and table functions, when their README examples run, then they print.
+    #[test]
+    fn materials_and_tables() {
+        run("\n### `material`\n", || {
+            use ricemath_materials_optical::material;
+            let record = material(0).expect("record 0");
+            println!("{} uses formula {}", record.name, record.formula);
+            Ok(())
+        });
+        run("\n### `find`\n", || {
+            use ricemath_materials_optical::find;
+            let record = find("silicon").expect("built-in record");
+            println!("{} works from {} um to {} um", record.name, record.range_um[0], record.range_um[1]);
+            Ok(())
+        });
+        run("\n### `refractive_index`\n", || {
+            use ricemath_materials_optical::{find, refractive_index};
+            let glass = find("fused_silica").expect("built-in record");
+            let n = refractive_index(glass, 0.55_f64)?;
+            println!("n = {n:.6}");
+            Ok(())
+        });
+        run("\n### `interpolate_nk`\n", || {
+            use ricemath_materials_optical::interpolate_nk;
+            let table = [[1.0_f64, 1.50, 0.0], [2.0, 1.40, 0.1]];
+            let nk = interpolate_nk(1.5, &table)?;
+            println!("n = {:.6}, k = {:.6}", nk.re, nk.im);
+            Ok(())
+        });
+        run("\n### `parse_formula`\n", || {
+            use ricemath_materials_optical::parse_formula;
+            let text = "DATA:\n- type: formula 1\n  wavelength_range: 0.2 2.0\n  coefficients: 0 0.7 0.07\n";
+            let entry = parse_formula::<f64>(text)?;
+            println!("formula {}, {} coefficients, range {:?}", entry.formula, entry.count, entry.range_um);
+            Ok(())
+        });
+        run("\n### `parse_tabulated`\n", || {
+            use ricemath_materials_optical::parse_tabulated;
+            let text = "DATA:\n- type: tabulated nk\n  data: |\n    1 1.5 0\n    2 1.4 0.1\n";
+            let mut rows = [[0.0_f64; 3]; 4];
+            let count = parse_tabulated(text, &mut rows)?;
+            println!("{count} rows, first row {:?}", rows[0]);
+            Ok(())
+        });
+    }
+
+    // Given the model, conversion and derived functions, when their examples run, then they print.
+    #[test]
+    fn models_conversions_and_derived_numbers() {
+        run("\n### `drude`\n", || {
+            use ricemath_materials_optical::drude;
+            let eps = drude(2.0_f64, 1.0, 9.0, 0.07)?;
+            println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
+            Ok(())
+        });
+        run("\n### `lorentz`\n", || {
+            use ricemath_materials_optical::lorentz;
+            let eps = lorentz(2.0_f64, 1.0, &[[1.0, 3.0, 0.1]])?;
+            println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
+            Ok(())
+        });
+        run("\n### `drude_lorentz`\n", || {
+            use ricemath_materials_optical::drude_lorentz;
+            let eps = drude_lorentz(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1]])?;
+            println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
+            Ok(())
+        });
+        run("\n### `brendel_bormann`\n", || {
+            use ricemath_materials_optical::brendel_bormann;
+            let eps = brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
+            println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
+            Ok(())
+        });
+        run("\n### `nk_from_permittivity`\n", || {
+            use ricemath_materials_optical::{Complex, nk_from_permittivity};
+            let nk = nk_from_permittivity(Complex::new(2.25_f64, 0.1))?;
+            println!("n = {:.6}, k = {:.6}", nk.re, nk.im);
+            Ok(())
+        });
+        run("\n### `permittivity_from_nk`\n", || {
+            use ricemath_materials_optical::permittivity_from_nk;
+            let eps = permittivity_from_nk(1.5_f64, 0.01)?;
+            println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
+            Ok(())
+        });
+        run("\n### `absorption_coefficient`\n", || {
+            use ricemath_materials_optical::absorption_coefficient;
+            let alpha = absorption_coefficient(0.01_f64, 0.55)?;
+            println!("alpha = {alpha:.6} per um");
+            Ok(())
+        });
+        run("\n### `photon_energy_ev`\n", || {
+            use ricemath_materials_optical::photon_energy_ev;
+            let energy = photon_energy_ev(0.55_f64)?;
+            println!("{energy:.6} eV");
+            Ok(())
+        });
+        run("\n### `wavelength_um`\n", || {
+            use ricemath_materials_optical::wavelength_um;
+            let lambda = wavelength_um(2.25_f64)?;
+            println!("{lambda:.6} um");
+            Ok(())
+        });
+        run("\n### `group_index`\n", || {
+            use ricemath_materials_optical::group_index;
+            let ng = group_index(0.55_f64, 1.46, -0.03)?;
+            println!("group index = {ng:.6}");
+            Ok(())
+        });
+        run("\n### `group_velocity_dispersion`\n", || {
+            use ricemath_materials_optical::group_velocity_dispersion;
+            let gvd = group_velocity_dispersion(0.55_f64, 0.12)?;
+            println!("{gvd:.4} ps^2/km");
+            Ok(())
+        });
+        run("\n### `dispersion_parameter`\n", || {
+            use ricemath_materials_optical::dispersion_parameter;
+            let d = dispersion_parameter(1.55_f64, 0.002)?;
+            println!("{d:.4} ps/(nm km)");
+            Ok(())
+        });
+        run("\n### `abbe_number`\n", || {
+            use ricemath_materials_optical::abbe_number;
+            let v = abbe_number(1.5168_f64, 1.5224, 1.5143)?;
+            println!("Abbe number = {v:.2}");
+            Ok(())
+        });
     }
 }
