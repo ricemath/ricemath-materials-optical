@@ -1,0 +1,104 @@
+# CPAN distribution of Math::RiceMath::MaterialsOptical (perl/).
+# The test job builds the C library, builds the CPAN tarball, unpacks it outside the repository
+# and tests it against the library. The test job runs on every trigger, and it never uploads.
+# The publish job runs only on a push of a v* or perl-v* tag. It checks MetaCPAN for the version,
+# skips the upload when the release exists, and uploads with CPAN::Uploader from the environment cpan.
+# A manual run (workflow_dispatch) tests only.
+name: cpan
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test the CPAN tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-materials-optical-capi
+
+      - name: Install Perl modules for the tests
+        run: cpanm --notest FFI::Platypus Test2::V0
+
+      - name: Build the CPAN tarball
+        working-directory: perl
+        run: perl Makefile.PL && make distcheck && make dist
+
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_MATOPTICAL_LIB: ${{ github.workspace }}/target/release/libricemath_materials_optical_capi.so
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "${RUNNER_TEMP}/cpan-XXXXXX")"
+          tar -xzf perl/Math-RiceMath-MaterialsOptical-*.tar.gz -C "$work"
+          cd "$work"/Math-RiceMath-MaterialsOptical-*
+          perl Makefile.PL && make test
+
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-MaterialsOptical-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+
+      - name: Check the tag version against the tarball
+        env:
+          TAG_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_ver="${TAG_REF#perl-}"
+          tag_ver="${tag_ver#v}"
+          files=(Math-RiceMath-MaterialsOptical-*.tar.gz)
+          tarball="${files[0]}"
+          tar_ver="${tarball#Math-RiceMath-MaterialsOptical-}"
+          tar_ver="${tar_ver%.tar.gz}"
+          if [ "$tag_ver" != "$tar_ver" ]; then
+            echo "tag version $tag_ver differs from tarball version $tar_ver" >&2
+            exit 1
+          fi
+          echo "VERSION=$tar_ver" >> "$GITHUB_ENV"
+
+      - name: Skip when MetaCPAN already has this release
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-MaterialsOptical-${VERSION}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = "200" ]; then
+            echo "MetaCPAN already has Math-RiceMath-MaterialsOptical-${VERSION}; nothing to upload."
+            echo "SKIP_UPLOAD=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install CPAN::Uploader
+        if: env.SKIP_UPLOAD != '1'
+        run: cpanm --notest CPAN::Uploader
+
+      - name: Upload to CPAN
+        if: env.SKIP_UPLOAD != '1'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          files=(Math-RiceMath-MaterialsOptical-*.tar.gz)
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "${files[0]}"
