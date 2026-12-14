@@ -1,9 +1,5 @@
 # CPAN distribution of Math::RiceMath::MaterialsOptical (perl/).
-# The test job builds the C library, builds the CPAN tarball, unpacks it outside the repository
-# and tests it against the library. The test job runs on every trigger, and it never uploads.
-# The publish job runs only on a push of a v* or perl-v* tag. It checks MetaCPAN for the version,
-# skips the upload when the release exists, and uploads with CPAN::Uploader from the environment cpan.
-# A manual run (workflow_dispatch) tests only.
+# Tests the unpacked tarball on every trigger. Only matching tag pushes can publish.
 name: cpan
 
 on:
