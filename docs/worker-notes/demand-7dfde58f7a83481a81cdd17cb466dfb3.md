@@ -1,2 +1,3 @@
 Plan: restructure README.md per task (sections, per-function docs), update tests/readme_for_users.rs and doc_examples.rs, PROVENANCE.md.
 New test passes; running gate.
+- 2026-12-14T09:28:55Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-7dfde58f7a83481a81cdd17cb466dfb3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
