@@ -347,8 +347,9 @@ function runSetup(t, text = setupSource, locks = lockfiles.stdout) {
   writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s" "$TEST_LOCKFILES"\n', { mode: 0o755 });
   symlinkSync('/bin/dirname', join(root, 'bin/dirname'));
   symlinkSync('/usr/bin/nice', join(root, 'bin/nice'));
+  symlinkSync('/usr/bin/mktemp', join(root, 'bin/mktemp'));
   const result = spawnSync('/bin/bash', [script], {
-    env: { HOME: root, PATH: join(root, 'bin'), TEST_LOCKFILES: locks },
+    env: { HOME: root, PATH: join(root, 'bin'), TEST_LOCKFILES: locks, GITHUB_PATH: join(root, 'github-path') },
     encoding: 'utf8', timeout: 5000,
   });
   assert.ifError(result.error);
