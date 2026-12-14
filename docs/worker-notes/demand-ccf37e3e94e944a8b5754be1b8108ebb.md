@@ -8,3 +8,4 @@ The full gate passed prerequisite, fixture, metadata, and Rust lint checks; it i
 Gate Rust tests and C examples passed. Packaging now uses the existing checked-command helper and core Archive::Tar, with no new dependency or duplicate harness.
 Gate stopped at staticcheck's read-only external cache. Rerun with writable XDG cache and runtime paths; complete MIT, Apache, and NOTICE text inclusion was verified.
 Reused the exported FFI library_path helper in smoke tests and kept all filename, discovery-priority, error, metadata, and live-call assertions.
+Writable caches resolved staticcheck. Go subprocess builds then failed on VCS metadata access; rerun with GOFLAGS=-buildvcs=false, leaving repository checks intact.
