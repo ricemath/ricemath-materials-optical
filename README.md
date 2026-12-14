@@ -309,8 +309,7 @@ pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 ```rust
 use ricemath_materials_optical::formula4;
 let c = [
-    2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-    0.0,
+    2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
 ];
 let n = formula4(0.55_f64, &c)?;
 println!("n = {n:.6}");
@@ -638,7 +637,10 @@ pub fn find(name: &str) -> Option<&'static Material>
 ```rust
 use ricemath_materials_optical::find;
 let record = find("silicon").expect("built-in record");
-println!("{} works from {} um to {} um", record.name, record.range_um[0], record.range_um[1]);
+println!(
+    "{} works from {} um to {} um",
+    record.name, record.range_um[0], record.range_um[1]
+);
 ```
 
 ```text
@@ -750,7 +752,10 @@ pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error>
 use ricemath_materials_optical::parse_formula;
 let text = "DATA:\n- type: formula 1\n  wavelength_range: 0.2 2.0\n  coefficients: 0 0.7 0.07\n";
 let entry = parse_formula::<f64>(text)?;
-println!("formula {}, {} coefficients, range {:?}", entry.formula, entry.count, entry.range_um);
+println!(
+    "formula {}, {} coefficients, range {:?}",
+    entry.formula, entry.count, entry.range_um
+);
 ```
 
 ```text

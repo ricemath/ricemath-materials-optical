@@ -25,7 +25,10 @@ fn readme_indexes_root_functions_and_sections() {
         if let Some((_, names)) = statement.split_once("::{") {
             for name in names.trim_end_matches('}').split(',').map(str::trim) {
                 if name.starts_with(char::is_lowercase) {
-                    assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
+                    assert!(
+                        readme.contains(&format!("| [`{name}`](#{name}) |")),
+                        "{name}"
+                    );
                     assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
                 }
             }
@@ -556,8 +559,7 @@ mod readme_examples {
         run("\n### `formula4`\n", || {
             use ricemath_materials_optical::formula4;
             let c = [
-                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                0.0,
+                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
             ];
             let n = formula4(0.55_f64, &c)?;
             println!("n = {n:.6}");
@@ -619,7 +621,10 @@ mod readme_examples {
         run("\n### `find`\n", || {
             use ricemath_materials_optical::find;
             let record = find("silicon").expect("built-in record");
-            println!("{} works from {} um to {} um", record.name, record.range_um[0], record.range_um[1]);
+            println!(
+                "{} works from {} um to {} um",
+                record.name, record.range_um[0], record.range_um[1]
+            );
             Ok(())
         });
         run("\n### `refractive_index`\n", || {
@@ -640,7 +645,10 @@ mod readme_examples {
             use ricemath_materials_optical::parse_formula;
             let text = "DATA:\n- type: formula 1\n  wavelength_range: 0.2 2.0\n  coefficients: 0 0.7 0.07\n";
             let entry = parse_formula::<f64>(text)?;
-            println!("formula {}, {} coefficients, range {:?}", entry.formula, entry.count, entry.range_um);
+            println!(
+                "formula {}, {} coefficients, range {:?}",
+                entry.formula, entry.count, entry.range_um
+            );
             Ok(())
         });
         run("\n### `parse_tabulated`\n", || {

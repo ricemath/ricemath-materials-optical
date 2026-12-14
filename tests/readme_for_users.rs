@@ -25,8 +25,13 @@ fn first_line_is_the_crate_name() {
 fn introduction_describes_the_calculation() {
     let mut paragraphs = README.split("\n\n");
     let languages = paragraphs.nth(1).expect("the Languages line");
-    assert!(languages.starts_with("**Languages:** [Rust]("), "{languages}");
-    let intro = paragraphs.next().expect("a paragraph after the Languages line");
+    assert!(
+        languages.starts_with("**Languages:** [Rust]("),
+        "{languages}"
+    );
+    let intro = paragraphs
+        .next()
+        .expect("a paragraph after the Languages line");
     assert!(
         heading_at("## Install").expect("## Install") > README.find(intro).expect("intro"),
         "the description must come before Install"

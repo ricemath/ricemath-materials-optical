@@ -24,3 +24,20 @@ Smith's complex division and the line grammar of the reader. No upstream code is
 Statement: the authors did not read, translate or run the source or tests of any optics library while
 writing this repository. Nothing was downloaded. The material coefficients were typed from memory and
 carry the check item of `PLAN.md`, section "Data".
+
+## Citations of the specifications
+
+The README of the crate gives the sources in plain words. This table gives the detail.
+The column Read tells if a person read the source text. `none` means that nobody read it.
+Each specification file in `spec/` records `read: none` and `locator: missing` for its citations.
+
+| Source | Specification file | Read |
+|---|---|---|
+| Refractiveindex.info database documentation, formulas 1 to 9 (CC0 1.0), and the dispersion formula of W. Sellmeier | `spec/sellmeier.yaml` | none |
+| Cauchy, Conrady and Herzberger textbook forms | `spec/cauchy.yaml` | none |
+| The Drude-Lorentz form of Rakic, Djurisic, Elazar and Majewski | `spec/oscillator.yaml` | none |
+| The Gaussian-broadened model of Brendel and Bormann | `spec/brendel_bormann.yaml` | none |
+| Weideman (a possible method for the Faddeeva function) | `spec/brendel_bormann.yaml` | none |
+| Database citation of M. N. Polyanskiy and the papers of the 13 built-in records (Malitson; Malitson and Dodge; Dodge; Connolly et al.; Salzberg and Villa; Peter; Zelmon et al.; Ciddor; Peck and Reeder) | `NOTICE`, `spec/material_table.yaml` | none |
+| SI defining constants for the conversions | `spec/optical.yaml` | none |
+| mpmath, NumPy and SciPy (the oracle packages) | this file | documentation only |
