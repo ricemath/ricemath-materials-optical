@@ -23,7 +23,7 @@ else
 fi
 step "Ada: gnatcheck"
 if ada_tool_available gprbuild && ada_tool_available gnatcheck; then
-  nice -n 10 gnatcheck -P ada/ricemath_materials_optical.gpr -U -rules -from=ada/gnatcheck.rules
+  nice -n 10 gnatcheck -o="$ADA_BUILD_ROOT/gnatcheck.out" -P ada/ricemath_materials_optical.gpr -U -rules -from=ada/gnatcheck.rules
 else
   echo "SKIPPED: gnatcheck"
 fi
