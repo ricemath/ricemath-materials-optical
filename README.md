@@ -1444,73 +1444,45 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ## Batch functions
 
-Each lane holds the scalar bits or error, for f32 and f64. A bad lane lets later lanes finish.
-Slices must have equal lengths. A length error writes nothing. Chunks have at most 64 lanes.
+For f32 and f64, each output lane holds the scalar bits or error. A bad lane lets later lanes finish.
+All slices must have equal lengths. `BatchError` gives the wrong slice name and expected and actual lengths; it writes nothing.
+Each function calls the scalar once per lane, in chunks of at most 64. Scalar units and input rules apply.
 
 ### `absorption_coefficient_batch`
 
 - **In plain words:** Calculates absorption for slices of extinction and wavelength.
 
 - **Call:** `absorption_coefficient_batch(&k, &lambda, &mut out)`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k, lambda` | `&[T]` | scalar unit | Extinction and wavelength | Scalar units and rules |
-| `out` | `&mut [Result<T, Error>]` | scalar unit | Lane results | Same length as inputs |
-
-- **Result:** Absorption per wavelength unit.
-- **Errors:** `BatchError` gives the wrong slice name and its expected and actual lengths. Each lane holds its scalar error.
+- **Inputs:** `k` and `lambda` are `&[T]`; `out` is `&mut [Result<T, Error>]` of the same length.
+- **Result:** Absorption per wavelength unit. **Errors:** Length faults or scalar lane errors.
 - **Example:** `let mut out = [Ok(0.0_f64)]; absorption_coefficient_batch(&[0.0], &[1.0], &mut out).unwrap();`
-- **Method:** Calls the scalar once per lane.
+- **Method:** Calls `absorption_coefficient` per lane.
 
 ### `photon_energy_ev_batch`
 
 - **In plain words:** Converts a wavelength slice in um to photon energies in eV.
 
 - **Call:** `photon_energy_ev_batch(&lambda_um, &mut out)`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda_um` | `&[T]` | scalar unit | Wavelengths | um; finite and positive |
-| `out` | `&mut [Result<T, Error>]` | scalar unit | Lane results | Same length as inputs |
-
-- **Result:** Energy in eV.
-- **Errors:** `BatchError` gives the wrong slice name and its expected and actual lengths. Each lane holds its scalar error.
+- **Inputs:** `lambda_um` is `&[T]` in um; `out` is `&mut [Result<T, Error>]` of the same length.
+- **Result:** Energy in eV. **Errors:** Length faults or scalar lane errors.
 - **Example:** `let mut out = [Ok(0.0_f64)]; photon_energy_ev_batch(&[1.0], &mut out).unwrap();`
-- **Method:** Calls the scalar once per lane.
+- **Method:** Calls `photon_energy_ev` per lane.
 
 ### `wavelength_um_batch`
 
 - **In plain words:** Converts a photon energy slice in eV to wavelengths in um.
 
 - **Call:** `wavelength_um_batch(&energy_ev, &mut out)`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `energy_ev` | `&[T]` | scalar unit | Photon energies | eV; finite and positive |
-| `out` | `&mut [Result<T, Error>]` | scalar unit | Lane results | Same length as inputs |
-
-- **Result:** Wavelength in um.
-- **Errors:** `BatchError` gives the wrong slice name and its expected and actual lengths. Each lane holds its scalar error.
+- **Inputs:** `energy_ev` is `&[T]` in eV; `out` is `&mut [Result<T, Error>]` of the same length.
+- **Result:** Wavelength in um. **Errors:** Length faults or scalar lane errors.
 - **Example:** `let mut out = [Ok(0.0_f32)]; wavelength_um_batch(&[2.0], &mut out).unwrap();`
-- **Method:** Calls the scalar once per lane.
+- **Method:** Calls `wavelength_um` per lane.
 
 ### `batch_kernel`
 
 - **In plain words:** Gives the active batch kernel name.
 
-- **Call:** `batch_kernel()`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| None | none | none | No arguments | none |
-
-- **Result:** The text `scalar`.
-- **Errors:** None.
+- **Call:** `batch_kernel()`. **Inputs:** None. **Result:** The text `scalar`. **Errors:** None.
 - **Example:** `assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");`
 - **Method:** Returns a fixed name.
 
