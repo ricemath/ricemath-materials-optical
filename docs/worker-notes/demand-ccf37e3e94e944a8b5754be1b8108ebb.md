@@ -14,3 +14,4 @@ Perlcritic, perltidy, podchecker and shell syntax checks pass. Focused archive t
 Gate monitoring: standalone and bare-install Perl checks passed; full project gate status checked while awaiting completion.
 Gate monitoring: standalone and bare-install Perl checks passed; full project gate status checked while awaiting completion.
 Full gate passed Rust tests and documentation, then Go staticcheck failed because its default cache is read-only. Rerunning with writable temporary cache environment variables; no repository settings changed.
+Full gate rerun monitored with writable temporary lint caches; focused and standalone Perl checks remain green.
