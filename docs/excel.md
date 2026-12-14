@@ -1616,9 +1616,8 @@ show("=MATOPTICAL.GROUP_INDEX(1,1.5,-0.1)", (): Cell => f.group_index(1, 1.5, -0
 show("=MATOPTICAL.DRUDE(1,1,2,0.1)", (): Cell => f.drude(1, 1, 2, 0.1));
 show("=MATOPTICAL.PHOTON_ENERGY_EV(0)", (): Cell => f.photon_energy_ev(0));
 show("=MATOPTICAL.HERZBERGER(2,{1})", (): Cell => f.herzberger(2, [[1]]));
-```
+``` The batch functions are in the Rust library only.
 
-The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

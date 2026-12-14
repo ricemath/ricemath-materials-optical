@@ -1819,9 +1819,8 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 - The package documentation is at https://pkg.go.dev/ricemath.com/materials-optical. The maintainer notes are in [docs/go.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/go.md).
 - The Go tests replay the fixture rows of the repository in `float64` and `float32`. `go/readme_pages_test.go` builds and runs each example of this page and compares its output with the text block after it.
 - For the document checks, run `go test -race -run 'Example|Docs|Readme' -v ./...` in the folder `go/`.
-- The complete check is `tools/gate.sh` in the root of the repository.
+- The complete check is `tools/gate.sh` in the root of the repository. The batch functions are in the Rust library only.
 
-The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

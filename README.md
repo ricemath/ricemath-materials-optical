@@ -1444,9 +1444,7 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ## Batch functions
 
-For f32 and f64, each output lane holds the scalar bits or error. A bad lane lets later lanes finish.
-All slices must have equal lengths. `BatchError` gives the wrong slice name and expected and actual lengths; it writes nothing.
-Each function calls the scalar once per lane, in chunks of at most 64. Scalar units and input rules apply.
+For f32 and f64, each lane holds the scalar bits or error. All slices must have equal lengths. A length fault writes nothing. The functions call the scalar per lane in chunks of at most 64; scalar units and rules apply.
 
 ### `absorption_coefficient_batch`
 
@@ -1461,8 +1459,8 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 
 - **Result:** Absorption per wavelength unit.
 - **Errors:** Length faults or scalar lane errors.
+- **Method:** Call the scalar per lane.
 - **Example:** `let mut out = [Ok(0.0_f64)]; absorption_coefficient_batch(&[0.0], &[1.0], &mut out).unwrap();`
-- **Method:** Calls `absorption_coefficient` per lane.
 
 ### `photon_energy_ev_batch`
 
@@ -1477,8 +1475,8 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 
 - **Result:** Energy in eV.
 - **Errors:** Length faults or scalar lane errors.
+- **Method:** Call the scalar per lane.
 - **Example:** `let mut out = [Ok(0.0_f64)]; photon_energy_ev_batch(&[1.0], &mut out).unwrap();`
-- **Method:** Calls `photon_energy_ev` per lane.
 
 ### `wavelength_um_batch`
 
@@ -1493,13 +1491,14 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 
 - **Result:** Wavelength in um.
 - **Errors:** Length faults or scalar lane errors.
+- **Method:** Call the scalar per lane.
 - **Example:** `let mut out = [Ok(0.0_f32)]; wavelength_um_batch(&[2.0], &mut out).unwrap();`
-- **Method:** Calls `wavelength_um` per lane.
 
 ### `batch_kernel`
 
 - **In plain words:** Gives the active batch kernel name.
 
+- **Method:** Returns a fixed name.
 - **Call:** `batch_kernel()`.
 - **Inputs:** None.
 
@@ -1510,7 +1509,6 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 - **Result:** The text `scalar`.
 - **Errors:** None.
 - **Example:** `assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");`
-- **Method:** Returns a fixed name.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

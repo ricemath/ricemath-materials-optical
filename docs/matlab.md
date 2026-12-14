@@ -1534,9 +1534,8 @@ Run `nice -n 10 tools/gate.sh` from the repository root. It checks generation wi
 
 `test_docs.m` checks API coverage, script text and output, including a changed-output diagnostic naming the line. `test_pkg.m` builds, installs and loads the tarball with temporary prefixes and a package list, checks wrapper/MEX paths, then uninstalls and restores state with `onCleanup`. The new tests run in under one minute and write no package state into the checkout.
 
-Full replay needs `RICEMATH_MATERIALS_OPTICAL_RESULTS` pointing to the gate's generated native results. MATLAB lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The example and builder need none.
+Full replay needs `RICEMATH_MATERIALS_OPTICAL_RESULTS` pointing to the gate's generated native results. MATLAB lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The example and builder need none. The batch functions are in the Rust library only.
 
-The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

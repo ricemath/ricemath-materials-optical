@@ -1456,9 +1456,8 @@ This part is for people who build or check the package.
 - The module has no imports. The replay test checks this.
 - The test `wasm/tests/replay.mjs` replays the native fixture results through the wrapper and compares every bit and every error field.
 - The test `wasm/tests/readme.mjs` runs each example of this page and compares its output with the block after it.
-- The full text is in the [WebAssembly document](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/wasm.md).
+- The full text is in the [WebAssembly document](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/wasm.md). The batch functions are in the Rust library only.
 
-The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

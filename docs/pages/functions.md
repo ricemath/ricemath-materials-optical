@@ -530,9 +530,7 @@ These functions give numbers that describe how the index changes with the colour
 
 ## Batch functions
 
-All slices must have the same length. A length error writes nothing.
-Each output lane has the scalar bits or error, in the scalar units.
-A bad lane lets later lanes finish. See the Rust API for calls and examples.
+All slices must have the same length. A length error writes nothing. Each lane holds the scalar bits or error, in scalar units. A bad lane lets later lanes finish. See the Rust API for calls and examples.
 
 ### absorption_coefficient_batch
 

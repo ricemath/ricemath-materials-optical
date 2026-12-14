@@ -1435,9 +1435,8 @@ prove -I perl/lib -r perl/t
 - `21-dist.t` copies the distribution into a temporary directory outside the checkout, runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks the tarball. It skips with a reason if `make` is missing. Its packaging commands have a total 50-second timeout.
 - The replay tests compare the Perl results and errors with the Rust core. They need the generated results file; the gate supplies it.
 
-The gate ends with `GATE GREEN` on success.
+The gate ends with `GATE GREEN` on success. The batch functions are in the Rust library only.
 
-The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---
