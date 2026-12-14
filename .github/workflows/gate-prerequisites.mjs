@@ -342,7 +342,7 @@ function runSetup(t, text = setupSource, locks = lockfiles.stdout) {
   const script = join(root, '.github/workflows/gate-setup.sh');
   writeFileSync(script, text);
   for (const tool of ['sudo', 'npm', 'python3', 'rustup', 'go', 'cargo']) {
-    writeFileSync(join(root, 'bin', tool), `#!/bin/bash\nprintf '%s\\n' '${tool}'" $*"\n`, { mode: 0o755 });
+    writeFileSync(join(root, 'bin', tool), `#!/bin/bash\nprintf '%s\\0' '${tool}' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
   }
   writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s" "$TEST_LOCKFILES"\n', { mode: 0o755 });
   symlinkSync('/bin/dirname', join(root, 'bin/dirname'));
@@ -354,7 +354,7 @@ function runSetup(t, text = setupSource, locks = lockfiles.stdout) {
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  return result.stdout.trim().split('\n').map(line => line.split(/\s+/));
+  return result.stdout.trim().split('\n').map(line => line.split('\0').filter(Boolean));
 }
 
 test('Given all repository lockfiles, when setup runs, then every manifest is fetched locked', t => {
@@ -396,7 +396,12 @@ const goTools = {
 };
 
 function validateSetup(calls, gateText = source) {
-  const installed = (command, token) => calls.some(args => args[0] === command && args.includes(token));
+  const installed = (command, token) => calls.some(args => {
+    if (args[0] !== command || !args.includes(token)) return false;
+    if (command === 'rustup') return args[1] === 'target' && args[2] === 'add';
+    if (command === 'sudo') return args[1] === 'apt-get' && args.includes('install');
+    return args.includes('install');
+  });
   const required = new Set([
     ...[...gateText.matchAll(/for tool in ([^;]+); do/g)].flatMap(match => match[1].split(/\s+/)),
     ...[...gateText.matchAll(/command -v ([\w+.-]+)/g)].map(match => match[1]),
@@ -469,4 +474,28 @@ test('Given setup and gate scripts, when syntax is checked, then Bash and Node a
   const result = spawnSync(process.execPath, ['--check', fileURLToPath(import.meta.url)], { encoding: 'utf8', timeout: 5000 });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
+});
+
+for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
+  test(`Given ${target} removed from setup, when coverage runs, then it names the target`, t => {
+    assert.throws(() => validateSetup(runSetup(t, setupSource.replaceAll(target, 'removed-target'))),
+      error => error.message.includes(target));
+  });
+}
+
+test('Given a failed cargo fetch, when setup runs, then it stops at that manifest', t => {
+  const root = sandbox(t);
+  const script = join(root, 'setup.sh');
+  const at = setupSource.indexOf('while IFS= read -r lockfile; do');
+  assert.ok(at > 0);
+  writeFileSync(script, `set -euo pipefail\n${setupSource.slice(at)}`);
+  writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s\\n" Cargo.lock python/pyo3/Cargo.lock\n', { mode: 0o755 });
+  writeFileSync(join(root, 'bin/cargo'), '#!/bin/bash\nprintf "%s\\n" "$*"\nexit 42\n', { mode: 0o755 });
+  const result = spawnSync('/bin/bash', [script], {
+    env: { PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 42, result.stdout + result.stderr);
+  assert.match(result.stdout, /fetch --locked --manifest-path Cargo.toml/);
+  assert.doesNotMatch(result.stdout, /python\/pyo3/);
 });
