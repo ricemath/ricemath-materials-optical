@@ -1398,7 +1398,6 @@ Regenerate it with `python3 -I tools/gen_capi.py`; check it without writing with
 The library has no formulas of its own. It is a thin C boundary around the Rust crate. The gate checks the exported symbols against the header, compiles the header as C99 and as C++11, runs the example with the static and the shared library, and runs a test that compares each page example with its printed result.
 
 The batch functions are in the Rust library only.
-
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

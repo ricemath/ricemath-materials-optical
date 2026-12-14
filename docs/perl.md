@@ -1438,7 +1438,6 @@ prove -I perl/lib -r perl/t
 The gate ends with `GATE GREEN` on success.
 
 The batch functions are in the Rust library only.
-
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

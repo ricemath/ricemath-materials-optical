@@ -1459,7 +1459,6 @@ This part is for people who build or check the package.
 - The full text is in the [WebAssembly document](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/wasm.md).
 
 The batch functions are in the Rust library only.
-
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

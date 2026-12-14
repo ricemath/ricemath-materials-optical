@@ -1822,7 +1822,6 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 - The complete check is `tools/gate.sh` in the root of the repository.
 
 The batch functions are in the Rust library only.
-
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

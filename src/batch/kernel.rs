@@ -7,11 +7,7 @@ pub(super) fn unary<T: Float>(
     out: &mut [Result<T, Error>],
     scalar: impl Fn(T) -> Result<T, Error>,
 ) {
-    for (input, out) in input.chunks(64).zip(out.chunks_mut(64)) {
-        for (&value, slot) in input.iter().zip(out) {
-            *slot = scalar(value);
-        }
-    }
+    binary(input, input, out, |value, _| scalar(value));
 }
 
 pub(super) fn binary<T: Float>(

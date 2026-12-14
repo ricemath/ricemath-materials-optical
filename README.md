@@ -1444,31 +1444,28 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ## Batch functions
 
-All batch functions use caller-owned output slices of `Result<T, Error>`.
-Each lane has the scalar result bits or error, for f32 and f64.
-All slices must have the same length. A `BatchError` gives the name, expected
-length and actual length of a wrong slice. A length error writes nothing.
-A lane error lets other lanes finish. Chunks have at most 64 lanes.
+Each output lane holds the scalar bits or error, for f32 and f64.
+All slices must have the same length. `BatchError` gives the argument name
+and expected and actual lengths. A length error writes nothing.
+A bad lane lets later lanes finish. Chunks have at most 64 lanes.
 
 ### `absorption_coefficient_batch`
 
 **In plain words:** Calculates absorption for slices of extinction and wavelength.
 
-Call `absorption_coefficient_batch(&k, &lambda, &mut out)`.
-The inputs use the units and rules of `absorption_coefficient`.
+Call `absorption_coefficient_batch(&k, &lambda, &mut out)` with scalar units and rules.
 
 ### `photon_energy_ev_batch`
 
 **In plain words:** Converts a wavelength slice in um to photon energies in eV.
 
-Call `photon_energy_ev_batch(&lambda_um, &mut out)`.
+Call `photon_energy_ev_batch(&lambda_um, &mut out)` with finite, positive inputs.
 
 ### `wavelength_um_batch`
 
 **In plain words:** Converts a photon energy slice in eV to wavelengths in um.
 
-Call `wavelength_um_batch(&energy_ev, &mut out)`.
-Both conversions require finite, positive inputs.
+Call `wavelength_um_batch(&energy_ev, &mut out)` with finite, positive inputs.
 For example, `let mut out = [Ok(0.0_f64)];` followed by
 `wavelength_um_batch(&[2.0], &mut out).unwrap();` fills one lane.
 

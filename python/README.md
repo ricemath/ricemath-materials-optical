@@ -1982,7 +1982,6 @@ Newest first. The [full list](https://github.com/ricemath/ricemath-materials-opt
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-materials-optical/issues).
 
 The batch functions are in the Rust library only.
-
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
 
 ---

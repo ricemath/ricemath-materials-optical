@@ -1,8 +1,5 @@
 //! Slice conversions with scalar lane results and no allocation.
-//!
-//! All inputs and the output must have the length of the first input.
-//! Lengths are checked before any write. A bad lane does not stop later lanes.
-//! The scalar function defines the units, input rules and exact result bits.
+//! Lengths are checked before any write; a bad lane does not stop later lanes.
 
 mod kernel;
 
@@ -45,9 +42,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 }
 
 /// The active batch kernel: `"scalar"`.
-///
 /// # Usage
-/// Use to report which kernel runs the batch functions.
+/// Report the active kernel.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");
@@ -58,11 +54,9 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
-
 /// Convert each wavelength in um to photon energy in eV.
-///
 /// # Usage
-/// Supply one output slot per wavelength. Each slot receives the scalar result.
+/// Supply one output slot per wavelength.
 /// # Errors
 /// Returns [`BatchError`] for a wrong output length, before any write.
 /// Lane errors are those of [`optical::photon_energy_ev`].
@@ -86,9 +80,8 @@ pub fn photon_energy_ev_batch<T: Float>(
 }
 
 /// Convert each photon energy in eV to wavelength in um.
-///
 /// # Usage
-/// Supply one output slot per energy. Each slot receives the scalar result.
+/// Supply one output slot per energy.
 /// # Errors
 /// Returns [`BatchError`] for a wrong output length, before any write.
 /// Lane errors are those of [`optical::wavelength_um`].
@@ -111,9 +104,8 @@ pub fn wavelength_um_batch<T: Float>(
 }
 
 /// Compute `4 pi k / lambda` for each pair, in the inverse unit of wavelength.
-///
 /// # Usage
-/// Supply equal length slices. Each output slot receives the scalar result.
+/// Supply equal length slices.
 /// # Errors
 /// Returns [`BatchError`] for a wrong `lambda` length, then for a wrong `out`
 /// length, before any write. Lane errors are those of [`optical::absorption_coefficient`].
