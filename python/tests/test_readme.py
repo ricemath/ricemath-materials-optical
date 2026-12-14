@@ -14,7 +14,8 @@ from test_replay import same
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text()
 PAIR = re.compile(
-    r"^( *)```python\n((?:(?!\1```).*\n)*)\1```\n\s*(?:Output:\n\s*)?^\1```text\n((?:(?!\1```).*\n)*)\1```\n",
+    r"^( *)```python\n((?:(?!\1```).*\n)*)\1```\n\s*(?:Output:\n\s*)?"
+    r"^\1```text\n((?:(?!\1```).*\n)*)\1```\n",
     re.MULTILINE,
 )
 SECTIONS = [
@@ -32,10 +33,9 @@ FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Me
 
 def examples() -> list[tuple[str, str]]:
     """Return each (code, printed output) pair of the page, in page order."""
-    pairs = [
+    return [
         (textwrap.dedent(code), textwrap.dedent(out)) for _, code, out in PAIR.findall(README)
     ]
-    return pairs
 
 
 def test_every_example_output() -> None:
