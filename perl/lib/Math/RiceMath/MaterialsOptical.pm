@@ -9,7 +9,6 @@ use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
 our $VERSION = 'v0.1.1';
 
-
 sub _library_names {
     my ($os) = @_;
     return qw(ricemath_materials_optical_capi.dll libricemath_materials_optical_capi.dll)
@@ -48,19 +47,24 @@ sub _check_libraries {
 
 sub _system_dirs {
     my ($os) = @_;
-    my $variable = $os eq 'MSWin32' ? 'PATH'
-        : $os eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    my $variable
+        = $os eq 'MSWin32' ? 'PATH'
+        : $os eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
     my $separator = $os eq 'MSWin32' ? qr/;/smx : qr/:/smx;
-    return ( split( $separator, $ENV{$variable} // q{} ),
-        qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    return (
+        split( $separator, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
 }
 
 sub _library_path {
     my @names = _library_names($^O);
+
     # Preserve the original binding's environment variable for existing callers.
     for my $variable (qw(RICEMATH_MATOPTICAL_LIB RICEMATH_MATERIALS_OPTICAL_LIB)) {
         my $path = $ENV{$variable};
-        next if !defined $path || !length $path;
+        next         if !defined $path || !length $path;
         return $path if -f $path;
         return _library_not_found( "${variable}=$path", @names );
     }
@@ -87,7 +91,8 @@ sub _library_not_found {
     my ( $detail, @names ) = @_;
     return Math::RiceMath::MaterialsOptical::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason => "library not found: $detail; tried @names in Alien, share, system and target/release. "
+        reason    =>
+            "library not found: $detail; tried @names in Alien, share, system and target/release. "
             . 'Set RICEMATH_MATOPTICAL_LIB. Get a native archive from '
             . 'https://github.com/ricemath/ricemath-materials-optical/releases',
     );

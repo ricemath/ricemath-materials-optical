@@ -17,7 +17,6 @@ sub read_text {
     return $text;
 }
 
-
 my $checkout = -e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
 plan skip_all => 'repository checkout required' if !$checkout;
 

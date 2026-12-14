@@ -4,6 +4,8 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use Archive::Tar;
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd            qw(getcwd);
 use File::Copy     qw(copy);
 use File::Path     qw(make_path);
@@ -15,7 +17,6 @@ use FindBin;
 my ($make) = grep { -f $_ && -x $_ }
     map { File::Spec->rel2abs( File::Spec->catfile( $_, 'make' ) ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !defined $make;
-
 
 my $checkout = -e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
 plan skip_all => 'repository checkout required' if !$checkout;
@@ -52,8 +53,28 @@ run_checked( $^X, 'Makefile.PL' );
 my $check = run_checked( $make, 'distcheck' );
 unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/smx, 'distcheck has no missing files' );
 run_checked( $make, 'dist' );
+my @metadata = glob 'Math-RiceMath-MaterialsOptical-v0.1.1/META.json';
+is( scalar @metadata, 1, 'JSON metadata is packaged' );
+
+if (@metadata) {
+    my $meta      = CPAN::Meta->load_file( $metadata[0] );
+    my $data      = $meta->as_struct;
+    my $validator = CPAN::Meta::Validator->new($data);
+    ok( $validator->is_valid, 'metadata validates' ) or diag $validator->errors;
+    is( $data->{'meta-spec'}{version}, 2,                        'meta-spec version 2' );
+    is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
+    is( $data->{license}, [qw(mit apache_2_0)],                  'dual license metadata' );
+    my $base = 'https://github.com/ricemath/ricemath-materials-optical';
+    is( $data->{resources},
+        {   homepage   => "$base/blob/HEAD/docs/perl.md",
+            repository => { type => 'git', url => "$base.git", web => $base },
+            bugtracker => { web  => "$base/issues" },
+        },
+        'resource metadata'
+    );
+}
 my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
-is( \@archives, ['Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz'], 'strict archive version' );
+is( \@archives,       ['Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz'], 'strict archive version' );
 is( scalar @archives, 1, 'one distribution tarball was created' );
 
 if (@archives) {
