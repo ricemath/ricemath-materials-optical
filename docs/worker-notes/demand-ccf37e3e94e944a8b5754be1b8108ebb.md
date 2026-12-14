@@ -20,3 +20,4 @@ Writable caches resolved Go lint. The gate now reports a Go VCS-stamping failure
 Go lint now passes with temporary caches. A pre-existing documentation test fails on Go VCS stamping; checking GIT_OPTIONAL_LOCKS=0 without changing project tests or gate logic.
 Traced the Go failure to git status running from /tmp. Explicit read-only GIT_DIR and GIT_WORK_TREE resolve it; the focused Go documentation test passes. Rerunning the full gate with those sandbox environment settings.
 Gate rerun monitored with temporary caches and explicit checkout Git paths; Perl implementation and external archive checks are complete.
+Gate rerun monitored with temporary caches and explicit checkout Git paths; Perl implementation and external archive checks are complete.
