@@ -14,7 +14,9 @@ my @listed;
 open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
-    next if $line eq q{};
+    $line =~ s/\s.*\z//smx;
+    next if $line eq q{} || $line eq 'META.yml' || $line eq 'META.json';
+    next if index( $line, 'MYMETA.' ) == 0;
     push @listed, $line;
 }
 close $fh or croak "MANIFEST: $!";

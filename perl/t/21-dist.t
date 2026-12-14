@@ -4,7 +4,7 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use Archive::Tar;
-use CPAN::Meta;
+use JSON::PP qw(decode_json);
 use CPAN::Meta::Validator;
 use Cwd            qw(getcwd);
 use File::Copy     qw(copy);
@@ -62,8 +62,7 @@ if (@archives) {
     my @members = $archive->list_files;
     my $json    = $archive->get_content('Math-RiceMath-MaterialsOptical-v0.1.1/META.json');
     ok( defined $json, 'JSON metadata is packaged' );
-    my $meta      = CPAN::Meta->load_json_string($json);
-    my $data      = $meta->as_struct;
+    my $data      = decode_json($json);
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid, 'metadata validates' ) or diag $validator->errors;
     is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );

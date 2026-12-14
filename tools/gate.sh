@@ -496,7 +496,6 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
-
 step "Perl: standalone CPAN tarball outside the repository"
 python3 -I - "$PWD" <<'PY_PERL_DIST'
 import os

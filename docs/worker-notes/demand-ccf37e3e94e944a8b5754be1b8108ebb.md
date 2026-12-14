@@ -6,3 +6,4 @@ Added failing strict-version tests, then implemented platform discovery and stan
 Strict-version tests pass. Added discovery precedence, Windows names, metadata validation, and an external unpacked-tarball gate check; running packaging and lint checks now.
 Packaging test now reads META.json from the archive. Corrected lint findings without adding exceptions; full gate is compiling and testing the workspace.
 Focused version, discovery and archive metadata tests pass (79 assertions). MakeMaker merges its default MIT license into META_MERGE, so the test validates the declared license set. Perl lint corrections are complete.
+External tarball test exposed MakeMaker-added MANIFEST metadata rows with comments. Updated the manifest reader to parse filenames and ignore generated metadata on both sides; validating the raw JSON metadata directly.
