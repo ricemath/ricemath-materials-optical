@@ -12,11 +12,19 @@ import (
 
 // pageExamples returns each go block of the page that an Output text block follows, with that output.
 func pageExamples(doc string) [][2]string {
-	pattern := regexp.MustCompile("(?s)```go\n([^`]*)```\n\nOutput:\n\n```text\n([^`]*)```\n")
-	matches := pattern.FindAllStringSubmatch(doc, -1)
-	out := make([][2]string, 0, len(matches))
-	for _, m := range matches {
-		out = append(out, [2]string{m[1], m[2]})
+	text := "\n" + doc
+	fence := regexp.MustCompile("(?s)\n```(\\w*)\n(.*?\n)```\n")
+	blocks := fence.FindAllStringSubmatchIndex(text, -1)
+	out := make([][2]string, 0, len(blocks))
+	for i := 0; i+1 < len(blocks); i++ {
+		code, next := blocks[i], blocks[i+1]
+		if text[code[2]:code[3]] != "go" || text[next[2]:next[3]] != "text" {
+			continue
+		}
+		if text[code[1]:next[0]] != "\nOutput:\n" {
+			continue
+		}
+		out = append(out, [2]string{text[code[4]:code[5]], text[next[4]:next[5]]})
 	}
 	return out
 }
