@@ -354,6 +354,9 @@ function runSetup(t, text = setupSource, locks = lockfiles.stdout) {
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(readFileSync(join(root, 'github-path'), 'utf8'),
+    `${root}/.local/share/ricemath-js-tools/node_modules/.bin\n`,
+    'setup must expose the npm tools to later workflow steps');
   return result.stdout.trim().split('\n').map(line => line.split('\0').filter(Boolean));
 }
 
