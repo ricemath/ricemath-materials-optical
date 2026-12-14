@@ -108,12 +108,17 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 		t.Error("missing Go Reference badge")
 	}
 	headings := []string{
-		"# materialsoptical", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"# materialsoptical, for Go", "**Languages:**", "## Install", "## Quick start", "## Functions",
+		"## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
+		"## Technical notes", "<!-- user-page -->",
 	}
 	pos := 0
 	for _, heading := range headings {
-		i := strings.Index(doc[pos:], heading+"\n")
+		needle := heading + "\n"
+		if strings.HasPrefix(heading, "**Languages") {
+			needle = heading
+		}
+		i := strings.Index(doc[pos:], needle)
 		if i < 0 {
 			t.Fatalf("heading %q missing or out of order", heading)
 		}
@@ -129,7 +134,7 @@ func readmeExampleProblems(doc, source string) []string {
 		return []string{"no marked example in example_test.go"}
 	}
 	code := strings.TrimPrefix(strings.ReplaceAll(first[2], "\n\t", "\n"), "\t")
-	_, after, _ := strings.Cut(doc, "```go\n")
+	_, after, _ := strings.Cut(doc, "```go\npackage main\n")
 	block, _, _ := strings.Cut(after, "```\n")
 	skip := map[string]bool{
 		"package main": true, "func main() {": true, "import (": true,
@@ -188,9 +193,11 @@ func TestReadmeReportsChangedOutputLine(t *testing.T) {
 func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readDocsFile(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(readDocsFile(t, name), "")
+		text = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
