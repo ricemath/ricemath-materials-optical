@@ -13,3 +13,4 @@ Perlcritic, perltidy, podchecker and shell syntax checks pass. Focused archive t
 - 2026-12-14T18:55:30Z launcher: no commit for 60 s; 519 s elapsed. Files changed so far: docs/worker-notes/demand-ccf37e3e94e944a8b5754be1b8108ebb.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/MaterialsOptical.pm, perl/lib/Math/RiceMath/MaterialsOptical/Error.pm, perl/lib/Math/RiceMath/MaterialsOptical/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/10-replay.t.
 Gate monitoring: standalone and bare-install Perl checks passed; full project gate status checked while awaiting completion.
 Gate monitoring: standalone and bare-install Perl checks passed; full project gate status checked while awaiting completion.
+Full gate passed Rust tests and documentation, then Go staticcheck failed because its default cache is read-only. Rerunning with writable temporary cache environment variables; no repository settings changed.
