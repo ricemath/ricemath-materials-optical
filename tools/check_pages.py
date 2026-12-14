@@ -1,7 +1,4 @@
-"""Check the user pages: docs/pages/functions.md and each page with the user-page line.
-
-Standard library only. Run from anywhere: python3 -I tools/check_pages.py [--self-test]
-"""
+"""Check functions.md and each user page (standard library). Run: check_pages.py [--self-test]."""
 import re
 import sys
 import tempfile
@@ -141,9 +138,8 @@ def run(root: str | Path) -> list[str]:
     names = crate_functions(root)
     errors = check_functions(text, names)
     funcs = parse_functions(text)
-    pages = PAGES.copy()
-    for d in ("docs", "docs/pages"):
-        pages += sorted(p.relative_to(root).as_posix() for p in Path(root, d).glob("*.md"))
+    pages = PAGES + [p.relative_to(root).as_posix() for d in ("docs", "docs/pages")
+                     for p in sorted(Path(root, d).glob("*.md"))]
     for rel in pages:
         full = Path(root, rel)
         if full.is_file():
@@ -177,8 +173,8 @@ def self_test() -> None:
     for want, bad in cases.items():
         assert any(want in e for e in check_page("p.md", bad, funcs, names)), want
     tech = page.replace("\n" + FOOTER, "\n## Technical notes\n\nSee PLAN.md\n\n" + FOOTER)
-    assert not check_page("p.md", tech, funcs, names)
-    assert check_page("p.md", page.replace("RafterLength", "NewRafterLength"), funcs, names) == []
+    new = page.replace("RafterLength", "NewRafterLength")
+    assert not check_page("p.md", tech, funcs, names) + check_page("p.md", new, funcs, names)
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, "src").mkdir(parents=True)
         Path(tmp, "src", "lib.rs").write_text(
