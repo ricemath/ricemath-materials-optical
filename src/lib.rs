@@ -64,7 +64,8 @@ pub use float::Float;
 // Root-level re-exports of the public functions and items of the modules, in the order of the
 // modules above.
 pub use batch::{
-    BatchError, absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch, wavelength_um_batch,
+    BatchError, absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch,
+    wavelength_um_batch,
 };
 pub use brendel_bormann::brendel_bormann;
 pub use cauchy::{cauchy, conrady, herzberger};

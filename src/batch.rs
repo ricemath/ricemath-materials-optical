@@ -12,7 +12,6 @@ use crate::{Error, Float, optical};
 
 /// A slice length differs from the first input length. No output was written.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[non_exhaustive]
 pub struct BatchError {
     /// The argument with the wrong length.
     pub name: &'static str,
@@ -24,7 +23,11 @@ pub struct BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} has length {}, expected {}", self.name, self.actual, self.expected)
+        write!(
+            f,
+            "{} has length {}, expected {}",
+            self.name, self.actual, self.expected
+        )
     }
 }
 
@@ -33,7 +36,11 @@ impl std::error::Error for BatchError {}
 
 fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), BatchError> {
     if expected != actual {
-        return Err(BatchError { name, expected, actual });
+        return Err(BatchError {
+            name,
+            expected,
+            actual,
+        });
     }
     Ok(())
 }

@@ -20,7 +20,11 @@ pub(super) fn binary<T: Float>(
     out: &mut [Result<T, Error>],
     scalar: impl Fn(T, T) -> Result<T, Error>,
 ) {
-    for ((first, second), out) in first.chunks(64).zip(second.chunks(64)).zip(out.chunks_mut(64)) {
+    for ((first, second), out) in first
+        .chunks(64)
+        .zip(second.chunks(64))
+        .zip(out.chunks_mut(64))
+    {
         for ((&a, &b), slot) in first.iter().zip(second).zip(out) {
             *slot = scalar(a, b);
         }
