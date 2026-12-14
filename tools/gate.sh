@@ -371,7 +371,8 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
 )
 rm -rf "$go_tmp"
 
-# Ada gate begin. Keep all generated files outside ada/.
+# Ada gate begin.
+# Keep all generated files outside ada/.
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 export ADA_BUILD_ROOT="$PWD/target/ada"
@@ -402,7 +403,7 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && gprls -P aunit.gpr >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && gprls -P ada/tests/tests.gpr -s >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 "$ADA_BUILD_ROOT/bin/run_tests"
 else

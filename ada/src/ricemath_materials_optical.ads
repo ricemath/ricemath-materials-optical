@@ -291,7 +291,7 @@ package Ricemath_Materials_Optical with SPARK_Mode => Off is
       [0.23, 1.69],
       M12_References'Access);
    Materials        : constant Material_Array :=
-     (M0'Access,
+     [M0'Access,
       M1'Access,
       M2'Access,
       M3'Access,
@@ -303,5 +303,5 @@ package Ricemath_Materials_Optical with SPARK_Mode => Off is
       M9'Access,
       M10'Access,
       M11'Access,
-      M12'Access);
+      M12'Access];
 end Ricemath_Materials_Optical;
