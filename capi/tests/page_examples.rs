@@ -131,11 +131,11 @@ fn every_core_function_has_a_section_with_an_example() -> Checked {
     let all = blocks(&page)?;
     let lib = fs::read_to_string(root().join("src").join("lib.rs"))?;
     let mut count = 0;
-    for line in lib.lines().filter(|l| l.starts_with("pub use ")) {
+    for line in lib.split(';').map(str::trim).filter(|l| l.starts_with("pub use ")) {
         let Some((_, items)) = line.split_once("::") else {
             continue;
         };
-        for item in items.trim_end_matches(';').trim_matches(['{', '}']).split(',') {
+        for item in items.trim().trim_matches(['{', '}']).split(',') {
             let name = item.trim();
             let function = name.chars().next().is_some_and(char::is_lowercase)
                 && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
