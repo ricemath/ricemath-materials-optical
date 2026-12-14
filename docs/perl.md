@@ -6,7 +6,24 @@ This library calculates how light moves through glass, crystal, gas and metal. I
 
 ## Install
 
-`Math::RiceMath::MaterialsOptical` version 0.1.1 is in the `perl/` folder of the repository. It is not on CPAN. You use it from a checkout.
+`Math::RiceMath::MaterialsOptical` version 0.1.1 is on CPAN: [https://metacpan.org/pod/Math::RiceMath::MaterialsOptical](https://metacpan.org/pod/Math::RiceMath::MaterialsOptical). Install it with cpanm:
+
+```sh
+cpanm Math::RiceMath::MaterialsOptical
+```
+
+The module needs the C library. Use one of these two ways:
+
+1. Download a prebuilt C library from the releases page: [https://github.com/ricemath/ricemath-materials-optical/releases](https://github.com/ricemath/ricemath-materials-optical/releases). Set `RICEMATH_MATOPTICAL_LIB` to the full path of the file. Or install the library in a system folder.
+2. Build the library from source. The steps are below.
+
+Set `RICEMATH_MATOPTICAL_LIB` like this:
+
+```sh
+export RICEMATH_MATOPTICAL_LIB=/path/to/libricemath_materials_optical_capi.so
+```
+
+The steps below also build the library from source. Use them if you work from a checkout of the repository.
 
 - **Perl:** version 5.20 or later.
 
