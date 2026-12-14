@@ -86,7 +86,7 @@ test('every example block runs on the built package and prints the block after i
   copyFileSync(join(jsDir, 'materials-optical.js'), join(dir, 'materials-optical.js'));
   copyFileSync(wasm, join(dir, 'materials-optical.wasm'));
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');
-  const blocks = [...readme.matchAll(/```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/g)];
+  const blocks = [...readme.matchAll(/```js\n((?:(?!```)[\s\S])*)```\n\n```text\n((?:(?!```)[\s\S])*)```/g)];
   assert.ok(blocks.length >= 45, `only ${blocks.length} example blocks`);
   const preamble = "import { load } from './materials-optical.js';\nconst m = await load();\n";
   blocks.forEach(([, code, expected], index) => {

@@ -103,6 +103,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 ### `sellmeier`
 
 - **In plain words:** Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits.
+
 - **Call:** `m.f64.sellmeier(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -130,6 +131,7 @@ console.log(m.f64.sellmeier(0.55, 1, [0.5, 0.01], [0.4, 100]));
 ### `sellmeier2`
 
 - **In plain words:** Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material.
+
 - **Call:** `m.f64.sellmeier2(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -157,6 +159,7 @@ console.log(m.f64.sellmeier2(0.55, 1, [0.5, 0.01], [0.4, 100]));
 ### `sellmeierDerivatives`
 
 - **In plain words:** Tells you the refractive index and how fast it changes with the wavelength, in one call. Use it when you need the index and its slope, for example for the group index.
+
 - **Call:** `m.f64.sellmeierDerivatives(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -184,6 +187,7 @@ console.log(JSON.stringify(m.f64.sellmeierDerivatives(0.55, 1, [0.5, 0.01], [0.4
 ### `polynomial`
 
 - **In plain words:** Tells you the refractive index when the material is given as a power series. Use it for formula 3 of the database.
+
 - **Call:** `m.f64.polynomial(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -211,6 +215,7 @@ console.log(m.f64.polynomial(0.55, 2.2, [0.1, 2], [0.01, -2]));
 ### `polynomialDerivatives`
 
 - **In plain words:** Tells you the refractive index of a power-series material and its first and second derivative, in one call.
+
 - **Call:** `m.f64.polynomialDerivatives(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -238,6 +243,7 @@ console.log(JSON.stringify(m.f64.polynomialDerivatives(0.55, 2.2, [0.1, 2], [0.0
 ### `formula4`
 
 - **In plain words:** Tells you the refractive index for formula 4 of the database. Use it when a material lists 17 numbers for that formula.
+
 - **Call:** `m.f64.formula4(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -264,6 +270,7 @@ console.log(m.f64.formula4(0.55, 2.2, 0.01, 0.2, 1.5, 0.1, 0.3, 2, 0.02, 0.1, 0.
 ### `formula4Derivatives`
 
 - **In plain words:** Tells you the refractive index of formula 4 and its first and second derivative, in one call.
+
 - **Call:** `m.f64.formula4Derivatives(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -290,6 +297,7 @@ console.log(JSON.stringify(m.f64.formula4Derivatives(0.55, 2.2, 0.01, 0.2, 1.5, 
 ### `cauchy`
 
 - **In plain words:** Tells you the refractive index from a Cauchy power series. Use it for formula 5 of the database.
+
 - **Call:** `m.f64.cauchy(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -317,6 +325,7 @@ console.log(m.f64.cauchy(0.55, 1.5, [0.004, -2], [0.0001, -4]));
 ### `cauchyDerivatives`
 
 - **In plain words:** Tells you the Cauchy refractive index and its first and second derivative, in one call.
+
 - **Call:** `m.f64.cauchyDerivatives(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -344,6 +353,7 @@ console.log(JSON.stringify(m.f64.cauchyDerivatives(0.55, 1.5, [0.004, -2], [0.00
 ### `conrady`
 
 - **In plain words:** Tells you the refractive index from the three Conrady numbers of a glass.
+
 - **Call:** `m.f64.conrady(lambda, a, b, c)`
 - **Inputs:**
 
@@ -370,6 +380,7 @@ console.log(m.f64.conrady(0.55, 1.5, 0.004, 0.0001));
 ### `conradyDerivatives`
 
 - **In plain words:** Tells you the Conrady refractive index and its first and second derivative, in one call.
+
 - **Call:** `m.f64.conradyDerivatives(lambda, a, b, c)`
 - **Inputs:**
 
@@ -396,6 +407,7 @@ console.log(JSON.stringify(m.f64.conradyDerivatives(0.55, 1.5, 0.004, 0.0001)));
 ### `herzberger`
 
 - **In plain words:** Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the database.
+
 - **Call:** `m.f64.herzberger(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -422,6 +434,7 @@ console.log(m.f64.herzberger(0.55, 1.5, 0.004, 0.0001, 0.001, -0.0002, 0.00003))
 ### `herzbergerDerivatives`
 
 - **In plain words:** Tells you the Herzberger refractive index and its first and second derivative, in one call.
+
 - **Call:** `m.f64.herzbergerDerivatives(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -448,6 +461,7 @@ console.log(JSON.stringify(m.f64.herzbergerDerivatives(0.55, 1.5, 0.004, 0.0001,
 ### `gas`
 
 - **In plain words:** Tells you the refractive index of a gas at one wavelength. Use it for formula 6 of the database.
+
 - **Call:** `m.f64.gas(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -475,6 +489,7 @@ console.log(m.f64.gas(0.55, 0.0003, [0.0002, 0.01], [0.0001, 0.02]));
 ### `gasDerivatives`
 
 - **In plain words:** Tells you the refractive index of a gas and its first and second derivative, in one call.
+
 - **Call:** `m.f64.gasDerivatives(lambda, a, ...terms)`
 - **Inputs:**
 
@@ -502,6 +517,7 @@ console.log(JSON.stringify(m.f64.gasDerivatives(0.55, 0.0003, [0.0002, 0.01], [0
 ### `retro`
 
 - **In plain words:** Tells you the refractive index for formula 8 of the database. Use it when a material lists four numbers for that formula.
+
 - **Call:** `m.f64.retro(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -528,6 +544,7 @@ console.log(m.f64.retro(0.55, 0.1, 0.2, 0.01, 0.3));
 ### `retroDerivatives`
 
 - **In plain words:** Tells you the refractive index of formula 8 and its first and second derivative, in one call.
+
 - **Call:** `m.f64.retroDerivatives(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -554,6 +571,7 @@ console.log(JSON.stringify(m.f64.retroDerivatives(0.55, 0.1, 0.2, 0.01, 0.3)));
 ### `exotic`
 
 - **In plain words:** Tells you the refractive index for formula 9 of the database. Use it when a material lists six numbers for that formula.
+
 - **Call:** `m.f64.exotic(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -580,6 +598,7 @@ console.log(m.f64.exotic(0.55, 2.2, 0.01, 0.1, 0.2, 0.3, 0.1));
 ### `exoticDerivatives`
 
 - **In plain words:** Tells you the refractive index of formula 9 and its first and second derivative, in one call.
+
 - **Call:** `m.f64.exoticDerivatives(lambda, ...coefficients)`
 - **Inputs:**
 
@@ -606,6 +625,7 @@ console.log(JSON.stringify(m.f64.exoticDerivatives(0.55, 2.2, 0.01, 0.1, 0.2, 0.
 ### `evaluate`
 
 - **In plain words:** Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file.
+
 - **Call:** `m.f64.evaluate(formula, lambda, ...coefficients)`
 - **Inputs:**
 
@@ -637,6 +657,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `material`
 
 - **In plain words:** Gives you one of the 13 built-in material records by its place in the list. Use it to step through all records.
+
 - **Call:** `m.f64.material(index)`
 - **Inputs:**
 
@@ -663,6 +684,7 @@ fused_silica 1 [0.21,6.7] null
 ### `find`
 
 - **In plain words:** Gives you a built-in material record by its name. Use it when you know the name.
+
 - **Call:** `m.f64.find(name)`
 - **Inputs:**
 
@@ -688,6 +710,7 @@ console.log(m.f64.find('fused_silica').formula, m.f64.find('nothing'));
 ### `refractiveIndex`
 
 - **In plain words:** Tells you the refractive index of a built-in material at one wavelength. Use it when you want a number for a known material and no setup.
+
 - **Call:** `m.f64.refractiveIndex(material, lambdaUm)`
 - **Inputs:**
 
@@ -714,6 +737,7 @@ console.log(m.f64.refractiveIndex(0, 0.55));
 ### `interpolateNk`
 
 - **In plain words:** Tells you the refractive index and the absorption of a material at one wavelength, when you have a table of measured values. Use it for measured data.
+
 - **Call:** `m.f64.interpolateNk(lambda, ...table)`
 - **Inputs:**
 
@@ -740,6 +764,7 @@ console.log(JSON.stringify(m.f64.interpolateNk(0.55, [0.5, 1.5, 0.01], [0.6, 1.4
 ### `parseFormula`
 
 - **In plain words:** Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in.
+
 - **Call:** `m.f64.parseFormula(text)`
 - **Inputs:**
 
@@ -766,6 +791,7 @@ console.log(JSON.stringify(m.f64.parseFormula(text)));
 ### `parseTabulated`
 
 - **In plain words:** Reads the text of a data file that holds a table of wavelength, `n` and `k`. Use it to load measured data for `interpolate_nk`.
+
 - **Call:** `m.f64.parseTabulated(capacity, text)`
 - **Inputs:**
 
@@ -793,6 +819,7 @@ console.log(JSON.stringify(m.f64.parseTabulated(8, text)));
 ### `kkEps1`
 
 - **In plain words:** Gives the real part of the relative permittivity from a table of the imaginary part. It uses the Kramers-Kronig relation, which links the two parts.
+
 - **Call:** `m.f64.kkEps1(energy, epsInf, ...table)`
 - **Inputs:**
 
@@ -824,6 +851,7 @@ These functions give the relative permittivity of a material. The relative permi
 ### `drude`
 
 - **In plain words:** Tells you how a metal answers light of one frequency, in the Drude model. Use it for metals.
+
 - **Call:** `m.f64.drude(omega, epsInf, omegaP, gamma)`
 - **Inputs:**
 
@@ -852,6 +880,7 @@ console.log(JSON.stringify(m.f64.drude(2, 1, 5, 0.1)));
 ### `lorentz`
 
 - **In plain words:** Tells you how a material with bound electrons answers light of one frequency. Use it for glasses and crystals that have absorption bands.
+
 - **Call:** `m.f64.lorentz(omega, epsInf, ...oscillators)`
 - **Inputs:**
 
@@ -879,6 +908,7 @@ console.log(JSON.stringify(m.f64.lorentz(2, 1, [0.5, 3, 0.1])));
 ### `drudeLorentz`
 
 - **In plain words:** Tells you how a metal answers light of one frequency, with free electrons and bound electrons together. Use it for metals with absorption bands.
+
 - **Call:** `m.f64.drudeLorentz(omega, omegaP, f0, gamma0, ...oscillators)`
 - **Inputs:**
 
@@ -908,6 +938,7 @@ console.log(JSON.stringify(m.f64.drudeLorentz(2, 5, 0.8, 0.1, [0.5, 3, 0.1])));
 ### `brendelBormann`
 
 - **In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.
+
 - **Call:** `m.f64.brendelBormann(omega, omegaP, f0, gamma0, ...oscillators)`
 - **Inputs:**
 
@@ -937,6 +968,7 @@ console.log(JSON.stringify(m.f64.brendelBormann(2, 5, 0.8, 0.1, [0.5, 3, 0.1, 0.
 ### `taucLorentz`
 
 - **In plain words:** Tells you how an amorphous semiconductor or insulator answers light of one photon energy, in the Tauc-Lorentz model. Use it for thin films that have a band gap.
+
 - **Call:** `m.f64.taucLorentz(energy, epsInf, a, e0, c, eg)`
 - **Inputs:**
 
@@ -971,6 +1003,7 @@ These functions change one optical quantity into another.
 ### `nkFromPermittivity`
 
 - **In plain words:** Turns a relative permittivity into the refractive index `n` and the absorption number `k`. Use it after a model of light and electrons.
+
 - **Call:** `m.f64.nkFromPermittivity(epsRe, epsIm)`
 - **Inputs:**
 
@@ -997,6 +1030,7 @@ console.log(JSON.stringify(m.f64.nkFromPermittivity(2.25, 0.1)));
 ### `permittivityFromNk`
 
 - **In plain words:** Turns a refractive index `n` and an absorption number `k` into a relative permittivity. Use it to go from measured data to a model.
+
 - **Call:** `m.f64.permittivityFromNk(n, k)`
 - **Inputs:**
 
@@ -1023,6 +1057,7 @@ console.log(JSON.stringify(m.f64.permittivityFromNk(1.5, 0.03)));
 ### `absorptionCoefficient`
 
 - **In plain words:** Tells you how fast light fades inside a material, per unit of length. Use it when you know `k` and the wavelength.
+
 - **Call:** `m.f64.absorptionCoefficient(k, lambda)`
 - **Inputs:**
 
@@ -1049,6 +1084,7 @@ console.log(m.f64.absorptionCoefficient(0.03, 0.55));
 ### `extinctionCoefficient`
 
 - **In plain words:** Tells you the extinction coefficient `k` of a material, when you know how fast light fades in it and the wavelength. It is the reverse of `absorptionCoefficient`.
+
 - **Call:** `m.f64.extinctionCoefficient(alpha, lambda)`
 - **Inputs:**
 
@@ -1075,6 +1111,7 @@ console.log(m.f64.extinctionCoefficient(0.685, 0.55));
 ### `photonEnergyEv`
 
 - **In plain words:** Tells you the energy of one light particle (photon) in electron volts (eV), when you know the wavelength.
+
 - **Call:** `m.f64.photonEnergyEv(lambdaUm)`
 - **Inputs:**
 
@@ -1100,6 +1137,7 @@ console.log(m.f64.photonEnergyEv(0.55));
 ### `wavelengthUm`
 
 - **In plain words:** Tells you the wavelength of light in micrometres (um), when you know the photon energy.
+
 - **Call:** `m.f64.wavelengthUm(energyEv)`
 - **Inputs:**
 
@@ -1125,6 +1163,7 @@ console.log(m.f64.wavelengthUm(2.5));
 ### `wavenumberPerCm`
 
 - **In plain words:** Tells you the wavenumber of light, which is how many waves fit in one centimetre, when you know the wavelength. Spectroscopists use this unit.
+
 - **Call:** `m.f64.wavenumberPerCm(lambdaUm)`
 - **Inputs:**
 
@@ -1150,6 +1189,7 @@ console.log(m.f64.wavenumberPerCm(0.55));
 ### `wavelengthFromWavenumberUm`
 
 - **In plain words:** Tells you the wavelength in micrometres (um), when you know the wavenumber in 1/cm. It is the reverse of `wavenumberPerCm`.
+
 - **Call:** `m.f64.wavelengthFromWavenumberUm(wavenumberPerCm)`
 - **Inputs:**
 
@@ -1175,6 +1215,7 @@ console.log(m.f64.wavelengthFromWavenumberUm(18181.8));
 ### `frequencyThz`
 
 - **In plain words:** Tells you the frequency of light in terahertz (THz), when you know the wavelength in vacuum.
+
 - **Call:** `m.f64.frequencyThz(lambdaUm)`
 - **Inputs:**
 
@@ -1200,6 +1241,7 @@ console.log(m.f64.frequencyThz(0.55));
 ### `wavelengthFromFrequencyUm`
 
 - **In plain words:** Tells you the wavelength in micrometres (um), when you know the frequency in THz. It is the reverse of `frequencyThz`.
+
 - **Call:** `m.f64.wavelengthFromFrequencyUm(frequencyThz)`
 - **Inputs:**
 
@@ -1229,6 +1271,7 @@ These functions give numbers that describe how the index changes with the colour
 ### `groupIndex`
 
 - **In plain words:** Tells you how fast a pulse of light travels in a material, as an index. Use it for short pulses and fibre timing.
+
 - **Call:** `m.f64.groupIndex(lambda, n, dnDlambda)`
 - **Inputs:**
 
@@ -1256,6 +1299,7 @@ console.log(m.f64.groupIndex(0.55, 1.5, -0.04));
 ### `groupVelocityDispersion`
 
 - **In plain words:** Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design.
+
 - **Call:** `m.f64.groupVelocityDispersion(lambda, d2nDlambda2)`
 - **Inputs:**
 
@@ -1282,6 +1326,7 @@ console.log(m.f64.groupVelocityDispersion(0.55, 0.1));
 ### `dispersionParameter`
 
 - **In plain words:** Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D number).
+
 - **Call:** `m.f64.dispersionParameter(lambda, d2nDlambda2)`
 - **Inputs:**
 
@@ -1308,6 +1353,7 @@ console.log(m.f64.dispersionParameter(0.55, 0.1));
 ### `abbeNumber`
 
 - **In plain words:** Tells you how strongly a glass spreads colours. A high number means little spread. Use it to sort glasses.
+
 - **Call:** `m.f64.abbeNumber(nD, nF, nC)`
 - **Inputs:**
 
