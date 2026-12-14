@@ -1,7 +1,6 @@
 # Scalar batch conversions
 Status: implemented. Module: `batch`. Row: MATOPT-SIMD-1-BATCH-API-SCALAR-KERNELS.
 Types: f32 and f64. Test: `tests/batch.rs`.
-
 ```rust
 pub fn photon_energy_ev_batch<T: Float>(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 pub fn wavelength_um_batch<T: Float>(energy_ev: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
@@ -9,8 +8,7 @@ pub fn absorption_coefficient_batch<T: Float>(k: &[T], lambda: &[T], out: &mut [
 pub const fn batch_kernel() -> &'static str
 ```
 
-The contracts in `optical.yaml` define each lane's units, rules, arithmetic,
-errors and bits. Call the scalar function once per lane in chunks of at most 64.
+`optical.yaml` defines each lane. Call the scalar once per lane in chunks of at most 64.
 No allocation, unsafe code, new arithmetic or CPU feature is needed.
 `batch_kernel` returns `"scalar"` and cannot fail. Empty slices are valid.
 All slices must have the first input's length. Check `lambda` before `out`.

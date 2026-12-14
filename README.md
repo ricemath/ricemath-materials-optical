@@ -1445,29 +1445,21 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 ## Batch functions
 
 Each output lane holds the scalar bits or error, for f32 and f64.
-All slices must have the same length. `BatchError` gives the argument name
-and expected and actual lengths. A length error writes nothing.
-A bad lane lets later lanes finish. Chunks have at most 64 lanes.
+All slices must have the same length; `BatchError` names a wrong slice and its lengths.
+A length error writes nothing. A bad lane lets later lanes finish.
+See the Rust API for signatures, units, input rules and examples.
 
 ### `absorption_coefficient_batch`
 
 **In plain words:** Calculates absorption for slices of extinction and wavelength.
 
-Call `absorption_coefficient_batch(&k, &lambda, &mut out)` with scalar units and rules.
-
 ### `photon_energy_ev_batch`
 
 **In plain words:** Converts a wavelength slice in um to photon energies in eV.
 
-Call `photon_energy_ev_batch(&lambda_um, &mut out)` with finite, positive inputs.
-
 ### `wavelength_um_batch`
 
 **In plain words:** Converts a photon energy slice in eV to wavelengths in um.
-
-Call `wavelength_um_batch(&energy_ev, &mut out)` with finite, positive inputs.
-For example, `let mut out = [Ok(0.0_f64)];` followed by
-`wavelength_um_batch(&[2.0], &mut out).unwrap();` fills one lane.
 
 ### `batch_kernel`
 
