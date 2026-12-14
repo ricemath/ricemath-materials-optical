@@ -371,6 +371,8 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
 )
 rm -rf "$go_tmp"
 
+source ada/gate.sh
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"

@@ -1,0 +1,10 @@
+with "aunit";
+with "../ricemath_materials_optical.gpr";
+project Tests is
+   Build_Root := external ("ADA_BUILD_ROOT", "../../target/ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Build_Root & "/tests";
+   for Exec_Dir use Build_Root & "/bin";
+   for Main use ("run_tests.adb");
+   package Compiler renames Ricemath_Materials_Optical.Compiler;
+end Tests;
