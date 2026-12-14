@@ -15,3 +15,5 @@ Gate monitoring: standalone and bare-install Perl checks passed; full project ga
 Gate monitoring: standalone and bare-install Perl checks passed; full project gate status checked while awaiting completion.
 Full gate passed Rust tests and documentation, then Go staticcheck failed because its default cache is read-only. Rerunning with writable temporary cache environment variables; no repository settings changed.
 Full gate rerun monitored with writable temporary lint caches; focused and standalone Perl checks remain green.
+Full gate rerun monitored with writable temporary lint caches; focused and standalone Perl checks remain green.
+Writable caches resolved Go lint. The gate now reports a Go VCS-stamping failure; inspecting the bounded failure output to select a sandbox-only environment fix.
