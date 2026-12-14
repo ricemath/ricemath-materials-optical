@@ -69,7 +69,8 @@ if (@archives) {
     ok( $validator->is_valid, 'metadata validates' ) or diag $validator->errors;
     is( $data->{'meta-spec'}{version},  2, 'meta-spec version 2' );
     is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
-    is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'dual license metadata' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license metadata' );
     my $base = 'https://github.com/ricemath/ricemath-materials-optical';
     is( $data->{resources},
         {   homepage   => "$base/blob/HEAD/docs/perl.md",
