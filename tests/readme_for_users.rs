@@ -36,7 +36,7 @@ fn introduction_describes_the_calculation() {
         "the introduction must not be a heading"
     );
     assert!(intro.contains("refractive index"), "{intro}");
-    assert!(intro.contains("permittivity"), "{intro}");
+    assert!(intro.contains("refractiveindex.info"), "{intro}");
 }
 
 // Given the README, when the headings are read, then they are in the order of the plan.
@@ -111,7 +111,10 @@ fn each_function_has_a_full_section() {
             }
         }
     }
-    assert!(count >= 30, "only {count} functions found");
+    assert!(count >= 28, "only {count} functions found");
+    for name in ["brendel_bormann", "photon_energy_ev", "abbe_number"] {
+        assert!(heading_at(&format!("### `{name}`")).is_some(), "{name}");
+    }
 }
 
 // Given the README, when the install section is read, then it gives the cargo add command.

@@ -110,8 +110,9 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
 fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
     let normalize = |s: &str| s.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let source = normalize(include_str!("doc_examples.rs"));
+    let prefix = format!("]({BASE}docs/guide/");
     let links = include_str!("../README.md")
-        .split("](docs/guide/")
+        .split(prefix.as_str())
         .skip(1)
         .filter(|link| !link.starts_with("index.md)"));
     assert_eq!(links.clone().count(), 6);
@@ -259,10 +260,21 @@ fn documentation_links_resolve_and_rust_blocks_have_tests() {
     let source = normalize(include_str!("doc_examples.rs"));
     for path in paths {
         let text = std::fs::read_to_string(&path).expect("documentation");
+        // The Languages line links to pages of other languages that this test does not own.
+        let text = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').expect("link target");
             let target = target.split('#').next().expect("path");
-            let resolved = path.parent().expect("parent").join(target);
+            let (base, target) = match target.strip_prefix(BASE) {
+                Some(rest) => (root, rest),
+                None if target.starts_with("https://") => continue,
+                None => (path.parent().expect("parent"), target),
+            };
+            let resolved = base.join(target);
             let resolved = resolved.canonicalize().expect("link resolves");
             assert!(resolved.starts_with(root), "outside repository: {target}");
         }
@@ -378,7 +390,7 @@ fn readme_covers_supplementary_access_paths() {
         for function in source.split("\npub fn ").skip(1) {
             let name = function.split(['<', '(']).next().expect("function name");
             assert!(
-                readme.contains(&format!("| `{name}` |"))
+                readme.contains(&format!("| [`{name}`](#{name}) |"))
                     || readme.contains(&format!("| `{module}::{name}` |")),
                 "missing access path: {module}::{name}"
             );
@@ -401,7 +413,7 @@ fn readme_distinguishes_records_indices_and_packed_status() -> Result<(), Error>
     let readme = include_str!("../README.md");
     for statement in [
         "`refractive_index(&Material, lambda_um)`",
-        "fixture and binding indices select a record before evaluation",
+        "The index of a record selects the record before the evaluation",
         "`kind + 256 * (position + 1)`",
         "zero-based C signature position",
         "`status & 255`",
