@@ -6,7 +6,7 @@ The XLL is an Excel add-in for 64-bit Excel for Windows only. It is not signed a
 
 ## Which route
 
-- Office.js add-in ([docs/excel.md](excel.md)): runs in Excel on the web, on Mac and on Windows.
+- Office.js add-in (the main page, with every function in plain words: [docs/excel.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md)): runs in Excel on the web, on Mac and on Windows.
 - XLL (this document): Windows desktop only. It needs no web server and it is faster on large sheets.
 
 Both routes use the same names, `MATOPTICAL.<ID>`. Load only one of them in one Excel session.

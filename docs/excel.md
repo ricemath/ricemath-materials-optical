@@ -126,11 +126,11 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `omega` | number | same as the other inputs; see meaning | Frequency | finite and greater than zero; all frequencies use one unit |
-| `omega_p` | number | same as the other inputs; see meaning | Plasma frequency in that unit | finite and nonnegative |
+| `omega` | number | one common frequency unit | Frequency | finite and greater than zero; all frequencies use one unit |
+| `omega_p` | number | one common frequency unit | Plasma frequency in that unit | finite and nonnegative |
 | `f0` | number | none | Dimensionless Drude strength | finite and nonnegative |
-| `gamma0` | number | same as the other inputs; see meaning | Damping frequency in that unit | finite and nonnegative |
-| `oscillators` | range | same as the other inputs; see meaning | Rows [f, wj, g, s]: finite strength; nonnegative resonance and damping; positive broadening | all frequencies in the same unit |
+| `gamma0` | number | one common frequency unit | Damping frequency in that unit | finite and nonnegative |
+| `oscillators` | range | one common frequency unit | Rows [f, wj, g, s]: finite strength; nonnegative resonance and damping; positive broadening | all frequencies in the same unit |
 
 - **Result:** The complex relative permittivity. The result spills over one row of 2 cells. Leave the cells to the right free.
 
@@ -157,9 +157,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and greater than zero |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and greater than zero |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `terms` | range | same as the other inputs; see meaning | Rows [coefficient, exponent] | both finite; coefficient units match lambda |
+| `terms` | range | um, or the unit of the coefficients | Rows [coefficient, exponent] | both finite; coefficient units match lambda |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -188,8 +188,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 | --- | --- | --- | --- | --- |
 | `lambda` | number | um | Wavelength in micrometres | finite and greater than zero |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `b` | number | same as the other inputs; see meaning | Coefficient in wavelength units | finite |
-| `c` | number | same as the other inputs; see meaning | Coefficient in wavelength units to power 3.5 | finite |
+| `b` | number | none | Coefficient in wavelength units | finite |
+| `c` | number | none | Coefficient in wavelength units to power 3.5 | finite |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -244,9 +244,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `terms` | range | same as the other inputs; see meaning | Rows [coefficient, exponent] | finite; units match lambda |
+| `terms` | range | um, or the unit of the coefficients | Rows [coefficient, exponent] | finite; units match lambda |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -273,10 +273,10 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `b` | number | same as the other inputs; see meaning | Finite coefficient in wavelength units | as in the meaning |
-| `c` | number | same as the other inputs; see meaning | Finite coefficient in wavelength units to power 3.5 | as in the meaning |
+| `b` | number | none | Finite coefficient in wavelength units | as in the meaning |
+| `c` | number | none | Finite coefficient in wavelength units to power 3.5 | as in the meaning |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -445,9 +445,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `terms` | range | same as the other inputs; see meaning | Rows [b, c] | both finite; units match lambda |
+| `terms` | range | um, or the unit of the coefficients | Rows [b, c] | both finite; units match lambda |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -474,9 +474,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `terms` | range | same as the other inputs; see meaning | Rows [b, c] | both finite; units match lambda |
+| `terms` | range | um, or the unit of the coefficients | Rows [b, c] | both finite; units match lambda |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -503,8 +503,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `c` | range | same as the other inputs; see meaning | 4 finite coefficients | row by row; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `c` | range | um, or the unit of the coefficients | 4 finite coefficients | row by row; units match lambda |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -531,8 +531,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `c` | range | same as the other inputs; see meaning | 4 finite coefficients | row by row; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `c` | range | um, or the unit of the coefficients | 4 finite coefficients | row by row; units match lambda |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -559,8 +559,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `c` | range | same as the other inputs; see meaning | 6 finite coefficients | row by row; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `c` | range | um, or the unit of the coefficients | 6 finite coefficients | row by row; units match lambda |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -587,8 +587,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `c` | range | same as the other inputs; see meaning | 6 finite coefficients | row by row; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `c` | range | um, or the unit of the coefficients | 6 finite coefficients | row by row; units match lambda |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -726,7 +726,7 @@ For a range argument, give a range of cells or an array constant. A row of terms
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `k` | number | none | Dimensionless extinction coefficient | finite and nonnegative |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 
 - **Result:** The absorption per unit of length of the wavelength unit. The result is one number in one cell.
 
@@ -807,8 +807,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `alpha` | number | same as the other inputs; see meaning | Absorption in inverse wavelength units | finite and nonnegative |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `alpha` | number | none | Absorption in inverse wavelength units | finite and nonnegative |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 
 - **Result:** The extinction coefficient `k`, one number, no unit. The result is one number in one cell.
 
@@ -943,10 +943,10 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `omega` | number | same as the other inputs; see meaning | Frequency | finite and positive; all frequencies use one unit |
+| `omega` | number | one common frequency unit | Frequency | finite and positive; all frequencies use one unit |
 | `eps_inf` | number | none | Dimensionless background permittivity | finite |
-| `omega_p` | number | same as the other inputs; see meaning | Plasma frequency in the same unit | finite and nonnegative |
-| `gamma` | number | same as the other inputs; see meaning | Damping frequency in the same unit | finite and nonnegative |
+| `omega_p` | number | one common frequency unit | Plasma frequency in the same unit | finite and nonnegative |
+| `gamma` | number | one common frequency unit | Damping frequency in the same unit | finite and nonnegative |
 
 - **Result:** The complex relative permittivity. The result spills over one row of 2 cells. Leave the cells to the right free.
 
@@ -973,9 +973,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `omega` | number | same as the other inputs; see meaning | Frequency | finite and positive; all frequencies use one unit |
+| `omega` | number | one common frequency unit | Frequency | finite and positive; all frequencies use one unit |
 | `eps_inf` | number | none | Dimensionless background permittivity | finite |
-| `oscillators` | range | same as the other inputs; see meaning | Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit | as in the meaning |
+| `oscillators` | range | one common frequency unit | Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit | as in the meaning |
 
 - **Result:** The complex relative permittivity. The result spills over one row of 2 cells. Leave the cells to the right free.
 
@@ -1002,11 +1002,11 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `omega` | number | same as the other inputs; see meaning | Frequency | finite and positive; all frequencies use one unit |
-| `omega_p` | number | same as the other inputs; see meaning | Plasma frequency in the same unit | finite and nonnegative |
+| `omega` | number | one common frequency unit | Frequency | finite and positive; all frequencies use one unit |
+| `omega_p` | number | one common frequency unit | Plasma frequency in the same unit | finite and nonnegative |
 | `f0` | number | none | Dimensionless free-electron strength | finite and nonnegative |
-| `gamma0` | number | same as the other inputs; see meaning | Damping frequency in the same unit | finite and nonnegative |
-| `oscillators` | range | same as the other inputs; see meaning | Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit | as in the meaning |
+| `gamma0` | number | one common frequency unit | Damping frequency in the same unit | finite and nonnegative |
+| `oscillators` | range | one common frequency unit | Rows [strength, resonance, damping]: finite strength; finite nonnegative frequencies in the same unit | as in the meaning |
 
 - **Result:** The complex relative permittivity. The result spills over one row of 2 cells. Leave the cells to the right free.
 
@@ -1033,12 +1033,12 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `energy` | number | same as the other inputs; see meaning | Energy | finite and positive; all energies use one unit |
+| `energy` | number | one common frequency unit | Energy | finite and positive; all energies use one unit |
 | `eps_inf` | number | none | Dimensionless background permittivity | finite |
-| `a` | number | same as the other inputs; see meaning | Amplitude in energy units | finite and nonnegative |
-| `e0` | number | same as the other inputs; see meaning | Resonance energy | finite and positive |
-| `c` | number | same as the other inputs; see meaning | Broadening energy | finite and positive, less than 2 e0 |
-| `eg` | number | same as the other inputs; see meaning | Gap energy | finite and nonnegative |
+| `a` | number | one common energy unit | Amplitude in energy units | finite and nonnegative |
+| `e0` | number | one common energy unit | Resonance energy | finite and positive |
+| `c` | number | one common energy unit | Broadening energy | finite and positive, less than 2 e0 |
+| `eg` | number | one common energy unit | Gap energy | finite and nonnegative |
 
 - **Result:** Two numbers in one row, `[re, im]`: the real and the imaginary part of the permittivity, no unit. The result spills over one row of 2 cells. Leave the cells to the right free.
 
@@ -1065,9 +1065,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `terms` | range | same as the other inputs; see meaning | Rows [coefficient, exponent] | both finite; units match lambda |
+| `terms` | range | um, or the unit of the coefficients | Rows [coefficient, exponent] | both finite; units match lambda |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -1094,9 +1094,9 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
-| `terms` | range | same as the other inputs; see meaning | Rows [coefficient, exponent] | both finite; units match lambda |
+| `terms` | range | um, or the unit of the coefficients | Rows [coefficient, exponent] | both finite; units match lambda |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -1123,7 +1123,7 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
 | `terms` | range | none | Rows [dimensionless strength, resonance wavelength] | finite; resonance nonnegative |
 
@@ -1152,7 +1152,7 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
 | `terms` | range | none | Rows [dimensionless strength, resonance wavelength] | finite; resonance nonnegative |
 
@@ -1181,7 +1181,7 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 | `a` | number | none | Dimensionless constant coefficient | finite |
 | `terms` | range | none | Rows [dimensionless strength, squared resonance wavelength] | finite; resonance nonnegative |
 
@@ -1210,8 +1210,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `c` | range | same as the other inputs; see meaning | 17 finite coefficients C1 to C17 | row by row; C4 and C8 nonnegative; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `c` | range | um, or the unit of the coefficients | 17 finite coefficients C1 to C17 | row by row; C4 and C8 nonnegative; units match lambda |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -1238,8 +1238,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `c` | range | same as the other inputs; see meaning | 17 finite coefficients C1 to C17 | row by row; C4 and C8 nonnegative; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `c` | range | um, or the unit of the coefficients | 17 finite coefficients C1 to C17 | row by row; C4 and C8 nonnegative; units match lambda |
 
 - **Result:** Three numbers in one row: the index `n`, the first derivative `dn` and the second derivative `d2n`. The result spills over one row of 3 cells. Leave the cells to the right free.
 
@@ -1267,8 +1267,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `formula` | number | none | Dimensionless formula number | finite integer 1 to 9 |
-| `coefficients` | range | same as the other inputs; see meaning | At most 17 finite coefficients C1 onward | row by row; units match lambda |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
+| `coefficients` | range | um, or the unit of the coefficients | At most 17 finite coefficients C1 onward | row by row; units match lambda |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
 
 - **Result:** The refractive index, a number without a unit. The result is one number in one cell.
 
@@ -1377,8 +1377,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lambda` | number | same as the other inputs; see meaning | Wavelength in the coefficient unit | finite and positive |
-| `table` | range | same as the other inputs; see meaning | At least two [wavelength, n, k] rows: positive wavelengths strictly increasing; n and k finite nonnegative; lambda inside range | as in the meaning |
+| `lambda` | number | um, or the unit of the coefficients | Wavelength in the coefficient unit | finite and positive |
+| `table` | range | none | At least two [wavelength, n, k] rows: positive wavelengths strictly increasing; n and k finite nonnegative; lambda inside range | as in the meaning |
 
 - **Result:** A complex number: `n` (the real part) and `k` (the imaginary part). The result spills over one row of 2 cells. Leave the cells to the right free.
 
@@ -1405,7 +1405,7 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `energy` | number | same as the other inputs; see meaning | Energy | finite and positive; all energies use one unit |
+| `energy` | number | one common frequency unit | Energy | finite and positive; all energies use one unit |
 | `eps_inf` | number | none | Dimensionless background permittivity | finite |
 | `table` | range | none | At least two [energy, eps2] rows: positive strictly increasing energies; finite nonnegative dimensionless loss; zero loss outside table | as in the meaning |
 
