@@ -957,7 +957,7 @@ fprintf('%.12g %.12g\n', real(result), imag(result));
 ```matlab
 text = sprintf('DATA:\n  - type: formula 1\n    wavelength_range: 0.3 2.5\n    coefficients: 0 1.25 1\n');
 entry = ricemath.materialsoptical.parse_formula(text);
-fprintf('%%d %%.12g %%d\n', entry.formula, entry.range_um(1), entry.count);
+fprintf('%d %.12g %d\n', entry.formula, entry.range_um(1), entry.count);
 ```
 
 ```text
@@ -985,7 +985,7 @@ fprintf('%%d %%.12g %%d\n', entry.formula, entry.range_um(1), entry.count);
 ```matlab
 text = sprintf('DATA:\n  - type: tabulated nk\n    data: |\n        0.5 1.5 0.0\n        1.5 1.7 0.1\n');
 table = ricemath.materialsoptical.parse_tabulated(text);
-fprintf('%%d\n', numel(table) / 3);
+fprintf('%d\n', numel(table) / 3);
 ```
 
 ```text
@@ -1122,7 +1122,7 @@ fprintf('%.12g %.12g %.12g\n', result);
 ```matlab
 m = ricemath.materialsoptical.material(0);
 n = ricemath.materialsoptical.refractive_index(m, 0.55);
-fprintf('%%.12g\n', n);
+fprintf('%.12g\n', n);
 ```
 
 ```text
