@@ -463,7 +463,7 @@ fn readme_covers_function_specs_and_computation_policy() {
 /// Runs each README example and compares its printed text with the output block after it.
 mod readme_examples {
     use super::Error;
-    use std::cell::RefCell;
+    use core::cell::RefCell;
 
     thread_local! {
         static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -473,7 +473,7 @@ mod readme_examples {
     macro_rules! println {
         ($($arg:tt)*) => {
             OUT.with(|out| {
-                use std::fmt::Write as _;
+                use core::fmt::Write as _;
                 let _ = writeln!(out.borrow_mut(), $($arg)*);
             })
         };
