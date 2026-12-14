@@ -26,3 +26,4 @@ The launcher Git shim returns a valid archive to a file but corrupts its pipe ou
 - 2026-12-14T19:04:10Z launcher: no commit for 60 s; 1039 s elapsed. Files changed so far: docs/worker-notes/demand-ccf37e3e94e944a8b5754be1b8108ebb.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/MaterialsOptical.pm, perl/lib/Math/RiceMath/MaterialsOptical/Error.pm, perl/lib/Math/RiceMath/MaterialsOptical/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/10-replay.t.
 Full gate with native Git and temporary lint caches monitored; no further code changes are required by the focused Perl checks.
 Full gate with native Git and temporary lint caches monitored; no further code changes are required by the focused Perl checks.
+Full gate with native Git and temporary lint caches monitored; no further code changes are required by the focused Perl checks.
