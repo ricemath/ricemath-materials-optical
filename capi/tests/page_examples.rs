@@ -47,7 +47,10 @@ fn blocks(page: &str) -> Checked<Vec<Block>> {
     let mut out = Vec::new();
     for (i, line) in lines.iter().enumerate() {
         let marker = line.trim();
-        let Some(rest) = marker.strip_prefix("<!-- ").and_then(|m| m.strip_suffix(" -->")) else {
+        let Some(rest) = marker
+            .strip_prefix("<!-- ")
+            .and_then(|m| m.strip_suffix(" -->"))
+        else {
             continue;
         };
         let Some((kind, name)) = rest.split_once(": ") else {
@@ -58,19 +61,33 @@ fn blocks(page: &str) -> Checked<Vec<Block>> {
         }
         let (code, next) = fenced(&lines, i + 1, "```c")?;
         let (expected, _) = fenced(&lines, next, "```text")?;
-        out.push(Block { kind: kind.to_owned(), name: name.to_owned(), code, expected });
+        out.push(Block {
+            kind: kind.to_owned(),
+            name: name.to_owned(),
+            code,
+            expected,
+        });
     }
     Ok(out)
 }
 
 fn library() -> Checked<PathBuf> {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| root().join("target"), PathBuf::from);
-    let lib = target.join("release").join("libricemath_materials_optical_capi.a");
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from);
+    let lib = target
+        .join("release")
+        .join("libricemath_materials_optical_capi.a");
     if !lib.is_file() {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
         let status = Command::new(cargo)
-            .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-materials-optical-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "--release",
+                "-p",
+                "ricemath-materials-optical-capi",
+            ])
             .current_dir(root())
             .status()?;
         if !status.success() {
@@ -131,18 +148,30 @@ fn every_core_function_has_a_section_with_an_example() -> Checked {
     let all = blocks(&page)?;
     let lib = fs::read_to_string(root().join("src").join("lib.rs"))?;
     let mut count = 0;
-    for line in lib.split(';').map(str::trim).filter(|l| l.starts_with("pub use ")) {
+    for line in lib
+        .split(';')
+        .map(str::trim)
+        .filter(|l| l.starts_with("pub use "))
+    {
         let Some((_, items)) = line.split_once("::") else {
             continue;
         };
         for item in items.trim().trim_matches(['{', '}']).split(',') {
             let name = item.trim();
             let function = name.chars().next().is_some_and(char::is_lowercase)
-                && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
             if function {
                 count += 1;
-                assert!(page.contains(&format!("### `{name}`")), "no section for {name}");
-                assert!(all.iter().any(|b| b.kind == "example" && b.name == name), "no example for {name}");
+                assert!(
+                    page.contains(&format!("### `{name}`")),
+                    "no section for {name}"
+                );
+                assert!(
+                    all.iter().any(|b| b.kind == "example" && b.name == name),
+                    "no example for {name}"
+                );
             }
         }
     }
