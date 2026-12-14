@@ -17,3 +17,4 @@ Full gate passed Rust tests and documentation, then Go staticcheck failed becaus
 Full gate rerun monitored with writable temporary lint caches; focused and standalone Perl checks remain green.
 Full gate rerun monitored with writable temporary lint caches; focused and standalone Perl checks remain green.
 Writable caches resolved Go lint. The gate now reports a Go VCS-stamping failure; inspecting the bounded failure output to select a sandbox-only environment fix.
+Go lint now passes with temporary caches. A pre-existing documentation test fails on Go VCS stamping; checking GIT_OPTIONAL_LOCKS=0 without changing project tests or gate logic.
