@@ -235,18 +235,10 @@ mod cases {
         f32_fn: fn(&[f32], &str) -> Row<f32>,
     ) {
         let key = name.strip_suffix("_batch").unwrap_or(name);
-        line(
-            out,
-            name,
-            "f64",
-            common::replay::<f64, _>(key, |a, s| f64_fn(a, if key == name { s } else { key })),
-        );
-        line(
-            out,
-            name,
-            "f32",
-            common::replay::<f32, _>(key, |a, s| f32_fn(a, if key == name { s } else { key })),
-        );
+        let f64_row = |a: &[f64], s: &str| f64_fn(a, if key == name { s } else { key });
+        let f32_row = |a: &[f32], s: &str| f32_fn(a, if key == name { s } else { key });
+        line(out, name, "f64", common::replay::<f64, _>(key, f64_row));
+        line(out, name, "f32", common::replay::<f32, _>(key, f32_row));
     }
 
     fn batch<T: Float>(a: &[T], name: &str) -> Row<T> {
