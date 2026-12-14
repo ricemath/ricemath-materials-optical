@@ -121,6 +121,10 @@ The wavelength unit is micrometres (um) for the refractiveindex.info coefficient
 | [`group_velocity_dispersion`](#group_velocity_dispersion) | Pulse spreading in ps²/km |
 | [`dispersion_parameter`](#dispersion_parameter) | Pulse spreading in ps/(nm km) |
 | [`abbe_number`](#abbe_number) | Abbe number of a glass |
+| [`absorption_coefficient_batch`](#absorption_coefficient_batch) | Absorption for slices of extinction and wavelength |
+| [`photon_energy_ev_batch`](#photon_energy_ev_batch) | Photon energies for a wavelength slice |
+| [`wavelength_um_batch`](#wavelength_um_batch) | Wavelengths for a photon energy slice |
+| [`batch_kernel`](#batch_kernel) | The active batch kernel name |
 
 `Complex`, `Error` and the sealed `Float` trait are also at the crate root. `VERSION` is a constant.
 `FormulaEntry`, `Material` and `MATERIALS` are also at the crate root.
@@ -1440,7 +1444,7 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ## Batch functions
 
-### absorption_coefficient_batch
+### `absorption_coefficient_batch`
 
 **In plain words:** Calculates how strongly a medium absorbs light at each wavelength in a list.
 
@@ -1448,7 +1452,7 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 **It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
 
-### photon_energy_ev_batch
+### `photon_energy_ev_batch`
 
 **In plain words:** Converts each wavelength in a list to photon energy in electronvolts.
 
@@ -1456,7 +1460,7 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 **It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
 
-### wavelength_um_batch
+### `wavelength_um_batch`
 
 **In plain words:** Converts each photon energy in a list to wavelength in micrometres.
 
@@ -1464,7 +1468,7 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 **It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
 
-### batch_kernel
+### `batch_kernel`
 
 **In plain words:** Tells you which batch kernel the Rust library uses.
 
