@@ -1,20 +1,36 @@
-# Changelog
+# Release notes
+
+This file lists what is new in each release, for users of the library.
+Each release has its own version number for each package.
 
 ## Unreleased
 
-- Add the Python ctypes package, thread replay tests and a checked example documented in `docs/python.md`.
-- Document the 95 C functions in `capi/`, with a C99 example checked against static and shared libraries.
-- Add a WebAssembly module (`wasm/`) and a JavaScript wrapper (`wasm/js/`), documented in `docs/wasm.md` with a Node example checked by the gate.
+- Go, C, Perl, MATLAB and Octave, and Excel are in this repository. They are in no package registry. Build them from a checkout, as the page of each language shows.
+- The C interface has 95 documented functions in `capi/`, with a C99 example.
+- Plain-language pages for the library and for each function.
 
-## 0.1.0 (unpublished)
+## Python 0.1.1 (2026-12-13)
 
-- Implement all 31 public functions for dispersion formulas 1 to 9, Conrady,
-  Drude, Lorentz, Drude-Lorentz and Brendel-Bormann models; conversions,
-  derived dispersion, tabulated interpolation, YAML reading and material lookup.
-- Re-export the public functions, types and 13 material records at the crate root.
-- Support f32, f64 and no_std without allocation; libm is the only dependency.
-- Check generated fixtures with oracle and property routes; commit the validation
-  report and publish measured errors in README and PLAN tables.
-- Add the owner release checklist, package inventory and blocking data review.
-  Material records and citations still require source checks before publication.
-- Retain `publish = false`; no release has been published.
+- First release of the Python package `pyrmathmaterialsoptical` on PyPI.
+- The package uses ctypes. It has thread replay tests and a checked example, documented in `docs/python.md`.
+- The package version is the same as the Rust crate: 0.1.1.
+
+## JavaScript 0.1.1 (2026-12-10)
+
+- First release of the npm package `@ricemath/materials-optical`.
+- It has a WebAssembly module and a JavaScript wrapper, documented in `docs/wasm.md`. A Node example is checked by the gate.
+
+## Rust 0.1.1 (2026-12-08)
+
+- Patch release of the crate `ricemath-materials-optical` on crates.io.
+- It has the same version number as the Python package.
+
+## Rust 0.1.0 (2026-12-08)
+
+- First release of the crate `ricemath-materials-optical` on crates.io.
+- 31 public functions: `sellmeier`, `sellmeier2`, `sellmeier_derivatives`, `polynomial`, `formula4`, `cauchy`, `conrady`, `herzberger`, `gas`, `retro`, `exotic`, `evaluate`, `drude`, `lorentz`, `drude_lorentz`, `brendel_bormann`, `nk_from_permittivity`, `permittivity_from_nk`, `absorption_coefficient`, `photon_energy_ev`, `wavelength_um`, `group_index`, `group_velocity_dispersion`, `dispersion_parameter`, `abbe_number`, `interpolate_nk`, `parse_formula`, `parse_tabulated`, `material`, `find` and `refractive_index`.
+- They cover the dispersion formulas 1 to 9 of refractiveindex.info, the Conrady, Drude, Lorentz, Drude-Lorentz and Brendel-Bormann models, the conversions between optical numbers, the derived dispersion numbers, table interpolation, YAML reading and material lookup.
+- 13 built-in material records.
+- The functions work with `f32` and `f64`. They work in `no_std` mode without allocation. `libm` is the only dependency.
+- The functions, types and material records are all available at the crate root.
+- The README lists the measured errors of each function.
