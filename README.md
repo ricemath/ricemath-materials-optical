@@ -1444,9 +1444,8 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ## Batch functions
 
-Each lane holds the scalar bits or error, for f32 and f64. A bad lane lets later lanes finish.
-Slices must have equal lengths; otherwise `BatchError` names the slice and lengths, without writing.
-See the Rust API for signatures, units, rules and examples.
+Each lane holds the scalar bits or error, for f32 and f64; a bad lane lets later lanes finish.
+Slices must have equal lengths; otherwise `BatchError` names the slice and lengths, without writing. See the Rust API for signatures, units, rules and examples.
 
 ### `absorption_coefficient_batch`
 

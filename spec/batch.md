@@ -1,6 +1,5 @@
 # Scalar batch conversions
-Status: implemented. Module: `batch`. Row: MATOPT-SIMD-1-BATCH-API-SCALAR-KERNELS.
-Types: f32 and f64. Test: `tests/batch.rs`.
+Status: implemented. Module: `batch`. Types: f32 and f64. Test: `tests/batch.rs`.
 ```rust
 pub fn photon_energy_ev_batch<T: Float>(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 pub fn wavelength_um_batch<T: Float>(energy_ev: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
