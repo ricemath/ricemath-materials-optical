@@ -1458,7 +1458,9 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | Slices | As below | Scalar units | `k` and `lambda` are `&[T]`; `out` is `&mut [Result<T, Error>]` of the same length. | Equal lengths |
-- - **Result:** Absorption per wavelength unit. - **Errors:** Length faults or scalar lane errors.
+
+- **Result:** Absorption per wavelength unit.
+- **Errors:** Length faults or scalar lane errors.
 - **Example:** `let mut out = [Ok(0.0_f64)]; absorption_coefficient_batch(&[0.0], &[1.0], &mut out).unwrap();`
 - **Method:** Calls `absorption_coefficient` per lane.
 
@@ -1472,7 +1474,9 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | Slices | As below | Scalar units | `lambda_um` is `&[T]` in um; `out` is `&mut [Result<T, Error>]` of the same length. | Equal lengths |
-- - **Result:** Energy in eV. - **Errors:** Length faults or scalar lane errors.
+
+- **Result:** Energy in eV.
+- **Errors:** Length faults or scalar lane errors.
 - **Example:** `let mut out = [Ok(0.0_f64)]; photon_energy_ev_batch(&[1.0], &mut out).unwrap();`
 - **Method:** Calls `photon_energy_ev` per lane.
 
@@ -1486,7 +1490,9 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | Slices | As below | Scalar units | `energy_ev` is `&[T]` in eV; `out` is `&mut [Result<T, Error>]` of the same length. | Equal lengths |
-- - **Result:** Wavelength in um. - **Errors:** Length faults or scalar lane errors.
+
+- **Result:** Wavelength in um.
+- **Errors:** Length faults or scalar lane errors.
 - **Example:** `let mut out = [Ok(0.0_f32)]; wavelength_um_batch(&[2.0], &mut out).unwrap();`
 - **Method:** Calls `wavelength_um` per lane.
 
@@ -1494,12 +1500,15 @@ Each function calls the scalar once per lane, in chunks of at most 64. Scalar un
 
 - **In plain words:** Gives the active batch kernel name.
 
-- **Call:** `batch_kernel()`. - **Inputs:** None.
+- **Call:** `batch_kernel()`.
+- **Inputs:** None.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | None | none | none | No arguments | none |
- - **Result:** The text `scalar`. - **Errors:** None.
+
+- **Result:** The text `scalar`.
+- **Errors:** None.
 - **Example:** `assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");`
 - **Method:** Returns a fixed name.
 

@@ -20,11 +20,12 @@ pub struct BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{} has length {}, expected {}",
-            self.name, self.actual, self.expected
-        )
+        let Self {
+            name,
+            actual,
+            expected,
+        } = self;
+        write!(f, "{name} has length {actual}, expected {expected}")
     }
 }
 
@@ -41,9 +42,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
     Ok(())
 }
 
-/// The active batch kernel: `"scalar"`.
 /// # Usage
-/// Report the active kernel.
+/// Report the active batch kernel: `"scalar"`.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");
@@ -54,9 +54,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
-/// Convert each wavelength in um to photon energy in eV.
 /// # Usage
-/// Supply one output slot per wavelength.
+/// Convert wavelengths in um to photon energies in eV, with one output slot per input.
 /// # Errors
 /// Returns [`BatchError`] for a wrong output length, before any write.
 /// Lane errors are those of [`optical::photon_energy_ev`].
@@ -78,9 +77,8 @@ pub fn photon_energy_ev_batch<T: Float>(
     Ok(())
 }
 
-/// Convert each photon energy in eV to wavelength in um.
 /// # Usage
-/// Supply one output slot per energy.
+/// Convert photon energies in eV to wavelengths in um, with one output slot per input.
 /// # Errors
 /// Returns [`BatchError`] for a wrong output length, before any write.
 /// Lane errors are those of [`optical::wavelength_um`].
@@ -102,9 +100,8 @@ pub fn wavelength_um_batch<T: Float>(
     Ok(())
 }
 
-/// Compute `4 pi k / lambda` for each pair, in the inverse unit of wavelength.
 /// # Usage
-/// Supply equal length slices.
+/// Compute `4 pi k / lambda` in the inverse wavelength unit, with equal length slices.
 /// # Errors
 /// Returns [`BatchError`] for a wrong `lambda` length, then for a wrong `out`
 /// length, before any write. Lane errors are those of [`optical::absorption_coefficient`].

@@ -13,12 +13,17 @@ fn bits<T: Float>(actual: Lane<T>, expected: Lane<T>) {
     }
 }
 
-fn check<T: Float>(
-    name: &str,
-    arity: usize,
-    batch: impl Fn(&[T], &[T], &mut [Lane<T>]) -> Result<(), BatchError>,
-    scalar: impl Fn(T, T) -> Lane<T>,
-) {
+fn check<T: Float>(name: &str, arity: usize) {
+    let scalar = |a, b| match name {
+        "photon_energy_ev" => photon_energy_ev(a),
+        "wavelength_um" => wavelength_um(a),
+        _ => absorption_coefficient(a, b),
+    };
+    let batch = |a: &[T], b: &[T], out: &mut [Lane<T>]| match name {
+        "photon_energy_ev" => photon_energy_ev_batch(a, out),
+        "wavelength_um" => wavelength_um_batch(a, out),
+        _ => absorption_coefficient_batch(a, b, out),
+    };
     let report = common::replay::<T, _>(name, |a, _| {
         for len in [0, 1, 63, 64, 65, 200] {
             let mut out = vec![Ok(T::ZERO); len];
@@ -69,30 +74,15 @@ fn check<T: Float>(
     }
 }
 
-fn all<T: Float>() {
-    check::<T>(
-        "photon_energy_ev",
-        1,
-        |a, _, out| photon_energy_ev_batch(a, out),
-        |a, _| photon_energy_ev(a),
-    );
-    check::<T>(
-        "wavelength_um",
-        1,
-        |a, _, out| wavelength_um_batch(a, out),
-        |a, _| wavelength_um(a),
-    );
-    check::<T>(
-        "absorption_coefficient",
-        2,
-        absorption_coefficient_batch,
-        absorption_coefficient,
-    );
-}
-
 #[test]
 fn fixture_bits_lengths_and_isolated_errors() {
     assert_eq!(batch_kernel(), "scalar");
-    all::<f64>();
-    all::<f32>();
+    for (name, arity) in [
+        ("photon_energy_ev", 1),
+        ("wavelength_um", 1),
+        ("absorption_coefficient", 2),
+    ] {
+        check::<f64>(name, arity);
+        check::<f32>(name, arity);
+    }
 }
