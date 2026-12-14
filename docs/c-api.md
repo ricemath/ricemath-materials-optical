@@ -615,7 +615,7 @@ The examples in the sections below are the body of `main`. They follow the lines
 - **In plain words:** Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in.
 
 - **Call:** `int32_t rm_materialsoptical_parse_formula(const uint8_t *text, size_t text_len, RmMaterialsopticalFormulaEntry *out, RmMaterialsopticalErrorDetail *detail);`
-  Single precision: `rm_materialsoptical_parse_formula_f32`. It has the same arguments, with `float` in place of `double` (and `RmMaterialsopticalComplex_f32` for the complex struct).
+  Single precision: `rm_materialsoptical_parse_formula_f32`. It has the same arguments and gives the same result, because this function uses no `float` value.
 - **Inputs:**
 
   | Name | C type | Unit | Meaning | Limits |
@@ -688,7 +688,7 @@ The examples in the sections below are the body of `main`. They follow the lines
 - **In plain words:** Gives you a built-in material record by its name. Use it when you know the name.
 
 - **Call:** `int32_t rm_materialsoptical_find(const uint8_t *name, size_t name_len, RmMaterialsopticalOptionalMaterial *out, RmMaterialsopticalErrorDetail *detail);`
-  Single precision: `rm_materialsoptical_find_f32`. It has the same arguments, with `float` in place of `double` (and `RmMaterialsopticalComplex_f32` for the complex struct).
+  Single precision: `rm_materialsoptical_find_f32`. It has the same arguments and gives the same result, because this function uses no `float` value.
 - **Inputs:**
 
   | Name | C type | Unit | Meaning | Limits |
@@ -697,7 +697,7 @@ The examples in the sections below are the body of `main`. They follow the lines
   | `name_len` | `size_t name_len` | count | Number of elements (rows) that `name` holds. | Must match the real size of the array. May be 0, but the pointer must still be valid. |
   | `detail` | `RmMaterialsopticalErrorDetail *detail` | - | Receives the error record, or `NULL` when you do not need it. | May be `NULL`. |
 - **Result:** Written to `out` (`RmMaterialsopticalOptionalMaterial *out`) when the return code is 0. The record, or nothing when the name is not in the table.
-- **Errors:** The return code is 0 on success. The code is `RM_MATERIALSOPTICAL_INVALID_INPUT` (1) or `RM_MATERIALSOPTICAL_NO_VALUE` (2) when this happens: It never fails. It gives nothing for an unknown name. Correct the input and call again. The code is `RM_MATERIALSOPTICAL_NULL_POINTER` (3) when a required pointer is `NULL`: pass a valid pointer. Section [Errors](#errors) shows how to read the code and the detail.
+- **Errors:** The return code is 0 on success. This function does not fail for bad values. It gives nothing for an unknown name. The code is `RM_MATERIALSOPTICAL_NULL_POINTER` (3) when a required pointer is `NULL`: pass a valid pointer. Section [Errors](#errors) shows how to read the code and the detail.
 - **Example:**
 
   <!-- example: find -->
@@ -723,7 +723,7 @@ The examples in the sections below are the body of `main`. They follow the lines
 - **In plain words:** Gives you one of the 13 built-in material records by its place in the list. Use it to step through all records.
 
 - **Call:** `int32_t rm_materialsoptical_material(size_t index, RmMaterialsopticalOptionalMaterial *out, RmMaterialsopticalErrorDetail *detail);`
-  Single precision: `rm_materialsoptical_material_f32`. It has the same arguments, with `float` in place of `double` (and `RmMaterialsopticalComplex_f32` for the complex struct).
+  Single precision: `rm_materialsoptical_material_f32`. It has the same arguments and gives the same result, because this function uses no `float` value.
 - **Inputs:**
 
   | Name | C type | Unit | Meaning | Limits |
@@ -731,7 +731,7 @@ The examples in the sections below are the body of `main`. They follow the lines
   | `index` | `size_t index` | the list | the place in the list, from 0 to 12. | None beyond the type. |
   | `detail` | `RmMaterialsopticalErrorDetail *detail` | - | Receives the error record, or `NULL` when you do not need it. | May be `NULL`. |
 - **Result:** Written to `out` (`RmMaterialsopticalOptionalMaterial *out`) when the return code is 0. The record, or nothing when the place does not exist.
-- **Errors:** The return code is 0 on success. The code is `RM_MATERIALSOPTICAL_INVALID_INPUT` (1) or `RM_MATERIALSOPTICAL_NO_VALUE` (2) when this happens: It never fails. It gives nothing for an index of 13 or more. Correct the input and call again. The code is `RM_MATERIALSOPTICAL_NULL_POINTER` (3) when a required pointer is `NULL`: pass a valid pointer. Section [Errors](#errors) shows how to read the code and the detail.
+- **Errors:** The return code is 0 on success. This function does not fail for bad values. It gives nothing for an index of 13 or more. The code is `RM_MATERIALSOPTICAL_NULL_POINTER` (3) when a required pointer is `NULL`: pass a valid pointer. Section [Errors](#errors) shows how to read the code and the detail.
 - **Example:**
 
   <!-- example: material -->
