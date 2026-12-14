@@ -1,3 +1,4 @@
+//! Scalar bit parity, independent fixture replay and batch length faults.
 mod common;
 
 use ricemath_materials_optical::{
@@ -16,18 +17,23 @@ fn bits<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
 }
 
 fn unary<T: Float>(name: &str, batch: Unary<T>, scalar: fn(T) -> Result<T, Error>) {
-    common::replay::<T, _>(name, |a, _| {
+    let report = common::replay::<T, _>(name, |a, _| {
         for len in [0, 1, 63, 64, 65, 200] {
             let mut out = vec![Ok(T::ZERO); len];
-            batch(&vec![a[0]; len], &mut out).unwrap();
-            for lane in out {
-                bits(lane, scalar(a[0]));
+            let input: Vec<T> = (0..len)
+                .map(|i| if i % 2 == 0 { a[0] } else { T::ONE })
+                .collect();
+            batch(&input, &mut out).unwrap();
+            for (lane, input) in out.into_iter().zip(input) {
+                bits(lane, scalar(input));
             }
         }
         let mut out = [Ok(T::ZERO)];
         batch(&a[..1], &mut out).unwrap();
         out[0].map(common::one)
     });
+    let (rows, _, x_rows) = report.counts();
+    assert!(rows > 0 && x_rows > 0);
     for len in [0, 1, 63, 64, 65, 200] {
         let mut input = vec![T::ONE; len];
         for bad in [f64::NAN, f64::INFINITY, -1.0] {
@@ -59,7 +65,7 @@ fn unary<T: Float>(name: &str, batch: Unary<T>, scalar: fn(T) -> Result<T, Error
 }
 
 fn binary<T: Float>(batch: Binary<T>) {
-    common::replay::<T, _>("absorption_coefficient", |a, _| {
+    let report = common::replay::<T, _>("absorption_coefficient", |a, _| {
         for len in [0, 1, 63, 64, 65, 200] {
             let mut out = vec![Ok(T::ZERO); len];
             batch(&vec![a[0]; len], &vec![a[1]; len], &mut out).unwrap();
@@ -71,6 +77,8 @@ fn binary<T: Float>(batch: Binary<T>) {
         batch(&a[..1], &a[1..2], &mut out).unwrap();
         out[0].map(common::one)
     });
+    let (rows, _, x_rows) = report.counts();
+    assert!(rows > 0 && x_rows > 0);
     for len in [0, 1, 63, 64, 65, 200] {
         for arg in 0..2 {
             for bad in [f64::NAN, f64::INFINITY, -1.0] {
