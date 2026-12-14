@@ -5,8 +5,8 @@ function test_docs(doc)
     if nargin == 0
         doc = fileread(fullfile(root, 'docs', 'matlab.md'));
     end
-    section = regexp(doc, '## Example\n([\s\S]*)', 'tokens', 'once');
-    assert(~isempty(section), 'Missing Example section');
+    section = regexp(doc, '## Quick start\n([\s\S]*?)\n## Functions', 'tokens', 'once');
+    assert(~isempty(section), 'Missing Quick start section');
     script = regexp(section{1}, '```matlab\n([\s\S]*?)```', 'tokens', 'once');
     marker = '<!-- expected output of matlab/examples/example.m -->';
     output = regexp(section{1}, [marker '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
@@ -15,6 +15,13 @@ function test_docs(doc)
     compare_lines(fileread(file), script{1}, 'example script');
     actual = evalc('eval(fileread(file))');
     compare_lines(actual, output{1}, 'example output');
+    functions = regexp(doc, '## Functions\n([\s\S]*?)\n## Errors', 'tokens', 'once');
+    assert(~isempty(functions), 'Missing Functions section');
+    pairs = regexp(functions{1}, '```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```', 'tokens');
+    assert(numel(pairs) >= 45, 'Every function needs an example');
+    for k = 1:numel(pairs)
+        compare_lines(evalc(pairs{k}{1}), pairs{k}{2}, sprintf('function example %d', k));
+    end
     [status, names] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
     assert(status == 0, 'Could not list the generated API');
     for name = strsplit(strtrim(names), '\n')
