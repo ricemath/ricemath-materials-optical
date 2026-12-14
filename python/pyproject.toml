@@ -10,22 +10,32 @@ build-backend = "maturin"
 [project]
 name = "pyrmathmaterialsoptical"
 version = "0.1.1"
-description = "Refractive index, dispersion and complex permittivity models of optical materials for Python."
+description = "Calculate how glass, crystal, gas and metal bend and absorb light, for each wavelength."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
-keywords = ["refractive-index", "sellmeier", "dispersion", "optics"]
+keywords = [
+    "refractive-index", "sellmeier", "dispersion", "optics", "photonics", "thin-film",
+    "permittivity", "drude", "lorentz", "abbe-number", "refractiveindex.info",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
+    "Natural Language :: English",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
