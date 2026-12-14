@@ -25,7 +25,8 @@ fn readme_indexes_root_functions_and_sections() {
         if let Some((_, names)) = statement.split_once("::{") {
             for name in names.trim_end_matches('}').split(',').map(str::trim) {
                 if name.starts_with(char::is_lowercase) {
-                    assert!(readme.contains(&format!("| `{name}` |")), "{name}");
+                    assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
+                    assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
                 }
             }
         }
@@ -33,13 +34,14 @@ fn readme_indexes_root_functions_and_sections() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function at the crate root",
-        "## Handle errors and choose a float type",
-        "## Check accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, tail) = remaining.split_once(heading).unwrap_or_default();
         assert!(!tail.is_empty(), "missing or out of order: {heading}");
