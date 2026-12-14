@@ -32,12 +32,21 @@ fn check_workflow(text: &str) -> Result<(), String> {
     }
     for line in text.lines().filter(|l| l.contains("uses:")) {
         let spec = line.split("uses:").nth(1).unwrap_or("").trim();
-        let sha = spec.split('@').nth(1).unwrap_or("").split_whitespace().next().unwrap_or("");
+        let sha = spec
+            .split('@')
+            .nth(1)
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
         if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(format!("unpinned action: {line}"));
         }
     }
-    let release = text.split("\n  release:\n").nth(1).ok_or("no release job")?;
+    let release = text
+        .split("\n  release:\n")
+        .nth(1)
+        .ok_or("no release job")?;
     let cond = release
         .lines()
         .find(|l| l.trim_start().starts_with("if:"))
@@ -58,7 +67,11 @@ fn workflow_passes_the_checks() -> Checked {
 #[test]
 fn check_fails_when_a_pin_is_removed() -> Checked {
     let text = read(".github/workflows/c-release.yml")?;
-    let bad = text.replacen("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7", 1);
+    let bad = text.replacen(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@v7",
+        1,
+    );
     assert!(check_workflow(&bad).is_err());
     Ok(())
 }

@@ -24,12 +24,12 @@ jobs:
             static: libricemath_materials_optical_capi.a
             ext: tar.gz
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15-intel
             shared: libricemath_materials_optical_capi.dylib
             static: libricemath_materials_optical_capi.a
             ext: tar.gz
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_materials_optical_capi.dylib
             static: libricemath_materials_optical_capi.a
             ext: tar.gz
