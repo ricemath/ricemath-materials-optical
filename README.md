@@ -1453,17 +1453,20 @@ A lane error lets other lanes finish. Chunks have at most 64 lanes.
 ### `absorption_coefficient_batch`
 
 **In plain words:** Calculates absorption for slices of extinction and wavelength.
+
 Call `absorption_coefficient_batch(&k, &lambda, &mut out)`.
 The inputs use the units and rules of `absorption_coefficient`.
 
 ### `photon_energy_ev_batch`
 
 **In plain words:** Converts a wavelength slice in um to photon energies in eV.
+
 Call `photon_energy_ev_batch(&lambda_um, &mut out)`.
 
 ### `wavelength_um_batch`
 
 **In plain words:** Converts a photon energy slice in eV to wavelengths in um.
+
 Call `wavelength_um_batch(&energy_ev, &mut out)`.
 Both conversions require finite, positive inputs.
 For example, `let mut out = [Ok(0.0_f64)];` followed by
@@ -1472,6 +1475,7 @@ For example, `let mut out = [Ok(0.0_f64)];` followed by
 ### `batch_kernel`
 
 **In plain words:** Gives the active batch kernel name.
+
 `batch_kernel()` returns `"scalar"` and cannot fail.
 
 ---

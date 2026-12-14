@@ -530,36 +530,25 @@ These functions give numbers that describe how the index changes with the colour
 
 ## Batch functions
 
+All slices must have the same length. A length error writes nothing.
+Each output lane has the scalar bits or error, in the scalar units.
+A bad lane lets later lanes finish. See the Rust API for calls and examples.
+
 ### absorption_coefficient_batch
 
-**In plain words:** Calculates how strongly a medium absorbs light at each wavelength in a list.
-
-**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
-
-**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+**In plain words:** Calculates absorption for slices of extinction and wavelength.
 
 ### photon_energy_ev_batch
 
-**In plain words:** Converts each wavelength in a list to photon energy in electronvolts.
-
-**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
-
-**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+**In plain words:** Converts a wavelength slice in um to photon energies in eV.
 
 ### wavelength_um_batch
 
-**In plain words:** Converts each photon energy in a list to wavelength in micrometres.
-
-**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
-
-**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+**In plain words:** Converts a photon energy slice in eV to wavelengths in um.
 
 ### batch_kernel
 
-**In plain words:** Tells you which batch kernel the Rust library uses.
-
-**Result:** The text `scalar`.
-
+**In plain words:** Gives the active batch kernel name.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
