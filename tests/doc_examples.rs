@@ -744,3 +744,75 @@ mod readme_examples {
         });
     }
 }
+
+// Given the README examples, when the tests run, then each example runs and gives the printed result.
+#[test]
+fn readme_examples_print_the_documented_result() {
+    use std::fs;
+    use std::path::PathBuf;
+    use std::process::Command;
+
+    let readme = include_str!("../README.md");
+    let mut cases: Vec<(String, String)> = Vec::new();
+    for part in readme.split("```rust\n").skip(1) {
+        let (code, rest) = part.split_once("```").expect("closed Rust block");
+        let Some((between, after)) = rest.split_once("```text\n") else {
+            continue;
+        };
+        // The text block must follow the example directly (only prose between).
+        if between.contains("```") {
+            continue;
+        }
+        let expected = after.split("```").next().expect("closed text block");
+        let program = if code.contains("fn main") {
+            code.to_string()
+        } else {
+            let (uses, body): (Vec<&str>, Vec<&str>) =
+                code.lines().partition(|line| line.starts_with("use "));
+            format!(
+                "{}\nfn main() -> Result<(), ricemath_materials_optical::Error> {{\n{}\nOk(())\n}}\n",
+                uses.join("\n"),
+                body.join("\n")
+            )
+        };
+        cases.push((program, expected.trim().to_string()));
+    }
+    assert!(cases.len() >= 30, "only {} examples found", cases.len());
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let work = root.join("target").join("readme_examples");
+    let bins = work.join("src").join("bin");
+    fs::create_dir_all(&bins).expect("create dir");
+    fs::write(
+        work.join("Cargo.toml"),
+        format!(
+            "[package]\nname = \"readme_examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-materials-optical = {{ path = {:?} }}\n\n[workspace]\n",
+            root.display().to_string()
+        ),
+    )
+    .expect("write manifest");
+    for (index, (program, _)) in cases.iter().enumerate() {
+        fs::write(bins.join(format!("example_{index}.rs")), program).expect("write example");
+    }
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    let build = Command::new(&cargo)
+        .args(["build", "--offline", "--bins", "--manifest-path"])
+        .arg(work.join("Cargo.toml"))
+        .output()
+        .expect("run cargo build");
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
+    for (index, (program, expected)) in cases.iter().enumerate() {
+        let exe = work
+            .join("target")
+            .join("debug")
+            .join(format!("example_{index}"));
+        let run = Command::new(exe).output().expect("run example");
+        assert!(run.status.success(), "example {index} failed:\n{program}");
+        let printed = String::from_utf8_lossy(&run.stdout).trim().to_string();
+        assert_eq!(&printed, expected, "example {index}:\n{program}");
+    }
+}

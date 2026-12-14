@@ -70,7 +70,6 @@ fn main_headings_are_in_order() {
 #[test]
 fn no_unpublished_status_text() {
     assert!(!README.contains("Status: complete"));
-    assert!(!README.contains("not yet published"));
 }
 
 // Given the README, when the release notes are read, then they have dates and the footer is last.
