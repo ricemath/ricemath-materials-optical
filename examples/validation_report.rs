@@ -234,57 +234,22 @@ mod cases {
         f64_fn: fn(&[f64], &str) -> Row<f64>,
         f32_fn: fn(&[f32], &str) -> Row<f32>,
     ) {
-        line(out, name, "f64", common::replay::<f64, _>(name, f64_fn));
-        line(out, name, "f32", common::replay::<f32, _>(name, f32_fn));
+        let key = name.strip_suffix("_batch").unwrap_or(name);
+        line(out, name, "f64", common::replay::<f64, _>(key, |a, _| f64_fn(a, key)));
+        line(out, name, "f32", common::replay::<f32, _>(key, |a, _| f32_fn(a, key)));
     }
 
-    fn batch_energy<T: Float>(a: &[T], _: &str) -> Row<T> {
+    fn batch<T: Float>(a: &[T], name: &str) -> Row<T> {
+        use ricemath_materials_optical::batch;
         let mut out = [Ok(T::ZERO)];
-        ricemath_materials_optical::photon_energy_ev_batch(&[arg(a, 0)?], &mut out)
-            .map_err(|_| missing_argument())?;
-        let [value] = out;
-        value.map(common::one)
-    }
-
-    fn batch_wavelength<T: Float>(a: &[T], _: &str) -> Row<T> {
-        let mut out = [Ok(T::ZERO)];
-        ricemath_materials_optical::wavelength_um_batch(&[arg(a, 0)?], &mut out)
-            .map_err(|_| missing_argument())?;
-        let [value] = out;
-        value.map(common::one)
-    }
-
-    fn batch_absorption<T: Float>(a: &[T], _: &str) -> Row<T> {
-        let mut out = [Ok(T::ZERO)];
-        ricemath_materials_optical::absorption_coefficient_batch(
-            &[arg(a, 0)?],
-            &[arg(a, 1)?],
-            &mut out,
-        )
+        let input = [arg(a, 0)?];
+        match name {
+            "photon_energy_ev" => batch::photon_energy_ev_batch(&input, &mut out),
+            "wavelength_um" => batch::wavelength_um_batch(&input, &mut out),
+            _ => batch::absorption_coefficient_batch(&input, &[arg(a, 1)?], &mut out),
+        }
         .map_err(|_| missing_argument())?;
-        let [value] = out;
-        value.map(common::one)
-    }
-
-    fn batch_both(
-        out: &mut Vec<String>,
-        scalar_name: &str,
-        f64_fn: fn(&[f64], &str) -> Row<f64>,
-        f32_fn: fn(&[f32], &str) -> Row<f32>,
-    ) {
-        let name = format!("{scalar_name}_batch");
-        line(
-            out,
-            &name,
-            "f64",
-            common::replay::<f64, _>(scalar_name, f64_fn),
-        );
-        line(
-            out,
-            &name,
-            "f32",
-            common::replay::<f32, _>(scalar_name, f32_fn),
-        );
+        out[0].map(common::one)
     }
 
     /// Adds the line of an exact function, replayed once with `T = f64`.
@@ -376,19 +341,9 @@ mod cases {
         both(&mut out, "sellmeier2", f2, f2);
         both(&mut out, "sellmeier_derivatives", sd, sd);
         both(&mut out, "interpolate_nk", tab, tab);
-        batch_both(&mut out, "photon_energy_ev", batch_energy, batch_energy);
-        batch_both(
-            &mut out,
-            "wavelength_um",
-            batch_wavelength,
-            batch_wavelength,
-        );
-        batch_both(
-            &mut out,
-            "absorption_coefficient",
-            batch_absorption,
-            batch_absorption,
-        );
+        both(&mut out, "photon_energy_ev_batch", batch, batch);
+        both(&mut out, "wavelength_um_batch", batch, batch);
+        both(&mut out, "absorption_coefficient_batch", batch, batch);
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())
@@ -406,9 +361,9 @@ mod cases {
             assert!(dispatch::<f64>(&[256.0, 1.0], "256,1").is_err());
             assert!(index_row::<f64>(&[999.0, 1.0], "999,1").is_err());
             assert!(tabulated_text(&[], "missing comma").is_err());
-            assert!(batch_energy::<f64>(&[], "").is_err());
-            assert!(batch_wavelength::<f32>(&[], "").is_err());
-            assert!(batch_absorption::<f64>(&[1.0], "").is_err());
+            assert!(batch::<f64>(&[], "photon_energy_ev").is_err());
+            assert!(batch::<f32>(&[], "wavelength_um").is_err());
+            assert!(batch::<f64>(&[1.0], "absorption_coefficient").is_err());
         }
     }
 }
