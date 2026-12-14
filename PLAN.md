@@ -179,7 +179,7 @@ their decoded values match exactly. These measurements cover the fixture inputs 
 | `parse_tabulated` | — | — | 0.000e0 |
 | `material` | — | — | 0.000e0 |
 | `find` | — | — | 0.000e0 |
-| `refractive_index` | 8.219e-1 | 8.931e-1 | — |
+| `refractive_index` | 8.219e-1 | 4.967e-1 | — |
 | `nk_from_permittivity` | 5.000e-1 | 2.358e-1 | — |
 | `permittivity_from_nk` | 0.000e0 | 1.371e-1 | — |
 | `absorption_coefficient` | 9.900e-1 | 5.547e-1 | — |
