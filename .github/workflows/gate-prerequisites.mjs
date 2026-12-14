@@ -327,3 +327,40 @@ test('Given release.yml, when read, then a v* tag publishes through trusted publ
   assert.match(publish, /- uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
   assert.match(publish, /- run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
 });
+
+const setupSource = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const lockfiles = spawnSync('git', ['ls-files', 'Cargo.lock', '**/Cargo.lock'], {
+  cwd: repoRoot, encoding: 'utf8', timeout: 5000,
+});
+assert.ifError(lockfiles.error);
+assert.equal(lockfiles.status, 0, lockfiles.stderr);
+const manifests = lockfiles.stdout.trim().split('\n').map(path => path.replace(/Cargo\.lock$/, 'Cargo.toml'));
+
+function runSetup(t, text = setupSource, locks = lockfiles.stdout) {
+  const root = sandbox(t);
+  mkdirSync(join(root, '.github/workflows'), { recursive: true });
+  const script = join(root, '.github/workflows/gate-setup.sh');
+  writeFileSync(script, text);
+  for (const tool of ['sudo', 'npm', 'python3', 'rustup', 'go', 'cargo']) {
+    writeFileSync(join(root, 'bin', tool), `#!/bin/bash\nprintf '%s\\n' '${tool}'" $*"\n`, { mode: 0o755 });
+  }
+  writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s" "$TEST_LOCKFILES"\n', { mode: 0o755 });
+  symlinkSync('/bin/dirname', join(root, 'bin/dirname'));
+  symlinkSync('/usr/bin/nice', join(root, 'bin/nice'));
+  const result = spawnSync('/bin/bash', [script], {
+    env: { HOME: root, PATH: join(root, 'bin'), TEST_LOCKFILES: locks },
+    encoding: 'utf8', timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  return result.stdout.trim().split('\n').map(line => line.split(/\s+/));
+}
+
+test('Given all repository lockfiles, when setup runs, then every manifest is fetched locked', t => {
+  const calls = runSetup(t);
+  for (const manifest of manifests) {
+    assert.ok(calls.some(args => args[0] === 'cargo' && args.includes('fetch') &&
+      args.includes('--locked') && args.includes('--manifest-path') && args.includes(manifest)),
+    `setup must fetch ${manifest} with --locked`);
+  }
+});
