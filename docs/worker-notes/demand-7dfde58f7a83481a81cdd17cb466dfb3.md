@@ -11,3 +11,4 @@ New test passes; running gate.
 - 2026-12-14T09:37:32Z launcher: no commit for 60 s; 699 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-7dfde58f7a83481a81cdd17cb466dfb3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:38:33Z launcher: no commit for 60 s; 759 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-7dfde58f7a83481a81cdd17cb466dfb3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:39:34Z launcher: no commit for 60 s; 821 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-7dfde58f7a83481a81cdd17cb466dfb3.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+Gate green. Fixed clippy core:: imports in doc_examples.rs; D6.6 gap count 14->9 in docs/sverif/report.md (PROVENANCE table cut gaps). Done.
