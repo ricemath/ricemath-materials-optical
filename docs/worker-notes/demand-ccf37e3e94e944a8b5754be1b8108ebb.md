@@ -21,3 +21,4 @@ Go lint now passes with temporary caches. A pre-existing documentation test fail
 Traced the Go failure to git status running from /tmp. Explicit read-only GIT_DIR and GIT_WORK_TREE resolve it; the focused Go documentation test passes. Rerunning the full gate with those sandbox environment settings.
 Gate rerun monitored with temporary caches and explicit checkout Git paths; Perl implementation and external archive checks are complete.
 Gate rerun monitored with temporary caches and explicit checkout Git paths; Perl implementation and external archive checks are complete.
+The gate now passes Go race tests and cross-builds, but its existing git archive pipe produces non-tar output in this environment. Checking the archive command before deciding the safest remaining verification path.
