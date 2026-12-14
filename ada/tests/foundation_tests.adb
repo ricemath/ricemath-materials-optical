@@ -34,7 +34,7 @@ package body Foundation_Tests is
       pragma Unreferenced (T);
       use Ricemath_Materials_Optical_Errors;
       Invalid : constant Error :=
-        (Invalid_Input, 6, 33, "must be finite and greater than 0", "lambda");
+        (Invalid_Input, 6, 32, "must be finite and greater than 0", "lambda");
       Missing : constant Error := (No_Value, 0, 4, "pole");
       Empty : constant Error := (Invalid_Input, 0, 0, "", "");
    begin
