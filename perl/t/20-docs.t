@@ -21,7 +21,7 @@ sub read_text {
 my $root     = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2 );
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-my ($source) = $document =~ m{^```perl\n(.*?)^```$}smx;
+my ($source) = $document =~ m{^[#]{2}[ ]Quick[ ]start\n.*?^```perl\n(.*?)^```$}smx;
 is( $source, read_text($script), 'document Perl block equals example.pl' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $document =~ m{\Q$marker\E \s*```text\n(.*?)^```$}smx;
@@ -38,12 +38,12 @@ for my $line ( 0 .. $#expected ) {
 }
 
 # Given the public exports, when the API table is read, then every name is present.
-my ($table) = $document =~ m{^[#]{2}[ ]API\n(.*?)(?=^[#]{2}[ ])}smx;
+my ($table) = $document =~ m{^[#]{2}[ ]Functions\n(.*?)(?=^[#]{2}[ ])}smx;
 for my $name (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     like( $table, qr/`\Q$name\E`/smx, "API names $name" );
 }
-for my $section ( 'Status', 'Why this route', 'Setup', 'API', 'Errors', 'Lint and tests',
-    'Example' )
+for my $section ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types', 'Accuracy',
+    'Release notes', 'Help', 'Technical notes' )
 {
     like( $document, qr/^[#]{2}[ ]\Q$section\E$/smx, "section $section" );
 }
