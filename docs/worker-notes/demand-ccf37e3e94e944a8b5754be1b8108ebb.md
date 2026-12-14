@@ -38,3 +38,4 @@ Gate monitored with native Git only, the original TypeScript-capable Node, and t
 Gate monitored with native Git only, the original TypeScript-capable Node, and temporary lint caches. The change remains within the row limit at 663 added lines before final monitoring notes.
 Gate monitored with native Git only, the original TypeScript-capable Node, and temporary lint caches. The change remains within the row limit at 663 added lines before final monitoring notes.
 Final run passed Excel and XLL compiler/lint checks. Wine failed because XDG_RUNTIME_DIR points to read-only /run/user/1000. Preparing a private writable runtime directory for the same unchanged gate.
+Wine runtime redirection was tested before rerunning the full gate; inspecting its specific error so no tests are disabled.
