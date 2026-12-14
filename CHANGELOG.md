@@ -5,7 +5,7 @@ Each release has its own version number for each package.
 
 ## Unreleased
 
-- Rust slice functions convert absorption, photon energy and wavelength in batches. Each lane keeps the scalar result bits or error. Length faults leave the output unchanged.
+- Rust adds `absorption_coefficient_batch`, `photon_energy_ev_batch`, `wavelength_um_batch` and `batch_kernel` for slice conversions. Each lane keeps the scalar result bits or error. Length faults leave the output unchanged.
 
 - Go, C, Perl, MATLAB and Octave, and Excel are in this repository. They are in no package registry. Build them from a checkout, as the page of each language shows.
 - The C interface has 95 documented functions in `capi/`, with a C99 example.
