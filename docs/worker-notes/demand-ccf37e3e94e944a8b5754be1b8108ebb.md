@@ -5,3 +5,5 @@ Run focused Perl checks and the declared project gate before handing back.
 Inspected the prior implementation; reflowing complete license paragraphs and removing repeated smoke setup to reduce added lines.
 Focused tests passed after removing a perltidy backup; reused t/21-dist.t for standalone extraction and testing instead of a second Python harness. Total additions are below 400; full gate is next.
 The full gate passed prerequisite, fixture, metadata, and Rust lint checks; it is running remaining language checks. Standalone packaging completes in five seconds.
+Gate Rust tests and C examples passed. Packaging now uses the existing checked-command helper and core Archive::Tar, with no new dependency or duplicate harness.
+Gate stopped at staticcheck's read-only external cache. Rerun with writable XDG cache and runtime paths; complete MIT, Apache, and NOTICE text inclusion was verified.
