@@ -20,7 +20,7 @@ sudo apt-get "${apt_options[@]}" install -y binutils build-essential clang-tidy 
   python3-dev python3-pip python3-venv octave liboctave-dev gcc-mingw-w64-x86-64 wine
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 python3 -m pip install --user --break-system-packages pip==25.1.1 \
-  ruff==0.17.6 pytest==9.2.0 miss-hit==0.9.44 maturin==1.12.6
+  ruff==0.17.6 pytest==9.2.0 miss-hit==0.9.44 maturin==1.16.0
 js_tools="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$js_tools" --no-save --package-lock=false \
   typescript@5.9.3 eslint@9.39.5 typescript-eslint@8.74.0 prettier@3.10.1 @types/node@22.20.7
