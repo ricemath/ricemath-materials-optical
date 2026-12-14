@@ -51,7 +51,7 @@ is
    end Scalbn;
 
    function Exp (X : Float) return Float is
-      Half_Table : constant array (0 .. 1) of Float := (0.5, -0.5);
+      Half_Table : constant array (0 .. 1) of Float := [0.5, -0.5];
       Ln2_Hi     : constant Float := To_Float (16#3f31_7200#);
       Ln2_Lo     : constant Float := To_Float (16#35bf_be8e#);
       Inv_Ln2    : constant Float := To_Float (16#3fb8_aa3b#);
