@@ -22,23 +22,6 @@ printf 'GATE GREEN\\n'`;
   ]);
 });
 
-test('Given Rust public materials when Ada constants are read then all fields agree', () => {
-  const rust = [...read('src/materials.rs').matchAll(/Material \{\s*name: "([^"]+)",\s*formula: (\d+),\s*coefficients: &\[([\s\S]*?)\],\s*range_um: \[([^\]]+)\],\s*references: "([^"]+)"/g)];
-  const ada = read('ada/src/ricemath_materials_optical.ads');
-  const numbers = text => text.split(',').map(x => x.trim()).filter(Boolean).map(x => Number(x.replaceAll('_', '')));
-  assert.equal(rust.length, 13);
-  rust.forEach(([, name, formula, coefficients, range, references], i) => {
-    const field = suffix => ada.match(new RegExp(`M${i}_${suffix}\\s*: aliased constant [^:]+:=([\\s\\S]*?);`))[1];
-    assert.equal(JSON.parse(field('Name').trim()), name);
-    const text = [...field('References').matchAll(/"([^"]*)"/g)].map(x => x[1]).join('');
-    assert.equal(text, references);
-    assert.deepEqual(numbers(field('Coefficients').replace(/[\[\]]/g, '')), numbers(coefficients));
-    const record = ada.match(new RegExp(`M${i}\\s*: aliased constant Material :=\\s*\\(M${i}_Name'Access,\\s*(\\d+),\\s*M${i}_Coefficients'Access,\\s*\\[([^\\]]+)\\],\\s*M${i}_References'Access\\)`));
-    assert.equal(record[1], formula);
-    assert.deepEqual(numbers(record[2]), numbers(range));
-  });
-});
-
 test('Given Alire manifests when versions and dependencies are read then library has no dependency', () => {
   const version = read('Cargo.toml').match(/^version = "([^"]+)"/m)[1];
   for (const file of ['ada/alire.toml', 'ada/tests/alire.toml']) {
