@@ -14,8 +14,8 @@ from test_replay import same
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text()
 PAIR = re.compile(
-    r"^( *)```python\n(.*?)^\1```\n\s*(?:Output:\n\s*)?^\1```text\n(.*?)^\1```\n",
-    re.MULTILINE | re.DOTALL,
+    r"^( *)```python\n((?:(?!\1```).*\n)*)\1```\n\s*(?:Output:\n\s*)?^\1```text\n((?:(?!\1```).*\n)*)\1```\n",
+    re.MULTILINE,
 )
 SECTIONS = [
     "Install",
@@ -35,7 +35,6 @@ def examples() -> list[tuple[str, str]]:
     pairs = [
         (textwrap.dedent(code), textwrap.dedent(out)) for _, code, out in PAIR.findall(README)
     ]
-    same(len(pairs), README.count("```python"))
     return pairs
 
 
@@ -76,6 +75,7 @@ def test_function_sections_complete() -> None:
     same(len(parts) >= 40, second=True)
     for part in parts:
         same([f for f in FIELDS if f"**{f}:**" not in part], [])
+        same(len(PAIR.findall(part.split("**Example:**", 1)[1])), 1)
 
 
 def test_links_absolute() -> None:
