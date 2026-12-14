@@ -114,7 +114,11 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	}
 	pos := 0
 	for _, heading := range headings {
-		i := strings.Index(doc[pos:], heading+"\n")
+		needle := heading + "\n"
+		if strings.HasPrefix(heading, "**Languages") {
+			needle = heading
+		}
+		i := strings.Index(doc[pos:], needle)
 		if i < 0 {
 			t.Fatalf("heading %q missing or out of order", heading)
 		}
@@ -130,7 +134,7 @@ func readmeExampleProblems(doc, source string) []string {
 		return []string{"no marked example in example_test.go"}
 	}
 	code := strings.TrimPrefix(strings.ReplaceAll(first[2], "\n\t", "\n"), "\t")
-	_, after, _ := strings.Cut(doc, "```go\n")
+	_, after, _ := strings.Cut(doc, "```go\npackage main\n")
 	block, _, _ := strings.Cut(after, "```\n")
 	skip := map[string]bool{
 		"package main": true, "func main() {": true, "import (": true,
