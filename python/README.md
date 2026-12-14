@@ -80,6 +80,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `sellmeier`
 
 - **In plain words:** Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits.
+
 - **Call:**
 
   ```python
@@ -119,6 +120,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `sellmeier2`
 
 - **In plain words:** Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material.
+
 - **Call:**
 
   ```python
@@ -158,6 +160,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `sellmeier_derivatives`
 
 - **In plain words:** Tells you the refractive index and how fast it changes with the wavelength, in one call. Use it when you need the index and its slope, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -197,6 +200,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `polynomial`
 
 - **In plain words:** Tells you the refractive index when the material is given as a power series. Use it for formula 3 of the database.
+
 - **Call:**
 
   ```python
@@ -236,6 +240,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `polynomial_derivatives`
 
 - **In plain words:** Tells you the refractive index of the polynomial formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -275,6 +280,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `formula4`
 
 - **In plain words:** Tells you the refractive index for formula 4 of the database. Use it when a material lists 17 numbers for that formula.
+
 - **Call:**
 
   ```python
@@ -299,15 +305,13 @@ These functions give the refractive index from a set of fitted numbers. The numb
   ```python
   import pyrmathmaterialsoptical as optical
 
-  print(optical.formula4(0.5, [1.0, 1.0, 0.1, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+  print(optical.formula4(0.5, [2.25] + [0.0] * 16))
   ```
 
   Output:
 
   ```text
-  FAILED: 941168682f079a2bcda9b/demand-b79a220fa76144cba9071b727720175a-20261214-030146/work/python/pyrmathmaterialsoptical/_errors.py", line 39, in check
-      raise _CLASSES[code & 255](code, detail)
-  pyrmathmaterialsoptical._errors.NoValueError: no_value: : n^2 is not greater than 0: no real refractive index
+  1.5
   ```
 
 - **Method:** It adds two rational terms and a power series, and takes the square root.
@@ -315,6 +319,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `formula4_derivatives`
 
 - **In plain words:** Tells you the refractive index of the formula4 formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -339,15 +344,13 @@ These functions give the refractive index from a set of fitted numbers. The numb
   ```python
   import pyrmathmaterialsoptical as optical
 
-  print(optical.formula4_derivatives(0.5, [1.0, 1.0, 0.1, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+  print(optical.formula4_derivatives(0.5, [2.25] + [0.0] * 16))
   ```
 
   Output:
 
   ```text
-  FAILED: 941168682f079a2bcda9b/demand-b79a220fa76144cba9071b727720175a-20261214-030146/work/python/pyrmathmaterialsoptical/_errors.py", line 39, in check
-      raise _CLASSES[code & 255](code, detail)
-  pyrmathmaterialsoptical._errors.NoValueError: no_value: : n^2 is not greater than 0: no real refractive index
+  (1.5, 0.0, 0.0)
   ```
 
 - **Method:** It differentiates the formula4 formula.
@@ -355,6 +358,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `cauchy`
 
 - **In plain words:** Tells you the refractive index from a Cauchy power series. Use it for formula 5 of the database.
+
 - **Call:**
 
   ```python
@@ -394,6 +398,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `cauchy_derivatives`
 
 - **In plain words:** Tells you the refractive index of the cauchy formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -433,6 +438,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `conrady`
 
 - **In plain words:** Tells you the refractive index from the three Conrady numbers of a glass.
+
 - **Call:**
 
   ```python
@@ -473,6 +479,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `conrady_derivatives`
 
 - **In plain words:** Tells you the refractive index of the conrady formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -513,6 +520,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `herzberger`
 
 - **In plain words:** Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the database.
+
 - **Call:**
 
   ```python
@@ -551,6 +559,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `herzberger_derivatives`
 
 - **In plain words:** Tells you the refractive index of the herzberger formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -589,6 +598,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `gas`
 
 - **In plain words:** Tells you the refractive index of a gas at one wavelength. Use it for formula 6 of the database.
+
 - **Call:**
 
   ```python
@@ -628,6 +638,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `gas_derivatives`
 
 - **In plain words:** Tells you the refractive index of the gas formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -667,6 +678,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `retro`
 
 - **In plain words:** Tells you the refractive index for formula 8 of the database. Use it when a material lists four numbers for that formula.
+
 - **Call:**
 
   ```python
@@ -705,6 +717,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `retro_derivatives`
 
 - **In plain words:** Tells you the refractive index of the retro formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -743,6 +756,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `exotic`
 
 - **In plain words:** Tells you the refractive index for formula 9 of the database. Use it when a material lists six numbers for that formula.
+
 - **Call:**
 
   ```python
@@ -781,6 +795,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `exotic_derivatives`
 
 - **In plain words:** Tells you the refractive index of the exotic formula and how fast it changes with the wavelength, in one call. Use it when you need the index and its slopes, for example for the group index.
+
 - **Call:**
 
   ```python
@@ -819,6 +834,7 @@ These functions give the refractive index from a set of fitted numbers. The numb
 ### `evaluate`
 
 - **In plain words:** Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file.
+
 - **Call:**
 
   ```python
@@ -862,6 +878,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `material`
 
 - **In plain words:** Gives you one of the 13 built-in material records by its place in the list. Use it to step through all records.
+
 - **Call:**
 
   ```python
@@ -901,6 +918,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `find`
 
 - **In plain words:** Gives you a built-in material record by its name. Use it when you know the name.
+
 - **Call:**
 
   ```python
@@ -940,6 +958,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `refractive_index`
 
 - **In plain words:** Tells you the refractive index of a built-in material at one wavelength. Use it when you want a number for a known material and no setup.
+
 - **Call:**
 
   ```python
@@ -979,6 +998,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `interpolate_nk`
 
 - **In plain words:** Tells you the refractive index and the absorption of a material at one wavelength, when you have a table of measured values. Use it for measured data.
+
 - **Call:**
 
   ```python
@@ -1019,6 +1039,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `parse_formula`
 
 - **In plain words:** Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in.
+
 - **Call:**
 
   ```python
@@ -1060,6 +1081,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `parse_tabulated`
 
 - **In plain words:** Reads the text of a data file that holds a table of wavelength, `n` and `k`. Use it to load measured data for `interpolate_nk`.
+
 - **Call:**
 
   ```python
@@ -1083,18 +1105,16 @@ These functions work with the 13 built-in material records, with text files that
   ```python
   import pyrmathmaterialsoptical as optical
 
-  text = "DATA:\n  - type: tabulated nk\n    data: |\n      0.4 1.5 0.0\n      0.6 1.6 0.1\n"
-  rows = []
-  print(optical.parse_tabulated(text, rows))
-  print(rows)
+  text = "DATA:\n- type: tabulated nk\n  data: |\n    0.4 1.5 0.0\n    0.6 1.6 0.1\n"
+  rows = [(0.0, 0.0, 0.0)] * 4
+  count = optical.parse_tabulated(text, rows)
+  print(count, rows[:count])
   ```
 
   Output:
 
   ```text
-  FAILED: run-124527-383adfce076941168682f079a2bcda9b/demand-b79a220fa76144cba9071b727720175a-20261214-030146/work/python/pyrmathmaterialsoptical/_errors.py", line 39, in check
-      raise _CLASSES[code & 255](code, detail)
-  pyrmathmaterialsoptical._errors.InvalidInputError: invalid_input: out: buffer too short
+  2 [(0.4, 1.5, 0.0), (0.6, 1.6, 0.1)]
   ```
 
 - **Method:** It reads the rows in order and writes them into the space that you give.
@@ -1102,6 +1122,7 @@ These functions work with the 13 built-in material records, with text files that
 ### `kk_eps1`
 
 - **In plain words:** Tells you the real part of the permittivity at one energy, when you have a table of the loss (the imaginary part). It uses the Kramers-Kronig relation, a link between the two parts.
+
 - **Call:**
 
   ```python
@@ -1144,6 +1165,7 @@ These functions give the relative permittivity of a material. It is a complex nu
 ### `drude`
 
 - **In plain words:** Tells you how a metal answers light of one frequency, in the Drude model. Use it for metals.
+
 - **Call:**
 
   ```python
@@ -1184,6 +1206,7 @@ These functions give the relative permittivity of a material. It is a complex nu
 ### `lorentz`
 
 - **In plain words:** Tells you how a material with bound electrons answers light of one frequency. Use it for glasses and crystals that have absorption bands.
+
 - **Call:**
 
   ```python
@@ -1223,6 +1246,7 @@ These functions give the relative permittivity of a material. It is a complex nu
 ### `drude_lorentz`
 
 - **In plain words:** Tells you how a metal answers light of one frequency, with free electrons and bound electrons together. Use it for metals with absorption bands.
+
 - **Call:**
 
   ```python
@@ -1264,6 +1288,7 @@ These functions give the relative permittivity of a material. It is a complex nu
 ### `brendel_bormann`
 
 - **In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.
+
 - **Call:**
 
   ```python
@@ -1305,6 +1330,7 @@ These functions give the relative permittivity of a material. It is a complex nu
 ### `tauc_lorentz`
 
 - **In plain words:** Tells you how a gapped material, such as an amorphous semiconductor, answers light of one photon energy. The material does not absorb at or below its band gap.
+
 - **Call:**
 
   ```python
@@ -1350,6 +1376,7 @@ These functions change one optical quantity into another.
 ### `nk_from_permittivity`
 
 - **In plain words:** Turns a relative permittivity into the refractive index `n` and the absorption number `k`. Use it after a model of light and electrons.
+
 - **Call:**
 
   ```python
@@ -1388,6 +1415,7 @@ These functions change one optical quantity into another.
 ### `permittivity_from_nk`
 
 - **In plain words:** Turns a refractive index `n` and an absorption number `k` into a relative permittivity. Use it to go from measured data to a model.
+
 - **Call:**
 
   ```python
@@ -1426,6 +1454,7 @@ These functions change one optical quantity into another.
 ### `absorption_coefficient`
 
 - **In plain words:** Tells you how fast light fades inside a material, per unit of length. Use it when you know `k` and the wavelength.
+
 - **Call:**
 
   ```python
@@ -1464,6 +1493,7 @@ These functions change one optical quantity into another.
 ### `extinction_coefficient`
 
 - **In plain words:** Turns an absorption coefficient into the extinction coefficient `k`. Use it when you know how fast light fades and want `k`.
+
 - **Call:**
 
   ```python
@@ -1501,6 +1531,7 @@ These functions change one optical quantity into another.
 ### `photon_energy_ev`
 
 - **In plain words:** Tells you the energy of one light particle (photon) in electron volts (eV), when you know the wavelength.
+
 - **Call:**
 
   ```python
@@ -1538,6 +1569,7 @@ These functions change one optical quantity into another.
 ### `wavelength_um`
 
 - **In plain words:** Tells you the wavelength of light in micrometres (um), when you know the photon energy.
+
 - **Call:**
 
   ```python
@@ -1575,6 +1607,7 @@ These functions change one optical quantity into another.
 ### `wavenumber_per_cm`
 
 - **In plain words:** Tells you the wavenumber of light, in waves per centimetre, when you know the wavelength in micrometres.
+
 - **Call:**
 
   ```python
@@ -1611,6 +1644,7 @@ These functions change one optical quantity into another.
 ### `wavelength_from_wavenumber_um`
 
 - **In plain words:** Tells you the wavelength in micrometres, when you know the wavenumber in waves per centimetre.
+
 - **Call:**
 
   ```python
@@ -1647,6 +1681,7 @@ These functions change one optical quantity into another.
 ### `frequency_thz`
 
 - **In plain words:** Tells you the frequency of light in terahertz (THz), when you know the wavelength in micrometres.
+
 - **Call:**
 
   ```python
@@ -1683,6 +1718,7 @@ These functions change one optical quantity into another.
 ### `wavelength_from_frequency_um`
 
 - **In plain words:** Tells you the wavelength in micrometres, when you know the frequency in terahertz (THz).
+
 - **Call:**
 
   ```python
@@ -1723,6 +1759,7 @@ These functions describe how the index changes with the colour of the light. You
 ### `group_index`
 
 - **In plain words:** Tells you how fast a pulse of light travels in a material, as an index. Use it for short pulses and fibre timing.
+
 - **Call:**
 
   ```python
@@ -1762,6 +1799,7 @@ These functions describe how the index changes with the colour of the light. You
 ### `group_velocity_dispersion`
 
 - **In plain words:** Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design.
+
 - **Call:**
 
   ```python
@@ -1800,6 +1838,7 @@ These functions describe how the index changes with the colour of the light. You
 ### `dispersion_parameter`
 
 - **In plain words:** Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D number).
+
 - **Call:**
 
   ```python
@@ -1838,6 +1877,7 @@ These functions describe how the index changes with the colour of the light. You
 ### `abbe_number`
 
 - **In plain words:** Tells you how strongly a glass spreads colours. A high number means little spread. Use it to sort glasses.
+
 - **Call:**
 
   ```python
