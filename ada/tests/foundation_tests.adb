@@ -9,9 +9,22 @@ package body Foundation_Tests is
    package Single is new Ricemath_Materials_Optical (Float);
    package Double is new Ricemath_Materials_Optical (Long_Float);
 
+   Suite_Object : aliased AUnit.Test_Suites.Test_Suite;
+   Case_Object  : aliased Test;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+   begin
+      Suite_Object.Add_Test (Case_Object'Access);
+      return Suite_Object'Access;
+   end Suite;
+
+   procedure Versions (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Error_Text (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    procedure Versions (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      File : Ada.Text_IO.File_Type;
+      File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
@@ -36,11 +49,12 @@ package body Foundation_Tests is
       Invalid : constant Error :=
         (Invalid_Input, 6, 32, "must be finite and greater than 0", "lambda");
       Missing : constant Error := (No_Value, 0, 4, "pole");
-      Empty : constant Error := (Invalid_Input, 0, 0, "", "");
+      Empty   : constant Error := (Invalid_Input, 0, 0, "", "");
    begin
-      Assert (Display (Invalid) =
-        "invalid input lambda: must be finite and greater than 0",
-        "InvalidInput Display");
+      Assert
+        (Display (Invalid)
+         = "invalid input lambda: must be finite and greater than 0",
+         "InvalidInput Display");
       Assert (Display (Missing) = "no value: pole", "NoValue Display");
       Assert (Display (Empty) = "invalid input : ", "Empty error fields");
    end Error_Text;
@@ -56,13 +70,15 @@ package body Foundation_Tests is
       Failure : constant Real_Result :=
         (False, No_Value, 0, 4, (No_Value, 0, 4, "pole"));
    begin
-      Assert (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
-              "Rust exact constants");
+      Assert
+        (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
+         "Rust exact constants");
       Assert (Pi = Real (Long_Float'(3.141592653589793)), "Rust PI");
       Assert (Epsilon = Real'Model_Epsilon, "Rust EPSILON");
       Assert (Max = Real'Last, "Rust MAX");
-      Assert (Min_Positive = Real'Scaling (1.0, Real'Machine_Emin - 1),
-              "Rust MIN_POSITIVE");
+      Assert
+        (Min_Positive = Real'Scaling (1.0, Real'Machine_Emin - 1),
+         "Rust MIN_POSITIVE");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "Rust mantissa");
       Assert (Success.Value = 2.0 and not Failure.Is_Ok, "Result variants");
       Assert (Materials'Length = 13, "Only the 13 Rust materials");
@@ -77,15 +93,20 @@ package body Foundation_Tests is
       Check_Double;
    end Constants;
 
-   overriding procedure Register_Tests (T : in out Test) is
+   overriding
+   procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Versions'Access, "Given Cargo when Version then equal");
-      Register_Routine (T, Error_Text'Access, "Given errors when Display then Rust text");
-      Register_Routine (T, Constants'Access, "Given both reals then Rust constants");
+      Register_Routine
+        (T, Versions'Access, "Given Cargo when Version then equal");
+      Register_Routine
+        (T, Error_Text'Access, "Given errors when Display then Rust text");
+      Register_Routine
+        (T, Constants'Access, "Given both reals then Rust constants");
    end Register_Tests;
 
-   overriding function Name (T : Test) return AUnit.Message_String is
+   overriding
+   function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Ada foundation");
