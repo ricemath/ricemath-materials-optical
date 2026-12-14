@@ -1446,34 +1446,87 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ### `absorption_coefficient_batch`
 
-**In plain words:** Calculates how strongly a medium absorbs light at each wavelength in a list.
+- **In plain words:** Calculates how strongly a medium absorbs light at each wavelength in a list.
 
-**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
+- **Call:** `absorption_coefficient_batch<T: Float>(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
 
-**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `&[T]` | none | Extinction coefficients | Finite, nonnegative |
+| `lambda` | `&[T]` | wavelength unit | Wavelengths | Finite, positive |
+| `out` | `&mut [Result<T, Error>]` | scalar unit | Lane results | Same length as the first input |
+
+- **Result:** Absorption per wavelength unit. Each output lane holds the scalar value or error. The call returns `Ok(())` after all lanes finish.
+
+- **Errors:** `BatchError` names a slice with the wrong length and gives its expected and actual lengths. Then no output changes. A lane error leaves other lanes free to finish.
+
+- **Example:** Start with `let mut out = [Ok(0.0_f64)];`, then call `absorption_coefficient_batch(&[0.0_f64], &[1.0], &mut out).unwrap();`.
+
+- **Method:** Calls the scalar function for each lane in chunks of at most 64. All input slices must have the same length. The result bits and errors match the scalar call.
 
 ### `photon_energy_ev_batch`
 
-**In plain words:** Converts each wavelength in a list to photon energy in electronvolts.
+- **In plain words:** Converts each wavelength in a list to photon energy in electronvolts.
 
-**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
+- **Call:** `photon_energy_ev_batch<T: Float>(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
 
-**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lambda_um` | `&[T]` | um | Wavelengths | Finite, positive |
+| `out` | `&mut [Result<T, Error>]` | scalar unit | Lane results | Same length as the first input |
+
+- **Result:** Photon energy in eV. Each output lane holds the scalar value or error. The call returns `Ok(())` after all lanes finish.
+
+- **Errors:** `BatchError` names a slice with the wrong length and gives its expected and actual lengths. Then no output changes. A lane error leaves other lanes free to finish.
+
+- **Example:** Start with `let mut out = [Ok(0.0_f64)];`, then call `photon_energy_ev_batch(&[1.0_f64], &mut out).unwrap();`.
+
+- **Method:** Calls the scalar function for each lane in chunks of at most 64. All input slices must have the same length. The result bits and errors match the scalar call.
 
 ### `wavelength_um_batch`
 
-**In plain words:** Converts each photon energy in a list to wavelength in micrometres.
+- **In plain words:** Converts each photon energy in a list to wavelength in micrometres.
 
-**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
+- **Call:** `wavelength_um_batch<T: Float>(energy_ev: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
 
-**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `energy_ev` | `&[T]` | eV | Photon energies | Finite, positive |
+| `out` | `&mut [Result<T, Error>]` | scalar unit | Lane results | Same length as the first input |
+
+- **Result:** Wavelength in um. Each output lane holds the scalar value or error. The call returns `Ok(())` after all lanes finish.
+
+- **Errors:** `BatchError` names a slice with the wrong length and gives its expected and actual lengths. Then no output changes. A lane error leaves other lanes free to finish.
+
+- **Example:** Start with `let mut out = [Ok(0.0_f64)];`, then call `wavelength_um_batch(&[2.0_f64], &mut out).unwrap();`.
+
+- **Method:** Calls the scalar function for each lane in chunks of at most 64. All input slices must have the same length. The result bits and errors match the scalar call.
 
 ### `batch_kernel`
 
-**In plain words:** Tells you which batch kernel the Rust library uses.
+- **In plain words:** Tells you which batch kernel the Rust library uses.
 
-**Result:** The text `scalar`.
+- **Call:** `batch_kernel() -> &'static str`.
 
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| None | none | none | No arguments | none |
+
+- **Result:** The text `scalar`.
+
+- **Errors:** None.
+
+- **Example:** `assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");`.
+
+- **Method:** Returns a fixed kernel name.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
