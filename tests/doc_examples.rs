@@ -477,10 +477,6 @@ mod readme_examples {
         OUT.with(|out| out.borrow_mut().clear());
         example().expect("the example runs");
         let got = OUT.with(RefCell::take);
-        eprintln!("@@{}\n{got}", heading.trim());
-        if got.len() < 100_000 {
-            return;
-        }
         assert_eq!(got.trim_end(), expected(heading).trim_end(), "{heading}");
     }
 
