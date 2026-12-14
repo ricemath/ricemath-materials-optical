@@ -92,7 +92,7 @@ The functions that use `[b, c]` pairs or other rows take each row as an array. T
 | [`sellmeier`](#sellmeier), [`sellmeier2`](#sellmeier2), [`polynomial`](#polynomial), [`formula4`](#formula4), [`cauchy`](#cauchy), [`conrady`](#conrady), [`herzberger`](#herzberger), [`gas`](#gas), [`retro`](#retro), [`exotic`](#exotic), [`evaluate`](#evaluate) | Refractive index from a dispersion formula. |
 | [`sellmeierDerivatives`](#sellmeierderivatives), [`polynomialDerivatives`](#polynomialderivatives), [`formula4Derivatives`](#formula4derivatives), [`cauchyDerivatives`](#cauchyderivatives), [`conradyDerivatives`](#conradyderivatives), [`herzbergerDerivatives`](#herzbergerderivatives), [`gasDerivatives`](#gasderivatives), [`retroDerivatives`](#retroderivatives), [`exoticDerivatives`](#exoticderivatives) | Index, first and second derivative: `{n, dn, d2n}`. |
 | [`material`](#material), [`find`](#find), [`refractiveIndex`](#refractiveindex), [`interpolateNk`](#interpolatenk), [`parseFormula`](#parseformula), [`parseTabulated`](#parsetabulated), [`kkEps1`](#kkeps1) | Built-in materials, data files and tables. |
-| [`drude`](#drude), [`lorentz`](#lorentz), [`drudeLorentz`](#drudelorentz), [`brendelBormann`](#brendelbormann), [`taucLorentz`](#taucLorentz) | Complex permittivity models: `{re, im}`. |
+| [`drude`](#drude), [`lorentz`](#lorentz), [`drudeLorentz`](#drudelorentz), [`brendelBormann`](#brendelbormann), [`taucLorentz`](#tauclorentz) | Complex permittivity models: `{re, im}`. |
 | [`nkFromPermittivity`](#nkfrompermittivity), [`permittivityFromNk`](#permittivityfromnk), [`absorptionCoefficient`](#absorptioncoefficient), [`extinctionCoefficient`](#extinctioncoefficient), [`photonEnergyEv`](#photonenergyev), [`wavelengthUm`](#wavelengthum), [`wavenumberPerCm`](#wavenumberpercm), [`wavelengthFromWavenumberUm`](#wavelengthfromwavenumberum), [`frequencyThz`](#frequencythz), [`wavelengthFromFrequencyUm`](#wavelengthfromfrequencyum) | Conversions of optical numbers. |
 | [`groupIndex`](#groupindex), [`groupVelocityDispersion`](#groupvelocitydispersion), [`dispersionParameter`](#dispersionparameter), [`abbeNumber`](#abbenumber) | Derived dispersion numbers. |
 
@@ -800,7 +800,7 @@ console.log(JSON.stringify(m.f64.parseTabulated(8, text)));
 | --- | --- | --- | --- | --- |
 | `energy` | `number` | eV | The photon energy. | Finite, greater than 0. |
 | `epsInf` | `number` | none | The permittivity at very high energy. | Any finite number. |
-| `table` | `[number, number][]` | eV, none | Rows `[energy, eps2]`: the imaginary part of the permittivity at each energy. | Energies rise from row to row. |
+| `table` | `[number, number][]` | eV, none | Rows `[energy, eps2]`: the imaginary part of the permittivity at each energy. | Finite numbers. A row has exactly two numbers. |
 
 - **Result:** `number`. The real part of the relative permittivity, no unit.
 - **Errors:** `MaterialsOpticalError`. Code `bad_call` when the list does not hold whole rows. Code `invalid_input` when an input or a row breaks its rule: correct that input.
@@ -944,13 +944,13 @@ console.log(JSON.stringify(m.f64.brendelBormann(2, 5, 0.8, 0.1, [0.5, 3, 0.1, 0.
 | --- | --- | --- | --- | --- |
 | `energy` | `number` | eV | The photon energy. | Finite, greater than 0. |
 | `epsInf` | `number` | none | The permittivity at very high energy. | Any finite number. |
-| `a` | `number` | eV | The strength of the oscillator. | Finite. |
+| `a` | `number` | eV | The strength of the oscillator. | Finite, not negative. |
 | `e0` | `number` | eV | The resonance energy. | Finite, greater than 0. |
-| `c` | `number` | eV | The broadening. | Finite, greater than 0. |
+| `c` | `number` | eV | The broadening. | Finite, greater than 0, less than twice `e0`. |
 | `eg` | `number` | eV | The band gap. | Finite, not negative. |
 
-- **Result:** `{re, im}`: the complex relative permittivity.
-- **Errors:** `MaterialsOpticalError`. Code `invalid_input` when an input breaks its rule: correct that input. Code `no_value` when a result is not finite.
+- **Result:** `{re, im}`: the complex relative permittivity. The imaginary part is 0 at and below `eg`.
+- **Errors:** `MaterialsOpticalError`. Code `invalid_input` when an input breaks its rule (the first bad input is named in `input`): correct that input. Code `no_value` when a result is not finite.
 - **Example:**
 
 ```js
@@ -961,7 +961,7 @@ console.log(JSON.stringify(m.f64.taucLorentz(2, 1, 50, 3, 1, 1.5)));
 {"re":7.315031857541713,"im":0.6465517241379308}
 ```
 
-- **Method:** It uses the Tauc absorption edge with a Lorentz oscillator and gets the real part from the Kramers-Kronig relation.
+- **Method:** It uses the closed partial-fraction form of the Jellison-Modine Kramers-Kronig integral for the Tauc-Lorentz model.
 - **Single precision:** `m.f32.taucLorentz` takes the same arguments and gives the same result in 32-bit floats.
 
 ### Conversions of optical numbers
