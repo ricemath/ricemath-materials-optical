@@ -1618,6 +1618,10 @@ show("=MATOPTICAL.PHOTON_ENERGY_EV(0)", (): Cell => f.photon_energy_ev(0));
 show("=MATOPTICAL.HERZBERGER(2,{1})", (): Cell => f.herzberger(2, [[1]]));
 ```
 
+The batch functions are in the Rust library only.
+
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

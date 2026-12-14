@@ -1536,6 +1536,10 @@ Run `nice -n 10 tools/gate.sh` from the repository root. It checks generation wi
 
 Full replay needs `RICEMATH_MATERIALS_OPTICAL_RESULTS` pointing to the gate's generated native results. MATLAB lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The example and builder need none.
 
+The batch functions are in the Rust library only.
+
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, wavelength_um_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

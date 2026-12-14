@@ -24,7 +24,9 @@ fn unary<T: Float>(name: &str, batch: Unary<T>, scalar: fn(T) -> Result<T, Error
                 bits(lane, scalar(a[0]));
             }
         }
-        scalar(a[0]).map(common::one)
+        let mut out = [Ok(T::ZERO)];
+        batch(&a[..1], &mut out).unwrap();
+        out[0].map(common::one)
     });
     for len in [0, 1, 63, 64, 65, 200] {
         let mut input = vec![T::ONE; len];

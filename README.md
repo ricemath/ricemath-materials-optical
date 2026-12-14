@@ -1438,6 +1438,39 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-materials-optical/issues).
 
+## Batch functions
+
+### absorption_coefficient_batch
+
+**In plain words:** Calculates how strongly a medium absorbs light at each wavelength in a list.
+
+**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
+
+**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+
+### photon_energy_ev_batch
+
+**In plain words:** Converts each wavelength in a list to photon energy in electronvolts.
+
+**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
+
+**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+
+### wavelength_um_batch
+
+**In plain words:** Converts each photon energy in a list to wavelength in micrometres.
+
+**Inputs and result:** Input slices and a caller-owned slice of lane results. All slices must have the same length. Each lane uses the scalar units and rules.
+
+**It fails when:** A slice has the wrong length. Then it writes nothing. A bad input lane puts its scalar error in that lane and lets other lanes finish.
+
+### batch_kernel
+
+**In plain words:** Tells you which batch kernel the Rust library uses.
+
+**Result:** The text `scalar`.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
