@@ -8,3 +8,4 @@ Packaging test now reads META.json from the archive. Corrected lint findings wit
 Focused version, discovery and archive metadata tests pass (79 assertions). MakeMaker merges its default MIT license into META_MERGE, so the test validates the declared license set. Perl lint corrections are complete.
 External tarball test exposed MakeMaker-added MANIFEST metadata rows with comments. Updated the manifest reader to parse filenames and ignore generated metadata on both sides; validating the raw JSON metadata directly.
 Standalone archive passed outside the checkout: 46 assertions, including live FFI smoke calls; repository-only tests skip cleanly. Full gate remains in cargo test compilation.
+Perlcritic, perltidy, podchecker and shell syntax checks pass. Focused archive tests pass with raw META.json validation. Waiting for the full gate; no further implementation changes are planned.
