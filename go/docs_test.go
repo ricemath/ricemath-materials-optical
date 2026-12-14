@@ -193,11 +193,10 @@ func TestReadmeReportsChangedOutputLine(t *testing.T) {
 func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readDocsFile(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(readDocsFile(t, name), "")
+		text = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
 			target := m[1]
-			if target == "..." {
-				continue // Go argument placeholder in code text, not a link
-			}
 			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
