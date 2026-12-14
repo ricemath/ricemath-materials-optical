@@ -53,11 +53,16 @@ run_checked( $^X, 'Makefile.PL' );
 my $check = run_checked( $make, 'distcheck' );
 unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/smx, 'distcheck has no missing files' );
 run_checked( $make, 'dist' );
-my @metadata = glob 'Math-RiceMath-MaterialsOptical-v0.1.1/META.json';
-is( scalar @metadata, 1, 'JSON metadata is packaged' );
+my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
+is( \@archives,       ['Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz'], 'strict archive version' );
+is( scalar @archives, 1, 'one distribution tarball was created' );
 
-if (@metadata) {
-    my $meta      = CPAN::Meta->load_file( $metadata[0] );
+if (@archives) {
+    my $archive = Archive::Tar->new( $archives[0], 1 );
+    my @members = $archive->list_files;
+    my $json    = $archive->get_content('Math-RiceMath-MaterialsOptical-v0.1.1/META.json');
+    ok( defined $json, 'JSON metadata is packaged' );
+    my $meta      = CPAN::Meta->load_json_string($json);
     my $data      = $meta->as_struct;
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid, 'metadata validates' ) or diag $validator->errors;
@@ -72,14 +77,7 @@ if (@metadata) {
         },
         'resource metadata'
     );
-}
-my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
-is( \@archives,       ['Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz'], 'strict archive version' );
-is( scalar @archives, 1, 'one distribution tarball was created' );
 
-if (@archives) {
-    my $archive = Archive::Tar->new( $archives[0], 1 );
-    my @members = $archive->list_files;
     for my $file (@files) {
         ok( scalar( grep {m{\A[^/]+/\Q$file\E\z}smx} @members ), "tarball contains $file" );
     }

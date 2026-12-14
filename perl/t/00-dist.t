@@ -25,9 +25,8 @@ find(
         wanted   => sub {
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
-            return
-                if $rel
-                =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|META[.](?:yml|json)\z|Makefile[.]old)}xms;
+            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|Makefile[.]old)}xms;
+            return if $rel eq 'META.yml' || $rel eq 'META.json';
             push @found, $rel;
         },
     },

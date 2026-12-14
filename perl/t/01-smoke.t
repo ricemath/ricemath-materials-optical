@@ -23,22 +23,22 @@ for my $value (
 }
 
 # Given an operating system, when names are selected, then native suffixes agree.
-is( [ Math::RiceMath::MaterialsOptical::_library_names('MSWin32') ],
+is( [ Math::RiceMath::MaterialsOptical::library_names('MSWin32') ],
     [qw(ricemath_materials_optical_capi.dll libricemath_materials_optical_capi.dll)],
     'Windows DLL names'
 );
-is( [ Math::RiceMath::MaterialsOptical::_library_names('darwin') ],
+is( [ Math::RiceMath::MaterialsOptical::library_names('darwin') ],
     ['libricemath_materials_optical_capi.dylib'],
     'macOS name'
 );
-is( [ Math::RiceMath::MaterialsOptical::_library_names('linux') ],
+is( [ Math::RiceMath::MaterialsOptical::library_names('linux') ],
     ['libricemath_materials_optical_capi.so'],
     'Linux name'
 );
 
 # Given discovery candidates, when resolved, then the first existing file wins.
 my $temp = tempdir( 'materials-optical-loader-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
-my ($native) = Math::RiceMath::MaterialsOptical::_library_names($^O);
+my ($native) = Math::RiceMath::MaterialsOptical::library_names($^O);
 
 sub touch_file {
     my ($path) = @_;
@@ -59,7 +59,7 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
     local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = '/missing/legacy/library';
     is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
         $explicit, 'explicit path has priority over legacy and all discovery' );
-    $ENV{RICEMATH_MATOPTICAL_LIB} = File::Spec->catfile( $temp, 'missing' );
+    local $ENV{RICEMATH_MATOPTICAL_LIB} = File::Spec->catfile( $temp, 'missing' );
     my $error = dies { Math::RiceMath::MaterialsOptical::FFI::library_path() };
     isa_ok(
         $error,
@@ -73,8 +73,8 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
         qr{https://github[.]com/ricemath/ricemath-materials-optical/releases}smx,
         'error links native archives'
     );
-    $ENV{RICEMATH_MATOPTICAL_LIB}        = q{};
-    $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = $explicit;
+    local $ENV{RICEMATH_MATOPTICAL_LIB}        = q{};
+    local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = $explicit;
     is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
         $explicit, 'empty override accepts legacy variable' );
 }
@@ -105,16 +105,16 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
 }
 {
     local $ENV{PATH} = 'first;second';
-    is( [ Math::RiceMath::MaterialsOptical::_system_dirs('MSWin32') ],
+    is( [ Math::RiceMath::MaterialsOptical::library_system_dirs('MSWin32') ],
         [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],
         'Windows path uses semicolon'
     );
-    my @names  = Math::RiceMath::MaterialsOptical::_library_names('MSWin32');
-    my $second = touch_file( File::Spec->catfile( $temp, $names[1] ) );
-    is( Math::RiceMath::MaterialsOptical::_first_library( \@names, $temp ),
-        $second, 'second Windows filename is accepted' );
+    my @names     = Math::RiceMath::MaterialsOptical::library_names('MSWin32');
+    my $alternate = touch_file( File::Spec->catfile( $temp, $names[1] ) );
+    is( Math::RiceMath::MaterialsOptical::library_in_dirs( \@names, $temp ),
+        $alternate, 'second Windows filename is accepted' );
     my $first = touch_file( File::Spec->catfile( $temp, $names[0] ) );
-    is( Math::RiceMath::MaterialsOptical::_first_library( \@names, $temp ),
+    is( Math::RiceMath::MaterialsOptical::library_in_dirs( \@names, $temp ),
         $first, 'first Windows filename has priority' );
 }
 

@@ -9,7 +9,7 @@ use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
 our $VERSION = 'v0.1.1';
 
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_materials_optical_capi.dll libricemath_materials_optical_capi.dll)
         if $os eq 'MSWin32';
@@ -17,7 +17,7 @@ sub _library_names {
     return 'libricemath_materials_optical_capi.so';
 }
 
-sub _first_library {
+sub library_in_dirs {
     my ( $names, @dirs ) = @_;
     for my $dir (@dirs) {
         next if !defined $dir || ref $dir || !length $dir;
@@ -45,7 +45,7 @@ sub _check_libraries {
     return @paths;
 }
 
-sub _system_dirs {
+sub library_system_dirs {
     my ($os) = @_;
     my $variable
         = $os eq 'MSWin32' ? 'PATH'
@@ -58,8 +58,8 @@ sub _system_dirs {
     );
 }
 
-sub _library_path {
-    my @names = _library_names($^O);
+sub library_path {
+    my @names = library_names($^O);
 
     # Preserve the original binding's environment variable for existing callers.
     for my $variable (qw(RICEMATH_MATOPTICAL_LIB RICEMATH_MATERIALS_OPTICAL_LIB)) {
@@ -74,15 +74,15 @@ sub _library_path {
     my @share = map {
         File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-MaterialsOptical' )
     } grep { !ref $_ } @INC;
-    my $path = _first_library( \@names, @share );
+    my $path = library_in_dirs( \@names, @share );
     return $path if defined $path;
     for my $found ( _check_libraries() ) {
         return $found if defined $found && -f $found;
     }
-    $path = _first_library( \@names, _system_dirs($^O) );
+    $path = library_in_dirs( \@names, library_system_dirs($^O) );
     return $path if defined $path;
     my $root = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 4 );
-    $path = _first_library( \@names, File::Spec->catdir( $root, 'target', 'release' ) );
+    $path = library_in_dirs( \@names, File::Spec->catdir( $root, 'target', 'release' ) );
     return $path if defined $path;
     return _library_not_found( 'RICEMATH_MATOPTICAL_LIB is unset', @names );
 }

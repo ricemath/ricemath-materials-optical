@@ -57,7 +57,7 @@ sub record_type { my ($name) = @_; return "record(${BASE}::$name)*"; }
 
 sub library_path {
     require Math::RiceMath::MaterialsOptical;
-    return Math::RiceMath::MaterialsOptical::_library_path();
+    return Math::RiceMath::MaterialsOptical::library_path();
 }
 
 sub ffi { return $FFI ||= FFI::Platypus->new( api => 2, lib => library_path() ); }

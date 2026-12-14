@@ -4,3 +4,4 @@ Add failing loader and metadata tests, then implement deterministic native-libra
 Verify the unpacked tarball and run the project gate without network access.
 Added failing strict-version tests, then implemented platform discovery and standalone guards; next expand route tests and package validation.
 Strict-version tests pass. Added discovery precedence, Windows names, metadata validation, and an external unpacked-tarball gate check; running packaging and lint checks now.
+Packaging test now reads META.json from the archive. Corrected lint findings without adding exceptions; full gate is compiling and testing the workspace.
