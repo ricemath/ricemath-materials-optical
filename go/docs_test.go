@@ -108,8 +108,9 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 		t.Error("missing Go Reference badge")
 	}
 	headings := []string{
-		"# materialsoptical", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"# materialsoptical, for Go", "**Languages:**", "## Install", "## Quick start", "## Functions",
+		"## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
+		"## Technical notes", "<!-- user-page -->",
 	}
 	pos := 0
 	for _, heading := range headings {
@@ -190,7 +191,7 @@ func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readDocsFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
