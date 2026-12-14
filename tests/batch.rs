@@ -7,10 +7,8 @@ use ricemath_materials_optical::{
 type Lane<T> = Result<T, Error>;
 
 fn bits<T: Float>(actual: Lane<T>, expected: Lane<T>) {
-    match (actual, expected) {
-        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
-        (a, b) => assert_eq!(a, b),
-    }
+    let pattern = |value: T| value.to_f64().to_bits();
+    assert_eq!(actual.map(pattern), expected.map(pattern));
 }
 
 fn check<T: Float>(name: &str, arity: usize) {
