@@ -11,7 +11,6 @@ use version ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use Math::RiceMath::MaterialsOptical;
 use Math::RiceMath::MaterialsOptical::FFI qw(library_path);
-
 # Given the release, when parsed, then each module has the strict CPAN version.
 for my $value (
     $Math::RiceMath::MaterialsOptical::VERSION,
@@ -22,7 +21,6 @@ for my $value (
     ok( version::is_strict($value), 'strict version' );
     is( $value, 'v0.1.1', 'release version' );
 }
-
 # Given an operating system, when names are selected, then native suffixes agree.
 for my $os (qw(MSWin32 darwin linux)) {
     my $suffix   = $os eq 'MSWin32' ? 'dll' : $os eq 'darwin' ? 'dylib' : 'so';
@@ -30,7 +28,6 @@ for my $os (qw(MSWin32 darwin linux)) {
     unshift @expected, 'ricemath_materials_optical_capi.dll' if $os eq 'MSWin32';
     is( [ Math::RiceMath::MaterialsOptical::library_names($os) ], \@expected, "$os filenames" );
 }
-
 # Given discovery candidates, when resolved, then the first existing file wins.
 my $temp = tempdir( 'materials-optical-loader-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
 my ($native) = Math::RiceMath::MaterialsOptical::library_names($^O);
@@ -64,7 +61,6 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
     like( "$error", qr/\Q$native\E/smx,             'error names native filename' );
     my $releases = 'https://github.com/ricemath/ricemath-materials-optical/releases';
     like( "$error", qr/\Q$releases\E/smx, 'error links native archives' );
-
 }
 {
     local $ENV{RICEMATH_MATOPTICAL_LIB}        = q{};
@@ -101,7 +97,6 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
     is( Math::RiceMath::MaterialsOptical::library_in_dirs( \@names, $temp ),
         $first, 'first Windows filename has priority' );
 }
-
 # Given an installed native library, when called, then core functions return results.
 my $path  = eval { library_path() };
 my $error = $@;
