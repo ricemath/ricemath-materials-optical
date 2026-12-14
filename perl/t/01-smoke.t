@@ -10,6 +10,7 @@ use FindBin;
 use version ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use Math::RiceMath::MaterialsOptical;
+use Math::RiceMath::MaterialsOptical::FFI qw(library_path);
 
 # Given the release, when parsed, then each module has the strict CPAN version.
 for my $value (
@@ -51,10 +52,9 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
 {
     local $ENV{RICEMATH_MATOPTICAL_LIB}        = $explicit;
     local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = '/missing/legacy/library';
-    is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
-        $explicit, 'explicit path has priority over legacy and all discovery' );
+    is( library_path(), $explicit, 'explicit path has priority over legacy and all discovery' );
     local $ENV{RICEMATH_MATOPTICAL_LIB} = File::Spec->catfile( $temp, 'missing' );
-    my $error = dies { Math::RiceMath::MaterialsOptical::FFI::library_path() };
+    my $error = dies { library_path() };
     isa_ok(
         $error,
         ['Math::RiceMath::MaterialsOptical::Error::LibraryNotFound'],
@@ -74,21 +74,17 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
     local $INC{'FFI/CheckLib.pm'}              = __FILE__;
     local *Alien::RiceMath::dynamic_libs       = sub { return ($alien) };
     local *FFI::CheckLib::find_lib             = sub { return ($checked) };
-    is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
-        $alien, 'optional Alien precedes share directory' );
+    is( library_path(), $alien, 'optional Alien precedes share directory' );
     {
         local *Alien::RiceMath::dynamic_libs = sub { return '/missing/alien' };
-        is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
-            $shared, 'share directory precedes optional CheckLib' );
+        is( library_path(), $shared, 'share directory precedes optional CheckLib' );
         local @INC = ();
-        is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
-            $checked, 'optional CheckLib precedes core scan' );
+        is( library_path(), $checked, 'optional CheckLib precedes core scan' );
         local *FFI::CheckLib::find_lib = sub { croak 'optional helper failed' };
         local $ENV{LD_LIBRARY_PATH}    = $temp;
         local $ENV{DYLD_LIBRARY_PATH}  = $temp;
         local $ENV{PATH}               = $temp;
-        is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
-            $system, 'core platform scan works when optional helpers fail' );
+        is( library_path(), $system, 'core platform scan works when optional helpers fail' );
     }
 }
 {
@@ -107,7 +103,7 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
 }
 
 # Given an installed native library, when called, then core functions return results.
-my $path  = eval { Math::RiceMath::MaterialsOptical::FFI::library_path() };
+my $path  = eval { library_path() };
 my $error = $@;
 SKIP: {
     if ( !defined $path ) {

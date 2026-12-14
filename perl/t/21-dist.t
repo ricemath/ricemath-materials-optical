@@ -6,13 +6,15 @@ use Carp qw(croak);
 use Archive::Tar;
 use JSON::PP qw(decode_json);
 use CPAN::Meta::Validator;
-use Cwd            qw(getcwd);
+use Cwd            qw(abs_path getcwd);
 use File::Copy     qw(copy);
 use File::Path     qw(make_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin;
+use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
+use Math::RiceMath::MaterialsOptical;
 
 my ($make) = grep { -f $_ && -x $_ }
     map { File::Spec->rel2abs( File::Spec->catfile( $_, 'make' ) ) } File::Spec->path;
@@ -34,7 +36,8 @@ for my $file (@files) {
     copy( File::Spec->catfile( $root, $file ), $dest ) or croak "copy $file: $!";
 }
 ok( -f File::Spec->catfile( $temp, 'examples', 'example.pl' ), 'example is packaged' );
-my $cwd = getcwd();
+my $library = abs_path( Math::RiceMath::MaterialsOptical::FFI::library_path() );
+my $cwd     = getcwd();
 chdir $temp or croak "chdir: $!";
 
 sub run_checked {
@@ -81,6 +84,16 @@ if (@archives) {
     for my $file (@files) {
         ok( scalar( grep {m{\A[^/]+/\Q$file\E\z}smx} @members ), "tarball contains $file" );
     }
+
+    # Given an unpacked archive outside git, when tested, then standalone tests pass.
+    my $unpack = tempdir( 'materials-optical-unpack-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
+    chdir $unpack                                 or croak "chdir unpack: $!";
+    $archive->extract                             or croak 'extract tarball';
+    chdir 'Math-RiceMath-MaterialsOptical-v0.1.1' or croak "chdir dist: $!";
+    local $ENV{RICEMATH_MATOPTICAL_LIB}            = $library;
+    local $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS} = undef;
+    run_checked( $^X,   'Makefile.PL' );
+    run_checked( $make, 'test' );
 }
 alarm 0;
 chdir $cwd or croak "restore directory: $!";

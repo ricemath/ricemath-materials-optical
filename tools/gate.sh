@@ -490,53 +490,12 @@ if grep -rnE '## *no critic' perl | grep -vE '## *no critic *\([A-Za-z:]+\) -- .
 fi
 step "Perl: perltidy -st shows no change"
 for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || exit 1; done
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
-step "Perl: standalone CPAN tarball outside the repository"
-python3 -I - "$PWD" <<'PY_PERL_DIST'
-import os
-from pathlib import Path
-import shutil
-import subprocess
-import sys
-import tempfile
-import time
-
-root = Path(sys.argv[1])
-names = ("libricemath_materials_optical_capi.so",
-         "libricemath_materials_optical_capi.dylib",
-         "ricemath_materials_optical_capi.dll",
-         "libricemath_materials_optical_capi.dll")
-library = next(root / "target/release" / name for name in names
-               if (root / "target/release" / name).is_file())
-env = dict(os.environ, RICEMATH_MATOPTICAL_LIB=str(library))
-env.pop("RICEMATH_MATERIALS_OPTICAL_RESULTS", None)
-deadline = time.monotonic() + 50
-
-
-def run(command, cwd):
-    subprocess.run(command, cwd=cwd, env=env, check=True,
-                   timeout=max(0.1, deadline - time.monotonic()))
-
-
-with tempfile.TemporaryDirectory(prefix="matopt-cpan-", dir="/tmp") as work:
-    build = Path(work) / "build"
-    shutil.copytree(root / "perl", build)
-    run(["perl", "Makefile.PL"], build)
-    run(["make", "distcheck"], build)
-    run(["make", "dist"], build)
-    unpack = Path(work) / "unpack"
-    unpack.mkdir()
-    archive = build / "Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz"
-    shutil.unpack_archive(archive, unpack)
-    dist = unpack / "Math-RiceMath-MaterialsOptical-v0.1.1"
-    run(["perl", "Makefile.PL"], dist)
-    run(["make", "test"], dist)
-PY_PERL_DIST
 
 for tool in mh_style mh_lint mh_metric mkoctfile octave; do
   require_tool "$tool"
