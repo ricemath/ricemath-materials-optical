@@ -371,6 +371,46 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
 )
 rm -rf "$go_tmp"
 
+# Ada gate begin. Keep all generated files outside ada/.
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+export ADA_BUILD_ROOT="$PWD/target/ada"
+ada_before=$(find ada -type f | sort)
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_materials_optical.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  mapfile -t ada_sources < <(find ada -type f \( -name '*.ads' -o -name '*.adb' \) | sort)
+  nice -n 10 gnatformat --no-project --check "${ada_sources[@]}"
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_materials_optical.gpr -U -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2 silver on SPARK units"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_materials_optical.gpr -j2 --level=2 --mode=silver --checks-as-errors=on --warnings=error
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && gprls -P aunit.gpr >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+  timeout 60 "$ADA_BUILD_ROOT/bin/run_tests"
+else
+  echo "SKIPPED: AUnit"
+fi
+[ "$ada_before" = "$(find ada -type f | sort)" ] || fail "Ada build left files under ada/"
+# Ada gate end.
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
