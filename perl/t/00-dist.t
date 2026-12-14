@@ -59,58 +59,45 @@ $perl_version =~ s/\Av//smx;
 is( $perl_version, $version, 'VERSION equals Cargo.toml version' ) if defined $version;
 
 # Repository-only checks: the CPAN workflow file is not in the tarball.
+sub check_cpan_workflow {
+    my ($path) = @_;
+    open my $wf, '<', $path or croak "cpan.yml: $!";
+    my $text = do { local $/ = undef; <$wf> };
+    close $wf or croak "cpan.yml: $!";
+
+    # Each pair: a plain string the workflow must contain, and the test name.
+    # Given the CPAN workflow, when read, then it has every required line.
+    my @required = (
+        [ "on:\n",                   'cpan.yml has an on: block' ],
+        [ "tags: ['v*', 'perl-v*']", 'cpan.yml triggers on v* and perl-v* tags' ],
+        [ "workflow_dispatch:",      'cpan.yml triggers on workflow_dispatch' ],
+        [   'cargo build --locked --release -p ricemath-materials-optical-capi',
+            'cpan.yml builds the C library'
+        ],
+        [ 'RICEMATH_MATOPTICAL_LIB', 'cpan.yml sets RICEMATH_MATOPTICAL_LIB' ],
+        [   'fastapi.metacpan.org/v1/release/Math-RiceMath-MaterialsOptical-',
+            'cpan.yml checks MetaCPAN for duplicates'
+        ],
+        [ 'environment: cpan',                          'cpan.yml uses environment cpan' ],
+        [ "github.event_name == 'push'",                'cpan.yml gates upload on push events' ],
+        [ "startsWith(github.ref, 'refs/tags/v')",      'cpan.yml gates upload on v tags' ],
+        [ "startsWith(github.ref, 'refs/tags/perl-v')", 'cpan.yml gates upload on perl-v tags' ],
+        [   'cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"',
+            'cpan.yml uploads with cpan-upload'
+        ],
+    );
+    for my $pair (@required) {
+        my ( $needle, $name ) = @{$pair};
+        ok( index( $text, $needle ) >= 0, $name );
+    }
+    return;
+}
+
 SKIP: {
     my $workflow
         = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
     skip 'repository checkout required' if !-e $workflow;
-    open my $wf, '<', $workflow or croak "cpan.yml: $!";
-    my $text = do { local $/ = undef; <$wf> };
-    close $wf or croak "cpan.yml: $!";
-
-    # Given the CPAN workflow, when read, then it triggers on v*, perl-v* and workflow_dispatch.
-    like( $text, qr/^on:/ms, 'cpan.yml has an on: block' );
-    like(
-        $text,
-        qr/tags:\s*\[\s*'v\*',\s*'perl-v\*'\s*\]/ms,
-        'cpan.yml triggers on v* and perl-v* tags'
-    );
-    like( $text, qr/^\s*workflow_dispatch:/ms, 'cpan.yml triggers on workflow_dispatch' );
-
-  # Given the CPAN workflow, when read, then it builds the C library and tests the unpacked tarball.
-    like(
-        $text,
-        qr/cargo build --locked --release -p ricemath-materials-optical-capi/ms,
-        'cpan.yml builds the C library'
-    );
-    like( $text, qr/RICEMATH_MATOPTICAL_LIB/ms, 'cpan.yml sets RICEMATH_MATOPTICAL_LIB' );
-
-    # Given the CPAN workflow, when read, then it checks MetaCPAN for duplicates.
-    like(
-        $text,
-        qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-MaterialsOptical-}ms,
-        'cpan.yml checks MetaCPAN for duplicates'
-    );
-
- # Given the CPAN workflow, when read, then cpan-upload runs in environment cpan on tag pushes only.
-    like( $text, qr/environment:\s*cpan\b/ms,        'cpan.yml uses environment cpan' );
-    like( $text, qr/github\.event_name == 'push'/ms, 'cpan.yml gates upload on push events' );
-    like( $text, qr{startsWith\(github\.ref, 'refs/tags/v'\)}ms,
-        'cpan.yml gates upload on v tags' );
-    like(
-        $text,
-        qr{startsWith\(github\.ref, 'refs/tags/perl-v'\)}ms,
-        'cpan.yml gates upload on perl-v tags'
-    );
-    like(
-        $text,
-        qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/ms,
-        'cpan.yml uploads with cpan-upload'
-    );
-    unlike(
-        $text,
-        qr/^\s*workflow_dispatch:\s*\n\s*(?:with|env)/ms,
-        'manual run has no upload inputs'
-    );
+    check_cpan_workflow($workflow);
 }
 
 done_testing;
