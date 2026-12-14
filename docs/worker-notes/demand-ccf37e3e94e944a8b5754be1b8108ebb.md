@@ -29,3 +29,4 @@ Full gate with native Git and temporary lint caches monitored; no further code c
 Full gate with native Git and temporary lint caches monitored; no further code changes are required by the focused Perl checks.
 Full gate with native Git and temporary lint caches monitored; no further code changes are required by the focused Perl checks.
 Full gate with native Git and temporary lint caches monitored; no further code changes are required by the focused Perl checks.
+Full gate passed Perl, including the external tarball smoke. The system Node selected by /usr/bin PATH lacks TypeScript support. Retaining the original Node and selecting only native Git through a temporary tool symlink before rerunning.
