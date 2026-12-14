@@ -23,18 +23,12 @@ for my $value (
 }
 
 # Given an operating system, when names are selected, then native suffixes agree.
-is( [ Math::RiceMath::MaterialsOptical::library_names('MSWin32') ],
-    [qw(ricemath_materials_optical_capi.dll libricemath_materials_optical_capi.dll)],
-    'Windows DLL names'
-);
-is( [ Math::RiceMath::MaterialsOptical::library_names('darwin') ],
-    ['libricemath_materials_optical_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::MaterialsOptical::library_names('linux') ],
-    ['libricemath_materials_optical_capi.so'],
-    'Linux name'
-);
+for my $os (qw(MSWin32 darwin linux)) {
+    my $suffix   = $os eq 'MSWin32' ? 'dll' : $os eq 'darwin' ? 'dylib' : 'so';
+    my @expected = ("libricemath_materials_optical_capi.$suffix");
+    unshift @expected, 'ricemath_materials_optical_capi.dll' if $os eq 'MSWin32';
+    is( [ Math::RiceMath::MaterialsOptical::library_names($os) ], \@expected, "$os filenames" );
+}
 
 # Given discovery candidates, when resolved, then the first existing file wins.
 my $temp = tempdir( 'materials-optical-loader-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
@@ -70,10 +64,7 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
     like( "$error", qr/\Q$native\E/smx,             'error names native filename' );
     my $releases = 'https://github.com/ricemath/ricemath-materials-optical/releases';
     like( "$error", qr/\Q$releases\E/smx, 'error links native archives' );
-    local $ENV{RICEMATH_MATOPTICAL_LIB}        = q{};
-    local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = $explicit;
-    is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
-        $explicit, 'empty override accepts legacy variable' );
+
 }
 {
     local $ENV{RICEMATH_MATOPTICAL_LIB}        = q{};
