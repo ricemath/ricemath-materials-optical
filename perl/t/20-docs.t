@@ -17,6 +17,10 @@ sub read_text {
     return $text;
 }
 
+
+my $checkout = -e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
+plan skip_all => 'repository checkout required' if !$checkout;
+
 # Given the document and example, when checked, then source and every output line agree.
 my $root     = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2 );
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );

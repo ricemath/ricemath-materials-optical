@@ -1,13 +1,11 @@
 package Math::RiceMath::MaterialsOptical::FFI;
 use strict;
 use warnings;
-use File::Basename qw(dirname);
-use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::MaterialsOptical::Error;
 use FFI::Platypus;
 use FFI::Platypus::Record ();
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(ffi library_path record_type throw_detail);
 my $ERR     = 'Math::RiceMath::MaterialsOptical::Error';
 my $BASE    = 'Math::RiceMath::MaterialsOptical::FFI';
@@ -58,18 +56,8 @@ my $FFI;
 sub record_type { my ($name) = @_; return "record(${BASE}::$name)*"; }
 
 sub library_path {
-    my $file  = 'libricemath_materials_optical_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' );
-    my $root  = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5 );
-    my $built = File::Spec->catfile( $root, 'target', 'release', $file );
-    my $env   = $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
-    return $env if defined $env && length $env && -e $env;
-    return $built if !defined $env && -e $built;
-    my $class = "${ERR}::LibraryNotFound";
-    $env //= '(unset)';
-    return $class->throw(
-        kind_name => 'library_not_found',
-        reason    => "library not found: RICEMATH_MATERIALS_OPTICAL_LIB=$env, or $built",
-    );
+    require Math::RiceMath::MaterialsOptical;
+    return Math::RiceMath::MaterialsOptical::_library_path();
 }
 
 sub ffi { return $FFI ||= FFI::Platypus->new( api => 2, lib => library_path() ); }

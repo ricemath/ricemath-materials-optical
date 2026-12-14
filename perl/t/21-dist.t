@@ -16,6 +16,10 @@ my ($make) = grep { -f $_ && -x $_ }
     map { File::Spec->rel2abs( File::Spec->catfile( $_, 'make' ) ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !defined $make;
 
+
+my $checkout = -e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
+plan skip_all => 'repository checkout required' if !$checkout;
+
 # Given the dist, when built in a temporary copy, then the checkout gets no build files.
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $temp = tempdir( 'materials-optical-dist-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
@@ -49,6 +53,7 @@ my $check = run_checked( $make, 'distcheck' );
 unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/smx, 'distcheck has no missing files' );
 run_checked( $make, 'dist' );
 my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
+is( \@archives, ['Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz'], 'strict archive version' );
 is( scalar @archives, 1, 'one distribution tarball was created' );
 
 if (@archives) {

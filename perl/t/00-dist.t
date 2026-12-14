@@ -25,7 +25,7 @@ find(
         wanted   => sub {
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
-            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|Makefile[.]old)}xms;
+            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|META[.](?:yml|json)\z|Makefile[.]old)}xms;
             push @found, $rel;
         },
     },
@@ -39,16 +39,20 @@ for my $f (@listed) {
 }
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cf, '<', $cargo or croak "Cargo.toml: $!";
 my $version;
-while ( my $line = <$cf> ) {
-    if ( $line =~ m{\Aversion\s*=\s*"([^"]+)"}xms ) { $version = $1; last }
+if ( -f $cargo ) {
+    open my $cf, '<', $cargo or croak "Cargo.toml: $!";
+    while ( my $line = <$cf> ) {
+        if ( $line =~ m{\Aversion\s*=\s*"([^"]+)"}xms ) { $version = $1; last }
+    }
+    close $cf or croak "Cargo.toml: $!";
 }
-close $cf or croak "Cargo.toml: $!";
 
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 ok( lives { require Math::RiceMath::MaterialsOptical; }, 'load MaterialsOptical' );
-is( $Math::RiceMath::MaterialsOptical::VERSION, $version, 'VERSION equals Cargo.toml version' );
+my $perl_version = $Math::RiceMath::MaterialsOptical::VERSION;
+$perl_version =~ s/\Av//smx;
+is( $perl_version, $version, 'VERSION equals Cargo.toml version' ) if defined $version;
 
 done_testing;
 
