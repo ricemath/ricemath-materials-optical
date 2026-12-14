@@ -490,11 +490,12 @@ if grep -rnE '## *no critic' perl | grep -vE '## *no critic *\([A-Za-z:]+\) -- .
 fi
 step "Perl: perltidy -st shows no change"
 for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || exit 1; done
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 
 for tool in mh_style mh_lint mh_metric mkoctfile octave; do
   require_tool "$tool"

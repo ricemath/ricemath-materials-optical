@@ -8,6 +8,10 @@ use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
 use Replay;
 
+my $checkout = -e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
+plan skip_all => 'repository checkout required without native replay results'
+    if !$checkout && !$ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS};
+
 # Given no results variable, when the replay starts, then it fails and names the variable.
 my $path = Replay::results_path();
 {
