@@ -3,3 +3,4 @@ Read repository rules and existing Perl tests before making targeted reductions.
 Preserve cross-platform discovery, metadata, and standalone tarball coverage.
 Run focused Perl checks and the declared project gate before handing back.
 Inspected the prior implementation; reflowing complete license paragraphs and removing repeated smoke setup to reduce added lines.
+Focused tests passed after removing a perltidy backup; reused t/21-dist.t for standalone extraction and testing instead of a second Python harness. Total additions are below 400; full gate is next.
