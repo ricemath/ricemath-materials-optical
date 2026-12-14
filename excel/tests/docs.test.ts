@@ -105,7 +105,15 @@ await test("Given the guide, when read, then each function has a full section", 
     assert.ok(start >= 0, `section for ${entry.id}`);
     const next = guide.indexOf("\n### ", start + 5);
     const section = guide.slice(start, next < 0 ? undefined : next);
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(section.includes(`- **${label}:**`), `${entry.id} has ${label}`);
     }
     assert.ok(section.includes(`\`=MATOPTICAL.${entry.id}(`), `${entry.id} shows its call`);
