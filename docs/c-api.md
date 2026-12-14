@@ -1341,6 +1341,24 @@ The library was compared with reference values that were computed with 200-bit a
 - The C interface adds no formulas. A successful result has the same bits as the core library result at the same precision. A test compares them.
 - A good match to the formulas does not prove that a material fit agrees with an experiment. The comparison gives no guarantee outside the tested inputs.
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page: <https://github.com/ricemath/ricemath-materials-optical/releases>.
+
+The name of an archive is `ricemath-materials-optical-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has the C99 header in `include/`, the shared and static libraries in `lib/`, and the license files.
+
+To verify the files, download `SHA256SUMS.txt` to the same folder. Then run `sha256sum -c SHA256SUMS.txt`.
+
 ## Release notes
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
