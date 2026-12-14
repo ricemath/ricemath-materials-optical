@@ -1,6 +1,5 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical_Errors;
 
