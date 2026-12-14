@@ -13,8 +13,9 @@ import (
 // pageExamples returns each go block of the page that an Output text block follows, with that output.
 func pageExamples(doc string) [][2]string {
 	pattern := regexp.MustCompile("(?s)```go\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```\n")
-	out := make([][2]string, 0)
-	for _, m := range pattern.FindAllStringSubmatch(doc, -1) {
+	matches := pattern.FindAllStringSubmatch(doc, -1)
+	out := make([][2]string, 0, len(matches))
+	for _, m := range matches {
 		out = append(out, [2]string{m[1], m[2]})
 	}
 	return out
@@ -56,13 +57,15 @@ func TestReadmeExamplesRunAndMatchTheirOutput(t *testing.T) {
 		}
 	}
 	env := append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "CGO_ENABLED=0")
-	build := exec.Command("go", "build", "-o", filepath.Join(dir, "bin")+string(filepath.Separator), "./cmd/...")
+	build := exec.Command("go", "build", "./cmd/...")
 	build.Dir, build.Env = dir, env
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build failed: %v\n%s", err, out)
 	}
 	for i, example := range examples {
-		got, err := exec.Command(filepath.Join(dir, "bin", "e"+strconv.Itoa(i))).CombinedOutput()
+		run := exec.Command("go", "run", ".")
+		run.Dir, run.Env = filepath.Join(dir, "cmd", "e"+strconv.Itoa(i)), env
+		got, err := run.CombinedOutput()
 		if err != nil {
 			t.Errorf("example %d: %v\n%s", i, err, example[0])
 			continue
