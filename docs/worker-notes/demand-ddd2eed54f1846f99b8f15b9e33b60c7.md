@@ -5,3 +5,4 @@ Examples get real output by running the wasm build; no hand-typed results.
 - 2026-12-14T09:03:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ddd2eed54f1846f99b8f15b9e33b60c7.md.
 - 2026-12-14T09:04:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ddd2eed54f1846f99b8f15b9e33b60c7.md.
 - 2026-12-14T09:05:20Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-ddd2eed54f1846f99b8f15b9e33b60c7.md.
+- Done: README has 46 function sections; readme.mjs passes 7 tests; tools/check_pages.py ok. Committing now; full gate not run here.
