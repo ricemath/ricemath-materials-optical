@@ -42,8 +42,11 @@ my ($table) = $document =~ m{^[#]{2}[ ]Functions\n(.*?)(?=^[#]{2}[ ])}smx;
 for my $name (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     like( $table, qr/`\Q$name\E`/smx, "API names $name" );
 }
-for my $section ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types', 'Accuracy',
-    'Release notes', 'Help', 'Technical notes' )
+for my $section (
+    'Install',      'Quick start', 'Functions',     'Errors',
+    'Number types', 'Accuracy',    'Release notes', 'Help',
+    'Technical notes'
+    )
 {
     like( $document, qr/^[#]{2}[ ]\Q$section\E$/smx, "section $section" );
 }
