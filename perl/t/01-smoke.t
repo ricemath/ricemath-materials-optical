@@ -68,11 +68,8 @@ my $system = touch_file( File::Spec->catfile( $temp,      $native ) );
     );
     like( "$error", qr/RICEMATH_MATOPTICAL_LIB/smx, 'error names override' );
     like( "$error", qr/\Q$native\E/smx,             'error names native filename' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-materials-optical/releases}smx,
-        'error links native archives'
-    );
+    my $releases = 'https://github.com/ricemath/ricemath-materials-optical/releases';
+    like( "$error", qr/\Q$releases\E/smx, 'error links native archives' );
     local $ENV{RICEMATH_MATOPTICAL_LIB}        = q{};
     local $ENV{RICEMATH_MATERIALS_OPTICAL_LIB} = $explicit;
     is( Math::RiceMath::MaterialsOptical::FFI::library_path(),
