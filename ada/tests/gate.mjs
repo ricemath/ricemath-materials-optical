@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const read = path => readFileSync(path, 'utf8');
-const gate = read('tools/gate.sh').split('# Ada gate begin.')[1].split('# Ada gate end.')[0];
+const gate = read('ada/gate.sh');
 
 test('Given no gprbuild when Ada gate runs then all five steps skip and end green', () => {
   const script = `set -euo pipefail
