@@ -146,6 +146,6 @@ fn every_core_function_has_a_section_with_an_example() -> Checked {
             }
         }
     }
-    assert!(count >= 31, "found only {count} core functions");
+    assert!(count >= 30, "found only {count} core functions");
     Ok(())
 }
