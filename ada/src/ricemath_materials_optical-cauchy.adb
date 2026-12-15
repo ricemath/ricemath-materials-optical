@@ -11,17 +11,15 @@ is
    function Positive_Index (N : Real) return Real_Result;
    function Failure (R : Real_Result) return Triple_Result;
    function Finish (N, Dn, D2n : Real) return Triple_Result;
-   function Powers (Lambda : Real; Terms : Term_Array) return Pair;
+   function Differentiate
+     (N : Real_Result; Lambda : Real; Terms : Term_Array) return Triple_Result;
 
-   function Positive_Index (N : Real) return Real_Result is
-   begin
-      if not Math.Is_Finite (N) then
-         return Check.Fail;
-      elsif N <= 0.0 then
-         return Check.Fail ("n is not greater than 0: no refractive index");
-      end if;
-      return Check.Success (N);
-   end Positive_Index;
+   function Positive_Index (N : Real) return Real_Result
+   is (if not Math.Is_Finite (N)
+       then Check.Fail
+       elsif N <= 0.0
+       then Check.Fail ("n is not greater than 0: no refractive index")
+       else Check.Success (N));
    function Cauchy (Lambda, A : Real; Terms : Term_Array) return Real_Result is
       N : Real := A;
    begin
@@ -99,53 +97,38 @@ is
       end if;
       return (True, No_Value, 0, 0, [N, Dn, D2n]);
    end Finish;
-   function Powers (Lambda : Real; Terms : Term_Array) return Pair is
+   function Differentiate
+     (N : Real_Result; Lambda : Real; Terms : Term_Array) return Triple_Result
+   is
       Dn, D2n : Real := 0.0;
+      C, P    : Real;
    begin
+      if not N.Is_Ok then
+         return Failure (N);
+      end if;
       for Row of Terms loop
-         declare
-            C : constant Real := Row (1);
-            P : constant Real := Row (2);
-         begin
-            if abs C > 0.0 and then abs P > 0.0 then
-               Dn := Dn + C * P * Math.Powf (Lambda, P - 1.0);
-               if abs (P - 1.0) > 0.0 then
-                  D2n := D2n + C * P * (P - 1.0) * Math.Powf (Lambda, P - 2.0);
-               end if;
+         C := Row (1);
+         P := Row (2);
+         if abs C > 0.0 and then abs P > 0.0 then
+            Dn := Dn + C * P * Math.Powf (Lambda, P - 1.0);
+            if abs (P - 1.0) > 0.0 then
+               D2n := D2n + C * P * (P - 1.0) * Math.Powf (Lambda, P - 2.0);
             end if;
-         end;
+         end if;
       end loop;
-      return [Dn, D2n];
-   end Powers;
+      return Finish (N.Value, Dn, D2n);
+   exception
+      when Constraint_Error =>
+         return Failure (Check.Fail);
+   end Differentiate;
    function Cauchy_Derivatives
      (Lambda, A : Real; Terms : Term_Array) return Triple_Result
-   is
-      N : constant Real_Result := Cauchy (Lambda, A, Terms);
-      D : Pair;
-   begin
-      if not N.Is_Ok then
-         return Failure (N);
-      end if;
-      D := Powers (Lambda, Terms);
-      return Finish (N.Value, D (1), D (2));
-   exception
-      when Constraint_Error =>
-         return Failure (Check.Fail);
-   end Cauchy_Derivatives;
+   is (Differentiate (Cauchy (Lambda, A, Terms), Lambda, Terms));
    function Conrady_Derivatives (Lambda, A, B, C : Real) return Triple_Result
-   is
-      N : constant Real_Result := Conrady (Lambda, A, B, C);
-      D : Pair;
-   begin
-      if not N.Is_Ok then
-         return Failure (N);
-      end if;
-      D := Powers (Lambda, [[B, -1.0], [C, -Real (Power_64)]]);
-      return Finish (N.Value, D (1), D (2));
-   exception
-      when Constraint_Error =>
-         return Failure (Check.Fail);
-   end Conrady_Derivatives;
+   is (Differentiate
+         (Conrady (Lambda, A, B, C),
+          Lambda,
+          [[B, -1.0], [C, -Real (Power_64)]]));
    function Herzberger_Derivatives
      (Lambda : Real; C : Six) return Triple_Result
    is
