@@ -649,7 +649,7 @@ package body Fixture_Tests is
          Must (Y (2) > 0.0);
          Must
            (C.Triple (Y) = C.Triple (P.Formula4_Derivatives (Tiny, Cc).Value));
-         --  Given a later invalid value, when a pole exists, then reject input.
+         --  Given a pole and invalid input, when evaluated, then reject input.
          Cc := [2 | 4 => 1.0, 5 => 2.0, 17 => Nan, others => 0.0];
          Must (P.Formula4 (1.0, Cc).Failure.Name = "c");
          Must (P.Formula4 (Nan, Cc).Failure.Name = "lambda");
@@ -667,7 +667,7 @@ package body Fixture_Tests is
          Y                       : C.Triple;
          H, Plus, Minus, Dn, D2n : Real;
       begin
-         --  Given smooth test models, when differenced, then derivatives agree.
+         --  Given smooth models, when differenced, then derivatives agree.
          for Id in 19 .. 20 loop
             for L of Vector'[0.4, 0.7, 1.2, 2.0] loop
                A :=
