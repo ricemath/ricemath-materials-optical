@@ -4,3 +4,5 @@ I will keep fixture data unchanged and verify batch tests before the full gate.
 The final check must end with GATE GREEN.
 Inspected the batch API and cumulative additions; repeated regression setup and lane checks can be shared without dropping coverage.
 Focused batch and documentation tests pass. Shared lane assertions and in-memory checker regression remove 60 lines; shared report replay removes the remaining excess.
+Gate caught its scalar-reference audit on a renamed test variable; restored the scalar_lane naming used by the original test. Code reductions exceed the required 73 lines.
+Batch, documentation, and verification tests pass; length-error cases now share setup and still assert no writes after each failure. Rerunning the full gate.

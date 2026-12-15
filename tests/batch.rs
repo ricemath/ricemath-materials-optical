@@ -12,14 +12,14 @@ fn lanes<T: Float>(name: &str, input: &[T], second: &[T]) -> Result<T, Error> {
         photon_energy_ev_batch(input, &mut out).unwrap();
     }
     for (i, &lane) in out.iter().enumerate() {
-        let expected = if name == "absorption_coefficient" {
+        let scalar_lane = if name == "absorption_coefficient" {
             absorption_coefficient(input[i], second[i])
         } else {
             photon_energy_ev(input[i])
         };
         // Exact widening preserves f32 bits, including signed zero; successes are finite.
         let bits = |x: T| x.to_f64().to_bits();
-        assert_eq!(lane.map(bits), expected.map(bits));
+        assert_eq!(lane.map(bits), scalar_lane.map(bits));
     }
     out.last().copied().unwrap_or(Ok(T::ZERO))
 }
@@ -53,27 +53,23 @@ fn suite<T: Float>() {
             if actual == count {
                 continue;
             }
-            let expected = |name| {
-                Err(BatchError::LengthMismatch {
+            for (name, second_len, out_len) in [("lambda", actual, count), ("out", count, actual)] {
+                let mismatch = Err(BatchError::LengthMismatch {
                     name,
                     expected: count,
                     actual,
-                })
-            };
-            let mut out = vec![Ok(-T::ONE); count];
-            assert_eq!(
-                absorption_coefficient_batch(&input, &vec![T::ONE; actual], &mut out),
-                expected("lambda")
-            );
-            assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
-            let mut out = vec![Ok(-T::ONE); actual];
-            assert_eq!(
-                absorption_coefficient_batch(&input, &input, &mut out),
-                expected("out")
-            );
-            assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
-            assert_eq!(photon_energy_ev_batch(&input, &mut out), expected("out"));
-            assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
+                });
+                let mut out = vec![Ok(-T::ONE); out_len];
+                assert_eq!(
+                    absorption_coefficient_batch(&input, &vec![T::ONE; second_len], &mut out),
+                    mismatch
+                );
+                assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
+                if name == "out" {
+                    assert_eq!(photon_energy_ev_batch(&input, &mut out), mismatch);
+                    assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
+                }
+            }
         }
     }
     for count in [0, 1, 63, 64, 65, 200] {
