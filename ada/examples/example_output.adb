@@ -25,8 +25,7 @@ package body Example_Output is
       Lf     : constant Character := ASCII.LF;
       Index  : constant Lib.Real_Result :=
         Cauchy_Model.Conrady (0.55, 1.5, 0.004, 0.0001);
-      Energy : constant Lib.Real_Result :=
-        Conversions.Photon_Energy_Ev (0.55);
+      Energy : constant Lib.Real_Result := Conversions.Photon_Energy_Ev (0.55);
       Bad    : constant Lib.Real_Result :=
         Cauchy_Model.Conrady (0.0, 1.5, 0.004, 0.0001);
    begin
@@ -34,13 +33,20 @@ package body Example_Output is
          return "unexpected result" & Lf;
       end if;
       return
-        "n = " & Fixed (Index.Value) & Lf
-        & "energy = " & Fixed (Energy.Value) & " eV" & Lf
+        "n = "
+        & Fixed (Index.Value)
+        & Lf
+        & "energy = "
+        & Fixed (Energy.Value)
+        & " eV"
+        & Lf
         & "kind: "
         & (if Bad.Kind = Lib.Invalid_Input
            then "invalid input"
            else "no value")
         & Lf
-        & "error: " & Lib.Display (Bad.Failure) & Lf;
+        & "error: "
+        & Lib.Display (Bad.Failure)
+        & Lf;
    end Text;
 end Example_Output;
