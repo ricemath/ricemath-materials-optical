@@ -89,6 +89,7 @@ package body Fixture_Tests is
 
    procedure Check_Math is
       package Math is new Ricemath_Materials_Optical_Math (Real);
+      procedure Close (Got, Want : Real);
       procedure Close (Got, Want : Real) is
       begin
          Assert
