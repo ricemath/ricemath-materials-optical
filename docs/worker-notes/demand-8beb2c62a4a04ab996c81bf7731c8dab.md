@@ -29,3 +29,4 @@ System Git produces a valid 481280-byte archive; the shim emitted only 12288 byt
 The full gate retry is progressing with all three environment issues addressed: writable caches, in-checkout temporary files, and a binary-safe Git archive. No additional source changes were made.
 The full gate passed all Go cross builds and the standalone module check. It has reached Ada formatting and proof checks; gnatcheck remains an optional skipped tool.
 - 2026-12-15T08:54:22Z launcher: no commit for 60 s; 1003 s elapsed. Files changed so far: ada/src/ricemath_materials_optical-forms.ads, ada/src/ricemath_materials_optical-loader.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-8beb2c62a4a04ab996c81bf7731c8dab.md, perl/MANIFEST, perl/lib/Math/RiceMath/MaterialsOptical.pm, perl/t/22-pod.t.
+The full gate passed Ada build, formatting, proof checks and all 20 AUnit tests, followed by C and WebAssembly checks. Python binding checks are now running.
