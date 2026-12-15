@@ -28,7 +28,7 @@ package body Fixture_Reader is
    begin
       for N in Lines.First_Index .. Lines.Last_Index loop
          declare
-            Line : constant String := Lines (N);
+            Line   : constant String := Lines (N);
             Fields : constant Field_Vectors.Vector := Split (Line);
          begin
             if Line'Length > 0 and then Line (Line'First) = '#' then
@@ -37,13 +37,13 @@ package body Fixture_Reader is
                Result.Columns := Fields;
             else
                if Fields.Length /= Result.Columns.Length then
-                  raise Fixture_Error with
-                    "fixture line" & Natural'Image (N) & ": invalid field count";
+                  raise Fixture_Error
+                    with
+                      "fixture line"
+                      & Natural'Image (N)
+                      & ": invalid field count";
                end if;
                Result.Rows.Append (Fields);
-            end if;
-                  Result.Rows.Append (Fields);
-               end;
             end if;
          end;
       end loop;

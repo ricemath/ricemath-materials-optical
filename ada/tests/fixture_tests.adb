@@ -28,43 +28,41 @@ package body Fixture_Tests is
    begin
       Assert
         (Read (Dir & "exact.tsv").Rows.Length = 72, "exact.tsv has 72 rows");
-      Assert
-        (Read (Dir & "values.tsv").Rows.Length = 633,
-         "values.tsv has 633 rows");
+      Assert (Read (Dir & "values.tsv").Rows.Length = 633, "values.tsv rows");
       Assert
         (Read (Dir & "values_f32.tsv").Rows.Length = 633,
-         "values_f32.tsv has 633 rows");
+         "values_f32.tsv rows");
       Assert
         (Column (Read (Dir & "values.tsv"), "function") = 1,
          "first column is function");
    end Row_Counts;
 
+   procedure Reject
+     (Lines : Fixture_Reader.Field_Vectors.Vector; Message : String);
+   procedure Reject
+     (Lines : Fixture_Reader.Field_Vectors.Vector; Message : String)
+   is
+      Ignored : Fixture_Reader.Table;
+   begin
+      Ignored := Fixture_Reader.Parse (Lines);
+      Assert (False, "invalid table accepted");
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Assert
+           (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
+   end Reject;
+
    procedure Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
-      Lines  : Field_Vectors.Vector;
-      Failed : Boolean := False;
+      Lines : Field_Vectors.Vector;
    begin
       Lines.Append ("# comment");
       Lines.Append ("a" & ASCII.HT & "b");
       Lines.Append ("1" & ASCII.HT & "");
       Lines.Append ("1");
-      begin
-         declare
-            Ignored : constant Table := Parse (Lines);
-         begin
-            Assert (Ignored.Rows.Is_Empty, "not reached");
-         end;
-      exception
-         when E : Fixture_Error =>
-            Failed := True;
-            Assert
-              (Ada.Exceptions.Exception_Message (E)
-               = "fixture line 4: invalid field count",
-               "message names the line");
-      end;
-      Assert (Failed, "bad row raises");
+      Reject (Lines, "fixture line 4: invalid field count");
       Assert (To_Long_Float ("-inf") < -Long_Float'Last, "-inf");
       Assert (To_Long_Float ("NaN") /= To_Long_Float ("NaN"), "NaN");
       Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
@@ -91,22 +89,8 @@ package body Fixture_Tests is
             Failed := True;
       end;
       Assert (Failed, "invalid number rejected");
-      Failed := False;
       Lines.Append ("# comment only");
-      begin
-         declare
-            Value : constant Table := Parse (Lines);
-         begin
-            Assert (Value.Rows.Is_Empty, "missing header accepted");
-         end;
-      exception
-         when E : Fixture_Error =>
-            Failed := True;
-            Assert
-              (Ada.Exceptions.Exception_Message (E) = "fixture has no header",
-               "missing header message");
-      end;
-      Assert (Failed, "missing header rejected");
+      Reject (Lines, "fixture has no header");
    end Reader_Fields;
 
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -118,13 +102,9 @@ package body Fixture_Tests is
       Assert (not Replay.Route_O (Nan, 1.0, 2.0, 1.0, 1.0, 0.0), "NaN fails");
       Assert (Replay.Route_X (1.0, 1.0, 2.0, 0.0), "route X");
       Assert (Replay.Route_P (1.0, 1.0, 2.0, 0.0, 0.0), "route P up");
-      Assert
-        (not Replay.Route_O (4.0, 1.0, 2.0, 1.0, 1.0, 0.0),
-         "outside oracle bound");
+      Assert (not Replay.Route_O (4.0, 1.0, 2.0, 1.0, 1.0, 0.0), "outside O");
       Assert (not Replay.Route_X (4.0, 1.0, 2.0, 0.0), "outside X bound");
-      Assert
-        (not Replay.Route_P (1.0, 2.0, 1.0, 0.0, 0.0),
-         "wrong monotonic order");
+      Assert (not Replay.Route_P (1.0, 2.0, 1.0, 0.0, 0.0), "wrong order");
       Assert (Replay.Route_P (-1.0, 2.0, 1.0, 0.0, 0.0), "down order");
       Assert
         (Replay.Route_O (2.0, 1.0, 1.0, 1.0, 1.0, 0.0), "inclusive bound");
@@ -189,20 +169,11 @@ package body Fixture_Tests is
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
-        (T, Row_Counts'Access, "Given fixture file when read then Go rows");
-      Register_Routine
-        (T, Bad_Row'Access, "Given bad row when parsed then line named");
-      Register_Routine
-        (T,
-         Reader_Fields'Access,
-         "Given fields when decoded then values or errors");
-      Register_Routine
-        (T, Replay_Rules'Access, "Given replay rules then Rust comparison");
-      Register_Routine
-        (T,
-         Math_Helpers'Access,
-         "Given math helpers when run then within tolerance");
+      Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
+      Register_Routine (T, Bad_Row'Access, "Bad row names its line");
+      Register_Routine (T, Reader_Fields'Access, "Fields and errors");
+      Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
+      Register_Routine (T, Math_Helpers'Access, "Math helper tolerance");
    end Register_Tests;
 
    overriding
