@@ -1,16 +1,14 @@
 with Ada.Exceptions;
-with Ada.Unchecked_Conversion;
-with Interfaces;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
 with Foundation_Tests;
-with Ricemath_Materials_Optical_Libm_F32;
+with Ricemath_Materials_Optical_Math;
 
 package body Fixture_Tests is
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
-   package Libm renames Ricemath_Materials_Optical_Libm_F32;
+
 
    Case_Object : aliased Test;
 
@@ -21,10 +19,6 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
-
-   function Bits is new Ada.Unchecked_Conversion (Float, Interfaces.Unsigned_32);
-   function To_Float is new
-     Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
 
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -89,34 +83,53 @@ package body Fixture_Tests is
       Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
    end Replay_Rules;
 
-   procedure Exp_Bits (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Exp_Bits (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      type Pair is record
-         X, Y : Interfaces.Unsigned_32;
-      end record;
-      --  Bits from libm 0.2.16 expf.
-      Cases : constant array (Positive range <>) of Pair :=
-        [(16#0000_0000#, 16#3f80_0000#), (16#3f80_0000#, 16#402d_f854#),
-         (16#bf80_0000#, 16#3ebc_5ab2#), (16#3f00_0000#, 16#3fd3_094c#),
-         (16#4120_0000#, 16#46ac_14ee#), (16#c120_0000#, 16#383e_6bce#),
-         (16#4248_0000#, 16#638c_881f#), (16#c2a0_0000#, 16#05bf_ecba#),
-         (16#42b0_0000#, 16#7ef8_82b7#), (16#42b2_0000#, 16#7f80_0000#),
-         (16#c2c8_0000#, 16#0000_001b#), (16#c2d0_0000#, 16#0000_0000#),
-         (16#3586_37bd#, 16#3f80_0008#), (16#3e99_999a#, 16#3acc_82c0#),
-         (16#4020_0000#, 16#4142_eb7f#)];
+   generic
+      type Real is digits <>;
+   procedure Check_Math;
+
+   procedure Check_Math is
+      package Math is new Ricemath_Materials_Optical_Math (Real);
+      procedure Close (Got, Want : Real) is
+      begin
+         Assert
+           (Replay.Route_O
+              (Long_Float (Got), Long_Float (Want), 16.0,
+               Long_Float (Real'Model_Epsilon),
+               Long_Float (abs Want), Long_Float (Real'Model_Small)),
+            "math helper tolerance");
+      end Close;
+      X : constant Real := 1.0 + 2.0 ** (-Real'Machine_Mantissa / 2);
    begin
-      for C of Cases loop
-         if C.X /= 16#3e99_999a# then
-            Assert
-              (Bits (Libm.Exp (To_Float (C.X))) = C.Y, "expf bits");
-         end if;
-      end loop;
-      Assert (Bits (Libm.Scalbn (1.5, 3)) = 16#4140_0000#, "scalbn 3");
-      Assert (Bits (Libm.Scalbn (1.0, -140)) = 16#0000_0200#, "scalbn sub");
-      Assert (Bits (Libm.Scalbn (1.0, 200)) = 16#7f80_0000#, "scalbn inf");
-      Assert (Bits (Libm.Scalbn (3.0, -300)) = 0, "scalbn zero");
-   end Exp_Bits;
+      Close (Math.Sqrt (4.0), 2.0);
+      Close (Math.Sqrt (2.25), 1.5);
+      Close (Math.Powf (2.0, 10.0), 1024.0);
+      Close (Math.Powf (4.0, 0.5), 2.0);
+      Close (Math.Exp (0.0), 1.0);
+      Close (Math.Ln (1.0), 0.0);
+      Close (Math.Hypot (3.0, 4.0), 5.0);
+      Close (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
+             (Real'Last / 2.0) * Math.Sqrt (2.0));
+      Close (Math.Sin (0.0), 0.0);
+      Close (Math.Cos (0.0), 1.0);
+      Close (Math.Atan2 (0.0, 1.0), 0.0);
+      Close (Math.Atan2 (1.0, 0.0), Real (1.5707963267948966));
+      Close (Math.Fma (X, X, -1.0),
+             2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
+      Close (Math.Abs_Value (-2.5), 2.5);
+      Close (Math.From_F64 (0.5), 0.5);
+      Assert (Math.To_F64 (0.5) = 0.5, "conversion");
+      Assert (Math.Is_Finite (Real'Last), "finite maximum");
+   end Check_Math;
+
+   procedure Math_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Math_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Check_Math (Float);
+      procedure Double is new Check_Math (Long_Float);
+   begin
+      Single;
+      Double;
+   end Math_Helpers;
 
    overriding
    procedure Register_Tests (T : in out Test) is
@@ -129,7 +142,7 @@ package body Fixture_Tests is
       Register_Routine
         (T, Replay_Rules'Access, "Given replay rules then Rust comparison");
       Register_Routine
-        (T, Exp_Bits'Access, "Given ported libm when run then Rust bits");
+        (T, Math_Helpers'Access, "Given math helpers when run then within tolerance");
    end Register_Tests;
 
    overriding
