@@ -1801,6 +1801,10 @@ A function that can fail returns `(value, error)`.
 
 The Go code follows the steps of the Rust crate. Go `math` functions differ from `libm`, and `float32` operations calculate in `float64`. A result can differ from Rust in the last bits. The tests compare every function with a set of reference values from the repository. They keep each result inside the tolerance of its row, in `float64` and in `float32`. The largest errors for each function are in the validation report of the repository.
 
+The batch functions are in the Rust library only.
+
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

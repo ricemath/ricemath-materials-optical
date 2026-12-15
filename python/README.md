@@ -1970,6 +1970,10 @@ At the same precision, the Python results have the same bits as the Rust core.
 The [validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) gives the worst error for each function and type, in the unit of this bound.
 These checks compare the code with the formulas. They do not show the experimental accuracy of a material fit.
 
+The batch functions are in the Rust library only.
+
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The [full list](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md) is in CHANGELOG.md.

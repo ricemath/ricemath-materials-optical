@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "batch",
     "sellmeier",
     "cauchy",
     "polynomial",
@@ -93,7 +94,10 @@ class Specs:
         else:
             self.fixture_functions.update(ks)
             self.errors += [
-                f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks
+                f"{where}: {f} has no rows in {parts[0]}"
+                for f in listed
+                if ({"absorption_coefficient_batch": "absorption_coefficient",
+                     "photon_energy_ev_batch": "photon_energy_ev"}.get(f, f)) not in ks
             ]
 
     def status(

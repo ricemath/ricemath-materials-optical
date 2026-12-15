@@ -528,6 +528,21 @@ These functions give numbers that describe how the index changes with the colour
 
 **Method:** It divides `n_d - 1` by `n_f - n_c`.
 
+## Batch functions (Rust only)
+
+### absorption_coefficient_batch
+
+**In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
+
+### photon_energy_ev_batch
+
+**In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
+
+### batch_kernel
+
+**In plain words:** Tells you which implementation runs the batch functions.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -31,8 +31,7 @@ impl fmt::Display for BatchError {
         }
     }
 }
-#[cfg(feature = "std")]
-impl std::error::Error for BatchError {}
+impl core::error::Error for BatchError {}
 
 fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), BatchError> {
     if actual != expected {
@@ -51,7 +50,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 /// and positive. Output errors are those of [`crate::absorption_coefficient`].
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, checking `lambda` before `out`,
-/// and writes nothing. Otherwise each lane stores its scalar value or [`Error`].
+/// and writes nothing. Otherwise each lane stores its scalar value or [`Error`],
+/// including `InvalidInput` and `NoValue`.
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::absorption_coefficient_batch;
@@ -78,7 +78,8 @@ pub fn absorption_coefficient_batch<T: Float>(
 /// Uses the exact scalar operation order, for `f32` and `f64`.
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths and writes nothing. Otherwise
-/// each lane stores the value or [`Error`] of [`crate::photon_energy_ev`].
+/// each lane stores the value or [`Error`] of [`crate::photon_energy_ev`],
+/// including `InvalidInput` and `NoValue`.
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::photon_energy_ev_batch;
@@ -106,6 +107,7 @@ pub fn photon_energy_ev_batch<T: Float>(
 /// ```
 /// # See also
 /// [`absorption_coefficient_batch`], [`photon_energy_ev_batch`].
+#[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }

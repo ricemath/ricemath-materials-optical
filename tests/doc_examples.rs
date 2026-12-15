@@ -381,6 +381,7 @@ fn readme_covers_supplementary_access_paths() {
     let readme = include_str!("../README.md");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for module in [
+        "batch",
         "cauchy",
         "polynomial",
         "forms",
@@ -399,7 +400,7 @@ fn readme_covers_supplementary_access_paths() {
             );
         }
     }
-    assert!(readme.contains("31 root re-exports and 15 supplementary module functions"));
+    assert!(readme.contains("34 root re-exports and 15 supplementary module functions"));
 }
 
 // Given Rust records and C statuses, when documented, then record and position semantics agree.
