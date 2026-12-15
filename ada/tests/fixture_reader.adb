@@ -1,8 +1,13 @@
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Characters.Handling;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 
 package body Fixture_Reader is
+   use type Ada.Containers.Count_Type;
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -35,8 +40,7 @@ package body Fixture_Reader is
                declare
                   Fields : constant Field_Vectors.Vector := Split (Line);
                begin
-                  if not Have
-                    or else Fields.Length /= Result.Columns.Length
+                  if not Have or else Fields.Length /= Result.Columns.Length
                   then
                      raise Fixture_Error
                        with
@@ -90,17 +94,17 @@ package body Fixture_Reader is
 
    function To_Long_Float (Field : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
-      Zero  : constant Long_Float := 0.0;
    begin
       if Lower = "nan" then
-         return Zero / Zero;
+         return From_Bits (16#7ff8_0000_0000_0000#);
       elsif Lower = "inf" or else Lower = "+inf" or else Lower = "infinity"
       then
-         return Long_Float'Last * 2.0;
+         return From_Bits (16#7ff0_0000_0000_0000#);
       elsif Lower = "-inf" or else Lower = "-infinity" then
-         return -(Long_Float'Last * 2.0);
+         return From_Bits (16#fff0_0000_0000_0000#);
       end if;
-      return Long_Float'Value (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
+      return
+        Long_Float'Value (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Field;

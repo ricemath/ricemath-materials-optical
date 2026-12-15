@@ -1,7 +1,7 @@
 --  Test code: the comparison rules of tests/common/mod.rs.
+
 package Replay is
-   function Bound
-     (K, Epsilon, Scale, Tiny : Long_Float) return Long_Float;
+   function Bound (K, Epsilon, Scale, Tiny : Long_Float) return Long_Float;
    --  K * (Epsilon * Scale + Tiny).
 
    function Within (Err, Limit : Long_Float) return Boolean;
@@ -11,8 +11,7 @@ package Replay is
      (Got, Oracle, K, Epsilon, Scale, Tiny : Long_Float) return Boolean;
    --  |Got - Oracle| <= Bound.
 
-   function Route_X
-     (Got, X, Oracle, Limit : Long_Float) return Boolean;
+   function Route_X (Got, X, Oracle, Limit : Long_Float) return Boolean;
    --  |Got - X| <= Limit + |X - Oracle|.
 
    function Route_P

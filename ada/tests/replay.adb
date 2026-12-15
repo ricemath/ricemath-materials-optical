@@ -2,11 +2,11 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Replay is
+   use type Interfaces.Unsigned_64;
    function Bits is new
      Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
 
-   function Bound
-     (K, Epsilon, Scale, Tiny : Long_Float) return Long_Float
+   function Bound (K, Epsilon, Scale, Tiny : Long_Float) return Long_Float
    is (K * (Epsilon * Scale + Tiny));
 
    function Within (Err, Limit : Long_Float) return Boolean
@@ -16,8 +16,7 @@ package body Replay is
      (Got, Oracle, K, Epsilon, Scale, Tiny : Long_Float) return Boolean
    is (Within (abs (Got - Oracle), Bound (K, Epsilon, Scale, Tiny)));
 
-   function Route_X
-     (Got, X, Oracle, Limit : Long_Float) return Boolean
+   function Route_X (Got, X, Oracle, Limit : Long_Float) return Boolean
    is (Within (abs (Got - X), Limit + abs (X - Oracle)));
 
    function Route_P

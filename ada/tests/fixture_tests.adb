@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Containers;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
@@ -8,7 +9,6 @@ with Ricemath_Materials_Optical_Math;
 package body Fixture_Tests is
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
-
 
    Case_Object : aliased Test;
 
@@ -73,7 +73,7 @@ package body Fixture_Tests is
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Nan : constant Long_Float := Long_Float'Value ("0.0") / Long_Float'Value ("0.0");
+      Nan : constant Long_Float := Fixture_Reader.To_Long_Float ("NaN");
    begin
       Assert (Replay.Route_O (1.0, 1.0, 2.0, 1.0, 1.0, 0.0), "equal");
       Assert (not Replay.Route_O (Nan, 1.0, 2.0, 1.0, 1.0, 0.0), "NaN fails");
@@ -93,12 +93,15 @@ package body Fixture_Tests is
       begin
          Assert
            (Replay.Route_O
-              (Long_Float (Got), Long_Float (Want), 16.0,
+              (Long_Float (Got),
+               Long_Float (Want),
+               16.0,
                Long_Float (Real'Model_Epsilon),
-               Long_Float (abs Want), Long_Float (Real'Model_Small)),
+               Long_Float (abs Want),
+               Long_Float (Real'Model_Small)),
             "math helper tolerance");
       end Close;
-      X : constant Real := 1.0 + 2.0 ** (-Real'Machine_Mantissa / 2);
+      X : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
    begin
       Close (Math.Sqrt (4.0), 2.0);
       Close (Math.Sqrt (2.25), 1.5);
@@ -107,14 +110,14 @@ package body Fixture_Tests is
       Close (Math.Exp (0.0), 1.0);
       Close (Math.Ln (1.0), 0.0);
       Close (Math.Hypot (3.0, 4.0), 5.0);
-      Close (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
-             (Real'Last / 2.0) * Math.Sqrt (2.0));
+      Close
+        (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
+         (Real'Last / 2.0) * Math.Sqrt (2.0));
       Close (Math.Sin (0.0), 0.0);
       Close (Math.Cos (0.0), 1.0);
       Close (Math.Atan2 (0.0, 1.0), 0.0);
       Close (Math.Atan2 (1.0, 0.0), Real (1.5707963267948966));
-      Close (Math.Fma (X, X, -1.0),
-             2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
+      Close (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
       Close (Math.Abs_Value (-2.5), 2.5);
       Close (Math.From_F64 (0.5), 0.5);
       Assert (Math.To_F64 (0.5) = 0.5, "conversion");
@@ -142,7 +145,9 @@ package body Fixture_Tests is
       Register_Routine
         (T, Replay_Rules'Access, "Given replay rules then Rust comparison");
       Register_Routine
-        (T, Math_Helpers'Access, "Given math helpers when run then within tolerance");
+        (T,
+         Math_Helpers'Access,
+         "Given math helpers when run then within tolerance");
    end Register_Tests;
 
    overriding
