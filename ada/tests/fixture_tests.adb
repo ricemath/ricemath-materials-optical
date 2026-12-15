@@ -24,6 +24,7 @@ package body Fixture_Tests is
       return Result;
    end Suite;
 
+   function Number (Text : String; I : Positive := 1) return Long_Float;
    function Number (Text : String; I : Positive := 1) return Long_Float
    is (To_Long_Float (Split (Text, ',') (I)));
    procedure Replay_Model (File, Name : String; Counts : Replay.Values) is
@@ -33,10 +34,10 @@ package body Fixture_Tests is
          if Row (1) = Name then
             Seen (1) := Seen (1) + 1.0;
             declare
-               R : constant Replay.Outcome := Evaluate (Row (2));
+               R     : constant Replay.Outcome := Evaluate (Row (2));
                Error : constant String :=
                  Ada.Strings.Unbounded.To_String (R.Error);
-               Msg : constant String := Name & ": " & Row (2);
+               Msg   : constant String := Name & ": " & Row (2);
             begin
                if Row (3) /= "-" then
                   Seen (2) := Seen (2) + 1.0;
@@ -49,17 +50,20 @@ package body Fixture_Tests is
                   for I in R.Y'Range loop
                      declare
                         O : constant Long_Float := Number (Row (4), I);
-                        B : constant Long_Float := Replay.Bound
-                          (Number (Row (6)), Long_Float (Real'Model_Epsilon),
-                           Number (Row (5), I),
-                           Long_Float (Real'Scaling
-                             (1.0, Real'Machine_Emin - 1)));
+                        B : constant Long_Float :=
+                          Replay.Bound
+                            (Number (Row (6)),
+                             Long_Float (Real'Model_Epsilon),
+                             Number (Row (5), I),
+                             Long_Float
+                               (Real'Scaling (1.0, Real'Machine_Emin - 1)));
                      begin
                         Assert (abs (R.Y (I) - O) <= B, Msg & " route O");
                         if Row (7) /= "-" then
-                           Assert (Replay.Route_X
-                             (R.Y (I), Number (Row (7), I), O, B),
-                             Msg & " route X");
+                           Assert
+                             (Replay.Route_X
+                                (R.Y (I), Number (Row (7), I), O, B),
+                              Msg & " route X");
                         end if;
                      end;
                   end loop;
@@ -226,7 +230,6 @@ package body Fixture_Tests is
           and then R.Failure.Name = N);
       function Pack (R : Lib.Real_Result) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
-      procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive);
       procedure Fixtures;
       procedure Properties;
       procedure Rules;
@@ -262,83 +265,69 @@ package body Fixture_Tests is
               when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
               when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
-      function Number (Text : String; I : Positive := 1) return Long_Float;
-      function Number (Text : String; I : Positive := 1) return Long_Float
-      is (To_Long_Float (Split (Text, ',') (I)));
-      procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive) is
-         A   : Vector (1 .. Natural (Split (Row (2), ',').Length));
-         Msg : constant String := Function_Name (Id) & ": " & Row (2);
-      begin
-         for I in A'Range loop
-            A (I) := Real (Number (Row (2), I));
-         end loop;
-         declare
-            R : constant C.Triple_Result := Evaluate (Id, A);
-         begin
-            if Row (3) /= "-" then
-               Assert (not R.Is_Ok, Msg & " expected error");
-               Assert
-                 (Row (3)
-                  = (if R.Kind = Lib.Invalid_Input
-                     then "InvalidInput:" & R.Failure.Name
-                     else "NoValue"),
-                  Msg);
-               return;
-            end if;
-            Assert (R.Is_Ok, Msg & " unexpected error");
-            for I in 1 .. (if Id in 4 .. 6 then 3 else 1) loop
-               declare
-                  Y : constant Long_Float := Long_Float (R.Value (I));
-                  O : constant Long_Float := Number (Row (4), I);
-                  B : constant Long_Float :=
-                    Replay.Bound
-                      (Number (Row (6)),
-                       Long_Float (Lib.Epsilon),
-                       Number (Row (5), I),
-                       Long_Float (Lib.Min_Positive));
-               begin
-                  Assert (abs (Y - O) <= B, Msg & " route O");
-                  if Row (7) /= "-" then
-                     Assert
-                       (Replay.Route_X (Y, Number (Row (7), I), O, B),
-                        Msg & " route X");
-                  end if;
-               end;
-            end loop;
-            if Id in 4 .. 6 then
-               Assert
-                 (Replay.Same_Bits
-                    (Long_Float (R.Value (1)),
-                     Long_Float (Evaluate (Id - 3, A).Value (1))),
-                  Msg & " base");
-               if Row (8) = "down" then
-                  Assert (R.Value (2) < 0.0, Msg & " route P");
-               end if;
-            end if;
-         end;
-      end Check_Row;
       procedure Fixtures is
-         Counts : array (Function_Id) of Natural := [others => 0];
-         procedure Read_Rows (Path : String);
-         procedure Read_Rows (Path : String) is
-            Tab : constant Table := Read (Path);
-         begin
-            for Row of Tab.Rows loop
-               for Id in Function_Id loop
-                  if Row (1) = Function_Name (Id) then
-                     Counts (Id) := Counts (Id) + 1;
-                     Check_Row (Row, Id);
-                  end if;
-               end loop;
-            end loop;
-         end Read_Rows;
+         Totals : constant array (Function_Id) of Positive :=
+           [20, 20, 21, 31, 23, 30, 15, 11, 11, 18];
+         Errors : constant array (Function_Id) of Positive :=
+           [10,
+            10,
+            11,
+            (if Real'Digits > 6 then 16 else 17),
+            11,
+            17,
+            10,
+            6,
+            6,
+            (if Real'Digits > 6 then 13 else 14)];
       begin
-         --  Given generated rows, when replayed, then O, X and errors agree.
-         Read_Rows ("tests/fixtures/values" & Suffix & ".tsv");
-         Read_Rows ("tests/data/cauchy_derivatives" & Suffix & ".tsv");
-         Assert
-           (Counts = [20, 20, 21, 31, 23, 30, 15, 11, 11, 18],
-            "every function row replayed");
+         for Id in Function_Id loop
+            declare
+               function Compute (Args : String) return Replay.Outcome;
+               function Compute (Args : String) return Replay.Outcome is
+                  A      : Vector (1 .. Natural (Split (Args, ',').Length));
+                  Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
+               begin
+                  for I in A'Range loop
+                     A (I) := Real (Number (Args, I));
+                  end loop;
+                  declare
+                     R : constant C.Triple_Result := Evaluate (Id, A);
+                  begin
+                     if R.Is_Ok then
+                        for I in Result.Y'Range loop
+                           Result.Y (I) := Long_Float (R.Value (I));
+                        end loop;
+                        if Id in 4 .. 6 then
+                           Assert
+                             (Replay.Same_Bits
+                                (Result.Y (1),
+                                 Long_Float (Evaluate (Id - 3, A).Value (1))),
+                              "derivative base bits");
+                        end if;
+                     else
+                        Result.Error :=
+                          Ada.Strings.Unbounded.To_Unbounded_String
+                            (if R.Kind = Lib.Invalid_Input
+                             then "InvalidInput:" & R.Failure.Name
+                             else "NoValue");
+                     end if;
+                  end;
+                  return Result;
+               end Compute;
+               procedure Run is new Replay_Model (Real, Compute);
+            begin
+               Run
+                 ((if Id in 4 .. 6
+                   then "tests/data/cauchy_derivatives"
+                   else "tests/fixtures/values")
+                  & Suffix
+                  & ".tsv",
+                  Function_Name (Id),
+                  [Long_Float (Totals (Id)),
+                   Long_Float (Errors (Id)),
+                   Long_Float (Totals (Id) - Errors (Id))]);
+            end;
+         end loop;
       end Fixtures;
       procedure Properties is
          Previous : C.Triple := [others => Real'Last];

@@ -8,7 +8,7 @@ package Replay
 is
    type Values is array (Positive range <>) of Long_Float;
    type Outcome (Length : Positive) is record
-      Y : Values (1 .. Length);
+      Y     : Values (1 .. Length);
       Error : Ada.Strings.Unbounded.Unbounded_String;
    end record;
    use type Interfaces.Unsigned_64;

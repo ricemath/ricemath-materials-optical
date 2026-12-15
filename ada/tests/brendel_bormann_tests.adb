@@ -92,21 +92,28 @@ package body Brendel_Bormann_Tests is
          return Osc;
       end Layout;
 
+      function Compute (Args : String) return Replay.Outcome;
       function Compute (Args : String) return Replay.Outcome is
-         A : constant Field_Vectors.Vector := Items (Args);
-         N : Natural;
-         Osc : constant BB.Oscillator_Array := Layout (Args, N);
-         R : constant Lib.Complex_Result := BB.Evaluate
-           (Real (To_Long_Float (A (1))), Real (To_Long_Float (A (2))),
-            Real (To_Long_Float (A (3))), Real (To_Long_Float (A (4))), Osc);
+         A      : constant Field_Vectors.Vector := Items (Args);
+         N      : Natural;
+         Osc    : constant BB.Oscillator_Array := Layout (Args, N);
+         R      : constant Lib.Complex_Result :=
+           BB.Evaluate
+             (Real (To_Long_Float (A (1))),
+              Real (To_Long_Float (A (2))),
+              Real (To_Long_Float (A (3))),
+              Real (To_Long_Float (A (4))),
+              Osc);
          Result : Replay.Outcome (2);
       begin
          if R.Is_Ok then
             Result.Y := [Long_Float (R.Value.Re), Long_Float (R.Value.Im)];
          else
-            Result.Error := Ada.Strings.Unbounded.To_Unbounded_String
-              (if R.Kind = Lib.Invalid_Input then
-                 "InvalidInput:" & R.Failure.Name else "NoValue");
+            Result.Error :=
+              Ada.Strings.Unbounded.To_Unbounded_String
+                (if R.Kind = Lib.Invalid_Input
+                 then "InvalidInput:" & R.Failure.Name
+                 else "NoValue");
          end if;
          return Result;
       end Compute;
