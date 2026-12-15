@@ -4,6 +4,8 @@ with Ada.Strings.Maps;
 with Ricemath_Materials_Optical.Checks;
 
 package body Ricemath_Materials_Optical.Loader is
+   use Ada.Strings;
+   package SF renames Ada.Strings.Fixed;
    package Check is new Checks;
    package FE is new Check.Errors (Formula_Results);
    package CE is new Check.Errors (Count_Results);
@@ -18,18 +20,14 @@ package body Ricemath_Materials_Optical.Loader is
        (" " & ASCII.HT & ASCII.LF & ASCII.VT & ASCII.FF & ASCII.CR);
    function Trim (Text : String) return String
    is (Text
-         (Positive'Max
-            (Text'First,
-             Ada.Strings.Fixed.Index (Text, White_Set, Ada.Strings.Outside))
-          .. Ada.Strings.Fixed.Index
-               (Text, White_Set, Ada.Strings.Outside, Ada.Strings.Backward)));
+         (Positive'Max (Text'First, SF.Index (Text, White_Set, Outside))
+          .. SF.Index (Text, White_Set, Outside, Backward)));
    function Starts (S, Prefix : String) return Boolean
    is (S'Length >= Prefix'Length
        and then S (S'First .. S'First + Prefix'Length - 1) = Prefix);
    procedure Line (Text : String; Pos : in out Positive; S : out Text_Span);
    procedure Line (Text : String; Pos : in out Positive; S : out Text_Span) is
-      Stop : constant Natural :=
-        Ada.Strings.Fixed.Index (Text, "" & ASCII.LF, Pos);
+      Stop : constant Natural := SF.Index (Text, "" & ASCII.LF, Pos);
    begin
       S := (Pos, (if Stop = 0 then Text'Last else Stop - 1));
       Pos := S.Last + 2;
@@ -120,8 +118,7 @@ package body Ricemath_Materials_Optical.Loader is
       V := [others => 0.0];
       N := 0;
       loop
-         Ada.Strings.Fixed.Find_Token
-           (Text, White_Set, P, Ada.Strings.Outside, A, B);
+         SF.Find_Token (Text, White_Set, P, Outside, A, B);
          exit when B = 0;
          if N = V'Length then
             return Reason ("too many numbers");

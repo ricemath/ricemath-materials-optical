@@ -1,47 +1,46 @@
 with Ricemath_Materials_Optical.Checks;
 
 package body Ricemath_Materials_Optical.Forms is
-   package Check is new Checks;
-   package Math renames Check.Math;
+   package Q is new Checks;
+   package M renames Q.Math;
    Pole : constant String := "the wavelength is at a pole of the model";
    function Square (S : Real) return Real_Result
-   is (if not Math.Is_Finite (S)
-       then Check.Fail
+   is (if not M.Is_Finite (S)
+       then Q.Fail
        elsif S <= 0.0
-       then Check.Fail ("n^2 is not greater than 0: no real refractive index")
-       else Check.Success (Math.Sqrt (S)));
+       then Q.Fail ("n^2 is not greater than 0: no real refractive index")
+       else Q.Success (M.Sqrt (S)));
    function Gas (Lambda, A : Real; Terms : Term_Array) return Real_Result is
       U, M, D, N : Real;
    begin
-      if not Check.Positive (Lambda) then
-         return Check.Invalid ("lambda", True);
-      elsif not Math.Is_Finite (A) then
-         return Check.Invalid ("a");
+      if not Q.Positive (Lambda) then
+         return Q.Invalid ("lambda", True);
+      elsif not M.Is_Finite (A) then
+         return Q.Invalid ("a");
       end if;
-      if (for some Row of Terms =>
-            (for some V of Row => not Math.Is_Finite (V)))
+      if (for some Row of Terms => (for some V of Row => not M.Is_Finite (V)))
       then
-         return Check.Invalid ("terms");
+         return Q.Invalid ("terms");
       end if;
       U := 1.0 / (Lambda * Lambda);
       M := A;
       for Row of Terms loop
          D := Row (2) - U;
          if abs D <= 0.0 then
-            return Check.Fail (Pole);
+            return Q.Fail (Pole);
          end if;
          M := M + Row (1) / D;
       end loop;
       N := 1.0 + M;
       return
-        (if not Math.Is_Finite (N)
-         then Check.Fail
+        (if not M.Is_Finite (N)
+         then Q.Fail
          elsif N <= 0.0
-         then Check.Fail ("n is not greater than 0")
-         else Check.Success (N));
+         then Q.Fail ("n is not greater than 0")
+         else Q.Success (N));
    exception
       when Constraint_Error =>
-         return Check.Fail;
+         return Q.Fail;
    end Gas;
    type Vector is array (Positive range <>) of Real;
    function Solid
@@ -51,34 +50,34 @@ package body Ricemath_Materials_Optical.Forms is
    is
       L2, D, R, E, G : Real;
    begin
-      if not Check.Positive (Lambda) then
-         return Check.Invalid ("lambda", True);
-      elsif (for some V of C => not Math.Is_Finite (V)) then
-         return Check.Invalid ("c");
+      if not Q.Positive (Lambda) then
+         return Q.Invalid ("lambda", True);
+      elsif (for some V of C => not M.Is_Finite (V)) then
+         return Q.Invalid ("c");
       end if;
       if Retro then
          L2 := Lambda * Lambda;
       end if;
-      D := Math.Fma (Lambda, Lambda, -C (3));
+      D := M.Fma (Lambda, Lambda, -C (3));
       if abs D <= 0.0 then
-         return Check.Fail (Pole);
+         return Q.Fail (Pole);
       end if;
       if Retro then
          R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
          return
            (if R >= 1.0
-            then Check.Fail ("the Lorentz-Lorenz sum is at least 1")
+            then Q.Fail ("the Lorentz-Lorenz sum is at least 1")
             else Square ((1.0 + 2.0 * R) / (1.0 - R)));
       end if;
       E := Lambda - C (5);
       G := E * E + C (6);
       return
         (if abs G <= 0.0
-         then Check.Fail (Pole)
+         then Q.Fail (Pole)
          else Square ((C (1) + C (2) / D) + (C (4) * E) / G));
    exception
       when Constraint_Error =>
-         return Check.Fail;
+         return Q.Fail;
    end Solid;
    function Retro (Lambda : Real; C : Four) return Real_Result
    is (Solid (Lambda, Vector (C), True));
@@ -87,9 +86,9 @@ package body Ricemath_Materials_Optical.Forms is
    function Failure (R : Real_Result) return Triple_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
    function Finish (N, Dn, D2n : Real) return Triple_Result
-   is (if Math.Is_Finite (Dn) and then Math.Is_Finite (D2n)
+   is (if M.Is_Finite (Dn) and then M.Is_Finite (D2n)
        then (True, No_Value, 0, 0, [N, Dn, D2n])
-       else Failure (Check.Fail));
+       else Failure (Q.Fail));
    function Gas_Derivatives
      (Lambda, A : Real; Terms : Term_Array) return Triple_Result
    is
@@ -114,7 +113,7 @@ package body Ricemath_Materials_Optical.Forms is
       return Finish (N.Value, Dn, D2n);
    exception
       when Constraint_Error =>
-         return Failure (Check.Fail);
+         return Failure (Q.Fail);
    end Gas_Derivatives;
    function Differentiate
      (Lambda : Real; C : Vector; Retro : Boolean) return Triple_Result;
@@ -128,7 +127,7 @@ package body Ricemath_Materials_Optical.Forms is
       if not N.Is_Ok then
          return Failure (N);
       end if;
-      D := Math.Fma (Lambda, Lambda, -C (3));
+      D := M.Fma (Lambda, Lambda, -C (3));
       if Retro then
          L2 := Lambda * Lambda;
          R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
@@ -153,7 +152,7 @@ package body Ricemath_Materials_Optical.Forms is
       return Finish (N.Value, Dn, (Spp - 2.0 * Dn * Dn) / (2.0 * N.Value));
    exception
       when Constraint_Error =>
-         return Failure (Check.Fail);
+         return Failure (Q.Fail);
    end Differentiate;
    function Retro_Derivatives (Lambda : Real; C : Four) return Triple_Result
    is (Differentiate (Lambda, Vector (C), True));
