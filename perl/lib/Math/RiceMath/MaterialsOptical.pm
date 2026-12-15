@@ -885,27 +885,9 @@ C<kk_eps1_f32> is the single precision form of L</kk_eps1>. Use the same call, d
 
 =head1 ERRORS
 
-All error classes derive from L<Math::RiceMath::MaterialsOptical::Error>.
-The full class prefix below is C<Math::RiceMath::MaterialsOptical::Error::>.
-C<InvalidInput> means an argument breaks a rule; C<field> names it.
-C<NoValue> means valid inputs have no value, such as a pole or no real root.
-C<NullPointer>, C<Panic> and C<UnknownError> mean an internal fault.
-Report these faults through L</SUPPORT>.
-C<LibraryNotFound> means the native library file is missing.
-Set C<RICEMATH_MATOPTICAL_LIB> to an existing file.
+All error classes derive from L<Math::RiceMath::MaterialsOptical::Error>. The full class prefix below is C<Math::RiceMath::MaterialsOptical::Error::>. C<InvalidInput> means an argument breaks a rule; C<field> names it. C<NoValue> means valid inputs have no value, such as a pole or no real root. C<NullPointer>, C<Panic> and C<UnknownError> mean an internal fault. Report these faults through L</SUPPORT>. C<LibraryNotFound> means the native library file is missing. Set C<RICEMATH_MATOPTICAL_LIB> to an existing file.
 
-Each object has C<status> (the full C status), C<kind> (its low byte),
-C<kind_name> (text), C<field> (the failed argument), and C<reason> (the cause).
-C<position> is the zero-based C argument position, or C<undef>.
-The C call counts array lengths as separate arguments.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
-return numeric details, or C<undef> when the detail is absent.
-C<LibraryNotFound> has only C<kind_name> and C<reason>.
-Its other accessors return C<undef>.
-C<message> and string conversion return the reason, or the kind name.
-The class method C<throw(%fields)> raises an error object.
-Wrong argument counts and array shapes throw ordinary Perl errors.
-An FFI load failure can pass on an L<FFI::Platypus> error.
+Each object has C<status> (the full C status), C<kind> (its low byte), C<kind_name> (text), C<field> (the failed argument), and C<reason> (the cause). C<position> is the zero-based C argument position, or C<undef>. The C call counts array lengths as separate arguments. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numeric details, or C<undef> when the detail is absent. C<LibraryNotFound> has only C<kind_name> and C<reason>. Its other accessors return C<undef>. C<message> and string conversion return the reason, or the kind name. The class method C<throw(%fields)> raises an error object. Wrong argument counts and array shapes throw ordinary Perl errors. An FFI load failure can pass on an L<FFI::Platypus> error.
 
 Catch a call with C<eval> and save C<$@> at once:
 
@@ -919,39 +901,17 @@ Catch a call with C<eval> and save C<$@> at once:
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Plain function names use f64 (double precision).
-The C<_f32> forms round numeric inputs to f32, calculate in f32,
-and return the f32 result as a Perl number.
-Material coefficients and ranges stay f64 in both forms.
-Formula numbers, record indices and output capacities are Perl integers.
-Flat arrays hold plain numbers, not row references.
-Strings are passed as UTF-8 text with an explicit byte length.
-Complex values use C<{re, im}> hashes.
+Plain function names use f64 (double precision). The C<_f32> forms round numeric inputs to f32, calculate in f32, and return the f32 result as a Perl number. Material coefficients and ranges stay f64 in both forms. Formula numbers, record indices and output capacities are Perl integers. Flat arrays hold plain numbers, not row references. Strings are passed as UTF-8 text with an explicit byte length. Complex values use C<{re, im}> hashes.
 
-The Perl results have the same bits as the Rust core at the same precision.
-Checks compare results with 200-bit references, a second calculation,
-and NumPy or SciPy results.
-The fixture bound is C<|y - o| E<lt>= k * (eps * scale + tiny)>.
-Here C<o> is the reference and C<eps> is the rounding step.
-Each fixture row sets C<k> and C<scale>.
-The reported largest scaled error is 4.258 for Brendel-Bormann in f64
-and 2.439 in f32, in units of C<eps * scale + tiny>.
-These checks cover fixture inputs and formula accuracy.
-They do not establish how well a material fit describes a real sample.
+The Perl results have the same bits as the Rust core at the same precision. Checks compare results with 200-bit references, a second calculation, and NumPy or SciPy results. The fixture bound is C<|y - o| E<lt>= k * (eps * scale + tiny)>. Here C<o> is the reference and C<eps> is the rounding step. Each fixture row sets C<k> and C<scale>. The reported largest scaled error is 4.258 for Brendel-Bormann in f64 and 2.439 in f32, in units of C<eps * scale + tiny>. These checks cover fixture inputs and formula accuracy. They do not establish how well a material fit describes a real sample.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::MaterialsOptical::Error>,
-L<Math::RiceMath::MaterialsOptical::FFI>, L<Math::RiceMath>,
-L<https://github.com/ricemath/ricemath-materials-optical/blob/HEAD/docs/perl.md>,
-and L<https://ricemath.com/>.
+L<Math::RiceMath::MaterialsOptical::Error>, L<Math::RiceMath::MaterialsOptical::FFI>, L<Math::RiceMath>, L<https://github.com/ricemath/ricemath-materials-optical/blob/HEAD/docs/perl.md>, and L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report faults at
-L<https://github.com/ricemath/ricemath-materials-optical/issues>.
-Read the CPAN documentation at
-L<https://metacpan.org/pod/Math::RiceMath::MaterialsOptical>.
+Report faults at L<https://github.com/ricemath/ricemath-materials-optical/issues>. Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::MaterialsOptical>.
 
 =head1 AUTHOR
 
@@ -959,9 +919,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under C<MIT OR Apache-2.0>, at your option.
-See the distribution's F<LICENSE> file.
-L<https://justanyone.com> is the home page of Kevin J. Rice.
+Copyright (c) 2026 Kevin J. Rice. Licensed under C<MIT OR Apache-2.0>, at your option. See the distribution's F<LICENSE> file. L<https://justanyone.com> is the home page of Kevin J. Rice.
 
 =cut

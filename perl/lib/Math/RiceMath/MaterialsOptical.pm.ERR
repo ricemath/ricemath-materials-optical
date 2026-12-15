@@ -2,7 +2,14 @@ Perltidy version is 20260826
 
 perl/lib/Math/RiceMath/MaterialsOptical.pm: Begin Error Output Stream
 
-There is no previous '(' to match a ')' on line 139
-139: ); our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
-     ^
-980: To save a full .LOG file rerun with -g
+275: ...  sed -n A,Bp FILE (kit removed 5671 bytes)
+                                        ---- ^
+found bareword where operator expected (previous token underlined)
+924: final indentation level: 2
+924: Formatting will be skipped because level error '2' exceeds -maxle=1; use -maxle=-1 to force formatting
+
+Final nesting depth of '{'s is 2
+The most recent un-matched '{' is on line 274
+274: my @types = map { _arg_typ
+                     ^
+924: To save a full .LOG file rerun with -g
