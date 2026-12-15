@@ -1,11 +1,11 @@
 with Ada.Command_Line;
 with AUnit.Run;
 with AUnit.Reporter.Text;
-with Cauchy_Derived_Tests;
+with Brendel_Bormann_Tests;
 
 procedure Run_Tests is
    function Run is new
-     AUnit.Run.Test_Runner_With_Status (Cauchy_Derived_Tests.Suite);
+     AUnit.Run.Test_Runner_With_Status (Brendel_Bormann_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    use type AUnit.Status;
 begin
