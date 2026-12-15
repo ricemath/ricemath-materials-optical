@@ -299,21 +299,18 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', t 
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given release.yml, when read, then a v* tag publishes through trusted publishing only', t => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkReleaseWorkflow(t, workflow) {
   const pins = checkWorkflow(t, workflow);
   assert.ifError(pins.error);
   assert.equal(pins.status, 0, pins.stdout + pins.stderr);
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.match(workflow, /^# This file has never run\. The owner publishes the first version by hand/m);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, 'exactly one secret reference');
   const [, check, publish] = workflow.split(/^ {2}(?=check:|publish-crate:)/m);
   assert.match(check, /^check:\n {4}runs-on: ubuntu-24\.04$/m);
-  assert.match(publish, /^publish-crate:\n {4}needs: check\n {4}runs-on: ubuntu-24\.04\n {4}environment: crates-io\n {4}permissions:\n {6}contents: read\n {6}id-token: write\n/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
-  assert.doesNotMatch(check, /id-token/);
+  assert.match(publish, /^publish-crate:\n {4}needs: check\n {4}runs-on: ubuntu-24\.04\n {4}environment: crates-io\n {4}permissions:\n {6}contents: read\n/);
   const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   for (const line of ci.match(/^ {6}- uses: .*$/gm)) assert.ok(check.includes(line), line);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
@@ -324,9 +321,28 @@ test('Given release.yml, when read, then a v* tag publishes through trusted publ
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
   }
   assert.match(publish, /id: exists[\s\S]*curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-materials-optical/);
-  assert.match(publish, /- uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /- run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  const publishSteps = publish.split(/^ {6}- /m).slice(1);
+  const cargoSteps = publishSteps.filter(step => step.startsWith('run: cargo publish --locked\n'));
+  assert.equal(cargoSteps.length, 1, 'exactly one cargo publish step');
+  assert.match(cargoSteps[0], /^run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n\s*$/, 'token belongs only in the conditional cargo publish step env');
+}
+
+test('Given release.yml, when checked, then a v* tag publishes with the organisation token', t => {
+  checkReleaseWorkflow(t, readFileSync(new URL('./release.yml', import.meta.url), 'utf8'));
 });
+
+for (const placement of ['job level', 'second step', 'duplicate step']) {
+  test(`Given a token at ${placement}, when the release workflow is checked, then it fails`, t => {
+    const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+    assert.ok(workflow.includes(tokenEnv), 'workflow must contain the publish token env');
+    const withoutToken = workflow.replace(tokenEnv, '');
+    const misplaced = placement === 'job level'
+      ? withoutToken.replace('  publish-crate:\n', '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+      : (placement === 'second step' ? withoutToken : workflow) + '      - run: echo misplaced\n' + tokenEnv;
+    assert.throws(() => checkReleaseWorkflow(t, misplaced), /token|secret/);
+  });
+}
 
 const setupSource = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
 const lockfiles = spawnSync('git', ['ls-files', 'Cargo.lock', '**/Cargo.lock'], {
