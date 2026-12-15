@@ -1,18 +1,14 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded;
-with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Fixture_Reader;
 with Fixture_Tests;
 with Optical_Tests;
 with Replay;
-with Ricemath_Materials_Optical;
-with Ricemath_Materials_Optical.Catalog;
 with Ricemath_Materials_Optical.Forms;
 with Ricemath_Materials_Optical.Tabulated;
 
 package body Tabulated_Tests is
-   use AUnit.Assertions;
    use Fixture_Reader;
    type Test is new AUnit.Test_Cases.Test_Case with null record;
    overriding
