@@ -77,7 +77,8 @@ unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results, not a v
 SKIP: {
     my $library  = eval { Math::RiceMath::MaterialsOptical::library_path() };
     my $error    = $@;
-    my $explicit = $ENV{RICEMATH_MATOPTICAL_LIB} || $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
+    my $explicit = grep { defined $_ && length $_ }
+        @ENV{qw(RICEMATH_MATOPTICAL_LIB RICEMATH_MATERIALS_OPTICAL_LIB)};
     skip 'native library is absent on this machine', 3
         if !$explicit
         && ref $error
