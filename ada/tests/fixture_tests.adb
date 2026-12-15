@@ -239,13 +239,10 @@ package body Fixture_Tests is
           then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
-         Terms : C.Term_Array (1 .. (A'Length - 2) / 2);
+         Terms : constant C.Term_Array :=
+           [for I in 1 .. (A'Length - 2) / 2 =>
+              [A (2 * I + 1), A (2 * I + 2)]];
       begin
-         if Id = 1 or else Id = 4 then
-            for I in Terms'Range loop
-               Terms (I) := [A (2 * I + 1), A (2 * I + 2)];
-            end loop;
-         end if;
          return
            (case Id is
               when 1      => Pack (C.Cauchy (A (1), A (2), Terms)),
@@ -287,12 +284,10 @@ package body Fixture_Tests is
             declare
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
-                  A      : Vector (1 .. Natural (Split (Args, ',').Length));
+                  A      : constant Vector :=
+                    [for V of Split (Args, ',') => Real (To_Long_Float (V))];
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
                begin
-                  for I in A'Range loop
-                     A (I) := Real (Number (Args, I));
-                  end loop;
                   declare
                      R : constant C.Triple_Result := Evaluate (Id, A);
                   begin
