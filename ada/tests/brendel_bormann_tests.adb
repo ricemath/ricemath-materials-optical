@@ -1,4 +1,5 @@
 with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Tests;
@@ -91,94 +92,29 @@ package body Brendel_Bormann_Tests is
          return Osc;
       end Layout;
 
+      function Compute (Args : String) return Replay.Outcome is
+         A : constant Field_Vectors.Vector := Items (Args);
+         N : Natural;
+         Osc : constant BB.Oscillator_Array := Layout (Args, N);
+         R : constant Lib.Complex_Result := BB.Evaluate
+           (Real (To_Long_Float (A (1))), Real (To_Long_Float (A (2))),
+            Real (To_Long_Float (A (3))), Real (To_Long_Float (A (4))), Osc);
+         Result : Replay.Outcome (2);
+      begin
+         if R.Is_Ok then
+            Result.Y := [Long_Float (R.Value.Re), Long_Float (R.Value.Im)];
+         else
+            Result.Error := Ada.Strings.Unbounded.To_Unbounded_String
+              (if R.Kind = Lib.Invalid_Input then
+                 "InvalidInput:" & R.Failure.Name else "NoValue");
+         end if;
+         return Result;
+      end Compute;
       procedure Replay_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Tab                  : constant Table := Read (File);
-         C_Fn                 : constant Natural := Column (Tab, "function");
-         C_Args               : constant Natural := Column (Tab, "args");
-         C_Err                : constant Natural := Column (Tab, "error");
-         C_O                  : constant Natural := Column (Tab, "o");
-         C_Sc                 : constant Natural := Column (Tab, "scale");
-         C_K                  : constant Natural := Column (Tab, "k");
-         C_X                  : constant Natural := Column (Tab, "x");
-         Rows, Errors, X_Rows : Natural := 0;
+         procedure Run is new Fixture_Tests.Replay_Model (Real, Compute);
       begin
-         for R of Tab.Rows loop
-            if Field (R, C_Fn) = "brendel_bormann" then
-               Rows := Rows + 1;
-               declare
-                  A   : constant Field_Vectors.Vector :=
-                    Items (Field (R, C_Args));
-                  N   : Natural;
-                  Osc : constant BB.Oscillator_Array :=
-                    Layout (Field (R, C_Args), N);
-                  P   : constant array (1 .. 4) of Real :=
-                    [for I in 1 .. 4 => Real (To_Long_Float (A (I)))];
-                  Res : constant Lib.Complex_Result :=
-                    BB.Evaluate (P (1), P (2), P (3), P (4), Osc);
-                  Msg : constant String := "row " & Field (R, C_Args);
-               begin
-                  if Field (R, C_Err) /= "-" then
-                     Errors := Errors + 1;
-                     Assert (not Res.Is_Ok, Msg & ": expected error");
-                     Assert
-                       (Field (R, C_Err)
-                        = (if Res.Kind = Lib.Invalid_Input
-                           then "InvalidInput:" & Res.Failure.Name
-                           else "NoValue"),
-                        Msg & ": wrong error");
-                  else
-                     Assert (Res.Is_Ok, Msg & ": unexpected error");
-                     declare
-                        O   : constant Field_Vectors.Vector :=
-                          Items (Field (R, C_O));
-                        S   : constant Field_Vectors.Vector :=
-                          Items (Field (R, C_Sc));
-                        K   : constant Long_Float :=
-                          To_Long_Float (Field (R, C_K));
-                        E   : constant Long_Float :=
-                          Long_Float (Real'Model_Epsilon);
-                        Ti  : constant Long_Float :=
-                          Long_Float (Real'Model_Small);
-                        Got : constant array (1 .. 2) of Long_Float :=
-                          [Long_Float (Res.Value.Re),
-                           Long_Float (Res.Value.Im)];
-                     begin
-                        if Field (R, C_X) /= "-" then
-                           X_Rows := X_Rows + 1;
-                        end if;
-                        for I in 1 .. 2 loop
-                           Assert
-                             (Replay.Route_O
-                                (Got (I),
-                                 To_Long_Float (O (I)),
-                                 K,
-                                 E,
-                                 To_Long_Float (S (I)),
-                                 Ti),
-                              Msg & ": route O");
-                           if Field (R, C_X) /= "-" then
-                              declare
-                                 X : constant Long_Float :=
-                                   To_Long_Float (Items (Field (R, C_X)) (I));
-                                 B : constant Long_Float :=
-                                   Replay.Bound
-                                     (K, E, To_Long_Float (S (I)), Ti);
-                              begin
-                                 Assert
-                                   (Replay.Route_X
-                                      (Got (I), X, To_Long_Float (O (I)), B),
-                                    Msg & ": route X");
-                              end;
-                           end if;
-                        end loop;
-                     end;
-                  end if;
-               end;
-            end if;
-         end loop;
-         Assert
-           (Rows = 28 and then Errors = 16 and then X_Rows = 12, "row counts");
+         Run (File, "brendel_bormann", [28.0, 16.0, 12.0]);
       end Replay_Rows;
 
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class) is

@@ -1,10 +1,16 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
+with Ada.Strings.Unbounded;
 --  The comparison rules of tests/common/mod.rs.
 
 package Replay
   with SPARK_Mode => Off --  Test values include IEEE nonfinite arithmetic.
 is
+   type Values is array (Positive range <>) of Long_Float;
+   type Outcome (Length : Positive) is record
+      Y : Values (1 .. Length);
+      Error : Ada.Strings.Unbounded.Unbounded_String;
+   end record;
    use type Interfaces.Unsigned_64;
    function Bits is new
      Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);

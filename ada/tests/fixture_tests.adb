@@ -2,6 +2,7 @@ with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
 with Ada.Exceptions;
+with Ada.Strings.Unbounded;
 with Ada.Containers;
 with AUnit.Assertions;
 with Fixture_Reader;
@@ -13,6 +14,7 @@ package body Fixture_Tests is
    use AUnit.Assertions;
    use Fixture_Reader;
    use type Ada.Containers.Count_Type;
+   use type Replay.Values;
    Case_Object : aliased Test;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -21,6 +23,52 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
+
+   function Number (Text : String; I : Positive := 1) return Long_Float
+   is (To_Long_Float (Split (Text, ',') (I)));
+   procedure Replay_Model (File, Name : String; Counts : Replay.Values) is
+      Seen : Replay.Values (1 .. 3) := [others => 0.0];
+   begin
+      for Row of Read (File).Rows loop
+         if Row (1) = Name then
+            Seen (1) := Seen (1) + 1.0;
+            declare
+               R : constant Replay.Outcome := Evaluate (Row (2));
+               Error : constant String :=
+                 Ada.Strings.Unbounded.To_String (R.Error);
+               Msg : constant String := Name & ": " & Row (2);
+            begin
+               if Row (3) /= "-" then
+                  Seen (2) := Seen (2) + 1.0;
+                  Assert (Error = Row (3), Msg & " error");
+               else
+                  Assert (Error = "", Msg & " unexpected error");
+                  if Row (7) /= "-" then
+                     Seen (3) := Seen (3) + 1.0;
+                  end if;
+                  for I in R.Y'Range loop
+                     declare
+                        O : constant Long_Float := Number (Row (4), I);
+                        B : constant Long_Float := Replay.Bound
+                          (Number (Row (6)), Long_Float (Real'Model_Epsilon),
+                           Number (Row (5), I),
+                           Long_Float (Real'Scaling
+                             (1.0, Real'Machine_Emin - 1)));
+                     begin
+                        Assert (abs (R.Y (I) - O) <= B, Msg & " route O");
+                        if Row (7) /= "-" then
+                           Assert (Replay.Route_X
+                             (R.Y (I), Number (Row (7), I), O, B),
+                             Msg & " route X");
+                        end if;
+                     end;
+                  end loop;
+               end if;
+            end;
+         end if;
+      end loop;
+      Assert (Seen = Counts, Name & " row counts");
+   end Replay_Model;
 
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
