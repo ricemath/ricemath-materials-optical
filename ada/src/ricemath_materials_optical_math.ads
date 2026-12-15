@@ -20,7 +20,8 @@ is
    function Ln (X : Real) return Real renames Elementary.Log;
    function Sin (X : Real) return Real renames Elementary.Sin;
    function Cos (X : Real) return Real renames Elementary.Cos;
-   function Atan2 (Y, X : Real) return Real;
+   function Atan2 (Y, X : Real) return Real
+   is (if Y = 0.0 and then X > 0.0 then Y else Elementary.Arctan (Y, X));
    function Hypot (X, Y : Real) return Real;
    function Fma (X, Y, Z : Real) return Real;
    --  The runtime fused operation rounds once; elementary functions lack FMA.

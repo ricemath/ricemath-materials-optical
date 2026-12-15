@@ -1,5 +1,4 @@
 with Ada.Text_IO;
-with Ada.Strings.Fixed;
 with Ada.Characters.Handling;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -83,25 +82,19 @@ package body Fixture_Reader is
       return 0;
    end Column;
 
-   function Is_Absent (Field : String) return Boolean
-   is (Field = "-");
-
    function To_Long_Float (Field : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
-      if Lower = "nan" then
-         return From_Bits (16#7ff8_0000_0000_0000#);
-      elsif Lower = "inf"
-        or else Lower = "+inf"
-        or else Lower = "infinity"
-        or else Lower = "+infinity"
-      then
-         return From_Bits (16#7ff0_0000_0000_0000#);
-      elsif Lower = "-inf" or else Lower = "-infinity" then
-         return From_Bits (16#fff0_0000_0000_0000#);
-      end if;
       return
-        Long_Float'Value (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
+        (case Lower is
+           when "nan"                                     =>
+             From_Bits (16#7ff8_0000_0000_0000#),
+           when "inf" | "+inf" | "infinity" | "+infinity" =>
+             From_Bits (16#7ff0_0000_0000_0000#),
+           when "-inf" | "-infinity"                      =>
+             From_Bits (16#fff0_0000_0000_0000#),
+           when others                                    =>
+             Long_Float'Value (Field));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Field;

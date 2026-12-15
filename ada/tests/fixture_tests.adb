@@ -20,7 +20,6 @@ package body Fixture_Tests is
       return Result;
    end Suite;
 
-   procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
@@ -52,7 +51,6 @@ package body Fixture_Tests is
            (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
    end Reject;
 
-   procedure Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
@@ -68,7 +66,6 @@ package body Fixture_Tests is
       Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
    end Bad_Row;
 
-   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
@@ -93,7 +90,6 @@ package body Fixture_Tests is
       Reject (Lines, "fixture has no header");
    end Reader_Fields;
 
-   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Nan : constant Long_Float := Fixture_Reader.To_Long_Float ("NaN");
@@ -118,7 +114,6 @@ package body Fixture_Tests is
 
    procedure Check_Math is
       package Math is new Ricemath_Materials_Optical_Math (Real);
-      procedure Close (Got, Want : Real);
       procedure Close (Got, Want : Real) is
       begin
          Assert
@@ -155,7 +150,6 @@ package body Fixture_Tests is
       Assert (Math.Is_Finite (Real'Last), "finite maximum");
    end Check_Math;
 
-   procedure Math_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Math_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Single is new Check_Math (Float);

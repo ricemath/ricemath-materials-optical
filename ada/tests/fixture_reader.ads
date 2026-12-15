@@ -19,6 +19,7 @@ is
    function Parse (Lines : Field_Vectors.Vector) return Table;
    function Read (Path : String) return Table;
    function Column (T : Table; Name : String) return Natural;
-   function Is_Absent (Field : String) return Boolean;
+   function Is_Absent (Field : String) return Boolean
+   is (Field = "-");
    function To_Long_Float (Field : String) return Long_Float;
 end Fixture_Reader;

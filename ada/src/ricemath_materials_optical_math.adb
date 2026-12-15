@@ -16,14 +16,6 @@ package body Ricemath_Materials_Optical_Math is
       return Real (Fma_64 (C64 (X), C64 (Y), C64 (Z)));
    end Fma;
 
-   function Atan2 (Y, X : Real) return Real is
-   begin
-      if Y = 0.0 and then X > 0.0 then
-         return Y;
-      end if;
-      return Elementary.Arctan (Y, X);
-   end Atan2;
-
    function Hypot (X, Y : Real) return Real is
       Large : constant Real := Real'Max (abs X, abs Y);
       Small : constant Real := Real'Min (abs X, abs Y);
