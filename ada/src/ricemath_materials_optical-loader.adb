@@ -1,3 +1,5 @@
+with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Characters.Handling;
 with Ricemath_Materials_Optical.Checks;
 
@@ -6,26 +8,18 @@ package body Ricemath_Materials_Optical.Loader is
    package FE is new Check.Errors (Formula_Results);
    package CE is new Check.Errors (Count_Results);
    subtype Fault is String (1 .. 32);
-   Ok : constant Fault := [others => ' '];
+   Ok     : constant Fault := [others => ' '];
    function Reason (S : String) return Fault
    is (S & String'(1 .. 32 - S'Length => ' '));
-   function Trim (Text : String) return String;
+   Whites : constant Ada.Strings.Maps.Character_Set :=
+     Ada.Strings.Maps.To_Set
+       (' ' & ASCII.HT & ASCII.LF & ASCII.VT & ASCII.FF & ASCII.CR);
+   function Trim (Text : String) return String
+   is (Ada.Strings.Fixed.Trim (Text, Whites, Whites));
    function Message (E : Fault) return String
    is (Trim (E));
    function White (C : Character) return Boolean
    is (C = ' ' or else C in ASCII.HT .. ASCII.CR);
-   function Trim (Text : String) return String is
-      A : Positive := Text'First;
-      B : Natural := Text'Last;
-   begin
-      while A <= B and then White (Text (A)) loop
-         A := A + 1;
-      end loop;
-      while B >= A and then White (Text (B)) loop
-         B := B - 1;
-      end loop;
-      return Text (A .. B);
-   end Trim;
    function Starts (S, Prefix : String) return Boolean
    is (S'Length >= Prefix'Length
        and then S (S'First .. S'First + Prefix'Length - 1) = Prefix);

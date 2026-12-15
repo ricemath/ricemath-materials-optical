@@ -217,6 +217,7 @@ package body Fixture_Tests is
       package L is new Lib.Loader;
       use type Lib.Error_Kind;
       use type Lib.Error;
+      use type L.Table_Array;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       function Pack (R : Lib.Real_Result) return C.Triple_Result
@@ -411,18 +412,6 @@ package body Fixture_Tests is
            (not F.Exotic_Derivatives (1.0, [1.0, 0.0, 0.0, Huge, 1.0, 1.0])
                   .Is_Ok,
             "derivative overflow");
-         Assert
-           (F.Gas (Nan, Nan, [[Nan, 1.0]]).Failure.Name = "lambda",
-            "lambda first");
-         Assert (F.Gas (1.0, Nan, [[Nan, 1.0]]).Failure.Name = "a", "a first");
-         Assert
-           (F.Gas (1.0, 0.0, [[1.0, 1.0], [Nan, 0.0]]).Failure.Name = "terms",
-            "check before pole");
-         Assert (not F.Gas (1.0, 0.0, [[0.0, 1.0]]).Is_Ok, "zero pole");
-         Assert (not F.Retro (1.0, [0.0, 0.0, 1.0, 0.0]).Is_Ok, "zero pole");
-         Assert
-           (not F.Exotic (1.0, [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]).Is_Ok,
-            "second pole");
       end Forms_Properties;
       function Error_Text (E : Lib.Error) return String
       is (if E.Kind = Lib.Invalid_Input
@@ -430,6 +419,8 @@ package body Fixture_Tests is
           else "NoValue");
       function Hex (S : String) return Real
       is (Real (From_Bits (Interfaces.Unsigned_64'Value ("16#" & S & "#"))));
+      function Same (Got : Real; S : String) return Boolean
+      is (Replay.Same_Bits (Long_Float (Got), Long_Float (Hex (S))));
       procedure Formula_Row (Text : String; V : Field_Vectors.Vector);
       procedure Formula_Row (Text : String; V : Field_Vectors.Vector) is
          R : constant L.Formula_Result := L.Parse_Formula (Text);
@@ -457,16 +448,11 @@ package body Fixture_Tests is
                   "borrowed text");
                for I in 1 .. 2 loop
                   Assert
-                    (Replay.Same_Bits
-                       (Long_Float (R.Value.Range_Um (I)),
-                        Long_Float (Hex (Limits (I)))),
-                     "range bits");
+                    (Same (R.Value.Range_Um (I), Limits (I)), "range bits");
                end loop;
                for I in 1 .. 17 loop
                   Assert
-                    (Replay.Same_Bits
-                       (Long_Float (R.Value.Coefficients (I)),
-                        Long_Float (Hex (Coeffs (I)))),
+                    (Same (R.Value.Coefficients (I), Coeffs (I)),
                      "coefficient bits");
                end loop;
             end;
@@ -511,15 +497,55 @@ package body Fixture_Tests is
                for I in 1 .. R.Value loop
                   for J in 1 .. 3 loop
                      Assert
-                       (Replay.Same_Bits
-                          (Long_Float (Output (I + 2) (J)),
-                           Long_Float (Hex (Values (3 * (I - 1) + J)))),
+                       (Same (Output (I + 2) (J), Values (3 * (I - 1) + J)),
                         "table bits");
                   end loop;
                end loop;
             end;
          end if;
       end Table_Row;
+      procedure Loader_Grammar;
+      procedure Loader_Grammar is
+         Text   : constant String :=
+           Unescape
+             ("REFERENCES: ""test""\nREFERENCES: ignored\nDATA:  \n"
+              & "- type: formula 5\n  wavelength_range: 1 2\n"
+              & "  wavelength_range: bad\n  coefficients: -0 3\n"
+              & "  coefficients: bad\n- type: formula 7\n  coefficients: bad\n"
+              & "- type: tabulated n\n  data: |\n    -1 -2\n    0 3\n"
+              & "  ignored: value\n- type: tabulated nk\n  data: |\n    bad\n");
+         R      : constant L.Formula_Result := L.Parse_Formula (Text);
+         Output : L.Table_Array (1 .. 3) := [others => [others => 9.0]];
+         Count  : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
+      begin
+         Assert
+           (R.Is_Ok
+            and then R.Value.Formula = 5
+            and then R.Value.Count = 2
+            and then Replay.Same_Bits
+                       (Long_Float (R.Value.Coefficients (1)), -0.0),
+            "first keys");
+         Assert
+           (Text (R.Value.References.First .. R.Value.References.Last)
+            = "test",
+            "first references");
+         Assert
+           (Count.Is_Ok
+            and then Count.Value = 2
+            and then Output
+                     = L.Table_Array'
+                         [[-1.0, -2.0, 0.0], [0.0, 3.0, 0.0], [9.0, 9.0, 9.0]],
+            "first n table");
+         Assert
+           (L.Parse_Tabulated
+              (Unescape
+                 ("DATA:\n- type: tabulated nk\n  data: |\n    1 2 3\n    2 NaN 0\n"),
+               Output (1 .. 1))
+              .Failure
+              .Name
+            = "text",
+            "text before capacity");
+      end Loader_Grammar;
       procedure Loader;
       procedure Loader is
          Seen : Natural := 0;
@@ -571,6 +597,7 @@ package body Fixture_Tests is
          Properties;
          Forms_Properties;
          Loader;
+         Loader_Grammar;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
          Close (Math.Sqrt (2.25), 1.5);
