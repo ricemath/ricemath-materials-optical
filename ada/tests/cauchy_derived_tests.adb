@@ -91,8 +91,7 @@ package body Cauchy_Derived_Tests is
       end Evaluate;
       procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive) is
          Args : constant Field_Vectors.Vector := Split (Row (2), ',');
-         A    : constant Vector :=
-           [for Item of Args => Real (Fixture_Reader.To_Long_Float (Item))];
+         A    : Vector (1 .. Natural (Args.Length));
       begin
          for I in A'Range loop
             A (I) := Real (To_Long_Float (Args (I)));
