@@ -21,6 +21,7 @@ package body Ricemath_Materials_Optical.Loader is
    function Starts (S, Prefix : String) return Boolean
    is (S'Length >= Prefix'Length
        and then S (S'First .. S'First + Prefix'Length - 1) = Prefix);
+   procedure Line (Text : String; Pos : in out Positive; S : out Text_Span);
    procedure Line (Text : String; Pos : in out Positive; S : out Text_Span) is
       Stop : constant Natural :=
         Ada.Strings.Fixed.Index (Text, "" & ASCII.LF, Pos);
@@ -31,6 +32,9 @@ package body Ricemath_Materials_Optical.Loader is
          S.Last := S.Last - 1;
       end if;
    end Line;
+   function Item
+     (Text : String; Formula : Boolean; Kind, Body_Span : out Text_Span)
+      return Fault;
    function Item
      (Text : String; Formula : Boolean; Kind, Body_Span : out Text_Span)
       return Fault
@@ -80,6 +84,7 @@ package body Ricemath_Materials_Optical.Loader is
          then Reason ("missing matching item")
          else Reason ("missing DATA"));
    end Item;
+   function Key (Text : String; Name : String; S : out Text_Span) return Fault;
    function Key (Text : String; Name : String; S : out Text_Span) return Fault
    is
       P : Positive := Text'First;
@@ -98,6 +103,8 @@ package body Ricemath_Materials_Optical.Loader is
       return Reason ("missing key");
    end Key;
    type Numbers is array (Positive range <>) of Long_Float;
+   function Read_Numbers
+     (Text : String; V : out Numbers; N : out Natural) return Fault;
    function Read_Numbers
      (Text : String; V : out Numbers; N : out Natural) return Fault
    is
@@ -149,6 +156,7 @@ package body Ricemath_Materials_Optical.Loader is
       end loop;
       return Ok;
    end Read_Numbers;
+   function References (Text : String) return Text_Span;
    function References (Text : String) return Text_Span is
       P : Positive := Text'First;
       S : Text_Span;

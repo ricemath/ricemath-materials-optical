@@ -408,6 +408,7 @@ package body Fixture_Tests is
                   .Is_Ok,
             "derivative overflow");
       end Properties;
+      procedure Must (Condition : Boolean);
       procedure Must (Condition : Boolean) is
       begin
          Assert (Condition, "loader contract");
