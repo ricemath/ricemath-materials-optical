@@ -71,9 +71,13 @@ sub check_cpan_workflow {
         [ "on:\n",                   'cpan.yml has an on: block' ],
         [ "tags: ['v*', 'perl-v*']", 'cpan.yml triggers on v* and perl-v* tags' ],
         [ "workflow_dispatch:",      'cpan.yml triggers on workflow_dispatch' ],
-        [ 'cargo build --locked --release -p ricemath-materials-optical-capi', 'cpan.yml builds the C library' ],
+        [   'cargo build --locked --release -p ricemath-materials-optical-capi',
+            'cpan.yml builds the C library'
+        ],
         [ 'RICEMATH_MATOPTICAL_LIB', 'cpan.yml sets RICEMATH_MATOPTICAL_LIB' ],
-        [ 'fastapi.metacpan.org/v1/release/Math-RiceMath-MaterialsOptical-', 'cpan.yml checks MetaCPAN for duplicates' ],
+        [   'fastapi.metacpan.org/v1/release/Math-RiceMath-MaterialsOptical-',
+            'cpan.yml checks MetaCPAN for duplicates'
+        ],
         [ 'environment: cpan',                          'cpan.yml uses environment cpan' ],
         [ "github.event_name == 'push'",                'cpan.yml gates upload on push events' ],
         [ "startsWith(github.ref, 'refs/tags/v')",      'cpan.yml gates upload on v tags' ],
