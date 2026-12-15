@@ -8,3 +8,5 @@ The original AUnit suite passes. New regression compilation caught a long commen
 Decimal regressions passed in Float and Long_Float. Added Rust property ports for pole/check order, retro identities, derivative finite differences, and CRLF replay of all loader rows.
 Focused AUnit checks passed with CRLF, pole order, and finite differences. Expanded each public Ada contract comment and added derivative replay over base fixtures; the full gate is running.
 The added tests compile after shortening comments to the Ada style limit. No numerical mismatch has appeared; the full gate is still compiling and testing the crate.
+A final replay comment still exceeded 79 columns after formatting; corrected it. Rust tests in the full gate are passing, and the focused rebuild now includes derivative replay over every base fixture.
+Completed all added property checks in both precisions, including base-fixture replay through derivatives. Ada contracts now state formulas, units, input errors, and result errors for each public function.
