@@ -403,7 +403,12 @@ package body Fixture_Tests is
          Order (1, [1.0, 1.5, 0.0, 0.0], "lambda,a,terms,terms");
          Order (2, [1.0, 1.5, 0.0, 0.0], "lambda,a,b,c");
          Order (3, [1.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0], "lambda,c,c,c,c,c,c");
+         Order (4, [1.0, 1.5, 0.0, 0.0], "lambda,a,terms,terms");
+         Order (5, [1.0, 1.5, 0.0, 0.0], "lambda,a,b,c");
+         Order (6, [1.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0], "lambda,c,c,c,c,c,c");
          Order (7, [1.0, 1.5, 0.0], "lambda,n,dn_dlambda");
+         Order (8, [1.0, 0.0], "lambda,d2n_dlambda2");
+         Order (9, [1.0, 0.0], "lambda,d2n_dlambda2");
          Order (10, [1.5, 1.6, 1.4], "n_d,n_f,n_c");
       end Rules;
       procedure Result_Errors is
