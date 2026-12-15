@@ -1,5 +1,3 @@
-# Batch candidate selection
-
 Choose `absorption_coefficient` for fixed products and division over spectra, and `photon_energy_ev` for fixed division over wavelength grids. These cover two-input and one-input slices. No speed claim is made.
 
 | Candidates left out | Reason |
