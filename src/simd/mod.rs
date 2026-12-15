@@ -2,14 +2,14 @@
 //! the bits of the scalar function (no fused multiply-add, same operation order).
 use crate::Float;
 use core::sync::atomic::{AtomicBool, Ordering};
-#[cfg(target_arch = "x86_64")]
-mod x86_64;
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
 #[cfg(target_arch = "x86_64")]
-use x86_64 as arch;
+mod x86_64;
 #[cfg(target_arch = "aarch64")]
 use aarch64 as arch;
+#[cfg(target_arch = "x86_64")]
+use x86_64 as arch;
 
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 

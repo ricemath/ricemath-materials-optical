@@ -53,10 +53,26 @@ macro_rules! kernels {
     };
 }
 kernels!(
-    mul_div_f64, div_f64, f64, 2, vld1q_f64, vst1q_f64, vdupq_n_f64, vmulq_f64, vdivq_f64
+    mul_div_f64,
+    div_f64,
+    f64,
+    2,
+    vld1q_f64,
+    vst1q_f64,
+    vdupq_n_f64,
+    vmulq_f64,
+    vdivq_f64
 );
 kernels!(
-    mul_div_f32, div_f32, f32, 4, vld1q_f32, vst1q_f32, vdupq_n_f32, vmulq_f32, vdivq_f32
+    mul_div_f32,
+    div_f32,
+    f32,
+    4,
+    vld1q_f32,
+    vst1q_f32,
+    vdupq_n_f32,
+    vmulq_f32,
+    vdivq_f32
 );
 
 /// View a slice of `T` as a slice of `U`.
