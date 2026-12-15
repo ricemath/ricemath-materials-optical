@@ -18,7 +18,9 @@ fn table_has_three_measurements_for_each_function() {
         for size in SIZES {
             let row = rows
                 .iter()
-                .find(|r| r.first() == Some(&format!("`{function}`").as_str()) && r.get(1) == Some(&size))
+                .find(|r| {
+                    r.first() == Some(&format!("`{function}`").as_str()) && r.get(1) == Some(&size)
+                })
                 .unwrap_or_else(|| panic!("no row for {function} {size}"));
             assert_eq!(row.len(), 5, "{row:?}");
             for cell in row.iter().skip(2) {

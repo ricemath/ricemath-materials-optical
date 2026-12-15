@@ -41,8 +41,12 @@ fn main() -> std::io::Result<()> {
     )?;
     writeln!(out, "|---|---|---|---|---|")?;
     for n in SIZES {
-        let lambda: Vec<f64> = (0..n).map(|i| 0.4 + 0.000_01 * f64::from(u32::try_from(i).unwrap_or(0))).collect();
-        let k: Vec<f64> = (0..n).map(|i| 0.001 * f64::from(u32::try_from(i % 100).unwrap_or(0))).collect();
+        let lambda: Vec<f64> = (0..n)
+            .map(|i| 0.4 + 0.000_01 * f64::from(u32::try_from(i).unwrap_or(0)))
+            .collect();
+        let k: Vec<f64> = (0..n)
+            .map(|i| 0.001 * f64::from(u32::try_from(i % 100).unwrap_or(0)))
+            .collect();
         let mut res: Vec<Result<f64, Error>> = vec![Ok(0.0); n];
         let mut row = |name: &str, scalar: &mut dyn FnMut(), batch: &mut dyn FnMut()| {
             let a = per_element(n, scalar);
