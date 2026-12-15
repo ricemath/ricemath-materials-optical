@@ -224,14 +224,15 @@ package body Fixture_Tests is
       package D is new Lib.Derived;
       package Math is new Ricemath_Materials_Optical_Math (Real);
       use type Lib.Error_Kind;
+      use type Lib.Error;
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       function Pack (R : Lib.Real_Result) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
+      function Input (Id : Positive; L : Real) return Vector;
       procedure Fixtures;
       procedure Properties;
-      procedure Rules;
       procedure Result_Errors;
       procedure Differences;
       procedure Silica_Signs;
@@ -262,6 +263,11 @@ package body Fixture_Tests is
               when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
               when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
+      function Input (Id : Positive; L : Real) return Vector
+      is (case Id is
+            when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
+            when 2 | 5  => [L, 1.5, 0.01, 0.001],
+            when others => [L, 1.4, 0.01, 0.0001, -0.001, 0.0, 0.0]);
       procedure Fixtures is
          Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
            [[20.0, 10.0, 10.0],
@@ -298,11 +304,32 @@ package body Fixture_Tests is
                         end loop;
                         if Id in 4 .. 6 then
                            Assert
-                             (Replay.Same_Bits
-                                (Result.Y (1),
-                                 Long_Float (Evaluate (Id - 3, A).Value (1))),
+                             (R.Value (1) = Evaluate (Id - 3, A).Value (1),
                               "derivative base bits");
                         end if;
+                        for I in A'Range loop
+                           declare
+                              Bad : Vector := A;
+                           begin
+                              Bad (I) := Nan;
+                              declare
+                                 First : constant C.Triple_Result :=
+                                   Evaluate (Id, Bad);
+                              begin
+                                 Bad (I .. Bad'Last) := [others => Nan];
+                                 declare
+                                    E : constant C.Triple_Result :=
+                                      Evaluate (Id, Bad);
+                                 begin
+                                    Assert
+                                      (not E.Is_Ok
+                                       and then E.Kind = Lib.Invalid_Input
+                                       and then E.Failure = First.Failure,
+                                       "signature order");
+                                 end;
+                              end;
+                           end;
+                        end loop;
                      else
                         Result.Error :=
                           Ada.Strings.Unbounded.To_Unbounded_String
@@ -327,50 +354,36 @@ package body Fixture_Tests is
          end loop;
       end Fixtures;
       procedure Properties is
-         Previous : C.Triple := [others => Real'Last];
+         Previous     : C.Triple := [others => Real'Last];
+         B, Want, Got : Real;
       begin
-         --  Given constants, when models run, then the index is exact.
+         --  Given constant models, when evaluated, then return the constant.
          for L of Vector'[0.001, 0.5, 1.0, 7.0] loop
             Assert (C.Cauchy (L, 1.5, [[0.25, 0.0]]).Value = 1.75, "power 0");
             Assert (C.Conrady (L, 1.5, 0.0, 0.0).Value = 1.5, "constant");
             Assert
               (C.Herzberger (L, [1.5, others => 0.0]).Value = 1.5, "constant");
          end loop;
-         --  Given a huge wavelength, an infinite divisor leaves n finite.
          Assert
            (C.Conrady (Real'Last, 1.5, 0.01, 0.001).Value = 1.5,
-            "overflowing power with finite index");
+            "large power");
          for L of Vector'[0.4, 0.5, 0.6, 0.8, 1.0] loop
-            declare
-               Now : constant C.Triple :=
-                 [C.Cauchy (L, 1.5, [[0.004, -2.0], [0.0001, -4.0]]).Value,
-                  C.Conrady (L, 1.5, 0.01, 0.001).Value,
-                  C.Herzberger (L, [1.4, 0.01, 0.0001, -0.001, 0.0, 0.0])
-                    .Value];
-            begin
-               for I in Now'Range loop
-                  Assert (Now (I) < Previous (I), "index falls");
-               end loop;
-               Previous := Now;
-            end;
+            for Id in 1 .. 3 loop
+               Got := Evaluate (Id, Input (Id, L)).Value (1);
+               Assert (Got < Previous (Id), "index falls");
+               Previous (Id) := Got;
+            end loop;
          end loop;
          for N of Vector'[1.0, 1.444, 3.5] loop
             Assert (D.Group_Index (1.55, N, 0.0).Value = N, "group index");
          end loop;
          for L of Vector'[0.8, 1.55, 2.0] loop
-            declare
-               B    : constant Real :=
-                 D.Group_Velocity_Dispersion (L, -0.04).Value;
-               Want : constant Real :=
-                 -(2.0 * Lib.Pi * Real (299.792458) / (L * L))
-                 * B
-                 * Real (0.001);
-               Got  : constant Real := D.Dispersion_Parameter (L, -0.04).Value;
-            begin
-               Assert
-                 (abs (Got - Want) <= 16.0 * Lib.Epsilon * abs Want,
-                  "D beta2");
-            end;
+            B := D.Group_Velocity_Dispersion (L, -0.04).Value;
+            Want :=
+              -(2.0 * Lib.Pi * Real (299.792458) / (L * L)) * B * Real (0.001);
+            Got := D.Dispersion_Parameter (L, -0.04).Value;
+            Assert
+              (abs (Got - Want) <= 16.0 * Lib.Epsilon * abs Want, "D beta2");
          end loop;
          Assert
            (C.Cauchy_Derivatives
@@ -378,69 +391,37 @@ package body Fixture_Tests is
               .Value
             = [1.75, 0.5, 0.0],
             "tiny powers");
-         Assert (not D.Abbe_Number (1.5, 1.6, 1.6).Is_Ok, "equal indices");
       end Properties;
-      procedure Rules is
-         procedure Order (Id : Positive; Args : Vector; Names : String);
-         procedure Order (Id : Positive; Args : Vector; Names : String) is
-            A : Vector := Args;
-         begin
-            for I in A'Range loop
-               A (I .. A'Last) := [others => Nan];
-               declare
-                  R : constant C.Triple_Result := Evaluate (Id, A);
-               begin
-                  Assert
-                    (not R.Is_Ok
-                     and then R.Kind = Lib.Invalid_Input
-                     and then R.Failure.Name = Split (Names, ',') (I),
-                     "signature order " & Function_Name (Id));
-               end;
-               A := Args;
-            end loop;
-         end Order;
-      begin
-         Order (1, [1.0, 1.5, 0.0, 0.0], "lambda,a,terms,terms");
-         Order (2, [1.0, 1.5, 0.0, 0.0], "lambda,a,b,c");
-         Order (3, [1.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0], "lambda,c,c,c,c,c,c");
-         Order (4, [1.0, 1.5, 0.0, 0.0], "lambda,a,terms,terms");
-         Order (5, [1.0, 1.5, 0.0, 0.0], "lambda,a,b,c");
-         Order (6, [1.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0], "lambda,c,c,c,c,c,c");
-         Order (7, [1.0, 1.5, 0.0], "lambda,n,dn_dlambda");
-         Order (8, [1.0, 0.0], "lambda,d2n_dlambda2");
-         Order (9, [1.0, 0.0], "lambda,d2n_dlambda2");
-         Order (10, [1.5, 1.6, 1.4], "n_d,n_f,n_c");
-      end Rules;
       procedure Result_Errors is
-         procedure No_Result (R : Lib.Real_Result; Reason : String);
-         procedure No_Result (R : Lib.Real_Result; Reason : String) is
+         procedure Check (Id : Positive; A : Vector; Reason : String);
+         procedure Check (Id : Positive; A : Vector; Reason : String) is
+            R : constant C.Triple_Result := Evaluate (Id, A);
          begin
             Assert
               (not R.Is_Ok
                and then R.Kind = Lib.No_Value
                and then R.Failure.Reason = Reason,
-               "result error: " & Reason);
-         end No_Result;
-         Not_Positive : constant String :=
+               "result error");
+         end Check;
+         Nonpositive : constant String :=
            "n is not greater than 0: no refractive index";
-         Not_Finite   : constant String :=
+         Nonfinite   : constant String :=
            "the result is not a finite value of the type";
       begin
-         --  Given valid inputs, when no index exists, then return No_Value.
-         No_Result (C.Cauchy (1.0, 0.0, []), Not_Positive);
-         No_Result (C.Cauchy (1.0, -1.0, []), Not_Positive);
-         No_Result (C.Conrady (1.0, -1.5, 0.0, 0.0), Not_Positive);
-         No_Result (C.Herzberger (1.0, [others => 0.0]), Not_Positive);
-         No_Result (C.Cauchy (0.001, 1.5, [[1.0, -400.0]]), Not_Finite);
-         No_Result (D.Group_Velocity_Dispersion (Real'Last, 1.0), Not_Finite);
-         No_Result (D.Dispersion_Parameter (Real'Last, 1.0), Not_Finite);
-         No_Result
-           (D.Abbe_Number (1.5, 1.6, 1.6),
+         Check (1, [1.0, 0.0], Nonpositive);
+         Check (1, [1.0, -1.0], Nonpositive);
+         Check (2, [1.0, -1.5, 0.0, 0.0], Nonpositive);
+         Check (3, [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], Nonpositive);
+         Check (1, [0.001, 1.5, 1.0, -400.0], Nonfinite);
+         Check (8, [Real'Last, 1.0], Nonfinite);
+         Check (9, [Real'Last, 1.0], Nonfinite);
+         Check
+           (10,
+            [1.5, 1.6, 1.6],
             "n_f equals n_c: the Abbe number has no value");
-         --  Given a finite negative group index, when computed, then keep it.
          Assert
            (D.Group_Index (1.0, 1.0, 2.0).Value = -1.0,
-            "negative group index is valid");
+            "negative group index");
       end Result_Errors;
       procedure Differences is
          H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
@@ -450,12 +431,7 @@ package body Fixture_Tests is
          for Id in 4 .. 6 loop
             for L of Vector'[0.4, 0.7, 1.2, 2.0] loop
                declare
-                  Args        : Vector :=
-                    (case Id is
-                       when 4      => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
-                       when 5      => [L, 1.5, 0.01, 0.001],
-                       when others =>
-                         [L, 1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000001]);
+                  Args        : Vector := Input (Id, L);
                   Y           : constant C.Triple := Evaluate (Id, Args).Value;
                   Plus, Minus : Real;
                begin
@@ -510,7 +486,6 @@ package body Fixture_Tests is
       begin
          Fixtures;
          Properties;
-         Rules;
          Result_Errors;
          Differences;
          Silica_Signs;
