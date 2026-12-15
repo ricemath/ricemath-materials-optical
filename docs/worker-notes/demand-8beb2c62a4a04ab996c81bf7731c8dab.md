@@ -3,3 +3,4 @@ I will write Ada tests before changing the forms and loader implementation.
 I will keep the port within the Ada scope and the row size limit.
 I will run focused Ada checks and the declared project gate, then report any remaining scope.
 The merged change already contains forms, derivatives, loader, and replay tests; I am checking missing Rust properties and decimal parser behavior before making targeted fixes.
+Added decimal grammar and error-text regressions before implementation changes; the first focused Ada build succeeded and I am running AUnit now.

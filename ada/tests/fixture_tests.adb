@@ -533,6 +533,46 @@ package body Fixture_Tests is
               .Name
             = "text");
       end Loader;
+      procedure Decimal_Syntax;
+      procedure Decimal_Syntax is
+         Prefix : constant String :=
+           Unescape
+             ("DATA:\n- type: formula 5\n  wavelength_range: 1 2\n"
+              & "  coefficients: ");
+         procedure Coefficient (Word : String; Want : Real);
+         procedure Coefficient (Word : String; Want : Real) is
+            R : constant L.Formula_Result := L.Parse_Formula (Prefix & Word);
+         begin
+            Assert
+              (R.Is_Ok
+               and then Replay.Same_Bits
+                          (Long_Float (R.Value.Coefficients (1)),
+                           Long_Float (Want)),
+               "Rust decimal grammar: " & Word);
+         end Coefficient;
+         procedure Reject (Word, Reason : String);
+         procedure Reject (Word, Reason : String) is
+            R : constant L.Formula_Result := L.Parse_Formula (Prefix & Word);
+         begin
+            Assert
+              (not R.Is_Ok
+               and then R.Kind = Lib.Invalid_Input
+               and then R.Failure.Name = "text"
+               and then R.Failure.Reason = Reason,
+               "Rust decimal error: " & Word);
+         end Reject;
+      begin
+         --  Given decimal tokens, when parsed, then match Rust values/errors.
+         Coefficient ("1.", 1.0);
+         Coefficient (".5", 0.5);
+         Coefficient ("+1.e2", 100.0);
+         Coefficient ("-0", -0.0);
+         Coefficient ("1e-999", 0.0);
+         Reject ("1e999", "must be finite");
+         Reject ("1_0", "bad number");
+         Reject ("1..0", "bad number");
+         Reject ("1e", "bad number");
+      end Decimal_Syntax;
       procedure Silica_Signs;
       procedure Silica_Signs is
          function Index_At (L : Real) return Real;
@@ -567,6 +607,7 @@ package body Fixture_Tests is
          Fixtures;
          Properties;
          Loader;
+         Decimal_Syntax;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
          Close (Math.Sqrt (2.25), 1.5);
