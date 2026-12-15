@@ -271,6 +271,45 @@ package body Fixture_Tests is
             when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
             when 2 | 5  => [L, 1.5, 0.01, 0.001],
             when others => [L, 1.4, 0.01, 0.0001, -0.001, 0.0, 0.0]);
+      function Compute_Model
+        (Id : Positive; Args : String; Use_Derivative : Boolean)
+         return Replay.Outcome;
+      function Compute_Model
+        (Id : Positive; Args : String; Use_Derivative : Boolean)
+         return Replay.Outcome
+      is
+         A      : constant Vector := Decode (Args);
+         Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
+         R      : constant C.Triple_Result :=
+           Evaluate ((if Use_Derivative then Id + 3 else Id), A);
+         function Bad (I : Positive; Tail : Boolean) return Lib.Error
+         is (Evaluate
+               (Id,
+                [for J in A'Range =>
+                   (if J = I or else (Tail and J > I) then Nan else A (J))])
+               .Failure);
+      begin
+         if R.Is_Ok then
+            for I in Result.Y'Range loop
+               Result.Y (I) := Long_Float (R.Value (I));
+            end loop;
+            if Id in 4 .. 6 | 14 .. 16 then
+               Assert
+                 (R.Value (1) = Evaluate (Id - 3, A).Value (1),
+                  "derivative base bits");
+            end if;
+            for I in A'Range loop
+               Assert (Bad (I, True) = Bad (I, False), "signature order");
+            end loop;
+         else
+            Result.Error :=
+              Ada.Strings.Unbounded.To_Unbounded_String
+                (if R.Kind = Lib.Invalid_Input
+                 then "InvalidInput:" & R.Failure.Name
+                 else "NoValue");
+         end if;
+         return Result;
+      end Compute_Model;
       procedure Fixtures;
       procedure Fixtures is
          Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
@@ -299,44 +338,8 @@ package body Fixture_Tests is
          for Id in Function_Id loop
             declare
                Use_Derivative : Boolean := False;
-               function Compute (Args : String) return Replay.Outcome;
-               function Compute (Args : String) return Replay.Outcome is
-                  A      : constant Vector := Decode (Args);
-                  Result :
-                    Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
-                  R      : constant C.Triple_Result :=
-                    Evaluate ((if Use_Derivative then Id + 3 else Id), A);
-                  function Bad (I : Positive; Tail : Boolean) return Lib.Error
-                  is (Evaluate
-                        (Id,
-                         [for J in A'Range =>
-                            (if J = I or else (Tail and J > I)
-                             then Nan
-                             else A (J))])
-                        .Failure);
-               begin
-                  if R.Is_Ok then
-                     for I in Result.Y'Range loop
-                        Result.Y (I) := Long_Float (R.Value (I));
-                     end loop;
-                     if Id in 4 .. 6 | 14 .. 16 then
-                        Assert
-                          (R.Value (1) = Evaluate (Id - 3, A).Value (1),
-                           "derivative base bits");
-                     end if;
-                     for I in A'Range loop
-                        Assert
-                          (Bad (I, True) = Bad (I, False), "signature order");
-                     end loop;
-                  else
-                     Result.Error :=
-                       Ada.Strings.Unbounded.To_Unbounded_String
-                         (if R.Kind = Lib.Invalid_Input
-                          then "InvalidInput:" & R.Failure.Name
-                          else "NoValue");
-                  end if;
-                  return Result;
-               end Compute;
+               function Compute (Args : String) return Replay.Outcome
+               is (Compute_Model (Id, Args, Use_Derivative));
                procedure Run is new Replay_Model (Real, Compute);
             begin
                Run

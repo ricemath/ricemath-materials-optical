@@ -10,3 +10,4 @@ Focused AUnit checks passed with CRLF, pole order, and finite differences. Expan
 The added tests compile after shortening comments to the Ada style limit. No numerical mismatch has appeared; the full gate is still compiling and testing the crate.
 A final replay comment still exceeded 79 columns after formatting; corrected it. Rust tests in the full gate are passing, and the focused rebuild now includes derivative replay over every base fixture.
 Completed all added property checks in both precisions, including base-fixture replay through derivatives. Ada contracts now state formulas, units, input errors, and result errors for each public function.
+All 20 AUnit tests pass, including the expanded Float and Long_Float contracts; gnatformat check passes. Full gate has passed default Rust tests and is checking no_std and bindings.
