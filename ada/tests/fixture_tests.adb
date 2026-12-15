@@ -17,6 +17,7 @@ with Ricemath_Materials_Optical_Math;
 
 package body Fixture_Tests is
    use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
    use Fixture_Reader;
    use type Ada.Containers.Count_Type;
    use type Replay.Values;
@@ -602,8 +603,12 @@ package body Fixture_Tests is
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine (T, Single.Run'Access, "Float helper tolerance");
-      Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
+      Register_Routine
+        (T, Single.Run'Access, "Given Float when replayed then bounds pass");
+      Register_Routine
+        (T,
+         Double.Run'Access,
+         "Given Long_Float when replayed then bounds pass");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
