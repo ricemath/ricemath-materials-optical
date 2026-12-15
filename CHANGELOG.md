@@ -1,5 +1,7 @@
 # Release notes
 
+- Add the off-by-default cargo feature `simd`: AVX2 kernels of the batch functions with a run-time
+  processor check. `batch_kernel()` returns `"avx2"`; each lane keeps the scalar bits.
 - Add Rust-only `absorption_coefficient_batch`, `photon_energy_ev_batch` and `batch_kernel`.
   Length errors leave outputs unchanged. Each lane retains scalar bits and errors.
 

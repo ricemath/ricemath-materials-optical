@@ -315,6 +315,13 @@ cmp target/validation-report.json docs/validation-report.json
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
+step "cargo test --features simd (AVX2 kernels, forced scalar kernel)"
+cargo test --offline --locked $J --features simd
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "cargo test --no-default-features --features simd (scalar without std)"
+cargo test --offline --locked $J --no-default-features --features simd
+
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 

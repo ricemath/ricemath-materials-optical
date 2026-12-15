@@ -1,7 +1,12 @@
 //! Scalar batch conversions; SI defining constants and input rules follow `spec/optical.yaml`.
 use crate::{Error, Float, absorption_coefficient, photon_energy_ev};
 use core::fmt;
+mod dispatch;
 mod kernel;
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub use dispatch::batch_force_scalar;
+pub use dispatch::batch_kernel;
 /// A batch shape error. Scalar input errors are stored in the output lanes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -54,6 +59,9 @@ pub fn absorption_coefficient_batch<T: Float>(
 ) -> Result<(), BatchError> {
     length("lambda", k.len(), lambda.len())?;
     length("out", k.len(), out.len())?;
+    if kernel::absorption_simd(k, lambda, out) {
+        return Ok(());
+    }
     let lanes = k
         .iter()
         .zip(lambda)
@@ -77,19 +85,9 @@ pub fn photon_energy_ev_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     length("out", lambda_um.len(), out.len())?;
+    if kernel::energy_simd(lambda_um, out) {
+        return Ok(());
+    }
     kernel::run(lambda_um.iter().map(|&l| photon_energy_ev(l)), out);
     Ok(())
-}
-/// Return the active batch kernel name: `"scalar"`.
-/// # Usage
-/// Use to identify the implementation. This call allocates nothing.
-/// # Examples
-/// ```
-/// assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");
-/// ```
-/// # See also
-/// [`absorption_coefficient_batch`], [`photon_energy_ev_batch`].
-#[must_use]
-pub const fn batch_kernel() -> &'static str {
-    "scalar"
 }

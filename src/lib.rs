@@ -35,7 +35,8 @@
 //! assert!(n > 1.44 && n < 1.45);
 //! assert!(dn < 0.0 && d2n < 0.0);
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -56,6 +57,16 @@ pub mod oscillator;
 pub mod polynomial;
 pub mod sellmeier;
 pub mod tabulated;
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub use complex::Complex;
 pub use error::Error;

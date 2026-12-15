@@ -185,6 +185,46 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     }
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+# The one exception, compared without whitespace so that rustfmt line breaks do not matter.
+SIMD_MODULE = (
+    '#[cfg(feature="simd")]'
+    '#[cfg_attr(any(target_arch="x86_64",target_arch="aarch64"),'
+    'expect(unsafe_code,reason="SIMDkernels:std::archintrinsics,'
+    'scalarkernelsarethereference"))]'
+    "modsimd;"
+)
+
+
+def compact(text: str) -> str:
+    """Remove all whitespace and trailing commas before a closing parenthesis."""
+    return re.sub(r"\s+", "", text).replace(",)", ")")
+
+
+def check_unsafe_policy(root: Path) -> list[str]:
+    """Require the two crate-level lines and exactly one expect(unsafe_code) on mod simd."""
+    faults = []
+    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
+    lines = [line.strip() for line in lib.splitlines()]
+    missing = [line for line in UNSAFE_LINES if line not in lines]
+    faults.extend(f"check_lints: src/lib.rs: missing {line}" for line in missing)
+    if any(re.fullmatch(r"#!\[(?:forbid|deny)\(unsafe_code\)\]", line) for line in lines):
+        faults.append("check_lints: src/lib.rs: plain forbid or deny of unsafe_code is not allowed")
+    if SIMD_MODULE not in compact(lib):
+        faults.append("check_lints: src/lib.rs: missing the cfg(feature = simd) mod simd exception")
+    for path in files(root):
+        relative = path.relative_to(root)
+        if path.suffix != ".rs" or relative.parts[0] != "src":
+            continue
+        found = len(re.findall(r"expect\(unsafe_code", compact(path.read_text(encoding="utf-8"))))
+        if found != (1 if relative.as_posix() == "src/lib.rs" else 0):
+            faults.append(f"check_lints: {relative}: unexpected expect(unsafe_code) count {found}")
+    return faults
+
+
 def check_cargo(root: Path) -> list[str]:
     """Validate workspace lint inheritance and the unsafe-code prohibition."""
     faults = []
@@ -202,9 +242,7 @@ def check_cargo(root: Path) -> list[str]:
             if cargo.get("lints") != {"workspace": True}:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
-    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    faults.extend(check_unsafe_policy(root))
     return faults
 
 
@@ -348,7 +386,28 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(UNSAFE_LINES[0], "#![forbid(unsafe_code)]"),
+                ),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]"),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: re.sub(
+                        r'#\[cfg\(feature = "simd"\)\]\n(#\[cfg_attr\(\s*any)', r"\1", text
+                    ),
+                ),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: (
+                        text + '#[expect(unsafe_code, reason = "x")]\nfn lint_probe() {}\n'
+                    ),
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),

@@ -391,7 +391,13 @@ fn readme_covers_supplementary_access_paths() {
     ] {
         let source =
             std::fs::read_to_string(root.join(format!("src/{module}.rs"))).expect("public module");
-        for function in source.split("\npub fn ").skip(1) {
+        let mut remaining = source.as_str();
+        while let Some((declaration, function)) = remaining.split_once("\npub fn ") {
+            remaining = function;
+            // Hidden test controls are checked by their contract tests, not the user index.
+            if declaration.lines().last() == Some("#[doc(hidden)]") {
+                continue;
+            }
             let name = function.split(['<', '(']).next().expect("function name");
             assert!(
                 readme.contains(&format!("| [`{name}`](#{name}) |"))
