@@ -255,6 +255,7 @@ package body Fixture_Tests is
             when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
             when 2 | 5  => [L, 1.5, 0.01, 0.001],
             when others => [L, 1.4, 0.01, 0.0001, -0.001, 0.0, 0.0]);
+      procedure Fixtures;
       procedure Fixtures is
          Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
            [[20.0, 10.0, 10.0],
@@ -280,41 +281,36 @@ package body Fixture_Tests is
                     [for V of Fixture_Reader.Split (Args, ',') =>
                        Real (Fixture_Reader.To_Long_Float (V))];
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
+                  R      : constant C.Triple_Result := Evaluate (Id, A);
+                  function Bad (I : Positive; Tail : Boolean) return Lib.Error
+                  is (Evaluate
+                        (Id,
+                         [for J in A'Range =>
+                            (if J = I or else (Tail and J > I)
+                             then Nan
+                             else A (J))])
+                        .Failure);
                begin
-                  declare
-                     R : constant C.Triple_Result := Evaluate (Id, A);
-                  begin
-                     if R.Is_Ok then
-                        for I in Result.Y'Range loop
-                           Result.Y (I) := Long_Float (R.Value (I));
-                        end loop;
-                        if Id in 4 .. 6 then
-                           Assert
-                             (R.Value (1) = Evaluate (Id - 3, A).Value (1),
-                              "derivative base bits");
-                        end if;
-                        for I in A'Range loop
-                           Assert
-                             (Evaluate
-                                (Id,
-                                 [for J in A'Range =>
-                                    (if J >= I then Nan else A (J))])
-                                .Failure
-                              = Evaluate
-                                  (Id,
-                                   [for J in A'Range =>
-                                      (if J = I then Nan else A (J))])
-                                  .Failure,
-                              "signature order");
-                        end loop;
-                     else
-                        Result.Error :=
-                          Ada.Strings.Unbounded.To_Unbounded_String
-                            (if R.Kind = Lib.Invalid_Input
-                             then "InvalidInput:" & R.Failure.Name
-                             else "NoValue");
+                  if R.Is_Ok then
+                     for I in Result.Y'Range loop
+                        Result.Y (I) := Long_Float (R.Value (I));
+                     end loop;
+                     if Id in 4 .. 6 then
+                        Assert
+                          (R.Value (1) = Evaluate (Id - 3, A).Value (1),
+                           "derivative base bits");
                      end if;
-                  end;
+                     for I in A'Range loop
+                        Assert
+                          (Bad (I, True) = Bad (I, False), "signature order");
+                     end loop;
+                  else
+                     Result.Error :=
+                       Ada.Strings.Unbounded.To_Unbounded_String
+                         (if R.Kind = Lib.Invalid_Input
+                          then "InvalidInput:" & R.Failure.Name
+                          else "NoValue");
+                  end if;
                   return Result;
                end Compute;
                procedure Run is new Replay_Model (Real, Compute);
@@ -330,6 +326,7 @@ package body Fixture_Tests is
             end;
          end loop;
       end Fixtures;
+      procedure Properties;
       procedure Properties is
          Previous     : C.Triple := [others => Real'Last];
          B, Want, Got : Real;
@@ -370,25 +367,23 @@ package body Fixture_Tests is
             = [1.75, 0.5, 0.0],
             "tiny powers");
       end Properties;
+      procedure Silica_Signs;
       procedure Silica_Signs is
-         function D2 (L : Real) return Real;
-         function D2 (L : Real) return Real is
-            S                         : Real := 1.0;
-            S1, S2, Q, W, B, R, N, N1 : Real := 0.0;
+         function Index_At (L : Real) return Real;
+         function Index_At (L : Real) return Real is
+            S    : Real := 1.0;
+            B, R : Real;
          begin
             for I in 1 .. 3 loop
                B := Real (Lib.M0_Coefficients (2 * I));
                R := Real (Lib.M0_Coefficients (2 * I + 1));
-               Q := (L / (L - R)) * (L / (L + R));
-               W := (R / (L - R)) * (R / (L + R));
-               S := S + B * Q;
-               S1 := S1 - 2.0 * (B * W) * Q / L;
-               S2 := S2 + 2.0 * (B * W) * (3.0 * Q + W) * Q / (L * L);
+               S := S + B * (L / (L - R)) * (L / (L + R));
             end loop;
-            N := Math.Sqrt (S);
-            N1 := S1 / (2.0 * N);
-            return (S2 - 2.0 * N1 * N1) / (2.0 * N);
-         end D2;
+            return Math.Sqrt (S);
+         end Index_At;
+         function D2 (L : Real) return Real
+         is ((Index_At (L + 0.02) - 2.0 * Index_At (L) + Index_At (L - 0.02))
+             / 0.0004);
       begin
          --  Given silica derivatives, when converted, then D changes sign.
          Assert

@@ -84,6 +84,7 @@ is
    end Herzberger;
    function Failure (R : Real_Result) return Triple_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
+   function Finish (N, Dn, D2n : Real) return Triple_Result;
    function Finish (N, Dn, D2n : Real) return Triple_Result is
    begin
       if not Math.Is_Finite (Dn) or else not Math.Is_Finite (D2n) then
@@ -91,6 +92,8 @@ is
       end if;
       return (True, No_Value, 0, 0, [N, Dn, D2n]);
    end Finish;
+   function Differentiate
+     (N : Real_Result; Lambda : Real; Terms : Term_Array) return Triple_Result;
    function Differentiate
      (N : Real_Result; Lambda : Real; Terms : Term_Array) return Triple_Result
    is
