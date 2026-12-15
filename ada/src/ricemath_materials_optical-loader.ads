@@ -24,7 +24,6 @@ is
    --  Formula 1..9, um; finite f64 to Real. Invalid_Input names bad text.
    function Parse_Tabulated
      (Text : String; Output : in out Table_Array) return Count_Result;
-   --  First n/nk table: [wavelength in um,n,k], k=0 for n.
+   --  Read [um,n,k] rows; k=0 for n. Invalid_Input names text, then out.
    --  Validate finite f64 numbers and increasing wavelengths before writing.
-   --  Invalid_Input names text first, then out for insufficient capacity.
 end Ricemath_Materials_Optical.Loader;

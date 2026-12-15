@@ -24,5 +24,4 @@ is
    function Exotic_Derivatives (Lambda : Real; C : Six) return Triple_Result;
    --  Differentiate s=n^2, then n'=s'/(2n), n''=(s''-2n'^2)/(2n).
    --  Units: index, 1/wavelength, 1/wavelength^2. Base errors apply first.
-   --  Nonfinite derivatives give No_Value.
 end Ricemath_Materials_Optical.Forms;
