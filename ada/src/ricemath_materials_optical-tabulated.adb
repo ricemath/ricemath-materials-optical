@@ -11,22 +11,21 @@ package body Ricemath_Materials_Optical.Tabulated is
    function Interpolate_Nk
      (Lambda : Real; Table : Table3) return Complex_Result
    is
-      L : constant Real_Result := Check.Validate ("lambda", Lambda, Check.P);
+      L    : constant Real_Result :=
+        Check.Validate ("lambda", Lambda, Check.P);
+      Cell : Real_Result;
    begin
       if not L.Is_Ok then
          return Failure (L);
       end if;
       for Row of Table loop
          for C in Row'Range loop
-            declare
-               R : constant Real_Result :=
-                 Check.Validate
-                   ("table", Row (C), (if C = 1 then Check.P else Check.N));
-            begin
-               if not R.Is_Ok then
-                  return Failure (R);
-               end if;
-            end;
+            Cell :=
+              Check.Validate
+                ("table", Row (C), (if C = 1 then Check.P else Check.N));
+            if not Cell.Is_Ok then
+               return Failure (Cell);
+            end if;
          end loop;
       end loop;
       if Table'Length < 2 then
@@ -86,6 +85,7 @@ package body Ricemath_Materials_Optical.Tabulated is
       F                          : constant Real_Result :=
         Check.Validate ("eps_inf", Eps_Inf, Check.F);
       Sum, Previous, Slope, Edge : Real;
+      Cell                       : Real_Result;
    begin
       if not E.Is_Ok then
          return E;
@@ -94,15 +94,12 @@ package body Ricemath_Materials_Optical.Tabulated is
       end if;
       for Row of Table loop
          for C in Row'Range loop
-            declare
-               R : constant Real_Result :=
-                 Check.Validate
-                   ("table", Row (C), (if C = 1 then Check.P else Check.N));
-            begin
-               if not R.Is_Ok then
-                  return R;
-               end if;
-            end;
+            Cell :=
+              Check.Validate
+                ("table", Row (C), (if C = 1 then Check.P else Check.N));
+            if not Cell.Is_Ok then
+               return Cell;
+            end if;
          end loop;
       end loop;
       if Table'Length < 2 then

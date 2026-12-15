@@ -31,7 +31,6 @@ package body Tabulated_Tests is
       package F64 is new Lib.Results (Long_Float);
       package Tab is new Lib.Tabulated;
       use type Lib.Error_Kind;
-      --  Test evaluator for the formulas 1, 2 and 6 of the 13 records.
       function Lift (R : Lib64.Real_Result) return F64.Result
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, R.Value)
