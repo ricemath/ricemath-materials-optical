@@ -18,3 +18,5 @@ The full gate retry is passing its early checks with writable tool caches. No fi
 Writable caches fixed Go lint (zero issues). Go example builds then failed while obtaining VCS metadata in the restricted checkout; reran the gate with GOFLAGS=-buildvcs=false, which affects metadata stamping only.
 The full gate is running again with writable tool caches and VCS stamping disabled for Go builds. Ada code and its focused checks are complete; remaining work is the full gate result.
 The Go example test overrides GOFLAGS, so that workaround does not reach its child builds. I am isolating inherited Git environment effects without changing Go tests or repository settings.
+The Go child-build metadata failure persists because its test resets GOFLAGS. I am checking whether using target/ for temporary build directories avoids the restricted temporary-root metadata problem.
+Go example tests pass when TMPDIR is under target/. Restarted the full gate with that temporary directory and writable caches; no source or gate workaround was needed.
