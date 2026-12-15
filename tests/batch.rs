@@ -5,15 +5,29 @@ use ricemath_materials_optical::{
     photon_energy_ev, photon_energy_ev_batch,
 };
 
-fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+fn same<T: Bits>(actual: Result<T, Error>, expected: Result<T, Error>) {
     match (actual, expected) {
-        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
+        (Ok(a), Ok(b)) => assert_eq!(a.bits(), b.bits()),
         (Err(a), Err(b)) => assert_eq!(a, b),
         other => panic!("different lane results: {other:?}"),
     }
 }
 
-fn fixtures<T: Float>() {
+fn fixtures<T: Bits>() {
     for name in ["absorption_coefficient", "photon_energy_ev"] {
         let counts = common::replay::<T, _>(name, |a, _| {
             for count in [0, 1, 63, 64, 65, 200] {
@@ -54,7 +68,7 @@ fn fixture_lanes_match_scalar_bits_and_oracles() {
     fixtures::<f32>();
 }
 
-fn isolated<T: Float>() {
+fn isolated<T: Bits>() {
     for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
         for lane in [0, 63, 64, 65, 199] {
             let mut input = [T::ONE; 200];

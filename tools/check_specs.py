@@ -93,6 +93,7 @@ class Specs:
             self.errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
         else:
             self.fixture_functions.update(ks)
+            # Batch APIs replay their scalar oracle rows; all other names match directly.
             self.errors += [
                 f"{where}: {f} has no rows in {parts[0]}"
                 for f in listed
