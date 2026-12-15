@@ -26,6 +26,9 @@ package body Brendel_Bormann_Tests is
 
    function Items (Text : String) return Field_Vectors.Vector;
 
+   function Field (Row : Field_Vectors.Vector; Index : Positive) return String
+   is (Row.Element (Index));
+
    function Items (Text : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       Start  : Positive := Text'First;
@@ -101,23 +104,25 @@ package body Brendel_Bormann_Tests is
          Rows, Errors, X_Rows : Natural := 0;
       begin
          for R of Tab.Rows loop
-            if R (C_Fn) = "brendel_bormann" then
+            if Field (R, C_Fn) = "brendel_bormann" then
                Rows := Rows + 1;
                declare
-                  A   : constant Field_Vectors.Vector := Items (R (C_Args));
+                  A   : constant Field_Vectors.Vector :=
+                    Items (Field (R, C_Args));
                   N   : Natural;
-                  Osc : constant BB.Oscillator_Array := Layout (R (C_Args), N);
+                  Osc : constant BB.Oscillator_Array :=
+                    Layout (Field (R, C_Args), N);
                   P   : constant array (1 .. 4) of Real :=
                     [for I in 1 .. 4 => Real (To_Long_Float (A (I)))];
                   Res : constant Lib.Complex_Result :=
                     BB.Evaluate (P (1), P (2), P (3), P (4), Osc);
-                  Msg : constant String := "row " & R (C_Args);
+                  Msg : constant String := "row " & Field (R, C_Args);
                begin
-                  if R (C_Err) /= "-" then
+                  if Field (R, C_Err) /= "-" then
                      Errors := Errors + 1;
                      Assert (not Res.Is_Ok, Msg & ": expected error");
                      Assert
-                       (R (C_Err)
+                       (Field (R, C_Err)
                         = (if Res.Kind = Lib.Invalid_Input
                            then "InvalidInput:" & Res.Failure.Name
                            else "NoValue"),
@@ -125,10 +130,12 @@ package body Brendel_Bormann_Tests is
                   else
                      Assert (Res.Is_Ok, Msg & ": unexpected error");
                      declare
-                        O   : constant Field_Vectors.Vector := Items (R (C_O));
+                        O   : constant Field_Vectors.Vector :=
+                          Items (Field (R, C_O));
                         S   : constant Field_Vectors.Vector :=
-                          Items (R (C_Sc));
-                        K   : constant Long_Float := To_Long_Float (R (C_K));
+                          Items (Field (R, C_Sc));
+                        K   : constant Long_Float :=
+                          To_Long_Float (Field (R, C_K));
                         E   : constant Long_Float :=
                           Long_Float (Real'Model_Epsilon);
                         Ti  : constant Long_Float :=
@@ -137,7 +144,7 @@ package body Brendel_Bormann_Tests is
                           [Long_Float (Res.Value.Re),
                            Long_Float (Res.Value.Im)];
                      begin
-                        if R (C_X) /= "-" then
+                        if Field (R, C_X) /= "-" then
                            X_Rows := X_Rows + 1;
                         end if;
                         for I in 1 .. 2 loop
@@ -150,10 +157,10 @@ package body Brendel_Bormann_Tests is
                                  To_Long_Float (S (I)),
                                  Ti),
                               Msg & ": route O");
-                           if R (C_X) /= "-" then
+                           if Field (R, C_X) /= "-" then
                               declare
                                  X : constant Long_Float :=
-                                   To_Long_Float (Items (R (C_X)) (I));
+                                   To_Long_Float (Items (Field (R, C_X)) (I));
                                  B : constant Long_Float :=
                                    Replay.Bound
                                      (K, E, To_Long_Float (S (I)), Ti);
@@ -200,11 +207,15 @@ package body Brendel_Bormann_Tests is
          C_Err  : constant Natural := Column (Tab, "error");
       begin
          for R of Tab.Rows loop
-            if R (C_Fn) = "brendel_bormann" and then R (C_Err) = "-" then
+            if Field (R, C_Fn) = "brendel_bormann"
+              and then Field (R, C_Err) = "-"
+            then
                declare
-                  A   : constant Field_Vectors.Vector := Items (R (C_Args));
+                  A   : constant Field_Vectors.Vector :=
+                    Items (Field (R, C_Args));
                   N   : Natural;
-                  Osc : constant BB.Oscillator_Array := Layout (R (C_Args), N);
+                  Osc : constant BB.Oscillator_Array :=
+                    Layout (Field (R, C_Args), N);
                   Res : constant Lib.Complex_Result :=
                     BB.Evaluate
                       (Real (To_Long_Float (A (1))),
