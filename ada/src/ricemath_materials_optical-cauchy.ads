@@ -16,8 +16,7 @@ is
    function Herzberger (Lambda : Real; C : Six) return Real_Result;
    --  n=c1+c2 L+c3 L^2+c4 lambda^2+c5 lambda^4+c6 lambda^6,
    --  L=1/(lambda^2-0.028); lambda in um.
-   --  Derivatives below return [n,n',n''] in index, inverse wavelength and
-   --  inverse square wavelength units, with the errors stated above.
+   --  Derivatives: [n,n',n'']; units 1, 1/wavelength, 1/wavelength^2.
    function Cauchy_Derivatives
      (Lambda, A : Real; Terms : Term_Array) return Triple_Result;
    --  n'=sum(c p lambda^(p-1)); n''=sum(c p (p-1) lambda^(p-2)).
