@@ -179,7 +179,6 @@ package body Fixture_Tests is
       package D is new Lib.Derived;
       use type Lib.Error_Kind;
       use type Lib.Error;
-      use type C.Triple;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       function Pack (R : Lib.Real_Result) return C.Triple_Result
