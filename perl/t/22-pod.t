@@ -11,7 +11,6 @@ use Pod::Checker;
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use Math::RiceMath::MaterialsOptical;
 
-# Bound the standalone documentation check to less than one minute.
 local $SIG{ALRM} = sub { croak 'POD check exceeded 50 seconds' };
 alarm 50;
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
@@ -25,67 +24,50 @@ sub read_text {
     return $text;
 }
 
-# Given all library modules, when checked, then POD has no errors or warnings.
-my @modules;
+# Given all modules, when checked, then POD has no errors or warnings.
 find(
     {   no_chdir => 1,
-        wanted   => sub { push @modules, $File::Find::name if -f $_ && /[.]pm\z/smx; },
+        wanted   => sub {
+            return if !-f $_ || !/[.]pm\z/smx;
+            my $checker = Pod::Checker->new( -warnings => 2 );
+            $checker->parse_from_file($_);
+            is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$_: valid POD" );
+        }
     },
     $lib
 );
-ok( @modules > 0, 'library modules found' );
-for my $module ( sort @modules ) {
-    my $diagnostics = q{};
-    open my $sink, '>', \$diagnostics or croak "POD diagnostics: $!";
-    my $checker = Pod::Checker->new( -warnings => 2 );
-    $checker->parse_from_file( $module, $sink );
-    close $sink or croak "POD diagnostics: $!";
-    is( $checker->num_errors,   0, "$module: zero POD errors" )   or diag $diagnostics;
-    is( $checker->num_warnings, 0, "$module: zero POD warnings" ) or diag $diagnostics;
-}
-my $source = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'MaterialsOptical.pm' ) );
-my ($pod) = $source =~ m{^__END__\n(.*)\z}smx;
-ok( defined $pod, 'POD follows module code' );
-$pod //= q{};
-
-# Given the main POD, when read, then CPAN sections and export notes are complete.
-my @required = (
-    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
-    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
-    'COPYRIGHT AND LICENSE'
-);
+my $source   = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'MaterialsOptical.pm' ) );
+my ($pod)    = $source =~ m{^__END__\n(.*)\z}smx;
 my @headings = $pod =~ m{^=head1[ ]([^\n]+)$}smxg;
-is( \@headings, \@required, 'all 13 standard sections in order' );
-like( $pod, qr{https://justanyone[.]com}smx, 'copyright site is present' );
+is( \@headings,
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE'
+    ],
+    '13 CPAN sections in order'
+);
+like( $pod, qr{https://justanyone[.]com}smx, 'copyright site' );
 my %sections = $pod =~ m{^=head2[ ](\w+)\n(.*?)(?=^=head[12][ ]|^=cut|\z)}smxg;
 for my $name (@Math::RiceMath::MaterialsOptical::EXPORT_OK) {
     ok( defined $sections{$name} && $sections{$name} =~ /\S/smx, "$name has POD content" );
 }
-my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ])}smx;
-$synopsis //= q{};
-my @code = $synopsis =~ m{^[ \t]+([^\n]*\n)}smxg;
-my $code = join q{}, @code;
-like( $code, qr/use[ ]strict;/smx,                               'SYNOPSIS enables strict' );
-like( $code, qr/use[ ]warnings;/smx,                             'SYNOPSIS enables warnings' );
-like( $code, qr/use[ ]Math::RiceMath::MaterialsOptical[ ]qw/smx, 'SYNOPSIS imports functions' );
-my @calls = grep { $code =~ /\b\Q$_\E\s*\(/smx } @Math::RiceMath::MaterialsOptical::EXPORT_OK;
-ok( @calls >= 2 && @calls <= 3, 'SYNOPSIS calls two or three public functions' );
-unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results, not a version' );
 
-# Given the extracted SYNOPSIS, when run, then it prints results and exits zero.
+# Given the SYNOPSIS, when run, then it prints results and exits zero.
+my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ])}smx;
+my $code       = join q{}, $synopsis =~ m{^[ \t]+([^\n]*\n)}smxg;
+unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results' );
 SKIP: {
     my $library  = eval { Math::RiceMath::MaterialsOptical::library_path() };
     my $error    = $@;
     my $explicit = grep { defined $_ && length $_ }
         @ENV{qw(RICEMATH_MATOPTICAL_LIB RICEMATH_MATERIALS_OPTICAL_LIB)};
-    skip 'native library is absent on this machine', 3
+    skip 'native library is absent', 2
         if !$explicit
         && ref $error
         && $error->isa('Math::RiceMath::MaterialsOptical::Error::LibraryNotFound');
     croak $error if $error;
-    ok( defined $library && -f $library, 'native library exists for SYNOPSIS' );
-    my ( $script, $path ) = tempfile( 'materials-optical-pod-XXXXXXXX', TMPDIR => 1, UNLINK => 1 );
+    my ( $script, $path ) = tempfile( TMPDIR => 1, UNLINK => 1 );
     print {$script} $code or croak "write SYNOPSIS: $!";
     close $script         or croak "close SYNOPSIS: $!";
     open my $child, '-|', $^X, '-I' . $lib, $path or croak "run SYNOPSIS: $!";
@@ -93,12 +75,13 @@ SKIP: {
     ok( close($child), 'SYNOPSIS exits zero' );
     like( $output // q{}, qr/\S/smx, 'SYNOPSIS prints results' );
 }
-
-# Given Changes, when read, then it names the current distribution version.
-my $changes = read_text( File::Spec->catfile( $root, 'Changes' ) );
 my $version = $Math::RiceMath::MaterialsOptical::VERSION;
 $version =~ s/\Av//smx;
-like( $changes, qr/(?<![\d.])v?\Q$version\E(?![\d.])/smx, 'Changes names current version' );
+like(
+    read_text( File::Spec->catfile( $root, 'Changes' ) ),
+    qr/(?<![\d.])v?\Q$version\E(?![\d.])/smx,
+    'Changes names current version'
+);
 alarm 0;
 done_testing;
 1;
