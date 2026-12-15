@@ -13,12 +13,13 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 mod cases {
     use crate::common::{self, Out, Report};
     use ricemath_materials_optical::{
-        Complex, Error, Float, MATERIALS, abbe_number, absorption_coefficient, brendel_bormann,
-        cauchy, conrady, dispersion_parameter, drude, drude_lorentz, evaluate, exotic, find,
-        formula4, gas, group_index, group_velocity_dispersion, herzberger, interpolate_nk, lorentz,
-        material, nk_from_permittivity, parse_formula, parse_tabulated, permittivity_from_nk,
-        photon_energy_ev, polynomial, refractive_index, retro, sellmeier, sellmeier_derivatives,
-        sellmeier2, wavelength_um,
+        Complex, Error, Float, MATERIALS, abbe_number, absorption_coefficient,
+        absorption_coefficient_batch, brendel_bormann, cauchy, conrady, dispersion_parameter,
+        drude, drude_lorentz, evaluate, exotic, find, formula4, gas, group_index,
+        group_velocity_dispersion, herzberger, interpolate_nk, lorentz, material,
+        nk_from_permittivity, parse_formula, parse_tabulated, permittivity_from_nk,
+        photon_energy_ev, photon_energy_ev_batch, polynomial, refractive_index, retro, sellmeier,
+        sellmeier_derivatives, sellmeier2, wavelength_um,
     };
 
     type Row<T> = Result<Out<T>, Error>;
@@ -144,20 +145,15 @@ mod cases {
 
     fn batch_alpha<T: Float>(a: &[T], _: &str) -> Row<T> {
         let mut out = [Ok(T::ZERO)];
-        ricemath_materials_optical::absorption_coefficient_batch(
-            &[arg(a, 0)?],
-            &[arg(a, 1)?],
-            &mut out,
-        )
-        .map_err(|_| missing_argument())?;
+        absorption_coefficient_batch(&[arg(a, 0)?], &[arg(a, 1)?], &mut out)
+            .map_err(|_| missing_argument())?;
         let [value] = out;
         value.map(common::one)
     }
 
     fn batch_energy<T: Float>(a: &[T], _: &str) -> Row<T> {
         let mut out = [Ok(T::ZERO)];
-        ricemath_materials_optical::photon_energy_ev_batch(&[arg(a, 0)?], &mut out)
-            .map_err(|_| missing_argument())?;
+        photon_energy_ev_batch(&[arg(a, 0)?], &mut out).map_err(|_| missing_argument())?;
         let [value] = out;
         value.map(common::one)
     }
@@ -254,8 +250,9 @@ mod cases {
         f64_fn: fn(&[f64], &str) -> Row<f64>,
         f32_fn: fn(&[f32], &str) -> Row<f32>,
     ) {
-        line(out, name, "f64", common::replay::<f64, _>(name, f64_fn));
-        line(out, name, "f32", common::replay::<f32, _>(name, f32_fn));
+        let fixture = name.strip_suffix("_batch").unwrap_or(name);
+        line(out, name, "f64", common::replay::<f64, _>(fixture, f64_fn));
+        line(out, name, "f32", common::replay::<f32, _>(fixture, f32_fn));
     }
 
     /// Adds the line of an exact function, replayed once with `T = f64`.
@@ -347,28 +344,18 @@ mod cases {
         both(&mut out, "sellmeier2", f2, f2);
         both(&mut out, "sellmeier_derivatives", sd, sd);
         both(&mut out, "interpolate_nk", tab, tab);
-        for (name, f64_fn, f32_fn) in [
-            (
-                "absorption_coefficient",
-                batch_alpha::<f64> as fn(&[f64], &str) -> Row<f64>,
-                batch_alpha::<f32> as fn(&[f32], &str) -> Row<f32>,
-            ),
-            ("photon_energy_ev", batch_energy::<f64>, batch_energy::<f32>),
-        ] {
-            let batch = format!("{name}_batch");
-            line(
-                &mut out,
-                &batch,
-                "f64",
-                common::replay::<f64, _>(name, f64_fn),
-            );
-            line(
-                &mut out,
-                &batch,
-                "f32",
-                common::replay::<f32, _>(name, f32_fn),
-            );
-        }
+        both(
+            &mut out,
+            "absorption_coefficient_batch",
+            batch_alpha,
+            batch_alpha,
+        );
+        both(
+            &mut out,
+            "photon_energy_ev_batch",
+            batch_energy,
+            batch_energy,
+        );
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())

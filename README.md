@@ -1324,33 +1324,27 @@ The index of a record selects the record before the evaluation. The wavelength m
 
 ### Batch functions
 
-The batch functions are in the Rust library only. They accept `f32` or `f64` and allocate nothing.
-Each output lane stores the bits or error of its scalar call. Stack chunks hold at most 64 lanes.
-All slices must have equal lengths. `BatchError::LengthMismatch { name, expected, actual }` writes nothing.
+The batch functions are in the Rust library only. They accept `f32` or `f64`, allocate nothing, and use stack chunks of at most 64 lanes.
+Each output lane stores the bits or error of its scalar call. All slices must have equal lengths. `BatchError::LengthMismatch { name, expected, actual }` writes nothing.
 See the [batch specification](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/batch.yaml).
 
 ### `absorption_coefficient_batch`
 
 **In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
 
-Call `absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
-Use finite, nonnegative `k` and finite, positive `lambda`. Output units are inverse wavelength units.
-For example, `k = [0.0]` and `lambda = [1.0]` give `[Ok(0.0)]`. Length checks test `lambda` before `out`.
+`absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` accepts finite, nonnegative `k` and finite, positive `lambda`. Output units are inverse wavelength units. For example, `k = [0.0]` and `lambda = [1.0]` give `[Ok(0.0)]`. Length checks test `lambda` before `out`.
 
 ### `photon_energy_ev_batch`
 
 **In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
 
-Call `photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
-Use finite, positive vacuum wavelengths in um. Outputs are in eV.
-For example, `[1.0, -1.0]` gives one value and one `InvalidInput` error.
-Both batch calls return `Ok(())` after storing every lane, including scalar `InvalidInput` or `NoValue` errors.
+`photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` accepts finite, positive vacuum wavelengths in um. Outputs are in eV. For example, `[1.0, -1.0]` gives one value and one `InvalidInput` error. Both batch calls return `Ok(())` after storing every lane, including scalar `InvalidInput` or `NoValue` errors.
 
 ### `batch_kernel`
 
 **In plain words:** Tells you which implementation runs the batch functions.
 
-Call `batch_kernel() -> &'static str`. It takes no inputs and always returns `"scalar"`, with no errors.
+`batch_kernel() -> &'static str` takes no inputs and always returns `"scalar"`, with no errors.
 
 
 ## Errors
