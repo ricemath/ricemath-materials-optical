@@ -1,27 +1,19 @@
 with Interfaces.C;
 
 package body Ricemath_Materials_Optical_Math is
-   function Fma_32 (X, Y, Z : Interfaces.C.C_float) return Interfaces.C.C_float
+   subtype C32 is Interfaces.C.C_float;
+   subtype C64 is Interfaces.C.double;
+   function Fma_32 (X, Y, Z : C32) return C32
    with Import, Convention => C, External_Name => "fmaf";
-   function Fma_64 (X, Y, Z : Interfaces.C.double) return Interfaces.C.double
+   function Fma_64 (X, Y, Z : C64) return C64
    with Import, Convention => C, External_Name => "fma";
 
    function Fma (X, Y, Z : Real) return Real is
    begin
       if Real'Machine_Mantissa = Float'Machine_Mantissa then
-         return
-           Real
-             (Fma_32
-                (Interfaces.C.C_float (X),
-                 Interfaces.C.C_float (Y),
-                 Interfaces.C.C_float (Z)));
+         return Real (Fma_32 (C32 (X), C32 (Y), C32 (Z)));
       end if;
-      return
-        Real
-          (Fma_64
-             (Interfaces.C.double (X),
-              Interfaces.C.double (Y),
-              Interfaces.C.double (Z)));
+      return Real (Fma_64 (C64 (X), C64 (Y), C64 (Z)));
    end Fma;
 
    function Atan2 (Y, X : Real) return Real is

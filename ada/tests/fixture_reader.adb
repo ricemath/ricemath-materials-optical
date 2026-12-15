@@ -25,35 +25,29 @@ package body Fixture_Reader is
 
    function Parse (Lines : Field_Vectors.Vector) return Table is
       Result : Table;
-      Have   : Boolean := False;
    begin
       for N in Lines.First_Index .. Lines.Last_Index loop
          declare
             Line : constant String := Lines (N);
+            Fields : constant Field_Vectors.Vector := Split (Line);
          begin
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
-            elsif not Have and then Line'Length > 0 then
-               Result.Columns := Split (Line);
-               Have := True;
+            elsif Result.Columns.Is_Empty and then Line'Length > 0 then
+               Result.Columns := Fields;
             else
-               declare
-                  Fields : constant Field_Vectors.Vector := Split (Line);
-               begin
-                  if not Have or else Fields.Length /= Result.Columns.Length
-                  then
-                     raise Fixture_Error
-                       with
-                         "fixture line"
-                         & Natural'Image (N)
-                         & ": invalid field count";
-                  end if;
+               if Fields.Length /= Result.Columns.Length then
+                  raise Fixture_Error with
+                    "fixture line" & Natural'Image (N) & ": invalid field count";
+               end if;
+               Result.Rows.Append (Fields);
+            end if;
                   Result.Rows.Append (Fields);
                end;
             end if;
          end;
       end loop;
-      if not Have then
+      if Result.Columns.Is_Empty then
          raise Fixture_Error with "fixture has no header";
       end if;
       return Result;
