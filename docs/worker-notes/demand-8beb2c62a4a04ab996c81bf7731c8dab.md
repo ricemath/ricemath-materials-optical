@@ -11,3 +11,4 @@ The added tests compile after shortening comments to the Ada style limit. No num
 A final replay comment still exceeded 79 columns after formatting; corrected it. Rust tests in the full gate are passing, and the focused rebuild now includes derivative replay over every base fixture.
 Completed all added property checks in both precisions, including base-fixture replay through derivatives. Ada contracts now state formulas, units, input errors, and result errors for each public function.
 All 20 AUnit tests pass, including the expanded Float and Long_Float contracts; gnatformat check passes. Full gate has passed default Rust tests and is checking no_std and bindings.
+Extracted the fixture evaluator so the replay procedure stays below the 80-line subprogram limit. The full gate stopped at Go lint; I will rerun that step with its complete output to identify the cause.
