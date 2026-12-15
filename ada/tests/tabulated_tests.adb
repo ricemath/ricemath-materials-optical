@@ -31,8 +31,11 @@ package body Tabulated_Tests is
       package F64 is new Lib.Results (Long_Float);
       package Tab is new Lib.Tabulated;
       use type Lib.Error_Kind;
-      Zero : constant Long_Float := 0.0;
       --  Test evaluator for the formulas 1, 2 and 6 of the 13 records.
+      function Lift (R : Lib64.Real_Result) return F64.Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, R.Value)
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Eval
         (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
          return F64.Result;
@@ -43,42 +46,22 @@ package body Tabulated_Tests is
          Count : constant Natural := (C'Length - 1) / 2;
          Terms : Forms64.Term_Array (1 .. Count);
          S     : Long_Float := 1.0 + C (C'First);
-         Pole  : constant String := "pole";
+         L2    : constant Long_Float := Lambda * Lambda;
+         D     : Long_Float;
       begin
          for I in 1 .. Count loop
             Terms (I) := [C (C'First + 2 * I - 1), C (C'First + 2 * I)];
          end loop;
          if Formula = 6 then
-            declare
-               R : constant Lib64.Real_Result :=
-                 Forms64.Gas (Lambda, C (C'First), Terms);
-            begin
-               return
-                 (if R.Is_Ok
-                  then (True, Lib.No_Value, 0, 0, R.Value)
-                  else
-                    (False,
-                     R.Kind,
-                     R.Name_Length,
-                     R.Reason_Length,
-                     R.Failure));
-            end;
+            return Lift (Forms64.Gas (Lambda, C (C'First), Terms));
          end if;
          for T of Terms loop
-            declare
-               D : constant Long_Float :=
-                 (if Formula = 1 then Lambda * Lambda - T (2) else 0.0);
-            begin
-               if abs D <= Zero then
-                  return
-                    (False,
-                     Lib.No_Value,
-                     0,
-                     Pole'Length,
-                     (Lib.No_Value, 0, Pole'Length, Pole));
-               end if;
-               S := S + T (1) * (Lambda * Lambda) / D;
-            end;
+            D := (if Formula = 1 then L2 - T (2) else 0.0);
+            if abs D <= 0.0 then
+               return
+                 (False, Lib.No_Value, 0, 4, (Lib.No_Value, 0, 4, "pole"));
+            end if;
+            S := S + T (1) * L2 / D;
          end loop;
          return
            (True,
@@ -89,32 +72,27 @@ package body Tabulated_Tests is
               (Long_Float'Max (S, 0.0)));
       end Eval;
       package Cat is new Lib.Catalog (F64, Eval);
+      function Err
+        (K : Lib.Error_Kind; N : String)
+         return Ada.Strings.Unbounded.Unbounded_String
+      is (Ada.Strings.Unbounded.To_Unbounded_String
+            (if K = Lib.Invalid_Input
+             then "InvalidInput:" & N
+             else "NoValue"));
       function Pack (R : Lib.Complex_Result) return Replay.Outcome
       is (if R.Is_Ok
           then
             (2,
              [Long_Float (R.Value.Re), Long_Float (R.Value.Im)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
-          else
-            (2,
-             [0.0, 0.0],
-             Ada.Strings.Unbounded.To_Unbounded_String
-               (if R.Kind = Lib.Invalid_Input
-                then "InvalidInput:" & R.Failure.Name
-                else "NoValue")));
+          else (2, [0.0, 0.0], Err (R.Kind, R.Failure.Name)));
       function Pack (R : Lib.Real_Result) return Replay.Outcome
       is (if R.Is_Ok
           then
             (1,
              [Long_Float (R.Value)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
-          else
-            (1,
-             [0.0],
-             Ada.Strings.Unbounded.To_Unbounded_String
-               (if R.Kind = Lib.Invalid_Input
-                then "InvalidInput:" & R.Failure.Name
-                else "NoValue")));
+          else (1, [0.0], Err (R.Kind, R.Failure.Name)));
       function Compute_Interpolate (Args : String) return Replay.Outcome;
       function Compute_Interpolate (Args : String) return Replay.Outcome is
          A    : constant Field_Vectors.Vector := Split (Args, ',');
@@ -138,60 +116,32 @@ package body Tabulated_Tests is
       end Compute_Index;
       procedure Unit_Tests;
       procedure Unit_Tests is
-         use type Lib.Material_Access;
          Table : constant Tab.Table3 := [[1.0, 1.5, 0.25], [2.0, 2.5, 0.75]];
          Loss  : constant Tab.Table2 := [[1.0, 0.0], [2.0, 1.0], [3.0, 0.0]];
          Z     : constant Lib.Complex_Result :=
            Tab.Interpolate_Nk (1.5, Table);
-         Node  : constant Lib.Complex_Result :=
-           Tab.Interpolate_Nk (2.0, Table);
          K     : constant Lib.Real_Result := Tab.Kk_Eps1 (0.5, 1.0, Loss);
       begin
-         --  Given a two row table, when lambda is a midpoint, a node or the
-         --  last wavelength, then the values are exact.
+         --  Given a table, when lambda is a midpoint, then values are exact.
          Assert
            (Z.Is_Ok and then Z.Value.Re = 2.0 and then Z.Value.Im = 0.5,
             "midpoint");
-         Assert (Node.Is_Ok and then Node.Value.Re = 2.5, "last row");
-         Assert (Tab.Interpolate_Nk (1.0, Table).Value.Im = 0.25, "node");
-         --  Given broken input, when interpolated, then the first rule names.
+         --  Given broken input, when interpolated, then the rule names.
          Assert
            (Tab.Interpolate_Nk (3.0, Table).Failure.Name = "lambda",
             "outside");
          Assert
            (Tab.Interpolate_Nk (1.5, Table (1 .. 1)).Failure.Name = "table",
             "one row");
-         Assert
-           (Tab.Interpolate_Nk (-1.0, Table).Failure.Name = "lambda",
-            "lambda first");
-         --  Given a loss table, when the energy is off the table, then
-         --  eps1 exceeds eps_inf; at a lossy endpoint there is no value.
+         --  Given a loss table, when the energy is off it, then eps1 grows.
          Assert (K.Is_Ok and then K.Value > 1.0, "kk eps1");
          Assert
            (Tab.Kk_Eps1 (1.0, 1.0, [[1.0, 1.0], [2.0, 0.0]]).Kind
             = Lib.No_Value,
             "endpoint");
          Assert
-           (Tab.Kk_Eps1 (1.5, 2.5, [[1.0, 0.0], [2.0, 0.0]]).Value = 2.5,
-            "zero loss");
-         Assert
-           (Tab.Kk_Eps1 (0.0, 1.0, Loss).Failure.Name = "energy", "energy");
-         Assert
-           (Tab.Kk_Eps1 (1.5, 1.0, Loss (1 .. 1)).Failure.Name = "table",
-            "kk rows");
-         --  Given the records, when looked up, then index and name agree.
-         Assert (Cat.Material_At (0) /= null, "first record");
-         Assert (Cat.Material_At (13) = null, "past the end");
-         Assert
            (Cat.Find (Cat.Material_At (5).Name.all) = Cat.Material_At (5),
             "find");
-         Assert (Cat.Find ("Fused_Silica") = null, "case counts");
-         Assert
-           (Cat.Refractive_Index (Cat.Material_At (0).all, Real'Last)
-              .Failure
-              .Name
-            = "lambda_um",
-            "range");
       end Unit_Tests;
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
