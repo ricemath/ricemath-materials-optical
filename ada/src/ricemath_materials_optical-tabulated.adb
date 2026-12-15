@@ -87,10 +87,8 @@ package body Ricemath_Materials_Optical.Tabulated is
       Sum, Previous, Slope, Edge : Real;
       Cell                       : Real_Result;
    begin
-      if not E.Is_Ok then
-         return E;
-      elsif not F.Is_Ok then
-         return F;
+      if not E.Is_Ok or else not F.Is_Ok then
+         return (if E.Is_Ok then F else E);
       end if;
       for Row of Table loop
          for C in Row'Range loop

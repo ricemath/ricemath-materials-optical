@@ -119,8 +119,6 @@ package body Tabulated_Tests is
            & (if Real'Digits = 6 then "_f32" else "")
            & ".tsv";
       begin
-         --  Given the fixture rows, when replayed, then bounds and errors
-         --  hold in this precision.
          Replay_Nk
            (File,
             "interpolate_nk",
