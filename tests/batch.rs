@@ -1,3 +1,4 @@
+//! Batch fixture replays and lane isolation (routes O, X and P).
 mod common;
 use ricemath_materials_optical::{
     BatchError, Error, Float, absorption_coefficient, absorption_coefficient_batch, batch_kernel,
