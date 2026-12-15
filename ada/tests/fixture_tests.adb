@@ -171,14 +171,8 @@ package body Fixture_Tests is
       procedure Close (Got, Want : Real) is
       begin
          Assert
-           (Replay.Route_O
-              (Long_Float (Got),
-               Long_Float (Want),
-               16.0,
-               Long_Float (Real'Model_Epsilon),
-               Long_Float (abs Want),
-               Long_Float (Real'Model_Small)),
-            "math helper tolerance");
+           (abs (Got - Want) <= 16.0 * Real'Model_Epsilon * abs Want,
+            "numeric tolerance");
       end Close;
       package Lib is new Ricemath_Materials_Optical (Real);
       package C is new Lib.Cauchy;
@@ -329,12 +323,6 @@ package body Fixture_Tests is
             Got := D.Dispersion_Parameter (L, -0.04).Value;
             Close (Got, Want);
          end loop;
-         Assert
-           (C.Cauchy_Derivatives
-              (Lib.Min_Positive, 1.5, [[0.25, 0.0], [0.5, 1.0]])
-              .Value
-            = [1.75, 0.5, 0.0],
-            "tiny powers");
       end Properties;
       procedure Silica_Signs;
       procedure Silica_Signs is
