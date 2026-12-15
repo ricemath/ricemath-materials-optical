@@ -32,3 +32,4 @@ The binary-safe archive resolved the standalone Go check. Ada build, format and 
 Ada proofs and AUnit tests, C header/export/smoke/example checks, WebAssembly replay and independent binding verification passed. Python binding builds and the remaining language checks are running.
 Python package/wheel replay and Perl lint, tests and standalone package checks passed. MATLAB and Excel gate stages remain; no new code failure has appeared.
 The gate reached its final XLL harness after all other checks passed, then Wine failed to create a server socket under read-only /run/user/1000. Moving XDG_RUNTIME_DIR to a private writable target directory for the retry; no gate or source change.
+The XLL harness still cannot start: installed Wine ignores XDG_RUNTIME_DIR and TMPDIR for its /run/user/1000/wine server directory. Checking for a supported Wine override; all prior gate stages passed.
