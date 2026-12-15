@@ -20,7 +20,7 @@ fn per_element(n: usize, mut run: impl FnMut()) -> f64 {
             run();
         }
         let ns = start.elapsed().as_secs_f64() * 1e9;
-        best = best.min(ns / (reps * n) as f64);
+        best = best.min(ns / f64::from(u32::try_from(reps * n).unwrap_or(u32::MAX)));
     }
     best
 }
@@ -41,8 +41,8 @@ fn main() -> std::io::Result<()> {
     )?;
     writeln!(out, "|---|---|---|---|---|")?;
     for n in SIZES {
-        let lambda: Vec<f64> = (0..n).map(|i| 0.4 + 0.000_01 * i as f64).collect();
-        let k: Vec<f64> = (0..n).map(|i| 0.001 * (i % 100) as f64).collect();
+        let lambda: Vec<f64> = (0..n).map(|i| 0.4 + 0.000_01 * f64::from(u32::try_from(i).unwrap_or(0))).collect();
+        let k: Vec<f64> = (0..n).map(|i| 0.001 * f64::from(u32::try_from(i % 100).unwrap_or(0))).collect();
         let mut res: Vec<Result<f64, Error>> = vec![Ok(0.0); n];
         let mut row = |name: &str, scalar: &mut dyn FnMut(), batch: &mut dyn FnMut()| {
             let a = per_element(n, scalar);
