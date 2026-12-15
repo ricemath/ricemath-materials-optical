@@ -44,8 +44,7 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 /// # Usage
 /// Supply equal lengths, finite nonnegative `k`, and finite positive `lambda`.
 /// # Errors
-/// Unequal lengths return [`BatchError`] without writes; `lambda` is checked first.
-/// Each lane stores the scalar value or [`Error`] of [`crate::absorption_coefficient`].
+/// Length errors write nothing (`lambda` checked first); lanes store scalar values or [`Error`].
 /// # Examples
 /// ```
 /// let mut out = [Ok(1.0_f64)];
@@ -73,8 +72,7 @@ pub fn absorption_coefficient_batch<T: Float>(
 /// # Usage
 /// Supply equal lengths and finite positive wavelengths (`f32` or `f64`).
 /// # Errors
-/// Unequal lengths return [`BatchError`] without writes. Each lane stores the
-/// scalar value or [`Error`] of [`crate::photon_energy_ev`].
+/// Length errors write nothing; lanes store the scalar value or [`Error`].
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f32); 2];

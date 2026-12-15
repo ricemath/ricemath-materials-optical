@@ -7,10 +7,7 @@ pub(super) fn run<T: Float>(
     out: &mut [Result<T, Error>],
 ) {
     for out in out.chunks_mut(LANES) {
-        let mut lanes = [Ok(T::ZERO); LANES];
-        for (lane, result) in lanes.iter_mut().zip(input.by_ref().take(LANES)) {
-            *lane = result;
-        }
+        let lanes: [_; LANES] = core::array::from_fn(|_| input.next().unwrap_or(Ok(T::ZERO)));
         out.iter_mut()
             .zip(lanes)
             .for_each(|(dest, result)| *dest = result);
