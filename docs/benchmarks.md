@@ -1,4 +1,4 @@
-Choose `absorption_coefficient` for fixed products and division over spectra, and `photon_energy_ev` for fixed division over wavelength grids. These cover two-input and one-input slices. No speed claim is made.
+Choose `absorption_coefficient` for fixed products and division over spectra, and `photon_energy_ev` for fixed division over wavelength grids. These cover two-input and one-input slices. No speed claim is made. `Complex` helpers are value operations rather than spectrum models. The selector reports `scalar`; no CPU-specific kernel or feature is added.
 
 | Candidates left out | Reason |
 |---|---|
@@ -13,5 +13,3 @@ Choose `absorption_coefficient` for fixed products and division over spectra, an
 | `interpolate_nk` | Table search and early stopping. |
 | `kk_eps1`, `tauc_lorentz` | Logarithms dominate; table integration or arctangents add work. |
 | `parse_formula`, `parse_tabulated`, `material`, `find` | Text parsing, lookup or search, rather than arithmetic lanes. |
-
-`Complex` helpers are value operations rather than spectrum models. The selector reports `scalar`; no CPU-specific kernel or feature is added.
