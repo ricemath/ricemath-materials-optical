@@ -313,7 +313,6 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    # Test coefficients, not a material fit.
     use Math::RiceMath::MaterialsOptical qw(cauchy photon_energy_ev);
     printf "cauchy n = %.6f\n", cauchy( 2, 1.5, [ 0.04, -2 ] );
     printf "photon energy = %.6f eV\n", photon_energy_ev(0.5);
@@ -332,7 +331,7 @@ Nothing is exported by default. Select names from C<@EXPORT_OK> with an explicit
 
 =head1 FUNCTIONS
 
-Arguments are positional. Slices are flat array references: C<[b1, c1, b2, c2]> holds two pairs. Fixed arrays must have the stated number of values. Complex inputs and outputs are hash references with C<re> and C<im>. A derivative result is C<[n, dn/dlambda, d2n/dlambda2]>. Wavelengths use the unit of the coefficients, normally micrometres (um). Group velocity dispersion uses ps^2/km and dispersion uses ps/(nm km), for wavelengths in um and second derivatives in 1/um^2. All calculation functions can throw C<LibraryNotFound> or an FFI loading error. Wrong argument counts and bad array shapes throw ordinary Perl errors. The C<InvalidInput> and C<NoValue> names below mean subclasses of C<Math::RiceMath::MaterialsOptical::Error>; see L</ERRORS>. Examples assume an explicit import of each function used.
+The example coefficients are test numbers, not a material fit. Arguments are positional. Slices are flat array references: C<[b1, c1, b2, c2]> holds two pairs. Fixed arrays must have the stated number of values. Complex inputs and outputs are hash references with C<re> and C<im>. A derivative result is C<[n, dn/dlambda, d2n/dlambda2]>. Wavelengths use the unit of the coefficients, normally micrometres (um). Group velocity dispersion uses ps^2/km and dispersion uses ps/(nm km), for wavelengths in um and second derivatives in 1/um^2. All calculation functions can throw C<LibraryNotFound> or an FFI loading error. Wrong argument counts and bad array shapes throw ordinary Perl errors. The C<InvalidInput> and C<NoValue> names below mean subclasses of C<Math::RiceMath::MaterialsOptical::Error>; see L</ERRORS>. Examples assume an explicit import of each function used.
 
 =head2 brendel_bormann
 
@@ -725,4 +724,3 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under C<MIT OR Apache-2.0>, at your option. See the distribution's F<LICENSE> file. L<https://justanyone.com> is the home page of Kevin J. Rice.
-

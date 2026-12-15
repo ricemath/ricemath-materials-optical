@@ -48,8 +48,7 @@ SKIP: {
     ok( close($child), 'SYNOPSIS exits zero' );
     like( $output // q{}, qr/cauchy[ ]n[ ]=/smx, 'SYNOPSIS prints calculated results' );
 }
-my $version = $Math::RiceMath::MaterialsOptical::VERSION;
-$version =~ s/\Av//smx;
+my $version = $Math::RiceMath::MaterialsOptical::VERSION =~ s/\Av//smxr;
 like( read_text("$root/Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/smx, 'Changes version' );
 done_testing;
 1;
