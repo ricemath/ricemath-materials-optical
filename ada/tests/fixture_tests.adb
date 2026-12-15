@@ -233,6 +233,10 @@ package body Fixture_Tests is
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Pack (R : P.Triple_Result) return C.Triple_Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Coeff (A : Vector) return Lib.Coefficients
       is ([for I in 1 .. 17 => A (I + 1)]);
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
@@ -264,10 +268,14 @@ package body Fixture_Tests is
                 Pack (F.Retro_Derivatives (A (1), F.Four (A (2 .. 5)))),
               when 16     =>
                 Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))),
-              when 17     => Pack (P.Polynomial (A (1), A (2), Terms)),
+              when 17     =>
+                Pack (P.Polynomial (A (1), A (2), P.Term_Array (Terms))),
               when 18     => Pack (P.Formula4 (A (1), Coeff (A))),
-              when 19     => P.Polynomial_Derivatives (A (1), A (2), Terms),
-              when others => P.Formula4_Derivatives (A (1), Coeff (A)));
+              when 19     =>
+                Pack
+                  (P.Polynomial_Derivatives
+                     (A (1), A (2), P.Term_Array (Terms))),
+              when others => Pack (P.Formula4_Derivatives (A (1), Coeff (A))));
 
       end Evaluate;
       function Decode (Args : String) return Vector;

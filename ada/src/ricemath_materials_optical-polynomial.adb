@@ -11,6 +11,7 @@ package body Ricemath_Materials_Optical.Polynomial is
        elsif S <= 0.0
        then Check.Fail ("n^2 is not greater than 0: no real refractive index")
        else Check.Success (Math.Sqrt (S)));
+   function From_Sums (S : Triple) return Triple_Result;
    function From_Sums (S : Triple) return Triple_Result is
       N       : constant Real_Result := Index_From_Square (S (1));
       Dn, D2n : Real;
@@ -32,6 +33,8 @@ package body Ricemath_Materials_Optical.Polynomial is
          return Failure (Check.Fail);
    end From_Sums;
    procedure Add_Power
+     (S : in out Triple; Lambda, K, E : Real; Derivatives : Boolean);
+   procedure Add_Power
      (S : in out Triple; Lambda, K, E : Real; Derivatives : Boolean) is
    begin
       S (1) := S (1) + K * Math.Powf (Lambda, E);
@@ -42,6 +45,9 @@ package body Ricemath_Materials_Optical.Polynomial is
          end if;
       end if;
    end Add_Power;
+   function Compute_Polynomial
+     (Lambda, A : Real; Terms : Term_Array; Derivatives : Boolean)
+      return Triple_Result;
    function Compute_Polynomial
      (Lambda, A : Real; Terms : Term_Array; Derivatives : Boolean)
       return Triple_Result
@@ -83,6 +89,9 @@ package body Ricemath_Materials_Optical.Polynomial is
       when Constraint_Error =>
          return Failure (Check.Fail);
    end Compute_Polynomial;
+   function Compute_Formula4
+     (Lambda : Real; C : Coefficients; Derivatives : Boolean)
+      return Triple_Result;
    function Compute_Formula4
      (Lambda : Real; C : Coefficients; Derivatives : Boolean)
       return Triple_Result
