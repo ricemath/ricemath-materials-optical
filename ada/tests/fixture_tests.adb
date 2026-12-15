@@ -232,6 +232,7 @@ package body Fixture_Tests is
       procedure Fixtures;
       procedure Properties;
       procedure Rules;
+      procedure Result_Errors;
       procedure Differences;
       procedure Silica_Signs;
       function Pack (R : Lib.Real_Result) return C.Triple_Result
@@ -401,6 +402,37 @@ package body Fixture_Tests is
          Order (7, [1.0, 1.5, 0.0], "lambda,n,dn_dlambda");
          Order (10, [1.5, 1.6, 1.4], "n_d,n_f,n_c");
       end Rules;
+      procedure Result_Errors is
+         procedure No_Result (R : Lib.Real_Result; Reason : String);
+         procedure No_Result (R : Lib.Real_Result; Reason : String) is
+         begin
+            Assert
+              (not R.Is_Ok
+               and then R.Kind = Lib.No_Value
+               and then R.Failure.Reason = Reason,
+               "result error: " & Reason);
+         end No_Result;
+         Not_Positive : constant String :=
+           "n is not greater than 0: no refractive index";
+         Not_Finite   : constant String :=
+           "the result is not a finite value of the type";
+      begin
+         --  Given valid inputs, when no index exists, then return No_Value.
+         No_Result (C.Cauchy (1.0, 0.0, []), Not_Positive);
+         No_Result (C.Cauchy (1.0, -1.0, []), Not_Positive);
+         No_Result (C.Conrady (1.0, -1.5, 0.0, 0.0), Not_Positive);
+         No_Result (C.Herzberger (1.0, [others => 0.0]), Not_Positive);
+         No_Result (C.Cauchy (0.001, 1.5, [[1.0, -400.0]]), Not_Finite);
+         No_Result (D.Group_Velocity_Dispersion (Real'Last, 1.0), Not_Finite);
+         No_Result (D.Dispersion_Parameter (Real'Last, 1.0), Not_Finite);
+         No_Result
+           (D.Abbe_Number (1.5, 1.6, 1.6),
+            "n_f equals n_c: the Abbe number has no value");
+         --  Given a finite negative group index, when computed, then keep it.
+         Assert
+           (D.Group_Index (1.0, 1.0, 2.0).Value = -1.0,
+            "negative group index is valid");
+      end Result_Errors;
       procedure Differences is
          H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
          Tol : constant Real := (if Real'Digits > 6 then 0.0001 else 0.05);
@@ -470,6 +502,7 @@ package body Fixture_Tests is
          Fixtures;
          Properties;
          Rules;
+         Result_Errors;
          Differences;
          Silica_Signs;
       end Run;
