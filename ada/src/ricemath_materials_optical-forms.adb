@@ -56,12 +56,14 @@ package body Ricemath_Materials_Optical.Forms is
       elsif (for some V of C => not Math.Is_Finite (V)) then
          return Check.Invalid ("c");
       end if;
+      if Retro then
+         L2 := Lambda * Lambda;
+      end if;
       D := Math.Fma (Lambda, Lambda, -C (3));
       if abs D <= 0.0 then
          return Check.Fail (Pole);
       end if;
       if Retro then
-         L2 := Lambda * Lambda;
          R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
          return
            (if R >= 1.0
