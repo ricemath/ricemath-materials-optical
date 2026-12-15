@@ -3,3 +3,4 @@ Will: turn README.md tables with 4+ columns into lists, wrap Rust fence lines ov
 Why: narrow crates.io column. No other README text changes.
 - converted input tables to lists, wrapped Rust lines, updated tests; next gate
 - 2026-12-15T21:44:30Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-15T21:45:34Z launcher: no commit for 61 s; 214 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
