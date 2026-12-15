@@ -28,6 +28,7 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
+   function Unescape (S : String) return String;
    function Unescape (S : String) return String is
       R : Unbounded_String;
       I : Positive := S'First;
@@ -49,6 +50,8 @@ package body Fixture_Tests is
       end loop;
       return To_String (R);
    end Unescape;
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Number (Text : String; I : Positive := 1) return Long_Float;
    function Number (Text : String; I : Positive := 1) return Long_Float
    is (To_Long_Float (Split (Text, ',') (I)));
@@ -100,6 +103,7 @@ package body Fixture_Tests is
       end loop;
       Assert (Seen = Counts, Name & " row counts");
    end Replay_Model;
+   procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Dir : constant String := "tests/fixtures/";
@@ -121,6 +125,7 @@ package body Fixture_Tests is
          Assert
            (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
    end Reject;
+   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Failed : Boolean := False;
@@ -152,6 +157,7 @@ package body Fixture_Tests is
       Lines.Append ("# comment only");
       Reject (Lines, "fixture has no header");
    end Reader_Fields;
+   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Nan : constant Long_Float := To_Long_Float ("NaN");
@@ -196,6 +202,7 @@ package body Fixture_Tests is
    end Cases;
    package body Cases is
       package Math is new Ricemath_Materials_Optical_Math (Real);
+      procedure Close (Got, Want : Real);
       procedure Close (Got, Want : Real) is
       begin
          Assert
@@ -212,6 +219,14 @@ package body Fixture_Tests is
       use type L.Table_Array;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
+      function Pack (R : Lib.Real_Result) return C.Triple_Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Pack (R : F.Triple_Result) return C.Triple_Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
          Terms : constant C.Term_Array :=
@@ -242,6 +257,7 @@ package body Fixture_Tests is
               when others =>
                 Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))));
       end Evaluate;
+      function Decode (Args : String) return Vector;
       function Decode (Args : String) return Vector is
          A : Vector (1 .. Natural (Split (Args, ',').Length));
       begin
@@ -255,6 +271,7 @@ package body Fixture_Tests is
             when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
             when 2 | 5  => [L, 1.5, 0.01, 0.001],
             when others => [L, 1.4, 0.01, 0.0001, -0.001, 0.0, 0.0]);
+      procedure Fixtures;
       procedure Fixtures is
          Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
            [[20.0, 10.0, 10.0],
@@ -272,308 +289,5 @@ package body Fixture_Tests is
             [18.0, 8.0, 10.0],
             [8.0, 3.0, 5.0],
             [8.0, 3.0, 5.0],
-            [8.0, 3.0, 5.0]];
-      begin
-         if Real'Digits = 6 then
-            Counts (4) := [31.0, 17.0, 14.0];
-            Counts (10) := [18.0, 14.0, 4.0];
-            Counts (13) := [18.0, 7.0, 11.0];
-         end if;
-         for Id in Function_Id loop
-            declare
-               function Compute (Args : String) return Replay.Outcome is
-                  A      : constant Vector := Decode (Args);
-                  Result :
-                    Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
-                  R      : constant C.Triple_Result := Evaluate (Id, A);
-                  function Bad (I : Positive; Tail : Boolean) return Lib.Error
-                  is (Evaluate
-                        (Id,
-                         [for J in A'Range =>
-                            (if J = I or else (Tail and J > I)
-                             then Nan
-                             else A (J))])
-                        .Failure);
-               begin
-                  if R.Is_Ok then
-                     for I in Result.Y'Range loop
-                        Result.Y (I) := Long_Float (R.Value (I));
-                     end loop;
-                     if Id in 4 .. 6 | 14 .. 16 then
-                        Assert
-                          (R.Value (1) = Evaluate (Id - 3, A).Value (1),
-                           "derivative base bits");
-                     end if;
-                     for I in A'Range loop
-                        Assert
-                          (Bad (I, True) = Bad (I, False), "signature order");
-                     end loop;
-                  else
-                     Result.Error :=
-                       Ada.Strings.Unbounded.To_Unbounded_String
-                         (if R.Kind = Lib.Invalid_Input
-                          then "InvalidInput:" & R.Failure.Name
-                          else "NoValue");
-                  end if;
-                  return Result;
-               end Compute;
-               procedure Run is new Replay_Model (Real, Compute);
-            begin
-               Run
-                 ((if Id in 4 .. 6
-                   then "tests/data/cauchy_derivatives"
-                   elsif Id in 14 .. 16
-                   then "tests/data/forms_derivatives"
-                   else "tests/fixtures/values")
-                  & (if Real'Digits = 6 then "_f32" else "")
-                  & ".tsv",
-                  Function_Name (Id),
-                  Counts (Id));
-            end;
-         end loop;
-      end Fixtures;
-      procedure Properties is
-         Previous     : C.Triple := [others => Real'Last];
-         B, Want, Got : Real;
-         Huge         : constant Real := Real'Last * 0.75;
-      begin
-         --  Given constant models, when evaluated, then return the constant.
-         for L of Vector'[0.001, 0.5, 1.0, 7.0] loop
-            Assert (C.Cauchy (L, 1.5, [[0.25, 0.0]]).Value = 1.75, "power 0");
-            Assert (C.Conrady (L, 1.5, 0.0, 0.0).Value = 1.5, "constant");
-            Assert
-              (C.Herzberger (L, [1.5, others => 0.0]).Value = 1.5, "constant");
-         end loop;
-         Assert
-           (C.Conrady (Real'Last, 1.5, 0.01, 0.001).Value = 1.5,
-            "large power");
-         for L of Vector'[0.4, 0.5, 0.6, 0.8, 1.0] loop
-            for Id in 1 .. 3 loop
-               Got := Evaluate (Id, Input (Id, L)).Value (1);
-               Assert (Got < Previous (Id), "index falls");
-               Previous (Id) := Got;
-            end loop;
-         end loop;
-         Assert (D.Group_Index (1.0, 1.0, 2.0).Value = -1.0, "negative index");
-         for N of Vector'[1.0, 1.444, 3.5] loop
-            Assert (D.Group_Index (1.55, N, 0.0).Value = N, "group index");
-         end loop;
-         for L of Vector'[0.8, 1.55, 2.0] loop
-            B := D.Group_Velocity_Dispersion (L, -0.04).Value;
-            Want :=
-              -(2.0 * Lib.Pi * Real (299.792458) / (L * L)) * B * Real (0.001);
-            Got := D.Dispersion_Parameter (L, -0.04).Value;
-            Close (Got, Want);
-         end loop;
-         --  Given constants, when evaluated, then identities hold.
-         for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
-            for A of Vector'[-0.5, 0.0, 0.25, 2.0] loop
-               Assert (F.Gas (Lam, A, []).Value = 1.0 + A, "constant gas");
-            end loop;
-            Assert
-              (F.Retro (Lam, [others => 0.0]).Value = 1.0, "constant retro");
-            for C of Vector'[0.25, 1.0, 2.0, 9.0] loop
-               Assert
-                 (abs (F.Exotic (Lam, [C, 0.0, 0.0, 0.0, 0.0, 1.0]).Value
-                       **2
-                       - C)
-                  <= 4.0 * Real'Model_Epsilon * C,
-                  "constant exotic");
-            end loop;
-         end loop;
-         Assert
-           (not F.Gas_Derivatives (1.0, 0.0, [[-Huge, 0.0]]).Is_Ok,
-            "derivative overflow");
-         Assert
-           (not F.Exotic_Derivatives (1.0, [1.0, 0.0, 0.0, Huge, 1.0, 1.0])
-                  .Is_Ok,
-            "derivative overflow");
-      end Properties;
-      procedure Must (Condition : Boolean) is
-      begin
-         Assert (Condition, "loader contract");
-      end Must;
-      function Same (Got : Real; S : String) return Boolean
-      is (Replay.Same_Bits (Long_Float (Got), Long_Float (Hex (S))));
-      procedure Formula_Row (Text : String; V : Field_Vectors.Vector);
-      procedure Formula_Row (Text : String; V : Field_Vectors.Vector) is
-         R : constant L.Formula_Result := L.Parse_Formula (Text);
-         P : constant Field_Vectors.Vector := Split (V (4), '|');
-      begin
-         if V (3) /= "-" then
-            Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
-         else
-            Must
-              (R.Is_Ok
-               and then R.Value.Formula = Natural'Value (P (1))
-               and then R.Value.Count = Natural'Value (P (2))
-               and then Text
-                          (R.Value.References.First .. R.Value.References.Last)
-                        = P (5)
-               and then (for all I in 1 .. 2 =>
-                           Same (R.Value.Range_Um (I), Split (P (3), ',') (I)))
-               and then (for all I in 1 .. 17 =>
-                           Same
-                             (R.Value.Coefficients (I),
-                              Split (P (4), ',') (I))));
-         end if;
-      end Formula_Row;
-      procedure Table_Row (Args : String; V : Field_Vectors.Vector);
-      procedure Table_Row (Args : String; V : Field_Vectors.Vector) is
-         Comma  : constant Positive := Ada.Strings.Fixed.Index (Args, ",");
-         Text   : constant String := Args (Comma + 1 .. Args'Last);
-         Output :
-           L.Table_Array
-             (3 .. Natural'Value (Args (Args'First .. Comma - 1)) + 2) :=
-             [others => [others => 9.0]];
-         R      : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
-      begin
-         if V (3) /= "-" then
-            Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
-            Must ((for all Row of Output => (for all X of Row => X = 9.0)));
-         else
-            declare
-               Parts  : constant Field_Vectors.Vector := Split (V (4), '|');
-               Values : constant Field_Vectors.Vector :=
-                 Split (Parts (2), ',');
-            begin
-               Must (R.Is_Ok and then R.Value = Natural'Value (Parts (1)));
-               Must
-                 (L.Parse_Tabulated (Text, Output (3 .. R.Value + 2)).Value
-                  = R.Value);
-               Must
-                 (L.Parse_Tabulated (Text, Output (3 .. R.Value + 1))
-                    .Failure
-                    .Name
-                  = "out");
-               Must
-                 ((for all I in 1 .. R.Value =>
-                     (for all J in 1 .. 3 =>
-                        Same (Output (I + 2) (J), Values (3 * (I - 1) + J)))));
-            end;
-         end if;
-      end Table_Row;
-      procedure Loader is
-         Text   : constant String :=
-           Unescape
-             ("REFERENCES: ""test""\nREFERENCES: ignored\nDATA:  \n"
-              & "- type: formula 5\n  wavelength_range: 1 2\n"
-              & "  wavelength_range: bad\n  coefficients: -0 3\n"
-              & "  coefficients: bad\n- type: formula 7\n  coefficients: bad\n"
-              & "- type: tabulated n\n  data: |\n    -1 -2\n    0 3\n"
-              & "  ignored: value\n- type: tabulated nk\n"
-              & "  data: |\n    bad\n");
-         R      : constant L.Formula_Result := L.Parse_Formula (Text);
-         Output : L.Table_Array (1 .. 3) := [others => [others => 9.0]];
-         Count  : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
-         Seen   : Natural := 0;
-      begin
-         for V of Read ("tests/fixtures/exact.tsv").Rows loop
-            if V (1) in "parse_formula" | "parse_tabulated" then
-               Seen := Seen + 1;
-               if V (1) = "parse_formula" then
-                  Formula_Row (Unescape (V (2)), V);
-               else
-                  Table_Row (Unescape (V (2)), V);
-               end if;
-            end if;
-         end loop;
-         Must (Seen = 40);
-         Must
-           (R.Is_Ok
-            and then R.Value.Formula = 5
-            and then R.Value.Count = 2
-            and then Replay.Same_Bits
-                       (Long_Float (R.Value.Coefficients (1)), -0.0));
-         Must
-           (Text (R.Value.References.First .. R.Value.References.Last)
-            = "test");
-         Must
-           (Count.Is_Ok
-            and then Count.Value = 2
-            and then Output
-                     = L.Table_Array'
-                         [[-1.0, -2.0, 0.0],
-                          [0.0, 3.0, 0.0],
-                          [9.0, 9.0, 9.0]]);
-         Must
-           (L.Parse_Tabulated
-              (Unescape
-                 ("DATA:\n- type: tabulated nk\n  data: |\n"
-                  & "    1 2 3\n    2 NaN 0\n"),
-               Output (1 .. 1))
-              .Failure
-              .Name
-            = "text");
-      end Loader;
-      procedure Silica_Signs is
-         function Index_At (L : Real) return Real is
-            S    : Real := 1.0;
-            B, R : Real;
-         begin
-            for I in 1 .. 3 loop
-               B := Real (Lib.M0_Coefficients (2 * I));
-               R := Real (Lib.M0_Coefficients (2 * I + 1));
-               S := S + B * (L / (L - R)) * (L / (L + R));
-            end loop;
-            return Math.Sqrt (S);
-         end Index_At;
-         function D2 (L : Real) return Real
-         is ((Index_At (L + 0.02) - 2.0 * Index_At (L) + Index_At (L - 0.02))
-             / 0.0004);
-      begin
-         --  Given silica derivatives, when converted, then D changes sign.
-         Assert
-           (D.Dispersion_Parameter (1.55, D2 (1.55)).Value > 0.0,
-            "silica anomalous");
-         Assert
-           (D.Dispersion_Parameter (0.8, D2 (0.8)).Value < 0.0,
-            "silica normal");
-      end Silica_Signs;
-      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         Half_Pi_64 : constant Long_Float := 1.5707963267948966;
-         X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
-      begin
-         Fixtures;
-         Properties;
-         Loader;
-         Silica_Signs;
-         Close (Math.Sqrt (4.0), 2.0);
-         Close (Math.Sqrt (2.25), 1.5);
-         Close (Math.Powf (2.0, 10.0), 1024.0);
-         Close (Math.Powf (4.0, 0.5), 2.0);
-         Close (Math.Exp (0.0), 1.0);
-         Close (Math.Ln (1.0), 0.0);
-         Close (Math.Hypot (3.0, 4.0), 5.0);
-         Close
-           (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
-            (Real'Last / 2.0) * Math.Sqrt (2.0));
-         Close (Math.Sin (0.0), 0.0);
-         Close (Math.Cos (0.0), 1.0);
-         Close (Math.Atan2 (0.0, 1.0), 0.0);
-         Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
-         Close
-           (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
-         Close (Math.Abs_Value (-2.5), 2.5);
-         Close (Math.From_F64 (0.5), 0.5);
-         Assert (Math.To_F64 (0.5) = 0.5, "conversion");
-         Assert (Math.Is_Finite (Real'Last), "finite maximum");
-      end Run;
-   end Cases;
-   package Single is new Cases (Float);
-   package Double is new Cases (Long_Float);
-   overriding
-   procedure Register_Tests (T : in out Test) is
-      use AUnit.Test_Cases.Registration;
-   begin
-      Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
-      Register_Routine (T, Reader_Fields'Access, "Fields and errors");
-      Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine (T, Single.Run'Access, "Float helper tolerance");
-      Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
-   end Register_Tests;
-   overriding
-   function Name (T : Test) return AUnit.Message_String
-   is (AUnit.Format ("Ada fixture reader and math"));
-end Fixture_Tests;
+            [8.0, 3.0, 5
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 13492 bytes)

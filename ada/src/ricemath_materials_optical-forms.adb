@@ -4,6 +4,12 @@ package body Ricemath_Materials_Optical.Forms is
    package Check is new Checks;
    package Math renames Check.Math;
    Pole : constant String := "the wavelength is at a pole of the model";
+   function Square (S : Real) return Real_Result
+   is (if not Math.Is_Finite (S)
+       then Check.Fail
+       elsif S <= 0.0
+       then Check.Fail ("n^2 is not greater than 0: no real refractive index")
+       else Check.Success (Math.Sqrt (S)));
    function Gas (Lambda, A : Real; Terms : Term_Array) return Real_Result is
       U, M, D, N : Real;
    begin
@@ -78,6 +84,12 @@ package body Ricemath_Materials_Optical.Forms is
    is (Solid (Lambda, Vector (C), True));
    function Exotic (Lambda : Real; C : Six) return Real_Result
    is (Solid (Lambda, Vector (C), False));
+   function Failure (R : Real_Result) return Triple_Result
+   is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
+   function Finish (N, Dn, D2n : Real) return Triple_Result
+   is (if Math.Is_Finite (Dn) and then Math.Is_Finite (D2n)
+       then (True, No_Value, 0, 0, [N, Dn, D2n])
+       else Failure (Check.Fail));
    function Gas_Derivatives
      (Lambda, A : Real; Terms : Term_Array) return Triple_Result
    is
