@@ -17,7 +17,12 @@ package body Ricemath_Materials_Optical.Loader is
      Ada.Strings.Maps.To_Set
        (" " & ASCII.HT & ASCII.LF & ASCII.VT & ASCII.FF & ASCII.CR);
    function Trim (Text : String) return String
-   is (Ada.Strings.Fixed.Trim (Text, White_Set, White_Set));
+   is (Text
+         (Positive'Max
+            (Text'First,
+             Ada.Strings.Fixed.Index (Text, White_Set, Ada.Strings.Outside))
+          .. Ada.Strings.Fixed.Index
+               (Text, White_Set, Ada.Strings.Outside, Ada.Strings.Backward)));
    function Starts (S, Prefix : String) return Boolean
    is (S'Length >= Prefix'Length
        and then S (S'First .. S'First + Prefix'Length - 1) = Prefix);
