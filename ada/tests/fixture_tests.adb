@@ -152,6 +152,20 @@ package body Fixture_Tests is
       Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
    end Replay_Rules;
 
+   type Model is
+     (Cauchy,
+      Conrady,
+      Herzberger,
+      Cauchy_Derivatives,
+      Conrady_Derivatives,
+      Herzberger_Derivatives,
+      Group_Index,
+      Group_Velocity_Dispersion,
+      Dispersion_Parameter,
+      Abbe_Number);
+   subtype Function_Id is Positive range 1 .. 10;
+   function Function_Name (Id : Function_Id) return String
+   is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
       type Real is digits <>;
    procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -171,61 +185,14 @@ package body Fixture_Tests is
                Long_Float (Real'Model_Small)),
             "math helper tolerance");
       end Close;
-      Half_Pi_64 : constant Long_Float := 1.5707963267948966;
-      X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
-   begin
-      Close (Math.Sqrt (4.0), 2.0);
-      Close (Math.Sqrt (2.25), 1.5);
-      Close (Math.Powf (2.0, 10.0), 1024.0);
-      Close (Math.Powf (4.0, 0.5), 2.0);
-      Close (Math.Exp (0.0), 1.0);
-      Close (Math.Ln (1.0), 0.0);
-      Close (Math.Hypot (3.0, 4.0), 5.0);
-      Close
-        (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
-         (Real'Last / 2.0) * Math.Sqrt (2.0));
-      Close (Math.Sin (0.0), 0.0);
-      Close (Math.Cos (0.0), 1.0);
-      Close (Math.Atan2 (0.0, 1.0), 0.0);
-      Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
-      Close (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
-      Close (Math.Abs_Value (-2.5), 2.5);
-      Close (Math.From_F64 (0.5), 0.5);
-      Assert (Math.To_F64 (0.5) = 0.5, "conversion");
-      Assert (Math.Is_Finite (Real'Last), "finite maximum");
-   end Check_Math;
-
-   procedure Single is new Check_Math (Float);
-   procedure Double is new Check_Math (Long_Float);
-   type Model is
-     (Cauchy,
-      Conrady,
-      Herzberger,
-      Cauchy_Derivatives,
-      Conrady_Derivatives,
-      Herzberger_Derivatives,
-      Group_Index,
-      Group_Velocity_Dispersion,
-      Dispersion_Parameter,
-      Abbe_Number);
-   subtype Function_Id is Positive range 1 .. 10;
-   function Function_Name (Id : Function_Id) return String
-   is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
-   generic
-      type Real is digits <>;
-      Suffix : String;
-   procedure Cases (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
       package Lib is new Ricemath_Materials_Optical (Real);
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
-      package Math is new Ricemath_Materials_Optical_Math (Real);
       use type Lib.Error_Kind;
       use type Lib.Error;
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
-      Nan : constant Real := Real (To_Long_Float ("NaN"));
+      Nan        : constant Real := Real (To_Long_Float ("NaN"));
       function Pack (R : Lib.Real_Result) return C.Triple_Result
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
@@ -319,7 +286,7 @@ package body Fixture_Tests is
                  ((if Id in 4 .. 6
                    then "tests/data/cauchy_derivatives"
                    else "tests/fixtures/values")
-                  & Suffix
+                  & (if Real'Digits = 6 then "_f32" else "")
                   & ".tsv",
                   Function_Name (Id),
                   Counts (Id));
@@ -357,8 +324,7 @@ package body Fixture_Tests is
             Want :=
               -(2.0 * Lib.Pi * Real (299.792458) / (L * L)) * B * Real (0.001);
             Got := D.Dispersion_Parameter (L, -0.04).Value;
-            Assert
-              (abs (Got - Want) <= 16.0 * Lib.Epsilon * abs Want, "D beta2");
+            Close (Got, Want);
          end loop;
          Assert
            (C.Cauchy_Derivatives
@@ -393,19 +359,39 @@ package body Fixture_Tests is
            (D.Dispersion_Parameter (0.8, D2 (0.8)).Value < 0.0,
             "silica normal");
       end Silica_Signs;
+      Half_Pi_64 : constant Long_Float := 1.5707963267948966;
+      X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
    begin
       Fixtures;
       Properties;
       Silica_Signs;
-   end Cases;
-   procedure Cauchy_Single is new Cases (Float, "_f32");
-   procedure Cauchy_Double is new Cases (Long_Float, "");
+      Close (Math.Sqrt (4.0), 2.0);
+      Close (Math.Sqrt (2.25), 1.5);
+      Close (Math.Powf (2.0, 10.0), 1024.0);
+      Close (Math.Powf (4.0, 0.5), 2.0);
+      Close (Math.Exp (0.0), 1.0);
+      Close (Math.Ln (1.0), 0.0);
+      Close (Math.Hypot (3.0, 4.0), 5.0);
+      Close
+        (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
+         (Real'Last / 2.0) * Math.Sqrt (2.0));
+      Close (Math.Sin (0.0), 0.0);
+      Close (Math.Cos (0.0), 1.0);
+      Close (Math.Atan2 (0.0, 1.0), 0.0);
+      Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
+      Close (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
+      Close (Math.Abs_Value (-2.5), 2.5);
+      Close (Math.From_F64 (0.5), 0.5);
+      Assert (Math.To_F64 (0.5) = 0.5, "conversion");
+      Assert (Math.Is_Finite (Real'Last), "finite maximum");
+   end Check_Math;
+
+   procedure Single is new Check_Math (Float);
+   procedure Double is new Check_Math (Long_Float);
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Cauchy_Single'Access, "Cauchy and derived f32");
-      Register_Routine (T, Cauchy_Double'Access, "Cauchy and derived f64");
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");

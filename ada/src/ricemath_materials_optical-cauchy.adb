@@ -22,13 +22,11 @@ is
       elsif not Math.Is_Finite (A) then
          return Check.Invalid ("a");
       end if;
-      for Row of Terms loop
-         for V of Row loop
-            if not Math.Is_Finite (V) then
-               return Check.Invalid ("terms");
-            end if;
-         end loop;
-      end loop;
+      if (for some Row of Terms =>
+            (for some V of Row => not Math.Is_Finite (V)))
+      then
+         return Check.Invalid ("terms");
+      end if;
       for Row of Terms loop
          N := N + Row (1) * Math.Powf (Lambda, Row (2));
       end loop;
@@ -61,11 +59,9 @@ is
       if not Check.Positive (Lambda) then
          return Check.Invalid ("lambda", True);
       end if;
-      for V of C loop
-         if not Math.Is_Finite (V) then
-            return Check.Invalid ("c");
-         end if;
-      end loop;
+      if (for some V of C => not Math.Is_Finite (V)) then
+         return Check.Invalid ("c");
+      end if;
       D := Math.Fma (Lambda, Lambda, -Real (Pole_64));
       if abs D <= 0.0 then
          return Check.Fail ("the wavelength is at the pole of the model");
@@ -84,14 +80,10 @@ is
    end Herzberger;
    function Failure (R : Real_Result) return Triple_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-   function Finish (N, Dn, D2n : Real) return Triple_Result;
-   function Finish (N, Dn, D2n : Real) return Triple_Result is
-   begin
-      if not Math.Is_Finite (Dn) or else not Math.Is_Finite (D2n) then
-         return Failure (Check.Fail);
-      end if;
-      return (True, No_Value, 0, 0, [N, Dn, D2n]);
-   end Finish;
+   function Finish (N, Dn, D2n : Real) return Triple_Result
+   is (if Math.Is_Finite (Dn) and then Math.Is_Finite (D2n)
+       then (True, No_Value, 0, 0, [N, Dn, D2n])
+       else Failure (Check.Fail));
    function Differentiate
      (N : Real_Result; Lambda : Real; Terms : Term_Array) return Triple_Result;
    function Differentiate

@@ -25,9 +25,6 @@ package body Brendel_Bormann_Tests is
    function Hyp (X, Y : Long_Float) return Long_Float
    is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
 
-   function Field (Row : Field_Vectors.Vector; Index : Positive) return String
-   is (Row.Element (Index));
-
    function Items (Text : String) return Field_Vectors.Vector
    is (Split (Text, ','));
 
@@ -57,6 +54,7 @@ package body Brendel_Bormann_Tests is
           and then R.Kind = Lib.Invalid_Input
           and then R.Failure.Name = Name);
 
+      function Layout (Text : String) return BB.Oscillator_Array;
       function Layout (Text : String) return BB.Oscillator_Array is
          A     : constant Field_Vectors.Vector := Items (Text);
          Start : constant Positive :=
