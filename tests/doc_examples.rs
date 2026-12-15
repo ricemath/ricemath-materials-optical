@@ -551,9 +551,11 @@ mod readme_examples {
             println!("n = {n:.6}");
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `sellmeier_derivatives`\n", || {
             use ricemath_materials_optical::sellmeier_derivatives;
-            let [n, dn, d2n] = sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
+            let [n, dn, d2n] =
+                sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
             println!("n = {n:.6}, dn = {dn:.6}, d2n = {d2n:.6}");
             Ok(())
         });
@@ -563,10 +565,12 @@ mod readme_examples {
             println!("n = {n:.6}");
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `formula4`\n", || {
             use ricemath_materials_optical::formula4;
             let c = [
-                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+                0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
             ];
             let n = formula4(0.55_f64, &c)?;
             println!("n = {n:.6}");
@@ -648,9 +652,14 @@ mod readme_examples {
             println!("n = {:.6}, k = {:.6}", nk.re, nk.im);
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `parse_formula`\n", || {
             use ricemath_materials_optical::parse_formula;
-            let text = "DATA:\n- type: formula 1\n  wavelength_range: 0.2 2.0\n  coefficients: 0 0.7 0.07\n";
+            let text = concat!(
+                "DATA:\n- type: formula 1\n",
+                "  wavelength_range: 0.2 2.0\n",
+                "  coefficients: 0 0.7 0.07\n",
+            );
             let entry = parse_formula::<f64>(text)?;
             println!(
                 "formula {}, {} coefficients, range {:?}",
@@ -658,9 +667,15 @@ mod readme_examples {
             );
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `parse_tabulated`\n", || {
             use ricemath_materials_optical::parse_tabulated;
-            let text = "DATA:\n- type: tabulated nk\n  data: |\n    1 1.5 0\n    2 1.4 0.1\n";
+            let text = concat!(
+                "DATA:\n- type: tabulated nk\n",
+                "  data: |\n",
+                "    1 1.5 0\n",
+                "    2 1.4 0.1\n",
+            );
             let mut rows = [[0.0_f64; 3]; 4];
             let count = parse_tabulated(text, &mut rows)?;
             println!("{count} rows, first row {:?}", rows[0]);
@@ -689,9 +704,11 @@ mod readme_examples {
             println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `brendel_bormann`\n", || {
             use ricemath_materials_optical::brendel_bormann;
-            let eps = brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
+            let eps =
+                brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
             println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
             Ok(())
         });
