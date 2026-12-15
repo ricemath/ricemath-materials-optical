@@ -220,6 +220,7 @@ package body Fixture_Tests is
       package F is new Lib.Forms;
       package L is new Lib.Loader;
       package P is new Lib.Polynomial;
+      use type C.Triple;
       use type Lib.Error_Kind;
       use type Lib.Error;
       use type L.Table_Array;
@@ -597,6 +598,126 @@ package body Fixture_Tests is
          end loop;
          return To_String (Result);
       end Crlf;
+      procedure Polynomial_Contracts;
+      procedure Polynomial_Contracts is
+         Cc     : Lib.Coefficients := [1 => 2.25, others => 0.0];
+         Powers : constant P.Term_Array :=
+           [[0.3, -2.0], [-0.05, 0.5], [0.02, 2.0], [0.001, 4.0]];
+         Tiny   : constant Real := Lib.Min_Positive;
+         Y      : P.Triple;
+      begin
+         --  Given constant/power models, when evaluated, then formulas agree.
+         for L of Vector'[0.5, 1.0, 2.0, 4.0] loop
+            Must (P.Formula4 (L, Cc).Value = 1.5);
+         end loop;
+         for I in 1 .. 4 loop
+            Cc (8 + 2 * I) := Powers (I) (1);
+            Cc (9 + 2 * I) := Powers (I) (2);
+         end loop;
+         for L of Vector'[0.5, 1.0, 2.0, 4.0] loop
+            Close
+              (P.Formula4 (L, Cc).Value,
+               P.Polynomial (L, Cc (1), Powers).Value);
+         end loop;
+         --  Given zero strengths, when at poles or huge powers, then skip.
+         Cc := [1 => 2.25, 4 | 5 | 8 | 9 => 2.0, others => 0.0];
+         Must (P.Formula4 (2.0, Cc).Value = 1.5);
+         for I in 0 .. 1 loop
+            Cc (2 + 4 * I) := 1.0;
+            Must (not P.Formula4 (2.0, Cc).Is_Ok);
+            Cc (2 + 4 * I) := 0.0;
+         end loop;
+         for I in 1 .. 17 loop
+            if I in 3 | 7 | 11 | 13 | 15 | 17 then
+               Cc (I) := Real'Last;
+            end if;
+         end loop;
+         Must (P.Formula4 (2.0, Cc).Value = 1.5);
+         Must (P.Polynomial (2.0, 2.25, [[0.0, Real'Last]]).Value = 1.5);
+         Must (not P.Polynomial (2.0, 1.0, [[1.0, Real'Last]]).Is_Ok);
+         for A of Vector'[0.0, -1.0] loop
+            Must (not P.Polynomial (1.0, A, []).Is_Ok);
+            Must (not P.Formula4 (1.0, [1 => A, others => 0.0]).Is_Ok);
+         end loop;
+         --  Given powers zero and one, when lambda is tiny, then avoid 0*inf.
+         Y :=
+           P.Polynomial_Derivatives (Tiny, 1.0, [[0.25, 0.0], [0.5, 1.0]])
+             .Value;
+         Cc := [1 => 1.0, 10 => 0.25, 12 => 0.5, 13 => 1.0, others => 0.0];
+         Must
+           (Y (1) = P.Polynomial (Tiny, 1.0, [[0.25, 0.0], [0.5, 1.0]]).Value);
+         Must (Y (2) > 0.0);
+         Must
+           (C.Triple (Y) = C.Triple (P.Formula4_Derivatives (Tiny, Cc).Value));
+         --  Given a later invalid value, when a pole exists, then reject input.
+         Cc := [2 | 4 => 1.0, 5 => 2.0, 17 => Nan, others => 0.0];
+         Must (P.Formula4 (1.0, Cc).Failure.Name = "c");
+         Must (P.Formula4 (Nan, Cc).Failure.Name = "lambda");
+         Must (P.Polynomial (Nan, Nan, [[Nan, 0.0]]).Failure.Name = "lambda");
+         Must (P.Polynomial (1.0, Nan, [[Nan, 0.0]]).Failure.Name = "a");
+         Must
+           (P.Polynomial (2.0, 1.0, [[1.0, Real'Last], [0.0, Nan]])
+              .Failure
+              .Name
+            = "terms");
+      end Polynomial_Contracts;
+      procedure Polynomial_Differences;
+      procedure Polynomial_Differences is
+         A                       : Vector (1 .. 18) := [others => 0.0];
+         Y                       : C.Triple;
+         H, Plus, Minus, Dn, D2n : Real;
+      begin
+         --  Given smooth test models, when differenced, then derivatives agree.
+         for Id in 19 .. 20 loop
+            for L of Vector'[0.4, 0.7, 1.2, 2.0] loop
+               A :=
+                 (if Id = 19
+                  then
+                    [L,
+                     2.2,
+                     0.01,
+                     -2.0,
+                     0.0004,
+                     -4.0,
+                     0.002,
+                     2.0,
+                     others => 0.0]
+                  else
+                    [L,
+                     2.2,
+                     0.01,
+                     1.0,
+                     0.03,
+                     2.0,
+                     0.02,
+                     0.5,
+                     0.02,
+                     2.0,
+                     0.01,
+                     2.0,
+                     0.001,
+                     -2.0,
+                     0.002,
+                     1.5,
+                     0.001,
+                     3.0]);
+               Y := Evaluate (Id, A).Value;
+               H := L * (if Real'Digits = 6 then 0.02 else 1.0e-4);
+               A (1) := L + H;
+               Plus := Evaluate (Id - 2, A).Value (1);
+               A (1) := L - H;
+               Minus := Evaluate (Id - 2, A).Value (1);
+               Dn := (Plus - Minus) / (2.0 * H);
+               D2n := (Plus - 2.0 * Y (1) + Minus) / (H * H);
+               Must
+                 (abs (Dn - Y (2))
+                  <= (if Real'Digits = 6 then 0.01 else 1.0e-5) * abs Y (2));
+               Must
+                 (abs (D2n - Y (3))
+                  <= (if Real'Digits = 6 then 0.05 else 1.0e-4) * abs Y (3));
+            end loop;
+         end loop;
+      end Polynomial_Differences;
       procedure Forms_Contracts;
       procedure Forms_Contracts is
          procedure Invalid (R : Lib.Real_Result; Name : String);
@@ -750,6 +871,8 @@ package body Fixture_Tests is
          Loader;
          Decimal_Syntax;
          Forms_Contracts;
+         Polynomial_Contracts;
+         Polynomial_Differences;
          Derivative_Differences;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
