@@ -4,11 +4,6 @@ use ricemath_materials_optical::{
     BatchError, Error, Float, absorption_coefficient, absorption_coefficient_batch, batch_kernel,
     photon_energy_ev, photon_energy_ev_batch,
 };
-fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
-    // Widening f32 is exact and preserves signed zero; successful scalar values are finite.
-    let bits = |x: T| x.to_f64().to_bits();
-    assert_eq!(actual.map(bits), expected.map(bits));
-}
 fn lanes<T: Float>(name: &str, input: &[T], second: &[T]) -> Result<T, Error> {
     let mut out = vec![Ok(T::ZERO); input.len()];
     if name == "absorption_coefficient" {
@@ -17,14 +12,14 @@ fn lanes<T: Float>(name: &str, input: &[T], second: &[T]) -> Result<T, Error> {
         photon_energy_ev_batch(input, &mut out).unwrap();
     }
     for (i, &lane) in out.iter().enumerate() {
-        same(
-            lane,
-            if name == "absorption_coefficient" {
-                absorption_coefficient(input[i], second[i])
-            } else {
-                photon_energy_ev(input[i])
-            },
-        );
+        let expected = if name == "absorption_coefficient" {
+            absorption_coefficient(input[i], second[i])
+        } else {
+            photon_energy_ev(input[i])
+        };
+        // Exact widening preserves f32 bits, including signed zero; successes are finite.
+        let bits = |x: T| x.to_f64().to_bits();
+        assert_eq!(lane.map(bits), expected.map(bits));
     }
     out.last().copied().unwrap_or(Ok(T::ZERO))
 }
