@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "batch",
     "sellmeier",
     "cauchy",
     "polynomial",
@@ -42,6 +43,11 @@ KEYS = [
     "validation",
     "types",
 ]
+# Only these batch functions reuse scalar oracle rows. Unknown names must still fail.
+BATCH_SCALAR_FIXTURES = {
+    "absorption_coefficient_batch": "absorption_coefficient",
+    "photon_energy_ev_batch": "photon_energy_ev",
+}
 READ = {"direct", "via", "none"}
 ROUTES = ["O", "P", "X"]
 
@@ -92,8 +98,11 @@ class Specs:
             self.errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
         else:
             self.fixture_functions.update(ks)
+            # Batch APIs replay their scalar oracle rows; all other names match directly.
             self.errors += [
-                f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks
+                f"{where}: {f} has no rows in {parts[0]}"
+                for f in listed
+                if BATCH_SCALAR_FIXTURES.get(f, f) not in ks
             ]
 
     def status(

@@ -1,7 +1,5 @@
-//! Writes the validation report (JSON, one line per function and type) to the path in the first argument.
-//!
-//! The report replays every fixture row of each public function with the closures of the test
-//! files. The helper panics on a failed row, so a written report means that every row passed.
+//! Replays the public-function fixtures to write a JSON report to the first argument's path.
+//! The shared test helper rejects a failed row before writing.
 
 #[path = "../tests/common/mod.rs"]
 mod common;
@@ -13,12 +11,13 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 mod cases {
     use crate::common::{self, Out, Report};
     use ricemath_materials_optical::{
-        Complex, Error, Float, MATERIALS, abbe_number, absorption_coefficient, brendel_bormann,
-        cauchy, conrady, dispersion_parameter, drude, drude_lorentz, evaluate, exotic, find,
-        formula4, gas, group_index, group_velocity_dispersion, herzberger, interpolate_nk, lorentz,
-        material, nk_from_permittivity, parse_formula, parse_tabulated, permittivity_from_nk,
-        photon_energy_ev, polynomial, refractive_index, retro, sellmeier, sellmeier_derivatives,
-        sellmeier2, wavelength_um,
+        Complex, Error, Float, MATERIALS, abbe_number, absorption_coefficient,
+        absorption_coefficient_batch, brendel_bormann, cauchy, conrady, dispersion_parameter,
+        drude, drude_lorentz, evaluate, exotic, find, formula4, gas, group_index,
+        group_velocity_dispersion, herzberger, interpolate_nk, lorentz, material,
+        nk_from_permittivity, parse_formula, parse_tabulated, permittivity_from_nk,
+        photon_energy_ev, photon_energy_ev_batch, polynomial, refractive_index, retro, sellmeier,
+        sellmeier_derivatives, sellmeier2, wavelength_um,
     };
 
     type Row<T> = Result<Out<T>, Error>;
@@ -142,6 +141,17 @@ mod cases {
         photon_energy_ev(arg(a, 0)?).map(common::one)
     }
 
+    fn batch<T: Float>(a: &[T], _: &str) -> Row<T> {
+        let mut out = [Ok(T::ZERO)];
+        let result = if a.len() == 2 {
+            absorption_coefficient_batch(&[arg(a, 0)?], &[arg(a, 1)?], &mut out)
+        } else {
+            photon_energy_ev_batch(&[arg(a, 0)?], &mut out)
+        };
+        result.map_err(|_| missing_argument())?;
+        out[0].map(common::one)
+    }
+
     fn wavelength<T: Float>(a: &[T], _: &str) -> Row<T> {
         wavelength_um(arg(a, 0)?).map(common::one)
     }
@@ -234,8 +244,9 @@ mod cases {
         f64_fn: fn(&[f64], &str) -> Row<f64>,
         f32_fn: fn(&[f32], &str) -> Row<f32>,
     ) {
-        line(out, name, "f64", common::replay::<f64, _>(name, f64_fn));
-        line(out, name, "f32", common::replay::<f32, _>(name, f32_fn));
+        let fixture = name.strip_suffix("_batch").unwrap_or(name);
+        line(out, name, "f64", common::replay::<f64, _>(fixture, f64_fn));
+        line(out, name, "f32", common::replay::<f32, _>(fixture, f32_fn));
     }
 
     /// Adds the line of an exact function, replayed once with `T = f64`.
@@ -327,6 +338,8 @@ mod cases {
         both(&mut out, "sellmeier2", f2, f2);
         both(&mut out, "sellmeier_derivatives", sd, sd);
         both(&mut out, "interpolate_nk", tab, tab);
+        both(&mut out, "absorption_coefficient_batch", batch, batch);
+        both(&mut out, "photon_energy_ev_batch", batch, batch);
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())

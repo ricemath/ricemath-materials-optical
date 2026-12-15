@@ -1448,6 +1448,8 @@ fprintf('%.12g\n', result);
 
 The results of the MATLAB calls have the same bits as the results of the Rust core. The tests compare every result row for the double precision calls, including the sign of zero. A `single` result does not need to equal a `double` result. The Rust page lists the largest error of each function against reference values.
 
+The batch functions are in the Rust library only.
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 ## Release notes
 
 - Unreleased: the MATLAB and Octave functions are in this repository. They are in no package registry. Build them from a checkout, as this page shows.

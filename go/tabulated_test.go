@@ -111,11 +111,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	require(t, len(ports) == 46, len(ports))
-	for _, module := range []string{"brendel_bormann", "cauchy", "derived", "forms", "formula", "loader", "materials", "optical", "oscillator", "polynomial", "sellmeier", "tabulated"} {
+	for _, module := range []string{"batch", "brendel_bormann", "cauchy", "derived", "forms", "formula", "loader", "materials", "optical", "oscillator", "polynomial", "sellmeier", "tabulated"} {
 		data := repoFile(t, "src/"+module+".rs")
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
+			// These slice APIs are Rust-only; the scalar functions remain ported.
+			if module == "batch" {
+				require(t, name == "absorption_coefficient_batch" || name == "photon_energy_ev_batch", "unknown Rust-only API", name)
+				continue
+			}
 			require(t, ports[name] != nil, "missing or duplicate Go port", name)
 			delete(ports, name)
 		}

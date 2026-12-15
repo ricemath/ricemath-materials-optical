@@ -1359,6 +1359,8 @@ Each archive has the C99 header in `include/`, the shared and static libraries i
 
 To verify the files, download `SHA256SUMS.txt` to the same folder. Then run `sha256sum -c SHA256SUMS.txt`.
 
+The batch functions are in the Rust library only.
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 ## Release notes
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

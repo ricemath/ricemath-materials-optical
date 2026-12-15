@@ -1431,6 +1431,8 @@ The largest difference is 0: every result has the same bits.
 This shows that the WebAssembly build and the JavaScript code add no error on those inputs.
 It does not extend the accuracy of the library to other inputs.
 
+The batch functions are in the Rust library only.
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
