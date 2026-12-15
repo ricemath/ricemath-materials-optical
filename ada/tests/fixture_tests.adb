@@ -222,6 +222,7 @@ package body Fixture_Tests is
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
       package Math is new Ricemath_Materials_Optical_Math (Real);
+      use type Lib.Error_Kind;
       use type Lib.Error;
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;

@@ -7,21 +7,28 @@ is
    package Math is new Ricemath_Materials_Optical_Math (Real);
    Not_Finite : constant String :=
      "the result is not a finite value of the type";
+   generic
+      with package Output is new Results (<>);
+   package Errors is
+      function Invalid (Name, Text : String) return Output.Result
+      is (False,
+          Invalid_Input,
+          Name'Length,
+          Text'Length,
+          (Invalid_Input, Name'Length, Text'Length, Text, Name));
+      function Fail (Text : String := Not_Finite) return Output.Result
+      is (False, No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
+   end Errors;
+   package Real_Errors is new Errors (Real_Results);
    function Invalid
      (Name : String; Positive_Only : Boolean := False) return Real_Result
-   is (False,
-       Invalid_Input,
-       Name'Length,
-       (if Positive_Only then 33 else 14),
-       (Invalid_Input,
-        Name'Length,
-        (if Positive_Only then 33 else 14),
-        (if Positive_Only
-         then "must be finite and greater than 0"
-         else "must be finite"),
-        Name));
+   is (Real_Errors.Invalid
+         (Name,
+          (if Positive_Only
+           then "must be finite and greater than 0"
+           else "must be finite")));
    function Fail (Text : String := Not_Finite) return Real_Result
-   is (False, No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
+   renames Real_Errors.Fail;
    function Success (V : Real) return Real_Result
    is (True, No_Value, 0, 0, V);
    function Finish (V : Real) return Real_Result
