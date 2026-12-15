@@ -193,8 +193,8 @@ UNSAFE_LINES = (
 SIMD_MODULE = (
     '#[cfg(feature="simd")]'
     '#[cfg_attr(any(target_arch="x86_64",target_arch="aarch64"),'
-    'expect(unsafe_code,reason="SIMD kernels:std::arch intrinsics,'
-    'scalar kernels are the reference"))]'
+    'expect(unsafe_code,reason="SIMDkernels:std::archintrinsics,'
+    'scalarkernelsarethereference"))]'
     "modsimd;"
 )
 
@@ -209,9 +209,8 @@ def check_unsafe_policy(root: Path) -> list[str]:
     faults = []
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     lines = [line.strip() for line in lib.splitlines()]
-    for line in UNSAFE_LINES:
-        if line not in lines:
-            faults.append(f"check_lints: src/lib.rs: missing {line}")
+    missing = [line for line in UNSAFE_LINES if line not in lines]
+    faults.extend(f"check_lints: src/lib.rs: missing {line}" for line in missing)
     if any(re.fullmatch(r"#!\[(?:forbid|deny)\(unsafe_code\)\]", line) for line in lines):
         faults.append("check_lints: src/lib.rs: plain forbid or deny of unsafe_code is not allowed")
     if SIMD_MODULE not in compact(lib):
@@ -399,8 +398,8 @@ def self_test() -> list[str]:
                 ),
                 (
                     "src/lib.rs",
-                    lambda text: text.replace(
-                        '#[cfg(feature = "simd")]\n#[cfg_attr(any', "#[cfg_attr(any"
+                    lambda text: re.sub(
+                        r'#\[cfg\(feature = "simd"\)\]\n(#\[cfg_attr\(\s*any)', r"\1", text
                     ),
                 ),
                 (
