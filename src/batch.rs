@@ -1,4 +1,4 @@
-//! Scalar batch conversions; constants and input rules follow `spec/optical.yaml`.
+//! Scalar batch conversions; SI defining constants and input rules follow `spec/optical.yaml`.
 use crate::{Error, Float, absorption_coefficient, photon_energy_ev};
 use core::fmt;
 mod kernel;
