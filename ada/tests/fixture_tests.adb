@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Unchecked_Conversion, Interfaces;
 with Ricemath_Materials_Optical.Forms;
+with Ricemath_Materials_Optical.Polynomial;
 with Ricemath_Materials_Optical.Loader;
 with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
@@ -191,8 +192,9 @@ package body Fixture_Tests is
       Exotic,
       Gas_Derivatives,
       Retro_Derivatives,
-      Exotic_Derivatives);
-   subtype Function_Id is Positive range 1 .. 16;
+      Exotic_Derivatives, Polynomial, Formula4,
+      Polynomial_Derivatives, Formula4_Derivatives);
+   subtype Function_Id is Positive range 1 .. 20;
    function Function_Name (Id : Function_Id) return String
    is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
@@ -214,6 +216,7 @@ package body Fixture_Tests is
       package D is new Lib.Derived;
       package F is new Lib.Forms;
       package L is new Lib.Loader;
+      package P is new Lib.Polynomial;
       use type Lib.Error_Kind;
       use type Lib.Error;
       use type L.Table_Array;
@@ -227,6 +230,8 @@ package body Fixture_Tests is
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Coeff (A : Vector) return Lib.Coefficients
+      is ([for I in 1 .. 17 => A (I + 1)]);
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
          Terms : constant C.Term_Array :=
@@ -254,8 +259,13 @@ package body Fixture_Tests is
                 Pack (F.Gas_Derivatives (A (1), A (2), F.Term_Array (Terms))),
               when 15     =>
                 Pack (F.Retro_Derivatives (A (1), F.Four (A (2 .. 5)))),
-              when others =>
-                Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))));
+              when 16 =>
+                Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))),
+              when 17 => Pack (P.Polynomial (A (1), A (2), Terms)),
+              when 18 => Pack (P.Formula4 (A (1), Coeff (A))),
+              when 19 => P.Polynomial_Derivatives (A (1), A (2), Terms),
+              when others => P.Formula4_Derivatives (A (1), Coeff (A)));
+
       end Evaluate;
       function Decode (Args : String) return Vector;
       function Decode (Args : String) return Vector is
@@ -279,7 +289,7 @@ package body Fixture_Tests is
          return Replay.Outcome
       is
          A      : constant Vector := Decode (Args);
-         Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
+         Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then 3 else 1);
          R      : constant C.Triple_Result :=
            Evaluate ((if Use_Derivative then Id + 3 else Id), A);
          function Bad (I : Positive; Tail : Boolean) return Lib.Error
@@ -293,7 +303,7 @@ package body Fixture_Tests is
             for I in Result.Y'Range loop
                Result.Y (I) := Long_Float (R.Value (I));
             end loop;
-            if Id in 4 .. 6 | 14 .. 16 then
+            if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then
                Assert
                  (R.Value (1) = Evaluate (Id - 3, A).Value (1),
                   "derivative base bits");
@@ -328,9 +338,13 @@ package body Fixture_Tests is
             [18.0, 8.0, 10.0],
             [8.0, 3.0, 5.0],
             [8.0, 3.0, 5.0],
-            [8.0, 3.0, 5.0]];
+            [8.0, 3.0, 5.0], [19.0, 9.0, 10.0], [20.0, 8.0, 12.0],
+            [28.0, 13.0, 15.0], [38.0, 24.0, 14.0]];
       begin
          if Real'Digits = 6 then
+            Counts (18) := [20.0, 9.0, 11.0];
+            Counts (19) := [28.0, 14.0, 14.0];
+            Counts (20) := [38.0, 25.0, 13.0];
             Counts (4) := [31.0, 17.0, 14.0];
             Counts (10) := [18.0, 14.0, 4.0];
             Counts (13) := [18.0, 7.0, 11.0];
@@ -347,6 +361,8 @@ package body Fixture_Tests is
                    then "tests/data/cauchy_derivatives"
                    elsif Id in 14 .. 16
                    then "tests/data/forms_derivatives"
+                   elsif Id in 19 .. 20
+                   then "tests/data/polynomial_derivatives"
                    else "tests/fixtures/values")
                   & (if Real'Digits = 6 then "_f32" else "")
                   & ".tsv",
