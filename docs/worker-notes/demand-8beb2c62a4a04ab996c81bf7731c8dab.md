@@ -30,3 +30,4 @@ The full gate retry is progressing with all three environment issues addressed: 
 The full gate passed all Go cross builds and the standalone module check. It has reached Ada formatting and proof checks; gnatcheck remains an optional skipped tool.
 - 2026-12-15T08:54:22Z launcher: no commit for 60 s; 1003 s elapsed. Files changed so far: ada/src/ricemath_materials_optical-forms.ads, ada/src/ricemath_materials_optical-loader.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-8beb2c62a4a04ab996c81bf7731c8dab.md, perl/MANIFEST, perl/lib/Math/RiceMath/MaterialsOptical.pm, perl/t/22-pod.t.
 The full gate passed Ada build, formatting, proof checks and all 20 AUnit tests, followed by C and WebAssembly checks. Python binding checks are now running.
+Python, Perl, MATLAB generation, MEX checks and Octave tests have completed in the full gate. Excel type, lint and format checks are running; the Ada tests remain green.
