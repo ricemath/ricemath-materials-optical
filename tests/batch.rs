@@ -1,10 +1,8 @@
-//! Batch fixture replays and lane isolation (routes O, X and P).
 mod common;
 use ricemath_materials_optical::{
     BatchError, Error, Float, absorption_coefficient, absorption_coefficient_batch, batch_kernel,
     photon_energy_ev, photon_energy_ev_batch,
 };
-
 fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
     // Widening f32 is exact and preserves signed zero; successful scalar values are finite.
     let bits = |x: T| x.to_f64().to_bits();
