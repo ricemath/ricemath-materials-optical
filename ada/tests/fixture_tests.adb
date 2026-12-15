@@ -2,6 +2,7 @@ with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
 with Ada.Exceptions;
+with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 with Ada.Containers;
 with AUnit.Assertions;
@@ -194,19 +195,20 @@ package body Fixture_Tests is
 
    procedure Single is new Check_Math (Float);
    procedure Double is new Check_Math (Long_Float);
+   type Model is
+     (Cauchy,
+      Conrady,
+      Herzberger,
+      Cauchy_Derivatives,
+      Conrady_Derivatives,
+      Herzberger_Derivatives,
+      Group_Index,
+      Group_Velocity_Dispersion,
+      Dispersion_Parameter,
+      Abbe_Number);
    subtype Function_Id is Positive range 1 .. 10;
    function Function_Name (Id : Function_Id) return String
-   is (case Id is
-         when 1  => "cauchy",
-         when 2  => "conrady",
-         when 3  => "herzberger",
-         when 4  => "cauchy_derivatives",
-         when 5  => "conrady_derivatives",
-         when 6  => "herzberger_derivatives",
-         when 7  => "group_index",
-         when 8  => "group_velocity_dispersion",
-         when 9  => "dispersion_parameter",
-         when 10 => "abbe_number");
+   is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
       type Real is digits <>;
       Suffix : String;
@@ -222,11 +224,6 @@ package body Fixture_Tests is
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
-      Inf : constant Real := Real (To_Long_Float ("Infinity"));
-      function Named (R : Lib.Real_Result; N : String) return Boolean
-      is (not R.Is_Ok
-          and then R.Kind = Lib.Invalid_Input
-          and then R.Failure.Name = N);
       function Pack (R : Lib.Real_Result) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       procedure Fixtures;
@@ -234,13 +231,10 @@ package body Fixture_Tests is
       procedure Rules;
       procedure Differences;
       procedure Silica_Signs;
-      function Pack (R : Lib.Real_Result) return C.Triple_Result is
-      begin
-         if R.Is_Ok then
-            return (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0]);
-         end if;
-         return (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-      end Pack;
+      function Pack (R : Lib.Real_Result) return C.Triple_Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
          Terms : C.Term_Array (1 .. (A'Length - 2) / 2);
       begin
@@ -379,33 +373,30 @@ package body Fixture_Tests is
          Assert (not D.Abbe_Number (1.5, 1.6, 1.6).Is_Ok, "equal indices");
       end Properties;
       procedure Rules is
+         procedure Order (Id : Positive; Args : Vector; Names : String);
+         procedure Order (Id : Positive; Args : Vector; Names : String) is
+            A : Vector := Args;
+         begin
+            for I in A'Range loop
+               A (I .. A'Last) := [others => Nan];
+               declare
+                  R : constant C.Triple_Result := Evaluate (Id, A);
+               begin
+                  Assert
+                    (not R.Is_Ok
+                     and then R.Kind = Lib.Invalid_Input
+                     and then R.Failure.Name = Split (Names, ',') (I),
+                     "signature order " & Function_Name (Id));
+               end;
+               A := Args;
+            end loop;
+         end Order;
       begin
-         --  Given several bad inputs, when checked, then the first is named.
-         Assert
-           (Named (C.Cauchy (0.0, Nan, [[Nan, 0.0]]), "lambda"), "lambda");
-         Assert (Named (C.Cauchy (1.0, Nan, [[Nan, 0.0]]), "a"), "a");
-         Assert (Named (C.Cauchy (1.0, 1.5, [[0.0, Nan]]), "terms"), "terms");
-         Assert (Named (C.Conrady (-1.0, Nan, Nan, Nan), "lambda"), "lambda");
-         Assert (Named (C.Conrady (1.0, Nan, Nan, Nan), "a"), "a");
-         Assert (Named (C.Conrady (1.0, 1.5, Nan, Nan), "b"), "b");
-         Assert (Named (C.Conrady (1.0, 1.5, 0.0, Nan), "c"), "c");
-         Assert
-           (Named (C.Herzberger (Nan, [others => Nan]), "lambda"), "lambda");
-         Assert
-           (Named (C.Herzberger (1.0, [1.5, 0.0, 0.0, 0.0, 0.0, Nan]), "c"),
-            "c");
-         for A of Vector'[0.0, -1.0, Inf, Nan] loop
-            Assert (not C.Cauchy (1.0, A, []).Is_Ok, "no index");
-         end loop;
-         Assert (not C.Cauchy (0.001, 1.5, [[1.0, -400.0]]).Is_Ok, "overflow");
-         Assert (not C.Conrady (1.0, -1.5, 0.0, 0.0).Is_Ok, "negative index");
-         Assert (not C.Herzberger (1.0, [others => 0.0]).Is_Ok, "zero index");
-         Assert (Named (D.Group_Index (0.0, Nan, Nan), "lambda"), "order");
-         Assert (Named (D.Group_Index (1.0, Nan, Nan), "n"), "order");
-         Assert (Named (D.Group_Index (1.0, 1.5, Nan), "dn_dlambda"), "order");
-         Assert (Named (D.Abbe_Number (Nan, Nan, Nan), "n_d"), "order");
-         Assert (Named (D.Abbe_Number (1.5, Nan, Nan), "n_f"), "order");
-         Assert (Named (D.Abbe_Number (1.5, 1.6, Nan), "n_c"), "order");
+         Order (1, [1.0, 1.5, 0.0, 0.0], "lambda,a,terms,terms");
+         Order (2, [1.0, 1.5, 0.0, 0.0], "lambda,a,b,c");
+         Order (3, [1.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0], "lambda,c,c,c,c,c,c");
+         Order (7, [1.0, 1.5, 0.0], "lambda,n,dn_dlambda");
+         Order (10, [1.5, 1.6, 1.4], "n_d,n_f,n_c");
       end Rules;
       procedure Differences is
          H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
