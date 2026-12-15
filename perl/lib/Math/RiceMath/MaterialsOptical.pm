@@ -271,8 +271,35 @@ sub _make_sub {
     my ( $name, $list, $out, $f32 ) = @_;
     my @args  = split q{ }, $list;
     my $cname = 'rm_materialsoptical_' . $name . ( $f32 ? '_f32' : q{} );
-    my @types = map { _arg_typ
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5671 bytes)
+    my @types = map { _arg_type( $_, $f32 ) } @args;
+    my $result
+        = $out =~ /\A(?:complex|formula|material)\z/smx
+        ? record_type( ucfirst($out) . ( $f32 && $out ne 'material' ? '_f32' : q{} ) )
+        : 'opaque';
+    my $call;
+    return sub {
+        my @in = @_;
+        croak "$name: expected " . scalar(@args) . ' arguments' if @in != @args;
+        $call
+            ||= ffi()->function( $cname => [ @types, $result, record_type('Detail') ] => 'sint32' );
+        my $ctx = { bufs => [] };
+        my @c   = map { _marshal( $ctx, $f32, $args[$_], $in[$_] ) } 0 .. $#args;
+        push @c, _out_args( $ctx, $f32, $out );
+        my $detail = Math::RiceMath::MaterialsOptical::FFI::Detail->new;
+        my $code   = $call->call( @c, $detail );
+        throw_detail( $code, $detail ) if $code;
+        return _result( $ctx, $f32, $out );
+    };
+}
+for my $row (@TABLE) {
+    for my $f32 ( 0, 1 ) {
+        my $full = __PACKAGE__ . q{::} . $row->[0] . ( $f32 ? '_f32' : q{} );
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subs are made from the one table
+        no strict 'refs';
+        *{$full} = _make_sub( @{$row}, $f32 );
+    }
+}
+1;
 __END__
 
 =head1 NAME
