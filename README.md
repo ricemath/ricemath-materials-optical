@@ -1324,74 +1324,33 @@ The index of a record selects the record before the evaluation. The wavelength m
 
 ### Batch functions
 
-The batch functions are in the Rust library only. They allocate nothing and accept `f32` or `f64`.
-Each output lane has type `Result<T, Error>` and has the same bits or error as its scalar call.
-All slices must have equal lengths. A `BatchError::LengthMismatch` writes nothing.
-Each stack chunk holds at most 64 lanes.
+The batch functions are in the Rust library only. They accept `f32` or `f64` and allocate nothing.
+Each output lane stores the bits or error of its scalar call. Stack chunks hold at most 64 lanes.
+All slices must have equal lengths. `BatchError::LengthMismatch { name, expected, actual }` writes nothing.
 See the [batch specification](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/batch.yaml).
 
 ### `absorption_coefficient_batch`
 
-- **In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
+**In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
 
-- **Call:** `absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
-
-- **Inputs:** All slices have the same length.
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| k | &[T] | none | Extinction coefficients | Finite and nonnegative |
-| lambda | &[T] | Wavelength unit | Wavelengths | Finite and positive |
-| out | &mut [Result<T, Error>] | Inverse wavelength unit | Lane results | Same length as k |
-
-- **Result:** `Ok(())` after each lane is stored. Each lane holds a scalar value or error.
-
-- **Errors:** `BatchError::LengthMismatch` names the mismatched slice and writes nothing. Lane errors are scalar `Error::InvalidInput` or `Error::NoValue`.
-
-- **Example:** Supply k = [0.0] and lambda = [1.0]; the output lane is Ok(0.0).
-
-- **Method:** Calls absorption_coefficient for each lane, with the same operation order.
+Call `absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+Use finite, nonnegative `k` and finite, positive `lambda`. Output units are inverse wavelength units.
+For example, `k = [0.0]` and `lambda = [1.0]` give `[Ok(0.0)]`. Length checks test `lambda` before `out`.
 
 ### `photon_energy_ev_batch`
 
-- **In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
+**In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
 
-- **Call:** `photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
-
-- **Inputs:** All slices have the same length.
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| lambda_um | &[T] | um | Vacuum wavelengths | Finite and positive |
-| out | &mut [Result<T, Error>] | eV | Lane results | Same length as lambda_um |
-
-- **Result:** `Ok(())` after each lane is stored. Each lane holds a scalar value or error.
-
-- **Errors:** `BatchError::LengthMismatch` names the mismatched slice and writes nothing. Lane errors are scalar `Error::InvalidInput` or `Error::NoValue`.
-
-- **Example:** Supply lambda_um = [1.0, -1.0]; the first lane succeeds and the second lane has InvalidInput.
-
-- **Method:** Calls photon_energy_ev for each lane, with the same operation order.
+Call `photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+Use finite, positive vacuum wavelengths in um. Outputs are in eV.
+For example, `[1.0, -1.0]` gives one value and one `InvalidInput` error.
+Both batch calls return `Ok(())` after storing every lane, including scalar `InvalidInput` or `NoValue` errors.
 
 ### `batch_kernel`
 
-- **In plain words:** Tells you which implementation runs the batch functions.
+**In plain words:** Tells you which implementation runs the batch functions.
 
-- **Call:** `batch_kernel() -> &'static str`
-
-- **Inputs:** None.
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| none | none | none | No inputs | none |
-
-- **Result:** The string `"scalar"`.
-
-- **Errors:** None.
-
-- **Example:** The call batch_kernel() returns the text scalar.
-
-- **Method:** Returns a constant string.
+Call `batch_kernel() -> &'static str`. It takes no inputs and always returns `"scalar"`, with no errors.
 
 
 ## Errors

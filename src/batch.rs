@@ -68,7 +68,10 @@ pub fn absorption_coefficient_batch<T: Float>(
 ) -> Result<(), BatchError> {
     length("lambda", k.len(), lambda.len())?;
     length("out", k.len(), out.len())?;
-    kernel::binary(k, lambda, out, crate::absorption_coefficient);
+    kernel::run(
+        k.iter().zip(lambda).map(|(&k, &l)| crate::absorption_coefficient(k, l)),
+        out,
+    );
     Ok(())
 }
 
@@ -94,7 +97,7 @@ pub fn photon_energy_ev_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     length("out", lambda_um.len(), out.len())?;
-    kernel::unary(lambda_um, out, crate::photon_energy_ev);
+    kernel::run(lambda_um.iter().map(|&l| crate::photon_energy_ev(l)), out);
     Ok(())
 }
 
