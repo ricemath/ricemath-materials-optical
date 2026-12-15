@@ -88,3 +88,73 @@ fn batch_contract() {
     suite::<f64>();
     suite::<f32>();
 }
+
+// Given mixed values across chunk boundaries, when batched, then each output keeps its lane.
+#[test]
+fn mixed_lanes_keep_scalar_bits() {
+    for count in [0, 1, 63, 64, 65, 200] {
+        let input: Vec<_> = (0..count).map(|i| f64::from(i) + 0.5).collect();
+        let k: Vec<_> = input.iter().map(|x| x - 0.5).collect();
+        let mut out = vec![Ok(0.0); input.len()];
+        photon_energy_ev_batch(&input, &mut out).unwrap();
+        for (&x, &result) in input.iter().zip(&out) {
+            same(result, photon_energy_ev(x));
+        }
+        absorption_coefficient_batch(&k, &input, &mut out).unwrap();
+        for ((&k, &x), &result) in k.iter().zip(&input).zip(&out) {
+            same(result, absorption_coefficient(k, x));
+        }
+    }
+}
+
+// Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
+#[test]
+fn spec_checker_requires_explicit_scalar_rows() {
+    use std::{fs, path::Path, process::Command};
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let scratch = root.join(format!("target/batch-spec-check-{}", std::process::id()));
+    for dir in ["tools", "src", "spec", "tests/fixtures"] {
+        fs::create_dir_all(scratch.join(dir)).unwrap();
+        for entry in fs::read_dir(root.join(dir)).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_file() {
+                fs::copy(&path, scratch.join(dir).join(path.file_name().unwrap())).unwrap();
+            }
+        }
+    }
+    fs::copy(root.join("tests/batch.rs"), scratch.join("tests/batch.rs")).unwrap();
+    // Each implemented spec needs its named test file, but the checker does not run them.
+    for entry in fs::read_dir(root.join("tests")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "rs") {
+            fs::copy(&path, scratch.join("tests").join(path.file_name().unwrap())).unwrap();
+        }
+    }
+    let check = || {
+        Command::new("python3")
+            .arg("-I")
+            .arg(scratch.join("tools/check_specs.py"))
+            .output()
+            .unwrap()
+    };
+    let result = check();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    let spec = scratch.join("spec/batch.yaml");
+    let original = fs::read_to_string(&spec).unwrap();
+    fs::write(&spec, original.replace("photon_energy_ev_batch", "unknown_batch")).unwrap();
+    let result = check();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("unknown_batch has no rows"));
+    fs::write(&spec, original).unwrap();
+    let fixture = scratch.join("tests/fixtures/values.tsv");
+    let rows = fs::read_to_string(&fixture).unwrap();
+    for scalar in ["absorption_coefficient", "photon_energy_ev"] {
+        let remaining = rows.lines().filter(|line| !line.starts_with(&format!("{scalar}\t")))
+            .collect::<Vec<_>>().join("\n");
+        fs::write(&fixture, remaining).unwrap();
+        let result = check();
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains(scalar));
+    }
+    fs::write(fixture, rows).unwrap();
+}
