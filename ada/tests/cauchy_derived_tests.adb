@@ -94,6 +94,9 @@ package body Cauchy_Derived_Tests is
          A    : constant Vector :=
            [for Item of Args => Real (Fixture_Reader.To_Long_Float (Item))];
       begin
+         for I in A'Range loop
+            A (I) := Real (To_Long_Float (Args (I)));
+         end loop;
          declare
             R   : constant C.Triple_Result := Evaluate (Id, A);
             Msg : constant String := Function_Name (Id) & ": " & Row (2);
