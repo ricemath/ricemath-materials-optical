@@ -80,7 +80,13 @@ package body Tabulated_Tests is
                S := S + T (1) * (Lambda * Lambda) / D;
             end;
          end loop;
-         return (True, Lib.No_Value, 0, 0, Ada.Numerics.Long_Elementary_Functions.Sqrt (Long_Float'Max (S, 0.0)));
+         return
+           (True,
+            Lib.No_Value,
+            0,
+            0,
+            Ada.Numerics.Long_Elementary_Functions.Sqrt
+              (Long_Float'Max (S, 0.0)));
       end Eval;
       package Cat is new Lib.Catalog (F64, Eval);
       function Pack (R : Lib.Complex_Result) return Replay.Outcome
