@@ -1,3 +1,0 @@
-MATOPT-SIMD-4: benchmark program, measured docs/benchmarks.md, README simd lines
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
