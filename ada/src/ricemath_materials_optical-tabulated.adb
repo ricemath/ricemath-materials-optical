@@ -83,11 +83,11 @@ package body Ricemath_Materials_Optical.Tabulated is
    function Kk_Node (Energy, X, Loss, Slope : Real) return Real
    is (Log_Term ((Loss + Slope * (Energy - X)) * Half, X - Energy)
        + Log_Term ((Loss - Slope * (X + Energy)) * Half, X + Energy));
-   function Kk_Eps1
-     (Energy, Eps_Inf : Real; Table : Table2) return Real_Result
+   function Kk_Eps1 (Energy, Eps_Inf : Real; Table : Table2) return Real_Result
    is
-      E : constant Real_Result := Check.Validate ("energy", Energy, Check.P);
-      F : constant Real_Result :=
+      E                          : constant Real_Result :=
+        Check.Validate ("energy", Energy, Check.P);
+      F                          : constant Real_Result :=
         Check.Validate ("eps_inf", Eps_Inf, Check.F);
       Sum, Previous, Slope, Edge : Real;
    begin

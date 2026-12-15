@@ -122,12 +122,10 @@ package body Tabulated_Tests is
       begin
          for I in Rows'Range loop
             for J in 1 .. 3 loop
-               Rows (I) (J) :=
-                 Real (To_Long_Float (A (1 + 3 * (I - 1) + J)));
+               Rows (I) (J) := Real (To_Long_Float (A (1 + 3 * (I - 1) + J)));
             end loop;
          end loop;
-         return
-           Pack (Tab.Interpolate_Nk (Real (To_Long_Float (A (1))), Rows));
+         return Pack (Tab.Interpolate_Nk (Real (To_Long_Float (A (1))), Rows));
       end Compute_Interpolate;
       function Compute_Index (Args : String) return Replay.Outcome;
       function Compute_Index (Args : String) return Replay.Outcome is
@@ -141,8 +139,7 @@ package body Tabulated_Tests is
       procedure Unit_Tests;
       procedure Unit_Tests is
          use type Lib.Material_Access;
-         Table : constant Tab.Table3 :=
-           [[1.0, 1.5, 0.25], [2.0, 2.5, 0.75]];
+         Table : constant Tab.Table3 := [[1.0, 1.5, 0.25], [2.0, 2.5, 0.75]];
          Loss  : constant Tab.Table2 := [[1.0, 0.0], [2.0, 1.0], [3.0, 0.0]];
          Z     : constant Lib.Complex_Result :=
            Tab.Interpolate_Nk (1.5, Table);
@@ -152,36 +149,49 @@ package body Tabulated_Tests is
       begin
          --  Given a two row table, when lambda is a midpoint, a node or the
          --  last wavelength, then the values are exact.
-         Assert (Z.Is_Ok and then Z.Value.Re = 2.0 and then Z.Value.Im = 0.5,
-                 "midpoint");
+         Assert
+           (Z.Is_Ok and then Z.Value.Re = 2.0 and then Z.Value.Im = 0.5,
+            "midpoint");
          Assert (Node.Is_Ok and then Node.Value.Re = 2.5, "last row");
          Assert (Tab.Interpolate_Nk (1.0, Table).Value.Im = 0.25, "node");
          --  Given broken input, when interpolated, then the first rule names.
-         Assert (Tab.Interpolate_Nk (3.0, Table).Failure.Name = "lambda",
-                 "outside");
-         Assert (Tab.Interpolate_Nk (1.5, Table (1 .. 1)).Failure.Name
-                 = "table", "one row");
-         Assert (Tab.Interpolate_Nk (-1.0, Table).Failure.Name = "lambda",
-                 "lambda first");
+         Assert
+           (Tab.Interpolate_Nk (3.0, Table).Failure.Name = "lambda",
+            "outside");
+         Assert
+           (Tab.Interpolate_Nk (1.5, Table (1 .. 1)).Failure.Name = "table",
+            "one row");
+         Assert
+           (Tab.Interpolate_Nk (-1.0, Table).Failure.Name = "lambda",
+            "lambda first");
          --  Given a loss table, when the energy is off the table, then
          --  eps1 exceeds eps_inf; at a lossy endpoint there is no value.
          Assert (K.Is_Ok and then K.Value > 1.0, "kk eps1");
-         Assert (Tab.Kk_Eps1 (1.0, 1.0, [[1.0, 1.0], [2.0, 0.0]]).Kind
-                 = Lib.No_Value, "endpoint");
-         Assert (Tab.Kk_Eps1 (1.5, 2.5, [[1.0, 0.0], [2.0, 0.0]]).Value
-                 = 2.5, "zero loss");
-         Assert (Tab.Kk_Eps1 (0.0, 1.0, Loss).Failure.Name = "energy",
-                 "energy");
-         Assert (Tab.Kk_Eps1 (1.5, 1.0, Loss (1 .. 1)).Failure.Name
-                 = "table", "kk rows");
+         Assert
+           (Tab.Kk_Eps1 (1.0, 1.0, [[1.0, 1.0], [2.0, 0.0]]).Kind
+            = Lib.No_Value,
+            "endpoint");
+         Assert
+           (Tab.Kk_Eps1 (1.5, 2.5, [[1.0, 0.0], [2.0, 0.0]]).Value = 2.5,
+            "zero loss");
+         Assert
+           (Tab.Kk_Eps1 (0.0, 1.0, Loss).Failure.Name = "energy", "energy");
+         Assert
+           (Tab.Kk_Eps1 (1.5, 1.0, Loss (1 .. 1)).Failure.Name = "table",
+            "kk rows");
          --  Given the records, when looked up, then index and name agree.
          Assert (Cat.Material_At (0) /= null, "first record");
          Assert (Cat.Material_At (13) = null, "past the end");
-         Assert (Cat.Find (Cat.Material_At (5).Name.all) = Cat.Material_At (5),
-                 "find");
+         Assert
+           (Cat.Find (Cat.Material_At (5).Name.all) = Cat.Material_At (5),
+            "find");
          Assert (Cat.Find ("Fused_Silica") = null, "case counts");
-         Assert (Cat.Refractive_Index (Cat.Material_At (0).all,
-                 Real'Last).Failure.Name = "lambda_um", "range");
+         Assert
+           (Cat.Refractive_Index (Cat.Material_At (0).all, Real'Last)
+              .Failure
+              .Name
+            = "lambda_um",
+            "range");
       end Unit_Tests;
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);

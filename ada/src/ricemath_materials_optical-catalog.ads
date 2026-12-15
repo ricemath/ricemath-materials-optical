@@ -2,9 +2,10 @@ generic
    --  The evaluator of the refractiveindex.info formulas, in f64: formula
    --  number, coefficients C1 .. Cn, lambda in um. Rust rounds once to Real.
    with package F64 is new Results (Long_Float);
-   with function Evaluate
-     (Formula : Natural; C : Coefficient_Vector; Lambda : Long_Float)
-      return F64.Result;
+   with
+     function Evaluate
+       (Formula : Natural; C : Coefficient_Vector; Lambda : Long_Float)
+        return F64.Result;
 package Ricemath_Materials_Optical.Catalog with
     SPARK_Mode => Off --  Range tests use floating comparisons.
 is

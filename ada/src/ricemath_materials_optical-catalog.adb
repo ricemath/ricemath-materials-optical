@@ -3,9 +3,7 @@ with Ricemath_Materials_Optical.Checks;
 package body Ricemath_Materials_Optical.Catalog is
    package Check is new Checks;
    function Material_At (Index : Natural) return Material_Access
-   is (if Index in Materials'Range
-       then Materials (Index)
-       else null);
+   is (if Index in Materials'Range then Materials (Index) else null);
    function Find (Name : String) return Material_Access is
    begin
       for Item of Materials loop
