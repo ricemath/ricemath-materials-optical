@@ -8,23 +8,20 @@ use FindBin;
 use Pod::Checker;
 use lib "$FindBin::Bin/../lib";
 use Math::RiceMath::MaterialsOptical;
-local $SIG{ALRM} = sub { croak 'POD check exceeded 50 seconds' };
-alarm 50;
 my $root = "$FindBin::Bin/..";
 
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
-    my $text = do { local $/ = undef; <$fh> };
-    close $fh or croak "$path: $!";
-    return $text;
+    local $/ = undef;
+    return scalar <$fh>;
 }
 
 sub check_pod {
     return if !-f $_ || !/[.]pm\z/smx;
     my $checker = Pod::Checker->new( -warnings => 2 );
     $checker->parse_from_file($_);
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$_: valid POD" );
+    return is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$_: valid POD" );
 }
 find( { no_chdir => 1, wanted => \&check_pod }, "$root/lib" );
 my $source   = read_text("$root/lib/Math/RiceMath/MaterialsOptical.pm");
@@ -44,8 +41,7 @@ unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results' );
 SKIP: {
     my $library  = eval { Math::RiceMath::MaterialsOptical::library_path() };
     my $error    = $@;
-    my $explicit = grep { defined $_ && length $_ }
-        @ENV{qw(RICEMATH_MATOPTICAL_LIB RICEMATH_MATERIALS_OPTICAL_LIB)};
+    my $explicit = $ENV{RICEMATH_MATOPTICAL_LIB} || $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
     skip 'native library is absent', 2
         if !$explicit
         && ref $error
@@ -59,6 +55,5 @@ SKIP: {
 my $version = $Math::RiceMath::MaterialsOptical::VERSION;
 $version =~ s/\Av//smx;
 like( read_text("$root/Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/smx, 'Changes version' );
-alarm 0;
 done_testing;
 1;

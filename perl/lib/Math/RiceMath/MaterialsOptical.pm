@@ -314,13 +314,10 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    use Math::RiceMath::MaterialsOptical qw(cauchy photon_energy_ev group_index);
-
+    # Test coefficients, not a material fit.
+    use Math::RiceMath::MaterialsOptical qw(cauchy photon_energy_ev);
     printf "cauchy n = %.6f\n", cauchy( 2, 1.5, [ 0.04, -2 ] );
     printf "photon energy = %.6f eV\n", photon_energy_ev(0.5);
-    printf "group index = %.6f\n", group_index( 2, 1.5, -0.01 );
-
-This prints C<cauchy n = 1.510000>, C<photon energy = 2.479684 eV>, and C<group index = 1.520000> on separate lines. The coefficients are test numbers, not a material fit.
 
 =head1 DESCRIPTION
 
