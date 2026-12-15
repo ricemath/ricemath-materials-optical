@@ -5,3 +5,18 @@ I will record failures and the remaining work here as I proceed.
 The inherited batch contract passes in 0.04 s; the gate has passed fixture/spec/page checks. Added mixed-lane ordering and checker mapping regressions before refining the mapping.
 The new checker regression exposed missing supplemental test-data copies in its sandbox; I added them and placed the checker test with repository-only document tests so packaged batch tests stay self-contained. Mixed lanes now run for f32 and f64.
 Focused batch and document tests now pass (30 tests); clippy and the spec/lint checkers pass. Restarting the full gate after the sandbox-copy correction.
+Commit rationale for the launcher (git writes are prohibited in this checkout):
+Choose `absorption_coefficient` for fixed products and division over spectra, and `photon_energy_ev` for fixed division over wavelength grids. These cover two-input and one-input slices. No speed claim is made. `Complex` helpers are value operations rather than spectrum models. The selector reports `scalar`; no CPU-specific kernel or feature is added.
+
+| Candidates left out | Reason |
+|---|---|
+| `wavelength_um`, `wavenumber_per_cm`, `wavelength_from_wavenumber_um`, `frequency_thz`, `wavelength_from_frequency_um`, `extinction_coefficient` | Qualify, but duplicate the chosen division or absorption kernel shapes. |
+| `group_index` | Its scalar definition requires fused multiply-add; it cannot meet a no-FMA kernel rule. |
+| `sellmeier`, `sellmeier2`, `sellmeier_derivatives`, `gas`, `gas_derivatives` | Term loops, zero-term branches, and scalar fused operations need more kernel work. |
+| `group_velocity_dispersion`, `dispersion_parameter`, `abbe_number`, `herzberger`, `herzberger_derivatives`, `retro`, `retro_derivatives`, `exotic`, `exotic_derivatives` | Arithmetic candidates deferred to keep this API small; fitted coefficients and derivatives need more API shapes. |
+| `refractive_index`, `evaluate`, `cauchy`, `cauchy_derivatives`, `conrady`, `conrady_derivatives`, `polynomial`, `polynomial_derivatives`, `formula4`, `formula4_derivatives` | Power evaluations dominate; dispatch also varies the model control flow. |
+| `permittivity_from_nk`, `nk_from_permittivity`, `drude`, `lorentz`, `drude_lorentz` | Complex output adds another layout. The inverse uses hypot and a sign branch; oscillators add division branches and slice inputs. |
+| `brendel_bormann`, `kk_eps1`, `tauc_lorentz` | Special functions dominate: iterative evaluation, logarithmic table integration, and logarithms with arctangents, respectively. |
+| `interpolate_nk`, `parse_formula`, `parse_tabulated`, `material`, `find` | Parsing, lookup or search, with early stopping for interpolation, rather than arithmetic lanes. |
+
+The restarted gate has passed formatting, clippy, fixture hashes, specs, user pages and language lint checks; waiting for the full language test matrix.
