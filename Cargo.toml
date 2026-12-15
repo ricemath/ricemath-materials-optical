@@ -21,6 +21,11 @@ publish = false
 [lib]
 name = "ricemath_materials_optical"
 
+# Plain `main` program without a dependency; it prints a Markdown table.
+[[bench]]
+name = "batch"
+harness = false
+
 [features]
 default = ["std"]
 std = []

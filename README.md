@@ -1326,6 +1326,16 @@ The index of a record selects the record before the evaluation. The wavelength m
 
 The batch functions are in the Rust library only. They accept `f32` or `f64`, allocate nothing, and use stack chunks of at most 64 lanes. Each lane has the same bits or error as its scalar call. See the [batch specification](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/batch.yaml).
 
+#### The feature `simd`
+
+The feature `simd` is off by default. To turn it on, add it to your dependency:
+
+```toml
+ricemath-materials-optical = { version = "0.1", features = ["simd"] }
+```
+
+It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the two batch functions. The crate then contains `unsafe` code. Without the feature, the crate forbids `unsafe` code. The kernel is chosen at run time. Results do not change: each lane has the same bits as the scalar function. The measured speed is in [docs/benchmarks.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/benchmarks.md).
+
 ### `absorption_coefficient_batch`
 
 - **In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
@@ -1372,7 +1382,7 @@ The batch functions are in the Rust library only. They accept `f32` or `f64`, al
 |---|---|---|---|---|
 | none | none | none | No inputs | none |
 
-- **Result:** The string `"scalar"`.
+- **Result:** The string `"scalar"`. With the feature `simd` it can also be `"avx2"` or `"neon"`.
 - **Errors:** None.
 - **Example:** batch_kernel() returns scalar.
 - **Method:** Returns a constant string.
