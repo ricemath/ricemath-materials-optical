@@ -408,6 +408,10 @@ package body Fixture_Tests is
                   .Is_Ok,
             "derivative overflow");
       end Properties;
+      procedure Must (Condition : Boolean) is
+      begin
+         Assert (Condition, "loader contract");
+      end Must;
       function Error_Text (E : Lib.Error) return String
       is (if E.Kind = Lib.Invalid_Input
           then "InvalidInput:" & E.Name
@@ -421,9 +425,7 @@ package body Fixture_Tests is
          R : constant L.Formula_Result := L.Parse_Formula (Text);
       begin
          if V (3) /= "-" then
-            Assert
-              (not R.Is_Ok and then Error_Text (R.Failure) = V (3),
-               "formula error");
+            Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
          else
             declare
                Parts  : constant Field_Vectors.Vector := Split (V (4), '|');
@@ -432,23 +434,18 @@ package body Fixture_Tests is
                Coeffs : constant Field_Vectors.Vector :=
                  Split (Parts (4), ',');
             begin
-               Assert
+               Must
                  (R.Is_Ok
                   and then R.Value.Formula = Natural'Value (Parts (1))
-                  and then R.Value.Count = Natural'Value (Parts (2)),
-                  "formula metadata");
-               Assert
+                  and then R.Value.Count = Natural'Value (Parts (2)));
+               Must
                  (Text (R.Value.References.First .. R.Value.References.Last)
-                  = Parts (5),
-                  "borrowed text");
+                  = Parts (5));
                for I in 1 .. 2 loop
-                  Assert
-                    (Same (R.Value.Range_Um (I), Limits (I)), "range bits");
+                  Must (Same (R.Value.Range_Um (I), Limits (I)));
                end loop;
                for I in 1 .. 17 loop
-                  Assert
-                    (Same (R.Value.Coefficients (I), Coeffs (I)),
-                     "coefficient bits");
+                  Must (Same (R.Value.Coefficients (I), Coeffs (I)));
                end loop;
             end;
          end if;
@@ -464,36 +461,27 @@ package body Fixture_Tests is
          R      : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
       begin
          if V (3) /= "-" then
-            Assert
-              (not R.Is_Ok and then Error_Text (R.Failure) = V (3),
-               "table error");
-            Assert
-              ((for all Row of Output => (for all X of Row => X = 9.0)),
-               "unchanged on error");
+            Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
+            Must ((for all Row of Output => (for all X of Row => X = 9.0)));
          else
             declare
                Parts  : constant Field_Vectors.Vector := Split (V (4), '|');
                Values : constant Field_Vectors.Vector :=
                  Split (Parts (2), ',');
             begin
-               Assert
-                 (R.Is_Ok and then R.Value = Natural'Value (Parts (1)),
-                  "row count");
-               Assert
+               Must (R.Is_Ok and then R.Value = Natural'Value (Parts (1)));
+               Must
                  (L.Parse_Tabulated (Text, Output (3 .. R.Value + 2)).Value
-                  = R.Value,
-                  "exact capacity");
-               Assert
+                  = R.Value);
+               Must
                  (L.Parse_Tabulated (Text, Output (3 .. R.Value + 1))
                     .Failure
                     .Name
-                  = "out",
-                  "short capacity");
+                  = "out");
                for I in 1 .. R.Value loop
                   for J in 1 .. 3 loop
-                     Assert
-                       (Same (Output (I + 2) (J), Values (3 * (I - 1) + J)),
-                        "table bits");
+                     Must
+                       (Same (Output (I + 2) (J), Values (3 * (I - 1) + J)));
                   end loop;
                end loop;
             end;
@@ -525,26 +513,25 @@ package body Fixture_Tests is
                end if;
             end if;
          end loop;
-         Assert (Seen = 40, "all loader rows in both precisions");
-         Assert
+         Must (Seen = 40);
+         Must
            (R.Is_Ok
             and then R.Value.Formula = 5
             and then R.Value.Count = 2
             and then Replay.Same_Bits
-                       (Long_Float (R.Value.Coefficients (1)), -0.0),
-            "first keys");
-         Assert
+                       (Long_Float (R.Value.Coefficients (1)), -0.0));
+         Must
            (Text (R.Value.References.First .. R.Value.References.Last)
-            = "test",
-            "first references");
-         Assert
+            = "test");
+         Must
            (Count.Is_Ok
             and then Count.Value = 2
             and then Output
                      = L.Table_Array'
-                         [[-1.0, -2.0, 0.0], [0.0, 3.0, 0.0], [9.0, 9.0, 9.0]],
-            "first n table");
-         Assert
+                         [[-1.0, -2.0, 0.0],
+                          [0.0, 3.0, 0.0],
+                          [9.0, 9.0, 9.0]]);
+         Must
            (L.Parse_Tabulated
               (Unescape
                  ("DATA:\n- type: tabulated nk\n  data: |\n"
@@ -552,8 +539,7 @@ package body Fixture_Tests is
                Output (1 .. 1))
               .Failure
               .Name
-            = "text",
-            "text before capacity");
+            = "text");
       end Loader;
       procedure Silica_Signs;
       procedure Silica_Signs is
