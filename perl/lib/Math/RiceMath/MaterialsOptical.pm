@@ -271,35 +271,8 @@ sub _make_sub {
     my ( $name, $list, $out, $f32 ) = @_;
     my @args  = split q{ }, $list;
     my $cname = 'rm_materialsoptical_' . $name . ( $f32 ? '_f32' : q{} );
-    my @types = map { _arg_type( $_, $f32 ) } @args;
-    my $result
-        = $out =~ /\A(?:complex|formula|material)\z/smx
-        ? record_type( ucfirst($out) . ( $f32 && $out ne 'material' ? '_f32' : q{} ) )
-        : 'opaque';
-    my $call;
-    return sub {
-        my @in = @_;
-        croak "$name: expected " . scalar(@args) . ' arguments' if @in != @args;
-        $call
-            ||= ffi()->function( $cname => [ @types, $result, record_type('Detail') ] => 'sint32' );
-        my $ctx = { bufs => [] };
-        my @c   = map { _marshal( $ctx, $f32, $args[$_], $in[$_] ) } 0 .. $#args;
-        push @c, _out_args( $ctx, $f32, $out );
-        my $detail = Math::RiceMath::MaterialsOptical::FFI::Detail->new;
-        my $code   = $call->call( @c, $detail );
-        throw_detail( $code, $detail ) if $code;
-        return _result( $ctx, $f32, $out );
-    };
-}
-for my $row (@TABLE) {
-    for my $f32 ( 0, 1 ) {
-        my $full = __PACKAGE__ . q{::} . $row->[0] . ( $f32 ? '_f32' : q{} );
-        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subs are made from the one table
-        no strict 'refs';
-        *{$full} = _make_sub( @{$row}, $f32 );
-    }
-}
-1;
+    my @types = map { _arg_typ
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5671 bytes)
 __END__
 
 =head1 NAME
@@ -320,54 +293,27 @@ Version v0.1.1.
     printf "photon energy = %.6f eV\n", photon_energy_ev(0.5);
     printf "group index = %.6f\n", group_index( 2, 1.5, -0.01 );
 
-This prints C<cauchy n = 1.510000>, C<photon energy = 2.479684 eV>,
-and C<group index = 1.520000> on separate lines.
-The coefficients are test numbers, not a material fit.
+This prints C<cauchy n = 1.510000>, C<photon energy = 2.479684 eV>, and C<group index = 1.520000> on separate lines. The coefficients are test numbers, not a material fit.
 
 =head1 DESCRIPTION
 
-This library calculates how light bends, slows down and fades in materials.
-It provides refractive index models, permittivity models, dispersion,
-unit conversions, table interpolation and data readers.
-It includes 13 material records.
-It calls the verified Rust core through the C shared library
-C<ricemath-materials-optical-capi> with L<FFI::Platypus>.
-Get prebuilt binaries from
-L<https://github.com/ricemath/ricemath-materials-optical/releases>.
-Set C<RICEMATH_MATOPTICAL_LIB> to the full library path.
+This library calculates how light bends, slows down and fades in materials. It provides refractive index models, permittivity models, dispersion, unit conversions, table interpolation and data readers. It includes 13 material records. It calls the verified Rust core through the C shared library C<ricemath-materials-optical-capi> with L<FFI::Platypus>. Get prebuilt binaries from L<https://github.com/ricemath/ricemath-materials-optical/releases>. Set C<RICEMATH_MATOPTICAL_LIB> to the full library path.
 
 =head1 INSTALLATION
 
-Install the prebuilt C<ricemath-materials-optical-capi> shared library from
-L<https://github.com/ricemath/ricemath-materials-optical/releases>.
-Put it in a system library folder, or set C<RICEMATH_MATOPTICAL_LIB> to its full path.
-Then install the Perl distribution:
+Install the prebuilt C<ricemath-materials-optical-capi> shared library from L<https://github.com/ricemath/ricemath-materials-optical/releases>. Put it in a system library folder, or set C<RICEMATH_MATOPTICAL_LIB> to its full path. Then install the Perl distribution:
 
     cpanm Math::RiceMath::MaterialsOptical
 
-Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
-Tests also need C<Test2::V0>.
-The Perl distribution has no native code of its own.
-The module loads the C library at the first function call.
-The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted.
-C<RICEMATH_MATOPTICAL_LIB> takes precedence.
-A missing explicit path throws C<LibraryNotFound> without further search.
-Otherwise the loader checks optional Alien::RiceMath dynamic libraries,
-C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>,
-optional FFI::CheckLib, platform paths, standard library directories,
-and the checkout's C<target/release> directory, in that order.
-Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
-The optional discovery modules are not required dependencies.
+Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later. Tests also need C<Test2::V0>. The Perl distribution has no native code of its own. The module loads the C library at the first function call. The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted. C<RICEMATH_MATOPTICAL_LIB> takes precedence. A missing explicit path throws C<LibraryNotFound> without further search. Otherwise the loader checks optional Alien::RiceMath dynamic libraries, C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>, optional FFI::CheckLib, platform paths, standard library directories, and the checkout's C<target/release> directory, in that order. Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>. The optional discovery modules are not required dependencies.
 
 =head1 EXPORTS
 
-Nothing is exported by default.
-Select names from C<@EXPORT_OK> with an explicit import:
+Nothing is exported by default. Select names from C<@EXPORT_OK> with an explicit import:
 
     use Math::RiceMath::MaterialsOptical qw(sellmeier sellmeier_f32);
 
-Each function below and its C<_f32> form is in C<@EXPORT_OK>.
-You can also use the full package name without an import.
+Each function below and its C<_f32> form is in C<@EXPORT_OK>. You can also use the full package name without an import.
 
 =head1 FUNCTIONS
 
@@ -604,8 +550,8 @@ C<parse_formula_f32> is the single precision form of L</parse_formula>. Use the 
 =head2 parse_tabulated
 
 C<parse_tabulated>: Reads the text of a data file that holds a table of wavelength, C<n> and C<k>. Use it to load measured data for C<interpolate_nk>.
-Call: C<parse_tabulated( $text, $out )>. C<text> (String, UTF-8 text): the file text with rows of three numbers. none beyond the meaning. C<out> (Integer, rows): a space for the rows that you give. It must be large enough.
-Returns: Array reference of C<[wavelength, n, k]> rows. The number of rows that it wrote into C<out>. Each row is an array reference with the wavelength in um, C<n> and C<k>. The call gives no partial result when it throws. Errors: InvalidInput for a domain or text format error.
+Call: C<parse_tabulated( $text, $out )>. C<text> (String, UTF-8 text): the file text with rows of three numbers. C<out> (Integer, rows): a space for the rows that you give. It must be large enough.
+Returns: Array reference of C<[wavelength, n, k]> rows. Each row is an array reference with the wavelength in um, C<n> and C<k>. The call gives no partial result when it throws. Errors: InvalidInput for a domain or text format error.
 
     my $text = "DATA:\n  - type: tabulated nk\n    data: |\n      1.0 1.5 0.01\n      2.0 1.6 0.02\n"; my $rows = parse_tabulated( $text, 4 );
 
@@ -868,7 +814,7 @@ C<formula4_derivatives_f32> is the single precision form of L</formula4_derivati
 =head2 evaluate
 
 C<evaluate>: Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file.
-Call: C<evaluate( $formula, $coefficients, $lambda )>. C<formula> (Integer, none): the formula number, from 1 to 9. none beyond the meaning. C<coefficients> (Array reference (flat), formula units): the list C<C1>, C<C2> and so on. At most 17 numbers. Missing numbers count as 0. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0.
+Call: C<evaluate( $formula, $coefficients, $lambda )>. C<formula> (Integer, none): the formula number, from 1 to 9. C<coefficients> (Array reference (flat), formula units): the list C<C1>, C<C2> and so on. At most 17 numbers. Missing numbers count as 0. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0.
 Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue for a valid input with no finite result. The formula number is not 1 to 9; there are more than 17 coefficients; or the chosen formula fails for its own reasons.
 
     my $n = evaluate( 1, [ 0, 1.25, 1 ], 2 );
@@ -904,7 +850,7 @@ C<find_f32> is the single precision form of L</find>. Use the same call, domains
 =head2 refractive_index
 
 C<refractive_index>: Tells you the refractive index of a built-in material at one wavelength. Use it when you want a number for a known material and no setup.
-Call: C<refractive_index( $material, $lambda_um )>. C<material> (Material hash reference, um (range)): a record from C<find> or C<material>. none beyond the meaning. C<lambda_um> (Number, um): the wavelength, in micrometres (um). Finite and inside the range of the record.
+Call: C<refractive_index( $material, $lambda_um )>. C<material> (Material hash reference, um (range)): a record from C<find> or C<material>. C<lambda_um> (Number, um): the wavelength, in micrometres (um). Finite and inside the range of the record.
 Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue for a valid input with no finite result. The wavelength is not finite or is outside the range of the record; or the formula of the record fails.
 
     my $n = refractive_index( find('fused_silica'), 0.55 );

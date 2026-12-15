@@ -15,7 +15,7 @@ use Math::RiceMath::MaterialsOptical;
 local $SIG{ALRM} = sub { croak 'POD check exceeded 50 seconds' };
 alarm 50;
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
-my $lib  = File::Spec->catdir( $root, 'lib' );
+my $lib  = File::Spec->catdir( $root,         'lib' );
 
 sub read_text {
     my ($path) = @_;
@@ -50,9 +50,10 @@ $pod //= q{};
 
 # Given the main POD, when read, then CPAN sections and export notes are complete.
 my @required = (
-    'NAME',         'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION',
-    'EXPORTS',      'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',     'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE'
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE'
 );
 my @headings = $pod =~ m{^=head1[ ]([^\n]+)$}smxg;
 is( \@headings, \@required, 'all 13 standard sections in order' );
@@ -65,27 +66,27 @@ my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ])}smx;
 $synopsis //= q{};
 my @code = $synopsis =~ m{^[ \t]+([^\n]*\n)}smxg;
 my $code = join q{}, @code;
-like( $code, qr/use[ ]strict;/smx, 'SYNOPSIS enables strict' );
-like( $code, qr/use[ ]warnings;/smx, 'SYNOPSIS enables warnings' );
+like( $code, qr/use[ ]strict;/smx,                               'SYNOPSIS enables strict' );
+like( $code, qr/use[ ]warnings;/smx,                             'SYNOPSIS enables warnings' );
 like( $code, qr/use[ ]Math::RiceMath::MaterialsOptical[ ]qw/smx, 'SYNOPSIS imports functions' );
-my @calls = grep { $code =~ /\b\Q$_\E\s*\(/smx }
-    @Math::RiceMath::MaterialsOptical::EXPORT_OK;
+my @calls = grep { $code =~ /\b\Q$_\E\s*\(/smx } @Math::RiceMath::MaterialsOptical::EXPORT_OK;
 ok( @calls >= 2 && @calls <= 3, 'SYNOPSIS calls two or three public functions' );
 unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results, not a version' );
 
 # Given the extracted SYNOPSIS, when run, then it prints results and exits zero.
 SKIP: {
-    my $library = eval { Math::RiceMath::MaterialsOptical::library_path() };
-    my $error = $@;
+    my $library  = eval { Math::RiceMath::MaterialsOptical::library_path() };
+    my $error    = $@;
     my $explicit = $ENV{RICEMATH_MATOPTICAL_LIB} || $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
-    skip 'native library is absent on this machine', 2
-        if !$explicit && ref $error
+    skip 'native library is absent on this machine', 3
+        if !$explicit
+        && ref $error
         && $error->isa('Math::RiceMath::MaterialsOptical::Error::LibraryNotFound');
     croak $error if $error;
     ok( defined $library && -f $library, 'native library exists for SYNOPSIS' );
     my ( $script, $path ) = tempfile( 'materials-optical-pod-XXXXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$script} $code or croak "write SYNOPSIS: $!";
-    close $script or croak "close SYNOPSIS: $!";
+    close $script         or croak "close SYNOPSIS: $!";
     open my $child, '-|', $^X, '-I' . $lib, $path or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$child> };
     ok( close($child), 'SYNOPSIS exits zero' );

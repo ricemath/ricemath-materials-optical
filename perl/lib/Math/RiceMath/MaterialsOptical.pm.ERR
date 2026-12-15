@@ -1,0 +1,8 @@
+Perltidy version is 20260826
+
+perl/lib/Math/RiceMath/MaterialsOptical.pm: Begin Error Output Stream
+
+There is no previous '(' to match a ')' on line 139
+139: ); our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
+     ^
+980: To save a full .LOG file rerun with -g
