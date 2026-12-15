@@ -6,7 +6,6 @@ with Ada.Strings.Unbounded;
 with Ada.Containers;
 with AUnit.Assertions;
 with Fixture_Reader;
-with Replay;
 with Foundation_Tests;
 with Ricemath_Materials_Optical_Math;
 
