@@ -20,34 +20,30 @@ is
       when Constraint_Error =>
          return Check.Fail;
    end Group_Index;
-   function Group_Velocity_Dispersion
-     (Lambda, D2n_Dlambda2 : Real) return Real_Result is
+   function Dispersion (Lambda, D2n : Real; Gvd : Boolean) return Real_Result;
+   function Dispersion (Lambda, D2n : Real; Gvd : Boolean) return Real_Result
+   is
    begin
       if not Check.Positive (Lambda) then
          return Check.Invalid ("lambda", True);
-      elsif not Check.Math.Is_Finite (D2n_Dlambda2) then
+      elsif not Check.Math.Is_Finite (D2n) then
          return Check.Invalid ("d2n_dlambda2");
       end if;
       return
         Check.Finish
-          ((((Lambda * Lambda) * Lambda) * D2n_Dlambda2) * Real (K_Gvd));
+          (if Gvd
+           then (((Lambda * Lambda) * Lambda) * D2n) * Real (K_Gvd)
+           else -((Lambda * D2n) * Real (K_D)));
    exception
       when Constraint_Error =>
          return Check.Fail;
-   end Group_Velocity_Dispersion;
+   end Dispersion;
+   function Group_Velocity_Dispersion
+     (Lambda, D2n_Dlambda2 : Real) return Real_Result
+   is (Dispersion (Lambda, D2n_Dlambda2, True));
    function Dispersion_Parameter
-     (Lambda, D2n_Dlambda2 : Real) return Real_Result is
-   begin
-      if not Check.Positive (Lambda) then
-         return Check.Invalid ("lambda", True);
-      elsif not Check.Math.Is_Finite (D2n_Dlambda2) then
-         return Check.Invalid ("d2n_dlambda2");
-      end if;
-      return Check.Finish (-((Lambda * D2n_Dlambda2) * Real (K_D)));
-   exception
-      when Constraint_Error =>
-         return Check.Fail;
-   end Dispersion_Parameter;
+     (Lambda, D2n_Dlambda2 : Real) return Real_Result
+   is (Dispersion (Lambda, D2n_Dlambda2, False));
    function Abbe_Number (N_D, N_F, N_C : Real) return Real_Result is
       D : Real;
    begin

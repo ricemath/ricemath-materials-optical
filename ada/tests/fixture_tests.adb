@@ -72,6 +72,8 @@ package body Fixture_Tests is
       Assert (To_Long_Float ("-inf") < -Long_Float'Last, "-inf");
       Assert (To_Long_Float ("NaN") /= To_Long_Float ("NaN"), "NaN");
       Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
+      Assert (Split ("a,b,", ',') (2) = "b", "comma fields");
+      Assert (Split ("a,b,", ',') (3) = "", "empty comma field");
       Lines.Clear;
       Lines.Append ("# comment only");
       Reject (Lines, "fixture has no header");
