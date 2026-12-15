@@ -279,30 +279,34 @@ package body Fixture_Tests is
             declare
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
-                  A      : constant Vector :=
-                    [for Field of Split (Args, ',') =>
-                       Real (To_Long_Float (Field))];
-                  R      : constant C.Triple_Result := Evaluate (Id, A);
+                  A      : Vector (1 .. Natural (Split (Args, ',').Length));
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
                begin
-                  if R.Is_Ok then
-                     for I in Result.Y'Range loop
-                        Result.Y (I) := Long_Float (R.Value (I));
-                     end loop;
-                     if Id in 4 .. 6 then
-                        Assert
-                          (Replay.Same_Bits
-                             (Result.Y (1),
-                              Long_Float (Evaluate (Id - 3, A).Value (1))),
-                           "derivative base bits");
+                  for I in A'Range loop
+                     A (I) := Real (Number (Args, I));
+                  end loop;
+                  declare
+                     R : constant C.Triple_Result := Evaluate (Id, A);
+                  begin
+                     if R.Is_Ok then
+                        for I in Result.Y'Range loop
+                           Result.Y (I) := Long_Float (R.Value (I));
+                        end loop;
+                        if Id in 4 .. 6 then
+                           Assert
+                             (Replay.Same_Bits
+                                (Result.Y (1),
+                                 Long_Float (Evaluate (Id - 3, A).Value (1))),
+                              "derivative base bits");
+                        end if;
+                     else
+                        Result.Error :=
+                          Ada.Strings.Unbounded.To_Unbounded_String
+                            (if R.Kind = Lib.Invalid_Input
+                             then "InvalidInput:" & R.Failure.Name
+                             else "NoValue");
                      end if;
-                  else
-                     Result.Error :=
-                       Ada.Strings.Unbounded.To_Unbounded_String
-                         (if R.Kind = Lib.Invalid_Input
-                          then "InvalidInput:" & R.Failure.Name
-                          else "NoValue");
-                  end if;
+                  end;
                   return Result;
                end Compute;
                procedure Run is new Replay_Model (Real, Compute);
