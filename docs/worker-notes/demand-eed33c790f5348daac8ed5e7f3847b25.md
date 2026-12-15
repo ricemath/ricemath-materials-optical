@@ -3,3 +3,5 @@ Read the repository plan and existing replay helpers before changing code.
 Write replay tests first, preserve Rust input checks, and use Ada elementary functions.
 Run focused Ada checks and the full project gate; record any remaining scope here.
 Tests first: the Ada build failed because the optical package did not exist. Added the optical API and reusable scalar validation and complex-result checks; next format and run AUnit.
+Optical replay and inverse-property tests are written for both precisions. The focused AUnit build is running; remaining oscillator functions require a continuation under the 400-line cap.
+Continuation required: port drude, lorentz, drude_lorentz and tauc_lorentz, Smith division and Tauc integral helpers; replay values and tauc_lorentz data in both precisions and port oscillator property tests. All 22 AUnit tests pass.
