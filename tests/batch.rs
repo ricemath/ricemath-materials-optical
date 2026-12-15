@@ -5,27 +5,12 @@ use ricemath_materials_optical::{
     photon_energy_ev, photon_energy_ev_batch,
 };
 
-trait Bits: Float {
-    fn bits(self) -> u64;
+fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
+    // Widening f32 is exact and preserves signed zero; successful scalar values are finite.
+    let bits = |x: T| x.to_f64().to_bits();
+    assert_eq!(actual.map(bits), expected.map(bits));
 }
-impl Bits for f64 {
-    fn bits(self) -> u64 {
-        self.to_bits()
-    }
-}
-impl Bits for f32 {
-    fn bits(self) -> u64 {
-        u64::from(self.to_bits())
-    }
-}
-fn same<T: Bits>(actual: Result<T, Error>, expected: Result<T, Error>) {
-    match (actual, expected) {
-        (Ok(a), Ok(b)) => assert_eq!(a.bits(), b.bits()),
-        (Err(a), Err(b)) => assert_eq!(a, b),
-        other => panic!("different lane results: {other:?}"),
-    }
-}
-fn fixtures<T: Bits>() {
+fn fixtures<T: Float>() {
     for name in ["absorption_coefficient", "photon_energy_ev"] {
         let counts = common::replay::<T, _>(name, |a, _| {
             let mut result = Ok(T::ZERO);
@@ -50,7 +35,7 @@ fn fixtures<T: Bits>() {
         assert!(counts.0 > 0 && counts.1 > 0 && counts.2 > 0);
     }
 }
-fn isolated<T: Bits>() {
+fn isolated<T: Float>() {
     for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
         for lane in [0, 63, 64, 65, 199] {
             let mut input = [T::ONE; 200];
