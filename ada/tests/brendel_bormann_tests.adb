@@ -30,19 +30,8 @@ package body Brendel_Bormann_Tests is
    function Field (Row : Field_Vectors.Vector; Index : Positive) return String
    is (Row.Element (Index));
 
-   function Items (Text : String) return Field_Vectors.Vector is
-      Result : Field_Vectors.Vector;
-      Start  : Positive := Text'First;
-   begin
-      for I in Text'Range loop
-         if Text (I) = ',' then
-            Result.Append (Text (Start .. I - 1));
-            Start := I + 1;
-         end if;
-      end loop;
-      Result.Append (Text (Start .. Text'Last));
-      return Result;
-   end Items;
+   function Items (Text : String) return Field_Vectors.Vector
+   is (Split (Text, ','));
 
    generic
       type Real is digits <>;
@@ -144,30 +133,17 @@ package body Brendel_Bormann_Tests is
 
       procedure Passive_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Tab    : constant Table := Read (File);
-         C_Fn   : constant Natural := Column (Tab, "function");
-         C_Args : constant Natural := Column (Tab, "args");
-         C_Err  : constant Natural := Column (Tab, "error");
       begin
-         for R of Tab.Rows loop
-            if Field (R, C_Fn) = "brendel_bormann"
-              and then Field (R, C_Err) = "-"
+         for R of Read (File).Rows loop
+            if Field (R, 1) = "brendel_bormann" and then Field (R, 3) = "-"
             then
                declare
-                  A   : constant Field_Vectors.Vector :=
-                    Items (Field (R, C_Args));
-                  N   : Natural;
-                  Osc : constant BB.Oscillator_Array :=
-                    Layout (Field (R, C_Args), N);
-                  Res : constant Lib.Complex_Result :=
-                    BB.Evaluate
-                      (Real (To_Long_Float (A (1))),
-                       Real (To_Long_Float (A (2))),
-                       Real (To_Long_Float (A (3))),
-                       Real (To_Long_Float (A (4))),
-                       Osc);
+                  Res : constant Replay.Outcome := Compute (Field (R, 2));
                begin
-                  Assert (Res.Is_Ok and then Res.Value.Im >= 0.0, "passive");
+                  Assert
+                    (Ada.Strings.Unbounded.Length (Res.Error) = 0
+                     and then Res.Y (2) >= 0.0,
+                     "passive");
                end;
             end if;
          end loop;

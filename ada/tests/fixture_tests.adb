@@ -259,52 +259,50 @@ package body Fixture_Tests is
               when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
       procedure Fixtures is
-         Totals : constant array (Function_Id) of Positive :=
-           [20, 20, 21, 31, 23, 30, 15, 11, 11, 18];
-         Errors : constant array (Function_Id) of Positive :=
-           [10,
-            10,
-            11,
-            (if Real'Digits > 6 then 16 else 17),
-            11,
-            17,
-            10,
-            6,
-            6,
-            (if Real'Digits > 6 then 13 else 14)];
+         Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
+           [[20.0, 10.0, 10.0],
+            [20.0, 10.0, 10.0],
+            [21.0, 11.0, 10.0],
+            [31.0, 16.0, 15.0],
+            [23.0, 11.0, 12.0],
+            [30.0, 17.0, 13.0],
+            [15.0, 10.0, 5.0],
+            [11.0, 6.0, 5.0],
+            [11.0, 6.0, 5.0],
+            [18.0, 13.0, 5.0]];
       begin
+         if Real'Digits = 6 then
+            Counts (4) := [31.0, 17.0, 14.0];
+            Counts (10) := [18.0, 14.0, 4.0];
+         end if;
          for Id in Function_Id loop
             declare
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
-                  A      : Vector (1 .. Natural (Split (Args, ',').Length));
+                  A      : constant Vector :=
+                    [for Field of Split (Args, ',') =>
+                       Real (To_Long_Float (Field))];
+                  R      : constant C.Triple_Result := Evaluate (Id, A);
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
                begin
-                  for I in A'Range loop
-                     A (I) := Real (Number (Args, I));
-                  end loop;
-                  declare
-                     R : constant C.Triple_Result := Evaluate (Id, A);
-                  begin
-                     if R.Is_Ok then
-                        for I in Result.Y'Range loop
-                           Result.Y (I) := Long_Float (R.Value (I));
-                        end loop;
-                        if Id in 4 .. 6 then
-                           Assert
-                             (Replay.Same_Bits
-                                (Result.Y (1),
-                                 Long_Float (Evaluate (Id - 3, A).Value (1))),
-                              "derivative base bits");
-                        end if;
-                     else
-                        Result.Error :=
-                          Ada.Strings.Unbounded.To_Unbounded_String
-                            (if R.Kind = Lib.Invalid_Input
-                             then "InvalidInput:" & R.Failure.Name
-                             else "NoValue");
+                  if R.Is_Ok then
+                     for I in Result.Y'Range loop
+                        Result.Y (I) := Long_Float (R.Value (I));
+                     end loop;
+                     if Id in 4 .. 6 then
+                        Assert
+                          (Replay.Same_Bits
+                             (Result.Y (1),
+                              Long_Float (Evaluate (Id - 3, A).Value (1))),
+                           "derivative base bits");
                      end if;
-                  end;
+                  else
+                     Result.Error :=
+                       Ada.Strings.Unbounded.To_Unbounded_String
+                         (if R.Kind = Lib.Invalid_Input
+                          then "InvalidInput:" & R.Failure.Name
+                          else "NoValue");
+                  end if;
                   return Result;
                end Compute;
                procedure Run is new Replay_Model (Real, Compute);
@@ -316,9 +314,7 @@ package body Fixture_Tests is
                   & Suffix
                   & ".tsv",
                   Function_Name (Id),
-                  [Long_Float (Totals (Id)),
-                   Long_Float (Errors (Id)),
-                   Long_Float (Totals (Id) - Errors (Id))]);
+                  Counts (Id));
             end;
          end loop;
       end Fixtures;
