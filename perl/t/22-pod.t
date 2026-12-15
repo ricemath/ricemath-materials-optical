@@ -13,8 +13,9 @@ my $root = "$FindBin::Bin/..";
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
-    local $/ = undef;
-    return scalar <$fh>;
+    my $text = do { local $/ = undef; <$fh> };
+    close $fh or croak "$path: $!";
+    return $text;
 }
 
 sub check_pod {
@@ -31,21 +32,18 @@ my @required = split /[|]/smx,
     'NAME|VERSION|SYNOPSIS|DESCRIPTION|INSTALLATION|EXPORTS|FUNCTIONS|ERRORS|'
     . 'NUMBER TYPES AND ACCURACY|SEE ALSO|SUPPORT|AUTHOR|COPYRIGHT AND LICENSE';
 is( \@headings, \@required, '13 CPAN sections in order' );
-like( $pod, qr{https://justanyone[.]com}smx, 'copyright site' );
-my %sections = $pod =~ m{^=head2[ ](\w+)\n(.*?)(?=^=head[12][ ]|^=cut|\z)}smxg;
-ok( defined $sections{$_} && $sections{$_} =~ /\S/smx, "$_ has POD content" )
+like( $pod, qr{https://justanyone[.]com}smx,    'copyright site' );
+like( $pod, qr{^=head2[ ]\Q$_\E\n\s*[^=\s]}smx, "$_ has POD content" )
     for @Math::RiceMath::MaterialsOptical::EXPORT_OK;
 my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ])}smx;
 my $code       = join q{}, $synopsis =~ m{^[ \t]+([^\n]*\n)}smxg;
 unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results' );
 SKIP: {
-    my $library  = eval { Math::RiceMath::MaterialsOptical::library_path() };
-    my $error    = $@;
-    my $explicit = $ENV{RICEMATH_MATOPTICAL_LIB} || $ENV{RICEMATH_MATERIALS_OPTICAL_LIB};
+    my $error = dies { Math::RiceMath::MaterialsOptical::library_path() };
     skip 'native library is absent', 2
-        if !$explicit
-        && ref $error
-        && $error->isa('Math::RiceMath::MaterialsOptical::Error::LibraryNotFound');
+        if ref $error
+        && $error->isa('Math::RiceMath::MaterialsOptical::Error::LibraryNotFound')
+        && $error->reason =~ /RICEMATH_MATOPTICAL_LIB[ ]is[ ]unset/smx;
     croak $error if $error;
     open my $child, '-|', $^X, "-I$root/lib", '-e', $code or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$child> };
