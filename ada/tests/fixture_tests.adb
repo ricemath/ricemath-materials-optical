@@ -298,12 +298,14 @@ package body Fixture_Tests is
          end if;
          for Id in Function_Id loop
             declare
+               Use_Derivative : Boolean := False;
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
                   A      : constant Vector := Decode (Args);
                   Result :
                     Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
-                  R      : constant C.Triple_Result := Evaluate (Id, A);
+                  R      : constant C.Triple_Result :=
+                    Evaluate ((if Use_Derivative then Id + 3 else Id), A);
                   function Bad (I : Positive; Tail : Boolean) return Lib.Error
                   is (Evaluate
                         (Id,
@@ -347,6 +349,16 @@ package body Fixture_Tests is
                   & ".tsv",
                   Function_Name (Id),
                   Counts (Id));
+               --  Given base rows, when derivatives run, then base errors match.
+               if Id in 11 .. 13 then
+                  Use_Derivative := True;
+                  Run
+                    ("tests/fixtures/values"
+                     & (if Real'Digits = 6 then "_f32" else "")
+                     & ".tsv",
+                     Function_Name (Id),
+                     Counts (Id));
+               end if;
             end;
          end loop;
       end Fixtures;
@@ -735,8 +747,12 @@ package body Fixture_Tests is
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine (T, Single.Run'Access, "Float helper tolerance");
-      Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
+      Register_Routine
+        (T, Single.Run'Access, "Float fixture replay and module contracts");
+      Register_Routine
+        (T,
+         Double.Run'Access,
+         "Long_Float fixture replay and module contracts");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
