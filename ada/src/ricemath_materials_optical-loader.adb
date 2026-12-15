@@ -87,24 +87,29 @@ package body Ricemath_Materials_Optical.Loader is
          then Reason ("missing matching item")
          else Reason ("missing DATA"));
    end Item;
-   function Key (Text : String; Name : String; S : out Text_Span) return Fault;
-   function Key (Text : String; Name : String; S : out Text_Span) return Fault
+   function Field
+     (Text, Name : String; Column_Zero : Boolean := False) return Text_Span;
+   function Field
+     (Text, Name : String; Column_Zero : Boolean := False) return Text_Span
    is
       P : Positive := Text'First;
+      S : Text_Span;
    begin
       while P <= Text'Last loop
          Line (Text, P, S);
          declare
-            T : constant String := Trim (Text (S.First .. S.Last));
+            T : constant String :=
+              (if Column_Zero
+               then Text (S.First .. S.Last)
+               else Trim (Text (S.First .. S.Last)));
          begin
             if Starts (T, Name) then
-               S := (T'First + Name'Length, T'Last);
-               return Ok;
+               return (T'First + Name'Length, T'Last);
             end if;
          end;
       end loop;
-      return Reason ("missing key");
-   end Key;
+      return (Text'Last + 1, Text'Last);
+   end Field;
    type Numbers is array (Positive range <>) of Long_Float;
    function Read_Numbers
      (Text : String; V : out Numbers; N : out Natural) return Fault;
@@ -160,37 +165,37 @@ package body Ricemath_Materials_Optical.Loader is
    end Read_Numbers;
    function References (Text : String) return Text_Span;
    function References (Text : String) return Text_Span is
-      P : Positive := Text'First;
-      S : Text_Span;
+      S      : constant Text_Span := Field (Text, "REFERENCES:", True);
+      T      : constant String := Trim (Text (S.First .. S.Last));
+      Quoted : constant Boolean :=
+        T'Length >= 2 and then T (T'First) = '"' and then T (T'Last) = '"';
    begin
-      while P <= Text'Last loop
-         Line (Text, P, S);
-         if Starts (Text (S.First .. S.Last), "REFERENCES:") then
-            declare
-               T : constant String := Trim (Text (S.First + 11 .. S.Last));
-            begin
-               if Starts (T, "|") or else Starts (T, ">") then
-                  return (1, 0);
-               end if;
-               if T'Length >= 2
-                 and then T (T'First) = '"'
-                 and then T (T'Last) = '"'
-               then
-                  return (T'First + 1, T'Last - 1);
-               end if;
-               return (T'First, T'Last);
-            end;
-         end if;
-      end loop;
-      return (1, 0);
+      return
+        (if Starts (T, "|") or else Starts (T, ">")
+         then (1, 0)
+         elsif Quoted
+         then (T'First + 1, T'Last - 1)
+         else (T'First, T'Last));
    end References;
+   function Read_Field
+     (Text, Name : String; V : out Numbers; N : out Natural) return Fault;
+   function Read_Field
+     (Text, Name : String; V : out Numbers; N : out Natural) return Fault
+   is
+      S : constant Text_Span := Field (Text, Name);
+   begin
+      return
+        (if S.First > Text'Last
+         then Reason ("missing key")
+         else Read_Numbers (Text (S.First .. S.Last), V, N));
+   end Read_Field;
    function Parse_Formula (Text : String) return Formula_Result is
-      K, B, S : Text_Span;
-      E       : Fault := Item (Text, True, K, B);
-      V       : Numbers (1 .. 17);
-      Limits  : Numbers (1 .. 2);
-      N       : Natural;
-      Value   : Formula_Entry;
+      K, B   : Text_Span;
+      E      : Fault := Item (Text, True, K, B);
+      V      : Numbers (1 .. 17);
+      Limits : Numbers (1 .. 2);
+      N      : Natural;
+      Value  : Formula_Entry;
    begin
       if E /= Ok then
          return FE.Invalid ("text", Trim (E));
@@ -204,10 +209,8 @@ package body Ricemath_Materials_Optical.Loader is
          end if;
          Value.Formula := Natural'Value (Number);
       end;
-      E := Key (Text (B.First .. B.Last), "wavelength_range:", S);
-      if E = Ok then
-         E := Read_Numbers (Text (S.First .. S.Last), Limits, N);
-      end if;
+      E :=
+        Read_Field (Text (B.First .. B.Last), "wavelength_range:", Limits, N);
       if E = Ok
         and then (N /= 2
                   or else Limits (1) <= 0.0
@@ -218,10 +221,7 @@ package body Ricemath_Materials_Optical.Loader is
       if E /= Ok then
          return FE.Invalid ("text", Trim (E));
       end if;
-      E := Key (Text (B.First .. B.Last), "coefficients:", S);
-      if E = Ok then
-         E := Read_Numbers (Text (S.First .. S.Last), V, N);
-      end if;
+      E := Read_Field (Text (B.First .. B.Last), "coefficients:", V, N);
       if E = Ok and then N = 0 then
          E := Reason ("no coefficients");
       end if;
@@ -246,10 +246,10 @@ package body Ricemath_Materials_Optical.Loader is
       V                : Numbers (1 .. 3);
    begin
       if E = Ok then
-         E := Key (Text (B.First .. B.Last), "data:", S);
-      end if;
-      if E = Reason ("missing key") then
-         E := Reason ("missing data");
+         S := Field (Text (B.First .. B.Last), "data:");
+         if S.First > B.Last then
+            E := Reason ("missing data");
+         end if;
       end if;
       if E /= Ok then
          return CE.Invalid ("text", Trim (E));
