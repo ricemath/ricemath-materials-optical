@@ -48,9 +48,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 /// Each lane stores the scalar value or [`Error`] of [`crate::absorption_coefficient`].
 /// # Examples
 /// ```
-/// use ricemath_materials_optical::absorption_coefficient_batch;
 /// let mut out = [Ok(1.0_f64)];
-/// absorption_coefficient_batch(&[0.0], &[1.0], &mut out).unwrap();
+/// ricemath_materials_optical::absorption_coefficient_batch(&[0.0], &[1.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.0)]);
 /// ```
 /// # See also
@@ -78,9 +77,8 @@ pub fn absorption_coefficient_batch<T: Float>(
 /// scalar value or [`Error`] of [`crate::photon_energy_ev`].
 /// # Examples
 /// ```
-/// use ricemath_materials_optical::photon_energy_ev_batch;
 /// let mut out = [Ok(0.0_f32); 2];
-/// photon_energy_ev_batch(&[1.0, -1.0], &mut out).unwrap();
+/// ricemath_materials_optical::photon_energy_ev_batch(&[1.0, -1.0], &mut out).unwrap();
 /// assert!(out[0].is_ok() && out[1].is_err());
 /// ```
 /// # See also
