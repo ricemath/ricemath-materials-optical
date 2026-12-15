@@ -192,8 +192,11 @@ package body Fixture_Tests is
       Exotic,
       Gas_Derivatives,
       Retro_Derivatives,
-      Exotic_Derivatives, Polynomial, Formula4,
-      Polynomial_Derivatives, Formula4_Derivatives);
+      Exotic_Derivatives,
+      Polynomial,
+      Formula4,
+      Polynomial_Derivatives,
+      Formula4_Derivatives);
    subtype Function_Id is Positive range 1 .. 20;
    function Function_Name (Id : Function_Id) return String
    is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
@@ -259,11 +262,11 @@ package body Fixture_Tests is
                 Pack (F.Gas_Derivatives (A (1), A (2), F.Term_Array (Terms))),
               when 15     =>
                 Pack (F.Retro_Derivatives (A (1), F.Four (A (2 .. 5)))),
-              when 16 =>
+              when 16     =>
                 Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))),
-              when 17 => Pack (P.Polynomial (A (1), A (2), Terms)),
-              when 18 => Pack (P.Formula4 (A (1), Coeff (A))),
-              when 19 => P.Polynomial_Derivatives (A (1), A (2), Terms),
+              when 17     => Pack (P.Polynomial (A (1), A (2), Terms)),
+              when 18     => Pack (P.Formula4 (A (1), Coeff (A))),
+              when 19     => P.Polynomial_Derivatives (A (1), A (2), Terms),
               when others => P.Formula4_Derivatives (A (1), Coeff (A)));
 
       end Evaluate;
@@ -289,7 +292,9 @@ package body Fixture_Tests is
          return Replay.Outcome
       is
          A      : constant Vector := Decode (Args);
-         Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then 3 else 1);
+         Result :
+           Replay.Outcome
+             (if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then 3 else 1);
          R      : constant C.Triple_Result :=
            Evaluate ((if Use_Derivative then Id + 3 else Id), A);
          function Bad (I : Positive; Tail : Boolean) return Lib.Error
@@ -338,8 +343,11 @@ package body Fixture_Tests is
             [18.0, 8.0, 10.0],
             [8.0, 3.0, 5.0],
             [8.0, 3.0, 5.0],
-            [8.0, 3.0, 5.0], [19.0, 9.0, 10.0], [20.0, 8.0, 12.0],
-            [28.0, 13.0, 15.0], [38.0, 24.0, 14.0]];
+            [8.0, 3.0, 5.0],
+            [19.0, 9.0, 10.0],
+            [20.0, 8.0, 12.0],
+            [28.0, 13.0, 15.0],
+            [38.0, 24.0, 14.0]];
       begin
          if Real'Digits = 6 then
             Counts (18) := [20.0, 9.0, 11.0];
