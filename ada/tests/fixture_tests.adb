@@ -1,6 +1,5 @@
 with Ada.Strings.Fixed;
-with Ada.Unchecked_Conversion;
-with Interfaces;
+with Ada.Unchecked_Conversion, Interfaces;
 with Ricemath_Materials_Optical.Forms;
 with Ricemath_Materials_Optical.Loader;
 with Ricemath_Materials_Optical;
