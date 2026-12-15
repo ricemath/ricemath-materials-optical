@@ -87,15 +87,26 @@ package body Ricemath_Materials_Optical.Loader is
          then Reason ("missing matching item")
          else Reason ("missing DATA"));
    end Item;
-   function Key (Text : String; Name : String; S : out Text_Span) return Fault;
-   function Key (Text : String; Name : String; S : out Text_Span) return Fault
+   function Key
+     (Text        : String;
+      Name        : String;
+      S           : out Text_Span;
+      Column_Zero : Boolean := False) return Fault;
+   function Key
+     (Text        : String;
+      Name        : String;
+      S           : out Text_Span;
+      Column_Zero : Boolean := False) return Fault
    is
       P : Positive := Text'First;
    begin
       while P <= Text'Last loop
          Line (Text, P, S);
          declare
-            T : constant String := Trim (Text (S.First .. S.Last));
+            T : constant String :=
+              (if Column_Zero
+               then Text (S.First .. S.Last)
+               else Trim (Text (S.First .. S.Last)));
          begin
             if Starts (T, Name) then
                S := (T'First + Name'Length, T'Last);
@@ -160,29 +171,24 @@ package body Ricemath_Materials_Optical.Loader is
    end Read_Numbers;
    function References (Text : String) return Text_Span;
    function References (Text : String) return Text_Span is
-      P : Positive := Text'First;
       S : Text_Span;
    begin
-      while P <= Text'Last loop
-         Line (Text, P, S);
-         if Starts (Text (S.First .. S.Last), "REFERENCES:") then
-            declare
-               T : constant String := Trim (Text (S.First + 11 .. S.Last));
-            begin
-               if Starts (T, "|") or else Starts (T, ">") then
-                  return (1, 0);
-               end if;
-               if T'Length >= 2
-                 and then T (T'First) = '"'
-                 and then T (T'Last) = '"'
-               then
-                  return (T'First + 1, T'Last - 1);
-               end if;
-               return (T'First, T'Last);
-            end;
+      if Key (Text, "REFERENCES:", S, True) /= Ok then
+         return (1, 0);
+      end if;
+      declare
+         T : constant String := Trim (Text (S.First .. S.Last));
+      begin
+         if Starts (T, "|") or else Starts (T, ">") then
+            return (1, 0);
+         elsif T'Length >= 2
+           and then T (T'First) = '"'
+           and then T (T'Last) = '"'
+         then
+            return (T'First + 1, T'Last - 1);
          end if;
-      end loop;
-      return (1, 0);
+         return (T'First, T'Last);
+      end;
    end References;
    function Parse_Formula (Text : String) return Formula_Result is
       K, B, S : Text_Span;
