@@ -12,6 +12,8 @@ is
    Radius_64  : constant Long_Float := 12.0;
 
    type Rule is (Positive_Rule, Non_Negative_Rule, Finite_Rule);
+   Rules : constant array (1 .. 4) of Rule :=
+     [Finite_Rule, Non_Negative_Rule, Non_Negative_Rule, Positive_Rule];
 
    function Invalid (Name : String; R : Rule) return Complex_Result;
    function No_Finite_Value return Complex_Result;
@@ -153,17 +155,9 @@ is
       end if;
       for Row of Oscillators loop
          for Column in Row'Range loop
-            declare
-               Kind : constant Rule :=
-                 (case Column is
-                    when 1      => Finite_Rule,
-                    when 2 | 3  => Non_Negative_Rule,
-                    when others => Positive_Rule);
-            begin
-               if not Holds (Row (Column), Kind) then
-                  return Invalid ("oscillators", Kind);
-               end if;
-            end;
+            if not Holds (Row (Column), Rules (Column)) then
+               return Invalid ("oscillators", Rules (Column));
+            end if;
          end loop;
       end loop;
       if F0 > Zero and then Omega_P > Zero then
@@ -180,11 +174,6 @@ is
       if not Math.Is_Finite (Eps.Re) or else not Math.Is_Finite (Eps.Im) then
          return No_Finite_Value;
       end if;
-      return
-        (Is_Ok         => True,
-         Kind          => Invalid_Input,
-         Name_Length   => 0,
-         Reason_Length => 0,
-         Value         => Eps);
+      return (True, Invalid_Input, 0, 0, Eps);
    end Evaluate;
 end Ricemath_Materials_Optical.Brendel_Bormann;

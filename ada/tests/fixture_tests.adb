@@ -168,9 +168,10 @@ package body Fixture_Tests is
    is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
       type Real is digits <>;
-   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
+   package Cases is
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Cases;
+   package body Cases is
       package Math is new Ricemath_Materials_Optical_Math (Real);
       procedure Close (Got, Want : Real);
       procedure Close (Got, Want : Real) is
@@ -192,11 +193,12 @@ package body Fixture_Tests is
       use type Lib.Error;
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
-      Nan        : constant Real := Real (To_Long_Float ("NaN"));
+      Nan : constant Real := Real (To_Long_Float ("NaN"));
       function Pack (R : Lib.Real_Result) return C.Triple_Result
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
          Terms : constant C.Term_Array :=
            [for I in 1 .. (A'Length - 2) / 2 =>
@@ -245,8 +247,8 @@ package body Fixture_Tests is
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
                   A      : constant Vector :=
-                    [for V of Fixture_Reader.Split (Args, ',') =>
-                       Real (Fixture_Reader.To_Long_Float (V))];
+                    [for I in 1 .. Natural (Split (Args, ',').Length) =>
+                       Real (Number (Args, I))];
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
                   R      : constant C.Triple_Result := Evaluate (Id, A);
                   function Bad (I : Positive; Tail : Boolean) return Lib.Error
@@ -359,35 +361,39 @@ package body Fixture_Tests is
            (D.Dispersion_Parameter (0.8, D2 (0.8)).Value < 0.0,
             "silica normal");
       end Silica_Signs;
-      Half_Pi_64 : constant Long_Float := 1.5707963267948966;
-      X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
-   begin
-      Fixtures;
-      Properties;
-      Silica_Signs;
-      Close (Math.Sqrt (4.0), 2.0);
-      Close (Math.Sqrt (2.25), 1.5);
-      Close (Math.Powf (2.0, 10.0), 1024.0);
-      Close (Math.Powf (4.0, 0.5), 2.0);
-      Close (Math.Exp (0.0), 1.0);
-      Close (Math.Ln (1.0), 0.0);
-      Close (Math.Hypot (3.0, 4.0), 5.0);
-      Close
-        (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
-         (Real'Last / 2.0) * Math.Sqrt (2.0));
-      Close (Math.Sin (0.0), 0.0);
-      Close (Math.Cos (0.0), 1.0);
-      Close (Math.Atan2 (0.0, 1.0), 0.0);
-      Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
-      Close (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
-      Close (Math.Abs_Value (-2.5), 2.5);
-      Close (Math.From_F64 (0.5), 0.5);
-      Assert (Math.To_F64 (0.5) = 0.5, "conversion");
-      Assert (Math.Is_Finite (Real'Last), "finite maximum");
-   end Check_Math;
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         Half_Pi_64 : constant Long_Float := 1.5707963267948966;
+         X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
+      begin
+         Fixtures;
+         Properties;
+         Silica_Signs;
+         Close (Math.Sqrt (4.0), 2.0);
+         Close (Math.Sqrt (2.25), 1.5);
+         Close (Math.Powf (2.0, 10.0), 1024.0);
+         Close (Math.Powf (4.0, 0.5), 2.0);
+         Close (Math.Exp (0.0), 1.0);
+         Close (Math.Ln (1.0), 0.0);
+         Close (Math.Hypot (3.0, 4.0), 5.0);
+         Close
+           (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
+            (Real'Last / 2.0) * Math.Sqrt (2.0));
+         Close (Math.Sin (0.0), 0.0);
+         Close (Math.Cos (0.0), 1.0);
+         Close (Math.Atan2 (0.0, 1.0), 0.0);
+         Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
+         Close
+           (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
+         Close (Math.Abs_Value (-2.5), 2.5);
+         Close (Math.From_F64 (0.5), 0.5);
+         Assert (Math.To_F64 (0.5) = 0.5, "conversion");
+         Assert (Math.Is_Finite (Real'Last), "finite maximum");
+      end Run;
+   end Cases;
 
-   procedure Single is new Check_Math (Float);
-   procedure Double is new Check_Math (Long_Float);
+   package Single is new Cases (Float);
+   package Double is new Cases (Long_Float);
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -395,8 +401,8 @@ package body Fixture_Tests is
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine (T, Single'Access, "Float helper tolerance");
-      Register_Routine (T, Double'Access, "Long_Float helper tolerance");
+      Register_Routine (T, Single.Run'Access, "Float helper tolerance");
+      Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
    end Register_Tests;
 
    overriding
