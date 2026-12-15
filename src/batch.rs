@@ -54,6 +54,9 @@ pub fn absorption_coefficient_batch<T: Float>(
 ) -> Result<(), BatchError> {
     length("lambda", k.len(), lambda.len())?;
     length("out", k.len(), out.len())?;
+    if kernel::absorption_simd(k, lambda, out) {
+        return Ok(());
+    }
     let lanes = k
         .iter()
         .zip(lambda)
@@ -77,8 +80,30 @@ pub fn photon_energy_ev_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     length("out", lambda_um.len(), out.len())?;
+    if kernel::energy_simd(lambda_um, out) {
+        return Ok(());
+    }
     kernel::run(lambda_um.iter().map(|&l| photon_energy_ev(l)), out);
     Ok(())
+}
+/// Return the active batch kernel name: `"scalar"`, or `"avx2"` with the feature `simd` on a
+/// processor that runs AVX2.
+/// # Usage
+/// Use to identify the implementation. This call allocates nothing.
+/// # Examples
+/// ```
+/// assert!(["scalar", "avx2"].contains(&ricemath_materials_optical::batch_kernel()));
+/// ```
+/// # See also
+/// [`absorption_coefficient_batch`], [`photon_energy_ev_batch`].
+#[cfg(feature = "simd")]
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    if crate::simd::active() {
+        "avx2"
+    } else {
+        "scalar"
+    }
 }
 /// Return the active batch kernel name: `"scalar"`.
 /// # Usage
@@ -89,7 +114,19 @@ pub fn photon_energy_ev_batch<T: Float>(
 /// ```
 /// # See also
 /// [`absorption_coefficient_batch`], [`photon_energy_ev_batch`].
+#[cfg(not(feature = "simd"))]
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
+}
+/// Test hook: with `true` the batch functions use the scalar kernel; `false` restores the
+/// run-time choice. The setting is global to the process.
+/// # Usage
+/// Use in tests that compare the kernels.
+/// # See also
+/// [`batch_kernel`].
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub fn batch_force_scalar(on: bool) {
+    crate::simd::force_scalar(on);
 }
