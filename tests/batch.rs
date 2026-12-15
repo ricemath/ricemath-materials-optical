@@ -84,12 +84,11 @@ fn exceptional_lane_is_isolated() {
 }
 
 // Given each mismatched slice, when run, then the typed error leaves the output untouched.
-#[test]
-fn length_errors_write_nothing() {
+fn lengths<T: Float>() {
     for count in [0, 1, 63, 64, 65, 200] {
-        let input = vec![1.0_f64; count];
-        let wrong = vec![1.0; count + 1];
-        let mut output = vec![Ok(-7.0); count];
+        let input = vec![T::ONE; count];
+        let wrong = vec![T::ONE; count + 1];
+        let mut output = vec![Ok(-T::ONE); count];
         let saved = output.clone();
         assert_eq!(
             absorption_coefficient_batch(&input, &wrong, &mut output),
@@ -104,7 +103,18 @@ fn length_errors_write_nothing() {
             if actual == count {
                 continue;
             }
-            let mut out = vec![Ok(-7.0); actual];
+            let other = vec![T::ONE; actual];
+            let expected_lambda = Err(BatchError::LengthMismatch {
+                name: "lambda",
+                expected: count,
+                actual,
+            });
+            assert_eq!(
+                absorption_coefficient_batch(&input, &other, &mut output),
+                expected_lambda
+            );
+            assert_eq!(output, saved);
+            let mut out = vec![Ok(-T::ONE); actual];
             let saved = out.clone();
             let expected = Err(BatchError::LengthMismatch {
                 name: "out",
@@ -121,4 +131,10 @@ fn length_errors_write_nothing() {
         }
     }
     assert_eq!(batch_kernel(), "scalar");
+}
+
+#[test]
+fn length_errors_write_nothing() {
+    lengths::<f64>();
+    lengths::<f32>();
 }
