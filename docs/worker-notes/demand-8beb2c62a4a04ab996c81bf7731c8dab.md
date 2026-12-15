@@ -17,3 +17,4 @@ Ada gate passes: build, formatting, eight proof checks, and all 20 AUnit tests; 
 The full gate retry is passing its early checks with writable tool caches. No fixture, core Rust, Go, or gate file changes were needed; this run adds Ada regression coverage and explicit public contracts.
 Writable caches fixed Go lint (zero issues). Go example builds then failed while obtaining VCS metadata in the restricted checkout; reran the gate with GOFLAGS=-buildvcs=false, which affects metadata stamping only.
 The full gate is running again with writable tool caches and VCS stamping disabled for Go builds. Ada code and its focused checks are complete; remaining work is the full gate result.
+The Go example test overrides GOFLAGS, so that workaround does not reach its child builds. I am isolating inherited Git environment effects without changing Go tests or repository settings.
