@@ -424,31 +424,24 @@ package body Fixture_Tests is
       procedure Formula_Row (Text : String; V : Field_Vectors.Vector);
       procedure Formula_Row (Text : String; V : Field_Vectors.Vector) is
          R : constant L.Formula_Result := L.Parse_Formula (Text);
+         P : constant Field_Vectors.Vector := Split (V (4), '|');
       begin
          if V (3) /= "-" then
             Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
          else
-            declare
-               Parts  : constant Field_Vectors.Vector := Split (V (4), '|');
-               Limits : constant Field_Vectors.Vector :=
-                 Split (Parts (3), ',');
-               Coeffs : constant Field_Vectors.Vector :=
-                 Split (Parts (4), ',');
-            begin
-               Must
-                 (R.Is_Ok
-                  and then R.Value.Formula = Natural'Value (Parts (1))
-                  and then R.Value.Count = Natural'Value (Parts (2)));
-               Must
-                 (Text (R.Value.References.First .. R.Value.References.Last)
-                  = Parts (5));
-               for I in 1 .. 2 loop
-                  Must (Same (R.Value.Range_Um (I), Limits (I)));
-               end loop;
-               for I in 1 .. 17 loop
-                  Must (Same (R.Value.Coefficients (I), Coeffs (I)));
-               end loop;
-            end;
+            Must
+              (R.Is_Ok
+               and then R.Value.Formula = Natural'Value (P (1))
+               and then R.Value.Count = Natural'Value (P (2))
+               and then Text
+                          (R.Value.References.First .. R.Value.References.Last)
+                        = P (5)
+               and then (for all I in 1 .. 2 =>
+                           Same (R.Value.Range_Um (I), Split (P (3), ',') (I)))
+               and then (for all I in 1 .. 17 =>
+                           Same
+                             (R.Value.Coefficients (I),
+                              Split (P (4), ',') (I))));
          end if;
       end Formula_Row;
       procedure Table_Row (Args : String; V : Field_Vectors.Vector);
@@ -479,12 +472,10 @@ package body Fixture_Tests is
                     .Failure
                     .Name
                   = "out");
-               for I in 1 .. R.Value loop
-                  for J in 1 .. 3 loop
-                     Must
-                       (Same (Output (I + 2) (J), Values (3 * (I - 1) + J)));
-                  end loop;
-               end loop;
+               Must
+                 ((for all I in 1 .. R.Value =>
+                     (for all J in 1 .. 3 =>
+                        Same (Output (I + 2) (J), Values (3 * (I - 1) + J)))));
             end;
          end if;
       end Table_Row;
