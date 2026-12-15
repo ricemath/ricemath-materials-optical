@@ -318,7 +318,8 @@ package body Fixture_Tests is
             end loop;
             if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then
                Assert
-                 (R.Value (1) = Evaluate (Id - 3, A).Value (1),
+                 (R.Value (1)
+                  = Evaluate (Id - (if Id >= 19 then 2 else 3), A).Value (1),
                   "derivative base bits");
             end if;
             for I in A'Range loop
