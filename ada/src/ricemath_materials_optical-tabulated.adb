@@ -11,10 +11,7 @@ package body Ricemath_Materials_Optical.Tabulated is
    function Interpolate_Nk
      (Lambda : Real; Table : Table3) return Complex_Result
    is
-      Rules : constant array (1 .. 3) of Check.Rule :=
-        [Check.P, Check.N, Check.N];
-      L     : constant Real_Result :=
-        Check.Validate ("lambda", Lambda, Check.P);
+      L : constant Real_Result := Check.Validate ("lambda", Lambda, Check.P);
    begin
       if not L.Is_Ok then
          return Failure (L);
@@ -23,7 +20,8 @@ package body Ricemath_Materials_Optical.Tabulated is
          for C in Row'Range loop
             declare
                R : constant Real_Result :=
-                 Check.Validate ("table", Row (C), Rules (C));
+                 Check.Validate
+                   ("table", Row (C), (if C = 1 then Check.P else Check.N));
             begin
                if not R.Is_Ok then
                   return Failure (R);
@@ -74,8 +72,6 @@ package body Ricemath_Materials_Optical.Tabulated is
       when Constraint_Error =>
          return Errors.Fail;
    end Interpolate_Nk;
-   --  Signed endpoint loss is zero at interior nodes; slope is the left
-   --  slope minus the right slope.
    function Log_Term (Coefficient, Argument : Real) return Real
    is (if abs Coefficient <= 0.0
        then 0.0
@@ -122,16 +118,14 @@ package body Ricemath_Materials_Optical.Tabulated is
       declare
          First  : constant Row2 := Table (Table'First);
          Last   : constant Row2 := Table (Table'Last);
-         Silent : Boolean := True;
+         Silent : constant Boolean :=
+           (for all Row of Table => abs Row (2) <= 0.0);
       begin
          if (abs (Energy - First (1)) <= 0.0 and then First (2) > 0.0)
            or else (abs (Energy - Last (1)) <= 0.0 and then Last (2) > 0.0)
          then
             return Check.Fail ("the endpoint integral diverges");
          end if;
-         for Row of Table loop
-            Silent := Silent and then abs Row (2) <= 0.0;
-         end loop;
          if Silent then
             return Check.Success (Eps_Inf);
          end if;

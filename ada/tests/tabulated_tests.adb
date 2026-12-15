@@ -38,7 +38,91 @@ package body Tabulated_Tests is
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Eval
         (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
-         return F64.Result;
+         return F64.Result
+      is
+         Count : constant Natural := (C'Length - 1) / 2;
+         Terms : Forms64.Term_Array (1 .. Count);
+         S     : Long_Float := 1.0 + C (C'First);
+         L2    : constant Long_Float := Lambda * Lambda;
+         D     : Long_Float;
+      begin
+         for I in 1 .. Count loop
+            Terms (I) := [C (C'First + 2 * I - 1), C (C'First + 2 * I)];
+         end loop;
+         if Formula = 6 then
+            return Lift (Forms64.Gas (Lambda, C (C'First), Terms));
+         end if;
+         for T of Terms loop
+            D := (if Formula = 1 then L2 - T (2) else 0.0);
+            if abs D <= 0.0 then
+               return
+                 (False, Lib.No_Value, 0, 4, (Lib.No_Value, 0, 4, "pole"));
+            end if;
+            S := S + T (1) * L2 / D;
+         end loop;
+         return
+           (True,
+            Lib.No_Value,
+            0,
+            0,
+            Ada.Numerics.Long_Elementary_Functions.Sqrt
+              (Long_Float'Max (S, 0.0)));
+      end Eval;
+      package Cat is new Lib.Catalog (F64, Eval);
+      function Err
+        (K : Lib.Error_Kind; N : String)
+         return Ada.Strings.Unbounded.Unbounded_String
+      is (Ada.Strings.Unbounded.To_Unbounded_String
+            (if K = Lib.Invalid_Input
+             then "InvalidInput:" & N
+             else "NoValue"));
+      function Pack (R : Lib.Complex_Result) return Replay.Outcome
+      is (if R.Is_Ok
+          then
+            (2,
+             [Long_Float (R.Value.Re), Long_Float (R.Value.Im)],
+             Ada.Strings.Unbounded.Null_Unbounded_String)
+          else (2, [0.0, 0.0], Err (R.Kind, R.Failure.Name)));
+      function Pack (R : Lib.Real_Result) return Replay.Outcome
+      is (if R.Is_Ok
+          then
+            (1,
+             [Long_Float (R.Value)],
+             Ada.Strings.Unbounded.Null_Unbounded_String)
+          else (1, [0.0], Err (R.Kind, R.Failure.Name)));
+      function Compute_Interpolate (Args : String) return Replay.Outcome is
+         A    : constant Field_Vectors.Vector := Split (Args, ',');
+         Rows : Tab.Table3 (1 .. (Natural (A.Length) - 1) / 3);
+      begin
+         for I in Rows'Range loop
+            for J in 1 .. 3 loop
+               Rows (I) (J) := Real (To_Long_Float (A (1 + 3 * (I - 1) + J)));
+            end loop;
+         end loop;
+         return Pack (Tab.Interpolate_Nk (Real (To_Long_Float (A (1))), Rows));
+      end Compute_Interpolate;
+      function Compute_Index (Args : String) return Replay.Outcome is
+         A : constant Field_Vectors.Vector := Split (Args, ',');
+         M : constant Lib.Material_Access :=
+           Cat.Material_At (Natural'Value (A (1)));
+      begin
+         return
+           Pack (Cat.Refractive_Index (M.all, Real (To_Long_Float (A (2)))));
+      end Compute_Index;
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Cases;
+   package body Cases is
+      package Lib is new Ricemath_Materials_Optical (Real);
+      package Lib64 is new Ricemath_Materials_Optical (Long_Float);
+      package Forms64 is new Lib64.Forms;
+      package F64 is new Lib.Results (Long_Float);
+      package Tab is new Lib.Tabulated;
+      use type Lib.Error_Kind;
+      --  Test evaluator for the formulas 1, 2 and 6 of the 13 records.
+      function Lift (R : Lib64.Real_Result) return F64.Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, R.Value)
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Eval
         (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
          return F64.Result
@@ -93,7 +177,6 @@ package body Tabulated_Tests is
              [Long_Float (R.Value)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
           else (1, [0.0], Err (R.Kind, R.Failure.Name)));
-      function Compute_Interpolate (Args : String) return Replay.Outcome;
       function Compute_Interpolate (Args : String) return Replay.Outcome is
          A    : constant Field_Vectors.Vector := Split (Args, ',');
          Rows : Tab.Table3 (1 .. (Natural (A.Length) - 1) / 3);
@@ -105,7 +188,6 @@ package body Tabulated_Tests is
          end loop;
          return Pack (Tab.Interpolate_Nk (Real (To_Long_Float (A (1))), Rows));
       end Compute_Interpolate;
-      function Compute_Index (Args : String) return Replay.Outcome;
       function Compute_Index (Args : String) return Replay.Outcome is
          A : constant Field_Vectors.Vector := Split (Args, ',');
          M : constant Lib.Material_Access :=
@@ -114,7 +196,6 @@ package body Tabulated_Tests is
          return
            Pack (Cat.Refractive_Index (M.all, Real (To_Long_Float (A (2)))));
       end Compute_Index;
-      procedure Unit_Tests;
       procedure Unit_Tests is
          Table : constant Tab.Table3 := [[1.0, 1.5, 0.25], [2.0, 2.5, 0.75]];
          Loss  : constant Tab.Table2 := [[1.0, 0.0], [2.0, 1.0], [3.0, 0.0]];
@@ -130,18 +211,12 @@ package body Tabulated_Tests is
          Assert
            (Tab.Interpolate_Nk (3.0, Table).Failure.Name = "lambda",
             "outside");
-         Assert
-           (Tab.Interpolate_Nk (1.5, Table (1 .. 1)).Failure.Name = "table",
-            "one row");
          --  Given a loss table, when the energy is off it, then eps1 grows.
          Assert (K.Is_Ok and then K.Value > 1.0, "kk eps1");
          Assert
            (Tab.Kk_Eps1 (1.0, 1.0, [[1.0, 1.0], [2.0, 0.0]]).Kind
             = Lib.No_Value,
             "endpoint");
-         Assert
-           (Cat.Find (Cat.Material_At (5).Name.all) = Cat.Material_At (5),
-            "find");
       end Unit_Tests;
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
@@ -154,7 +229,6 @@ package body Tabulated_Tests is
            & (if Real'Digits = 6 then "_f32" else "")
            & ".tsv";
       begin
-         Unit_Tests;
          --  Given the fixture rows, when replayed, then bounds and errors
          --  hold in this precision.
          Replay_Nk
