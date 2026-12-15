@@ -5,40 +5,15 @@ package body Ricemath_Materials_Optical.Loader is
    package Check is new Checks;
    package FE is new Check.Errors (Formula_Results);
    package CE is new Check.Errors (Count_Results);
-   type Fault is
-     (Ok,
-      Missing_Data,
-      Missing_Item,
-      Bad_Formula,
-      Missing_Key,
-      Too_Many,
-      Bad_Number,
-      Not_Finite,
-      Bad_Range,
-      No_Coefficients,
-      Missing_Rows,
-      Wrong_Columns,
-      Not_Increasing,
-      No_Rows);
+   subtype Fault is String (1 .. 32);
+   Ok : constant Fault := [others => ' '];
+   function Reason (S : String) return Fault
+   is (S & String'(1 .. 32 - S'Length => ' '));
+   function Trim (Text : String) return String;
    function Message (E : Fault) return String
-   is (case E is
-         when Ok              => "",
-         when Missing_Data    => "missing DATA",
-         when Missing_Item    => "missing matching item",
-         when Bad_Formula     => "bad formula number",
-         when Missing_Key     => "missing key",
-         when Too_Many        => "too many numbers",
-         when Bad_Number      => "bad number",
-         when Not_Finite      => "must be finite",
-         when Bad_Range       => "bad wavelength range",
-         when No_Coefficients => "no coefficients",
-         when Missing_Rows    => "missing data",
-         when Wrong_Columns   => "wrong column count",
-         when Not_Increasing  => "wavelengths must increase",
-         when No_Rows         => "no rows");
+   is (Trim (E));
    function White (C : Character) return Boolean
    is (C = ' ' or else C in ASCII.HT .. ASCII.CR);
-   function Trim (Text : String) return String;
    function Trim (Text : String) return String is
       A : Positive := Text'First;
       B : Natural := Text'Last;
@@ -123,7 +98,10 @@ package body Ricemath_Materials_Optical.Loader is
             end if;
          end;
       end loop;
-      return (if Found then Missing_Item else Missing_Data);
+      return
+        (if Found
+         then Reason ("missing matching item")
+         else Reason ("missing DATA"));
    end Item;
    function Key (Text : String; Name : String; S : out Text_Span) return Fault;
    function Key (Text : String; Name : String; S : out Text_Span) return Fault
@@ -141,7 +119,7 @@ package body Ricemath_Materials_Optical.Loader is
             end if;
          end;
       end loop;
-      return Missing_Key;
+      return Reason ("missing key");
    end Key;
    type Numbers is array (Positive range <>) of Long_Float;
    function Read_Numbers
@@ -163,7 +141,7 @@ package body Ricemath_Materials_Optical.Loader is
                P := P + 1;
             end loop;
             if N = V'Length then
-               return Too_Many;
+               return Reason ("too many numbers");
             end if;
             N := N + 1;
             declare
@@ -172,6 +150,8 @@ package body Ricemath_Materials_Optical.Loader is
             begin
                if Low
                   in "nan"
+                   | "+nan"
+                   | "-nan"
                    | "inf"
                    | "+inf"
                    | "-inf"
@@ -179,20 +159,20 @@ package body Ricemath_Materials_Optical.Loader is
                    | "+infinity"
                    | "-infinity"
                then
-                  return Not_Finite;
+                  return Reason ("must be finite");
                end if;
                if (for some C of W =>
                      C not in '0' .. '9' | '+' | '-' | '.' | 'e' | 'E')
                then
-                  return Bad_Number;
+                  return Reason ("bad number");
                end if;
                V (N) := Long_Float'Value (W);
             exception
                when Constraint_Error =>
-                  return Bad_Number;
+                  return Reason ("bad number");
             end;
             if V (N) < -Long_Float'Last or else V (N) > Long_Float'Last then
-               return Not_Finite;
+               return Reason ("must be finite");
             end if;
          end if;
       end loop;
@@ -240,7 +220,8 @@ package body Ricemath_Materials_Optical.Loader is
       begin
          if Number'Length /= 1 or else Number (Number'First) not in '1' .. '9'
          then
-            return FE.Invalid ("text", Message (Bad_Formula));
+            return
+              FE.Invalid ("text", Message (Reason ("bad formula number")));
          end if;
          Entry_Value.Formula := Natural'Value (Number);
       end;
@@ -253,7 +234,7 @@ package body Ricemath_Materials_Optical.Loader is
                   or else Limits (1) <= 0.0
                   or else Limits (2) <= Limits (1))
       then
-         E := Bad_Range;
+         E := Reason ("bad wavelength range");
       end if;
       if E /= Ok then
          return FE.Invalid ("text", Message (E));
@@ -263,7 +244,7 @@ package body Ricemath_Materials_Optical.Loader is
          E := Read_Numbers (Text (S.First .. S.Last), V, N);
       end if;
       if E = Ok and then N = 0 then
-         E := No_Coefficients;
+         E := Reason ("no coefficients");
       end if;
       if E /= Ok then
          return FE.Invalid ("text", Message (E));
@@ -280,7 +261,7 @@ package body Ricemath_Materials_Optical.Loader is
       K, B, S          : Text_Span;
       E                : Fault := Item (Text, False, K, B);
       P, Start         : Positive;
-      Stop : Natural;
+      Stop             : Natural;
       Indent, Count, N : Natural;
       Previous         : Long_Float := 0.0;
       V                : Numbers (1 .. 3);
@@ -288,8 +269,8 @@ package body Ricemath_Materials_Optical.Loader is
       if E = Ok then
          E := Key (Text (B.First .. B.Last), "data:", S);
       end if;
-      if E = Missing_Key then
-         E := Missing_Rows;
+      if E = Reason ("missing key") then
+         E := Reason ("missing data");
       end if;
       if E /= Ok then
          return CE.Invalid ("text", Message (E));
@@ -319,10 +300,10 @@ package body Ricemath_Materials_Optical.Loader is
                            then 3
                            else 2)
             then
-               E := Wrong_Columns;
+               E := Reason ("wrong column count");
             end if;
             if E = Ok and then Count > 0 and then V (1) <= Previous then
-               E := Not_Increasing;
+               E := Reason ("wavelengths must increase");
             end if;
             if E /= Ok then
                return CE.Invalid ("text", Message (E));
@@ -334,7 +315,7 @@ package body Ricemath_Materials_Optical.Loader is
             Count := Count + 1;
          end loop;
          if Count = 0 then
-            return CE.Invalid ("text", Message (No_Rows));
+            return CE.Invalid ("text", Message (Reason ("no rows")));
          end if;
          if Count > Output'Length then
             return CE.Invalid ("out", "buffer too short");
