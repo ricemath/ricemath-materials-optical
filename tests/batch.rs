@@ -104,7 +104,9 @@ fn avx2() -> bool {
 #[test]
 fn batch_contract() {
     // The run-time kernel: avx2 when the feature is on and the processor has AVX2.
-    let expected = if cfg!(all(feature = "simd", feature = "std")) && avx2() {
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
+    } else if cfg!(all(feature = "simd", feature = "std")) && avx2() {
         "avx2"
     } else {
         "scalar"
