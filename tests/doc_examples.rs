@@ -839,9 +839,5 @@ for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
+    assert!(result.status.success(), "{result:?}");
 }

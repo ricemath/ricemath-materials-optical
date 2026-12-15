@@ -8,3 +8,4 @@ Gate caught its scalar-reference audit on a renamed test variable; restored the 
 Batch, documentation, and verification tests pass; length-error cases now share setup and still assert no writes after each failure. Rerunning the full gate.
 Full gate has passed formatting, Clippy, fixture/spec checks, and language lints; Rust test suites are running.
 Rust and no_std checks pass. Go lint hit a read-only stale external cache; rerunning with fresh temporary cache directories.
+Fresh-cache gate has reached C tests; all earlier checks pass. Kept the reduced regression diagnostics and all length cases.
