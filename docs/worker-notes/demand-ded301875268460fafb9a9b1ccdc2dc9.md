@@ -9,3 +9,4 @@ Batch, documentation, and verification tests pass; length-error cases now share 
 Full gate has passed formatting, Clippy, fixture/spec checks, and language lints; Rust test suites are running.
 Rust and no_std checks pass. Go lint hit a read-only stale external cache; rerunning with fresh temporary cache directories.
 Fresh-cache gate has reached C tests; all earlier checks pass. Kept the reduced regression diagnostics and all length cases.
+Go lint passes with temporary caches; race tests are running. Final focused batch, documentation, and verification tests all pass.
