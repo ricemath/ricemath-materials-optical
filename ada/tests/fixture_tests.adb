@@ -1,3 +1,8 @@
+with Ada.Strings.Fixed;
+with Ada.Unchecked_Conversion;
+with Interfaces;
+with Ricemath_Materials_Optical.Forms;
+with Ricemath_Materials_Optical.Loader;
 with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
@@ -23,6 +28,30 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
+   function Unescape (S : String) return String;
+   function Unescape (S : String) return String is
+      R : Unbounded_String;
+      I : Positive := S'First;
+   begin
+      while I <= S'Last loop
+         if S (I) = '\' then
+            I := I + 1;
+            Append
+              (R,
+               (case S (I) is
+                  when 'n'    => ASCII.LF,
+                  when 'r'    => ASCII.CR,
+                  when 't'    => ASCII.HT,
+                  when others => S (I)));
+         else
+            Append (R, S (I));
+         end if;
+         I := I + 1;
+      end loop;
+      return To_String (R);
+   end Unescape;
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Number (Text : String; I : Positive := 1) return Long_Float;
    function Number (Text : String; I : Positive := 1) return Long_Float
    is (To_Long_Float (Split (Text, ',') (I)));
@@ -156,8 +185,9 @@ package body Fixture_Tests is
       Group_Index,
       Group_Velocity_Dispersion,
       Dispersion_Parameter,
-      Abbe_Number);
-   subtype Function_Id is Positive range 1 .. 10;
+      Abbe_Number, Gas, Retro, Exotic, Gas_Derivatives,
+      Retro_Derivatives, Exotic_Derivatives);
+   subtype Function_Id is Positive range 1 .. 16;
    function Function_Name (Id : Function_Id) return String
    is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
@@ -177,6 +207,8 @@ package body Fixture_Tests is
       package Lib is new Ricemath_Materials_Optical (Real);
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
+      package F is new Lib.Forms;
+      package L is new Lib.Loader;
       use type Lib.Error_Kind;
       use type Lib.Error;
       type Vector is array (Positive range <>) of Real;
@@ -184,6 +216,9 @@ package body Fixture_Tests is
       function Pack (R : Lib.Real_Result) return C.Triple_Result
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Pack (R : F.Triple_Result) return C.Triple_Result
+      is (if R.Is_Ok then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
@@ -204,7 +239,13 @@ package body Fixture_Tests is
               when 7      => Pack (D.Group_Index (A (1), A (2), A (3))),
               when 8      => Pack (D.Group_Velocity_Dispersion (A (1), A (2))),
               when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
-              when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
+              when 10 => Pack (D.Abbe_Number (A (1), A (2), A (3))),
+              when 11 => Pack (F.Gas (A (1), A (2), F.Term_Array (Terms))),
+              when 12 => Pack (F.Retro (A (1), F.Four (A (2 .. 5)))),
+              when 13 => Pack (F.Exotic (A (1), F.Six (A (2 .. 7)))),
+              when 14 => Pack (F.Gas_Derivatives (A (1), A (2), F.Term_Array (Terms))),
+              when 15 => Pack (F.Retro_Derivatives (A (1), F.Four (A (2 .. 5)))),
+              when others => Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7))))));
       end Evaluate;
       function Decode (Args : String) return Vector;
       function Decode (Args : String) return Vector is
@@ -232,18 +273,20 @@ package body Fixture_Tests is
             [15.0, 10.0, 5.0],
             [11.0, 6.0, 5.0],
             [11.0, 6.0, 5.0],
-            [18.0, 13.0, 5.0]];
+            [18.0, 13.0, 5.0], [20.0, 9.0, 11.0], [18.0, 8.0, 10.0],
+            [18.0, 8.0, 10.0], [8.0, 3.0, 5.0], [8.0, 3.0, 5.0], [8.0, 3.0, 5.0]];
       begin
          if Real'Digits = 6 then
             Counts (4) := [31.0, 17.0, 14.0];
             Counts (10) := [18.0, 14.0, 4.0];
+            Counts (13) := [18.0, 7.0, 11.0];
          end if;
          for Id in Function_Id loop
             declare
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
                   A      : constant Vector := Decode (Args);
-                  Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
+                  Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
                   R      : constant C.Triple_Result := Evaluate (Id, A);
                   function Bad (I : Positive; Tail : Boolean) return Lib.Error
                   is (Evaluate
@@ -258,7 +301,7 @@ package body Fixture_Tests is
                      for I in Result.Y'Range loop
                         Result.Y (I) := Long_Float (R.Value (I));
                      end loop;
-                     if Id in 4 .. 6 then
+                     if Id in 4 .. 6 | 14 .. 16 then
                         Assert
                           (R.Value (1) = Evaluate (Id - 3, A).Value (1),
                            "derivative base bits");
@@ -281,6 +324,7 @@ package body Fixture_Tests is
                Run
                  ((if Id in 4 .. 6
                    then "tests/data/cauchy_derivatives"
+                   elsif Id in 14 .. 16 then "tests/data/forms_derivatives"
                    else "tests/fixtures/values")
                   & (if Real'Digits = 6 then "_f32" else "")
                   & ".tsv",
@@ -323,6 +367,50 @@ package body Fixture_Tests is
             Close (Got, Want);
          end loop;
       end Properties;
+      procedure Forms_Properties;
+      procedure Forms_Properties is
+         Huge : constant Real := Real'Last * 0.75;
+      begin
+         --  Given constants, when evaluated, then identities hold.
+         for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
+            for A of Vector'[-0.5, 0.0, 0.25, 2.0] loop
+               Assert (F.Gas (Lam, A, []).Value = 1.0 + A, "constant gas");
+            end loop;
+            Assert
+              (F.Retro (Lam, [others => 0.0]).Value = 1.0, "constant retro");
+            for C of Vector'[0.25, 1.0, 2.0, 9.0] loop
+               Assert
+                 (abs (F.Exotic (Lam, [C, 0.0, 0.0, 0.0, 0.0, 1.0]).Value
+                       **2
+                       - C)
+                  <= 4.0 * Real'Model_Epsilon * C,
+                  "constant exotic");
+            end loop;
+         end loop;
+         Assert
+           (not F.Gas_Derivatives (1.0, 0.0, [[-Huge, 0.0]]).Is_Ok,
+            "derivative overflow");
+         Assert
+           (not F.Exotic_Derivatives (1.0, [1.0, 0.0, 0.0, Huge, 1.0, 1.0])
+                  .Is_Ok,
+            "derivative overflow");
+         Assert
+           (F.Gas (Nan, Nan, [[Nan, 1.0]]).Failure.Name = "lambda",
+            "lambda first");
+         Assert (F.Gas (1.0, Nan, [[Nan, 1.0]]).Failure.Name = "a", "a first");
+         Assert
+           (F.Gas (1.0, 0.0, [[1.0, 1.0], [Nan, 0.0]]).Failure.Name = "terms",
+            "check before pole");
+         Assert (not F.Gas (1.0, 0.0, [[0.0, 1.0]]).Is_Ok, "zero pole");
+         Assert (not F.Retro (1.0, [0.0, 0.0, 1.0, 0.0]).Is_Ok, "zero pole");
+         Assert
+           (not F.Exotic (1.0, [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]).Is_Ok,
+            "second pole");
+      end Forms_Properties;
+      function Error_Text (E : Lib.Error) return String
+      is (if E.Kind = Lib.Invalid_Input
+          then "InvalidInput:" & E.Name
+          else "NoValue");
       procedure Silica_Signs;
       procedure Silica_Signs is
          function Index_At (L : Real) return Real;
@@ -356,6 +444,8 @@ package body Fixture_Tests is
       begin
          Fixtures;
          Properties;
+         Forms_Properties;
+         Loader (T);
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
          Close (Math.Sqrt (2.25), 1.5);
