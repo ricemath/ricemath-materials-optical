@@ -58,6 +58,48 @@ my $perl_version = $Math::RiceMath::MaterialsOptical::VERSION;
 $perl_version =~ s/\Av//smx;
 is( $perl_version, $version, 'VERSION equals Cargo.toml version' ) if defined $version;
 
+# Repository-only checks: the CPAN workflow file is not in the tarball.
+sub check_cpan_workflow {
+    my ($path) = @_;
+    open my $wf, '<', $path or croak "cpan.yml: $!";
+    my $text = do { local $/ = undef; <$wf> };
+    close $wf or croak "cpan.yml: $!";
+
+    # Each pair: a plain string the workflow must contain, and the test name.
+    # Given the CPAN workflow, when read, then it has every required line.
+    my @required = (
+        [ "on:\n",                   'cpan.yml has an on: block' ],
+        [ "tags: ['v*', 'perl-v*']", 'cpan.yml triggers on v* and perl-v* tags' ],
+        [ "workflow_dispatch:",      'cpan.yml triggers on workflow_dispatch' ],
+        [   'cargo build --locked --release -p ricemath-materials-optical-capi',
+            'cpan.yml builds the C library'
+        ],
+        [ 'RICEMATH_MATOPTICAL_LIB', 'cpan.yml sets RICEMATH_MATOPTICAL_LIB' ],
+        [   'fastapi.metacpan.org/v1/release/Math-RiceMath-MaterialsOptical-',
+            'cpan.yml checks MetaCPAN for duplicates'
+        ],
+        [ 'environment: cpan',                          'cpan.yml uses environment cpan' ],
+        [ "github.event_name == 'push'",                'cpan.yml gates upload on push events' ],
+        [ "startsWith(github.ref, 'refs/tags/v')",      'cpan.yml gates upload on v tags' ],
+        [ "startsWith(github.ref, 'refs/tags/perl-v')", 'cpan.yml gates upload on perl-v tags' ],
+        [   'cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"',
+            'cpan.yml uploads with cpan-upload'
+        ],
+    );
+    for my $pair (@required) {
+        my ( $needle, $name ) = @{$pair};
+        ok( index( $text, $needle ) >= 0, $name );
+    }
+    return;
+}
+
+SKIP: {
+    my $workflow
+        = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+    skip 'repository checkout required' if !-e $workflow;
+    check_cpan_workflow($workflow);
+}
+
 done_testing;
 
 1;
