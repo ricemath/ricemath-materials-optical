@@ -1,7 +1,7 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 --  The comparison rules of tests/common/mod.rs.
+
 package Replay
   with SPARK_Mode => Off --  Test values include IEEE nonfinite arithmetic.
 is

@@ -47,17 +47,15 @@ package body Fixture_Tests is
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Failed : Boolean := False;
+      Value  : Long_Float;
       Lines  : Field_Vectors.Vector;
    begin
       Assert (Is_Absent ("-") and then not Is_Absent (""), "absence marker");
       Assert (To_Long_Float ("1.25") = 1.25, "decimal field");
       Assert (To_Long_Float ("+Infinity") > Long_Float'Last, "infinity");
       begin
-         declare
-            Value : constant Long_Float := To_Long_Float ("bad");
-         begin
-            Assert (Value = 0.0, "invalid number accepted");
-         end;
+         Value := To_Long_Float ("bad");
+         Assert (Value = 0.0, "invalid number accepted");
       exception
          when Fixture_Error =>
             Failed := True;

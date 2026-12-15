@@ -1,5 +1,4 @@
 with AUnit.Test_Cases;
-with AUnit;
 with AUnit.Test_Suites;
 
 package Fixture_Tests
