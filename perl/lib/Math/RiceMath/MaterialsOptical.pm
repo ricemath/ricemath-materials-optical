@@ -328,35 +328,15 @@ This library calculates how light bends, slows down and fades in materials. It p
 
 =head1 INSTALLATION
 
-Install the prebuilt C<ricemath-materials-optical-capi> shared library from L<https://github.com/ricemath/ricemath-materials-optical/releases>. Put it in a system library folder, or set C<RICEMATH_MATOPTICAL_LIB> to its full path. Then install the Perl distribution:
-
-    cpanm Math::RiceMath::MaterialsOptical
-
-Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later. Tests also need C<Test2::V0>. The Perl distribution has no native code of its own. The module loads the C library at the first function call. The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted. C<RICEMATH_MATOPTICAL_LIB> takes precedence. A missing explicit path throws C<LibraryNotFound> without further search. Otherwise the loader checks optional Alien::RiceMath dynamic libraries, C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>, optional FFI::CheckLib, platform paths, standard library directories, and the checkout's C<target/release> directory, in that order. Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>. The optional discovery modules are not required dependencies.
+Install the prebuilt C<ricemath-materials-optical-capi> shared library from L<https://github.com/ricemath/ricemath-materials-optical/releases>. Put it in a system library folder, or set C<RICEMATH_MATOPTICAL_LIB> to its full path. Then install the Perl distribution:  C<cpanm Math::RiceMath::MaterialsOptical>  Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later. Tests also need C<Test2::V0>. The Perl distribution has no native code of its own. The module loads the C library at the first function call. The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted. C<RICEMATH_MATOPTICAL_LIB> takes precedence. A missing explicit path throws C<LibraryNotFound> without further search. Otherwise the loader checks optional Alien::RiceMath dynamic libraries, C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>, optional FFI::CheckLib, platform paths, standard library directories, and the checkout's C<target/release> directory, in that order. Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>. The optional discovery modules are not required dependencies.
 
 =head1 EXPORTS
 
-Nothing is exported by default. Select names from C<@EXPORT_OK> with an explicit import:
-
-    use Math::RiceMath::MaterialsOptical qw(sellmeier sellmeier_f32);
-
-Each function below and its C<_f32> form is in C<@EXPORT_OK>. You can also use the full package name without an import.
+Nothing is exported by default. Select names from C<@EXPORT_OK> with an explicit import:  C<use Math::RiceMath::MaterialsOptical qw(sellmeier sellmeier_f32);>  Each function below and its C<_f32> form is in C<@EXPORT_OK>. You can also use the full package name without an import.
 
 =head1 FUNCTIONS
 
-Arguments are positional.
-Slices are flat array references: C<[b1, c1, b2, c2]> holds two pairs.
-Fixed arrays must have the stated number of values.
-Complex inputs and outputs are hash references with C<re> and C<im>.
-A derivative result is C<[n, dn/dlambda, d2n/dlambda2]>.
-Wavelengths use the unit of the coefficients, normally micrometres (um).
-Group velocity dispersion uses ps^2/km and dispersion uses ps/(nm km),
-for wavelengths in um and second derivatives in 1/um^2.
-All calculation functions can throw C<LibraryNotFound> or an FFI loading error.
-Wrong argument counts and bad array shapes throw ordinary Perl errors.
-The C<InvalidInput> and C<NoValue> names below mean subclasses of
-C<Math::RiceMath::MaterialsOptical::Error>; see L</ERRORS>.
-Examples assume an explicit import of each function used.
+Arguments are positional. Slices are flat array references: C<[b1, c1, b2, c2]> holds two pairs. Fixed arrays must have the stated number of values. Complex inputs and outputs are hash references with C<re> and C<im>. A derivative result is C<[n, dn/dlambda, d2n/dlambda2]>. Wavelengths use the unit of the coefficients, normally micrometres (um). Group velocity dispersion uses ps^2/km and dispersion uses ps/(nm km), for wavelengths in um and second derivatives in 1/um^2. All calculation functions can throw C<LibraryNotFound> or an FFI loading error. Wrong argument counts and bad array shapes throw ordinary Perl errors. The C<InvalidInput> and C<NoValue> names below mean subclasses of C<Math::RiceMath::MaterialsOptical::Error>; see L</ERRORS>. Examples assume an explicit import of each function used.
 
 =head2 brendel_bormann
 
@@ -728,25 +708,11 @@ Single precision L</kk_eps1>. The call, domains, units, result structure and err
 
 =head1 ERRORS
 
-All error classes derive from L<Math::RiceMath::MaterialsOptical::Error>. The full class prefix below is C<Math::RiceMath::MaterialsOptical::Error::>. C<InvalidInput> means an argument breaks a rule; C<field> names it. C<NoValue> means valid inputs have no value, such as a pole or no real root. C<NullPointer>, C<Panic> and C<UnknownError> mean an internal fault. Report these faults through L</SUPPORT>. C<LibraryNotFound> means the native library file is missing. Set C<RICEMATH_MATOPTICAL_LIB> to an existing file.
-
-Each object has C<status> (the full C status), C<kind> (its low byte), C<kind_name> (text), C<field> (the failed argument), and C<reason> (the cause). C<position> is the zero-based C argument position, or C<undef>. The C call counts array lengths as separate arguments. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numeric details, or C<undef> when the detail is absent. C<LibraryNotFound> has only C<kind_name> and C<reason>. Its other accessors return C<undef>. C<message> and string conversion return the reason, or the kind name. The class method C<throw(%fields)> raises an error object. Wrong argument counts and array shapes throw ordinary Perl errors. An FFI load failure can pass on an L<FFI::Platypus> error.
-
-Catch a call with C<eval> and save C<$@> at once:
-
-    my $n = eval { Math::RiceMath::MaterialsOptical::photon_energy_ev(0) };
-    my $error = $@;
-    if ($error) {
-        die $error if !ref $error
-            || !$error->isa('Math::RiceMath::MaterialsOptical::Error::InvalidInput');
-        print $error->field, ": ", $error->reason, "\n";
-    }
+All error classes derive from L<Math::RiceMath::MaterialsOptical::Error>. The full class prefix below is C<Math::RiceMath::MaterialsOptical::Error::>. C<InvalidInput> means an argument breaks a rule; C<field> names it. C<NoValue> means valid inputs have no value, such as a pole or no real root. C<NullPointer>, C<Panic> and C<UnknownError> mean an internal fault. Report these faults through L</SUPPORT>. C<LibraryNotFound> means the native library file is missing. Set C<RICEMATH_MATOPTICAL_LIB> to an existing file.  Each object has C<status> (the full C status), C<kind> (its low byte), C<kind_name> (text), C<field> (the failed argument), and C<reason> (the cause). C<position> is the zero-based C argument position, or C<undef>. The C call counts array lengths as separate arguments. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numeric details, or C<undef> when the detail is absent. C<LibraryNotFound> has only C<kind_name> and C<reason>. Its other accessors return C<undef>. C<message> and string conversion return the reason, or the kind name. The class method C<throw(%fields)> raises an error object. Wrong argument counts and array shapes throw ordinary Perl errors. An FFI load failure can pass on an L<FFI::Platypus> error.  Catch errors with C<eval>. Save C<$@> at once. Use C<isa> to test the exception class.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Plain function names use f64 (double precision). The C<_f32> forms round numeric inputs to f32, calculate in f32, and return the f32 result as a Perl number. Material coefficients and ranges stay f64 in both forms. Formula numbers, record indices and output capacities are Perl integers. Flat arrays hold plain numbers, not row references. Strings are passed as UTF-8 text with an explicit byte length. Complex values use C<{re, im}> hashes.
-
-The Perl results have the same bits as the Rust core at the same precision. Checks compare results with 200-bit references, a second calculation, and NumPy or SciPy results. The fixture bound is C<|y - o| E<lt>= k * (eps * scale + tiny)>. Here C<o> is the reference and C<eps> is the rounding step. Each fixture row sets C<k> and C<scale>. The reported largest scaled error is 4.258 for Brendel-Bormann in f64 and 2.439 in f32, in units of C<eps * scale + tiny>. These checks cover fixture inputs and formula accuracy. They do not establish how well a material fit describes a real sample.
+Plain function names use f64 (double precision). The C<_f32> forms round numeric inputs to f32, calculate in f32, and return the f32 result as a Perl number. Material coefficients and ranges stay f64 in both forms. Formula numbers, record indices and output capacities are Perl integers. Flat arrays hold plain numbers, not row references. Strings are passed as UTF-8 text with an explicit byte length. Complex values use C<{re, im}> hashes.  The Perl results have the same bits as the Rust core at the same precision. Checks compare results with 200-bit references, a second calculation, and NumPy or SciPy results. The fixture bound is C<|y - o| E<lt>= k * (eps * scale + tiny)>. Here C<o> is the reference and C<eps> is the rounding step. Each fixture row sets C<k> and C<scale>. The reported largest scaled error is 4.258 for Brendel-Bormann in f64 and 2.439 in f32, in units of C<eps * scale + tiny>. These checks cover fixture inputs and formula accuracy. They do not establish how well a material fit describes a real sample.
 
 =head1 SEE ALSO
 
