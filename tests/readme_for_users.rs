@@ -84,6 +84,29 @@ fn release_notes_have_dates_and_the_footer_is_last() {
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }
 
+// Given the README, when its tables are read, then none has four or more columns.
+#[test]
+fn no_table_has_four_or_more_columns() {
+    let mut fenced = false;
+    for line in README.lines() {
+        fenced ^= line.starts_with("```");
+        if !fenced && line.starts_with('|') {
+            assert!(line.matches(" | ").count() < 3, "wide table: {line}");
+        }
+    }
+}
+
+// Given the README, when its Rust blocks are measured, then no line is over 72 characters.
+#[test]
+fn rust_lines_fit_a_narrow_column() {
+    for block in README.split("\n```rust").skip(1) {
+        let body = block.split("\n```").next().unwrap_or_default();
+        for line in body.lines().skip(1) {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
+    }
+}
+
 // Given the README, when each function is searched, then its section has all the parts.
 #[test]
 fn each_function_has_a_full_section() {
@@ -105,13 +128,21 @@ fn each_function_has_a_full_section() {
                 "- **In plain words:**",
                 "- **Call:**",
                 "- **Inputs:**",
-                "| Name | Type | Unit | Meaning | Limits |",
                 "- **Result:**",
                 "- **Errors:**",
                 "- **Example:**",
                 "- **Method:**",
             ] {
                 assert!(section.contains(part), "{name}: {part}");
+            }
+            let inputs = section.split("- **Inputs:**").nth(1).unwrap_or_default();
+            let inputs = inputs.split("- **Result:**").next().unwrap_or_default();
+            let mut items = inputs.lines().filter(|l| l.starts_with("  - ")).peekable();
+            assert!(items.peek().is_some(), "{name}: no input items");
+            for item in items {
+                for fact in [": type ", "; unit: ", " Limits: "] {
+                    assert!(item.contains(fact), "{name}: {fact:?} not in {item}");
+                }
             }
         }
     }
