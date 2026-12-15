@@ -60,11 +60,25 @@ macro_rules! kernels {
     };
 }
 kernels!(
-    mul_div_f64, div_f64, f64, 4, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd, _mm256_mul_pd,
+    mul_div_f64,
+    div_f64,
+    f64,
+    4,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_mul_pd,
     _mm256_div_pd
 );
 kernels!(
-    mul_div_f32, div_f32, f32, 8, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps, _mm256_mul_ps,
+    mul_div_f32,
+    div_f32,
+    f32,
+    8,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_mul_ps,
     _mm256_div_ps
 );
 

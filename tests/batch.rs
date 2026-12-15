@@ -73,11 +73,43 @@ fn suite<T: Float>() {
         lanes("photon_energy_ev", &input, &[]).unwrap();
         lanes("absorption_coefficient", &input, &vec![T::ONE; input.len()]).unwrap();
     }
-    assert_eq!(batch_kernel(), "scalar");
+    for edge in [-0.0, 0.0, f64::MIN_POSITIVE, f64::MAX, 1e300, 1e-300] {
+        let input = [T::from_f64(edge); 9];
+        lanes("photon_energy_ev", &input, &[]).ok();
+        lanes("absorption_coefficient", &input, &[T::from_f64(3.0); 9]).ok();
+        lanes("absorption_coefficient", &[T::from_f64(3.0); 9], &input).ok();
+    }
+}
+fn avx2() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
 }
 // Given fixtures and bad lanes, when batched, then scalar bits/errors match and length errors write nothing.
 #[test]
 fn batch_contract() {
+    // The run-time kernel: avx2 when the feature is on and the processor has AVX2.
+    let expected = if cfg!(feature = "simd") && avx2() {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), expected);
     suite::<f64>();
     suite::<f32>();
+    // Given the forced scalar kernel, when the suite runs with the feature, then it passes too.
+    #[cfg(feature = "simd")]
+    {
+        ricemath_materials_optical::batch_force_scalar(true);
+        assert_eq!(batch_kernel(), "scalar");
+        suite::<f64>();
+        suite::<f32>();
+        ricemath_materials_optical::batch_force_scalar(false);
+        assert_eq!(batch_kernel(), expected);
+    }
 }
