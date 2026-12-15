@@ -90,12 +90,12 @@ fn batch_contract() {
 }
 
 // Given mixed values across chunk boundaries, when batched, then each output keeps its lane.
-#[test]
-fn mixed_lanes_keep_scalar_bits() {
+fn mixed<T: Float>() {
     for count in [0, 1, 63, 64, 65, 200] {
         let input: Vec<_> = (0..count).map(|i| f64::from(i) + 0.5).collect();
-        let k: Vec<_> = input.iter().map(|x| x - 0.5).collect();
-        let mut out = vec![Ok(0.0); input.len()];
+        let k: Vec<_> = input.iter().map(|x| T::from_f64(x - 0.5)).collect();
+        let input: Vec<_> = input.into_iter().map(T::from_f64).collect();
+        let mut out = vec![Ok(T::ZERO); input.len()];
         photon_energy_ev_batch(&input, &mut out).unwrap();
         for (&x, &result) in input.iter().zip(&out) {
             same(result, photon_energy_ev(x));
@@ -105,6 +105,12 @@ fn mixed_lanes_keep_scalar_bits() {
             same(result, absorption_coefficient(k, x));
         }
     }
+}
+
+#[test]
+fn mixed_lanes_keep_scalar_bits() {
+    mixed::<f64>();
+    mixed::<f32>();
 }
 
 // Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
@@ -138,23 +144,44 @@ fn spec_checker_requires_explicit_scalar_rows() {
             .unwrap()
     };
     let result = check();
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     let spec = scratch.join("spec/batch.yaml");
     let original = fs::read_to_string(&spec).unwrap();
-    fs::write(&spec, original.replace("photon_energy_ev_batch", "unknown_batch")).unwrap();
+    fs::write(
+        &spec,
+        original.replace("photon_energy_ev_batch", "unknown_batch"),
+    )
+    .unwrap();
     let result = check();
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("unknown_batch has no rows"));
-    fs::write(&spec, original).unwrap();
+    fs::write(
+        &spec,
+        original.replace(
+            "values.tsv absorption_coefficient",
+            "values.tsv wavelength_um",
+        ),
+    )
+    .unwrap();
     let fixture = scratch.join("tests/fixtures/values.tsv");
     let rows = fs::read_to_string(&fixture).unwrap();
     for scalar in ["absorption_coefficient", "photon_energy_ev"] {
-        let remaining = rows.lines().filter(|line| !line.starts_with(&format!("{scalar}\t")))
-            .collect::<Vec<_>>().join("\n");
+        let remaining = rows
+            .lines()
+            .filter(|line| !line.starts_with(&format!("{scalar}\t")))
+            .collect::<Vec<_>>()
+            .join("\n");
         fs::write(&fixture, remaining).unwrap();
         let result = check();
         assert!(!result.status.success());
-        assert!(String::from_utf8_lossy(&result.stderr).contains(scalar));
+        assert!(
+            String::from_utf8_lossy(&result.stderr)
+                .contains(&format!("{scalar}_batch has no rows"))
+        );
     }
     fs::write(fixture, rows).unwrap();
 }
