@@ -28,7 +28,6 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
-   function Unescape (S : String) return String;
    function Unescape (S : String) return String is
       R : Unbounded_String;
       I : Positive := S'First;
@@ -50,8 +49,6 @@ package body Fixture_Tests is
       end loop;
       return To_String (R);
    end Unescape;
-   function From_Bits is new
-     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Number (Text : String; I : Positive := 1) return Long_Float;
    function Number (Text : String; I : Positive := 1) return Long_Float
    is (To_Long_Float (Split (Text, ',') (I)));
@@ -103,7 +100,6 @@ package body Fixture_Tests is
       end loop;
       Assert (Seen = Counts, Name & " row counts");
    end Replay_Model;
-   procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Dir : constant String := "tests/fixtures/";
@@ -125,7 +121,6 @@ package body Fixture_Tests is
          Assert
            (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
    end Reject;
-   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Failed : Boolean := False;
@@ -157,7 +152,6 @@ package body Fixture_Tests is
       Lines.Append ("# comment only");
       Reject (Lines, "fixture has no header");
    end Reader_Fields;
-   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Nan : constant Long_Float := To_Long_Float ("NaN");
@@ -202,7 +196,6 @@ package body Fixture_Tests is
    end Cases;
    package body Cases is
       package Math is new Ricemath_Materials_Optical_Math (Real);
-      procedure Close (Got, Want : Real);
       procedure Close (Got, Want : Real) is
       begin
          Assert
@@ -219,14 +212,6 @@ package body Fixture_Tests is
       use type L.Table_Array;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
-      function Pack (R : Lib.Real_Result) return C.Triple_Result
-      is (if R.Is_Ok
-          then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
-          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
-      function Pack (R : F.Triple_Result) return C.Triple_Result
-      is (if R.Is_Ok
-          then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
-          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
          Terms : constant C.Term_Array :=
@@ -257,7 +242,6 @@ package body Fixture_Tests is
               when others =>
                 Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))));
       end Evaluate;
-      function Decode (Args : String) return Vector;
       function Decode (Args : String) return Vector is
          A : Vector (1 .. Natural (Split (Args, ',').Length));
       begin
@@ -271,7 +255,6 @@ package body Fixture_Tests is
             when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
             when 2 | 5  => [L, 1.5, 0.01, 0.001],
             when others => [L, 1.4, 0.01, 0.0001, -0.001, 0.0, 0.0]);
-      procedure Fixtures;
       procedure Fixtures is
          Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
            [[20.0, 10.0, 10.0],
@@ -298,7 +281,6 @@ package body Fixture_Tests is
          end if;
          for Id in Function_Id loop
             declare
-               function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
                   A      : constant Vector := Decode (Args);
                   Result :
@@ -350,7 +332,6 @@ package body Fixture_Tests is
             end;
          end loop;
       end Fixtures;
-      procedure Properties;
       procedure Properties is
          Previous     : C.Triple := [others => Real'Last];
          B, Want, Got : Real;
@@ -408,17 +389,10 @@ package body Fixture_Tests is
                   .Is_Ok,
             "derivative overflow");
       end Properties;
-      procedure Must (Condition : Boolean);
       procedure Must (Condition : Boolean) is
       begin
          Assert (Condition, "loader contract");
       end Must;
-      function Error_Text (E : Lib.Error) return String
-      is (if E.Kind = Lib.Invalid_Input
-          then "InvalidInput:" & E.Name
-          else "NoValue");
-      function Hex (S : String) return Real
-      is (Real (From_Bits (Interfaces.Unsigned_64'Value ("16#" & S & "#"))));
       function Same (Got : Real; S : String) return Boolean
       is (Replay.Same_Bits (Long_Float (Got), Long_Float (Hex (S))));
       procedure Formula_Row (Text : String; V : Field_Vectors.Vector);
@@ -479,7 +453,6 @@ package body Fixture_Tests is
             end;
          end if;
       end Table_Row;
-      procedure Loader;
       procedure Loader is
          Text   : constant String :=
            Unescape
@@ -533,9 +506,7 @@ package body Fixture_Tests is
               .Name
             = "text");
       end Loader;
-      procedure Silica_Signs;
       procedure Silica_Signs is
-         function Index_At (L : Real) return Real;
          function Index_At (L : Real) return Real is
             S    : Real := 1.0;
             B, R : Real;

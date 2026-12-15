@@ -11,20 +11,11 @@ package body Ricemath_Materials_Optical.Loader is
    package CE is new Check.Errors (Count_Results);
    subtype Fault is String (1 .. 32);
    Ok        : constant Fault := [others => ' '];
-   function Reason (S : String) return Fault
-   is (S & String'(1 .. 32 - S'Length => ' '));
    function White (C : Character) return Boolean
    is (C = ' ' or else C in ASCII.HT .. ASCII.CR);
    White_Set : constant Ada.Strings.Maps.Character_Set :=
      Ada.Strings.Maps.To_Set
        (" " & ASCII.HT & ASCII.LF & ASCII.VT & ASCII.FF & ASCII.CR);
-   function Trim (Text : String) return String
-   is (Text
-         (Positive'Max (Text'First, SF.Index (Text, White_Set, Outside))
-          .. SF.Index (Text, White_Set, Outside, Backward)));
-   function Starts (S, Prefix : String) return Boolean
-   is (S'Length >= Prefix'Length
-       and then S (S'First .. S'First + Prefix'Length - 1) = Prefix);
    procedure Line (Text : String; Pos : in out Positive; S : out Text_Span);
    procedure Line (Text : String; Pos : in out Positive; S : out Text_Span) is
       Stop : constant Natural := SF.Index (Text, "" & ASCII.LF, Pos);
@@ -163,7 +154,6 @@ package body Ricemath_Materials_Optical.Loader is
       end loop;
       return Ok;
    end Read_Numbers;
-   function References (Text : String) return Text_Span;
    function References (Text : String) return Text_Span is
       S      : constant Text_Span := Field (Text, "REFERENCES:", True);
       T      : constant String := Trim (Text (S.First .. S.Last));
