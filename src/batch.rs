@@ -1,7 +1,12 @@
 //! Scalar batch conversions; SI defining constants and input rules follow `spec/optical.yaml`.
 use crate::{Error, Float, absorption_coefficient, photon_energy_ev};
 use core::fmt;
+mod dispatch;
 mod kernel;
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub use dispatch::batch_force_scalar;
+pub use dispatch::batch_kernel;
 /// A batch shape error. Scalar input errors are stored in the output lanes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -85,55 +90,4 @@ pub fn photon_energy_ev_batch<T: Float>(
     }
     kernel::run(lambda_um.iter().map(|&l| photon_energy_ev(l)), out);
     Ok(())
-}
-/// Return the active batch kernel name: `"scalar"`, or `"avx2"` with the feature `simd` on a
-/// processor that runs AVX2 with `std`. Without `std`, this returns `"scalar"`.
-/// # Usage
-/// Use to identify the implementation. This call allocates nothing.
-/// # Examples
-/// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_materials_optical::batch_kernel()));
-/// ```
-/// # See also
-/// [`absorption_coefficient_batch`], [`photon_energy_ev_batch`].
-#[cfg(feature = "simd")]
-#[must_use]
-pub fn batch_kernel() -> &'static str {
-    if crate::simd::active() {
-        "avx2"
-    } else {
-        "scalar"
-    }
-}
-/// Return the active batch kernel name: `"scalar"`.
-/// # Usage
-/// Use to identify the implementation. This call allocates nothing.
-/// # Examples
-/// ```
-/// assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");
-/// ```
-/// # See also
-/// [`absorption_coefficient_batch`], [`photon_energy_ev_batch`].
-#[cfg(not(feature = "simd"))]
-#[must_use]
-pub const fn batch_kernel() -> &'static str {
-    "scalar"
-}
-/// Test hook: with `true` the batch functions use the scalar kernel; `false` restores the
-/// run-time choice. The setting is global to the process.
-/// # Usage
-/// Use in tests that compare the kernels.
-/// # Examples
-/// ```
-/// # #[cfg(feature = "simd")]
-/// ricemath_materials_optical::batch_force_scalar(true);
-/// # #[cfg(feature = "simd")]
-/// ricemath_materials_optical::batch_force_scalar(false);
-/// ```
-/// # See also
-/// [`batch_kernel`].
-#[cfg(feature = "simd")]
-#[doc(hidden)]
-pub fn batch_force_scalar(on: bool) {
-    crate::simd::force_scalar(on);
 }
