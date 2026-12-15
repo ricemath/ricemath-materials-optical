@@ -17,18 +17,20 @@ package body Cauchy_Derived_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
-   type Names is array (Positive range <>) of access constant String;
-   Functions   : constant Names :=
-     [new String'("cauchy"),
-      new String'("conrady"),
-      new String'("herzberger"),
-      new String'("cauchy_derivatives"),
-      new String'("conrady_derivatives"),
-      new String'("herzberger_derivatives"),
-      new String'("group_index"),
-      new String'("group_velocity_dispersion"),
-      new String'("dispersion_parameter"),
-      new String'("abbe_number")];
+   subtype Function_Id is Positive range 1 .. 10;
+   function Function_Name (Id : Function_Id) return String
+   is (case Id is
+         when 1  => "cauchy",
+         when 2  => "conrady",
+         when 3  => "herzberger",
+         when 4  => "cauchy_derivatives",
+         when 5  => "conrady_derivatives",
+         when 6  => "herzberger_derivatives",
+         when 7  => "group_index",
+         when 8  => "group_velocity_dispersion",
+         when 9  => "dispersion_parameter",
+         when 10 => "abbe_number");
+   function Items (Text : String) return Field_Vectors.Vector;
    function Items (Text : String) return Field_Vectors.Vector is
       V     : Field_Vectors.Vector;
       Start : Positive := Text'First;
@@ -56,6 +58,7 @@ package body Cauchy_Derived_Tests is
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
       use type Lib.Error_Kind;
+      use type C.Triple;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       Inf : constant Real := Real (To_Long_Float ("Infinity"));
@@ -63,6 +66,9 @@ package body Cauchy_Derived_Tests is
       is (not R.Is_Ok
           and then R.Kind = Lib.Invalid_Input
           and then R.Failure.Name = N);
+      function Pack (R : Lib.Real_Result) return C.Triple_Result;
+      function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
+      procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive);
       function Pack (R : Lib.Real_Result) return C.Triple_Result is
       begin
          if R.Is_Ok then
@@ -119,7 +125,7 @@ package body Cauchy_Derived_Tests is
          end loop;
          declare
             R   : constant C.Triple_Result := Evaluate (Id, A);
-            Msg : constant String := Functions (Id).all & ": " & Row (2);
+            Msg : constant String := Function_Name (Id) & ": " & Row (2);
          begin
             if Row (3) /= "-" then
                Assert (not R.Is_Ok, Msg & " expected error");
@@ -174,13 +180,14 @@ package body Cauchy_Derived_Tests is
       end Check_Row;
       procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Counts : array (Functions'Range) of Natural := [others => 0];
+         Counts : array (Function_Id) of Natural := [others => 0];
+         procedure Read_Rows (Path : String);
          procedure Read_Rows (Path : String) is
             Tab : constant Table := Read (Path);
          begin
             for Row of Tab.Rows loop
-               for Id in Functions'Range loop
-                  if Row (1) = Functions (Id).all then
+               for Id in Function_Id loop
+                  if Row (1) = Function_Name (Id) then
                      Counts (Id) := Counts (Id) + 1;
                      Check_Row (Row, Id);
                   end if;
