@@ -87,7 +87,7 @@ pub fn photon_energy_ev_batch<T: Float>(
     Ok(())
 }
 /// Return the active batch kernel name: `"scalar"`, or `"avx2"` with the feature `simd` on a
-/// processor that runs AVX2.
+/// processor that runs AVX2 with `std`. Without `std`, this returns `"scalar"`.
 /// # Usage
 /// Use to identify the implementation. This call allocates nothing.
 /// # Examples
