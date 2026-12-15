@@ -161,9 +161,9 @@ pub fn sellmeier<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. Constant offset. Limits: Finite.
-  - `terms`: type `&[[T; 2]]`; unit `b`: none, `c`: um. List of `[b, c]` pairs: strength and resonance wavelength. Limits: `b` finite; `c` finite and not negative; an empty list is allowed.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um. List of `[b, c]` pairs: strength and resonance wavelength. Limits: `b` finite; `c` finite and not negative; an empty list is allowed.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -200,9 +200,9 @@ pub fn sellmeier2<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. Constant offset. Limits: Finite.
-  - `terms`: type `&[[T; 2]]`; unit `b`: none, `c`: um². List of `[b, c]` pairs. Limits: Both numbers finite; a negative `c` is allowed.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um². List of `[b, c]` pairs. Limits: Both numbers finite; a negative `c` is allowed.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -238,9 +238,9 @@ pub fn sellmeier_derivatives<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. Constant offset. Limits: Finite.
-  - `terms`: type `&[[T; 2]]`; unit `b`: none, `c`: um. List of `[b, c]` pairs. Limits: `b` finite; `c` finite and not negative.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um. List of `[b, c]` pairs. Limits: `b` finite; `c` finite and not negative.
 
 - **Result:** Three numbers `[n, dn, d2n]`: the index (no unit), its first derivative (um⁻¹) and its second derivative (um⁻²). The `n` matches `sellmeier` bit for bit.
 
@@ -277,9 +277,9 @@ pub fn polynomial<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. Constant offset (the first term of `n²`). Limits: Finite.
-  - `terms`: type `&[[T; 2]]`; unit coefficient: um⁻ᵖ, power: none. List of `[coefficient, power]` pairs. Limits: Both numbers finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset (the first term of `n²`). Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: coefficient: um⁻ᵖ, power: none. List of `[coefficient, power]` pairs. Limits: Both numbers finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -311,8 +311,8 @@ pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `c`: type `&[T; 17]`; unit The units make `n²` dimensionless. The 17 coefficients `C1` to `C17` of the formula. Limits: All finite; `C4` and `C8` not negative.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `c`: type `&[T; 17]`; unit: The units make `n²` dimensionless. The 17 coefficients `C1` to `C17` of the formula. Limits: All finite; `C4` and `C8` not negative.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -352,9 +352,9 @@ pub fn cauchy<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. The constant term. Limits: Finite.
-  - `terms`: type `&[[T; 2]]`; unit coefficient: um⁻ᵖ, power: none. List of `[coefficient, power]` pairs. Limits: Both numbers finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. The constant term. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: coefficient: um⁻ᵖ, power: none. List of `[coefficient, power]` pairs. Limits: Both numbers finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -391,10 +391,10 @@ pub fn conrady<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. Constant term. Limits: Finite.
-  - `b`: type `T`; unit um. Coefficient of the `1 / lambda` term. Limits: Finite.
-  - `c`: type `T`; unit um³·⁵. Coefficient of the `1 / lambda^3.5` term. Limits: Finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant term. Limits: Finite.
+  - `b`: type `T`; unit: um. Coefficient of the `1 / lambda` term. Limits: Finite.
+  - `c`: type `T`; unit: um³·⁵. Coefficient of the `1 / lambda^3.5` term. Limits: Finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -426,8 +426,8 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light (the formula has a fixed constant of 0.028 um²). Limits: Finite, above 0.
-  - `c`: type `&[T; 6]`; unit The units follow the formula. The 6 coefficients. Limits: All finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light (the formula has a fixed constant of 0.028 um²). Limits: Finite, above 0.
+  - `c`: type `&[T; 6]`; unit: The units follow the formula. The 6 coefficients. Limits: All finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -463,9 +463,9 @@ pub fn gas<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `a`: type `T`; unit none. Constant offset. Limits: Finite.
-  - `terms`: type `&[[T; 2]]`; unit `b`: none, `c`: um⁻². List of `[b, c]` pairs: strength and resonance. Limits: Both numbers finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um⁻². List of `[b, c]` pairs: strength and resonance. Limits: Both numbers finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -497,8 +497,8 @@ pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `c`: type `&[T; 4]`; unit The units make the Lorentz-Lorenz ratio dimensionless. The 4 coefficients. Limits: All finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `c`: type `&[T; 4]`; unit: The units make the Lorentz-Lorenz ratio dimensionless. The 4 coefficients. Limits: All finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -530,8 +530,8 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
-  - `c`: type `&[T; 6]`; unit The units make `n²` dimensionless. The 6 coefficients. Limits: All finite.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `c`: type `&[T; 6]`; unit: The units make `n²` dimensionless. The 6 coefficients. Limits: All finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -567,9 +567,9 @@ pub fn evaluate<T: Float>(
 
 - **Inputs:**
 
-  - `formula`: type `u8`; unit none. The formula number. Limits: 1 to 9.
-  - `coefficients`: type `&[T]`; unit The units follow the formula. The list `C1`, `C2` and so on. Limits: At most 17 numbers; a missing number counts as 0.
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0.
+  - `formula`: type `u8`; unit: none. The formula number. Limits: 1 to 9.
+  - `coefficients`: type `&[T]`; unit: The units follow the formula. The list `C1`, `C2` and so on. Limits: At most 17 numbers; a missing number counts as 0.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -601,7 +601,7 @@ pub fn material(index: usize) -> Option<&'static Material>
 
 - **Inputs:**
 
-  - `index`: type `usize`; unit none. Place in the list, from 0. Limits: 0 to 12.
+  - `index`: type `usize`; unit: none. Place in the list, from 0. Limits: 0 to 12.
 
 - **Result:** `Option<&'static Material>`. The record, or `None` when the place does not exist. A `Material` has these fields:
   - `name`: `&'static str`, the name of the record, for example `fused_silica`.
@@ -640,7 +640,7 @@ pub fn find(name: &str) -> Option<&'static Material>
 
 - **Inputs:**
 
-  - `name`: type `&str`; unit none. The exact name of the record. Limits: Capital letters and spaces count.
+  - `name`: type `&str`; unit: none. The exact name of the record. Limits: Capital letters and spaces count.
 
 - **Result:** `Option<&'static Material>`. The record, or `None` when the name is not in the table. The fields of `Material` are in the section of [`material`](#material).
 
@@ -678,8 +678,8 @@ pub fn refractive_index<T: Float>(
 
 - **Inputs:**
 
-  - `material`: type `&Material`; unit none. A record from `find` or `material`, or a record that you build. Limits: Any record.
-  - `lambda_um`: type `T`; unit um. Wavelength of the light. Limits: Finite, inside the inclusive `range_um` of the record.
+  - `material`: type `&Material`; unit: none. A record from `find` or `material`, or a record that you build. Limits: Any record.
+  - `lambda_um`: type `T`; unit: um. Wavelength of the light. Limits: Finite, inside the inclusive `range_um` of the record.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -715,8 +715,8 @@ pub fn interpolate_nk<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. Wavelength of the light. Limits: Finite, above 0, inside the range of the table.
-  - `table`: type `&[[T; 3]]`; unit wavelength: um, `n` and `k`: none. Rows of `[wavelength, n, k]`. Limits: At least 2 rows; wavelength above 0 and rising; `n` and `k` finite and not negative.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0, inside the range of the table.
+  - `table`: type `&[[T; 3]]`; unit: wavelength: um, `n` and `k`: none. Rows of `[wavelength, n, k]`. Limits: At least 2 rows; wavelength above 0 and rising; `n` and `k` finite and not negative.
 
 - **Result:** `Complex<T>`. The real part `re` is `n`. The imaginary part `im` is `k`. `Complex` has two public fields, `re` and `im`.
 
@@ -751,7 +751,7 @@ pub fn parse_formula<T: Float>(
 
 - **Inputs:**
 
-  - `text`: type `&str`; unit none. The file text in the YAML layout of the database. Limits: A formula entry with a type from 1 to 9, a rising wavelength range, and 1 to 17 numbers.
+  - `text`: type `&str`; unit: none. The file text in the YAML layout of the database. Limits: A formula entry with a type from 1 to 9, a rising wavelength range, and 1 to 17 numbers.
 
 - **Result:** `FormulaEntry<'_, T>`, with these fields:
   - `formula`: `u8`, the formula number.
@@ -799,8 +799,8 @@ pub fn parse_tabulated<T: Float>(
 
 - **Inputs:**
 
-  - `text`: type `&str`; unit none. The file text with rows of three numbers. Limits: The YAML layout of the database.
-  - `out`: type `&mut [[T; 3]]`; unit none. The space for the rows that you give. Limits: Large enough for all rows.
+  - `text`: type `&str`; unit: none. The file text with rows of three numbers. Limits: The YAML layout of the database.
+  - `out`: type `&mut [[T; 3]]`; unit: none. The space for the rows that you give. Limits: Large enough for all rows.
 
 - **Result:** `usize`, the number of rows that it wrote into `out`.
 
@@ -844,10 +844,10 @@ pub fn drude<T: Float>(
 
 - **Inputs:**
 
-  - `omega`: type `T`; unit One frequency unit (for example eV). The frequency of the light. Limits: Finite, above 0.
-  - `eps_inf`: type `T`; unit none. The permittivity at very high frequency. Limits: Finite.
-  - `omega_p`: type `T`; unit The same frequency unit. The plasma frequency. Limits: Finite, not negative.
-  - `gamma`: type `T`; unit The same frequency unit. The damping. Limits: Finite, not negative.
+  - `omega`: type `T`; unit: One frequency unit (for example eV). The frequency of the light. Limits: Finite, above 0.
+  - `eps_inf`: type `T`; unit: none. The permittivity at very high frequency. Limits: Finite.
+  - `omega_p`: type `T`; unit: The same frequency unit. The plasma frequency. Limits: Finite, not negative.
+  - `gamma`: type `T`; unit: The same frequency unit. The damping. Limits: Finite, not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. The real part `re` and the imaginary part `im` have no unit.
 
@@ -883,9 +883,9 @@ pub fn lorentz<T: Float>(
 
 - **Inputs:**
 
-  - `omega`: type `T`; unit One frequency unit. The frequency of the light. Limits: Finite, above 0.
-  - `eps_inf`: type `T`; unit none. The permittivity at very high frequency. Limits: Finite.
-  - `oscillators`: type `&[[T; 3]]`; unit strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping]`. Limits: Strength finite; the other two finite and not negative.
+  - `omega`: type `T`; unit: One frequency unit. The frequency of the light. Limits: Finite, above 0.
+  - `eps_inf`: type `T`; unit: none. The permittivity at very high frequency. Limits: Finite.
+  - `oscillators`: type `&[[T; 3]]`; unit: strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping]`. Limits: Strength finite; the other two finite and not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -923,11 +923,11 @@ pub fn drude_lorentz<T: Float>(
 
 - **Inputs:**
 
-  - `omega`: type `T`; unit One frequency unit. The frequency of the light. Limits: Finite, above 0.
-  - `omega_p`: type `T`; unit The same frequency unit. The plasma frequency. Limits: Finite, not negative.
-  - `f0`: type `T`; unit none. The strength of the free-electron term. Limits: Finite, not negative.
-  - `gamma0`: type `T`; unit The same frequency unit. The damping of that term. Limits: Finite, not negative.
-  - `oscillators`: type `&[[T; 3]]`; unit strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping]`. Limits: Strength finite; the other two finite and not negative.
+  - `omega`: type `T`; unit: One frequency unit. The frequency of the light. Limits: Finite, above 0.
+  - `omega_p`: type `T`; unit: The same frequency unit. The plasma frequency. Limits: Finite, not negative.
+  - `f0`: type `T`; unit: none. The strength of the free-electron term. Limits: Finite, not negative.
+  - `gamma0`: type `T`; unit: The same frequency unit. The damping of that term. Limits: Finite, not negative.
+  - `oscillators`: type `&[[T; 3]]`; unit: strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping]`. Limits: Strength finite; the other two finite and not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -965,11 +965,11 @@ pub fn brendel_bormann<T: Float>(
 
 - **Inputs:**
 
-  - `omega`: type `T`; unit One frequency unit. The frequency of the light. Limits: Finite, above 0.
-  - `omega_p`: type `T`; unit The same frequency unit. The plasma frequency. Limits: Finite, not negative.
-  - `f0`: type `T`; unit none. The strength of the free-electron term. Limits: Finite, not negative.
-  - `gamma0`: type `T`; unit The same frequency unit. The damping of that term. Limits: Finite, not negative.
-  - `oscillators`: type `&[[T; 4]]`; unit strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping, width]`. Limits: Strength finite; resonance and damping not negative; width above 0.
+  - `omega`: type `T`; unit: One frequency unit. The frequency of the light. Limits: Finite, above 0.
+  - `omega_p`: type `T`; unit: The same frequency unit. The plasma frequency. Limits: Finite, not negative.
+  - `f0`: type `T`; unit: none. The strength of the free-electron term. Limits: Finite, not negative.
+  - `gamma0`: type `T`; unit: The same frequency unit. The damping of that term. Limits: Finite, not negative.
+  - `oscillators`: type `&[[T; 4]]`; unit: strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping, width]`. Limits: Strength finite; resonance and damping not negative; width above 0.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -1004,7 +1004,7 @@ pub fn nk_from_permittivity<T: Float>(
 
 - **Inputs:**
 
-  - `eps`: type `Complex<T>`; unit none. The complex relative permittivity. Limits: Real part finite; imaginary part finite and not negative.
+  - `eps`: type `Complex<T>`; unit: none. The complex relative permittivity. Limits: Real part finite; imaginary part finite and not negative.
 
 - **Result:** `Complex<T>`. The real part is `n`. The imaginary part is `k`. Both have no unit.
 
@@ -1039,8 +1039,8 @@ pub fn permittivity_from_nk<T: Float>(
 
 - **Inputs:**
 
-  - `n`: type `T`; unit none. The refractive index. Limits: Finite, not negative.
-  - `k`: type `T`; unit none. The extinction coefficient. Limits: Finite, not negative.
+  - `n`: type `T`; unit: none. The refractive index. Limits: Finite, not negative.
+  - `k`: type `T`; unit: none. The extinction coefficient. Limits: Finite, not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -1075,8 +1075,8 @@ pub fn absorption_coefficient<T: Float>(
 
 - **Inputs:**
 
-  - `k`: type `T`; unit none. The extinction coefficient. Limits: Finite, not negative.
-  - `lambda`: type `T`; unit Any unit of length. The wavelength. Limits: Finite, above 0.
+  - `k`: type `T`; unit: none. The extinction coefficient. Limits: Finite, not negative.
+  - `lambda`: type `T`; unit: Any unit of length. The wavelength. Limits: Finite, above 0.
 
 - **Result:** `T`, the absorption coefficient. Its unit is the inverse of the unit of `lambda`.
 
@@ -1108,7 +1108,7 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `lambda_um`: type `T`; unit um. The vacuum wavelength. Limits: Finite, above 0.
+  - `lambda_um`: type `T`; unit: um. The vacuum wavelength. Limits: Finite, above 0.
 
 - **Result:** `T`, the energy in eV.
 
@@ -1140,7 +1140,7 @@ pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `energy_ev`: type `T`; unit eV. The photon energy. Limits: Finite, above 0.
+  - `energy_ev`: type `T`; unit: eV. The photon energy. Limits: Finite, above 0.
 
 - **Result:** `T`, the vacuum wavelength in um.
 
@@ -1176,9 +1176,9 @@ pub fn group_index<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit Any unit of length. The wavelength. Limits: Finite, above 0.
-  - `n`: type `T`; unit none. The refractive index. Limits: Finite, above 0.
-  - `dn_dlambda`: type `T`; unit The inverse of the unit of `lambda`. The rate of change of `n` with the wavelength. Limits: Finite.
+  - `lambda`: type `T`; unit: Any unit of length. The wavelength. Limits: Finite, above 0.
+  - `n`: type `T`; unit: none. The refractive index. Limits: Finite, above 0.
+  - `dn_dlambda`: type `T`; unit: The inverse of the unit of `lambda`. The rate of change of `n` with the wavelength. Limits: Finite.
 
 - **Result:** `T`, the group index. It has no unit.
 
@@ -1213,8 +1213,8 @@ pub fn group_velocity_dispersion<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. The wavelength. Limits: Finite, above 0.
-  - `d2n_dlambda2`: type `T`; unit um⁻². The second rate of change of `n` with the wavelength. Limits: Finite.
+  - `lambda`: type `T`; unit: um. The wavelength. Limits: Finite, above 0.
+  - `d2n_dlambda2`: type `T`; unit: um⁻². The second rate of change of `n` with the wavelength. Limits: Finite.
 
 - **Result:** `T`, the group velocity dispersion in ps²/km.
 
@@ -1249,8 +1249,8 @@ pub fn dispersion_parameter<T: Float>(
 
 - **Inputs:**
 
-  - `lambda`: type `T`; unit um. The wavelength. Limits: Finite, above 0.
-  - `d2n_dlambda2`: type `T`; unit um⁻². The second rate of change of `n` with the wavelength. Limits: Finite.
+  - `lambda`: type `T`; unit: um. The wavelength. Limits: Finite, above 0.
+  - `d2n_dlambda2`: type `T`; unit: um⁻². The second rate of change of `n` with the wavelength. Limits: Finite.
 
 - **Result:** `T`, the dispersion parameter in ps/(nm km).
 
@@ -1282,9 +1282,9 @@ pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error>
 
 - **Inputs:**
 
-  - `n_d`: type `T`; unit none. The index at the yellow d line. Limits: Finite, above 0.
-  - `n_f`: type `T`; unit none. The index at the blue F line. Limits: Finite, above 0.
-  - `n_c`: type `T`; unit none. The index at the red C line. Limits: Finite, above 0.
+  - `n_d`: type `T`; unit: none. The index at the yellow d line. Limits: Finite, above 0.
+  - `n_f`: type `T`; unit: none. The index at the blue F line. Limits: Finite, above 0.
+  - `n_c`: type `T`; unit: none. The index at the red C line. Limits: Finite, above 0.
 
 - **Result:** `T`, the Abbe number. It has no unit.
 
@@ -1366,9 +1366,9 @@ It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the two batch func
 - **Call:** `absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
 - **Inputs:** All slices have equal lengths.
 
-  - k: type &[T]; unit none. Extinction coefficients. Limits: Finite and nonnegative.
-  - lambda: type &[T]; unit Wavelength unit. Wavelengths. Limits: Finite and positive.
-  - out: type &mut [Result<T, Error>]; unit Inverse wavelength unit. Lane results. Limits: Same length as k.
+  - k: type &[T]; unit: none. Extinction coefficients. Limits: Finite and nonnegative.
+  - lambda: type &[T]; unit: Wavelength unit. Wavelengths. Limits: Finite and positive.
+  - out: type &mut [Result<T, Error>]; unit: Inverse wavelength unit. Lane results. Limits: Same length as k.
 
 - **Result:** `Ok(())` after all scalar values or errors are stored.
 - **Errors:** `BatchError::LengthMismatch` writes nothing; checks `lambda` before `out`. Lane errors are scalar `InvalidInput` or `NoValue`.
@@ -1382,8 +1382,8 @@ It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the two batch func
 - **Call:** `photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
 - **Inputs:** All slices have equal lengths.
 
-  - lambda_um: type &[T]; unit um. Vacuum wavelengths. Limits: Finite and positive.
-  - out: type &mut [Result<T, Error>]; unit eV. Lane results. Limits: Same length as lambda_um.
+  - lambda_um: type &[T]; unit: um. Vacuum wavelengths. Limits: Finite and positive.
+  - out: type &mut [Result<T, Error>]; unit: eV. Lane results. Limits: Same length as lambda_um.
 
 - **Result:** `Ok(())` after all scalar values or errors are stored.
 - **Errors:** `BatchError::LengthMismatch` writes nothing. Lane errors are scalar `InvalidInput` or `NoValue`.
@@ -1397,7 +1397,7 @@ It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the two batch func
 - **Call:** `batch_kernel() -> &'static str`
 - **Inputs:** None.
 
-  - none: type none; unit none. No inputs. Limits: none.
+  - none: type none; unit: none. No inputs. Limits: none.
 
 - **Result:** The string `"scalar"`. With the feature `simd` it can also be `"avx2"` or `"neon"`.
 - **Errors:** None.

@@ -140,7 +140,7 @@ fn each_function_has_a_full_section() {
             let mut items = inputs.lines().filter(|l| l.starts_with("  - ")).peekable();
             assert!(items.peek().is_some(), "{name}: no input items");
             for item in items {
-                for fact in [": type ", "; unit ", " Limits: "] {
+                for fact in [": type ", "; unit: ", " Limits: "] {
                     assert!(item.contains(fact), "{name}: {fact:?} not in {item}");
                 }
             }
