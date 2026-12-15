@@ -1,0 +1,155 @@
+with Ada.Exceptions;
+with Ada.Containers;
+with AUnit.Assertions;
+with Fixture_Reader;
+with Replay;
+with Foundation_Tests;
+with Ricemath_Materials_Optical_Math;
+
+package body Fixture_Tests is
+   use AUnit.Assertions;
+   use Fixture_Reader;
+   use type Ada.Containers.Count_Type;
+   Case_Object : aliased Test;
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        Foundation_Tests.Suite;
+   begin
+      Result.Add_Test (Case_Object'Access);
+      return Result;
+   end Suite;
+
+   procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Dir : constant String := "tests/fixtures/";
+   begin
+      Assert (Read (Dir & "exact.tsv").Rows.Length = 72, "exact rows");
+      Assert (Read (Dir & "values.tsv").Rows.Length = 633, "values.tsv rows");
+      Assert (Read (Dir & "values_f32.tsv").Rows.Length = 633, "f32 rows");
+      Assert
+        (Column (Read (Dir & "values.tsv"), "function") = 1, "column name");
+   end Row_Counts;
+
+   procedure Reject (Lines : Field_Vectors.Vector; Message : String);
+   procedure Reject (Lines : Field_Vectors.Vector; Message : String) is
+      Ignored : Table;
+   begin
+      Ignored := Parse (Lines);
+      Assert (False, "invalid table accepted");
+   exception
+      when E : Fixture_Error =>
+         Assert
+           (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
+   end Reject;
+
+   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Failed : Boolean := False;
+      Value  : Long_Float;
+      Lines  : Field_Vectors.Vector;
+   begin
+      Assert (Is_Absent ("-") and then not Is_Absent (""), "absence marker");
+      Assert (To_Long_Float ("1.25") = 1.25, "decimal field");
+      Assert (To_Long_Float ("+Infinity") > Long_Float'Last, "infinity");
+      begin
+         Value := To_Long_Float ("bad");
+         Assert (Value = 0.0, "invalid number accepted");
+      exception
+         when Fixture_Error =>
+            Failed := True;
+      end;
+      Assert (Failed, "invalid number rejected");
+      Lines.Append ("# comment");
+      Lines.Append ("a" & ASCII.HT & "b");
+      Lines.Append ("1" & ASCII.HT & "");
+      Lines.Append ("1");
+      Reject (Lines, "fixture line 4: invalid field count");
+      Assert (To_Long_Float ("-inf") < -Long_Float'Last, "-inf");
+      Assert (To_Long_Float ("NaN") /= To_Long_Float ("NaN"), "NaN");
+      Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
+      Lines.Clear;
+      Lines.Append ("# comment only");
+      Reject (Lines, "fixture has no header");
+   end Reader_Fields;
+
+   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Nan : constant Long_Float := To_Long_Float ("NaN");
+   begin
+      Assert (Replay.Route_O (1.0, 1.0, 2.0, 1.0, 1.0, 0.0), "equal");
+      Assert (not Replay.Route_O (Nan, 1.0, 2.0, 1.0, 1.0, 0.0), "NaN fails");
+      Assert (Replay.Route_X (1.0, 1.0, 2.0, 0.0), "route X");
+      Assert (Replay.Route_P (1.0, 1.0, 2.0, 0.0, 0.0), "route P up");
+      Assert (not Replay.Route_O (4.0, 1.0, 2.0, 1.0, 1.0, 0.0), "outside O");
+      Assert (not Replay.Route_X (4.0, 1.0, 2.0, 0.0), "outside X bound");
+      Assert (not Replay.Route_P (1.0, 2.0, 1.0, 0.0, 0.0), "wrong order");
+      Assert (Replay.Route_P (-1.0, 2.0, 1.0, 0.0, 0.0), "down order");
+      Assert
+        (Replay.Route_O (2.0, 1.0, 1.0, 1.0, 1.0, 0.0), "inclusive bound");
+      Assert (Replay.Same_Bits (Nan, Nan), "same bits");
+      Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
+   end Replay_Rules;
+
+   generic
+      type Real is digits <>;
+   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Math is new Ricemath_Materials_Optical_Math (Real);
+      procedure Close (Got, Want : Real);
+      procedure Close (Got, Want : Real) is
+      begin
+         Assert
+           (Replay.Route_O
+              (Long_Float (Got),
+               Long_Float (Want),
+               16.0,
+               Long_Float (Real'Model_Epsilon),
+               Long_Float (abs Want),
+               Long_Float (Real'Model_Small)),
+            "math helper tolerance");
+      end Close;
+      Half_Pi_64 : constant Long_Float := 1.5707963267948966;
+      X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
+   begin
+      Close (Math.Sqrt (4.0), 2.0);
+      Close (Math.Sqrt (2.25), 1.5);
+      Close (Math.Powf (2.0, 10.0), 1024.0);
+      Close (Math.Powf (4.0, 0.5), 2.0);
+      Close (Math.Exp (0.0), 1.0);
+      Close (Math.Ln (1.0), 0.0);
+      Close (Math.Hypot (3.0, 4.0), 5.0);
+      Close
+        (Math.Hypot (Real'Last / 2.0, Real'Last / 2.0),
+         (Real'Last / 2.0) * Math.Sqrt (2.0));
+      Close (Math.Sin (0.0), 0.0);
+      Close (Math.Cos (0.0), 1.0);
+      Close (Math.Atan2 (0.0, 1.0), 0.0);
+      Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
+      Close (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
+      Close (Math.Abs_Value (-2.5), 2.5);
+      Close (Math.From_F64 (0.5), 0.5);
+      Assert (Math.To_F64 (0.5) = 0.5, "conversion");
+      Assert (Math.Is_Finite (Real'Last), "finite maximum");
+   end Check_Math;
+
+   procedure Single is new Check_Math (Float);
+   procedure Double is new Check_Math (Long_Float);
+   overriding
+   procedure Register_Tests (T : in out Test) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
+      Register_Routine (T, Reader_Fields'Access, "Fields and errors");
+      Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
+      Register_Routine (T, Single'Access, "Float helper tolerance");
+      Register_Routine (T, Double'Access, "Long_Float helper tolerance");
+   end Register_Tests;
+
+   overriding
+   function Name (T : Test) return AUnit.Message_String
+   is (AUnit.Format ("Ada fixture reader and math"));
+end Fixture_Tests;
