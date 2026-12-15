@@ -8,6 +8,8 @@ package body Ricemath_Materials_Optical.Tabulated is
      "must be inside the wavelength range of the table";
    function Failure (R : Real_Result) return Complex_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
+   function Cell_Of (V : Real; C : Positive) return Real_Result
+   is (Check.Validate ("table", V, (if C = 1 then Check.P else Check.N)));
    function Interpolate_Nk
      (Lambda : Real; Table : Table3) return Complex_Result
    is
@@ -20,9 +22,7 @@ package body Ricemath_Materials_Optical.Tabulated is
       end if;
       for Row of Table loop
          for C in Row'Range loop
-            Cell :=
-              Check.Validate
-                ("table", Row (C), (if C = 1 then Check.P else Check.N));
+            Cell := Cell_Of (Row (C), C);
             if not Cell.Is_Ok then
                return Failure (Cell);
             end if;
@@ -92,9 +92,7 @@ package body Ricemath_Materials_Optical.Tabulated is
       end if;
       for Row of Table loop
          for C in Row'Range loop
-            Cell :=
-              Check.Validate
-                ("table", Row (C), (if C = 1 then Check.P else Check.N));
+            Cell := Cell_Of (Row (C), C);
             if not Cell.Is_Ok then
                return Cell;
             end if;
