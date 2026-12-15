@@ -47,6 +47,9 @@ package body Fixture_Tests is
                   if Row (7) /= "-" then
                      Seen (3) := Seen (3) + 1.0;
                   end if;
+                  if R.Length = 3 and then Row (8) = "down" then
+                     Assert (R.Y (2) < 0.0, Msg & " route P");
+                  end if;
                   for I in R.Y'Range loop
                      declare
                         O : constant Long_Float := Number (Row (4), I);
