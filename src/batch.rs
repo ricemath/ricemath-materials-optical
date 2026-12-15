@@ -123,6 +123,13 @@ pub const fn batch_kernel() -> &'static str {
 /// run-time choice. The setting is global to the process.
 /// # Usage
 /// Use in tests that compare the kernels.
+/// # Examples
+/// ```
+/// # #[cfg(feature = "simd")]
+/// ricemath_materials_optical::batch_force_scalar(true);
+/// # #[cfg(feature = "simd")]
+/// ricemath_materials_optical::batch_force_scalar(false);
+/// ```
 /// # See also
 /// [`batch_kernel`].
 #[cfg(feature = "simd")]
