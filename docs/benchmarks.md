@@ -9,6 +9,5 @@ Choose `absorption_coefficient` for fixed products and division over spectra, an
 | `group_velocity_dispersion`, `dispersion_parameter`, `abbe_number`, `herzberger`, `herzberger_derivatives`, `retro`, `retro_derivatives`, `exotic`, `exotic_derivatives` | Arithmetic candidates deferred to keep this API small; fitted coefficients and derivatives need more API shapes. |
 | `refractive_index`, `evaluate`, `cauchy`, `cauchy_derivatives`, `conrady`, `conrady_derivatives`, `polynomial`, `polynomial_derivatives`, `formula4`, `formula4_derivatives` | Power evaluations dominate; dispatch also varies the model control flow. |
 | `drude`, `lorentz`, `drude_lorentz` | Arithmetic candidates, but complex division branches and oscillator slices add kernel and API shapes. |
-| `interpolate_nk` | Table search and early stopping. |
 | `brendel_bormann`, `kk_eps1`, `tauc_lorentz` | Special functions dominate: iterative evaluation, logarithmic table integration, and logarithms with arctangents, respectively. |
-| `parse_formula`, `parse_tabulated`, `material`, `find` | Text parsing, lookup or search, rather than arithmetic lanes. |
+| `interpolate_nk`, `parse_formula`, `parse_tabulated`, `material`, `find` | Parsing, lookup or search, with early stopping for interpolation, rather than arithmetic lanes. |
