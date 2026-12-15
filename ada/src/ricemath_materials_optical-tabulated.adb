@@ -112,17 +112,15 @@ package body Ricemath_Materials_Optical.Tabulated is
          end if;
       end loop;
       declare
-         First  : constant Row2 := Table (Table'First);
-         Last   : constant Row2 := Table (Table'Last);
-         Silent : constant Boolean :=
-           (for all Row of Table => abs Row (2) <= 0.0);
+         First : constant Row2 := Table (Table'First);
+         Last  : constant Row2 := Table (Table'Last);
       begin
          if (abs (Energy - First (1)) <= 0.0 and then First (2) > 0.0)
            or else (abs (Energy - Last (1)) <= 0.0 and then Last (2) > 0.0)
          then
             return Check.Fail ("the endpoint integral diverges");
          end if;
-         if Silent then
+         if (for all Row of Table => abs Row (2) <= 0.0) then
             return Check.Success (Eps_Inf);
          end if;
          Sum := Last (2) - First (2);
