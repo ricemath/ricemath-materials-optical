@@ -98,11 +98,12 @@ package body Tabulated_Tests is
       end Compute_Interpolate;
       function Compute_Index (Args : String) return Replay.Outcome is
          A : constant Field_Vectors.Vector := Split (Args, ',');
-         M : constant Lib.Material_Access :=
-           Cat.Material_At (Natural'Value (A (1)));
       begin
          return
-           Pack (Cat.Refractive_Index (M.all, Real (To_Long_Float (A (2)))));
+           Pack
+             (Cat.Refractive_Index
+                (Cat.Material_At (Natural'Value (A (1))).all,
+                 Real (To_Long_Float (A (2)))));
       end Compute_Index;
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
