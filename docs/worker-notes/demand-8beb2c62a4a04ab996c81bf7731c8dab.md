@@ -12,3 +12,5 @@ A final replay comment still exceeded 79 columns after formatting; corrected it.
 Completed all added property checks in both precisions, including base-fixture replay through derivatives. Ada contracts now state formulas, units, input errors, and result errors for each public function.
 All 20 AUnit tests pass, including the expanded Float and Long_Float contracts; gnatformat check passes. Full gate has passed default Rust tests and is checking no_std and bindings.
 Extracted the fixture evaluator so the replay procedure stays below the 80-line subprogram limit. The full gate stopped at Go lint; I will rerun that step with its complete output to identify the cause.
+The refactored focused AUnit suite passes all 20 tests. I am checking the Ada gate separately while rerunning Go lint, which stopped the first full gate run.
+Ada gate passes: build, formatting, eight proof checks, and all 20 AUnit tests; gnatcheck is unavailable and skipped by the gate. Go lint failed because its default cache is read-only; restarted the full gate with writable target/ cache paths.
