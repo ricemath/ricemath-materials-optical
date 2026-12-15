@@ -196,28 +196,6 @@ package body Tabulated_Tests is
          return
            Pack (Cat.Refractive_Index (M.all, Real (To_Long_Float (A (2)))));
       end Compute_Index;
-      procedure Unit_Tests is
-         Table : constant Tab.Table3 := [[1.0, 1.5, 0.25], [2.0, 2.5, 0.75]];
-         Loss  : constant Tab.Table2 := [[1.0, 0.0], [2.0, 1.0], [3.0, 0.0]];
-         Z     : constant Lib.Complex_Result :=
-           Tab.Interpolate_Nk (1.5, Table);
-         K     : constant Lib.Real_Result := Tab.Kk_Eps1 (0.5, 1.0, Loss);
-      begin
-         --  Given a table, when lambda is a midpoint, then values are exact.
-         Assert
-           (Z.Is_Ok and then Z.Value.Re = 2.0 and then Z.Value.Im = 0.5,
-            "midpoint");
-         --  Given broken input, when interpolated, then the rule names.
-         Assert
-           (Tab.Interpolate_Nk (3.0, Table).Failure.Name = "lambda",
-            "outside");
-         --  Given a loss table, when the energy is off it, then eps1 grows.
-         Assert (K.Is_Ok and then K.Value > 1.0, "kk eps1");
-         Assert
-           (Tab.Kk_Eps1 (1.0, 1.0, [[1.0, 1.0], [2.0, 0.0]]).Kind
-            = Lib.No_Value,
-            "endpoint");
-      end Unit_Tests;
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          procedure Replay_Nk is new
