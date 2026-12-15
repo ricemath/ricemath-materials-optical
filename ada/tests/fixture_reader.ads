@@ -2,7 +2,9 @@ with Ada.Containers.Indefinite_Vectors;
 
 --  Test code: reader for the .tsv files of tests/fixtures/.
 
-package Fixture_Reader is
+package Fixture_Reader
+  with SPARK_Mode => Off --  Test values include IEEE nonfinite arithmetic.
+is
    package Field_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
 

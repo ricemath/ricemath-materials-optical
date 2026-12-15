@@ -70,6 +70,45 @@ package body Fixture_Tests is
       Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
    end Bad_Row;
 
+   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      Failed : Boolean := False;
+      Lines  : Field_Vectors.Vector;
+   begin
+      Assert (Is_Absent ("-") and then not Is_Absent (""), "absence marker");
+      Assert (To_Long_Float ("1.25") = 1.25, "decimal field");
+      Assert (To_Long_Float ("+Infinity") > Long_Float'Last, "infinity");
+      begin
+         declare
+            Value : constant Long_Float := To_Long_Float ("bad");
+         begin
+            Assert (Value = 0.0, "invalid number accepted");
+         end;
+      exception
+         when Fixture_Error =>
+            Failed := True;
+      end;
+      Assert (Failed, "invalid number rejected");
+      Failed := False;
+      Lines.Append ("# comment only");
+      begin
+         declare
+            Value : constant Table := Parse (Lines);
+         begin
+            Assert (Value.Rows.Is_Empty, "missing header accepted");
+         end;
+      exception
+         when E : Fixture_Error =>
+            Failed := True;
+            Assert
+              (Ada.Exceptions.Exception_Message (E) = "fixture has no header",
+               "missing header message");
+      end;
+      Assert (Failed, "missing header rejected");
+   end Reader_Fields;
+
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -154,6 +193,10 @@ package body Fixture_Tests is
         (T, Row_Counts'Access, "Given fixture file when read then Go rows");
       Register_Routine
         (T, Bad_Row'Access, "Given bad row when parsed then line named");
+      Register_Routine
+        (T,
+         Reader_Fields'Access,
+         "Given fields when decoded then values or errors");
       Register_Routine
         (T, Replay_Rules'Access, "Given replay rules then Rust comparison");
       Register_Routine

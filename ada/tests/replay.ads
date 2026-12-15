@@ -1,6 +1,8 @@
 --  Test code: the comparison rules of tests/common/mod.rs.
 
-package Replay is
+package Replay
+  with SPARK_Mode => Off --  Test values include IEEE nonfinite arithmetic.
+is
    function Bound (K, Epsilon, Scale, Tiny : Long_Float) return Long_Float;
    --  K * (Epsilon * Scale + Tiny).
 

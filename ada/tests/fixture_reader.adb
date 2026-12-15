@@ -97,7 +97,10 @@ package body Fixture_Reader is
    begin
       if Lower = "nan" then
          return From_Bits (16#7ff8_0000_0000_0000#);
-      elsif Lower = "inf" or else Lower = "+inf" or else Lower = "infinity"
+      elsif Lower = "inf"
+        or else Lower = "+inf"
+        or else Lower = "infinity"
+        or else Lower = "+infinity"
       then
          return From_Bits (16#7ff0_0000_0000_0000#);
       elsif Lower = "-inf" or else Lower = "-infinity" then
