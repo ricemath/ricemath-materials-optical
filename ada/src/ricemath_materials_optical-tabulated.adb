@@ -13,19 +13,20 @@ package body Ricemath_Materials_Optical.Tabulated is
    function Interpolate_Nk
      (Lambda : Real; Table : Table3) return Complex_Result
    is
-      L    : constant Real_Result :=
-        Check.Validate ("lambda", Lambda, Check.P);
-      Cell : Real_Result;
+      L : constant Real_Result := Check.Validate ("lambda", Lambda, Check.P);
    begin
       if not L.Is_Ok then
          return Failure (L);
       end if;
       for Row of Table loop
          for C in Row'Range loop
-            Cell := Cell_Of (Row (C), C);
-            if not Cell.Is_Ok then
-               return Failure (Cell);
-            end if;
+            declare
+               Cell : constant Real_Result := Cell_Of (Row (C), C);
+            begin
+               if not Cell.Is_Ok then
+                  return Failure (Cell);
+               end if;
+            end;
          end loop;
       end loop;
       if Table'Length < 2 then
@@ -85,17 +86,19 @@ package body Ricemath_Materials_Optical.Tabulated is
       F                          : constant Real_Result :=
         Check.Validate ("eps_inf", Eps_Inf, Check.F);
       Sum, Previous, Slope, Edge : Real;
-      Cell                       : Real_Result;
    begin
       if not E.Is_Ok or else not F.Is_Ok then
          return (if E.Is_Ok then F else E);
       end if;
       for Row of Table loop
          for C in Row'Range loop
-            Cell := Cell_Of (Row (C), C);
-            if not Cell.Is_Ok then
-               return Cell;
-            end if;
+            declare
+               Cell : constant Real_Result := Cell_Of (Row (C), C);
+            begin
+               if not Cell.Is_Ok then
+                  return Cell;
+               end if;
+            end;
          end loop;
       end loop;
       if Table'Length < 2 then
