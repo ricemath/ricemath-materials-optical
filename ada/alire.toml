@@ -1,6 +1,17 @@
 name = "ricemath_materials_optical"
 version = "0.1.1"
-description = "Optical material types and dispersion models for Ada 2022"
-licenses = "MIT OR Apache-2.0"
-project-files = ["ricemath_materials_optical.gpr"]
+description = "Refractive index and permittivity of optical materials, in Ada 2022"
+long-description = """Refractive index and permittivity of optical materials for Ada 2022.
 
+The library has 13 built-in materials and the common dispersion formulas: Cauchy, Conrady, Herzberger, gas, retro, exotic, polynomial and formula 4. It also has the Brendel-Bormann model for metals, interpolation of tables of n and k, readers for data files, derived values (group index, group velocity dispersion, Abbe number) and conversions between wavelength, photon energy, wavenumber and frequency.
+
+Every function checks its inputs and returns a result record. It never raises an exception for bad input. The library works with Float and Long_Float and has no dependency.
+
+See https://ricemath.com/matoptical for the full documentation."""
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
+licenses = "MIT OR Apache-2.0"
+website = "https://ricemath.com/matoptical"
+tags = ["optics", "refractive-index", "materials", "physics", "science"]
+project-files = ["ricemath_materials_optical.gpr"]
