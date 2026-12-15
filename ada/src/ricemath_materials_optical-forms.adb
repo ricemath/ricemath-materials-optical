@@ -43,52 +43,45 @@ package body Ricemath_Materials_Optical.Forms is
       when Constraint_Error =>
          return Check.Fail;
    end Gas;
-   function Retro (Lambda : Real; C : Four) return Real_Result is
-      L2, D, R : Real;
+   type Vector is array (Positive range <>) of Real;
+   function Solid
+     (Lambda : Real; C : Vector; Retro : Boolean) return Real_Result;
+   function Solid
+     (Lambda : Real; C : Vector; Retro : Boolean) return Real_Result
+   is
+      L2, D, R, E, G : Real;
    begin
       if not Check.Positive (Lambda) then
          return Check.Invalid ("lambda", True);
-      end if;
-      if (for some V of C => not Math.Is_Finite (V)) then
-         return Check.Invalid ("c");
-      end if;
-      L2 := Lambda * Lambda;
-      D := Math.Fma (Lambda, Lambda, -C (3));
-      if abs D <= 0.0 then
-         return Check.Fail (Pole);
-      end if;
-      R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
-      if R >= 1.0 then
-         return Check.Fail ("the Lorentz-Lorenz sum is at least 1");
-      end if;
-      return Square ((1.0 + 2.0 * R) / (1.0 - R));
-   exception
-      when Constraint_Error =>
-         return Check.Fail;
-   end Retro;
-   function Exotic (Lambda : Real; C : Six) return Real_Result is
-      D, E, G : Real;
-   begin
-      if not Check.Positive (Lambda) then
-         return Check.Invalid ("lambda", True);
-      end if;
-      if (for some V of C => not Math.Is_Finite (V)) then
+      elsif (for some V of C => not Math.Is_Finite (V)) then
          return Check.Invalid ("c");
       end if;
       D := Math.Fma (Lambda, Lambda, -C (3));
       if abs D <= 0.0 then
          return Check.Fail (Pole);
+      end if;
+      if Retro then
+         L2 := Lambda * Lambda;
+         R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
+         return
+           (if R >= 1.0
+            then Check.Fail ("the Lorentz-Lorenz sum is at least 1")
+            else Square ((1.0 + 2.0 * R) / (1.0 - R)));
       end if;
       E := Lambda - C (5);
       G := E * E + C (6);
-      if abs G <= 0.0 then
-         return Check.Fail (Pole);
-      end if;
-      return Square ((C (1) + C (2) / D) + (C (4) * E) / G);
+      return
+        (if abs G <= 0.0
+         then Check.Fail (Pole)
+         else Square ((C (1) + C (2) / D) + (C (4) * E) / G));
    exception
       when Constraint_Error =>
          return Check.Fail;
-   end Exotic;
+   end Solid;
+   function Retro (Lambda : Real; C : Four) return Real_Result
+   is (Solid (Lambda, Vector (C), True));
+   function Exotic (Lambda : Real; C : Six) return Real_Result
+   is (Solid (Lambda, Vector (C), False));
    function Failure (R : Real_Result) return Triple_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
    function Finish (N, Dn, D2n : Real) return Triple_Result
@@ -121,50 +114,47 @@ package body Ricemath_Materials_Optical.Forms is
       when Constraint_Error =>
          return Failure (Check.Fail);
    end Gas_Derivatives;
-   function Retro_Derivatives (Lambda : Real; C : Four) return Triple_Result is
-      N                                    : constant Real_Result :=
-        Retro (Lambda, C);
-      L2, D, R, Q, Rp, Rpp, H, Sp, Spp, Dn : Real;
-   begin
-      if not N.Is_Ok then
-         return Failure (N);
-      end if;
-      L2 := Lambda * Lambda;
-      D := Math.Fma (Lambda, Lambda, -C (3));
-      R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
-      Q := (C (2) / D) * (C (3) / D);
-      Rp := -2.0 * Q * Lambda + 2.0 * C (4) * Lambda;
-      Rpp := Q * (8.0 * (L2 / D) - 2.0) + 2.0 * C (4);
-      H := 1.0 - R;
-      Sp := 3.0 * (Rp / H) / H;
-      Spp := (3.0 / H) * ((Rpp + 2.0 * Rp * (Rp / H)) / H);
-      Dn := Sp / (2.0 * N.Value);
-      return Finish (N.Value, Dn, (Spp - 2.0 * Dn * Dn) / (2.0 * N.Value));
-   exception
-      when Constraint_Error =>
-         return Failure (Check.Fail);
-   end Retro_Derivatives;
-   function Exotic_Derivatives (Lambda : Real; C : Six) return Triple_Result is
-      N                          : constant Real_Result := Exotic (Lambda, C);
-      D, E, G, Q, T, Sp, Spp, Dn : Real;
+   function Differentiate
+     (Lambda : Real; C : Vector; Retro : Boolean) return Triple_Result;
+   function Differentiate
+     (Lambda : Real; C : Vector; Retro : Boolean) return Triple_Result
+   is
+      N                                             : constant Real_Result :=
+        Solid (Lambda, C, Retro);
+      L2, D, R, Q, Rp, Rpp, H, Sp, Spp, Dn, E, G, T : Real;
    begin
       if not N.Is_Ok then
          return Failure (N);
       end if;
       D := Math.Fma (Lambda, Lambda, -C (3));
-      E := Lambda - C (5);
-      G := E * E + C (6);
-      Q := (C (2) / D) / D;
-      T := (C (4) / G) / G;
-      Sp := -2.0 * Q * Lambda + T * (C (6) - E * E);
-      Spp :=
-        Q
-        * (8.0 * ((Lambda * Lambda) / D) - 2.0)
-        + 2.0 * T * (E / G) * (E * E - 3.0 * C (6));
+      if Retro then
+         L2 := Lambda * Lambda;
+         R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
+         Q := (C (2) / D) * (C (3) / D);
+         Rp := -2.0 * Q * Lambda + 2.0 * C (4) * Lambda;
+         Rpp := Q * (8.0 * (L2 / D) - 2.0) + 2.0 * C (4);
+         H := 1.0 - R;
+         Sp := 3.0 * (Rp / H) / H;
+         Spp := (3.0 / H) * ((Rpp + 2.0 * Rp * (Rp / H)) / H);
+      else
+         E := Lambda - C (5);
+         G := E * E + C (6);
+         Q := (C (2) / D) / D;
+         T := (C (4) / G) / G;
+         Sp := -2.0 * Q * Lambda + T * (C (6) - E * E);
+         Spp :=
+           Q
+           * (8.0 * ((Lambda * Lambda) / D) - 2.0)
+           + 2.0 * T * (E / G) * (E * E - 3.0 * C (6));
+      end if;
       Dn := Sp / (2.0 * N.Value);
       return Finish (N.Value, Dn, (Spp - 2.0 * Dn * Dn) / (2.0 * N.Value));
    exception
       when Constraint_Error =>
          return Failure (Check.Fail);
-   end Exotic_Derivatives;
+   end Differentiate;
+   function Retro_Derivatives (Lambda : Real; C : Four) return Triple_Result
+   is (Differentiate (Lambda, Vector (C), True));
+   function Exotic_Derivatives (Lambda : Real; C : Six) return Triple_Result
+   is (Differentiate (Lambda, Vector (C), False));
 end Ricemath_Materials_Optical.Forms;
