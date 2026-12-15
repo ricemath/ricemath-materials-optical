@@ -336,6 +336,10 @@ package body Fixture_Tests is
             Assert
               (C.Herzberger (L, [1.5, others => 0.0]).Value = 1.5, "constant");
          end loop;
+         --  Given a huge wavelength, an infinite divisor leaves n finite.
+         Assert
+           (C.Conrady (Real'Last, 1.5, 0.01, 0.001).Value = 1.5,
+            "overflowing power with finite index");
          for L of Vector'[0.4, 0.5, 0.6, 0.8, 1.0] loop
             declare
                Now : constant C.Triple :=
