@@ -16,8 +16,6 @@ package body Ricemath_Materials_Optical.Loader is
        (' ' & ASCII.HT & ASCII.LF & ASCII.VT & ASCII.FF & ASCII.CR);
    function Trim (Text : String) return String
    is (Ada.Strings.Fixed.Trim (Text, Whites, Whites));
-   function Message (E : Fault) return String
-   is (Trim (E));
    function White (C : Character) return Boolean
    is (C = ' ' or else C in ASCII.HT .. ASCII.CR);
    function Starts (S, Prefix : String) return Boolean
@@ -37,15 +35,11 @@ package body Ricemath_Materials_Optical.Loader is
       Pos := Pos + 1;
    end Line;
    function Item
-     (Text      : String;
-      Formula   : Boolean;
-      Kind      : out Text_Span;
-      Body_Span : out Text_Span) return Fault;
+     (Text : String; Formula : Boolean; Kind, Body_Span : out Text_Span)
+      return Fault;
    function Item
-     (Text      : String;
-      Formula   : Boolean;
-      Kind      : out Text_Span;
-      Body_Span : out Text_Span) return Fault
+     (Text : String; Formula : Boolean; Kind, Body_Span : out Text_Span)
+      return Fault
    is
       P     : Positive := Text'First;
       S     : Text_Span;
@@ -199,25 +193,24 @@ package body Ricemath_Materials_Optical.Loader is
       return (1, 0);
    end References;
    function Parse_Formula (Text : String) return Formula_Result is
-      K, B, S     : Text_Span;
-      E           : Fault := Item (Text, True, K, B);
-      V           : Numbers (1 .. 17);
-      Limits      : Numbers (1 .. 2);
-      N           : Natural;
-      Entry_Value : Formula_Entry;
+      K, B, S : Text_Span;
+      E       : Fault := Item (Text, True, K, B);
+      V       : Numbers (1 .. 17);
+      Limits  : Numbers (1 .. 2);
+      N       : Natural;
+      Value   : Formula_Entry;
    begin
       if E /= Ok then
-         return FE.Invalid ("text", Message (E));
+         return FE.Invalid ("text", Trim (E));
       end if;
       declare
          Number : constant String := Trim (Text (K.First + 8 .. K.Last));
       begin
          if Number'Length /= 1 or else Number (Number'First) not in '1' .. '9'
          then
-            return
-              FE.Invalid ("text", Message (Reason ("bad formula number")));
+            return FE.Invalid ("text", "bad formula number");
          end if;
-         Entry_Value.Formula := Natural'Value (Number);
+         Value.Formula := Natural'Value (Number);
       end;
       E := Key (Text (B.First .. B.Last), "wavelength_range:", S);
       if E = Ok then
@@ -231,7 +224,7 @@ package body Ricemath_Materials_Optical.Loader is
          E := Reason ("bad wavelength range");
       end if;
       if E /= Ok then
-         return FE.Invalid ("text", Message (E));
+         return FE.Invalid ("text", Trim (E));
       end if;
       E := Key (Text (B.First .. B.Last), "coefficients:", S);
       if E = Ok then
@@ -241,13 +234,13 @@ package body Ricemath_Materials_Optical.Loader is
          E := Reason ("no coefficients");
       end if;
       if E /= Ok then
-         return FE.Invalid ("text", Message (E));
+         return FE.Invalid ("text", Trim (E));
       end if;
-      Entry_Value.Range_Um := [Real (Limits (1)), Real (Limits (2))];
-      Entry_Value.Coefficients := [for X of V => Real (X)];
-      Entry_Value.Count := N;
-      Entry_Value.References := References (Text);
-      return (True, No_Value, 0, 0, Entry_Value);
+      Value.Range_Um := [Real (Limits (1)), Real (Limits (2))];
+      Value.Coefficients := [for X of V => Real (X)];
+      Value.Count := N;
+      Value.References := References (Text);
+      return (True, No_Value, 0, 0, Value);
    end Parse_Formula;
    function Parse_Tabulated
      (Text : String; Output : in out Table_Array) return Count_Result
@@ -267,7 +260,7 @@ package body Ricemath_Materials_Optical.Loader is
          E := Reason ("missing data");
       end if;
       if E /= Ok then
-         return CE.Invalid ("text", Message (E));
+         return CE.Invalid ("text", Trim (E));
       end if;
       Stop := B.Last;
       P := B.First;
@@ -300,7 +293,7 @@ package body Ricemath_Materials_Optical.Loader is
                E := Reason ("wavelengths must increase");
             end if;
             if E /= Ok then
-               return CE.Invalid ("text", Message (E));
+               return CE.Invalid ("text", Trim (E));
             end if;
             Previous := V (1);
             if Pass = 2 then
@@ -309,7 +302,7 @@ package body Ricemath_Materials_Optical.Loader is
             Count := Count + 1;
          end loop;
          if Count = 0 then
-            return CE.Invalid ("text", Message (Reason ("no rows")));
+            return CE.Invalid ("text", "no rows");
          end if;
          if Count > Output'Length then
             return CE.Invalid ("out", "buffer too short");

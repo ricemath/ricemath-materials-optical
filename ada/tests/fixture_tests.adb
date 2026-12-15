@@ -513,7 +513,8 @@ package body Fixture_Tests is
               & "  wavelength_range: bad\n  coefficients: -0 3\n"
               & "  coefficients: bad\n- type: formula 7\n  coefficients: bad\n"
               & "- type: tabulated n\n  data: |\n    -1 -2\n    0 3\n"
-              & "  ignored: value\n- type: tabulated nk\n  data: |\n    bad\n");
+              & "  ignored: value\n- type: tabulated nk\n"
+              & "  data: |\n    bad\n");
          R      : constant L.Formula_Result := L.Parse_Formula (Text);
          Output : L.Table_Array (1 .. 3) := [others => [others => 9.0]];
          Count  : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
@@ -539,7 +540,8 @@ package body Fixture_Tests is
          Assert
            (L.Parse_Tabulated
               (Unescape
-                 ("DATA:\n- type: tabulated nk\n  data: |\n    1 2 3\n    2 NaN 0\n"),
+                 ("DATA:\n- type: tabulated nk\n  data: |\n"
+                  & "    1 2 3\n    2 NaN 0\n"),
                Output (1 .. 1))
               .Failure
               .Name
