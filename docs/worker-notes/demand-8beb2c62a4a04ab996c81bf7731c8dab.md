@@ -7,3 +7,4 @@ Added decimal grammar and error-text regressions before implementation changes; 
 The original AUnit suite passes. New regression compilation caught a long comment; shortened it and rebuilt before evaluating the new decimal cases.
 Decimal regressions passed in Float and Long_Float. Added Rust property ports for pole/check order, retro identities, derivative finite differences, and CRLF replay of all loader rows.
 Focused AUnit checks passed with CRLF, pole order, and finite differences. Expanded each public Ada contract comment and added derivative replay over base fixtures; the full gate is running.
+The added tests compile after shortening comments to the Ada style limit. No numerical mismatch has appeared; the full gate is still compiling and testing the crate.

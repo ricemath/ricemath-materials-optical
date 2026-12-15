@@ -349,7 +349,7 @@ package body Fixture_Tests is
                   & ".tsv",
                   Function_Name (Id),
                   Counts (Id));
-               --  Given base rows, when differentiated, then base errors match.
+               --  Base rows must also pass through the derivative functions.
                if Id in 11 .. 13 then
                   Use_Derivative := True;
                   Run
