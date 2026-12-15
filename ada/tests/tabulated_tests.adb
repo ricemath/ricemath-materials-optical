@@ -117,17 +117,11 @@ package body Tabulated_Tests is
            & ".tsv";
       begin
          Replay_Nk
-           (File,
-            "interpolate_nk",
-            (if Real'Digits = 6
-             then [21.0, 11.0, 10.0]
-             else [21.0, 10.0, 11.0]));
+           (File, "interpolate_nk",
+            (if Real'Digits = 6 then [21.0, 11.0, 10.0] else [21.0, 10.0, 11.0]));
          Replay_Index
-           (File,
-            "refractive_index",
-            (if Real'Digits = 6
-             then [105.0, 33.0, 72.0]
-             else [105.0, 27.0, 78.0]));
+           (File, "refractive_index",
+            (if Real'Digits = 6 then [105.0, 33.0, 72.0] else [105.0, 27.0, 78.0]));
       end Run;
    end Cases;
    package Single is new Cases (Float);
