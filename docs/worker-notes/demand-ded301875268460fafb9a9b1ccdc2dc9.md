@@ -30,3 +30,4 @@ The gate is running again with workspace caches and a binary-safe read-only arch
 The latest gate rerun continues through the full language matrix; retaining all assertions and unchanged fixture files while the standalone and binding checks complete.
 The binary-safe archive resolved the standalone Go check. Ada build, format and lint checks pass; its SPARK proof checks are running before the C, WebAssembly and remaining bindings.
 Ada proofs and AUnit tests, C header/export/smoke/example checks, WebAssembly replay and independent binding verification passed. Python binding builds and the remaining language checks are running.
+Python package/wheel replay and Perl lint, tests and standalone package checks passed. MATLAB and Excel gate stages remain; no new code failure has appeared.
