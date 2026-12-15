@@ -31,3 +31,4 @@ The latest gate rerun continues through the full language matrix; retaining all 
 The binary-safe archive resolved the standalone Go check. Ada build, format and lint checks pass; its SPARK proof checks are running before the C, WebAssembly and remaining bindings.
 Ada proofs and AUnit tests, C header/export/smoke/example checks, WebAssembly replay and independent binding verification passed. Python binding builds and the remaining language checks are running.
 Python package/wheel replay and Perl lint, tests and standalone package checks passed. MATLAB and Excel gate stages remain; no new code failure has appeared.
+The gate reached its final XLL harness after all other checks passed, then Wine failed to create a server socket under read-only /run/user/1000. Moving XDG_RUNTIME_DIR to a private writable target directory for the retry; no gate or source change.
