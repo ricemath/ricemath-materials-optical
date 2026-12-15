@@ -1,6 +1,6 @@
 generic
 package Ricemath_Materials_Optical.Forms with
-  SPARK_Mode => Off --  Models use floating arithmetic and square roots.
+    SPARK_Mode => Off --  Models use floating arithmetic and square roots.
 is
    type Term_Array is array (Positive range <>) of Pair;
    type Four is array (1 .. 4) of Real;

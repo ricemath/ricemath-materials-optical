@@ -1,17 +1,17 @@
 generic
 package Ricemath_Materials_Optical.Loader with
-  SPARK_Mode => Off --  The reader converts decimal floating values.
+    SPARK_Mode => Off --  The reader converts decimal floating values.
 is
    type Text_Span is record
       First : Positive := 1;
-      Last : Natural := 0;
+      Last  : Natural := 0;
    end record;
    type Formula_Entry is record
-      Formula : Natural range 1 .. 9;
-      Range_Um : Pair;
+      Formula      : Natural range 1 .. 9;
+      Range_Um     : Pair;
       Coefficients : Ricemath_Materials_Optical.Coefficients;
-      Count : Natural;
-      References : Text_Span;
+      Count        : Natural;
+      References   : Text_Span;
    end record;
    --  References are bounds in the original input, not allocated text.
    --  Slice Text(References.First .. References.Last) while Text is alive.
