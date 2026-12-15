@@ -1,0 +1,19 @@
+generic
+package Ricemath_Materials_Optical.Derived with
+    SPARK_Mode => Off --  Derived values use floating arithmetic and FMA.
+is
+   --  Invalid_Input names the first bad input in signature order. All inputs
+   --  are finite; lambda and indices are positive. No_Value: nonfinite result.
+   function Group_Index (Lambda, N, Dn_Dlambda : Real) return Real_Result;
+   --  n_g = n-lambda dn/dlambda; lambda in um, dn in 1/um.
+   function Group_Velocity_Dispersion
+     (Lambda, D2n_Dlambda2 : Real) return Real_Result;
+   --  beta2 = lambda^3 d2n * 1e9/(2 pi c^2), in ps^2/km.
+   --  Lambda in um, d2n in 1/um^2; c=299.792458 um/ps.
+   function Dispersion_Parameter
+     (Lambda, D2n_Dlambda2 : Real) return Real_Result;
+   --  D = -(lambda/c) d2n * 1e6, in ps/(nm km).
+   --  Lambda is in um, d2n in 1/um^2; c=299.792458 um/ps.
+   function Abbe_Number (N_D, N_F, N_C : Real) return Real_Result;
+   --  V = (n_d-1)/(n_f-n_c), dimensionless. No_Value also for n_f=n_c.
+end Ricemath_Materials_Optical.Derived;

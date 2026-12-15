@@ -30,6 +30,8 @@ ricemath-materials-optical = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency.
 
+For Perl, install the CPAN distribution with `cpanm Math::RiceMath::MaterialsOptical`. See [docs/perl.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md).
+
 - Supported Rust: version 1.85 or newer, edition 2024.
 - Supported platforms: all platforms that Rust supports. The library also builds for `no_std` targets such as `thumbv7em-none-eabihf`, and for `wasm32-unknown-unknown`.
 

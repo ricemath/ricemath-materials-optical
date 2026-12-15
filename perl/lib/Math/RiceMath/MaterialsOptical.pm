@@ -300,91 +300,427 @@ for my $row (@TABLE) {
     }
 }
 1;
-__END__
 
 =head1 NAME
 
-Math::RiceMath::MaterialsOptical - optical materials functions over the C library
+Math::RiceMath::MaterialsOptical - refractive index, absorption and dispersion of optical materials
 
-=head1 NATIVE LIBRARY
+=head1 VERSION
 
-Set C<RICEMATH_MATOPTICAL_LIB> to the full path of the C shared library.
-The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted.
-A missing explicit path throws C<LibraryNotFound> without further search.
-Otherwise the loader checks optional Alien::RiceMath dynamic libraries, installed
-C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>,
-optional FFI::CheckLib, platform library paths, standard library directories,
-and the checkout's C<target/release> directory, in that order.
-Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
-Alien::RiceMath and FFI::CheckLib are optional.
-Get native archives from
-L<https://github.com/ricemath/ricemath-materials-optical/releases>.
+Version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::MaterialsOptical qw(cauchy photon_energy_ev);
+    printf "cauchy n = %.6f\n", cauchy( 2, 1.5, [ 0.04, -2 ] );
+    printf "photon energy = %.6f eV\n", photon_energy_ev(0.5);
+
+=head1 DESCRIPTION
+
+This library calculates how light bends, slows down and fades in materials. It provides refractive index models, permittivity models, dispersion, unit conversions, table interpolation and data readers. It includes 13 material records. It calls the verified Rust core through the C shared library C<ricemath-materials-optical-capi> with L<FFI::Platypus>. Get prebuilt binaries from L<https://github.com/ricemath/ricemath-materials-optical/releases>. Set C<RICEMATH_MATOPTICAL_LIB> to the full library path.
+
+=head1 INSTALLATION
+
+Install the prebuilt C<ricemath-materials-optical-capi> shared library from L<https://github.com/ricemath/ricemath-materials-optical/releases>. Put it in a system library folder, or set C<RICEMATH_MATOPTICAL_LIB> to its full path. Then install the Perl distribution:  C<cpanm Math::RiceMath::MaterialsOptical>  Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later. Tests also need C<Test2::V0>. The Perl distribution has no native code of its own. The module loads the C library at the first function call. The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted. C<RICEMATH_MATOPTICAL_LIB> takes precedence. A missing explicit path throws C<LibraryNotFound> without further search. Otherwise the loader checks optional Alien::RiceMath dynamic libraries, C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>, optional FFI::CheckLib, platform paths, standard library directories, and the checkout's C<target/release> directory, in that order. Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>. The optional discovery modules are not required dependencies.
+
+=head1 EXPORTS
+
+Nothing is exported by default. Select names from C<@EXPORT_OK> with an explicit import:  C<use Math::RiceMath::MaterialsOptical qw(sellmeier sellmeier_f32);>  Each function below and its C<_f32> form is in C<@EXPORT_OK>. You can also use the full package name without an import.
 
 =head1 FUNCTIONS
 
-Slices are flat array refs. Results are numbers, C<{re, im}> or C<[n, dn, d2n]>.
+The example coefficients are test numbers, not a material fit. Arguments are positional. Slices are flat array references: C<[b1, c1, b2, c2]> holds two pairs. Fixed arrays must have the stated number of values. Complex inputs and outputs are hash references with C<re> and C<im>. A derivative result is C<[n, dn/dlambda, d2n/dlambda2]>. Wavelengths use the unit of the coefficients, normally micrometres (um). Group velocity dispersion uses ps^2/km and dispersion uses ps/(nm km), for wavelengths in um and second derivatives in 1/um^2. All calculation functions can throw C<LibraryNotFound> or an FFI loading error. Wrong argument counts and bad array shapes throw ordinary Perl errors. The C<InvalidInput> and C<NoValue> names below mean subclasses of C<Math::RiceMath::MaterialsOptical::Error>; see L</ERRORS>. Examples assume an explicit import of each function used.
 
-C<brendel_bormann>, C<brendel_bormann_f32>: (omega, omega_p, f0, gamma0, oscillators)
-C<cauchy>, C<cauchy_f32>: (lambda, a, terms)
-C<conrady>, C<conrady_f32>: (lambda, a, b, c)
-C<herzberger>, C<herzberger_f32>: (lambda, c)
-C<cauchy_derivatives>, C<cauchy_derivatives_f32>: (lambda, a, terms)
-C<conrady_derivatives>, C<conrady_derivatives_f32>: (lambda, a, b, c)
-C<herzberger_derivatives>, C<herzberger_derivatives_f32>: (lambda, c)
-C<group_index>, C<group_index_f32>: (lambda, n, dn_dlambda)
-C<group_velocity_dispersion>, C<group_velocity_dispersion_f32>: (lambda, d2n_dlambda2)
-C<dispersion_parameter>, C<dispersion_parameter_f32>: (lambda, d2n_dlambda2)
-C<abbe_number>, C<abbe_number_f32>: (n_d, n_f, n_c)
-C<gas>, C<gas_f32>: (lambda, a, terms)
-C<retro>, C<retro_f32>: (lambda, c)
-C<exotic>, C<exotic_f32>: (lambda, c)
-C<gas_derivatives>, C<gas_derivatives_f32>: (lambda, a, terms)
-C<retro_derivatives>, C<retro_derivatives_f32>: (lambda, c)
-C<exotic_derivatives>, C<exotic_derivatives_f32>: (lambda, c)
-C<parse_formula>, C<parse_formula_f32>: (text)
-C<parse_tabulated>, C<parse_tabulated_f32>: (text, out)
+=head2 brendel_bormann
 
-C<nk_from_permittivity>, C<nk_from_permittivity_f32>: (eps)
-C<permittivity_from_nk>, C<permittivity_from_nk_f32>: (n, k)
-C<absorption_coefficient>, C<absorption_coefficient_f32>: (k, lambda)
-C<photon_energy_ev>, C<photon_energy_ev_f32>: (lambda_um)
-C<wavelength_um>, C<wavelength_um_f32>: (energy_ev)
-C<extinction_coefficient>, C<extinction_coefficient_f32>: (alpha, lambda)
-C<wavenumber_per_cm>, C<wavenumber_per_cm_f32>: (lambda_um)
-C<wavelength_from_wavenumber_um>, C<wavelength_from_wavenumber_um_f32>: (wavenumber_per_cm)
-C<frequency_thz>, C<frequency_thz_f32>: (lambda_um)
-C<wavelength_from_frequency_um>, C<wavelength_from_frequency_um_f32>: (frequency_thz)
-C<drude>, C<drude_f32>: (omega, eps_inf, omega_p, gamma)
-C<tauc_lorentz>, C<tauc_lorentz_f32>: (energy, eps_inf, a, e0, c, eg)
-C<lorentz>, C<lorentz_f32>: (omega, eps_inf, oscillators)
-C<drude_lorentz>, C<drude_lorentz_f32>: (omega, omega_p, f0, gamma0, oscillators)
-C<polynomial>, C<polynomial_f32>: (lambda, a, terms)
-C<polynomial_derivatives>, C<polynomial_derivatives_f32>: (lambda, a, terms)
-C<sellmeier>, C<sellmeier_f32>: (lambda, a, terms)
-C<sellmeier2>, C<sellmeier2_f32>: (lambda, a, terms)
-C<sellmeier_derivatives>, C<sellmeier_derivatives_f32>: (lambda, a, terms)
-C<formula4>, C<formula4_f32>: (lambda, c)
-C<formula4_derivatives>, C<formula4_derivatives_f32>: (lambda, c)
-C<evaluate>, C<evaluate_f32>: (formula, coefficients, lambda)
-C<material>, C<material_f32>: (index)
-C<find>, C<find_f32>: (name)
-C<refractive_index>, C<refractive_index_f32>: (material, lambda_um)
-C<interpolate_nk>, C<interpolate_nk_f32>: (lambda, table)
-C<kk_eps1>, C<kk_eps1_f32>: (energy, eps_inf, table)
+C<brendel_bormann>: Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly. Call: C<brendel_bormann( $omega, $omega_p, $f0, $gamma0, $oscillators )>. C<omega> (Number, one frequency unit): the frequency. Finite and greater than 0. C<omega_p> (Number, same frequency unit): the plasma frequency. Finite, not negative. C<f0> (Number, none): the strength of the free-electron term. Finite, not negative. C<gamma0> (Number, same frequency unit): the damping of that term. Finite, not negative. C<oscillators> (Array reference (flat), formula units): rows of C<[strength, resonance frequency, damping, width]>. The strength is finite. The resonance and the damping are not negative. The width is above 0. Returns: Hash reference C<{ re, im }>. The complex relative permittivity. C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. An input breaks its rule; or a part of the result is not finite. Example: C<my $eps = brendel_bormann( 2, 9, 0.5, 0.1, [ 0.5, 3, 0.1, 0.2 ] );>.
 
-Complex inputs are C<{re, im}> hashes. C<material> and C<find> return undef for no match,
-or a hash with C<name>, C<formula>, C<coefficients>, C<range_um> and C<references>.
-Material coefficients and ranges stay double precision for both twins.
-C<refractive_index> takes this material hash. C<find> uses an exact name match.
+=head2 brendel_bormann_f32
 
-Formula hashes contain C<formula>, C<range_um>, C<coefficients>, C<count>, C<references>.
-C<parse_tabulated> takes capacity C<out> and returns C<[wavelength, n, k]> rows.
+C<brendel_bormann_f32>: Single precision L</brendel_bormann>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps = brendel_bormann_f32( 2, 9, 0.5, 0.1, [ 0.5, 3, 0.1, 0.2 ] );>.
+
+=head2 cauchy
+
+C<cauchy>: Tells you the refractive index from a Cauchy power series. Use it for formula 5 of the database. Call: C<cauchy( $lambda, $a, $terms )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): the constant term. Any finite number. C<terms> (Array reference (flat), formula units): a list of C<[coefficient, power]> pairs. Both are finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; or the index is not finite or not above 0. Example: C<my $n = cauchy( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 cauchy_f32
+
+C<cauchy_f32>: Single precision L</cauchy>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = cauchy_f32( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 conrady
+
+C<conrady>: Tells you the refractive index from the three Conrady numbers of a glass. Call: C<conrady( $lambda, $a, $b, $c )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): the three Conrady numbers. Each is finite. C<b> (Number, none): the three Conrady numbers. Each is finite. C<c> (Number, none): the three Conrady numbers. Each is finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a number is not finite; or the index is not finite or not above 0. Example: C<my $n = conrady( 2, 1.5, 0.04, 0.001 );>.
+
+=head2 conrady_f32
+
+C<conrady_f32>: Single precision L</conrady>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = conrady_f32( 2, 1.5, 0.04, 0.001 );>.
+
+=head2 herzberger
+
+C<herzberger>: Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the database. Call: C<herzberger( $lambda, $c )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<c> (Array reference (flat), formula units): 6 coefficients. Each is finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; the denominator is 0; or the index is not finite or not above 0. Example: C<my $n = herzberger( 2, [ 1.5, 0.01, 0.001, 0.0001, 0, 0 ] );>.
+
+=head2 herzberger_f32
+
+C<herzberger_f32>: Single precision L</herzberger>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = herzberger_f32( 2, [ 1.5, 0.01, 0.001, 0.0001, 0, 0 ] );>.
+
+=head2 cauchy_derivatives
+
+C<cauchy_derivatives>: Calculates the L</cauchy> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</cauchy>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = cauchy_derivatives( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 cauchy_derivatives_f32
+
+C<cauchy_derivatives_f32>: Single precision L</cauchy_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = cauchy_derivatives_f32( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 conrady_derivatives
+
+C<conrady_derivatives>: Calculates the L</conrady> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</conrady>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = conrady_derivatives( 2, 1.5, 0.04, 0.001 );>.
+
+=head2 conrady_derivatives_f32
+
+C<conrady_derivatives_f32>: Single precision L</conrady_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = conrady_derivatives_f32( 2, 1.5, 0.04, 0.001 );>.
+
+=head2 herzberger_derivatives
+
+C<herzberger_derivatives>: Calculates the L</herzberger> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</herzberger>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = herzberger_derivatives( 2, [ 1.5, 0.01, 0.001, 0.0001, 0, 0 ] );>.
+
+=head2 herzberger_derivatives_f32
+
+C<herzberger_derivatives_f32>: Single precision L</herzberger_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = herzberger_derivatives_f32( 2, [ 1.5, 0.01, 0.001, 0.0001, 0, 0 ] );>.
+
+=head2 group_index
+
+C<group_index>: Tells you how fast a pulse of light travels in a material, as an index. Use it for short pulses and fibre timing. Call: C<group_index( $lambda, $n, $dn_dlambda )>. C<lambda> (Number, any length unit): the wavelength. Finite and greater than 0. C<n> (Number, none): the refractive index. Finite and greater than 0. C<dn_dlambda> (Number, 1 / wavelength unit): the rate of change of C<n> with the wavelength. Finite. It uses the inverse of the wavelength unit. Returns: Number. The group index, no unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. Example: C<my $ng = group_index( 2, 1.5, -0.01 );>.
+
+=head2 group_index_f32
+
+C<group_index_f32>: Single precision L</group_index>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $ng = group_index_f32( 2, 1.5, -0.01 );>.
+
+=head2 group_velocity_dispersion
+
+C<group_velocity_dispersion>: Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design. Call: C<group_velocity_dispersion( $lambda, $d2n_dlambda2 )>. C<lambda> (Number, any length unit): the wavelength. Finite and greater than 0. C<d2n_dlambda2> (Number, 1 / wavelength unit squared): the second rate of change of C<n> with the wavelength. Finite. Returns: Number. The group velocity dispersion. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. Example: C<my $g = group_velocity_dispersion( 2, 0.01 );>.
+
+=head2 group_velocity_dispersion_f32
+
+C<group_velocity_dispersion_f32>: Single precision L</group_velocity_dispersion>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $g = group_velocity_dispersion_f32( 2, 0.01 );>.
+
+=head2 dispersion_parameter
+
+C<dispersion_parameter>: Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D number). Call: C<dispersion_parameter( $lambda, $d2n_dlambda2 )>. C<lambda> (Number, any length unit): the wavelength. Finite and greater than 0. C<d2n_dlambda2> (Number, 1 / wavelength unit squared): the second rate of change of C<n> with the wavelength. Finite. Returns: Number. The dispersion parameter. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. Example: C<my $d = dispersion_parameter( 2, 0.01 );>.
+
+=head2 dispersion_parameter_f32
+
+C<dispersion_parameter_f32>: Single precision L</dispersion_parameter>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $d = dispersion_parameter_f32( 2, 0.01 );>.
+
+=head2 abbe_number
+
+C<abbe_number>: Tells you how strongly a glass spreads colours. A high number means little spread. Use it to sort glasses. Call: C<abbe_number( $n_d, $n_f, $n_c )>. C<n_d> (Number, none): the index at the yellow d line. Finite and greater than 0. C<n_f> (Number, none): the index at the blue F line. Finite and greater than 0. C<n_c> (Number, none): the index at the red C line. Finite and greater than 0. Returns: Number. The Abbe number, no unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. An input breaks its rule; C<n_f> equals C<n_c>; or the result is not finite. Example: C<my $v = abbe_number( 1.5168, 1.5224, 1.5143 );>.
+
+=head2 abbe_number_f32
+
+C<abbe_number_f32>: Single precision L</abbe_number>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $v = abbe_number_f32( 1.5168, 1.5224, 1.5143 );>.
+
+=head2 gas
+
+C<gas>: Tells you the refractive index of a gas at one wavelength. Use it for formula 6 of the database. Call: C<gas( $lambda, $a, $terms )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): a constant offset. Any finite number. C<terms> (Array reference (flat), formula units): a list of C<[strength, resonance]> pairs. Both are finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; a denominator is 0; or the index is not finite or not above 0. Example: C<my $n = gas( 2, 1, [ 0.0005, 0.1 ] );>.
+
+=head2 gas_f32
+
+C<gas_f32>: Single precision L</gas>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = gas_f32( 2, 1, [ 0.0005, 0.1 ] );>.
+
+=head2 retro
+
+C<retro>: Tells you the refractive index for formula 8 of the database. Use it when a material lists four numbers for that formula. Call: C<retro( $lambda, $c )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<c> (Array reference (flat), formula units): 4 coefficients. Each is finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; a denominator is 0; the right-hand side is 1 or more; or the result is not finite or not above 0. Example: C<my $n = retro( 2, [ 0.5, 0.01, 0.1, 0 ] );>.
+
+=head2 retro_f32
+
+C<retro_f32>: Single precision L</retro>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = retro_f32( 2, [ 0.5, 0.01, 0.1, 0 ] );>.
+
+=head2 exotic
+
+C<exotic>: Tells you the refractive index for formula 9 of the database. Use it when a material lists six numbers for that formula. Call: C<exotic( $lambda, $c )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<c> (Array reference (flat), formula units): 6 coefficients. Each is finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; a denominator is 0; or the result is not finite or not above 0. Example: C<my $n = exotic( 2, [ 1.5, 0.01, 0.1, 0, 0, 0 ] );>.
+
+=head2 exotic_f32
+
+C<exotic_f32>: Single precision L</exotic>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = exotic_f32( 2, [ 1.5, 0.01, 0.1, 0, 0, 0 ] );>.
+
+=head2 gas_derivatives
+
+C<gas_derivatives>: Calculates the L</gas> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</gas>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = gas_derivatives( 2, 1, [ 0.0005, 0.1 ] );>.
+
+=head2 gas_derivatives_f32
+
+C<gas_derivatives_f32>: Single precision L</gas_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = gas_derivatives_f32( 2, 1, [ 0.0005, 0.1 ] );>.
+
+=head2 retro_derivatives
+
+C<retro_derivatives>: Calculates the L</retro> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</retro>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = retro_derivatives( 2, [ 0.5, 0.01, 0.1, 0 ] );>.
+
+=head2 retro_derivatives_f32
+
+C<retro_derivatives_f32>: Single precision L</retro_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = retro_derivatives_f32( 2, [ 0.5, 0.01, 0.1, 0 ] );>.
+
+=head2 exotic_derivatives
+
+C<exotic_derivatives>: Calculates the L</exotic> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</exotic>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = exotic_derivatives( 2, [ 1.5, 0.01, 0.1, 0, 0, 0 ] );>.
+
+=head2 exotic_derivatives_f32
+
+C<exotic_derivatives_f32>: Single precision L</exotic_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = exotic_derivatives_f32( 2, [ 1.5, 0.01, 0.1, 0, 0, 0 ] );>.
+
+=head2 parse_formula
+
+C<parse_formula>: Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in. Call: C<parse_formula( $text )>. C<text> (String, UTF-8 text): the file text. It must hold a formula entry with a type from 1 to 9, a wavelength range that rises, and 1 to 17 numbers. Returns: Formula hash reference. An entry with the formula number, the range, 17 coefficients, the count and the reference. The hash has the fields C<formula> (number 1 to 9), C<range_um> (array reference with 2 wavelengths in um), C<coefficients> (array reference with 17 numbers, padded with zeros), C<count> (how many numbers the text gave) and C<references> (text). Errors: InvalidInput for a domain or text format error. Example: C<my $text = "DATA:\n  - type: formula 1\n    wavelength_range: 0.2 2.0\n    coefficients: 0 1.25 1\n"; my $f    = parse_formula($text);>.
+
+=head2 parse_formula_f32
+
+C<parse_formula_f32>: Single precision L</parse_formula>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $text = "DATA:\n  - type: formula 1\n    wavelength_range: 0.2 2.0\n    coefficients: 0 1.25 1\n"; my $f    = parse_formula_f32($text);>.
+
+=head2 parse_tabulated
+
+C<parse_tabulated>: Reads the text of a data file that holds a table of wavelength, C<n> and C<k>. Use it to load measured data for C<interpolate_nk>. Call: C<parse_tabulated( $text, $out )>. C<text> (String, UTF-8 text): the file text with rows of three numbers. Wavelengths must be finite, positive and strictly increasing. Each n and k must be finite and not negative. C<out> (Integer, rows): a space for the rows that you give. Use a nonnegative integer capacity large enough for all rows. Returns: Array reference of C<[wavelength, n, k]> rows. Each row is an array reference with the wavelength in um, C<n> and C<k>. The call gives no partial result when it throws. Errors: InvalidInput for a domain or text format error. Example: C<my $text = "DATA:\n  - type: tabulated nk\n    data: |\n      1.0 1.5 0.01\n      2.0 1.6 0.02\n"; my $rows = parse_tabulated( $text, 4 );>.
+
+=head2 parse_tabulated_f32
+
+C<parse_tabulated_f32>: Single precision L</parse_tabulated>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $text = "DATA:\n  - type: tabulated nk\n    data: |\n      1.0 1.5 0.01\n      2.0 1.6 0.02\n"; my $rows = parse_tabulated_f32( $text, 4 );>.
+
+=head2 nk_from_permittivity
+
+C<nk_from_permittivity>: Turns a relative permittivity into the refractive index C<n> and the absorption number C<k>. Use it after a model of light and electrons. Call: C<nk_from_permittivity( $eps )>. C<eps> (Hash reference { re, im }, none): the complex relative permittivity. The real part is finite. The imaginary part is finite and not negative. Returns: Hash reference C<{ re, im }>. A complex number: C<n> (real part) and C<k> (imaginary part). C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A part of the input breaks its rule; or a part of the result is not finite. Example: C<my $nk = nk_from_permittivity( { re => 2.24, im => 0.3 } );>.
+
+=head2 nk_from_permittivity_f32
+
+C<nk_from_permittivity_f32>: Single precision L</nk_from_permittivity>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $nk = nk_from_permittivity_f32( { re =E<gt> 2.24, im =E<gt> 0.3 } );>.
+
+=head2 permittivity_from_nk
+
+C<permittivity_from_nk>: Turns a refractive index C<n> and an absorption number C<k> into a relative permittivity. Use it to go from measured data to a model. Call: C<permittivity_from_nk( $n, $k )>. C<n> (Number, none): the refractive index. Finite, not negative. C<k> (Number, none): the extinction coefficient. Finite, not negative. Returns: Hash reference C<{ re, im }>. The complex relative permittivity. C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. An input breaks its rule; or a part of the result is not finite. Example: C<my $eps = permittivity_from_nk( 1.5, 0.1 );>.
+
+=head2 permittivity_from_nk_f32
+
+C<permittivity_from_nk_f32>: Single precision L</permittivity_from_nk>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps = permittivity_from_nk_f32( 1.5, 0.1 );>.
+
+=head2 absorption_coefficient
+
+C<absorption_coefficient>: Tells you how fast light fades inside a material, per unit of length. Use it when you know C<k> and the wavelength. Call: C<absorption_coefficient( $k, $lambda )>. C<k> (Number, none): the extinction coefficient. Finite, not negative. C<lambda> (Number, any length unit): the wavelength, in any unit of length. Finite and greater than 0. Returns: Number. The absorption per unit of length of the wavelength unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. Example: C<my $alpha = absorption_coefficient( 0.1, 0.5 );>.
+
+=head2 absorption_coefficient_f32
+
+C<absorption_coefficient_f32>: Single precision L</absorption_coefficient>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $alpha = absorption_coefficient_f32( 0.1, 0.5 );>.
+
+=head2 photon_energy_ev
+
+C<photon_energy_ev>: Tells you the energy of one light particle (photon) in electron volts (eV), when you know the wavelength. Call: C<photon_energy_ev( $lambda_um )>. C<lambda_um> (Number, um): the vacuum wavelength, in micrometres (um). Finite and greater than 0. Returns: Number. The energy in eV. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. The wavelength breaks its rule; or the result is not finite. Example: C<my $e = photon_energy_ev(0.5);>.
+
+=head2 photon_energy_ev_f32
+
+C<photon_energy_ev_f32>: Single precision L</photon_energy_ev>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $e = photon_energy_ev_f32(0.5);>.
+
+=head2 wavelength_um
+
+C<wavelength_um>: Tells you the wavelength of light in micrometres (um), when you know the photon energy. Call: C<wavelength_um( $energy_ev )>. C<energy_ev> (Number, eV): the photon energy, in eV. Finite and greater than 0. Returns: Number. The vacuum wavelength in um. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. The energy breaks its rule; or the result is not finite. Example: C<my $l = wavelength_um(2);>.
+
+=head2 wavelength_um_f32
+
+C<wavelength_um_f32>: Single precision L</wavelength_um>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $l = wavelength_um_f32(2);>.
+
+=head2 extinction_coefficient
+
+C<extinction_coefficient>: Converts absorption per unit length to the extinction coefficient k. Call: C<extinction_coefficient( $alpha, $lambda )>. alpha is finite and not negative. lambda is finite and above 0. Use matching inverse length and length units. Returns: Number: the dimensionless k. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $k = extinction_coefficient( 1, 0.5 );>.
+
+=head2 extinction_coefficient_f32
+
+C<extinction_coefficient_f32>: Single precision L</extinction_coefficient>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $k = extinction_coefficient_f32( 1, 0.5 );>.
+
+=head2 wavenumber_per_cm
+
+C<wavenumber_per_cm>: Converts wavelength in um to wavenumber in 1/cm. Call: C<wavenumber_per_cm( $lambda_um )>. lambda_um is finite and above 0. Returns: Number: the wavenumber in 1/cm. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $w = wavenumber_per_cm(0.5);>.
+
+=head2 wavenumber_per_cm_f32
+
+C<wavenumber_per_cm_f32>: Single precision L</wavenumber_per_cm>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $w = wavenumber_per_cm_f32(0.5);>.
+
+=head2 wavelength_from_wavenumber_um
+
+C<wavelength_from_wavenumber_um>: Converts wavenumber in 1/cm to wavelength in um. Call: C<wavelength_from_wavenumber_um( $wavenumber_per_cm )>. wavenumber_per_cm is finite and above 0. Returns: Number: the wavelength in um. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $l = wavelength_from_wavenumber_um(20000);>.
+
+=head2 wavelength_from_wavenumber_um_f32
+
+C<wavelength_from_wavenumber_um_f32>: Single precision L</wavelength_from_wavenumber_um>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $l = wavelength_from_wavenumber_um_f32(20000);>.
+
+=head2 frequency_thz
+
+C<frequency_thz>: Converts wavelength in um to frequency in THz. Call: C<frequency_thz( $lambda_um )>. lambda_um is finite and above 0. Returns: Number: the frequency in THz. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $f = frequency_thz(0.5);>.
+
+=head2 frequency_thz_f32
+
+C<frequency_thz_f32>: Single precision L</frequency_thz>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $f = frequency_thz_f32(0.5);>.
+
+=head2 wavelength_from_frequency_um
+
+C<wavelength_from_frequency_um>: Converts frequency in THz to wavelength in um. Call: C<wavelength_from_frequency_um( $frequency_thz )>. frequency_thz is finite and above 0. Returns: Number: the wavelength in um. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $l = wavelength_from_frequency_um(600);>.
+
+=head2 wavelength_from_frequency_um_f32
+
+C<wavelength_from_frequency_um_f32>: Single precision L</wavelength_from_frequency_um>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $l = wavelength_from_frequency_um_f32(600);>.
+
+=head2 drude
+
+C<drude>: Tells you how a metal answers light of one frequency, in the Drude model. Use it for metals. Call: C<drude( $omega, $eps_inf, $omega_p, $gamma )>. C<omega> (Number, one frequency unit): the frequency. Finite and greater than 0. C<eps_inf> (Number, none): the permittivity at very high frequency. Any finite number. C<omega_p> (Number, same frequency unit): the plasma frequency. Finite, not negative. C<gamma> (Number, same frequency unit): the damping. Finite, not negative. All frequencies use the same unit. Returns: Hash reference C<{ re, im }>. The complex relative permittivity. C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. An input breaks its rule; or a result is not finite. Example: C<my $eps = drude( 2, 1, 9, 0.1 );>.
+
+=head2 drude_f32
+
+C<drude_f32>: Single precision L</drude>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps = drude_f32( 2, 1, 9, 0.1 );>.
+
+=head2 tauc_lorentz
+
+C<tauc_lorentz>: Calculates relative permittivity for a dielectric with an absorption gap. Call: C<tauc_lorentz( $energy, $eps_inf, $a, $e0, $c, $eg )>. All inputs are finite. energy, e0 and c are above 0. a and eg are not negative. c is less than twice e0. eps_inf is finite. Use one energy unit. Absorption is zero at and below eg. Returns: Hash reference {re, im}: relative permittivity. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $eps = tauc_lorentz( 1, 2, 3, 4, 0.5, 1 );>.
+
+=head2 tauc_lorentz_f32
+
+C<tauc_lorentz_f32>: Single precision L</tauc_lorentz>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps = tauc_lorentz_f32( 1, 2, 3, 4, 0.5, 1 );>.
+
+=head2 lorentz
+
+C<lorentz>: Tells you how a material with bound electrons answers light of one frequency. Use it for glasses and crystals that have absorption bands. Call: C<lorentz( $omega, $eps_inf, $oscillators )>. C<omega> (Number, one frequency unit): the frequency. Finite and greater than 0. C<eps_inf> (Number, none): the permittivity at very high frequency. Any finite number. C<oscillators> (Array reference (flat), formula units): rows of C<[strength, resonance frequency, damping]>. The strength is finite. The other two are finite and not negative. Returns: Hash reference C<{ re, im }>. The complex relative permittivity. C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. An input breaks its rule; the frequency is at an undamped resonance; or a result is not finite. Example: C<my $eps = lorentz( 2, 1, [ 1, 3, 0.1 ] );>.
+
+=head2 lorentz_f32
+
+C<lorentz_f32>: Single precision L</lorentz>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps = lorentz_f32( 2, 1, [ 1, 3, 0.1 ] );>.
+
+=head2 drude_lorentz
+
+C<drude_lorentz>: Tells you how a metal answers light of one frequency, with free electrons and bound electrons together. Use it for metals with absorption bands. Call: C<drude_lorentz( $omega, $omega_p, $f0, $gamma0, $oscillators )>. C<omega> (Number, one frequency unit): the frequency. Finite and greater than 0. C<omega_p> (Number, same frequency unit): the plasma frequency. Finite, not negative. C<f0> (Number, none): the strength of the free-electron term. Finite, not negative. C<gamma0> (Number, same frequency unit): the damping of that term. Finite, not negative. C<oscillators> (Array reference (flat), formula units): rows of C<[strength, resonance frequency, damping]>. The strength is finite. The other two are finite and not negative. Returns: Hash reference C<{ re, im }>. The complex relative permittivity. C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. An input breaks its rule; the frequency is at an undamped resonance; or a result is not finite. Example: C<my $eps = drude_lorentz( 2, 9, 1, 0.1, [ 1, 3, 0.1 ] );>.
+
+=head2 drude_lorentz_f32
+
+C<drude_lorentz_f32>: Single precision L</drude_lorentz>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps = drude_lorentz_f32( 2, 9, 1, 0.1, [ 1, 3, 0.1 ] );>.
+
+=head2 polynomial
+
+C<polynomial>: Tells you the refractive index when the material is given as a power series. Use it for formula 3 of the database. Call: C<polynomial( $lambda, $a, $terms )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): a constant offset. Any finite number. C<terms> (Array reference (flat), formula units): a list of C<[coefficient, power]> pairs. Both are finite. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; or the sum is not above 0. Example: C<my $n = polynomial( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 polynomial_f32
+
+C<polynomial_f32>: Single precision L</polynomial>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = polynomial_f32( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 polynomial_derivatives
+
+C<polynomial_derivatives>: Calculates the L</polynomial> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</polynomial>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = polynomial_derivatives( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 polynomial_derivatives_f32
+
+C<polynomial_derivatives_f32>: Single precision L</polynomial_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = polynomial_derivatives_f32( 2, 1.5, [ 0.04, -2 ] );>.
+
+=head2 sellmeier
+
+C<sellmeier>: Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits. Call: C<sellmeier( $lambda, $a, $terms )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): a constant offset. Any finite number. C<terms> (Array reference (flat), formula units): a list of C<[b, c]> pairs. C<b> is the strength (any finite number). C<c> is the resonance, in the unit of the wavelength squared (finite, not negative). Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; a C<c> is negative; the wavelength equals the root of a C<c>; or the sum has no real square root. Example: C<my $n = sellmeier( 2, 0, [ 1.25, 1 ] );>.
+
+=head2 sellmeier_f32
+
+C<sellmeier_f32>: Single precision L</sellmeier>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = sellmeier_f32( 2, 0, [ 1.25, 1 ] );>.
+
+=head2 sellmeier2
+
+C<sellmeier2>: Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material. Call: C<sellmeier2( $lambda, $a, $terms )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): a constant offset. Any finite number. C<terms> (Array reference (flat), formula units): a list of C<[b, c]> pairs. Both numbers are finite. A negative C<c> is allowed. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; a term has a zero denominator; or the sum has no real square root. Example: C<my $n = sellmeier2( 2, 0, [ 1.25, 1 ] );>.
+
+=head2 sellmeier2_f32
+
+C<sellmeier2_f32>: Single precision L</sellmeier2>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = sellmeier2_f32( 2, 0, [ 1.25, 1 ] );>.
+
+=head2 sellmeier_derivatives
+
+C<sellmeier_derivatives>: Tells you the refractive index and how fast it changes with the wavelength, in one call. Use it when you need the index and its slope, for example for the group index. Call: C<sellmeier_derivatives( $lambda, $a, $terms )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<a> (Number, none): a constant offset. Any finite number. C<terms> (Array reference (flat), formula units): a list of C<[b, c]> pairs. C<b> is finite. C<c> is finite and not negative. Returns: Array reference C<[n, dn, d2n]>. Three numbers: the index, its first derivative and its second derivative. The derivatives use the inverse of the wavelength unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient is not finite; a C<c> is negative; the wavelength equals the root of a C<c>; the sum has no real square root; or a derivative is not finite. Example: C<my ( $n, $dn, $d2n ) = @{ sellmeier_derivatives( 2, 0, [ 1.25, 1 ] ) };>.
+
+=head2 sellmeier_derivatives_f32
+
+C<sellmeier_derivatives_f32>: Single precision L</sellmeier_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my ( $n, $dn, $d2n ) = @{ sellmeier_derivatives_f32( 2, 0, [ 1.25, 1 ] ) };>.
+
+=head2 formula4
+
+C<formula4>: Tells you the refractive index for formula 4 of the database. Use it when a material lists 17 numbers for that formula. Call: C<formula4( $lambda, $c )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<c> (Array reference (flat), formula units): 17 coefficients. Each is finite. The 4th and the 8th are also not negative. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. A wavelength is not finite or not above 0; a coefficient breaks its rule; a term is at a pole; or the sum is not above 0. Example: C<my $n = formula4( 2, [ 1.2, 0.5, 0.1, 0.5, 0.3, 0.2, 0.4, 0.3, (0) x 9 ] );>.
+
+=head2 formula4_f32
+
+C<formula4_f32>: Single precision L</formula4>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = formula4_f32( 2, [ 1.2, 0.5, 0.1, 0.5, 0.3, 0.2, 0.4, 0.3, (0) x 9 ] );>.
+
+=head2 formula4_derivatives
+
+C<formula4_derivatives>: Calculates the L</formula4> index and its first two wavelength derivatives. Use the same arguments, domains, units and errors as L</formula4>. Returns C<[n, dn/dlambda, d2n/dlambda2]>. Derivatives use inverse wavelength units. Example: C<my $n = formula4_derivatives( 2, [ 1.2, 0.5, 0.1, 0.5, 0.3, 0.2, 0.4, 0.3, (0) x 9 ] );>.
+
+=head2 formula4_derivatives_f32
+
+C<formula4_derivatives_f32>: Single precision L</formula4_derivatives>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = formula4_derivatives_f32( 2, [ 1.2, 0.5, 0.1, 0.5, 0.3, 0.2, 0.4, 0.3, (0) x 9 ] );>.
+
+=head2 evaluate
+
+C<evaluate>: Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file. Call: C<evaluate( $formula, $coefficients, $lambda )>. C<formula> (Integer, none): the formula number, from 1 to 9. C<coefficients> (Array reference (flat), formula units): the list C<C1>, C<C2> and so on. Use at most 17 finite numbers. Missing numbers count as 0. Follow the input rules of the selected formula. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. The formula number is not 1 to 9; there are more than 17 coefficients; or the chosen formula fails for its own reasons. Example: C<my $n = evaluate( 1, [ 0, 1.25, 1 ], 2 );>.
+
+=head2 evaluate_f32
+
+C<evaluate_f32>: Single precision L</evaluate>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = evaluate_f32( 1, [ 0, 1.25, 1 ], 2 );>.
+
+=head2 material
+
+C<material>: Gives you one of the 13 built-in material records by its place in the list. Use it to step through all records. Call: C<material( $index )>. C<index> (Integer, none): the place in the list, from 0 to 12. none beyond the meaning. Returns: Material hash reference or C<undef>. The record, or nothing when the place does not exist. The hash has the fields C<name> (text), C<formula> (formula number 1 to 9), C<coefficients> (array reference of numbers), C<range_um> (array reference with the lowest and highest wavelength in um) and C<references> (text). C<undef> means that no record matches. Errors: It never fails. It gives nothing for an index of 13 or more. A wrong number of arguments or a bad array shape throws an ordinary Perl error. Example: C<my $m = material(0);>.
+
+=head2 material_f32
+
+C<material_f32>: Single precision L</material>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $m = material_f32(0);>.
+
+=head2 find
+
+C<find>: Gives you a built-in material record by its name. Use it when you know the name. Call: C<find( $text )>. C<name> (String, text): the exact name of the record. Capital letters and spaces count. Returns: Material hash reference or C<undef>. The record, or nothing when the name is not in the table. The hash has the fields C<name> (text), C<formula> (formula number 1 to 9), C<coefficients> (array reference of numbers), C<range_um> (array reference with the lowest and highest wavelength in um) and C<references> (text). C<undef> means that no record matches. Errors: It never fails. It gives nothing for an unknown name. A wrong number of arguments or a bad array shape throws an ordinary Perl error. Example: C<my $m = find('silicon');>.
+
+=head2 find_f32
+
+C<find_f32>: Single precision L</find>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $m = find_f32('silicon');>.
+
+=head2 refractive_index
+
+C<refractive_index>: Tells you the refractive index of a built-in material at one wavelength. Use it when you want a number for a known material and no setup. Call: C<refractive_index( $material, $lambda_um )>. C<material> (Material hash reference, um (range)): a record from C<find> or C<material>. C<lambda_um> (Number, um): the wavelength, in micrometres (um). Finite and inside the range of the record. Returns: Number. The refractive index, a number without a unit. Errors: InvalidInput for a domain error. NoValue when valid inputs have no value or a result is not finite. The wavelength is not finite or is outside the range of the record; or the formula of the record fails. Example: C<my $n = refractive_index( find('fused_silica'), 0.55 );>.
+
+=head2 refractive_index_f32
+
+C<refractive_index_f32>: Single precision L</refractive_index>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $n = refractive_index_f32( find('fused_silica'), 0.55 );>.
+
+=head2 interpolate_nk
+
+C<interpolate_nk>: Tells you the refractive index and the absorption of a material at one wavelength, when you have a table of measured values. Use it for measured data. Call: C<interpolate_nk( $lambda, $table )>. C<lambda> (Number, um): the wavelength of the light, in micrometres (um). Finite and greater than 0. C<table> (Array reference (flat), um, none, none): rows of C<[wavelength, n, k]>. The wavelength is above 0 and rises from row to row. C<n> and C<k> are finite and not negative. There are at least 2 rows. The wavelength is in the range of the table. Returns: Hash reference C<{ re, im }>. A complex number: C<n> (the real part) and C<k> (the imaginary part). C<re> is the real part. C<im> is the imaginary part. Errors: InvalidInput for a domain or text format error. Example: C<my $nk = interpolate_nk( 1.5, [ 1, 1.5, 0.01, 2, 1.6, 0.02 ] );>.
+
+=head2 interpolate_nk_f32
+
+C<interpolate_nk_f32>: Single precision L</interpolate_nk>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $nk = interpolate_nk_f32( 1.5, [ 1, 1.5, 0.01, 2, 1.6, 0.02 ] );>.
+
+=head2 kk_eps1
+
+C<kk_eps1>: Calculates real permittivity from a finite table of imaginary permittivity. Call: C<kk_eps1( $energy, $eps_inf, $table )>. energy is finite and above 0. eps_inf is finite. table holds at least two [energy, eps2] rows. Energies are finite, positive and strictly increasing. eps2 is finite and not negative. All energies use one unit. A nonzero endpoint at the requested energy gives NoValue. Returns: Number: real relative permittivity. Errors: InvalidInput for a domain error. NoValue if a result is not finite. Example: C<my $eps1 = kk_eps1( 1.5, 1, [ 0.5, 0.1, 1.5, 0.2, 2.5, 0.1 ] );>.
+
+=head2 kk_eps1_f32
+
+C<kk_eps1_f32>: Single precision L</kk_eps1>. The call, domains, units, result structure and errors are the same. See L</NUMBER TYPES AND ACCURACY>. Example: C<my $eps1 = kk_eps1_f32( 1.5, 1, [ 0.5, 0.1, 1.5, 0.2, 2.5, 0.1 ] );>.
 
 =head1 ERRORS
 
-C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError> and
-C<LibraryNotFound> derive from L<Math::RiceMath::MaterialsOptical::Error>.
-They expose C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>
-and the numeric fields whose C<set> bits are present.
+All error classes derive from L<Math::RiceMath::MaterialsOptical::Error>. The full class prefix below is C<Math::RiceMath::MaterialsOptical::Error::>. C<InvalidInput> means an argument breaks a rule; C<field> names it. C<NoValue> means valid inputs have no value, such as a pole or no real root. C<NullPointer>, C<Panic> and C<UnknownError> mean an internal fault. Report these faults through L</SUPPORT>. C<LibraryNotFound> means the native library file is missing. Set C<RICEMATH_MATOPTICAL_LIB> to an existing file.  Each object has C<status> (the full C status), C<kind> (its low byte), C<kind_name> (text), C<field> (the failed argument), and C<reason> (the cause). C<position> is the zero-based C argument position, or C<undef>. The C call counts array lengths as separate arguments. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numeric details, or C<undef> when the detail is absent. C<LibraryNotFound> has only C<kind_name> and C<reason>. Its other accessors return C<undef>. C<message> and string conversion return the reason, or the kind name. The class method C<throw(%fields)> raises an error object. Wrong argument counts and array shapes throw ordinary Perl errors. An FFI load failure can pass on an L<FFI::Platypus> error.  Catch errors with C<eval>. Save C<$@> at once. Use C<isa> to test the exception class.
 
-=cut
+=head1 NUMBER TYPES AND ACCURACY
+
+Plain function names use f64 (double precision). The C<_f32> forms round numeric inputs to f32, calculate in f32, and return the f32 result as a Perl number. Material coefficients and ranges stay f64 in both forms. Formula numbers, record indices and output capacities are Perl integers. Flat arrays hold plain numbers, not row references. Strings are passed as UTF-8 text with an explicit byte length. Complex values use C<{re, im}> hashes.  The Perl results have the same bits as the Rust core at the same precision. Checks compare results with 200-bit references, a second calculation, and NumPy or SciPy results. The fixture bound is C<|y - o| E<lt>= k * (eps * scale + tiny)>. Here C<o> is the reference and C<eps> is the rounding step. Each fixture row sets C<k> and C<scale>. The reported largest scaled error is 4.258 for Brendel-Bormann in f64 and 2.439 in f32, in units of C<eps * scale + tiny>. These checks cover fixture inputs and formula accuracy. They do not establish how well a material fit describes a real sample.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::MaterialsOptical::Error>, L<Math::RiceMath::MaterialsOptical::FFI>, L<Math::RiceMath>, L<https://github.com/ricemath/ricemath-materials-optical/blob/HEAD/docs/perl.md>, and L<https://ricemath.com/>.
+
+=head1 SUPPORT
+
+Report faults at L<https://github.com/ricemath/ricemath-materials-optical/issues>. Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::MaterialsOptical>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under C<MIT OR Apache-2.0>, at your option. See the distribution's F<LICENSE> file. L<https://justanyone.com> is the home page of Kevin J. Rice.
