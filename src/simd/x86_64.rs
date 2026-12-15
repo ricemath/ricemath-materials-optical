@@ -6,7 +6,7 @@ use core::arch::x86_64::{
     _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps,
 };
 
-/// Whether the processor runs AVX2 (run-time check with std, build flags without).
+/// Whether the processor runs AVX2 (run-time check with std, scalar without).
 pub(super) fn detected() -> bool {
     #[cfg(feature = "std")]
     {
@@ -14,7 +14,7 @@ pub(super) fn detected() -> bool {
     }
     #[cfg(not(feature = "std"))]
     {
-        cfg!(target_feature = "avx2")
+        false
     }
 }
 
@@ -22,8 +22,13 @@ macro_rules! kernels {
     ($mul_div:ident, $div:ident, $t:ty, $n:literal, $load:ident, $store:ident, $set:ident,
      $mul:ident, $quot:ident) => {
         #[target_feature(enable = "avx2")]
-        fn $mul_div(c: $t, a: &[$t], b: &[$t], out: &mut [$t]) {
-            let cv = $set(c);
+        unsafe fn $mul_div(c: $t, a: &[$t], b: &[$t], out: &mut [$t]) {
+            // Unsafe function pointers keep the intrinsic calls explicit on Rust 1.85 too.
+            let set: unsafe fn($t) -> _ = $set;
+            let mul: unsafe fn(_, _) -> _ = $mul;
+            let quot: unsafe fn(_, _) -> _ = $quot;
+            // SAFETY: the caller guarantees AVX2 support.
+            let cv = unsafe { set(c) };
             let mut outs = out.chunks_exact_mut($n);
             let mut xs = a.chunks_exact($n);
             let mut ys = b.chunks_exact($n);
@@ -32,7 +37,10 @@ macro_rules! kernels {
                 let xv = unsafe { $load(x.as_ptr()) };
                 // SAFETY: `y` holds exactly the lanes of one vector (chunks_exact).
                 let yv = unsafe { $load(y.as_ptr()) };
-                let r = $quot($mul(cv, xv), yv);
+                // SAFETY: the caller guarantees AVX2 support.
+                let product = unsafe { mul(cv, xv) };
+                // SAFETY: the caller guarantees AVX2 support.
+                let r = unsafe { quot(product, yv) };
                 // SAFETY: `o` holds exactly the lanes of one vector (chunks_exact_mut).
                 unsafe { $store(o.as_mut_ptr(), r) };
             }
@@ -42,14 +50,18 @@ macro_rules! kernels {
             }
         }
         #[target_feature(enable = "avx2")]
-        fn $div(c: $t, b: &[$t], out: &mut [$t]) {
-            let cv = $set(c);
+        unsafe fn $div(c: $t, b: &[$t], out: &mut [$t]) {
+            let set: unsafe fn($t) -> _ = $set;
+            let quot: unsafe fn(_, _) -> _ = $quot;
+            // SAFETY: the caller guarantees AVX2 support.
+            let cv = unsafe { set(c) };
             let mut outs = out.chunks_exact_mut($n);
             let mut ys = b.chunks_exact($n);
             for (o, y) in (&mut outs).zip(&mut ys) {
                 // SAFETY: `y` holds exactly the lanes of one vector (chunks_exact).
                 let yv = unsafe { $load(y.as_ptr()) };
-                let r = $quot(cv, yv);
+                // SAFETY: the caller guarantees AVX2 support.
+                let r = unsafe { quot(cv, yv) };
                 // SAFETY: `o` holds exactly the lanes of one vector (chunks_exact_mut).
                 unsafe { $store(o.as_mut_ptr(), r) };
             }
