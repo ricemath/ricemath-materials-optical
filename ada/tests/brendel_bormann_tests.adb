@@ -21,8 +21,6 @@ package body Brendel_Bormann_Tests is
    type Long_Array is array (Positive range <>) of Long_Float;
    function Hyp (X, Y : Long_Float) return Long_Float
    is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
-   function Items (Text : String) return Field_Vectors.Vector
-   is (Split (Text, ','));
    generic
       type Real is digits <>;
       File : String;
@@ -48,7 +46,7 @@ package body Brendel_Bormann_Tests is
           and then R.Failure.Name = Name);
       function Layout (Text : String) return BB.Oscillator_Array;
       function Layout (Text : String) return BB.Oscillator_Array is
-         A     : constant Field_Vectors.Vector := Items (Text);
+         A     : constant Field_Vectors.Vector := Split (Text, ',');
          Start : constant Positive :=
            (if Natural (A.Length) = 9 then 6 else 5);
          N     : constant Natural := (Natural (A.Length) - Start + 1) / 4;
@@ -64,7 +62,7 @@ package body Brendel_Bormann_Tests is
       end Layout;
       function Compute (Args : String) return Replay.Outcome;
       function Compute (Args : String) return Replay.Outcome is
-         A      : constant Field_Vectors.Vector := Items (Args);
+         A      : constant Field_Vectors.Vector := Split (Args, ',');
          Osc    : constant BB.Oscillator_Array := Layout (Args);
          R      : constant Lib.Complex_Result :=
            BB.Evaluate

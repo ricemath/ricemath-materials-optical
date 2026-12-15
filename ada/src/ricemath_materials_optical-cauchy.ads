@@ -7,9 +7,8 @@ is
    type Triple is array (1 .. 3) of Real;
    package Triple_Results is new Results (Triple);
    subtype Triple_Result is Triple_Results.Result;
-   --  All functions: Invalid_Input names the first bad input in signature
-   --  order (lambda positive, coefficients finite). No_Value: nonfinite or
-   --  nonpositive index, model pole, or nonfinite derivative.
+   --  Invalid_Input: first bad input (lambda positive, coefficients finite).
+   --  No_Value: poles, nonpositive index or nonfinite index/derivatives.
    function Cauchy (Lambda, A : Real; Terms : Term_Array) return Real_Result;
    --  n=a+sum(c lambda^p), terms [c,p]; coefficient wavelength units.
    function Conrady (Lambda, A, B, C : Real) return Real_Result;
