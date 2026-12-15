@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Unchecked_Conversion, Interfaces;
 with Ricemath_Materials_Optical.Forms;
+with Ricemath_Materials_Optical.Polynomial;
 with Ricemath_Materials_Optical.Loader;
 with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
@@ -191,8 +192,12 @@ package body Fixture_Tests is
       Exotic,
       Gas_Derivatives,
       Retro_Derivatives,
-      Exotic_Derivatives);
-   subtype Function_Id is Positive range 1 .. 16;
+      Exotic_Derivatives,
+      Polynomial,
+      Formula4,
+      Polynomial_Derivatives,
+      Formula4_Derivatives);
+   subtype Function_Id is Positive range 1 .. 20;
    function Function_Name (Id : Function_Id) return String
    is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
@@ -214,6 +219,8 @@ package body Fixture_Tests is
       package D is new Lib.Derived;
       package F is new Lib.Forms;
       package L is new Lib.Loader;
+      package P is new Lib.Polynomial;
+      use type C.Triple;
       use type Lib.Error_Kind;
       use type Lib.Error;
       use type L.Table_Array;
@@ -227,6 +234,12 @@ package body Fixture_Tests is
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Pack (R : P.Triple_Result) return C.Triple_Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Coeff (A : Vector) return Lib.Coefficients
+      is ([for I in 1 .. 17 => A (I + 1)]);
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
          Terms : constant C.Term_Array :=
@@ -254,8 +267,17 @@ package body Fixture_Tests is
                 Pack (F.Gas_Derivatives (A (1), A (2), F.Term_Array (Terms))),
               when 15     =>
                 Pack (F.Retro_Derivatives (A (1), F.Four (A (2 .. 5)))),
-              when others =>
-                Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))));
+              when 16     =>
+                Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))),
+              when 17     =>
+                Pack (P.Polynomial (A (1), A (2), P.Term_Array (Terms))),
+              when 18     => Pack (P.Formula4 (A (1), Coeff (A))),
+              when 19     =>
+                Pack
+                  (P.Polynomial_Derivatives
+                     (A (1), A (2), P.Term_Array (Terms))),
+              when others => Pack (P.Formula4_Derivatives (A (1), Coeff (A))));
+
       end Evaluate;
       function Decode (Args : String) return Vector;
       function Decode (Args : String) return Vector is
@@ -279,7 +301,9 @@ package body Fixture_Tests is
          return Replay.Outcome
       is
          A      : constant Vector := Decode (Args);
-         Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
+         Result :
+           Replay.Outcome
+             (if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then 3 else 1);
          R      : constant C.Triple_Result :=
            Evaluate ((if Use_Derivative then Id + 3 else Id), A);
          function Bad (I : Positive; Tail : Boolean) return Lib.Error
@@ -293,9 +317,10 @@ package body Fixture_Tests is
             for I in Result.Y'Range loop
                Result.Y (I) := Long_Float (R.Value (I));
             end loop;
-            if Id in 4 .. 6 | 14 .. 16 then
+            if Id in 4 .. 6 | 14 .. 16 | 19 .. 20 then
                Assert
-                 (R.Value (1) = Evaluate (Id - 3, A).Value (1),
+                 (R.Value (1)
+                  = Evaluate (Id - (if Id >= 19 then 2 else 3), A).Value (1),
                   "derivative base bits");
             end if;
             for I in A'Range loop
@@ -328,9 +353,16 @@ package body Fixture_Tests is
             [18.0, 8.0, 10.0],
             [8.0, 3.0, 5.0],
             [8.0, 3.0, 5.0],
-            [8.0, 3.0, 5.0]];
+            [8.0, 3.0, 5.0],
+            [19.0, 9.0, 10.0],
+            [20.0, 8.0, 12.0],
+            [28.0, 13.0, 15.0],
+            [38.0, 24.0, 14.0]];
       begin
          if Real'Digits = 6 then
+            Counts (18) := [20.0, 9.0, 11.0];
+            Counts (19) := [28.0, 14.0, 14.0];
+            Counts (20) := [38.0, 25.0, 13.0];
             Counts (4) := [31.0, 17.0, 14.0];
             Counts (10) := [18.0, 14.0, 4.0];
             Counts (13) := [18.0, 7.0, 11.0];
@@ -347,6 +379,8 @@ package body Fixture_Tests is
                    then "tests/data/cauchy_derivatives"
                    elsif Id in 14 .. 16
                    then "tests/data/forms_derivatives"
+                   elsif Id in 19 .. 20
+                   then "tests/data/polynomial_derivatives"
                    else "tests/fixtures/values")
                   & (if Real'Digits = 6 then "_f32" else "")
                   & ".tsv",
@@ -564,6 +598,126 @@ package body Fixture_Tests is
          end loop;
          return To_String (Result);
       end Crlf;
+      procedure Polynomial_Contracts;
+      procedure Polynomial_Contracts is
+         Cc     : Lib.Coefficients := [1 => 2.25, others => 0.0];
+         Powers : constant P.Term_Array :=
+           [[0.3, -2.0], [-0.05, 0.5], [0.02, 2.0], [0.001, 4.0]];
+         Tiny   : constant Real := Lib.Min_Positive;
+         Y      : P.Triple;
+      begin
+         --  Given constant/power models, when evaluated, then formulas agree.
+         for L of Vector'[0.5, 1.0, 2.0, 4.0] loop
+            Must (P.Formula4 (L, Cc).Value = 1.5);
+         end loop;
+         for I in 1 .. 4 loop
+            Cc (8 + 2 * I) := Powers (I) (1);
+            Cc (9 + 2 * I) := Powers (I) (2);
+         end loop;
+         for L of Vector'[0.5, 1.0, 2.0, 4.0] loop
+            Close
+              (P.Formula4 (L, Cc).Value,
+               P.Polynomial (L, Cc (1), Powers).Value);
+         end loop;
+         --  Given zero strengths, when at poles or huge powers, then skip.
+         Cc := [1 => 2.25, 4 | 5 | 8 | 9 => 2.0, others => 0.0];
+         Must (P.Formula4 (2.0, Cc).Value = 1.5);
+         for I in 0 .. 1 loop
+            Cc (2 + 4 * I) := 1.0;
+            Must (not P.Formula4 (2.0, Cc).Is_Ok);
+            Cc (2 + 4 * I) := 0.0;
+         end loop;
+         for I in 1 .. 17 loop
+            if I in 3 | 7 | 11 | 13 | 15 | 17 then
+               Cc (I) := Real'Last;
+            end if;
+         end loop;
+         Must (P.Formula4 (2.0, Cc).Value = 1.5);
+         Must (P.Polynomial (2.0, 2.25, [[0.0, Real'Last]]).Value = 1.5);
+         Must (not P.Polynomial (2.0, 1.0, [[1.0, Real'Last]]).Is_Ok);
+         for A of Vector'[0.0, -1.0] loop
+            Must (not P.Polynomial (1.0, A, []).Is_Ok);
+            Must (not P.Formula4 (1.0, [1 => A, others => 0.0]).Is_Ok);
+         end loop;
+         --  Given powers zero and one, when lambda is tiny, then avoid 0*inf.
+         Y :=
+           P.Polynomial_Derivatives (Tiny, 1.0, [[0.25, 0.0], [0.5, 1.0]])
+             .Value;
+         Cc := [1 => 1.0, 10 => 0.25, 12 => 0.5, 13 => 1.0, others => 0.0];
+         Must
+           (Y (1) = P.Polynomial (Tiny, 1.0, [[0.25, 0.0], [0.5, 1.0]]).Value);
+         Must (Y (2) > 0.0);
+         Must
+           (C.Triple (Y) = C.Triple (P.Formula4_Derivatives (Tiny, Cc).Value));
+         --  Given a pole and invalid input, when evaluated, then reject input.
+         Cc := [2 | 4 => 1.0, 5 => 2.0, 17 => Nan, others => 0.0];
+         Must (P.Formula4 (1.0, Cc).Failure.Name = "c");
+         Must (P.Formula4 (Nan, Cc).Failure.Name = "lambda");
+         Must (P.Polynomial (Nan, Nan, [[Nan, 0.0]]).Failure.Name = "lambda");
+         Must (P.Polynomial (1.0, Nan, [[Nan, 0.0]]).Failure.Name = "a");
+         Must
+           (P.Polynomial (2.0, 1.0, [[1.0, Real'Last], [0.0, Nan]])
+              .Failure
+              .Name
+            = "terms");
+      end Polynomial_Contracts;
+      procedure Polynomial_Differences;
+      procedure Polynomial_Differences is
+         A                       : Vector (1 .. 18) := [others => 0.0];
+         Y                       : C.Triple;
+         H, Plus, Minus, Dn, D2n : Real;
+      begin
+         --  Given smooth models, when differenced, then derivatives agree.
+         for Id in 19 .. 20 loop
+            for L of Vector'[0.4, 0.7, 1.2, 2.0] loop
+               A :=
+                 (if Id = 19
+                  then
+                    [L,
+                     2.2,
+                     0.01,
+                     -2.0,
+                     0.0004,
+                     -4.0,
+                     0.002,
+                     2.0,
+                     others => 0.0]
+                  else
+                    [L,
+                     2.2,
+                     0.01,
+                     1.0,
+                     0.03,
+                     2.0,
+                     0.02,
+                     0.5,
+                     0.02,
+                     2.0,
+                     0.01,
+                     2.0,
+                     0.001,
+                     -2.0,
+                     0.002,
+                     1.5,
+                     0.001,
+                     3.0]);
+               Y := Evaluate (Id, A).Value;
+               H := L * (if Real'Digits = 6 then 0.02 else 1.0e-4);
+               A (1) := L + H;
+               Plus := Evaluate (Id - 2, A).Value (1);
+               A (1) := L - H;
+               Minus := Evaluate (Id - 2, A).Value (1);
+               Dn := (Plus - Minus) / (2.0 * H);
+               D2n := (Plus - 2.0 * Y (1) + Minus) / (H * H);
+               Must
+                 (abs (Dn - Y (2))
+                  <= (if Real'Digits = 6 then 0.01 else 1.0e-5) * abs Y (2));
+               Must
+                 (abs (D2n - Y (3))
+                  <= (if Real'Digits = 6 then 0.05 else 1.0e-4) * abs Y (3));
+            end loop;
+         end loop;
+      end Polynomial_Differences;
       procedure Forms_Contracts;
       procedure Forms_Contracts is
          procedure Invalid (R : Lib.Real_Result; Name : String);
@@ -717,6 +871,8 @@ package body Fixture_Tests is
          Loader;
          Decimal_Syntax;
          Forms_Contracts;
+         Polynomial_Contracts;
+         Polynomial_Differences;
          Derivative_Differences;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
