@@ -17,7 +17,7 @@ fn suite<T: Float>() {
             for count in [0, 1, 63, 64, 65, 200] {
                 let input = vec![a[0]; count];
                 let mut out = vec![Ok(T::ZERO); count];
-                let expected = if name == "absorption_coefficient" {
+                let scalar_lane = if name == "absorption_coefficient" {
                     absorption_coefficient_batch(&input, &vec![a[1]; count], &mut out).unwrap();
                     absorption_coefficient(a[0], a[1])
                 } else {
@@ -25,7 +25,7 @@ fn suite<T: Float>() {
                     photon_energy_ev(a[0])
                 };
                 for lane in out {
-                    same(lane, expected);
+                    same(lane, scalar_lane);
                     result = lane;
                 }
             }

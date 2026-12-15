@@ -41,7 +41,7 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 /// # Usage
 /// Supply equal lengths, finite nonnegative `k`, and finite positive `lambda`.
 /// # Errors
-/// Length errors write nothing (`lambda` checked first); lanes store scalar values or [`Error`].
+/// Length errors write nothing (`lambda` checked first); lanes store scalar values or `InvalidInput`/`NoValue`.
 /// # Examples
 /// ```
 /// let mut out = [Ok(1.0_f64)];
@@ -67,7 +67,7 @@ pub fn absorption_coefficient_batch<T: Float>(
 /// # Usage
 /// Supply equal lengths and finite positive wavelengths (`f32` or `f64`).
 /// # Errors
-/// Length errors write nothing; lanes store the scalar value or [`Error`].
+/// Length errors write nothing; lanes store scalar values or `InvalidInput`/`NoValue`.
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0_f32); 2];
