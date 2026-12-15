@@ -347,30 +347,28 @@ mod cases {
         both(&mut out, "sellmeier2", f2, f2);
         both(&mut out, "sellmeier_derivatives", sd, sd);
         both(&mut out, "interpolate_nk", tab, tab);
-        line(
-            &mut out,
-            "absorption_coefficient_batch",
-            "f64",
-            common::replay::<f64, _>("absorption_coefficient", batch_alpha),
-        );
-        line(
-            &mut out,
-            "absorption_coefficient_batch",
-            "f32",
-            common::replay::<f32, _>("absorption_coefficient", batch_alpha),
-        );
-        line(
-            &mut out,
-            "photon_energy_ev_batch",
-            "f64",
-            common::replay::<f64, _>("photon_energy_ev", batch_energy),
-        );
-        line(
-            &mut out,
-            "photon_energy_ev_batch",
-            "f32",
-            common::replay::<f32, _>("photon_energy_ev", batch_energy),
-        );
+        for (name, f64_fn, f32_fn) in [
+            (
+                "absorption_coefficient",
+                batch_alpha::<f64> as fn(&[f64], &str) -> Row<f64>,
+                batch_alpha::<f32> as fn(&[f32], &str) -> Row<f32>,
+            ),
+            ("photon_energy_ev", batch_energy::<f64>, batch_energy::<f32>),
+        ] {
+            let batch = format!("{name}_batch");
+            line(
+                &mut out,
+                &batch,
+                "f64",
+                common::replay::<f64, _>(name, f64_fn),
+            );
+            line(
+                &mut out,
+                &batch,
+                "f32",
+                common::replay::<f32, _>(name, f32_fn),
+            );
+        }
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())

@@ -69,7 +69,9 @@ pub fn absorption_coefficient_batch<T: Float>(
     length("lambda", k.len(), lambda.len())?;
     length("out", k.len(), out.len())?;
     kernel::run(
-        k.iter().zip(lambda).map(|(&k, &l)| crate::absorption_coefficient(k, l)),
+        k.iter()
+            .zip(lambda)
+            .map(|(&k, &l)| crate::absorption_coefficient(k, l)),
         out,
     );
     Ok(())

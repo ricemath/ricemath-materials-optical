@@ -11,6 +11,8 @@ pub(super) fn run<T: Float>(
         for (lane, result) in lanes.iter_mut().zip(input.by_ref().take(LANES)) {
             *lane = result;
         }
-        out.iter_mut().zip(lanes).for_each(|(dest, result)| *dest = result);
+        out.iter_mut()
+            .zip(lanes)
+            .for_each(|(dest, result)| *dest = result);
     }
 }
