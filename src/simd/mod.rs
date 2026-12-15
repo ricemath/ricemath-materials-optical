@@ -4,6 +4,12 @@ use crate::Float;
 use core::sync::atomic::{AtomicBool, Ordering};
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
+#[cfg(target_arch = "x86_64")]
+use x86_64 as arch;
+#[cfg(target_arch = "aarch64")]
+use aarch64 as arch;
 
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
@@ -21,29 +27,33 @@ pub(crate) fn active() -> bool {
 fn detected() -> bool {
     x86_64::detected()
 }
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(target_arch = "aarch64")]
+const fn detected() -> bool {
+    true
+}
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 const fn detected() -> bool {
     false
 }
 
 /// `out[i] = c * a[i] / b[i]` for equal lengths. Returns `false` and writes nothing useful when
 /// no SIMD kernel is active.
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub(crate) fn mul_div<T: Float>(c: T, a: &[T], b: &[T], out: &mut [T]) -> bool {
-    active() && x86_64::mul_div(c, a, b, out)
+    active() && arch::mul_div(c, a, b, out)
 }
 /// `out[i] = c / b[i]` for equal lengths. Returns `false` when no SIMD kernel is active.
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub(crate) fn div<T: Float>(c: T, b: &[T], out: &mut [T]) -> bool {
-    active() && x86_64::div(c, b, out)
+    active() && arch::div(c, b, out)
 }
 /// No kernel on this architecture yet.
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub(crate) const fn mul_div<T: Float>(_c: T, _a: &[T], _b: &[T], _out: &mut [T]) -> bool {
     false
 }
 /// No kernel on this architecture yet.
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub(crate) const fn div<T: Float>(_c: T, _b: &[T], _out: &mut [T]) -> bool {
     false
 }
