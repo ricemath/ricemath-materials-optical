@@ -79,6 +79,16 @@ package body Fixture_Tests is
       Assert (not Replay.Route_O (Nan, 1.0, 2.0, 1.0, 1.0, 0.0), "NaN fails");
       Assert (Replay.Route_X (1.0, 1.0, 2.0, 0.0), "route X");
       Assert (Replay.Route_P (1.0, 1.0, 2.0, 0.0, 0.0), "route P up");
+      Assert
+        (not Replay.Route_O (4.0, 1.0, 2.0, 1.0, 1.0, 0.0),
+         "outside oracle bound");
+      Assert (not Replay.Route_X (4.0, 1.0, 2.0, 0.0), "outside X bound");
+      Assert
+        (not Replay.Route_P (1.0, 2.0, 1.0, 0.0, 0.0),
+         "wrong monotonic order");
+      Assert (Replay.Route_P (-1.0, 2.0, 1.0, 0.0, 0.0), "down order");
+      Assert
+        (Replay.Route_O (2.0, 1.0, 1.0, 1.0, 1.0, 0.0), "inclusive bound");
       Assert (Replay.Same_Bits (Nan, Nan), "same bits");
       Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
    end Replay_Rules;
@@ -102,7 +112,8 @@ package body Fixture_Tests is
                Long_Float (Real'Model_Small)),
             "math helper tolerance");
       end Close;
-      X : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
+      Half_Pi_64 : constant Long_Float := 1.5707963267948966;
+      X          : constant Real := 1.0 + 2.0**(-Real'Machine_Mantissa / 2);
    begin
       Close (Math.Sqrt (4.0), 2.0);
       Close (Math.Sqrt (2.25), 1.5);
@@ -117,7 +128,7 @@ package body Fixture_Tests is
       Close (Math.Sin (0.0), 0.0);
       Close (Math.Cos (0.0), 1.0);
       Close (Math.Atan2 (0.0, 1.0), 0.0);
-      Close (Math.Atan2 (1.0, 0.0), Real (1.5707963267948966));
+      Close (Math.Atan2 (1.0, 0.0), Real (Half_Pi_64));
       Close (Math.Fma (X, X, -1.0), 2.0 * (X - 1.0) + (X - 1.0) * (X - 1.0));
       Close (Math.Abs_Value (-2.5), 2.5);
       Close (Math.From_F64 (0.5), 0.5);
@@ -155,6 +166,6 @@ package body Fixture_Tests is
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("Ada fixture reader and libm");
+      return AUnit.Format ("Ada fixture reader and math");
    end Name;
 end Fixture_Tests;
