@@ -27,3 +27,4 @@ Workspace-cache gate rerun has passed all Rust and documentation checks again an
 Fresh workspace caches resolved Go staticcheck and golangci-lint failures. The gate is now running Go race tests and benchmarks, then binding checks.
 Go lint, race tests, benchmarks and cross builds pass. The launcher git shim truncates binary git archive output (12,288 bytes versus 481,280 from /usr/bin/git), breaking tar. Retrying the unchanged gate with a shell function that uses system git only for read-only archive commands.
 The gate is running again with workspace caches and a binary-safe read-only archive command. No source changes have been needed since the passing focused tests.
+The latest gate rerun continues through the full language matrix; retaining all assertions and unchanged fixture files while the standalone and binding checks complete.
