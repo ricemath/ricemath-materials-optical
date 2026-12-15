@@ -7,12 +7,12 @@ package body Fixture_Reader is
    use type Ada.Containers.Count_Type;
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-   function Split (Line : String) return Field_Vectors.Vector is
+   function Split (Line : String; Separator : Character := ASCII.HT) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       First  : Positive := Line'First;
    begin
       for I in Line'Range loop
-         if Line (I) = ASCII.HT then
+         if Line (I) = Separator then
             Result.Append (Line (First .. I - 1));
             First := I + 1;
          end if;

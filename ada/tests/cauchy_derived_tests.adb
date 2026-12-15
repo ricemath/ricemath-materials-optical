@@ -31,29 +31,11 @@ package body Cauchy_Derived_Tests is
          when 8  => "group_velocity_dispersion",
          when 9  => "dispersion_parameter",
          when 10 => "abbe_number");
-   function Items (Text : String) return Field_Vectors.Vector;
-   function Items (Text : String) return Field_Vectors.Vector is
-      V     : Field_Vectors.Vector;
-      Start : Positive := Text'First;
-   begin
-      for I in Text'Range loop
-         if Text (I) = ',' then
-            V.Append (Text (Start .. I - 1));
-            Start := I + 1;
-         end if;
-      end loop;
-      V.Append (Text (Start .. Text'Last));
-      return V;
-   end Items;
    generic
       type Real is digits <>;
       Suffix : String;
    package Cases is
-      procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Differences (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Silica_Signs (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Cases;
    package body Cases is
       package Lib is new Ricemath_Materials_Optical (Real);
@@ -87,45 +69,33 @@ package body Cauchy_Derived_Tests is
                Terms (I) := [A (2 * I + 1), A (2 * I + 2)];
             end loop;
          end if;
-         case Id is
+         return (case Id is
             when 1      =>
-               return Pack (C.Cauchy (A (1), A (2), Terms));
-
+               Pack (C.Cauchy (A (1), A (2), Terms)),
             when 2      =>
-               return Pack (C.Conrady (A (1), A (2), A (3), A (4)));
-
+               Pack (C.Conrady (A (1), A (2), A (3), A (4))),
             when 3      =>
-               return Pack (C.Herzberger (A (1), C.Six (A (2 .. 7))));
-
+               Pack (C.Herzberger (A (1), C.Six (A (2 .. 7)))),
             when 4      =>
-               return C.Cauchy_Derivatives (A (1), A (2), Terms);
-
+               C.Cauchy_Derivatives (A (1), A (2), Terms),
             when 5      =>
-               return C.Conrady_Derivatives (A (1), A (2), A (3), A (4));
-
+               C.Conrady_Derivatives (A (1), A (2), A (3), A (4)),
             when 6      =>
-               return C.Herzberger_Derivatives (A (1), C.Six (A (2 .. 7)));
-
+               C.Herzberger_Derivatives (A (1), C.Six (A (2 .. 7))),
             when 7      =>
-               return Pack (D.Group_Index (A (1), A (2), A (3)));
-
+               Pack (D.Group_Index (A (1), A (2), A (3))),
             when 8      =>
-               return Pack (D.Group_Velocity_Dispersion (A (1), A (2)));
-
+               Pack (D.Group_Velocity_Dispersion (A (1), A (2))),
             when 9      =>
-               return Pack (D.Dispersion_Parameter (A (1), A (2)));
-
+               Pack (D.Dispersion_Parameter (A (1), A (2))),
             when others =>
-               return Pack (D.Abbe_Number (A (1), A (2), A (3)));
-         end case;
+               Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
       procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive) is
-         Args : constant Field_Vectors.Vector := Items (Row (2));
-         A    : Vector (1 .. Natural (Args.Length));
+         Args : constant Field_Vectors.Vector := Split (Row (2), ',');
+         A : constant Vector :=
+           [for Item of Args => Real (To_Long_Float (Item))];
       begin
-         for I in A'Range loop
-            A (I) := Real (To_Long_Float (Args (I)));
-         end loop;
          declare
             R   : constant C.Triple_Result := Evaluate (Id, A);
             Msg : constant String := Function_Name (Id) & ": " & Row (2);
@@ -142,9 +112,9 @@ package body Cauchy_Derived_Tests is
             end if;
             Assert (R.Is_Ok, Msg & " unexpected error");
             declare
-               O    : constant Field_Vectors.Vector := Items (Row (4));
-               Sc   : constant Field_Vectors.Vector := Items (Row (5));
-               X    : constant Field_Vectors.Vector := Items (Row (7));
+               O    : constant Field_Vectors.Vector := Split (Row (4), ',');
+               Sc   : constant Field_Vectors.Vector := Split (Row (5), ',');
+               X    : constant Field_Vectors.Vector := Split (Row (7), ',');
                K    : constant Long_Float := To_Long_Float (Row (6));
                Tiny : constant Long_Float := Long_Float (Lib.Min_Positive);
             begin
@@ -181,8 +151,7 @@ package body Cauchy_Derived_Tests is
             end;
          end;
       end Check_Row;
-      procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
+      procedure Fixtures is
          Counts : array (Function_Id) of Natural := [others => 0];
          procedure Read_Rows (Path : String);
          procedure Read_Rows (Path : String) is
@@ -205,8 +174,7 @@ package body Cauchy_Derived_Tests is
            (Counts = [20, 20, 21, 31, 23, 30, 15, 11, 11, 18],
             "every function row replayed");
       end Fixtures;
-      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
+      procedure Properties is
          Previous : C.Triple := [others => Real'Last];
       begin
          --  Given constants, when models run, then the index is exact.
@@ -256,8 +224,7 @@ package body Cauchy_Derived_Tests is
             "tiny powers");
          Assert (not D.Abbe_Number (1.5, 1.6, 1.6).Is_Ok, "equal indices");
       end Properties;
-      procedure Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
+      procedure Rules is
       begin
          --  Given several bad inputs, when checked, then the first is named.
          Assert
@@ -286,8 +253,7 @@ package body Cauchy_Derived_Tests is
          Assert (Named (D.Abbe_Number (1.5, Nan, Nan), "n_f"), "order");
          Assert (Named (D.Abbe_Number (1.5, 1.6, Nan), "n_c"), "order");
       end Rules;
-      procedure Differences (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
+      procedure Differences is
          H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
          Tol : constant Real := (if Real'Digits > 6 then 0.0001 else 0.05);
       begin
@@ -322,8 +288,7 @@ package body Cauchy_Derived_Tests is
             end loop;
          end loop;
       end Differences;
-      procedure Silica_Signs (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
+      procedure Silica_Signs is
          function D2 (L : Real) return Real;
          function D2 (L : Real) return Real is
             S                         : Real := 1.0;
@@ -351,6 +316,15 @@ package body Cauchy_Derived_Tests is
            (D.Dispersion_Parameter (0.8, D2 (0.8)).Value < 0.0,
             "silica normal");
       end Silica_Signs;
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+      begin
+      Fixtures;
+      Properties;
+      Rules;
+      Differences;
+      Silica_Signs;
+      end Run;
    end Cases;
    package Single is new Cases (Float, "_f32");
    package Double is new Cases (Long_Float, "");
@@ -358,16 +332,8 @@ package body Cauchy_Derived_Tests is
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Single.Fixtures'Access, "fixtures f32");
-      Register_Routine (T, Double.Fixtures'Access, "fixtures f64");
-      Register_Routine (T, Single.Properties'Access, "properties f32");
-      Register_Routine (T, Double.Properties'Access, "properties f64");
-      Register_Routine (T, Single.Rules'Access, "rules f32");
-      Register_Routine (T, Double.Rules'Access, "rules f64");
-      Register_Routine (T, Single.Differences'Access, "differences f32");
-      Register_Routine (T, Double.Differences'Access, "differences f64");
-      Register_Routine (T, Single.Silica_Signs'Access, "silica signs f32");
-      Register_Routine (T, Double.Silica_Signs'Access, "silica signs f64");
+      Register_Routine (T, Single.Run'Access, "Cauchy and derived f32");
+      Register_Routine (T, Double.Run'Access, "Cauchy and derived f64");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
