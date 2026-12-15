@@ -10,7 +10,7 @@ fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
     let bits = |x: T| x.to_f64().to_bits();
     assert_eq!(actual.map(bits), expected.map(bits));
 }
-fn fixtures<T: Float>() {
+fn suite<T: Float>() {
     for name in ["absorption_coefficient", "photon_energy_ev"] {
         let counts = common::replay::<T, _>(name, |a, _| {
             let mut result = Ok(T::ZERO);
@@ -34,8 +34,6 @@ fn fixtures<T: Float>() {
         .counts();
         assert!(counts.0 > 0 && counts.1 > 0 && counts.2 > 0);
     }
-}
-fn isolated<T: Float>() {
     for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
         for lane in [0, 63, 64, 65, 199] {
             let mut input = [T::ONE; 200];
@@ -53,8 +51,6 @@ fn isolated<T: Float>() {
             }
         }
     }
-}
-fn lengths<T: Float>() {
     for count in [0, 1, 63, 64, 65, 200] {
         let input = vec![T::ONE; count];
         for actual in [count + 1, count.saturating_sub(1)] {
@@ -90,10 +86,6 @@ fn lengths<T: Float>() {
 // agree for both types, exceptional lanes stay isolated, and shape errors write nothing.
 #[test]
 fn batch_contract() {
-    fixtures::<f64>();
-    fixtures::<f32>();
-    isolated::<f64>();
-    isolated::<f32>();
-    lengths::<f64>();
-    lengths::<f32>();
+    suite::<f64>();
+    suite::<f32>();
 }

@@ -1217,11 +1217,7 @@ fn accuracy_table_gaps() -> Vec<String> {
         let numeric = |v: &str| v.parse::<f64>().ok();
         let cell = |r: &str, c: usize| r.split('|').nth(c).map(str::trim).and_then(numeric);
         // Batch lanes use the same arithmetic and inherited scalar accuracy bounds.
-        let scalar = match name.as_str() {
-            "absorption_coefficient_batch" => "absorption_coefficient",
-            "photon_energy_ev_batch" => "photon_energy_ev",
-            _ => &name,
-        };
+        let scalar = name.strip_suffix("_batch").unwrap_or(&name);
         let row = format!("| `{scalar}` |");
         let mut rows = plan.lines().filter(|l| l.starts_with(&row));
         if column.is_some_and(|c| !rows.any(|r| cell(r, c) == numeric(&worst))) {
