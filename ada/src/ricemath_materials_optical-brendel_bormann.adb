@@ -4,14 +4,18 @@ package body Ricemath_Materials_Optical.Brendel_Bormann
   with SPARK_Mode => Off --  Floating arithmetic and math functions.
 is
    package Math is new Ricemath_Materials_Optical_Math (Real);
-   use type Math.Elementary.Real'Base;
 
-   Invalid_Text : constant Error_Kind := Invalid_Input;
    Two_Fifths   : constant Long_Float := 0.2;
    Shift_64     : constant Long_Float := 1.5;
    Radius_64    : constant Long_Float := 12.0;
 
    type Rule is (Positive_Rule, Non_Negative_Rule, Finite_Rule);
+
+   function Invalid (Name : String; R : Rule) return Complex_Result;
+   function No_Finite_Value return Complex_Result;
+   function "/" (P, Q : Complex) return Complex;
+   function Laplace_Fraction (Z : Complex) return Complex;
+   function Term (Omega, Omega_P : Real; Row : Oscillator) return Complex;
 
    function Holds (V : Real; R : Rule) return Boolean
    is (Math.Is_Finite (V)
@@ -31,11 +35,11 @@ is
    begin
       return
         (Is_Ok         => False,
-         Kind          => Invalid_Text,
+         Kind          => Invalid_Input,
          Name_Length   => Name'Length,
          Reason_Length => Text'Length,
          Failure       =>
-           (Kind          => Invalid_Text,
+           (Kind          => Invalid_Input,
             Name_Length   => Name'Length,
             Reason_Length => Text'Length,
             Reason        => Text,
@@ -96,7 +100,8 @@ is
       Tail : Complex := Make (Zero, Zero);
    begin
       for N in reverse 1 .. 24 loop
-         Tail := Make (Math.From_F64 (Long_Float (N)) * Half, Zero) / (Z - Tail);
+         Tail :=
+           Make (Math.From_F64 (Long_Float (N)) * Half, Zero) / (Z - Tail);
       end loop;
       return Make (Zero, One / Math.Sqrt (Pi)) / (Z - Tail);
    end Laplace_Fraction;
