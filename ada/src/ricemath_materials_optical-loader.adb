@@ -280,6 +280,7 @@ package body Ricemath_Materials_Optical.Loader is
       K, B, S          : Text_Span;
       E                : Fault := Item (Text, False, K, B);
       P, Start         : Positive;
+      Stop : Natural;
       Indent, Count, N : Natural;
       Previous         : Long_Float := 0.0;
       V                : Numbers (1 .. 3);
@@ -293,6 +294,7 @@ package body Ricemath_Materials_Optical.Loader is
       if E /= Ok then
          return CE.Invalid ("text", Message (E));
       end if;
+      Stop := B.Last;
       P := B.First;
       loop
          Line (Text, P, B);
@@ -303,7 +305,7 @@ package body Ricemath_Materials_Optical.Loader is
       for Pass in 1 .. 2 loop
          P := Start;
          Count := 0;
-         while P <= Text'Last loop
+         while P <= Stop loop
             Line (Text, P, B);
             declare
                T : constant String := Trim (Text (B.First .. B.Last));

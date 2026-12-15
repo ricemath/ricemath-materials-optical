@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
@@ -60,98 +61,58 @@ package body Forms_Loader_Tests is
       is (if E.Kind = Lib.Invalid_Input
           then "InvalidInput:" & E.Name
           else "NoValue");
+      type Vector is array (Positive range <>) of Real;
+      function Pack (R : Lib.Real_Result) return F.Triple_Result is
+        (if R.Is_Ok then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
+         else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Evaluate (Id : Positive; A : Vector) return F.Triple_Result;
+      function Evaluate (Id : Positive; A : Vector) return F.Triple_Result is
+         Terms : constant F.Term_Array := [for I in 1 .. (A'Length - 2) / 2 =>
+           [A (2 * I + 1), A (2 * I + 2)]];
+      begin
+         return (case Id is
+           when 1 => Pack (F.Gas (A (1), A (2), Terms)),
+           when 2 => Pack (F.Retro (A (1), F.Four (A (2 .. 5)))),
+           when 3 => Pack (F.Exotic (A (1), F.Six (A (2 .. 7)))),
+           when 4 => F.Gas_Derivatives (A (1), A (2), Terms),
+           when 5 => F.Retro_Derivatives (A (1), F.Four (A (2 .. 5))),
+           when others => F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7))));
+      end Evaluate;
       procedure Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Names : constant array (1 .. 6) of Unbounded_String :=
-           [To_Unbounded_String ("gas"),
-            To_Unbounded_String ("retro"),
-            To_Unbounded_String ("exotic"),
-            To_Unbounded_String ("gas_derivatives"),
-            To_Unbounded_String ("retro_derivatives"),
-            To_Unbounded_String ("exotic_derivatives")];
+         type Model is (Gas, Retro, Exotic, Gas_Derivatives,
+                        Retro_Derivatives, Exotic_Derivatives);
       begin
-         for Id in Names'Range loop
+         for Id in 1 .. 6 loop
             declare
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
                   Words : constant Field_Vectors.Vector := Split (Args, ',');
-                  A     : array (1 .. Natural (Words.Length)) of Real;
-                  C4    : F.Four;
-                  C6    : F.Six;
-                  Terms : F.Term_Array (1 .. (A'Length - 2) / 2);
-                  R     : Replay.Outcome (if Id > 3 then 3 else 1);
+                  A : Vector (1 .. Natural (Words.Length));
+                  R : Replay.Outcome (if Id > 3 then 3 else 1);
                begin
-                  for I in A'Range loop
-                     A (I) := Real (To_Long_Float (Words (I)));
-                  end loop;
-                  if Id in 1 | 4 then
-                     for I in Terms'Range loop
-                        Terms (I) := [A (2 * I + 1), A (2 * I + 2)];
-                     end loop;
-                  elsif Id in 2 | 5 then
-                     for I in C4'Range loop
-                        C4 (I) := A (I + 1);
-                     end loop;
-                  else
-                     for I in C6'Range loop
-                        C6 (I) := A (I + 1);
-                     end loop;
-                  end if;
-                  if Id <= 3 then
-                     declare
-                        V : constant Lib.Real_Result :=
-                          (case Id is
-                             when 1      => F.Gas (A (1), A (2), Terms),
-                             when 2      => F.Retro (A (1), C4),
-                             when others => F.Exotic (A (1), C6));
-                     begin
-                        if V.Is_Ok then
-                           R.Y (1) := Long_Float (V.Value);
-                        else
-                           R.Error :=
-                             To_Unbounded_String (Error_Text (V.Failure));
+                  for I in A'Range loop A (I) := Real (To_Long_Float (Words (I))); end loop;
+                  declare
+                     V : constant F.Triple_Result := Evaluate (Id, A);
+                  begin
+                     if V.Is_Ok then
+                        for I in R.Y'Range loop R.Y (I) := Long_Float (V.Value (I)); end loop;
+                        if Id > 3 then
+                           Assert (V.Value (1) = Evaluate (Id - 3, A).Value (1), "base bits");
                         end if;
-                     end;
-                  else
-                     declare
-                        V : constant F.Triple_Result :=
-                          (case Id is
-                             when 4      =>
-                               F.Gas_Derivatives (A (1), A (2), Terms),
-                             when 5      => F.Retro_Derivatives (A (1), C4),
-                             when others => F.Exotic_Derivatives (A (1), C6));
-                     begin
-                        if V.Is_Ok then
-                           for I in 1 .. 3 loop
-                              R.Y (I) := Long_Float (V.Value (I));
-                           end loop;
-                        else
-                           R.Error :=
-                             To_Unbounded_String (Error_Text (V.Failure));
-                        end if;
-                     end;
-                  end if;
+                     else R.Error := To_Unbounded_String (Error_Text (V.Failure)); end if;
+                  end;
                   return R;
                end Compute;
                procedure Run is new Fixture_Tests.Replay_Model (Real, Compute);
                Counts : Replay.Values (1 .. 3) :=
-                 (case Id is
-                    when 1      => [20.0, 9.0, 11.0],
-                    when 2      => [18.0, 8.0, 10.0],
-                    when 3      => [18.0, 8.0, 10.0],
-                    when others => [8.0, 3.0, 5.0]);
+                 (case Id is when 1 => [20.0, 9.0, 11.0],
+                  when 2 | 3 => [18.0, 8.0, 10.0], when others => [8.0, 3.0, 5.0]);
             begin
-               if Id = 3 and Real'Digits = 6 then
-                  Counts := [18.0, 7.0, 11.0];
-               end if;
-               Run
-                 ((if Id > 3
-                   then
-                     "tests/data/forms_derivatives"
-                     & (if Real'Digits = 6 then "_f32.tsv" else ".tsv")
-                   else File),
-                  To_String (Names (Id)),
-                  Counts);
+               if Id = 3 and Real'Digits = 6 then Counts := [18.0, 7.0, 11.0]; end if;
+               Run ((if Id > 3 then "tests/data/forms_derivatives" &
+                     (if Real'Digits = 6 then "_f32.tsv" else ".tsv") else File),
+                    Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))), Counts);
             end;
          end loop;
       end Forms;
@@ -164,29 +125,17 @@ package body Forms_Loader_Tests is
            (Replay.Same_Bits (Long_Float (Got), Long_Float (Expected)),
             "loader exact bits");
       end Check_Hex;
-      procedure Loader (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         Table : constant Fixture_Reader.Table :=
-           Read ("tests/fixtures/exact.tsv");
-         Seen  : Natural := 0;
+      procedure Formula_Row (Args, Expected : String; Parts : Field_Vectors.Vector);
+      procedure Formula_Row (Args, Expected : String; Parts : Field_Vectors.Vector) is
       begin
-         for Row of Table.Rows loop
-            if Row (1) in "parse_formula" | "parse_tabulated" then
-               Seen := Seen + 1;
-               declare
-                  Args  : constant String := Unescape (Row (2));
-                  Parts : constant Field_Vectors.Vector :=
-                    Split (Row (4), '|');
-               begin
-                  if Row (1) = "parse_formula" then
                      declare
                         R : constant L.Formula_Result :=
                           L.Parse_Formula (Args);
                      begin
-                        if Row (3) /= "-" then
+                        if Expected /= "-" then
                            Assert
                              (not R.Is_Ok
-                              and then Error_Text (R.Failure) = Row (3),
+                              and then Error_Text (R.Failure) = Expected,
                               "formula error");
                         else
                            Assert (R.Is_Ok, "formula success");
@@ -217,7 +166,10 @@ package body Forms_Loader_Tests is
                            end;
                         end if;
                      end;
-                  else
+      end Formula_Row;
+      procedure Table_Row (Args, Expected : String; Parts : Field_Vectors.Vector);
+      procedure Table_Row (Args, Expected : String; Parts : Field_Vectors.Vector) is
+      begin
                      declare
                         Comma    : constant Natural :=
                           Ada.Strings.Fixed.Index (Args, ",");
@@ -230,10 +182,10 @@ package body Forms_Loader_Tests is
                           L.Parse_Tabulated
                             (Args (Comma + 1 .. Args'Last), Out_Rows);
                      begin
-                        if Row (3) /= "-" then
+                        if Expected /= "-" then
                            Assert
                              (not R.Is_Ok
-                              and then Error_Text (R.Failure) = Row (3),
+                              and then Error_Text (R.Failure) = Expected,
                               "table error");
                            Assert
                              ((for all V of Out_Rows =>
@@ -256,7 +208,26 @@ package body Forms_Loader_Tests is
                                  end loop;
                               end loop;
                            end;
-                        end if;
+            end Table_Row;
+      procedure Loader (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         Table : constant Fixture_Reader.Table :=
+           Read ("tests/fixtures/exact.tsv");
+         Seen  : Natural := 0;
+      begin
+         for Row of Table.Rows loop
+            if Row (1) in "parse_formula" | "parse_tabulated" then
+               Seen := Seen + 1;
+               declare
+                  Args  : constant String := Unescape (Row (2));
+                  Parts : constant Field_Vectors.Vector :=
+                    Split (Row (4), '|');
+               begin
+                  if Row (1) = "parse_formula" then
+                     Formula_Row (Args, Row (3), Parts);
+                  else
+                     Table_Row (Args, Row (3), Parts);
+                  end if;
                      end;
                   end if;
                end;
