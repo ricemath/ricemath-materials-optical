@@ -14,7 +14,6 @@ is
    --  n=1+a+sum(b/(c-lambda^-2)); coefficient wavelength units.
    function Retro (Lambda : Real; C : Four) return Real_Result;
    --  n=sqrt((1+2r)/(1-r)), r=c1+c2*l^2/(l^2-c3)+c4*l^2; um.
-   --  No_Value also means r>=1.
    function Exotic (Lambda : Real; C : Six) return Real_Result;
    --  n=sqrt(c1+c2/(l^2-c3)+c4*(l-c5)/((l-c5)^2+c6)); um.
    function Gas_Derivatives

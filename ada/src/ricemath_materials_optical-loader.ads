@@ -21,8 +21,7 @@ is
    type Triple is array (1 .. 3) of Real;
    type Table_Array is array (Positive range <>) of Triple;
    function Parse_Formula (Text : String) return Formula_Result;
-   --  First formula 1..9; range in um, finite f64 coefficients then Real.
-   --  Invalid_Input names text for missing or malformed fields.
+   --  Formula 1..9, um; finite f64 to Real. Invalid_Input names bad text.
    function Parse_Tabulated
      (Text : String; Output : in out Table_Array) return Count_Result;
    --  First n/nk table: [wavelength in um,n,k], k=0 for n.
