@@ -821,72 +821,27 @@ fn readme_examples_print_the_documented_result() {
 // Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
 #[test]
 fn spec_checker_requires_explicit_scalar_rows() {
-    use std::{fs, path::Path, process::Command};
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let scratch = root.join(format!("target/batch-spec-check-{}", std::process::id()));
-    for dir in ["tools", "src", "spec", "tests/fixtures", "tests/data"] {
-        fs::create_dir_all(scratch.join(dir)).unwrap();
-        for entry in fs::read_dir(root.join(dir)).unwrap() {
-            let path = entry.unwrap().path();
-            if path.is_file() {
-                fs::copy(&path, scratch.join(dir).join(path.file_name().unwrap())).unwrap();
-            }
-        }
-    }
-    fs::copy(root.join("tests/batch.rs"), scratch.join("tests/batch.rs")).unwrap();
-    // Each implemented spec needs its named test file, but the checker does not run them.
-    for entry in fs::read_dir(root.join("tests")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|ext| ext == "rs") {
-            fs::copy(&path, scratch.join("tests").join(path.file_name().unwrap())).unwrap();
-        }
-    }
-    let check = || {
-        Command::new("python3")
-            .arg("-I")
-            .arg(scratch.join("tools/check_specs.py"))
-            .output()
-            .unwrap()
-    };
-    let result = check();
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", r#"
+import pathlib, sys
+from unittest.mock import patch
+sys.path.insert(0, str(pathlib.Path.cwd() / "tools"))
+import check_specs as c
+rows = c.keys_of("values.tsv")
+for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
+    names = list(c.BATCH_SCALAR_FIXTURES) + ([missing] if missing == "unknown_batch" else [])
+    with patch.object(c, "keys_of", return_value=rows - {missing}):
+        state = c.Specs()
+        state.fixture(pathlib.Path("spec/batch.yaml"), "values.tsv wavelength_um", names)
+    expected = [] if missing is None else [f"spec/batch.yaml: {missing.removesuffix('_batch')}_batch has no rows in values.tsv"]
+    assert state.errors == expected, state.errors
+"#])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
     assert!(
         result.status.success(),
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    let spec = scratch.join("spec/batch.yaml");
-    let original = fs::read_to_string(&spec).unwrap();
-    fs::write(
-        &spec,
-        original.replace("photon_energy_ev_batch", "unknown_batch"),
-    )
-    .unwrap();
-    let result = check();
-    assert!(!result.status.success());
-    assert!(String::from_utf8_lossy(&result.stderr).contains("unknown_batch has no rows"));
-    fs::write(
-        &spec,
-        original.replace(
-            "values.tsv absorption_coefficient",
-            "values.tsv wavelength_um",
-        ),
-    )
-    .unwrap();
-    let fixture = scratch.join("tests/fixtures/values.tsv");
-    let rows = fs::read_to_string(&fixture).unwrap();
-    for scalar in ["absorption_coefficient", "photon_energy_ev"] {
-        let remaining = rows
-            .lines()
-            .filter(|line| !line.starts_with(&format!("{scalar}\t")))
-            .collect::<Vec<_>>()
-            .join("\n");
-        fs::write(&fixture, remaining).unwrap();
-        let result = check();
-        assert!(!result.status.success());
-        assert!(
-            String::from_utf8_lossy(&result.stderr)
-                .contains(&format!("{scalar}_batch has no rows"))
-        );
-    }
-    fs::write(fixture, rows).unwrap();
 }

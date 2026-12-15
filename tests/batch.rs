@@ -9,24 +9,33 @@ fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
     let bits = |x: T| x.to_f64().to_bits();
     assert_eq!(actual.map(bits), expected.map(bits));
 }
+fn lanes<T: Float>(name: &str, input: &[T], second: &[T]) -> Result<T, Error> {
+    let mut out = vec![Ok(T::ZERO); input.len()];
+    if name == "absorption_coefficient" {
+        absorption_coefficient_batch(input, second, &mut out).unwrap();
+    } else {
+        photon_energy_ev_batch(input, &mut out).unwrap();
+    }
+    for (i, &lane) in out.iter().enumerate() {
+        same(
+            lane,
+            if name == "absorption_coefficient" {
+                absorption_coefficient(input[i], second[i])
+            } else {
+                photon_energy_ev(input[i])
+            },
+        );
+    }
+    out.last().copied().unwrap_or(Ok(T::ZERO))
+}
 fn suite<T: Float>() {
     for name in ["absorption_coefficient", "photon_energy_ev"] {
         let counts = common::replay::<T, _>(name, |a, _| {
             let mut result = Ok(T::ZERO);
             for count in [0, 1, 63, 64, 65, 200] {
                 let input = vec![a[0]; count];
-                let mut out = vec![Ok(T::ZERO); count];
-                let scalar_lane = if name == "absorption_coefficient" {
-                    absorption_coefficient_batch(&input, &vec![a[1]; count], &mut out).unwrap();
-                    absorption_coefficient(a[0], a[1])
-                } else {
-                    photon_energy_ev_batch(&input, &mut out).unwrap();
-                    photon_energy_ev(a[0])
-                };
-                for lane in out {
-                    same(lane, scalar_lane);
-                    result = lane;
-                }
+                let second = vec![a.get(1).copied().unwrap_or(T::ONE); count];
+                result = lanes(name, &input, &second);
             }
             result.map(common::one)
         })
@@ -37,16 +46,9 @@ fn suite<T: Float>() {
         for lane in [0, 63, 64, 65, 199] {
             let mut input = [T::ONE; 200];
             input[lane] = T::from_f64(bad);
-            let mut out = [Ok(T::ZERO); 200];
-            photon_energy_ev_batch(&input, &mut out).unwrap();
-            for (&x, &result) in input.iter().zip(&out) {
-                same(result, photon_energy_ev(x));
-            }
+            lanes("photon_energy_ev", &input, &[]).ok();
             for (first, second) in [(&input, &[T::ONE; 200]), (&[T::ONE; 200], &input)] {
-                absorption_coefficient_batch(first, second, &mut out).unwrap();
-                for ((&a, &b), &result) in first.iter().zip(second).zip(&out) {
-                    same(result, absorption_coefficient(a, b));
-                }
+                lanes("absorption_coefficient", first, second).ok();
             }
         }
     }
@@ -79,6 +81,13 @@ fn suite<T: Float>() {
             assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
         }
     }
+    for count in [0, 1, 63, 64, 65, 200] {
+        let input: Vec<_> = (0..count)
+            .map(|i| T::from_f64(f64::from(i) + 0.5))
+            .collect();
+        lanes("photon_energy_ev", &input, &[]).unwrap();
+        lanes("absorption_coefficient", &input, &vec![T::ONE; input.len()]).unwrap();
+    }
     assert_eq!(batch_kernel(), "scalar");
 }
 // Given fixtures, bad lanes, and mismatched lengths, when batched, then scalar bits/errors
@@ -87,28 +96,4 @@ fn suite<T: Float>() {
 fn batch_contract() {
     suite::<f64>();
     suite::<f32>();
-}
-
-// Given mixed values across chunk boundaries, when batched, then each output keeps its lane.
-fn mixed<T: Float>() {
-    for count in [0, 1, 63, 64, 65, 200] {
-        let input: Vec<_> = (0..count).map(|i| f64::from(i) + 0.5).collect();
-        let k: Vec<_> = input.iter().map(|x| T::from_f64(x - 0.5)).collect();
-        let input: Vec<_> = input.into_iter().map(T::from_f64).collect();
-        let mut out = vec![Ok(T::ZERO); input.len()];
-        photon_energy_ev_batch(&input, &mut out).unwrap();
-        for (&x, &result) in input.iter().zip(&out) {
-            same(result, photon_energy_ev(x));
-        }
-        absorption_coefficient_batch(&k, &input, &mut out).unwrap();
-        for ((&k, &x), &result) in k.iter().zip(&input).zip(&out) {
-            same(result, absorption_coefficient(k, x));
-        }
-    }
-}
-
-#[test]
-fn mixed_lanes_keep_scalar_bits() {
-    mixed::<f64>();
-    mixed::<f32>();
 }

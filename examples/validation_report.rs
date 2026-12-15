@@ -143,19 +143,15 @@ mod cases {
         photon_energy_ev(arg(a, 0)?).map(common::one)
     }
 
-    fn batch_alpha<T: Float>(a: &[T], _: &str) -> Row<T> {
+    fn batch<T: Float>(a: &[T], _: &str) -> Row<T> {
         let mut out = [Ok(T::ZERO)];
-        absorption_coefficient_batch(&[arg(a, 0)?], &[arg(a, 1)?], &mut out)
-            .map_err(|_| missing_argument())?;
-        let [value] = out;
-        value.map(common::one)
-    }
-
-    fn batch_energy<T: Float>(a: &[T], _: &str) -> Row<T> {
-        let mut out = [Ok(T::ZERO)];
-        photon_energy_ev_batch(&[arg(a, 0)?], &mut out).map_err(|_| missing_argument())?;
-        let [value] = out;
-        value.map(common::one)
+        let result = if a.len() == 2 {
+            absorption_coefficient_batch(&[arg(a, 0)?], &[arg(a, 1)?], &mut out)
+        } else {
+            photon_energy_ev_batch(&[arg(a, 0)?], &mut out)
+        };
+        result.map_err(|_| missing_argument())?;
+        out[0].map(common::one)
     }
 
     fn wavelength<T: Float>(a: &[T], _: &str) -> Row<T> {
@@ -344,18 +340,8 @@ mod cases {
         both(&mut out, "sellmeier2", f2, f2);
         both(&mut out, "sellmeier_derivatives", sd, sd);
         both(&mut out, "interpolate_nk", tab, tab);
-        both(
-            &mut out,
-            "absorption_coefficient_batch",
-            batch_alpha,
-            batch_alpha,
-        );
-        both(
-            &mut out,
-            "photon_energy_ev_batch",
-            batch_energy,
-            batch_energy,
-        );
+        both(&mut out, "absorption_coefficient_batch", batch, batch);
+        both(&mut out, "photon_energy_ev_batch", batch, batch);
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())
