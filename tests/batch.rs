@@ -115,11 +115,11 @@ fn batch_contract() {
     // Given the forced scalar kernel, when the suite runs with the feature, then it passes too.
     #[cfg(feature = "simd")]
     {
-        ricemath_materials_optical::batch_force_scalar(true);
+        ricemath_materials_optical::batch::batch_force_scalar(true);
         assert_eq!(batch_kernel(), "scalar");
         suite::<f64>();
         suite::<f32>();
-        ricemath_materials_optical::batch_force_scalar(false);
+        ricemath_materials_optical::batch::batch_force_scalar(false);
         assert_eq!(batch_kernel(), expected);
     }
 }

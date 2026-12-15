@@ -39,9 +39,9 @@ pub const fn batch_kernel() -> &'static str {
 /// # Examples
 /// ```
 /// # #[cfg(feature = "simd")]
-/// ricemath_materials_optical::batch_force_scalar(true);
+/// ricemath_materials_optical::batch::batch_force_scalar(true);
 /// # #[cfg(feature = "simd")]
-/// ricemath_materials_optical::batch_force_scalar(false);
+/// ricemath_materials_optical::batch::batch_force_scalar(false);
 /// ```
 /// # See also
 /// [`batch_kernel`].

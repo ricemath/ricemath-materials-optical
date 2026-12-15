@@ -77,4 +77,5 @@ fn validation_report_has_no_assigned_lint_exceptions() {
 fn batch_dispatch_preserves_numeric_spec_coverage() {
     // Given dispatch helpers, when numeric specs are checked, then both batch formulas stay covered.
     python(&["tools/check_specs.py"]);
+    python(&["tools/check_pages.py"]);
 }

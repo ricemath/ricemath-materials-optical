@@ -68,9 +68,6 @@ pub mod tabulated;
 )]
 mod simd;
 
-#[cfg(feature = "simd")]
-#[doc(hidden)]
-pub use batch::batch_force_scalar;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
