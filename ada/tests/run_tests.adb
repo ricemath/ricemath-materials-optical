@@ -4,8 +4,7 @@ with AUnit.Reporter.Text;
 with Optical_Tests;
 
 procedure Run_Tests is
-   function Run is new
-     AUnit.Run.Test_Runner_With_Status (Optical_Tests.Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Optical_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    use type AUnit.Status;
 begin
