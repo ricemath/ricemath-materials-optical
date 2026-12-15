@@ -5,6 +5,7 @@ with Replay;
 with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
+with Ricemath_Materials_Optical_Math;
 
 package body Cauchy_Derived_Tests is
    use AUnit.Assertions;
@@ -52,11 +53,13 @@ package body Cauchy_Derived_Tests is
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Differences (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Silica_Signs (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Cases;
    package body Cases is
       package Lib is new Ricemath_Materials_Optical (Real);
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
+      package Math is new Ricemath_Materials_Optical_Math (Real);
       use type Lib.Error_Kind;
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
@@ -285,22 +288,19 @@ package body Cauchy_Derived_Tests is
       end Rules;
       procedure Differences (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         A   : Vector (1 .. 7) :=
-           [1.0, 1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000001];
          H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
          Tol : constant Real := (if Real'Digits > 6 then 0.0001 else 0.05);
       begin
          --  Given analytic derivatives, when differenced, then they agree.
          for Id in 4 .. 6 loop
             for L of Vector'[0.4, 0.7, 1.2, 2.0] loop
-               A (1) := L;
                declare
-                  N           : constant Positive :=
+                  Args        : Vector :=
                     (case Id is
-                       when 4      => 6,
-                       when 5      => 4,
-                       when others => 7);
-                  Args        : Vector := A (1 .. N);
+                       when 4      => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
+                       when 5      => [L, 1.5, 0.01, 0.001],
+                       when others =>
+                         [L, 1.5, 0.01, 0.0001, -0.001, 0.00001, -0.000001]);
                   Y           : constant C.Triple := Evaluate (Id, Args).Value;
                   Plus, Minus : Real;
                begin
@@ -322,6 +322,35 @@ package body Cauchy_Derived_Tests is
             end loop;
          end loop;
       end Differences;
+      procedure Silica_Signs (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         function D2 (L : Real) return Real;
+         function D2 (L : Real) return Real is
+            S                         : Real := 1.0;
+            S1, S2, Q, W, B, R, N, N1 : Real := 0.0;
+         begin
+            for I in 1 .. 3 loop
+               B := Real (Lib.M0_Coefficients (2 * I));
+               R := Real (Lib.M0_Coefficients (2 * I + 1));
+               Q := (L / (L - R)) * (L / (L + R));
+               W := (R / (L - R)) * (R / (L + R));
+               S := S + B * Q;
+               S1 := S1 - 2.0 * (B * W) * Q / L;
+               S2 := S2 + 2.0 * (B * W) * (3.0 * Q + W) * Q / (L * L);
+            end loop;
+            N := Math.Sqrt (S);
+            N1 := S1 / (2.0 * N);
+            return (S2 - 2.0 * N1 * N1) / (2.0 * N);
+         end D2;
+      begin
+         --  Given silica derivatives, when converted, then D changes sign.
+         Assert
+           (D.Dispersion_Parameter (1.55, D2 (1.55)).Value > 0.0,
+            "silica anomalous");
+         Assert
+           (D.Dispersion_Parameter (0.8, D2 (0.8)).Value < 0.0,
+            "silica normal");
+      end Silica_Signs;
    end Cases;
    package Single is new Cases (Float, "_f32");
    package Double is new Cases (Long_Float, "");
@@ -337,6 +366,8 @@ package body Cauchy_Derived_Tests is
       Register_Routine (T, Double.Rules'Access, "rules f64");
       Register_Routine (T, Single.Differences'Access, "differences f32");
       Register_Routine (T, Double.Differences'Access, "differences f64");
+      Register_Routine (T, Single.Silica_Signs'Access, "silica signs f32");
+      Register_Routine (T, Double.Silica_Signs'Access, "silica signs f64");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
