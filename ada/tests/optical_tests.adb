@@ -105,6 +105,67 @@ package body Optical_Tests is
                return Pack (O.Wavelength_From_Frequency_Um (X));
          end case;
       end Compute;
+      procedure Properties;
+      procedure Properties is
+         type Numbers is array (Positive range <>) of Real;
+         type Pairs is array (Positive range <>) of Lib.Complex;
+         procedure Close (X, Y : Real);
+         procedure Close (X, Y : Real) is
+         begin
+            Assert
+              (abs (X - Y) <= 4.0 * Real'Model_Epsilon * abs Y,
+               "inverse conversion");
+         end Close;
+      begin
+         --  Given test numbers, when converted twice, then inputs return.
+         for X of Numbers'[1.0e-20, 0.125, 0.75, 2.0, 64.0, 1.0e20] loop
+            Close (O.Wavelength_Um (O.Photon_Energy_Ev (X).Value).Value, X);
+         end loop;
+         for E of
+           Pairs'
+             [(4.0, 0.0),
+              (2.5, 0.75),
+              (-9.0, 0.5),
+              (-1.0e6, 1.0e-4),
+              (-4.0, 0.0),
+              (0.0, 3.0)]
+         loop
+            declare
+               Z : constant Lib.Complex := O.Nk_From_Permittivity (E).Value;
+               B : constant Lib.Complex :=
+                 O.Permittivity_From_Nk (Z.Re, Z.Im).Value;
+            begin
+               Assert
+                 (abs (B.Re - E.Re) + abs (B.Im - E.Im)
+                  <= 16.0 * Real'Model_Epsilon * (abs E.Re + abs E.Im),
+                  "permittivity round trip");
+            end;
+         end loop;
+         Assert
+           (O.Nk_From_Permittivity ((0.0, 0.0)).Value.Re = 0.0
+            and then O.Nk_From_Permittivity ((0.0, 0.0)).Value.Im = 0.0,
+            "zero is exact");
+         for X of Numbers'[0.1, 0.5, 1.0, 100.0, 1.0e4] loop
+            Close
+              (O.Wavelength_From_Wavenumber_Um (O.Wavenumber_Per_Cm (X).Value)
+                 .Value,
+               X);
+            Close
+              (O.Wavelength_From_Frequency_Um (O.Frequency_Thz (X).Value)
+                 .Value,
+               X);
+            Close
+              (O.Frequency_Thz (X).Value / O.Wavenumber_Per_Cm (X).Value,
+               Real (Long_Float'(0.029_979_245_8)));
+            for K of Numbers'[0.0, 0.001, 1.0, 10.0] loop
+               Close
+                 (O.Extinction_Coefficient
+                    (O.Absorption_Coefficient (K, X).Value, X)
+                    .Value,
+                  K);
+            end loop;
+         end loop;
+      end Properties;
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          procedure Replay_Rows is new
@@ -124,7 +185,8 @@ package body Optical_Tests is
             Counts (Photon_Energy_Ev) := [11.0, 5.0, 6.0];
             Counts (Wavelength_Um) := [11.0, 5.0, 6.0];
          end if;
-         --  Given generated rows, when replayed, then O/X bounds and errors hold.
+         Properties;
+         --  Given rows, when replayed, then O/X bounds and errors hold.
          for M in Model loop
             Current := M;
             Replay_Rows
