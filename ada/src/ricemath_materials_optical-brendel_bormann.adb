@@ -1,78 +1,45 @@
-with Ricemath_Materials_Optical_Math;
+with Ricemath_Materials_Optical.Checks;
 
 package body Ricemath_Materials_Optical.Brendel_Bormann
   with SPARK_Mode => Off --  Floating arithmetic and math functions.
 is
-   package Math is new Ricemath_Materials_Optical_Math (Real);
-
+   package Check is new Checks;
+   package Math renames Check.Math;
+   package Errors is new Check.Errors (Complex_Results);
    Two_Fifths : constant Long_Float := 0.2;
    Shift_64   : constant Long_Float := 1.5;
    Radius_64  : constant Long_Float := 12.0;
-
    type Rule is (Positive_Rule, Non_Negative_Rule, Finite_Rule);
-
+   Rules      : constant array (1 .. 4) of Rule :=
+     [Finite_Rule, Non_Negative_Rule, Non_Negative_Rule, Positive_Rule];
    function Invalid (Name : String; R : Rule) return Complex_Result;
    function No_Finite_Value return Complex_Result;
    function "/" (P, Q : Complex) return Complex;
    function Laplace_Fraction (Z : Complex) return Complex;
    function Term (Omega, Omega_P : Real; Row : Oscillator) return Complex;
-
    function Holds (V : Real; R : Rule) return Boolean
    is (Math.Is_Finite (V)
        and then (case R is
                    when Positive_Rule     => V > Zero,
                    when Non_Negative_Rule => V >= Zero,
                    when Finite_Rule       => True));
-
    function Reason (R : Rule) return String
    is (case R is
          when Positive_Rule     => "must be finite and greater than 0",
          when Non_Negative_Rule => "must be finite and not negative",
          when Finite_Rule       => "must be finite");
-
-   function Invalid (Name : String; R : Rule) return Complex_Result is
-      Text : constant String := Reason (R);
-   begin
-      return
-        (Is_Ok         => False,
-         Kind          => Invalid_Input,
-         Name_Length   => Name'Length,
-         Reason_Length => Text'Length,
-         Failure       =>
-           (Kind          => Invalid_Input,
-            Name_Length   => Name'Length,
-            Reason_Length => Text'Length,
-            Reason        => Text,
-            Name          => Name));
-   end Invalid;
-
-   function No_Finite_Value return Complex_Result is
-      Text : constant String := "the result is not a finite value of the type";
-   begin
-      return
-        (Is_Ok         => False,
-         Kind          => No_Value,
-         Name_Length   => 0,
-         Reason_Length => Text'Length,
-         Failure       =>
-           (Kind          => No_Value,
-            Name_Length   => 0,
-            Reason_Length => Text'Length,
-            Reason        => Text));
-   end No_Finite_Value;
-
+   function Invalid (Name : String; R : Rule) return Complex_Result
+   is (Errors.Invalid (Name, Reason (R)));
+   function No_Finite_Value return Complex_Result
+   is (Errors.Fail);
    function Make (Re, Im : Real) return Complex
    is (Re => Re, Im => Im);
-
    function "+" (A, B : Complex) return Complex
    is (Make (A.Re + B.Re, A.Im + B.Im));
-
    function "-" (A, B : Complex) return Complex
    is (Make (A.Re - B.Re, A.Im - B.Im));
-
    function "*" (A, B : Complex) return Complex
    is (Make (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re));
-
    --  Smith's algorithm: divide by the larger part of Q first.
    function "/" (P, Q : Complex) return Complex is
       R, D : Real;
@@ -86,16 +53,12 @@ is
       D := Q.Re * R + Q.Im;
       return Make ((P.Re * R + P.Im) / D, (P.Im * R - P.Re) / D);
    end "/";
-
    function Conj (A : Complex) return Complex
    is (Make (A.Re, -A.Im));
-
    function Scale (A : Complex; S : Real) return Complex
    is (Make (A.Re * S, A.Im * S));
-
    function Modulus (A : Complex) return Real
    is (Math.Hypot (A.Re, A.Im));
-
    function Laplace_Fraction (Z : Complex) return Complex is
       Tail : Complex := Make (Zero, Zero);
    begin
@@ -105,7 +68,6 @@ is
       end loop;
       return Make (Zero, One / Math.Sqrt (Pi)) / (Z - Tail);
    end Laplace_Fraction;
-
    function Faddeeva (Z : Complex) return Complex is
       Shift : constant Real := Math.From_F64 (Shift_64);
       Step  : constant Real := Math.From_F64 (Two_Fifths);
@@ -134,7 +96,6 @@ is
       end loop;
       return Scale (Make (-Sum.Im, Sum.Re), Step / Pi);
    end Faddeeva;
-
    function Term (Omega, Omega_P : Real; Row : Oscillator) return Complex is
       F      : constant Real := Row (1);
       Real_2 : constant Real := Omega * Omega;
@@ -155,7 +116,6 @@ is
    begin
       return Prefix * (Faddeeva (Minus) + Faddeeva (Plus));
    end Term;
-
    function Evaluate
      (Omega       : Real;
       Omega_P     : Real;
@@ -176,17 +136,9 @@ is
       end if;
       for Row of Oscillators loop
          for Column in Row'Range loop
-            declare
-               Kind : constant Rule :=
-                 (case Column is
-                    when 1      => Finite_Rule,
-                    when 2 | 3  => Non_Negative_Rule,
-                    when others => Positive_Rule);
-            begin
-               if not Holds (Row (Column), Kind) then
-                  return Invalid ("oscillators", Kind);
-               end if;
-            end;
+            if not Holds (Row (Column), Rules (Column)) then
+               return Invalid ("oscillators", Rules (Column));
+            end if;
          end loop;
       end loop;
       if F0 > Zero and then Omega_P > Zero then
@@ -203,11 +155,6 @@ is
       if not Math.Is_Finite (Eps.Re) or else not Math.Is_Finite (Eps.Im) then
          return No_Finite_Value;
       end if;
-      return
-        (Is_Ok         => True,
-         Kind          => Invalid_Input,
-         Name_Length   => 0,
-         Reason_Length => 0,
-         Value         => Eps);
+      return (True, Invalid_Input, 0, 0, Eps);
    end Evaluate;
 end Ricemath_Materials_Optical.Brendel_Bormann;

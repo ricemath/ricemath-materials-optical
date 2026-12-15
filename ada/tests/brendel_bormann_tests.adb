@@ -1,4 +1,5 @@
 with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Tests;
@@ -10,7 +11,6 @@ package body Brendel_Bormann_Tests is
    use AUnit.Assertions;
    use Fixture_Reader;
    Case_Object : aliased Test;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         Fixture_Tests.Suite;
@@ -18,44 +18,20 @@ package body Brendel_Bormann_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
-
    type Long_Array is array (Positive range <>) of Long_Float;
-
    function Hyp (X, Y : Long_Float) return Long_Float
    is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
-
-   function Items (Text : String) return Field_Vectors.Vector;
-
-   function Field (Row : Field_Vectors.Vector; Index : Positive) return String
-   is (Row.Element (Index));
-
-   function Items (Text : String) return Field_Vectors.Vector is
-      Result : Field_Vectors.Vector;
-      Start  : Positive := Text'First;
-   begin
-      for I in Text'Range loop
-         if Text (I) = ',' then
-            Result.Append (Text (Start .. I - 1));
-            Start := I + 1;
-         end if;
-      end loop;
-      Result.Append (Text (Start .. Text'Last));
-      return Result;
-   end Items;
-
    generic
       type Real is digits <>;
       File : String;
    package Cases is
       procedure Replay_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Passive_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Narrow_Gaussian (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Faddeeva_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Cases;
-
    package body Cases is
       package Lib is new Ricemath_Materials_Optical (Real);
       package BB is new Lib.Brendel_Bormann;
@@ -64,24 +40,18 @@ package body Brendel_Bormann_Tests is
       type Real_Array is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       Inf : constant Real := Real (To_Long_Float ("Infinity"));
-
       function Named (R : Lib.Complex_Result; Name : String) return Boolean
       is (not R.Is_Ok
           and then R.Kind = Lib.Invalid_Input
           and then R.Failure.Name = Name);
-
-      function Layout
-        (Text : String; Count : out Natural) return BB.Oscillator_Array;
-      function Layout
-        (Text : String; Count : out Natural) return BB.Oscillator_Array
-      is
-         A     : constant Field_Vectors.Vector := Items (Text);
+      function Layout (Text : String) return BB.Oscillator_Array;
+      function Layout (Text : String) return BB.Oscillator_Array is
+         A     : constant Field_Vectors.Vector := Split (Text, ',');
          Start : constant Positive :=
            (if Natural (A.Length) = 9 then 6 else 5);
          N     : constant Natural := (Natural (A.Length) - Start + 1) / 4;
          Osc   : BB.Oscillator_Array (1 .. N);
       begin
-         Count := N;
          for J in 1 .. N loop
             for K in 1 .. 4 loop
                Osc (J) (K) :=
@@ -90,97 +60,37 @@ package body Brendel_Bormann_Tests is
          end loop;
          return Osc;
       end Layout;
-
+      function Compute (Args : String) return Replay.Outcome;
+      function Compute (Args : String) return Replay.Outcome is
+         A      : constant Field_Vectors.Vector := Split (Args, ',');
+         Osc    : constant BB.Oscillator_Array := Layout (Args);
+         R      : constant Lib.Complex_Result :=
+           BB.Evaluate
+             (Real (To_Long_Float (A (1))),
+              Real (To_Long_Float (A (2))),
+              Real (To_Long_Float (A (3))),
+              Real (To_Long_Float (A (4))),
+              Osc);
+         Result : Replay.Outcome (2);
+      begin
+         if R.Is_Ok then
+            Result.Y := [Long_Float (R.Value.Re), Long_Float (R.Value.Im)];
+            Assert (R.Value.Im >= 0.0, "passive");
+         else
+            Result.Error :=
+              Ada.Strings.Unbounded.To_Unbounded_String
+                (if R.Kind = Lib.Invalid_Input
+                 then "InvalidInput:" & R.Failure.Name
+                 else "NoValue");
+         end if;
+         return Result;
+      end Compute;
       procedure Replay_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Tab                  : constant Table := Read (File);
-         C_Fn                 : constant Natural := Column (Tab, "function");
-         C_Args               : constant Natural := Column (Tab, "args");
-         C_Err                : constant Natural := Column (Tab, "error");
-         C_O                  : constant Natural := Column (Tab, "o");
-         C_Sc                 : constant Natural := Column (Tab, "scale");
-         C_K                  : constant Natural := Column (Tab, "k");
-         C_X                  : constant Natural := Column (Tab, "x");
-         Rows, Errors, X_Rows : Natural := 0;
+         procedure Run is new Fixture_Tests.Replay_Model (Real, Compute);
       begin
-         for R of Tab.Rows loop
-            if Field (R, C_Fn) = "brendel_bormann" then
-               Rows := Rows + 1;
-               declare
-                  A   : constant Field_Vectors.Vector :=
-                    Items (Field (R, C_Args));
-                  N   : Natural;
-                  Osc : constant BB.Oscillator_Array :=
-                    Layout (Field (R, C_Args), N);
-                  P   : constant array (1 .. 4) of Real :=
-                    [for I in 1 .. 4 => Real (To_Long_Float (A (I)))];
-                  Res : constant Lib.Complex_Result :=
-                    BB.Evaluate (P (1), P (2), P (3), P (4), Osc);
-                  Msg : constant String := "row " & Field (R, C_Args);
-               begin
-                  if Field (R, C_Err) /= "-" then
-                     Errors := Errors + 1;
-                     Assert (not Res.Is_Ok, Msg & ": expected error");
-                     Assert
-                       (Field (R, C_Err)
-                        = (if Res.Kind = Lib.Invalid_Input
-                           then "InvalidInput:" & Res.Failure.Name
-                           else "NoValue"),
-                        Msg & ": wrong error");
-                  else
-                     Assert (Res.Is_Ok, Msg & ": unexpected error");
-                     declare
-                        O   : constant Field_Vectors.Vector :=
-                          Items (Field (R, C_O));
-                        S   : constant Field_Vectors.Vector :=
-                          Items (Field (R, C_Sc));
-                        K   : constant Long_Float :=
-                          To_Long_Float (Field (R, C_K));
-                        E   : constant Long_Float :=
-                          Long_Float (Real'Model_Epsilon);
-                        Ti  : constant Long_Float :=
-                          Long_Float (Real'Model_Small);
-                        Got : constant array (1 .. 2) of Long_Float :=
-                          [Long_Float (Res.Value.Re),
-                           Long_Float (Res.Value.Im)];
-                     begin
-                        if Field (R, C_X) /= "-" then
-                           X_Rows := X_Rows + 1;
-                        end if;
-                        for I in 1 .. 2 loop
-                           Assert
-                             (Replay.Route_O
-                                (Got (I),
-                                 To_Long_Float (O (I)),
-                                 K,
-                                 E,
-                                 To_Long_Float (S (I)),
-                                 Ti),
-                              Msg & ": route O");
-                           if Field (R, C_X) /= "-" then
-                              declare
-                                 X : constant Long_Float :=
-                                   To_Long_Float (Items (Field (R, C_X)) (I));
-                                 B : constant Long_Float :=
-                                   Replay.Bound
-                                     (K, E, To_Long_Float (S (I)), Ti);
-                              begin
-                                 Assert
-                                   (Replay.Route_X
-                                      (Got (I), X, To_Long_Float (O (I)), B),
-                                    Msg & ": route X");
-                              end;
-                           end if;
-                        end loop;
-                     end;
-                  end if;
-               end;
-            end if;
-         end loop;
-         Assert
-           (Rows = 28 and then Errors = 16 and then X_Rows = 12, "row counts");
+         Run (File, "brendel_bormann", [28.0, 16.0, 12.0]);
       end Replay_Rows;
-
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Bad : constant array (1 .. 4) of BB.Oscillator :=
@@ -198,38 +108,6 @@ package body Brendel_Bormann_Tests is
            (BB.Evaluate (1.0, 2.0, 0.0, 0.0, [[0.7, 2.0, 0.1, 0.3]]).Is_Ok,
             "valid oscillator");
       end Invalid_Layout;
-
-      procedure Passive_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         Tab    : constant Table := Read (File);
-         C_Fn   : constant Natural := Column (Tab, "function");
-         C_Args : constant Natural := Column (Tab, "args");
-         C_Err  : constant Natural := Column (Tab, "error");
-      begin
-         for R of Tab.Rows loop
-            if Field (R, C_Fn) = "brendel_bormann"
-              and then Field (R, C_Err) = "-"
-            then
-               declare
-                  A   : constant Field_Vectors.Vector :=
-                    Items (Field (R, C_Args));
-                  N   : Natural;
-                  Osc : constant BB.Oscillator_Array :=
-                    Layout (Field (R, C_Args), N);
-                  Res : constant Lib.Complex_Result :=
-                    BB.Evaluate
-                      (Real (To_Long_Float (A (1))),
-                       Real (To_Long_Float (A (2))),
-                       Real (To_Long_Float (A (3))),
-                       Real (To_Long_Float (A (4))),
-                       Osc);
-               begin
-                  Assert (Res.Is_Ok and then Res.Value.Im >= 0.0, "passive");
-               end;
-            end if;
-         end loop;
-      end Passive_Rows;
-
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Eps  : constant Long_Float := Long_Float (Real'Model_Epsilon);
@@ -264,7 +142,6 @@ package body Brendel_Bormann_Tests is
             end loop;
          end loop;
       end Drude_Limit;
-
       procedure Narrow_Gaussian (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
@@ -296,7 +173,6 @@ package body Brendel_Bormann_Tests is
             end;
          end loop;
       end Narrow_Gaussian;
-
       procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
@@ -340,7 +216,6 @@ package body Brendel_Bormann_Tests is
                "zero strength is skipped");
          end;
       end Validation_First;
-
       procedure Faddeeva_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          W : Lib.Complex := BB.Faddeeva ((0.0, 0.0));
@@ -370,10 +245,8 @@ package body Brendel_Bormann_Tests is
          end loop;
       end Faddeeva_Rules;
    end Cases;
-
    package Single is new Cases (Float, "tests/fixtures/values_f32.tsv");
    package Double is new Cases (Long_Float, "tests/fixtures/values.tsv");
-
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -382,8 +255,6 @@ package body Brendel_Bormann_Tests is
       Register_Routine (T, Double.Replay_Rows'Access, "BB replay f64");
       Register_Routine (T, Single.Invalid_Layout'Access, "BB layout f32");
       Register_Routine (T, Double.Invalid_Layout'Access, "BB layout f64");
-      Register_Routine (T, Single.Passive_Rows'Access, "BB passive f32");
-      Register_Routine (T, Double.Passive_Rows'Access, "BB passive f64");
       Register_Routine (T, Single.Drude_Limit'Access, "BB drude f32");
       Register_Routine (T, Double.Drude_Limit'Access, "BB drude f64");
       Register_Routine (T, Single.Narrow_Gaussian'Access, "BB narrow f32");
@@ -393,7 +264,6 @@ package body Brendel_Bormann_Tests is
       Register_Routine (T, Single.Faddeeva_Rules'Access, "BB faddeeva f32");
       Register_Routine (T, Double.Faddeeva_Rules'Access, "BB faddeeva f64");
    end Register_Tests;
-
    overriding
    function Name (T : Test) return AUnit.Message_String
    is (AUnit.Format ("Ada Brendel-Bormann"));
