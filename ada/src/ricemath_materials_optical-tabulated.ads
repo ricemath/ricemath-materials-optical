@@ -1,6 +1,6 @@
 generic
 package Ricemath_Materials_Optical.Tabulated with
-    SPARK_Mode => Off --  Interpolation uses floating arithmetic and logarithms.
+    SPARK_Mode => Off --  Floating arithmetic and logarithms.
 is
    type Row3 is array (1 .. 3) of Real;
    type Row2 is array (1 .. 2) of Real;
