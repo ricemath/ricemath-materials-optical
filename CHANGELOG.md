@@ -1,5 +1,9 @@
 # Release notes
 
+- Add Rust-only `absorption_coefficient_batch`, `photon_energy_ev_batch` and `batch_kernel`.
+  Length errors leave outputs unchanged. Each lane retains scalar bits and errors.
+
+
 This file lists what is new in each release, for users of the library.
 Each release has its own version number for each package.
 

@@ -1446,6 +1446,8 @@ Point at the error cell. Excel shows a message with the name of the input and th
 
 The library runs the same Rust core in Excel, through WebAssembly in the Office add-in and through a C library in the XLL. The tests of this repository compared the results of the WebAssembly module with the results of the native core, on the same inputs. The bits were equal on every compared input, so the largest difference was 0 on those inputs. This does not extend to other inputs. The tests also check every example of this page against the module. The errors of the core against 200-bit reference values are in the [validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json). They are scaled errors. They do not show how well a material fit matches an experiment.
 
+The batch functions are in the Rust library only.
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 ## Release notes
 
 Newest first. These are the changes that you can see from Excel. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

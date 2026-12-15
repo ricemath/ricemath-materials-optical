@@ -381,6 +381,7 @@ fn readme_covers_supplementary_access_paths() {
     let readme = include_str!("../README.md");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for module in [
+        "batch",
         "cauchy",
         "polynomial",
         "forms",
@@ -399,7 +400,7 @@ fn readme_covers_supplementary_access_paths() {
             );
         }
     }
-    assert!(readme.contains("31 root re-exports and 15 supplementary module functions"));
+    assert!(readme.contains("34 root re-exports and 15 supplementary module functions"));
 }
 
 // Given Rust records and C statuses, when documented, then record and position semantics agree.
@@ -815,4 +816,28 @@ fn readme_examples_print_the_documented_result() {
         let printed = String::from_utf8_lossy(&run.stdout).trim().to_string();
         assert_eq!(&printed, expected, "example {index}:\n{program}");
     }
+}
+
+// Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
+#[test]
+fn spec_checker_requires_explicit_scalar_rows() {
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", r#"
+import pathlib, sys
+from unittest.mock import patch
+sys.path.insert(0, str(pathlib.Path.cwd() / "tools"))
+import check_specs as c
+rows = c.keys_of("values.tsv")
+for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
+    names = list(c.BATCH_SCALAR_FIXTURES) + ([missing] if missing == "unknown_batch" else [])
+    with patch.object(c, "keys_of", return_value=rows - {missing}):
+        state = c.Specs()
+        state.fixture(pathlib.Path("spec/batch.yaml"), "values.tsv wavelength_um", names)
+    expected = [] if missing is None else [f"spec/batch.yaml: {missing.removesuffix('_batch')}_batch has no rows in values.tsv"]
+    assert state.errors == expected, state.errors
+"#])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
 }

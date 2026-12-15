@@ -1399,6 +1399,8 @@ The results were compared with high-precision values (200-bit numbers), with a s
 
 The largest error in the [validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) is 4.258 for `brendel_bormann` in f64, and 2.439 for `brendel_bormann` in f32. The numbers are scaled errors (the ratio `|y - o| / (eps * scale + tiny)`). The report gives the worst error of each function and type. These checks compare the code with the formulas. They do not show how well a material fit agrees with a real sample.
 
+The batch functions are in the Rust library only.
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

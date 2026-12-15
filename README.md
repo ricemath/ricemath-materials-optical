@@ -85,13 +85,16 @@ error: invalid input lambda: must be finite and greater than 0
 
 ## Functions
 
-The library has 31 functions at the crate root. This table is the index: each name links to its section.
+The library has 34 functions at the crate root. This table is the index: each name links to its section.
 Each function accepts `f32` and `f64`. Each section shows the call with a type `T`, which is `f32` or `f64`.
 The wavelength unit is micrometres (um) for the refractiveindex.info coefficients.
-`material` and `find` give an `Option<&Material>`. The other functions give a `Result<value, Error>`.
+`material` and `find` give an `Option<&Material>`. Scalar calculations give a `Result<value, Error>`. The batch functions and selector have the return types shown below.
 
 | Function | What it gives |
 |---|---|
+| [`absorption_coefficient_batch`](#absorption_coefficient_batch) | Computes the absorption for each pair of extinction coefficient and wavelength. |
+| [`photon_energy_ev_batch`](#photon_energy_ev_batch) | Converts each vacuum wavelength in micrometres to photon energy in eV. |
+| [`batch_kernel`](#batch_kernel) | Tells you which implementation runs the batch functions. |
 | [`sellmeier`](#sellmeier) | Refractive index from the Sellmeier formula 1 |
 | [`sellmeier2`](#sellmeier2) | Refractive index from the Sellmeier formula 2 |
 | [`sellmeier_derivatives`](#sellmeier_derivatives) | Index and two derivatives from the Sellmeier formula 1 |
@@ -1280,7 +1283,7 @@ Abbe number = 63.80
 
 ### More functions in modules
 
-The API has 31 root re-exports and 15 supplementary module functions.
+The API has 34 root re-exports and 15 supplementary module functions.
 The supplementary functions have no root re-export. Prefix each path with `ricemath_materials_optical::`.
 Wavelengths must be finite and above 0. Poles, index squares that are not above 0, and results that are not finite give `NoValue`.
 The derivative functions return `[n, dn/dlambda, d²n/dlambda²]` in the units none, U⁻¹ and U⁻², where U is the wavelength unit of the coefficients.
@@ -1320,6 +1323,59 @@ Each specification file gives the formula, the argument order, the input range a
 
 `material(index)` takes a zero-based `usize`. `refractive_index(&Material, lambda_um)` takes a record, including a record that you build.
 The index of a record selects the record before the evaluation. The wavelength must be inside the inclusive `range_um` of the record.
+
+The batch functions are in the Rust library only. They accept `f32` or `f64`, allocate nothing, and use stack chunks of at most 64 lanes. Each lane has the same bits or error as its scalar call. See the [batch specification](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/batch.yaml).
+
+### `absorption_coefficient_batch`
+
+- **In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
+
+- **Call:** `absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** All slices have equal lengths.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| k | &[T] | none | Extinction coefficients | Finite and nonnegative |
+| lambda | &[T] | Wavelength unit | Wavelengths | Finite and positive |
+| out | &mut [Result<T, Error>] | Inverse wavelength unit | Lane results | Same length as k |
+
+- **Result:** `Ok(())` after all scalar values or errors are stored.
+- **Errors:** `BatchError::LengthMismatch` writes nothing; checks `lambda` before `out`. Lane errors are scalar `InvalidInput` or `NoValue`.
+- **Example:** k = [0.0] and lambda = [1.0] give [Ok(0.0)].
+- **Method:** Calls absorption_coefficient for each lane.
+
+### `photon_energy_ev_batch`
+
+- **In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
+
+- **Call:** `photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** All slices have equal lengths.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| lambda_um | &[T] | um | Vacuum wavelengths | Finite and positive |
+| out | &mut [Result<T, Error>] | eV | Lane results | Same length as lambda_um |
+
+- **Result:** `Ok(())` after all scalar values or errors are stored.
+- **Errors:** `BatchError::LengthMismatch` writes nothing. Lane errors are scalar `InvalidInput` or `NoValue`.
+- **Example:** [1.0, -1.0] gives one value and one InvalidInput error.
+- **Method:** Calls photon_energy_ev for each lane.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which implementation runs the batch functions.
+
+- **Call:** `batch_kernel() -> &'static str`
+- **Inputs:** None.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| none | none | none | No inputs | none |
+
+- **Result:** The string `"scalar"`.
+- **Errors:** None.
+- **Example:** batch_kernel() returns scalar.
+- **Method:** Returns a constant string.
 
 ## Errors
 
