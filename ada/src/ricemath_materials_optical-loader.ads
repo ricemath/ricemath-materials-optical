@@ -20,10 +20,13 @@ is
    subtype Count_Result is Count_Results.Result;
    type Triple is array (1 .. 3) of Real;
    type Table_Array is array (Positive range <>) of Triple;
+   --  Read formula 1..9, positive increasing um range, and 1..17 finite
+   --  f64 coefficients converted to Real, padded with zeros.
+   --  Invalid_Input names text for missing fields or malformed numbers.
    function Parse_Formula (Text : String) return Formula_Result;
-   --  Formula 1..9, um; finite f64 to Real. Invalid_Input names bad text.
+   --  Read [um,n,k] rows; k=0 for n, with f64 values converted to Real.
+   --  Validate all finite values and increasing wavelengths before writing.
+   --  Invalid_Input names text first, then out for insufficient capacity.
    function Parse_Tabulated
      (Text : String; Output : in out Table_Array) return Count_Result;
-   --  Read [um,n,k] rows; k=0 for n. Invalid_Input names text, then out.
-   --  Validate finite f64 numbers and increasing wavelengths before writing.
 end Ricemath_Materials_Optical.Loader;

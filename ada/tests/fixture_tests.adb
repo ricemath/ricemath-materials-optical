@@ -570,7 +570,7 @@ package body Fixture_Tests is
          end Pole;
          Want : Real;
       begin
-         --  Given invalid coefficients at poles, when checked, then inputs win.
+         --  Given bad inputs at poles, when checked, then inputs win.
          Invalid (F.Gas (Nan, Nan, [[Nan, 1.0]]), "lambda");
          Invalid (F.Gas (1.0, Nan, [[Nan, 1.0]]), "a");
          Invalid (F.Gas (1.0, 0.0, [[1.0, 1.0], [Nan, 0.0]]), "terms");
