@@ -142,6 +142,26 @@ mod cases {
         photon_energy_ev(arg(a, 0)?).map(common::one)
     }
 
+    fn batch_alpha<T: Float>(a: &[T], _: &str) -> Row<T> {
+        let mut out = [Ok(T::ZERO)];
+        ricemath_materials_optical::absorption_coefficient_batch(
+            &[arg(a, 0)?],
+            &[arg(a, 1)?],
+            &mut out,
+        )
+        .map_err(|_| missing_argument())?;
+        let [value] = out;
+        value.map(common::one)
+    }
+
+    fn batch_energy<T: Float>(a: &[T], _: &str) -> Row<T> {
+        let mut out = [Ok(T::ZERO)];
+        ricemath_materials_optical::photon_energy_ev_batch(&[arg(a, 0)?], &mut out)
+            .map_err(|_| missing_argument())?;
+        let [value] = out;
+        value.map(common::one)
+    }
+
     fn wavelength<T: Float>(a: &[T], _: &str) -> Row<T> {
         wavelength_um(arg(a, 0)?).map(common::one)
     }
@@ -327,6 +347,30 @@ mod cases {
         both(&mut out, "sellmeier2", f2, f2);
         both(&mut out, "sellmeier_derivatives", sd, sd);
         both(&mut out, "interpolate_nk", tab, tab);
+        line(
+            &mut out,
+            "absorption_coefficient_batch",
+            "f64",
+            common::replay::<f64, _>("absorption_coefficient", batch_alpha),
+        );
+        line(
+            &mut out,
+            "absorption_coefficient_batch",
+            "f32",
+            common::replay::<f32, _>("absorption_coefficient", batch_alpha),
+        );
+        line(
+            &mut out,
+            "photon_energy_ev_batch",
+            "f64",
+            common::replay::<f64, _>("photon_energy_ev", batch_energy),
+        );
+        line(
+            &mut out,
+            "photon_energy_ev_batch",
+            "f32",
+            common::replay::<f32, _>("photon_energy_ev", batch_energy),
+        );
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())
