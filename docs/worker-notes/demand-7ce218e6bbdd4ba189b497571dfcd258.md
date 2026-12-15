@@ -22,3 +22,4 @@ Why: narrow crates.io column. No other README text changes.
 - 2026-12-15T22:01:55Z launcher: no commit for 60 s; 1195 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-15T22:02:59Z launcher: no commit for 62 s; 1259 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-15T22:04:02Z launcher: no commit for 60 s; 1322 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-15T22:05:04Z launcher: no commit for 60 s; 1384 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
