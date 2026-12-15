@@ -32,3 +32,4 @@ The full gate passed all Go cross builds and the standalone module check. It has
 The full gate passed Ada build, formatting, proof checks and all 20 AUnit tests, followed by C and WebAssembly checks. Python binding checks are now running.
 Python, Perl, MATLAB generation, MEX checks and Octave tests have completed in the full gate. Excel type, lint and format checks are running; the Ada tests remain green.
 The gate passed through Excel and XLL lint, then Wine failed to create runtime storage under read-only /run/user/1000. I will direct XDG_RUNTIME_DIR to a private target/ directory and rerun verification.
+Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. The final harness cannot start; I am checking the installed Wine command interface for a supported local runtime override.
