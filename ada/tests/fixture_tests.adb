@@ -479,6 +479,7 @@ package body Fixture_Tests is
             end;
          end if;
       end Table_Row;
+      function Crlf (Text : String) return String;
       procedure Loader;
       procedure Loader is
          Text   : constant String :=
@@ -500,8 +501,10 @@ package body Fixture_Tests is
                Seen := Seen + 1;
                if V (1) = "parse_formula" then
                   Formula_Row (Unescape (V (2)), V);
+                  Formula_Row (Crlf (Unescape (V (2))), V);
                else
                   Table_Row (Unescape (V (2)), V);
+                  Table_Row (Crlf (Unescape (V (2))), V);
                end if;
             end if;
          end loop;
@@ -533,6 +536,96 @@ package body Fixture_Tests is
               .Name
             = "text");
       end Loader;
+      function Crlf (Text : String) return String is
+         Result : Unbounded_String;
+      begin
+         for Ch of Text loop
+            if Ch = ASCII.LF then
+               Append (Result, ASCII.CR);
+            end if;
+            if Ch /= ASCII.CR then
+               Append (Result, Ch);
+            end if;
+         end loop;
+         return To_String (Result);
+      end Crlf;
+      procedure Forms_Contracts;
+      procedure Forms_Contracts is
+         procedure Invalid (R : Lib.Real_Result; Name : String);
+         procedure Invalid (R : Lib.Real_Result; Name : String) is
+         begin
+            Must
+              (not R.Is_Ok
+               and then R.Kind = Lib.Invalid_Input
+               and then R.Failure.Name = Name);
+         end Invalid;
+         procedure Pole (R : Lib.Real_Result);
+         procedure Pole (R : Lib.Real_Result) is
+         begin
+            Must
+              (not R.Is_Ok
+               and then R.Kind = Lib.No_Value
+               and then R.Failure.Reason
+                        = "the wavelength is at a pole of the model");
+         end Pole;
+         Want : Real;
+      begin
+         --  Given invalid coefficients at poles, when checked, then inputs win.
+         Invalid (F.Gas (Nan, Nan, [[Nan, 1.0]]), "lambda");
+         Invalid (F.Gas (1.0, Nan, [[Nan, 1.0]]), "a");
+         Invalid (F.Gas (1.0, 0.0, [[1.0, 1.0], [Nan, 0.0]]), "terms");
+         Invalid (F.Retro (Nan, [others => Nan]), "lambda");
+         Invalid (F.Retro (1.0, [0.0, 1.0, 1.0, Nan]), "c");
+         Invalid (F.Exotic (Nan, [others => Nan]), "lambda");
+         Invalid (F.Exotic (1.0, [1.0, 1.0, 1.0, 0.0, 0.0, Nan]), "c");
+         --  Given zero terms at poles, when evaluated, then return No_Value.
+         Pole (F.Gas (1.0, 0.0, [[0.0, 1.0]]));
+         Pole (F.Retro (1.0, [0.0, 0.0, 1.0, 0.0]));
+         Pole (F.Exotic (1.0, [1.0, 0.0, 1.0, 0.0, 0.0, 1.0]));
+         Pole (F.Exotic (1.0, [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]));
+         for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
+            for R of Vector'[-0.25, 0.0, 0.25, 0.75] loop
+               Want := Math.Sqrt ((1.0 + 2.0 * R) / (1.0 - R));
+               Close (F.Retro (Lam, [R, 0.0, 0.0, 0.0]).Value, Want);
+            end loop;
+            Must (not F.Retro (Lam, [1.0, 0.0, 0.0, 0.0]).Is_Ok);
+         end loop;
+      end Forms_Contracts;
+      procedure Derivative_Differences;
+      procedure Derivative_Differences is
+         function Arguments (Id : Positive; Lam : Real) return Vector
+         is (case Id is
+               when 11     => [Lam, 0.1, 0.01, 100.0, -0.002, 50.0],
+               when 12     => [Lam, 0.1, 0.01, 0.01, 0.0001],
+               when others => [Lam, 2.25, 0.001, 0.01, 0.002, 0.1, 0.02]);
+         H, Plus, Minus : Real;
+         Y              : C.Triple;
+      begin
+         --  Given smooth models, when differenced, then derivatives agree.
+         --  Rust uses this finite difference check only in f64.
+         if Real'Digits = 6 then
+            return;
+         end if;
+         for Id in 11 .. 13 loop
+            for Lam of Vector'[0.2, 0.7, 2.0, 20.0] loop
+               H := Lam * 1.0E-4;
+               Y := Evaluate (Id + 3, Arguments (Id, Lam)).Value;
+               Must
+                 (Replay.Same_Bits
+                    (Long_Float (Y (1)),
+                     Long_Float
+                       (Evaluate (Id, Arguments (Id, Lam)).Value (1))));
+               Plus := Evaluate (Id, Arguments (Id, Lam + H)).Value (1);
+               Minus := Evaluate (Id, Arguments (Id, Lam - H)).Value (1);
+               Must
+                 (abs ((Plus - Minus) / (2.0 * H) - Y (2))
+                  <= 1.0E-6 * abs Y (2) + 1.0E-11);
+               Must
+                 (abs ((Plus - 2.0 * Y (1) + Minus) / (H * H) - Y (3))
+                  <= 1.0E-4 * abs Y (3) + 1.0E-6);
+            end loop;
+         end loop;
+      end Derivative_Differences;
       procedure Decimal_Syntax;
       procedure Decimal_Syntax is
          Prefix : constant String :=
@@ -608,6 +701,8 @@ package body Fixture_Tests is
          Properties;
          Loader;
          Decimal_Syntax;
+         Forms_Contracts;
+         Derivative_Differences;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
          Close (Math.Sqrt (2.25), 1.5);
