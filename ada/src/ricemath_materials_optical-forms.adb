@@ -4,12 +4,6 @@ package body Ricemath_Materials_Optical.Forms is
    package Check is new Checks;
    package Math renames Check.Math;
    Pole : constant String := "the wavelength is at a pole of the model";
-   function Square (S : Real) return Real_Result
-   is (if not Math.Is_Finite (S)
-       then Check.Fail
-       elsif S <= 0.0
-       then Check.Fail ("n^2 is not greater than 0: no real refractive index")
-       else Check.Success (Math.Sqrt (S)));
    function Failure (R : Real_Result) return Triple_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
    function Finish (N, Dn, D2n : Real) return Triple_Result
@@ -69,6 +63,34 @@ package body Ricemath_Materials_Optical.Forms is
          return Failure (Check.Fail);
    end Gas_All;
    type Vector is array (Positive range <>) of Real;
+   function Differentiate
+     (Lambda : Real; C : Vector; Retro : Boolean; N, L2, D, R, E, G : Real)
+      return Triple_Result;
+   function Differentiate
+     (Lambda : Real; C : Vector; Retro : Boolean; N, L2, D, R, E, G : Real)
+      return Triple_Result
+   is
+      Q, Rp, Rpp, H, Sp, Spp, Dn, T : Real;
+   begin
+      if Retro then
+         Q := (C (2) / D) * (C (3) / D);
+         Rp := -2.0 * Q * Lambda + 2.0 * C (4) * Lambda;
+         Rpp := Q * (8.0 * (L2 / D) - 2.0) + 2.0 * C (4);
+         H := 1.0 - R;
+         Sp := 3.0 * (Rp / H) / H;
+         Spp := (3.0 / H) * ((Rpp + 2.0 * Rp * (Rp / H)) / H);
+      else
+         Q := (C (2) / D) / D;
+         T := (C (4) / G) / G;
+         Sp := -2.0 * Q * Lambda + T * (C (6) - E * E);
+         Spp :=
+           Q
+           * (8.0 * ((Lambda * Lambda) / D) - 2.0)
+           + 2.0 * T * (E / G) * (E * E - 3.0 * C (6));
+      end if;
+      Dn := Sp / (2.0 * N);
+      return Finish (N, Dn, (Spp - 2.0 * Dn * Dn) / (2.0 * N));
+   end Differentiate;
    function Solid
      (Lambda : Real; C : Vector; Retro, Derivatives : Boolean)
       return Triple_Result;
@@ -76,8 +98,8 @@ package body Ricemath_Materials_Optical.Forms is
      (Lambda : Real; C : Vector; Retro, Derivatives : Boolean)
       return Triple_Result
    is
-      L2, D, R, E, G, Q, Rp, Rpp, H, Sp, Spp, Dn, T : Real;
-      N                                             : Real_Result;
+      L2, D, R, E, G : Real := 0.0;
+      S, N           : Real;
    begin
       if not Check.Positive (Lambda) then
          return Failure (Check.Invalid ("lambda", True));
@@ -93,45 +115,32 @@ package body Ricemath_Materials_Optical.Forms is
       end if;
       if Retro then
          R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
-         N :=
-           (if R >= 1.0
-            then Check.Fail ("the Lorentz-Lorenz sum is at least 1")
-            else Square ((1.0 + 2.0 * R) / (1.0 - R)));
+         if R >= 1.0 then
+            return
+              Failure (Check.Fail ("the Lorentz-Lorenz sum is at least 1"));
+         end if;
+         S := (1.0 + 2.0 * R) / (1.0 - R);
       else
          E := Lambda - C (5);
          G := E * E + C (6);
-         N :=
-           (if abs G <= 0.0
-            then Check.Fail (Pole)
-            else Square ((C (1) + C (2) / D) + (C (4) * E) / G));
+         if abs G <= 0.0 then
+            return Failure (Check.Fail (Pole));
+         end if;
+         S := (C (1) + C (2) / D) + (C (4) * E) / G;
       end if;
-      if not N.Is_Ok then
-         return Failure (N);
-      elsif not Derivatives then
-         return Finish (N.Value, 0.0, 0.0);
+      if not Math.Is_Finite (S) then
+         return Failure (Check.Fail);
+      elsif S <= 0.0 then
+         return
+           Failure
+             (Check.Fail
+                ("n^2 is not greater than 0: no real refractive index"));
       end if;
-      if Retro then
-         L2 := Lambda * Lambda;
-         R := (C (1) + (C (2) * L2) / D) + C (4) * L2;
-         Q := (C (2) / D) * (C (3) / D);
-         Rp := -2.0 * Q * Lambda + 2.0 * C (4) * Lambda;
-         Rpp := Q * (8.0 * (L2 / D) - 2.0) + 2.0 * C (4);
-         H := 1.0 - R;
-         Sp := 3.0 * (Rp / H) / H;
-         Spp := (3.0 / H) * ((Rpp + 2.0 * Rp * (Rp / H)) / H);
-      else
-         E := Lambda - C (5);
-         G := E * E + C (6);
-         Q := (C (2) / D) / D;
-         T := (C (4) / G) / G;
-         Sp := -2.0 * Q * Lambda + T * (C (6) - E * E);
-         Spp :=
-           Q
-           * (8.0 * ((Lambda * Lambda) / D) - 2.0)
-           + 2.0 * T * (E / G) * (E * E - 3.0 * C (6));
+      N := Math.Sqrt (S);
+      if not Derivatives then
+         return Finish (N, 0.0, 0.0);
       end if;
-      Dn := Sp / (2.0 * N.Value);
-      return Finish (N.Value, Dn, (Spp - 2.0 * Dn * Dn) / (2.0 * N.Value));
+      return Differentiate (Lambda, C, Retro, N, L2, D, R, E, G);
    exception
       when Constraint_Error =>
          return Failure (Check.Fail);
