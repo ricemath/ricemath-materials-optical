@@ -1,15 +1,15 @@
 //! Batch fixture replays and lane isolation (routes O, X and P).
 mod common;
 use ricemath_materials_optical::{
-    BatchError, Error, Float, absorption_coefficient, absorption_coefficient_batch, batch_kernel,
-    photon_energy_ev, photon_energy_ev_batch,
+    BatchError, Error, Float, absorption_coefficient, absorption_coefficient_batch as alpha,
+    batch_kernel, photon_energy_ev, photon_energy_ev_batch as energy,
 };
 fn lanes<T: Float>(name: &str, input: &[T], second: &[T]) -> Result<T, Error> {
     let mut out = vec![Ok(T::ZERO); input.len()];
     if name == "absorption_coefficient" {
-        absorption_coefficient_batch(input, second, &mut out).unwrap();
+        alpha(input, second, &mut out).unwrap();
     } else {
-        photon_energy_ev_batch(input, &mut out).unwrap();
+        energy(input, &mut out).unwrap();
     }
     for (i, &lane) in out.iter().enumerate() {
         let scalar_lane = if name == "absorption_coefficient" {
@@ -60,13 +60,10 @@ fn suite<T: Float>() {
                     actual,
                 });
                 let mut out = vec![Ok(-T::ONE); out_len];
-                assert_eq!(
-                    absorption_coefficient_batch(&input, &vec![T::ONE; second_len], &mut out),
-                    mismatch
-                );
+                assert_eq!(alpha(&input, &vec![T::ONE; second_len], &mut out), mismatch);
                 assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
                 if name == "out" {
-                    assert_eq!(photon_energy_ev_batch(&input, &mut out), mismatch);
+                    assert_eq!(energy(&input, &mut out), mismatch);
                     assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
                 }
             }
