@@ -5,3 +5,4 @@ I will run focused Ada checks and the declared project gate, then report any rem
 The merged change already contains forms, derivatives, loader, and replay tests; I am checking missing Rust properties and decimal parser behavior before making targeted fixes.
 Added decimal grammar and error-text regressions before implementation changes; the first focused Ada build succeeded and I am running AUnit now.
 The original AUnit suite passes. New regression compilation caught a long comment; shortened it and rebuilt before evaluating the new decimal cases.
+Decimal regressions passed in Float and Long_Float. Added Rust property ports for pole/check order, retro identities, derivative finite differences, and CRLF replay of all loader rows.
