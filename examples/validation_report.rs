@@ -1,7 +1,5 @@
-//! Writes the validation report (JSON, one line per function and type) to the path in the first argument.
-//!
-//! The report replays every fixture row of each public function with the closures of the test
-//! files. The helper panics on a failed row, so a written report means that every row passed.
+//! Replays the public-function fixtures to write a JSON report to the first argument's path.
+//! The shared test helper rejects a failed row before writing.
 
 #[path = "../tests/common/mod.rs"]
 mod common;
