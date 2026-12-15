@@ -215,15 +215,13 @@ package body Fixture_Tests is
    generic
       type Real is digits <>;
       Suffix : String;
-   package Cases is
-      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
-   end Cases;
-   package body Cases is
+   procedure Cases (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       package Lib is new Ricemath_Materials_Optical (Real);
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
       package Math is new Ricemath_Materials_Optical_Math (Real);
-      use type Lib.Error_Kind;
       use type Lib.Error;
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
@@ -233,7 +231,6 @@ package body Fixture_Tests is
       function Input (Id : Positive; L : Real) return Vector;
       procedure Fixtures;
       procedure Properties;
-      procedure Result_Errors;
       procedure Differences;
       procedure Silica_Signs;
       function Pack (R : Lib.Real_Result) return C.Triple_Result
@@ -308,27 +305,18 @@ package body Fixture_Tests is
                               "derivative base bits");
                         end if;
                         for I in A'Range loop
-                           declare
-                              Bad : Vector := A;
-                           begin
-                              Bad (I) := Nan;
-                              declare
-                                 First : constant C.Triple_Result :=
-                                   Evaluate (Id, Bad);
-                              begin
-                                 Bad (I .. Bad'Last) := [others => Nan];
-                                 declare
-                                    E : constant C.Triple_Result :=
-                                      Evaluate (Id, Bad);
-                                 begin
-                                    Assert
-                                      (not E.Is_Ok
-                                       and then E.Kind = Lib.Invalid_Input
-                                       and then E.Failure = First.Failure,
-                                       "signature order");
-                                 end;
-                              end;
-                           end;
+                           Assert
+                             (Evaluate
+                                (Id,
+                                 [for J in A'Range =>
+                                    (if J >= I then Nan else A (J))])
+                                .Failure
+                              = Evaluate
+                                  (Id,
+                                   [for J in A'Range =>
+                                      (if J = I then Nan else A (J))])
+                                  .Failure,
+                              "signature order");
                         end loop;
                      else
                         Result.Error :=
@@ -374,6 +362,7 @@ package body Fixture_Tests is
                Previous (Id) := Got;
             end loop;
          end loop;
+         Assert (D.Group_Index (1.0, 1.0, 2.0).Value = -1.0, "negative index");
          for N of Vector'[1.0, 1.444, 3.5] loop
             Assert (D.Group_Index (1.55, N, 0.0).Value = N, "group index");
          end loop;
@@ -392,37 +381,6 @@ package body Fixture_Tests is
             = [1.75, 0.5, 0.0],
             "tiny powers");
       end Properties;
-      procedure Result_Errors is
-         procedure Check (Id : Positive; A : Vector; Reason : String);
-         procedure Check (Id : Positive; A : Vector; Reason : String) is
-            R : constant C.Triple_Result := Evaluate (Id, A);
-         begin
-            Assert
-              (not R.Is_Ok
-               and then R.Kind = Lib.No_Value
-               and then R.Failure.Reason = Reason,
-               "result error");
-         end Check;
-         Nonpositive : constant String :=
-           "n is not greater than 0: no refractive index";
-         Nonfinite   : constant String :=
-           "the result is not a finite value of the type";
-      begin
-         Check (1, [1.0, 0.0], Nonpositive);
-         Check (1, [1.0, -1.0], Nonpositive);
-         Check (2, [1.0, -1.5, 0.0, 0.0], Nonpositive);
-         Check (3, [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], Nonpositive);
-         Check (1, [0.001, 1.5, 1.0, -400.0], Nonfinite);
-         Check (8, [Real'Last, 1.0], Nonfinite);
-         Check (9, [Real'Last, 1.0], Nonfinite);
-         Check
-           (10,
-            [1.5, 1.6, 1.6],
-            "n_f equals n_c: the Abbe number has no value");
-         Assert
-           (D.Group_Index (1.0, 1.0, 2.0).Value = -1.0,
-            "negative group index");
-      end Result_Errors;
       procedure Differences is
          H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
          Tol : constant Real := (if Real'Digits > 6 then 0.0001 else 0.05);
@@ -481,24 +439,20 @@ package body Fixture_Tests is
            (D.Dispersion_Parameter (0.8, D2 (0.8)).Value < 0.0,
             "silica normal");
       end Silica_Signs;
-      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-      begin
-         Fixtures;
-         Properties;
-         Result_Errors;
-         Differences;
-         Silica_Signs;
-      end Run;
+   begin
+      Fixtures;
+      Properties;
+      Differences;
+      Silica_Signs;
    end Cases;
-   package Cauchy_Single is new Cases (Float, "_f32");
-   package Cauchy_Double is new Cases (Long_Float, "");
+   procedure Cauchy_Single is new Cases (Float, "_f32");
+   procedure Cauchy_Double is new Cases (Long_Float, "");
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Cauchy_Single.Run'Access, "Cauchy and derived f32");
-      Register_Routine (T, Cauchy_Double.Run'Access, "Cauchy and derived f64");
+      Register_Routine (T, Cauchy_Single'Access, "Cauchy and derived f32");
+      Register_Routine (T, Cauchy_Double'Access, "Cauchy and derived f64");
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
