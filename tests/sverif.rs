@@ -1216,7 +1216,6 @@ fn accuracy_table_gaps() -> Vec<String> {
         let column = ["f64", "f32"].iter().position(|t| *t == ty).map(|p| p + 2);
         let numeric = |v: &str| v.parse::<f64>().ok();
         let cell = |r: &str, c: usize| r.split('|').nth(c).map(str::trim).and_then(numeric);
-        // Batch lanes use the same arithmetic and inherited scalar accuracy bounds.
         let scalar = name.strip_suffix("_batch").unwrap_or(&name);
         let row = format!("| `{scalar}` |");
         let mut rows = plan.lines().filter(|l| l.starts_with(&row));
