@@ -23,7 +23,6 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
-
    function Number (Text : String; I : Positive := 1) return Long_Float;
    function Number (Text : String; I : Positive := 1) return Long_Float
    is (To_Long_Float (Split (Text, ',') (I)));
@@ -75,7 +74,6 @@ package body Fixture_Tests is
       end loop;
       Assert (Seen = Counts, Name & " row counts");
    end Replay_Model;
-
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -87,7 +85,6 @@ package body Fixture_Tests is
       Assert
         (Column (Read (Dir & "values.tsv"), "function") = 1, "column name");
    end Row_Counts;
-
    procedure Reject (Lines : Field_Vectors.Vector; Message : String);
    procedure Reject (Lines : Field_Vectors.Vector; Message : String) is
       Ignored : Table;
@@ -99,7 +96,6 @@ package body Fixture_Tests is
          Assert
            (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
    end Reject;
-
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -132,7 +128,6 @@ package body Fixture_Tests is
       Lines.Append ("# comment only");
       Reject (Lines, "fixture has no header");
    end Reader_Fields;
-
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -151,7 +146,6 @@ package body Fixture_Tests is
       Assert (Replay.Same_Bits (Nan, Nan), "same bits");
       Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
    end Replay_Rules;
-
    type Model is
      (Cauchy,
       Conrady,
@@ -219,6 +213,15 @@ package body Fixture_Tests is
               when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
               when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
+      function Decode (Args : String) return Vector;
+      function Decode (Args : String) return Vector is
+         A : Vector (1 .. Natural (Split (Args, ',').Length));
+      begin
+         for I in A'Range loop
+            A (I) := Real (Number (Args, I));
+         end loop;
+         return A;
+      end Decode;
       function Input (Id : Positive; L : Real) return Vector
       is (case Id is
             when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
@@ -246,9 +249,7 @@ package body Fixture_Tests is
             declare
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
-                  A      : constant Vector :=
-                    [for I in 1 .. Natural (Split (Args, ',').Length) =>
-                       Real (Number (Args, I))];
+                  A      : constant Vector := Decode (Args);
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
                   R      : constant C.Triple_Result := Evaluate (Id, A);
                   function Bad (I : Positive; Tail : Boolean) return Lib.Error
@@ -391,7 +392,6 @@ package body Fixture_Tests is
          Assert (Math.Is_Finite (Real'Last), "finite maximum");
       end Run;
    end Cases;
-
    package Single is new Cases (Float);
    package Double is new Cases (Long_Float);
    overriding
@@ -404,7 +404,6 @@ package body Fixture_Tests is
       Register_Routine (T, Single.Run'Access, "Float helper tolerance");
       Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
    end Register_Tests;
-
    overriding
    function Name (T : Test) return AUnit.Message_String
    is (AUnit.Format ("Ada fixture reader and math"));

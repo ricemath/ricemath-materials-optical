@@ -11,7 +11,6 @@ package body Brendel_Bormann_Tests is
    use AUnit.Assertions;
    use Fixture_Reader;
    Case_Object : aliased Test;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         Fixture_Tests.Suite;
@@ -19,15 +18,11 @@ package body Brendel_Bormann_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
-
    type Long_Array is array (Positive range <>) of Long_Float;
-
    function Hyp (X, Y : Long_Float) return Long_Float
    is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
-
    function Items (Text : String) return Field_Vectors.Vector
    is (Split (Text, ','));
-
    generic
       type Real is digits <>;
       File : String;
@@ -39,7 +34,6 @@ package body Brendel_Bormann_Tests is
       procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Faddeeva_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Cases;
-
    package body Cases is
       package Lib is new Ricemath_Materials_Optical (Real);
       package BB is new Lib.Brendel_Bormann;
@@ -48,12 +42,10 @@ package body Brendel_Bormann_Tests is
       type Real_Array is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       Inf : constant Real := Real (To_Long_Float ("Infinity"));
-
       function Named (R : Lib.Complex_Result; Name : String) return Boolean
       is (not R.Is_Ok
           and then R.Kind = Lib.Invalid_Input
           and then R.Failure.Name = Name);
-
       function Layout (Text : String) return BB.Oscillator_Array;
       function Layout (Text : String) return BB.Oscillator_Array is
          A     : constant Field_Vectors.Vector := Items (Text);
@@ -70,7 +62,6 @@ package body Brendel_Bormann_Tests is
          end loop;
          return Osc;
       end Layout;
-
       function Compute (Args : String) return Replay.Outcome;
       function Compute (Args : String) return Replay.Outcome is
          A      : constant Field_Vectors.Vector := Items (Args);
@@ -102,7 +93,6 @@ package body Brendel_Bormann_Tests is
       begin
          Run (File, "brendel_bormann", [28.0, 16.0, 12.0]);
       end Replay_Rows;
-
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Bad : constant array (1 .. 4) of BB.Oscillator :=
@@ -120,7 +110,6 @@ package body Brendel_Bormann_Tests is
            (BB.Evaluate (1.0, 2.0, 0.0, 0.0, [[0.7, 2.0, 0.1, 0.3]]).Is_Ok,
             "valid oscillator");
       end Invalid_Layout;
-
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Eps  : constant Long_Float := Long_Float (Real'Model_Epsilon);
@@ -155,7 +144,6 @@ package body Brendel_Bormann_Tests is
             end loop;
          end loop;
       end Drude_Limit;
-
       procedure Narrow_Gaussian (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
@@ -187,7 +175,6 @@ package body Brendel_Bormann_Tests is
             end;
          end loop;
       end Narrow_Gaussian;
-
       procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
@@ -231,7 +218,6 @@ package body Brendel_Bormann_Tests is
                "zero strength is skipped");
          end;
       end Validation_First;
-
       procedure Faddeeva_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          W : Lib.Complex := BB.Faddeeva ((0.0, 0.0));
@@ -261,10 +247,8 @@ package body Brendel_Bormann_Tests is
          end loop;
       end Faddeeva_Rules;
    end Cases;
-
    package Single is new Cases (Float, "tests/fixtures/values_f32.tsv");
    package Double is new Cases (Long_Float, "tests/fixtures/values.tsv");
-
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -282,7 +266,6 @@ package body Brendel_Bormann_Tests is
       Register_Routine (T, Single.Faddeeva_Rules'Access, "BB faddeeva f32");
       Register_Routine (T, Double.Faddeeva_Rules'Access, "BB faddeeva f64");
    end Register_Tests;
-
    overriding
    function Name (T : Test) return AUnit.Message_String
    is (AUnit.Format ("Ada Brendel-Bormann"));
