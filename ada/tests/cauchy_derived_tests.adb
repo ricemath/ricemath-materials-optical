@@ -89,16 +89,18 @@ package body Cauchy_Derived_Tests is
               when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
               when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
+      function Number (Text : String; I : Positive := 1) return Long_Float;
+      function Number (Text : String; I : Positive := 1) return Long_Float
+      is (To_Long_Float (Split (Text, ',') (I)));
       procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive) is
-         Args : constant Field_Vectors.Vector := Split (Row (2), ',');
-         A    : Vector (1 .. Natural (Args.Length));
+         A   : Vector (1 .. Natural (Split (Row (2), ',').Length));
+         Msg : constant String := Function_Name (Id) & ": " & Row (2);
       begin
          for I in A'Range loop
-            A (I) := Real (To_Long_Float (Args (I)));
+            A (I) := Real (Number (Row (2), I));
          end loop;
          declare
-            R   : constant C.Triple_Result := Evaluate (Id, A);
-            Msg : constant String := Function_Name (Id) & ": " & Row (2);
+            R : constant C.Triple_Result := Evaluate (Id, A);
          begin
             if Row (3) /= "-" then
                Assert (not R.Is_Ok, Msg & " expected error");
@@ -111,44 +113,32 @@ package body Cauchy_Derived_Tests is
                return;
             end if;
             Assert (R.Is_Ok, Msg & " unexpected error");
-            declare
-               O    : constant Field_Vectors.Vector := Split (Row (4), ',');
-               Sc   : constant Field_Vectors.Vector := Split (Row (5), ',');
-               X    : constant Field_Vectors.Vector := Split (Row (7), ',');
-               K    : constant Long_Float := To_Long_Float (Row (6));
-               Tiny : constant Long_Float := Long_Float (Lib.Min_Positive);
-            begin
-               for I in 1 .. Natural (O.Length) loop
-                  declare
-                     Y      : constant Long_Float := Long_Float (R.Value (I));
-                     Oracle : constant Long_Float := To_Long_Float (O (I));
-                     B      : constant Long_Float :=
-                       Replay.Bound
-                         (K,
-                          Long_Float (Lib.Epsilon),
-                          To_Long_Float (Sc (I)),
-                          Tiny);
-                  begin
-                     Assert (abs (Y - Oracle) <= B, Msg & " route O");
-                     if Row (7) /= "-" then
-                        Assert
-                          (Replay.Route_X
-                             (Y, To_Long_Float (X (I)), Oracle, B),
-                           Msg & " route X");
-                     end if;
-                  end;
-               end loop;
-               if Id in 4 .. 6 then
-                  Assert
-                    (Replay.Same_Bits
-                       (Long_Float (R.Value (1)),
-                        Long_Float (Evaluate (Id - 3, A).Value (1))),
-                     Msg & " base");
-                  if Row (8) = "down" then
-                     Assert (R.Value (2) < 0.0, Msg & " route P");
+            for I in 1 .. (if Id in 4 .. 6 then 3 else 1) loop
+               declare
+                  Y : constant Long_Float := Long_Float (R.Value (I));
+                  O : constant Long_Float := Number (Row (4), I);
+                  B : constant Long_Float :=
+                    Replay.Bound
+                      (Number (Row (6)),
+                       Long_Float (Lib.Epsilon),
+                       Number (Row (5), I),
+                       Long_Float (Lib.Min_Positive));
+               begin
+                  Assert (abs (Y - O) <= B, Msg & " route O");
+                  if Row (7) /= "-" then
+                     Assert
+                       (Replay.Route_X (Y, Number (Row (7), I), O, B),
+                        Msg & " route X");
                   end if;
+               end;
+            end loop;
+            if Id in 4 .. 6 then
+               Assert
+                 (R.Value (1) = Evaluate (Id - 3, A).Value (1), Msg & " base");
+               if Row (8) = "down" then
+                  Assert (R.Value (2) < 0.0, Msg & " route P");
                end if;
-            end;
+            end if;
          end;
       end Check_Row;
       procedure Fixtures is
