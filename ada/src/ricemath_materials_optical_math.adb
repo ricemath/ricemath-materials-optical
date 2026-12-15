@@ -7,7 +7,6 @@ package body Ricemath_Materials_Optical_Math is
    with Import, Convention => C, External_Name => "fmaf";
    function Fma_64 (X, Y, Z : C64) return C64
    with Import, Convention => C, External_Name => "fma";
-
    function Fma (X, Y, Z : Real) return Real is
    begin
       if Real'Machine_Mantissa = Float'Machine_Mantissa then

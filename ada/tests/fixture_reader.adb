@@ -7,7 +7,6 @@ package body Fixture_Reader is
    use type Ada.Containers.Count_Type;
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       First  : Positive := Line'First;
@@ -85,16 +84,14 @@ package body Fixture_Reader is
    function To_Long_Float (Field : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
-      return
-        (case Lower is
-           when "nan"                                     =>
-             From_Bits (16#7ff8_0000_0000_0000#),
-           when "inf" | "+inf" | "infinity" | "+infinity" =>
-             From_Bits (16#7ff0_0000_0000_0000#),
-           when "-inf" | "-infinity"                      =>
-             From_Bits (16#fff0_0000_0000_0000#),
-           when others                                    =>
-             Long_Float'Value (Field));
+      if Lower = "nan" then
+         return From_Bits (16#7ff8_0000_0000_0000#);
+      elsif Lower in "inf" | "+inf" | "infinity" | "+infinity" then
+         return From_Bits (16#7ff0_0000_0000_0000#);
+      elsif Lower in "-inf" | "-infinity" then
+         return From_Bits (16#fff0_0000_0000_0000#);
+      end if;
+      return Long_Float'Value (Field);
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Field;

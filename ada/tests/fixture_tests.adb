@@ -8,10 +8,9 @@ with Ricemath_Materials_Optical_Math;
 
 package body Fixture_Tests is
    use AUnit.Assertions;
+   use Fixture_Reader;
    use type Ada.Containers.Count_Type;
-
    Case_Object : aliased Test;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         Foundation_Tests.Suite;
@@ -23,31 +22,23 @@ package body Fixture_Tests is
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Fixture_Reader;
       Dir : constant String := "tests/fixtures/";
    begin
-      Assert
-        (Read (Dir & "exact.tsv").Rows.Length = 72, "exact.tsv has 72 rows");
+      Assert (Read (Dir & "exact.tsv").Rows.Length = 72, "exact rows");
       Assert (Read (Dir & "values.tsv").Rows.Length = 633, "values.tsv rows");
+      Assert (Read (Dir & "values_f32.tsv").Rows.Length = 633, "f32 rows");
       Assert
-        (Read (Dir & "values_f32.tsv").Rows.Length = 633,
-         "values_f32.tsv rows");
-      Assert
-        (Column (Read (Dir & "values.tsv"), "function") = 1,
-         "first column is function");
+        (Column (Read (Dir & "values.tsv"), "function") = 1, "column name");
    end Row_Counts;
 
-   procedure Reject
-     (Lines : Fixture_Reader.Field_Vectors.Vector; Message : String);
-   procedure Reject
-     (Lines : Fixture_Reader.Field_Vectors.Vector; Message : String)
-   is
-      Ignored : Fixture_Reader.Table;
+   procedure Reject (Lines : Field_Vectors.Vector; Message : String);
+   procedure Reject (Lines : Field_Vectors.Vector; Message : String) is
+      Ignored : Table;
    begin
-      Ignored := Fixture_Reader.Parse (Lines);
+      Ignored := Parse (Lines);
       Assert (False, "invalid table accepted");
    exception
-      when E : Fixture_Reader.Fixture_Error =>
+      when E : Fixture_Error =>
          Assert
            (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
    end Reject;
@@ -55,7 +46,6 @@ package body Fixture_Tests is
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Fixture_Reader;
       Failed : Boolean := False;
       Lines  : Field_Vectors.Vector;
    begin
@@ -89,7 +79,7 @@ package body Fixture_Tests is
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Nan : constant Long_Float := Fixture_Reader.To_Long_Float ("NaN");
+      Nan : constant Long_Float := To_Long_Float ("NaN");
    begin
       Assert (Replay.Route_O (1.0, 1.0, 2.0, 1.0, 1.0, 0.0), "equal");
       Assert (not Replay.Route_O (Nan, 1.0, 2.0, 1.0, 1.0, 0.0), "NaN fails");
@@ -108,7 +98,6 @@ package body Fixture_Tests is
    generic
       type Real is digits <>;
    procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class);
-
    procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Math is new Ricemath_Materials_Optical_Math (Real);
@@ -151,7 +140,6 @@ package body Fixture_Tests is
 
    procedure Single is new Check_Math (Float);
    procedure Double is new Check_Math (Long_Float);
-
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -164,9 +152,6 @@ package body Fixture_Tests is
    end Register_Tests;
 
    overriding
-   function Name (T : Test) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Ada fixture reader and math");
-   end Name;
+   function Name (T : Test) return AUnit.Message_String
+   is (AUnit.Format ("Ada fixture reader and math"));
 end Fixture_Tests;
