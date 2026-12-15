@@ -19,8 +19,12 @@ package body Brendel_Bormann_Tests is
       return Result;
    end Suite;
 
+   type Long_Array is array (Positive range <>) of Long_Float;
+
    function Hyp (X, Y : Long_Float) return Long_Float
-   is (Long_Float (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y)));
+   is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
+
+   function Items (Text : String) return Field_Vectors.Vector;
 
    function Items (Text : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -44,10 +48,8 @@ package body Brendel_Bormann_Tests is
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Passive_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Narrow_Gaussian
-        (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Validation_First
-        (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Narrow_Gaussian (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Faddeeva_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Cases;
 
@@ -55,6 +57,8 @@ package body Brendel_Bormann_Tests is
       package Lib is new Ricemath_Materials_Optical (Real);
       package BB is new Lib.Brendel_Bormann;
       use type Lib.Error_Kind;
+      type Osc_Array is array (Positive range <>) of BB.Oscillator;
+      type Real_Array is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       Inf : constant Real := Real (To_Long_Float ("Infinity"));
 
@@ -64,10 +68,13 @@ package body Brendel_Bormann_Tests is
           and then R.Failure.Name = Name);
 
       function Layout
+        (Text : String; Count : out Natural) return BB.Oscillator_Array;
+      function Layout
         (Text : String; Count : out Natural) return BB.Oscillator_Array
       is
          A     : constant Field_Vectors.Vector := Items (Text);
-         Start : constant Positive := (if Natural (A.Length) = 9 then 6 else 5);
+         Start : constant Positive :=
+           (if Natural (A.Length) = 9 then 6 else 5);
          N     : constant Natural := (Natural (A.Length) - Start + 1) / 4;
          Osc   : BB.Oscillator_Array (1 .. N);
       begin
@@ -83,14 +90,14 @@ package body Brendel_Bormann_Tests is
 
       procedure Replay_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Tab    : constant Table := Read (File);
-         C_Fn   : constant Natural := Column (Tab, "function");
-         C_Args : constant Natural := Column (Tab, "args");
-         C_Err  : constant Natural := Column (Tab, "error");
-         C_O    : constant Natural := Column (Tab, "o");
-         C_Sc   : constant Natural := Column (Tab, "scale");
-         C_K    : constant Natural := Column (Tab, "k");
-         C_X    : constant Natural := Column (Tab, "x");
+         Tab                  : constant Table := Read (File);
+         C_Fn                 : constant Natural := Column (Tab, "function");
+         C_Args               : constant Natural := Column (Tab, "args");
+         C_Err                : constant Natural := Column (Tab, "error");
+         C_O                  : constant Natural := Column (Tab, "o");
+         C_Sc                 : constant Natural := Column (Tab, "scale");
+         C_K                  : constant Natural := Column (Tab, "k");
+         C_X                  : constant Natural := Column (Tab, "x");
          Rows, Errors, X_Rows : Natural := 0;
       begin
          for R of Tab.Rows loop
@@ -118,12 +125,13 @@ package body Brendel_Bormann_Tests is
                   else
                      Assert (Res.Is_Ok, Msg & ": unexpected error");
                      declare
-                        O  : constant Field_Vectors.Vector := Items (R (C_O));
-                        S  : constant Field_Vectors.Vector := Items (R (C_Sc));
-                        K  : constant Long_Float := To_Long_Float (R (C_K));
-                        E  : constant Long_Float :=
+                        O   : constant Field_Vectors.Vector := Items (R (C_O));
+                        S   : constant Field_Vectors.Vector :=
+                          Items (R (C_Sc));
+                        K   : constant Long_Float := To_Long_Float (R (C_K));
+                        E   : constant Long_Float :=
                           Long_Float (Real'Model_Epsilon);
-                        Ti : constant Long_Float :=
+                        Ti  : constant Long_Float :=
                           Long_Float (Real'Model_Small);
                         Got : constant array (1 .. 2) of Long_Float :=
                           [Long_Float (Res.Value.Re),
@@ -135,15 +143,20 @@ package body Brendel_Bormann_Tests is
                         for I in 1 .. 2 loop
                            Assert
                              (Replay.Route_O
-                                (Got (I), To_Long_Float (O (I)), K, E,
-                                 To_Long_Float (S (I)), Ti),
+                                (Got (I),
+                                 To_Long_Float (O (I)),
+                                 K,
+                                 E,
+                                 To_Long_Float (S (I)),
+                                 Ti),
                               Msg & ": route O");
                            if R (C_X) /= "-" then
                               declare
                                  X : constant Long_Float :=
                                    To_Long_Float (Items (R (C_X)) (I));
                                  B : constant Long_Float :=
-                                   Replay.Bound (K, E, To_Long_Float (S (I)), Ti);
+                                   Replay.Bound
+                                     (K, E, To_Long_Float (S (I)), Ti);
                               begin
                                  Assert
                                    (Replay.Route_X
@@ -157,15 +170,17 @@ package body Brendel_Bormann_Tests is
                end;
             end if;
          end loop;
-         Assert (Rows = 28 and then Errors = 16 and then X_Rows = 12,
-                 "row counts");
+         Assert
+           (Rows = 28 and then Errors = 16 and then X_Rows = 12, "row counts");
       end Replay_Rows;
 
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Bad : constant array (1 .. 4) of BB.Oscillator :=
-           [[0.5, 2.0, 0.1, 0.0], [0.5, -2.0, 0.1, 0.3],
-            [Nan, 2.0, 0.1, 0.3], [0.5, 2.0, -0.1, 0.3]];
+           [[0.5, 2.0, 0.1, 0.0],
+            [0.5, -2.0, 0.1, 0.3],
+            [Nan, 2.0, 0.1, 0.3],
+            [0.5, 2.0, -0.1, 0.3]];
       begin
          for B of Bad loop
             Assert
@@ -206,128 +221,139 @@ package body Brendel_Bormann_Tests is
 
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+         Eps  : constant Long_Float := Long_Float (Real'Model_Epsilon);
          None : constant BB.Oscillator_Array (1 .. 0) := [];
       begin
-         for Omega_64 in [0.3, 1.0, 3.0, 8.0] loop
-            for Gamma_64 in [0.0, 0.1, 2.0] loop
+         for Omega_64 of Long_Array'[0.3, 1.0, 3.0, 8.0] loop
+            for Gamma_64 of Long_Array'[0.0, 0.1, 2.0] loop
                declare
-                  Omega : constant Real := Real (Omega_64);
-                  Gamma : constant Real := Real (Gamma_64);
-                  Res   : constant Lib.Complex_Result :=
+                  Omega   : constant Real := Real (Omega_64);
+                  Gamma   : constant Real := Real (Gamma_64);
+                  Res     : constant Lib.Complex_Result :=
                     BB.Evaluate (Omega, 2.5, 0.7, Gamma, None);
-                  Num   : constant Long_Float := Long_Float (Real (0.7)) * 6.25;
-                  Re    : constant Long_Float :=
+                  Num     : constant Long_Float :=
+                    Long_Float (Real (0.7)) * 6.25;
+                  Re      : constant Long_Float :=
                     Long_Float (Omega) * Long_Float (Omega);
-                  Im    : constant Long_Float :=
+                  Im      : constant Long_Float :=
                     Long_Float (Omega) * Long_Float (Gamma);
-                  Den   : constant Long_Float := Re * Re + Im * Im;
+                  Den     : constant Long_Float := Re * Re + Im * Im;
                   Term_Re : constant Long_Float := Num * Re / Den;
                   Term_Im : constant Long_Float := -Num * Im / Den;
-                  Mod_T : constant Long_Float :=
-                    Num / Hyp (Re, Im);
+                  Mod_T   : constant Long_Float := Num / Hyp (Re, Im);
                begin
                   Assert (Res.Is_Ok, "drude result");
                   Assert
                     (abs (Long_Float (Res.Value.Re) - (1.0 - Term_Re))
                      <= 8.0 * Eps * (1.0 + Mod_T)
                      and then abs (Long_Float (Res.Value.Im) + Term_Im)
-                       <= 8.0 * Eps * (1.0 + Mod_T),
+                              <= 8.0 * Eps * (1.0 + Mod_T),
                      "no oscillators equals Drude");
                end;
             end loop;
          end loop;
       end Drude_Limit;
 
-      procedure Narrow_Gaussian
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      procedure Narrow_Gaussian (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
       begin
-         for Omega_64 in [0.3, 1.0, 2.0, 3.0, 8.0] loop
+         for Omega_64 of Long_Array'[0.3, 1.0, 2.0, 3.0, 8.0] loop
             declare
-               W   : constant Long_Float := Omega_64;
-               Den_Re : constant Long_Float := (2.0 - W) * (2.0 + W);
-               Den_Im : constant Long_Float := -W * 0.1;
-               Den : constant Long_Float := Den_Re * Den_Re + Den_Im * Den_Im;
-               Num : constant Long_Float := 0.7 * 2.5 * 2.5;
+               W       : constant Long_Float := Omega_64;
+               Den_Re  : constant Long_Float := (2.0 - W) * (2.0 + W);
+               Den_Im  : constant Long_Float := -W * 0.1;
+               Den     : constant Long_Float :=
+                 Den_Re * Den_Re + Den_Im * Den_Im;
+               Num     : constant Long_Float := 0.7 * 2.5 * 2.5;
                Term_Re : constant Long_Float := Num * Den_Re / Den;
                Term_Im : constant Long_Float := -Num * Den_Im / Den;
-               Res : constant Lib.Complex_Result :=
-                 BB.Evaluate (Real (W), 2.5, 0.0, 0.0, [[0.7, 2.0, 0.1, 1.0e-6]]);
-               Tol : constant Long_Float :=
+               Res     : constant Lib.Complex_Result :=
+                 BB.Evaluate
+                   (Real (W), 2.5, 0.0, 0.0, [[0.7, 2.0, 0.1, 1.0e-6]]);
+               Tol     : constant Long_Float :=
                  (if Real'Digits > 8 then 1.0e-6 else 1.0e-3)
                  * Hyp (Term_Re, Term_Im);
             begin
                Assert (Res.Is_Ok, "narrow result");
                Assert
-                 (Replay_Hypot
+                 (Hyp
                     (Long_Float (Res.Value.Re) - 1.0 - Term_Re,
-                     Long_Float (Res.Value.Im) - Term_Im) <= Tol,
+                     Long_Float (Res.Value.Im) - Term_Im)
+                  <= Tol,
                   "narrow Gaussian equals Lorentz");
             end;
          end loop;
       end Narrow_Gaussian;
 
-      procedure Validation_First
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
-         Big  : constant Real := Real'Last;
+         Big      : constant Real := Real'Last;
          Zero_Osc : constant BB.Oscillator := [0.0, 1.0, 0.0, 0.1];
       begin
-         for Bad of [Nan, Inf, -1.0] loop
+         for Bad of Real_Array'[Nan, Inf, -1.0] loop
             Assert
-              (Named (BB.Evaluate (0.0, Bad, Bad, Bad, [[Bad, Bad, Bad, Bad]]),
-                      "omega"),
+              (Named
+                 (BB.Evaluate (0.0, Bad, Bad, Bad, [[Bad, Bad, Bad, Bad]]),
+                  "omega"),
                "omega first");
          end loop;
-         for Bad of [BB.Oscillator'[0.0, 1.0, 0.1, 0.0],
-                     [0.0, -1.0, 0.1, 0.2], [Nan, 1.0, 0.1, 0.2],
-                     [0.0, 1.0, -0.1, 0.2]] loop
+         for Bad of
+           Osc_Array'
+             [[0.0, 1.0, 0.1, 0.0],
+              [0.0, -1.0, 0.1, 0.2],
+              [Nan, 1.0, 0.1, 0.2],
+              [0.0, 1.0, -0.1, 0.2]]
+         loop
             Assert
               (Named (BB.Evaluate (1.0, 0.0, 0.0, 0.0, [Bad]), "oscillators"),
                "oscillator rule");
          end loop;
          declare
             Res : constant Lib.Complex_Result :=
-              BB.Evaluate (1.0, Big, 1.0, 0.0, BB.Oscillator_Array'(1 .. 0 => Zero_Osc));
+              BB.Evaluate
+                (1.0, Big, 1.0, 0.0, BB.Oscillator_Array'(1 .. 0 => Zero_Osc));
          begin
-            Assert (not Res.Is_Ok and then Res.Kind = Lib.No_Value, "overflow");
+            Assert
+              (not Res.Is_Ok and then Res.Kind = Lib.No_Value, "overflow");
          end;
          declare
             Res : constant Lib.Complex_Result :=
               BB.Evaluate (1.0, 1.0, 0.0, 0.0, [Zero_Osc]);
          begin
-            Assert (Res.Is_Ok and then Res.Value.Re = 1.0
-                    and then Replay.Same_Bits (Long_Float (Res.Value.Im), 0.0),
-                    "zero strength is skipped");
+            Assert
+              (Res.Is_Ok
+               and then Res.Value.Re = 1.0
+               and then Replay.Same_Bits (Long_Float (Res.Value.Im), 0.0),
+               "zero strength is skipped");
          end;
       end Validation_First;
 
-      procedure Faddeeva_Rules
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
-      is
+      procedure Faddeeva_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          W : Lib.Complex := BB.Faddeeva ((0.0, 0.0));
       begin
-         Assert (Replay.Same_Bits (Long_Float (W.Re), 1.0)
-                 and then Replay.Same_Bits (Long_Float (W.Im), 0.0),
-                 "origin is exact");
+         Assert
+           (Replay.Same_Bits (Long_Float (W.Re), 1.0)
+            and then Replay.Same_Bits (Long_Float (W.Im), 0.0),
+            "origin is exact");
          W := BB.Faddeeva ((32.0, 0.0));
-         Assert (Replay.Same_Bits (Long_Float (W.Re), 0.0) and then W.Im > 0.0,
-                 "underflowed Gaussian part");
-         for X in [0.1, 1.0, 3.0, 6.0] loop
+         Assert
+           (Replay.Same_Bits (Long_Float (W.Re), 0.0) and then W.Im > 0.0,
+            "underflowed Gaussian part");
+         for X of Long_Array'[0.1, 1.0, 3.0, 6.0] loop
             declare
-               P : constant Lib.Complex := BB.Faddeeva ((Real (X), 0.3));
-               M : constant Lib.Complex := BB.Faddeeva ((Real (-X), 0.3));
+               P  : constant Lib.Complex := BB.Faddeeva ((Real (X), 0.3));
+               M  : constant Lib.Complex := BB.Faddeeva ((Real (-X), 0.3));
                Re : constant Lib.Complex := BB.Faddeeva ((Real (X), 0.0));
             begin
-               Assert (abs (Long_Float (M.Re) - Long_Float (P.Re))
-                       <= 1.0e4 * Long_Float (Real'Model_Epsilon)
-                       and then abs (Long_Float (M.Im) + Long_Float (P.Im))
-                         <= 1.0e4 * Long_Float (Real'Model_Epsilon),
-                       "reflection");
+               Assert
+                 (abs (Long_Float (M.Re) - Long_Float (P.Re))
+                  <= 1.0e4 * Long_Float (Real'Model_Epsilon)
+                  and then abs (Long_Float (M.Im) + Long_Float (P.Im))
+                           <= 1.0e4 * Long_Float (Real'Model_Epsilon),
+                  "reflection");
                Assert (Re.Re >= 0.0 and then Re.Re <= 1.0, "real axis");
             end;
          end loop;

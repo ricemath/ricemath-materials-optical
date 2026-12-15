@@ -5,9 +5,9 @@ package body Ricemath_Materials_Optical.Brendel_Bormann
 is
    package Math is new Ricemath_Materials_Optical_Math (Real);
 
-   Two_Fifths   : constant Long_Float := 0.2;
-   Shift_64     : constant Long_Float := 1.5;
-   Radius_64    : constant Long_Float := 12.0;
+   Two_Fifths : constant Long_Float := 0.2;
+   Shift_64   : constant Long_Float := 1.5;
+   Radius_64  : constant Long_Float := 12.0;
 
    type Rule is (Positive_Rule, Non_Negative_Rule, Finite_Rule);
 
@@ -135,26 +135,22 @@ is
       return Scale (Make (-Sum.Im, Sum.Re), Step / Pi);
    end Faddeeva;
 
-   function Term
-     (Omega, Omega_P : Real; Row : Oscillator) return Complex
-   is
-      F       : constant Real := Row (1);
-      Real_2  : constant Real := Omega * Omega;
-      Imag    : constant Real := Omega * Row (3);
+   function Term (Omega, Omega_P : Real; Row : Oscillator) return Complex is
+      F      : constant Real := Row (1);
+      Real_2 : constant Real := Omega * Omega;
+      Imag   : constant Real := Omega * Row (3);
       --  The real part of omega^2 + i omega g is positive: this root form
       --  avoids subtracting nearly equal values when damping is small.
-      Ar      : constant Real :=
+      Ar     : constant Real :=
         Math.Sqrt (Math.Hypot (Real_2, Imag) * Half + Real_2 * Half);
-      A       : constant Complex := Make (Ar, Imag / (Two * Ar));
-      Width   : constant Real := Math.Sqrt (Two) * Row (4);
-      Minus   : constant Complex :=
+      A      : constant Complex := Make (Ar, Imag / (Two * Ar));
+      Width  : constant Real := Math.Sqrt (Two) * Row (4);
+      Minus  : constant Complex :=
         Make ((A.Re - Row (2)) / Width, A.Im / Width);
-      Plus    : constant Complex :=
+      Plus   : constant Complex :=
         Make ((A.Re + Row (2)) / Width, A.Im / Width);
-      Prefix  : constant Complex :=
-        Make
-          (Zero,
-           Math.Sqrt (Pi) * F * Omega_P * Omega_P / (Two * Width))
+      Prefix : constant Complex :=
+        Make (Zero, Math.Sqrt (Pi) * F * Omega_P * Omega_P / (Two * Width))
         / A;
    begin
       return Prefix * (Faddeeva (Minus) + Faddeeva (Plus));
@@ -207,7 +203,11 @@ is
       if not Math.Is_Finite (Eps.Re) or else not Math.Is_Finite (Eps.Im) then
          return No_Finite_Value;
       end if;
-      return (Is_Ok => True, Kind => Invalid_Input, Name_Length => 0,
-              Reason_Length => 0, Value => Eps);
+      return
+        (Is_Ok         => True,
+         Kind          => Invalid_Input,
+         Name_Length   => 0,
+         Reason_Length => 0,
+         Value         => Eps);
    end Evaluate;
 end Ricemath_Materials_Optical.Brendel_Bormann;

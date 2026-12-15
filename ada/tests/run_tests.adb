@@ -4,7 +4,8 @@ with AUnit.Reporter.Text;
 with Brendel_Bormann_Tests;
 
 procedure Run_Tests is
-   function Run is new AUnit.Run.Test_Runner_With_Status (Brendel_Bormann_Tests.Suite);
+   function Run is new
+     AUnit.Run.Test_Runner_With_Status (Brendel_Bormann_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    use type AUnit.Status;
 begin

@@ -1,6 +1,6 @@
 generic
-package Ricemath_Materials_Optical.Brendel_Bormann
-  with SPARK_Mode => Off --  Floating arithmetic and math functions.
+package Ricemath_Materials_Optical.Brendel_Bormann with
+    SPARK_Mode => Off --  Floating arithmetic and math functions.
 is
    type Oscillator is array (1 .. 4) of Real;
    --  One oscillator: strength f, resonance w, damping g, width s.
