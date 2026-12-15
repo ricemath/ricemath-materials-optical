@@ -26,7 +26,7 @@ sub check_pod {
 }
 find( { no_chdir => 1, wanted => \&check_pod }, "$root/lib" );
 my $source   = read_text("$root/lib/Math/RiceMath/MaterialsOptical.pm");
-my ($pod)    = $source =~ m{^__END__\n(.*)\z}smx;
+my ($pod)    = $source =~ m{(^=head1.*)\z}smx;
 my @headings = $pod =~ m{^=head1[ ]([^\n]+)$}smxg;
 my @required = split /[|]/smx,
     'NAME|VERSION|SYNOPSIS|DESCRIPTION|INSTALLATION|EXPORTS|FUNCTIONS|ERRORS|'
@@ -35,9 +35,7 @@ is( \@headings, \@required, '13 CPAN sections in order' );
 like( $pod, qr{https://justanyone[.]com}smx,    'copyright site' );
 like( $pod, qr{^=head2[ ]\Q$_\E\n\s*[^=\s]}smx, "$_ has POD content" )
     for @Math::RiceMath::MaterialsOptical::EXPORT_OK;
-my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ])}smx;
-my $code       = join q{}, $synopsis =~ m{^[ \t]+([^\n]*\n)}smxg;
-unlike( $code, qr/\$VERSION|::VERSION/smx, 'SYNOPSIS calculates results' );
+my ($code) = $pod =~ m{^=head1[ ]SYNOPSIS\n\n((?:[ ]+[^\n]*\n)+)}smx;
 SKIP: {
     my $error = dies { Math::RiceMath::MaterialsOptical::library_path() };
     skip 'native library is absent', 2
@@ -48,7 +46,7 @@ SKIP: {
     open my $child, '-|', $^X, "-I$root/lib", '-e', $code or croak "run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$child> };
     ok( close($child), 'SYNOPSIS exits zero' );
-    like( $output // q{}, qr/\S/smx, 'SYNOPSIS prints results' );
+    like( $output // q{}, qr/cauchy[ ]n[ ]=/smx, 'SYNOPSIS prints calculated results' );
 }
 my $version = $Math::RiceMath::MaterialsOptical::VERSION;
 $version =~ s/\Av//smx;

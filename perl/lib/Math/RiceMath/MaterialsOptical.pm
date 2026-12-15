@@ -300,7 +300,6 @@ for my $row (@TABLE) {
     }
 }
 1;
-__END__
 
 =head1 NAME
 
@@ -727,4 +726,3 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under C<MIT OR Apache-2.0>, at your option. See the distribution's F<LICENSE> file. L<https://justanyone.com> is the home page of Kevin J. Rice.
 
-=cut
