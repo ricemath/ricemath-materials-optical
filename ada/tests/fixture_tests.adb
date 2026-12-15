@@ -20,6 +20,7 @@ package body Fixture_Tests is
       return Result;
    end Suite;
 
+   procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
@@ -51,21 +52,7 @@ package body Fixture_Tests is
            (Ada.Exceptions.Exception_Message (E) = Message, "reader error");
    end Reject;
 
-   procedure Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      use Fixture_Reader;
-      Lines : Field_Vectors.Vector;
-   begin
-      Lines.Append ("# comment");
-      Lines.Append ("a" & ASCII.HT & "b");
-      Lines.Append ("1" & ASCII.HT & "");
-      Lines.Append ("1");
-      Reject (Lines, "fixture line 4: invalid field count");
-      Assert (To_Long_Float ("-inf") < -Long_Float'Last, "-inf");
-      Assert (To_Long_Float ("NaN") /= To_Long_Float ("NaN"), "NaN");
-      Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
-   end Bad_Row;
-
+   procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Reader_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
@@ -86,10 +73,20 @@ package body Fixture_Tests is
             Failed := True;
       end;
       Assert (Failed, "invalid number rejected");
+      Lines.Append ("# comment");
+      Lines.Append ("a" & ASCII.HT & "b");
+      Lines.Append ("1" & ASCII.HT & "");
+      Lines.Append ("1");
+      Reject (Lines, "fixture line 4: invalid field count");
+      Assert (To_Long_Float ("-inf") < -Long_Float'Last, "-inf");
+      Assert (To_Long_Float ("NaN") /= To_Long_Float ("NaN"), "NaN");
+      Assert (Split ("" & ASCII.HT).Length = 2, "empty fields");
+      Lines.Clear;
       Lines.Append ("# comment only");
       Reject (Lines, "fixture has no header");
    end Reader_Fields;
 
+   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Nan : constant Long_Float := Fixture_Reader.To_Long_Float ("NaN");
@@ -110,10 +107,12 @@ package body Fixture_Tests is
 
    generic
       type Real is digits <>;
-   procedure Check_Math;
+   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class);
 
-   procedure Check_Math is
+   procedure Check_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       package Math is new Ricemath_Materials_Optical_Math (Real);
+      procedure Close (Got, Want : Real);
       procedure Close (Got, Want : Real) is
       begin
          Assert
@@ -150,24 +149,18 @@ package body Fixture_Tests is
       Assert (Math.Is_Finite (Real'Last), "finite maximum");
    end Check_Math;
 
-   procedure Math_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      procedure Single is new Check_Math (Float);
-      procedure Double is new Check_Math (Long_Float);
-   begin
-      Single;
-      Double;
-   end Math_Helpers;
+   procedure Single is new Check_Math (Float);
+   procedure Double is new Check_Math (Long_Float);
 
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
-      Register_Routine (T, Bad_Row'Access, "Bad row names its line");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine (T, Math_Helpers'Access, "Math helper tolerance");
+      Register_Routine (T, Single'Access, "Float helper tolerance");
+      Register_Routine (T, Double'Access, "Long_Float helper tolerance");
    end Register_Tests;
 
    overriding
