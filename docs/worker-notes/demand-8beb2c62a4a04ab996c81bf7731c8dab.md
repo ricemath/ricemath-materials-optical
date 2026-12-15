@@ -25,3 +25,4 @@ The Go example metadata problem is resolved by target/ temporary storage. Waitin
 The full gate passed Rust checks, Go lint, and Go race tests. It is running the Go cross builds; no further code changes are pending.
 The gate reached the standalone Go copy, then tar rejected the archive emitted by the launcher Git shim. I am checking the system Git read-only archive path to preserve binary output without changing the repository gate.
 System Git produces a valid 481280-byte archive; the shim emitted only 12288 bytes. Restarted the unchanged gate with a shell function using system Git only for read-only archive commands.
+- 2026-12-15T08:51:51Z launcher: no commit for 60 s; 851 s elapsed. Files changed so far: ada/src/ricemath_materials_optical-forms.ads, ada/src/ricemath_materials_optical-loader.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-8beb2c62a4a04ab996c81bf7731c8dab.md, perl/MANIFEST, perl/lib/Math/RiceMath/MaterialsOptical.pm, perl/t/22-pod.t.
