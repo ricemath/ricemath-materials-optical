@@ -1,3 +1,7 @@
+with Ada.Strings.Fixed;
+with Ada.Unchecked_Conversion, Interfaces;
+with Ricemath_Materials_Optical.Forms;
+with Ricemath_Materials_Optical.Loader;
 with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
@@ -12,6 +16,7 @@ with Ricemath_Materials_Optical_Math;
 
 package body Fixture_Tests is
    use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
    use Fixture_Reader;
    use type Ada.Containers.Count_Type;
    use type Replay.Values;
@@ -23,6 +28,30 @@ package body Fixture_Tests is
       Result.Add_Test (Case_Object'Access);
       return Result;
    end Suite;
+   function Unescape (S : String) return String;
+   function Unescape (S : String) return String is
+      R : Unbounded_String;
+      I : Positive := S'First;
+   begin
+      while I <= S'Last loop
+         if S (I) = '\' then
+            I := I + 1;
+            Append
+              (R,
+               (case S (I) is
+                  when 'n'    => ASCII.LF,
+                  when 'r'    => ASCII.CR,
+                  when 't'    => ASCII.HT,
+                  when others => S (I)));
+         else
+            Append (R, S (I));
+         end if;
+         I := I + 1;
+      end loop;
+      return To_String (R);
+   end Unescape;
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Number (Text : String; I : Positive := 1) return Long_Float;
    function Number (Text : String; I : Positive := 1) return Long_Float
    is (To_Long_Float (Split (Text, ',') (I)));
@@ -156,8 +185,14 @@ package body Fixture_Tests is
       Group_Index,
       Group_Velocity_Dispersion,
       Dispersion_Parameter,
-      Abbe_Number);
-   subtype Function_Id is Positive range 1 .. 10;
+      Abbe_Number,
+      Gas,
+      Retro,
+      Exotic,
+      Gas_Derivatives,
+      Retro_Derivatives,
+      Exotic_Derivatives);
+   subtype Function_Id is Positive range 1 .. 16;
    function Function_Name (Id : Function_Id) return String
    is (Ada.Characters.Handling.To_Lower (Model'Image (Model'Val (Id - 1))));
    generic
@@ -177,13 +212,20 @@ package body Fixture_Tests is
       package Lib is new Ricemath_Materials_Optical (Real);
       package C is new Lib.Cauchy;
       package D is new Lib.Derived;
+      package F is new Lib.Forms;
+      package L is new Lib.Loader;
       use type Lib.Error_Kind;
       use type Lib.Error;
+      use type L.Table_Array;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
       function Pack (R : Lib.Real_Result) return C.Triple_Result
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Pack (R : F.Triple_Result) return C.Triple_Result
+      is (if R.Is_Ok
+          then (True, Lib.No_Value, 0, 0, C.Triple (R.Value))
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result is
@@ -204,7 +246,16 @@ package body Fixture_Tests is
               when 7      => Pack (D.Group_Index (A (1), A (2), A (3))),
               when 8      => Pack (D.Group_Velocity_Dispersion (A (1), A (2))),
               when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
-              when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
+              when 10     => Pack (D.Abbe_Number (A (1), A (2), A (3))),
+              when 11     => Pack (F.Gas (A (1), A (2), F.Term_Array (Terms))),
+              when 12     => Pack (F.Retro (A (1), F.Four (A (2 .. 5)))),
+              when 13     => Pack (F.Exotic (A (1), F.Six (A (2 .. 7)))),
+              when 14     =>
+                Pack (F.Gas_Derivatives (A (1), A (2), F.Term_Array (Terms))),
+              when 15     =>
+                Pack (F.Retro_Derivatives (A (1), F.Four (A (2 .. 5)))),
+              when others =>
+                Pack (F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7)))));
       end Evaluate;
       function Decode (Args : String) return Vector;
       function Decode (Args : String) return Vector is
@@ -220,6 +271,45 @@ package body Fixture_Tests is
             when 1 | 4  => [L, 1.5, 0.004, -2.0, 0.0001, -4.0],
             when 2 | 5  => [L, 1.5, 0.01, 0.001],
             when others => [L, 1.4, 0.01, 0.0001, -0.001, 0.0, 0.0]);
+      function Compute_Model
+        (Id : Positive; Args : String; Use_Derivative : Boolean)
+         return Replay.Outcome;
+      function Compute_Model
+        (Id : Positive; Args : String; Use_Derivative : Boolean)
+         return Replay.Outcome
+      is
+         A      : constant Vector := Decode (Args);
+         Result : Replay.Outcome (if Id in 4 .. 6 | 14 .. 16 then 3 else 1);
+         R      : constant C.Triple_Result :=
+           Evaluate ((if Use_Derivative then Id + 3 else Id), A);
+         function Bad (I : Positive; Tail : Boolean) return Lib.Error
+         is (Evaluate
+               (Id,
+                [for J in A'Range =>
+                   (if J = I or else (Tail and J > I) then Nan else A (J))])
+               .Failure);
+      begin
+         if R.Is_Ok then
+            for I in Result.Y'Range loop
+               Result.Y (I) := Long_Float (R.Value (I));
+            end loop;
+            if Id in 4 .. 6 | 14 .. 16 then
+               Assert
+                 (R.Value (1) = Evaluate (Id - 3, A).Value (1),
+                  "derivative base bits");
+            end if;
+            for I in A'Range loop
+               Assert (Bad (I, True) = Bad (I, False), "signature order");
+            end loop;
+         else
+            Result.Error :=
+              Ada.Strings.Unbounded.To_Unbounded_String
+                (if R.Kind = Lib.Invalid_Input
+                 then "InvalidInput:" & R.Failure.Name
+                 else "NoValue");
+         end if;
+         return Result;
+      end Compute_Model;
       procedure Fixtures;
       procedure Fixtures is
          Counts : array (Function_Id) of Replay.Values (1 .. 3) :=
@@ -232,60 +322,46 @@ package body Fixture_Tests is
             [15.0, 10.0, 5.0],
             [11.0, 6.0, 5.0],
             [11.0, 6.0, 5.0],
-            [18.0, 13.0, 5.0]];
+            [18.0, 13.0, 5.0],
+            [20.0, 9.0, 11.0],
+            [18.0, 8.0, 10.0],
+            [18.0, 8.0, 10.0],
+            [8.0, 3.0, 5.0],
+            [8.0, 3.0, 5.0],
+            [8.0, 3.0, 5.0]];
       begin
          if Real'Digits = 6 then
             Counts (4) := [31.0, 17.0, 14.0];
             Counts (10) := [18.0, 14.0, 4.0];
+            Counts (13) := [18.0, 7.0, 11.0];
          end if;
          for Id in Function_Id loop
             declare
-               function Compute (Args : String) return Replay.Outcome;
-               function Compute (Args : String) return Replay.Outcome is
-                  A      : constant Vector := Decode (Args);
-                  Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
-                  R      : constant C.Triple_Result := Evaluate (Id, A);
-                  function Bad (I : Positive; Tail : Boolean) return Lib.Error
-                  is (Evaluate
-                        (Id,
-                         [for J in A'Range =>
-                            (if J = I or else (Tail and J > I)
-                             then Nan
-                             else A (J))])
-                        .Failure);
-               begin
-                  if R.Is_Ok then
-                     for I in Result.Y'Range loop
-                        Result.Y (I) := Long_Float (R.Value (I));
-                     end loop;
-                     if Id in 4 .. 6 then
-                        Assert
-                          (R.Value (1) = Evaluate (Id - 3, A).Value (1),
-                           "derivative base bits");
-                     end if;
-                     for I in A'Range loop
-                        Assert
-                          (Bad (I, True) = Bad (I, False), "signature order");
-                     end loop;
-                  else
-                     Result.Error :=
-                       Ada.Strings.Unbounded.To_Unbounded_String
-                         (if R.Kind = Lib.Invalid_Input
-                          then "InvalidInput:" & R.Failure.Name
-                          else "NoValue");
-                  end if;
-                  return Result;
-               end Compute;
+               Use_Derivative : Boolean := False;
+               function Compute (Args : String) return Replay.Outcome
+               is (Compute_Model (Id, Args, Use_Derivative));
                procedure Run is new Replay_Model (Real, Compute);
             begin
                Run
                  ((if Id in 4 .. 6
                    then "tests/data/cauchy_derivatives"
+                   elsif Id in 14 .. 16
+                   then "tests/data/forms_derivatives"
                    else "tests/fixtures/values")
                   & (if Real'Digits = 6 then "_f32" else "")
                   & ".tsv",
                   Function_Name (Id),
                   Counts (Id));
+               --  Base rows must also pass through the derivative functions.
+               if Id in 11 .. 13 then
+                  Use_Derivative := True;
+                  Run
+                    ("tests/fixtures/values"
+                     & (if Real'Digits = 6 then "_f32" else "")
+                     & ".tsv",
+                     Function_Name (Id),
+                     Counts (Id));
+               end if;
             end;
          end loop;
       end Fixtures;
@@ -293,6 +369,7 @@ package body Fixture_Tests is
       procedure Properties is
          Previous     : C.Triple := [others => Real'Last];
          B, Want, Got : Real;
+         Huge         : constant Real := Real'Last * 0.75;
       begin
          --  Given constant models, when evaluated, then return the constant.
          for L of Vector'[0.001, 0.5, 1.0, 7.0] loop
@@ -322,7 +399,288 @@ package body Fixture_Tests is
             Got := D.Dispersion_Parameter (L, -0.04).Value;
             Close (Got, Want);
          end loop;
+         --  Given constants, when evaluated, then identities hold.
+         for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
+            for A of Vector'[-0.5, 0.0, 0.25, 2.0] loop
+               Assert (F.Gas (Lam, A, []).Value = 1.0 + A, "constant gas");
+            end loop;
+            Assert
+              (F.Retro (Lam, [others => 0.0]).Value = 1.0, "constant retro");
+            for C of Vector'[0.25, 1.0, 2.0, 9.0] loop
+               Assert
+                 (abs (F.Exotic (Lam, [C, 0.0, 0.0, 0.0, 0.0, 1.0]).Value
+                       **2
+                       - C)
+                  <= 4.0 * Real'Model_Epsilon * C,
+                  "constant exotic");
+            end loop;
+         end loop;
+         Assert
+           (not F.Gas_Derivatives (1.0, 0.0, [[-Huge, 0.0]]).Is_Ok,
+            "derivative overflow");
+         Assert
+           (not F.Exotic_Derivatives (1.0, [1.0, 0.0, 0.0, Huge, 1.0, 1.0])
+                  .Is_Ok,
+            "derivative overflow");
       end Properties;
+      procedure Must (Condition : Boolean);
+      procedure Must (Condition : Boolean) is
+      begin
+         Assert (Condition, "loader contract");
+      end Must;
+      function Error_Text (E : Lib.Error) return String
+      is (if E.Kind = Lib.Invalid_Input
+          then "InvalidInput:" & E.Name
+          else "NoValue");
+      function Hex (S : String) return Real
+      is (Real (From_Bits (Interfaces.Unsigned_64'Value ("16#" & S & "#"))));
+      function Same (Got : Real; S : String) return Boolean
+      is (Replay.Same_Bits (Long_Float (Got), Long_Float (Hex (S))));
+      procedure Formula_Row (Text : String; V : Field_Vectors.Vector);
+      procedure Formula_Row (Text : String; V : Field_Vectors.Vector) is
+         R : constant L.Formula_Result := L.Parse_Formula (Text);
+         P : constant Field_Vectors.Vector := Split (V (4), '|');
+      begin
+         if V (3) /= "-" then
+            Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
+         else
+            Must
+              (R.Is_Ok
+               and then R.Value.Formula = Natural'Value (P (1))
+               and then R.Value.Count = Natural'Value (P (2))
+               and then Text
+                          (R.Value.References.First .. R.Value.References.Last)
+                        = P (5)
+               and then (for all I in 1 .. 2 =>
+                           Same (R.Value.Range_Um (I), Split (P (3), ',') (I)))
+               and then (for all I in 1 .. 17 =>
+                           Same
+                             (R.Value.Coefficients (I),
+                              Split (P (4), ',') (I))));
+         end if;
+      end Formula_Row;
+      procedure Table_Row (Args : String; V : Field_Vectors.Vector);
+      procedure Table_Row (Args : String; V : Field_Vectors.Vector) is
+         Comma  : constant Positive := Ada.Strings.Fixed.Index (Args, ",");
+         Text   : constant String := Args (Comma + 1 .. Args'Last);
+         Output :
+           L.Table_Array
+             (3 .. Natural'Value (Args (Args'First .. Comma - 1)) + 2) :=
+             [others => [others => 9.0]];
+         R      : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
+      begin
+         if V (3) /= "-" then
+            Must (not R.Is_Ok and then Error_Text (R.Failure) = V (3));
+            Must ((for all Row of Output => (for all X of Row => X = 9.0)));
+         else
+            declare
+               Parts  : constant Field_Vectors.Vector := Split (V (4), '|');
+               Values : constant Field_Vectors.Vector :=
+                 Split (Parts (2), ',');
+            begin
+               Must (R.Is_Ok and then R.Value = Natural'Value (Parts (1)));
+               Must
+                 (L.Parse_Tabulated (Text, Output (3 .. R.Value + 2)).Value
+                  = R.Value);
+               Must
+                 (L.Parse_Tabulated (Text, Output (3 .. R.Value + 1))
+                    .Failure
+                    .Name
+                  = "out");
+               Must
+                 ((for all I in 1 .. R.Value =>
+                     (for all J in 1 .. 3 =>
+                        Same (Output (I + 2) (J), Values (3 * (I - 1) + J)))));
+            end;
+         end if;
+      end Table_Row;
+      function Crlf (Text : String) return String;
+      procedure Loader;
+      procedure Loader is
+         Text   : constant String :=
+           Unescape
+             ("REFERENCES: ""test""\nREFERENCES: ignored\nDATA:  \n"
+              & "- type: formula 5\n  wavelength_range: 1 2\n"
+              & "  wavelength_range: bad\n  coefficients: -0 3\n"
+              & "  coefficients: bad\n- type: formula 7\n  coefficients: bad\n"
+              & "- type: tabulated n\n  data: |\n    -1 -2\n    0 3\n"
+              & "  ignored: value\n- type: tabulated nk\n"
+              & "  data: |\n    bad\n");
+         R      : constant L.Formula_Result := L.Parse_Formula (Text);
+         Output : L.Table_Array (1 .. 3) := [others => [others => 9.0]];
+         Count  : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
+         Seen   : Natural := 0;
+      begin
+         for V of Read ("tests/fixtures/exact.tsv").Rows loop
+            if V (1) in "parse_formula" | "parse_tabulated" then
+               Seen := Seen + 1;
+               if V (1) = "parse_formula" then
+                  Formula_Row (Unescape (V (2)), V);
+                  Formula_Row (Crlf (Unescape (V (2))), V);
+               else
+                  Table_Row (Unescape (V (2)), V);
+                  Table_Row (Crlf (Unescape (V (2))), V);
+               end if;
+            end if;
+         end loop;
+         Must (Seen = 40);
+         Must
+           (R.Is_Ok
+            and then R.Value.Formula = 5
+            and then R.Value.Count = 2
+            and then Replay.Same_Bits
+                       (Long_Float (R.Value.Coefficients (1)), -0.0));
+         Must
+           (Text (R.Value.References.First .. R.Value.References.Last)
+            = "test");
+         Must
+           (Count.Is_Ok
+            and then Count.Value = 2
+            and then Output
+                     = L.Table_Array'
+                         [[-1.0, -2.0, 0.0],
+                          [0.0, 3.0, 0.0],
+                          [9.0, 9.0, 9.0]]);
+         Must
+           (L.Parse_Tabulated
+              (Unescape
+                 ("DATA:\n- type: tabulated nk\n  data: |\n"
+                  & "    1 2 3\n    2 NaN 0\n"),
+               Output (1 .. 1))
+              .Failure
+              .Name
+            = "text");
+      end Loader;
+      function Crlf (Text : String) return String is
+         Result : Unbounded_String;
+      begin
+         for Ch of Text loop
+            if Ch = ASCII.LF then
+               Append (Result, ASCII.CR);
+            end if;
+            if Ch /= ASCII.CR then
+               Append (Result, Ch);
+            end if;
+         end loop;
+         return To_String (Result);
+      end Crlf;
+      procedure Forms_Contracts;
+      procedure Forms_Contracts is
+         procedure Invalid (R : Lib.Real_Result; Name : String);
+         procedure Invalid (R : Lib.Real_Result; Name : String) is
+         begin
+            Must
+              (not R.Is_Ok
+               and then R.Kind = Lib.Invalid_Input
+               and then R.Failure.Name = Name);
+         end Invalid;
+         procedure Pole (R : Lib.Real_Result);
+         procedure Pole (R : Lib.Real_Result) is
+         begin
+            Must
+              (not R.Is_Ok
+               and then R.Kind = Lib.No_Value
+               and then R.Failure.Reason
+                        = "the wavelength is at a pole of the model");
+         end Pole;
+         Want : Real;
+      begin
+         --  Given bad inputs at poles, when checked, then inputs win.
+         Invalid (F.Gas (Nan, Nan, [[Nan, 1.0]]), "lambda");
+         Invalid (F.Gas (1.0, Nan, [[Nan, 1.0]]), "a");
+         Invalid (F.Gas (1.0, 0.0, [[1.0, 1.0], [Nan, 0.0]]), "terms");
+         Invalid (F.Retro (Nan, [others => Nan]), "lambda");
+         Invalid (F.Retro (1.0, [0.0, 1.0, 1.0, Nan]), "c");
+         Invalid (F.Exotic (Nan, [others => Nan]), "lambda");
+         Invalid (F.Exotic (1.0, [1.0, 1.0, 1.0, 0.0, 0.0, Nan]), "c");
+         --  Given zero terms at poles, when evaluated, then return No_Value.
+         Pole (F.Gas (1.0, 0.0, [[0.0, 1.0]]));
+         Pole (F.Retro (1.0, [0.0, 0.0, 1.0, 0.0]));
+         Pole (F.Exotic (1.0, [1.0, 0.0, 1.0, 0.0, 0.0, 1.0]));
+         Pole (F.Exotic (1.0, [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]));
+         for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
+            for R of Vector'[-0.25, 0.0, 0.25, 0.75] loop
+               Want := Math.Sqrt ((1.0 + 2.0 * R) / (1.0 - R));
+               Close (F.Retro (Lam, [R, 0.0, 0.0, 0.0]).Value, Want);
+            end loop;
+            Must (not F.Retro (Lam, [1.0, 0.0, 0.0, 0.0]).Is_Ok);
+         end loop;
+      end Forms_Contracts;
+      procedure Derivative_Differences;
+      procedure Derivative_Differences is
+         function Arguments (Id : Positive; Lam : Real) return Vector
+         is (case Id is
+               when 11     => [Lam, 0.1, 0.01, 100.0, -0.002, 50.0],
+               when 12     => [Lam, 0.1, 0.01, 0.01, 0.0001],
+               when others => [Lam, 2.25, 0.001, 0.01, 0.002, 0.1, 0.02]);
+         H, Plus, Minus : Real;
+         Y              : C.Triple;
+      begin
+         --  Given smooth models, when differenced, then derivatives agree.
+         --  Rust uses this finite difference check only in f64.
+         if Real'Digits = 6 then
+            return;
+         end if;
+         for Id in 11 .. 13 loop
+            for Lam of Vector'[0.2, 0.7, 2.0, 20.0] loop
+               H := Lam * 1.0E-4;
+               Y := Evaluate (Id + 3, Arguments (Id, Lam)).Value;
+               Must
+                 (Replay.Same_Bits
+                    (Long_Float (Y (1)),
+                     Long_Float
+                       (Evaluate (Id, Arguments (Id, Lam)).Value (1))));
+               Plus := Evaluate (Id, Arguments (Id, Lam + H)).Value (1);
+               Minus := Evaluate (Id, Arguments (Id, Lam - H)).Value (1);
+               Must
+                 (abs ((Plus - Minus) / (2.0 * H) - Y (2))
+                  <= 1.0E-6 * abs Y (2) + 1.0E-11);
+               Must
+                 (abs ((Plus - 2.0 * Y (1) + Minus) / (H * H) - Y (3))
+                  <= 1.0E-4 * abs Y (3) + 1.0E-6);
+            end loop;
+         end loop;
+      end Derivative_Differences;
+      procedure Decimal_Syntax;
+      procedure Decimal_Syntax is
+         Prefix : constant String :=
+           Unescape
+             ("DATA:\n- type: formula 5\n  wavelength_range: 1 2\n"
+              & "  coefficients: ");
+         procedure Coefficient (Word : String; Want : Real);
+         procedure Coefficient (Word : String; Want : Real) is
+            R : constant L.Formula_Result := L.Parse_Formula (Prefix & Word);
+         begin
+            Assert
+              (R.Is_Ok
+               and then Replay.Same_Bits
+                          (Long_Float (R.Value.Coefficients (1)),
+                           Long_Float (Want)),
+               "Rust decimal grammar: " & Word);
+         end Coefficient;
+         procedure Reject (Word, Reason : String);
+         procedure Reject (Word, Reason : String) is
+            R : constant L.Formula_Result := L.Parse_Formula (Prefix & Word);
+         begin
+            Assert
+              (not R.Is_Ok
+               and then R.Kind = Lib.Invalid_Input
+               and then R.Failure.Name = "text"
+               and then R.Failure.Reason = Reason,
+               "Rust decimal error: " & Word);
+         end Reject;
+      begin
+         --  Given decimal tokens, when parsed, then match Rust values/errors.
+         Coefficient ("1.", 1.0);
+         Coefficient (".5", 0.5);
+         Coefficient ("+1.e2", 100.0);
+         Coefficient ("-0", -0.0);
+         Coefficient ("1e-999", 0.0);
+         Reject ("1e999", "must be finite");
+         Reject ("1_0", "bad number");
+         Reject ("1..0", "bad number");
+         Reject ("1e", "bad number");
+      end Decimal_Syntax;
       procedure Silica_Signs;
       procedure Silica_Signs is
          function Index_At (L : Real) return Real;
@@ -356,6 +714,10 @@ package body Fixture_Tests is
       begin
          Fixtures;
          Properties;
+         Loader;
+         Decimal_Syntax;
+         Forms_Contracts;
+         Derivative_Differences;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
          Close (Math.Sqrt (2.25), 1.5);
@@ -388,8 +750,12 @@ package body Fixture_Tests is
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine (T, Single.Run'Access, "Float helper tolerance");
-      Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
+      Register_Routine
+        (T, Single.Run'Access, "Float fixture replay and module contracts");
+      Register_Routine
+        (T,
+         Double.Run'Access,
+         "Long_Float fixture replay and module contracts");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
