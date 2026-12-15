@@ -254,6 +254,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: every function has plain words, pages carry the Languages line and footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "GitHub Actions pins are 40-hex shas and not the nonexistent publish commit (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
@@ -367,6 +371,8 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
 )
 rm -rf "$go_tmp"
 
+source ada/gate.sh
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
@@ -458,7 +464,7 @@ wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathmaterialsoptical-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathmaterialsoptical-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmathmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmathmaterialsoptical/_native_pyo3.", "pyrmathmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
@@ -486,11 +492,12 @@ if grep -rnE '## *no critic' perl | grep -vE '## *no critic *\([A-Za-z:]+\) -- .
 fi
 step "Perl: perltidy -st shows no change"
 for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || exit 1; done
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 
 for tool in mh_style mh_lint mh_metric mkoctfile octave; do
   require_tool "$tool"

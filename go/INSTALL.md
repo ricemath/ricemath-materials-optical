@@ -16,7 +16,7 @@ go get ricemath.com/materials-optical@latest
 To fix a version, use `@v<version>`:
 
 ```sh
-go get ricemath.com/materials-optical@v0.1.1
+go get ricemath.com/materials-optical@v0.1.2
 ```
 
 Import the package:

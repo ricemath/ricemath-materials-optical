@@ -1,0 +1,6 @@
+name = "ricemath_materials_optical"
+version = "0.1.2"
+description = "Optical material types and dispersion models for Ada 2022"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_materials_optical.gpr"]
+

@@ -3,9 +3,100 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Exporter 'import';
+use File::Basename qw(dirname);
+use File::Spec;
 use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
+
+sub library_names {
+    my ($os) = @_;
+    return qw(ricemath_materials_optical_capi.dll libricemath_materials_optical_capi.dll)
+        if $os eq 'MSWin32';
+    return 'libricemath_materials_optical_capi.dylib' if $os eq 'darwin';
+    return 'libricemath_materials_optical_capi.so';
+}
+
+sub library_in_dirs {
+    my ( $names, @dirs ) = @_;
+    for my $dir (@dirs) {
+        next if !defined $dir || ref $dir || !length $dir;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _alien_libraries {
+    my @paths = eval {
+        require Alien::RiceMath;
+        Alien::RiceMath->dynamic_libs;
+    };
+    return @paths;
+}
+
+sub _check_libraries {
+    my @paths = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_materials_optical_capi' );
+    };
+    return @paths;
+}
+
+sub library_system_dirs {
+    my ($os) = @_;
+    my $variable
+        = $os eq 'MSWin32' ? 'PATH'
+        : $os eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
+    my $separator = $os eq 'MSWin32' ? qr/;/smx : qr/:/smx;
+    return (
+        split( $separator, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
+}
+
+sub library_path {
+    my @names = library_names($^O);
+
+    # Preserve the original binding's environment variable for existing callers.
+    for my $variable (qw(RICEMATH_MATOPTICAL_LIB RICEMATH_MATERIALS_OPTICAL_LIB)) {
+        my $path = $ENV{$variable};
+        next         if !defined $path || !length $path;
+        return $path if -f $path;
+        return _library_not_found( "${variable}=$path", @names );
+    }
+    for my $path ( _alien_libraries() ) {
+        return $path if defined $path && -f $path;
+    }
+    my @share = map {
+        File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-MaterialsOptical' )
+    } grep { !ref $_ } @INC;
+    my $path = library_in_dirs( \@names, @share );
+    return $path if defined $path;
+    for my $found ( _check_libraries() ) {
+        return $found if defined $found && -f $found;
+    }
+    $path = library_in_dirs( \@names, library_system_dirs($^O) );
+    return $path if defined $path;
+    my $root = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 4 );
+    $path = library_in_dirs( \@names, File::Spec->catdir( $root, 'target', 'release' ) );
+    return $path if defined $path;
+    return _library_not_found( 'RICEMATH_MATOPTICAL_LIB is unset', @names );
+}
+
+sub _library_not_found {
+    my ( $detail, @names ) = @_;
+    return Math::RiceMath::MaterialsOptical::Error::LibraryNotFound->throw(
+        kind_name => 'library_not_found',
+        reason    =>
+            "library not found: $detail; tried @names in Alien, share, system and target/release. "
+            . 'Set RICEMATH_MATOPTICAL_LIB. Get a native archive from '
+            . 'https://github.com/ricemath/ricemath-materials-optical/releases',
+    );
+}
 
 # name, arguments (*N rows, =N fixed), output; C names add rm_materialsoptical_ and _f32.
 my @TABLE = (
@@ -214,6 +305,20 @@ __END__
 =head1 NAME
 
 Math::RiceMath::MaterialsOptical - optical materials functions over the C library
+
+=head1 NATIVE LIBRARY
+
+Set C<RICEMATH_MATOPTICAL_LIB> to the full path of the C shared library.
+The older C<RICEMATH_MATERIALS_OPTICAL_LIB> variable is also accepted.
+A missing explicit path throws C<LibraryNotFound> without further search.
+Otherwise the loader checks optional Alien::RiceMath dynamic libraries, installed
+C<auto/share/dist/Math-RiceMath-MaterialsOptical> directories under C<@INC>,
+optional FFI::CheckLib, platform library paths, standard library directories,
+and the checkout's C<target/release> directory, in that order.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Alien::RiceMath and FFI::CheckLib are optional.
+Get native archives from
+L<https://github.com/ricemath/ricemath-materials-optical/releases>.
 
 =head1 FUNCTIONS
 

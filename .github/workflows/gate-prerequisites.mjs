@@ -299,7 +299,7 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', t 
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given release.yml, when read, then a v* tag publishes through trusted publishing only', t => {
+test('Given release.yml, when read, then a v* tag publishes with the organization token only', t => {
   const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   const pins = checkWorkflow(t, workflow);
   assert.ifError(pins.error);
@@ -307,13 +307,12 @@ test('Given release.yml, when read, then a v* tag publishes through trusted publ
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.match(workflow, /^# This file has never run\. The owner publishes the first version by hand/m);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action|has never run/);
   const [, check, publish] = workflow.split(/^ {2}(?=check:|publish-crate:)/m);
   assert.match(check, /^check:\n {4}runs-on: ubuntu-24\.04$/m);
-  assert.match(publish, /^publish-crate:\n {4}needs: check\n {4}runs-on: ubuntu-24\.04\n {4}environment: crates-io\n {4}permissions:\n {6}contents: read\n {6}id-token: write\n/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
-  assert.doesNotMatch(check, /id-token/);
+  assert.match(publish, /^publish-crate:\n {4}needs: check\n {4}runs-on: ubuntu-24\.04\n {4}environment: crates-io\n {4}permissions:\n {6}contents: read\n {4}steps:\n/);
+  assert.doesNotMatch(check, /secrets\./);
   const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   for (const line of ci.match(/^ {6}- uses: .*$/gm)) assert.ok(check.includes(line), line);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
@@ -324,6 +323,180 @@ test('Given release.yml, when read, then a v* tag publishes through trusted publ
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
   }
   assert.match(publish, /id: exists[\s\S]*curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-materials-optical/);
-  assert.match(publish, /- uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /- run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /- run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+});
+
+const setupSource = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const lockfiles = spawnSync('git', ['ls-files', 'Cargo.lock', '**/Cargo.lock'], {
+  cwd: repoRoot, encoding: 'utf8', timeout: 5000,
+});
+assert.ifError(lockfiles.error);
+assert.equal(lockfiles.status, 0, lockfiles.stderr);
+const manifests = lockfiles.stdout.trim().split('\n').map(path => path.replace(/Cargo\.lock$/, 'Cargo.toml'));
+
+function runSetup(t, text = setupSource, locks = lockfiles.stdout) {
+  const root = sandbox(t);
+  mkdirSync(join(root, '.github/workflows'), { recursive: true });
+  const script = join(root, '.github/workflows/gate-setup.sh');
+  writeFileSync(script, text);
+  for (const tool of ['sudo', 'npm', 'python3', 'rustup', 'go', 'cargo']) {
+    writeFileSync(join(root, 'bin', tool), `#!/bin/bash\nprintf '%s\\0' '${tool}' "$@"\nprintf '\\n'\n`, { mode: 0o755 });
+  }
+  writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s" "$TEST_LOCKFILES"\n', { mode: 0o755 });
+  symlinkSync('/bin/dirname', join(root, 'bin/dirname'));
+  symlinkSync('/usr/bin/nice', join(root, 'bin/nice'));
+  writeFileSync(join(root, 'bin/mktemp'), '#!/bin/bash\nprintf \"%s\\n\" \"$TEST_APT_SOURCES\"\n', { mode: 0o755 });
+  const result = spawnSync('/bin/bash', [script], {
+    env: { HOME: root, PATH: join(root, 'bin'), TEST_LOCKFILES: locks, GITHUB_PATH: join(root, 'github-path'), TEST_APT_SOURCES: join(root, 'apt.sources') },
+    encoding: 'utf8', timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(readFileSync(join(root, 'github-path'), 'utf8'),
+    `${root}/.local/share/ricemath-js-tools/node_modules/.bin\n`,
+    'setup must expose the npm tools to later workflow steps');
+  return result.stdout.trim().split('\n').map(line => line.split('\0').filter(Boolean));
+}
+
+test('Given all repository lockfiles, when setup runs, then every manifest is fetched locked', t => {
+  const calls = runSetup(t);
+  for (const manifest of manifests) {
+    assert.ok(calls.some(args => args[0] === 'cargo' && args.includes('fetch') &&
+      args.includes('--locked') && args.includes('--manifest-path') && args.includes(manifest)),
+    `setup must fetch ${manifest} with --locked`);
+  }
+});
+
+// These commands are part of the Ubuntu image or the pinned language toolchains.
+const imageTools = new Set([
+  'awk', 'bash', 'basename', 'cat', 'cmp', 'cp', 'cut', 'date', 'diff', 'dirname',
+  'env', 'find', 'git', 'grep', 'ls', 'mkdir', 'mktemp', 'nice', 'rm', 'sed', 'sort',
+  'tail', 'tar', 'cargo', 'rustc', 'rustup', 'go', 'node', 'perl', 'prove', 'podchecker', 'python3',
+]);
+const aptTools = {
+  nm: 'binutils', 'c++': 'build-essential', cc: 'build-essential',
+  'g++': 'build-essential', gcc: 'build-essential', 'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  octave: 'octave', mkoctfile: 'liboctave-dev',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', wine: 'wine',
+};
+const pythonTools = {
+  ruff: 'ruff==0.17.6', pytest: 'pytest==9.2.0',
+  mh_style: 'miss-hit==0.9.44', mh_lint: 'miss-hit==0.9.44', mh_metric: 'miss-hit==0.9.44',
+  maturin: 'maturin==1.16.0', pip: 'pip==25.1.1',
+};
+const npmTools = {
+  tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.5',
+  'typescript-eslint': 'typescript-eslint@8.74.0', prettier: 'prettier@3.10.1',
+  '@types/node': '@types/node@22.20.7',
+};
+const goTools = {
+  gofumpt: 'mvdan.cc/gofumpt@v0.8.0', goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+};
+
+function validateSetup(calls, gateText = source) {
+  const installed = (command, token) => calls.some(args => {
+    if (args[0] !== command || !args.includes(token)) return false;
+    if (command === 'rustup') return args[1] === 'target' && args[2] === 'add';
+    if (command === 'sudo') return args[1] === 'apt-get' && args.includes('install');
+    return args.includes('install');
+  });
+  const required = new Set([
+    ...[...gateText.matchAll(/for tool in ([^;]+); do/g)].flatMap(match => match[1].split(/\s+/)),
+    ...[...gateText.matchAll(/command -v ([\w+.-]+)/g)].map(match => match[1]),
+    ...Object.keys(pythonTools), ...Object.keys(npmTools), ...Object.keys(goTools),
+    'x86_64-w64-mingw32-gcc', 'wine',
+  ]);
+  const missing = [];
+  for (const tool of required) {
+    if (imageTools.has(tool)) continue;
+    const ok = aptTools[tool] ? installed('sudo', aptTools[tool]) :
+      pythonTools[tool] ? installed('python3', pythonTools[tool]) :
+        npmTools[tool] ? installed('npm', npmTools[tool]) :
+          goTools[tool] ? installed('go', goTools[tool]) : false;
+    if (!ok) missing.push(tool);
+  }
+  assert.deepEqual(missing, [], `setup must install ${missing.join(', ')}`);
+  for (const [module, pkg] of [
+    ['FFI::Platypus', 'libffi-platypus-perl'], ['Test2::V0', 'libtest2-suite-perl'],
+    ['venv', 'python3-venv'], ['Python headers', 'python3-dev'], ['pip bootstrap', 'python3-pip'],
+  ]) assert.ok(installed('sudo', pkg), `setup must install ${module}`);
+  const requiredTargets = new Set([
+    ...[...gateText.matchAll(/^require_target (\S+)$/gm)].map(match => match[1]),
+    ...[...gateText.matchAll(/^XLL_TARGET=(\S+)$/gm)].map(match => match[1]),
+    ...[...gateText.matchAll(/--target ([a-z0-9]+(?:-[a-z0-9]+){2,})/g)].map(match => match[1]),
+  ]);
+  for (const target of requiredTargets) {
+    assert.ok(installed('rustup', target), `setup must install ${target}`);
+  }
+}
+
+test('Given gate prerequisites, when setup runs, then every provider and target is installed', t => {
+  validateSetup(runSetup(t));
+});
+
+for (const [tool, token] of Object.entries({ ...aptTools, ...pythonTools, ...npmTools, ...goTools })) {
+  test(`Given ${tool} removed from setup, when coverage is checked, then it fails and names ${tool}`, t => {
+    const calls = runSetup(t, setupSource.replaceAll(token, 'removed-prerequisite'));
+    assert.throws(() => validateSetup(calls), error => error.message.includes(tool));
+  });
+}
+
+test('Given a new gate tool, when setup has no provider, then coverage fails and names it', t => {
+  assert.throws(() => validateSetup(runSetup(t), `${source}\nfor tool in new-gate-tool; do\n`), /new-gate-tool/);
+});
+
+test('Given another independent lockfile, when setup runs, then its manifest is fetched too', t => {
+  const calls = runSetup(t, setupSource, `${lockfiles.stdout}nested/new crate/Cargo.lock\n`);
+  assert.ok(calls.some(args => args.join(' ') === 'cargo fetch --locked --manifest-path nested/new crate/Cargo.toml'));
+});
+
+test('Given setup, when package versions are checked, then the signed apt snapshot and language pins are fixed', () => {
+  assert.match(setupSource, /https:\/\/snapshot\.ubuntu\.com\/ubuntu\/20261201T000000Z noble /);
+  assert.match(setupSource, /Dir::Etc::sourcelist=/);
+  assert.match(setupSource, /Dir::Etc::sourceparts=-/);
+  assert.doesNotMatch(setupSource, /trusted=yes|AllowUnauthenticated/);
+  for (const file of ['ci.yml', 'release.yml']) {
+    const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.match(text, /node-version: 22\.22\.1/);
+    assert.match(text, /go-version: '1\.26\.11'/);
+    assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  }
+});
+
+test('Given setup and gate scripts, when syntax is checked, then Bash and Node accept them', () => {
+  for (const file of [gate, fileURLToPath(new URL('./gate-setup.sh', import.meta.url))]) {
+    const result = spawnSync('bash', ['-n', file], { encoding: 'utf8', timeout: 5000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+  }
+  const result = spawnSync(process.execPath, ['--check', fileURLToPath(import.meta.url)], { encoding: 'utf8', timeout: 5000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
+  test(`Given ${target} removed from setup, when coverage runs, then it names the target`, t => {
+    assert.throws(() => validateSetup(runSetup(t, setupSource.replaceAll(target, 'removed-target'))),
+      error => error.message.includes(target));
+  });
+}
+
+test('Given a failed cargo fetch, when setup runs, then it stops at that manifest', t => {
+  const root = sandbox(t);
+  const script = join(root, 'setup.sh');
+  const at = setupSource.indexOf('while IFS= read -r lockfile; do');
+  assert.ok(at > 0);
+  writeFileSync(script, `set -euo pipefail\n${setupSource.slice(at)}`);
+  writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s\\n" Cargo.lock python/pyo3/Cargo.lock\n', { mode: 0o755 });
+  writeFileSync(join(root, 'bin/cargo'), '#!/bin/bash\nprintf "%s\\n" "$*"\nexit 42\n', { mode: 0o755 });
+  const result = spawnSync('/bin/bash', [script], {
+    env: { PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 42, result.stdout + result.stderr);
+  assert.match(result.stdout, /fetch --locked --manifest-path Cargo.toml/);
+  assert.doesNotMatch(result.stdout, /python\/pyo3/);
 });
