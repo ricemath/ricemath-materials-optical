@@ -49,10 +49,7 @@ fn suite<T: Float>() {
     }
     for count in [0, 1, 63, 64, 65, 200] {
         let input = vec![T::ONE; count];
-        for actual in [count.checked_sub(1), Some(count + 1)]
-            .into_iter()
-            .flatten()
-        {
+        for actual in (count.saturating_sub(1)..=count + 1).filter(|&n| n != count) {
             for (name, second_len, out_len) in [("lambda", actual, count), ("out", count, actual)] {
                 let mismatch = Err(BatchError::LengthMismatch {
                     name,

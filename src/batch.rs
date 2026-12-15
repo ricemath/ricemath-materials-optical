@@ -28,14 +28,13 @@ impl fmt::Display for BatchError {
 }
 impl core::error::Error for BatchError {}
 fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), BatchError> {
-    if actual != expected {
-        return Err(BatchError::LengthMismatch {
+    (actual == expected)
+        .then_some(())
+        .ok_or(BatchError::LengthMismatch {
             name,
             expected,
             actual,
-        });
-    }
-    Ok(())
+        })
 }
 /// Compute `4 pi k / lambda` for each lane, with the scalar operation order.
 /// # Usage
