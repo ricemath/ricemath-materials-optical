@@ -44,8 +44,7 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 /// Length errors write nothing (`lambda` checked first); lanes store scalar values or `InvalidInput`/`NoValue`.
 /// # Examples
 /// ```
-/// let mut out = [Ok(1.0_f64)];
-/// ricemath_materials_optical::absorption_coefficient_batch(&[0.0], &[1.0], &mut out).unwrap();
+/// ricemath_materials_optical::absorption_coefficient_batch(&[0.0], &[1.0], &mut [Ok(0.0_f64)]).unwrap();
 /// ```
 /// # See also
 /// [`crate::absorption_coefficient`].
@@ -70,8 +69,7 @@ pub fn absorption_coefficient_batch<T: Float>(
 /// Length errors write nothing; lanes store scalar values or `InvalidInput`/`NoValue`.
 /// # Examples
 /// ```
-/// let mut out = [Ok(0.0_f32); 2];
-/// ricemath_materials_optical::photon_energy_ev_batch(&[1.0, -1.0], &mut out).unwrap();
+/// ricemath_materials_optical::photon_energy_ev_batch(&[1.0, -1.0], &mut [Ok(0.0_f32); 2]).unwrap();
 /// ```
 /// # See also
 /// [`crate::photon_energy_ev`].
