@@ -75,8 +75,7 @@ fn suite<T: Float>() {
     }
     assert_eq!(batch_kernel(), "scalar");
 }
-// Given fixtures, bad lanes, and mismatched lengths, when batched, then scalar bits/errors
-// agree for both types, exceptional lanes stay isolated, and shape errors write nothing.
+// Given fixtures and bad lanes, when batched, then scalar bits/errors match and length errors write nothing.
 #[test]
 fn batch_contract() {
     suite::<f64>();
