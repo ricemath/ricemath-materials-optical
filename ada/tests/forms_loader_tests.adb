@@ -81,6 +81,47 @@ package body Forms_Loader_Tests is
               when 5      => F.Retro_Derivatives (A (1), F.Four (A (2 .. 5))),
               when others => F.Exotic_Derivatives (A (1), F.Six (A (2 .. 7))));
       end Evaluate;
+      procedure Properties;
+      procedure Properties is
+         Nan  : constant Real := Real (To_Long_Float ("NaN"));
+         Huge : constant Real := Real'Last * 0.75;
+      begin
+         --  Given constant models, when evaluated, then defining identities hold.
+         for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
+            for A of Vector'[-0.5, 0.0, 0.25, 2.0] loop
+               Assert (F.Gas (Lam, A, []).Value = 1.0 + A, "constant gas");
+            end loop;
+            Assert
+              (F.Retro (Lam, [others => 0.0]).Value = 1.0, "constant retro");
+            for C of Vector'[0.25, 1.0, 2.0, 9.0] loop
+               Assert
+                 (abs (F.Exotic (Lam, [C, 0.0, 0.0, 0.0, 0.0, 1.0]).Value
+                       **2
+                       - C)
+                  <= 4.0 * Real'Model_Epsilon * C,
+                  "constant exotic");
+            end loop;
+         end loop;
+         Assert
+           (not F.Gas_Derivatives (1.0, 0.0, [[-Huge, 0.0]]).Is_Ok,
+            "derivative overflow");
+         Assert
+           (not F.Exotic_Derivatives (1.0, [1.0, 0.0, 0.0, Huge, 1.0, 1.0])
+                  .Is_Ok,
+            "derivative overflow");
+         Assert
+           (F.Gas (Nan, Nan, [[Nan, 1.0]]).Failure.Name = "lambda",
+            "lambda first");
+         Assert (F.Gas (1.0, Nan, [[Nan, 1.0]]).Failure.Name = "a", "a first");
+         Assert
+           (F.Gas (1.0, 0.0, [[1.0, 1.0], [Nan, 0.0]]).Failure.Name = "terms",
+            "check before pole");
+         Assert (not F.Gas (1.0, 0.0, [[0.0, 1.0]]).Is_Ok, "zero pole");
+         Assert (not F.Retro (1.0, [0.0, 0.0, 1.0, 0.0]).Is_Ok, "zero pole");
+         Assert
+           (not F.Exotic (1.0, [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]).Is_Ok,
+            "second pole");
+      end Properties;
       procedure Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          type Model is
@@ -91,6 +132,7 @@ package body Forms_Loader_Tests is
             Retro_Derivatives,
             Exotic_Derivatives);
       begin
+         Properties;
          for Id in 1 .. 6 loop
             declare
                function Compute (Args : String) return Replay.Outcome;
@@ -218,6 +260,21 @@ package body Forms_Loader_Tests is
                declare
                   V : constant Field_Vectors.Vector := Split (Parts (2), ',');
                begin
+                  Assert
+                    (L.Parse_Tabulated
+                       (Args (Comma + 1 .. Args'Last),
+                        Out_Rows (3 .. R.Value + 2))
+                       .Value
+                     = R.Value,
+                     "exact capacity");
+                  Assert
+                    (L.Parse_Tabulated
+                       (Args (Comma + 1 .. Args'Last),
+                        Out_Rows (3 .. R.Value + 1))
+                       .Failure
+                       .Name
+                     = "out",
+                     "short capacity");
                   for I in 1 .. R.Value loop
                      for J in 1 .. 3 loop
                         Check_Hex (Out_Rows (I + 2) (J), V (3 * (I - 1) + J));
@@ -259,21 +316,13 @@ package body Forms_Loader_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine
-        (T,
-         Single.Forms'Access,
-         "Given forms rows when replayed then f32 bounds pass");
+        (T, Single.Forms'Access, "Given forms when replayed then f32 passes");
       Register_Routine
-        (T,
-         Double.Forms'Access,
-         "Given forms rows when replayed then f64 bounds pass");
+        (T, Double.Forms'Access, "Given forms when replayed then f64 passes");
       Register_Routine
-        (T,
-         Single.Loader'Access,
-         "Given loader rows when replayed then f32 conversion matches");
+        (T, Single.Loader'Access, "Given loader when read then f32 matches");
       Register_Routine
-        (T,
-         Double.Loader'Access,
-         "Given loader rows when replayed then f64 bits match");
+        (T, Double.Loader'Access, "Given loader when read then f64 matches");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
