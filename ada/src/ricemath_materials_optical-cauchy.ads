@@ -7,24 +7,25 @@ is
    type Triple is array (1 .. 3) of Real;
    package Triple_Results is new Results (Triple);
    subtype Triple_Result is Triple_Results.Result;
-   --  Invalid_Input names the first bad input: lambda positive, coefficients
-   --  finite. No_Value means a nonfinite/nonpositive index or a model pole.
+   --  All functions: Invalid_Input names the first bad input in signature
+   --  order (lambda positive, coefficients finite). No_Value: nonfinite or
+   --  nonpositive index, model pole, or nonfinite derivative.
    function Cauchy (Lambda, A : Real; Terms : Term_Array) return Real_Result;
-   --  n = a + sum(c lambda^p), terms [c,p]. Lambda uses coefficient units.
+   --  n=a+sum(c lambda^p), terms [c,p]; coefficient wavelength units.
    function Conrady (Lambda, A, B, C : Real) return Real_Result;
-   --  n = a + b/lambda + c/lambda^3.5, lambda in um.
+   --  n=a+b/lambda+c/lambda^3.5; lambda in um.
    function Herzberger (Lambda : Real; C : Six) return Real_Result;
-   --  n = c1+c2 L+c3 L^2+c4 lambda^2+c5 lambda^4+c6 lambda^6,
-   --  L = 1/(lambda^2-0.028), lambda in um.
+   --  n=c1+c2 L+c3 L^2+c4 lambda^2+c5 lambda^4+c6 lambda^6,
+   --  L=1/(lambda^2-0.028); lambda in um.
+   --  Derivatives below return [n,n',n''] in index, inverse wavelength and
+   --  inverse square wavelength units, with the errors stated above.
    function Cauchy_Derivatives
      (Lambda, A : Real; Terms : Term_Array) return Triple_Result;
-   --  [n, sum(c p lambda^(p-1)), sum(c p (p-1) lambda^(p-2))].
-   --  Units: 1, inverse wavelength and its square. Cauchy errors, plus
-   --  No_Value for nonfinite derivatives; likewise for both functions below.
+   --  n'=sum(c p lambda^(p-1)); n''=sum(c p (p-1) lambda^(p-2)).
    function Conrady_Derivatives (Lambda, A, B, C : Real) return Triple_Result;
-   --  [n,n',n''] from powers -1 and -3.5, in 1, 1/um and 1/um^2.
+   --  Differentiate the powers -1 and -3.5 of Conrady; wavelength in um.
    function Herzberger_Derivatives
      (Lambda : Real; C : Six) return Triple_Result;
-   --  [n,n',n''], L'=-2 lambda L^2, L''=8 lambda^2 L^3-2 L^2;
-   --  polynomial terms use direct derivatives. Units: 1, 1/um, 1/um^2.
+   --  Differentiate Herzberger with L'=-2 lambda L^2 and
+   --  L''=8 lambda^2 L^3-2 L^2; wavelength in um.
 end Ricemath_Materials_Optical.Cauchy;
