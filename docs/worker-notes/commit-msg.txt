@@ -1,0 +1,5 @@
+style(simd): apply rustfmt to the NEON kernels and module list
+
+The gate failed on the cargo fmt check. This commit holds only the format change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
