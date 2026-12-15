@@ -31,3 +31,4 @@ Why: narrow crates.io column. No other README text changes.
 - 2026-12-15T22:11:17Z launcher: no commit for 60 s; 1757 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - gate.sh killed at 10 min limit (~10 min left); running focused checks only
 - 2026-12-15T22:13:18Z launcher: no commit for 60 s; 1878 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7ce218e6bbdd4ba189b497571dfcd258.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- DONE: focused README tests, fmt, clippy, lint and page checks pass; full tools/gate.sh did NOT finish (killed at 10 min), so GATE GREEN is unconfirmed. No unbreakable Rust lines.
