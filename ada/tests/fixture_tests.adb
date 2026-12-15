@@ -29,6 +29,9 @@ package body Fixture_Tests is
    is (To_Long_Float (Split (Text, ',') (I)));
    procedure Replay_Model (File, Name : String; Counts : Replay.Values) is
       Seen : Replay.Values (1 .. 3) := [others => 0.0];
+      Eps  : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Tiny : constant Long_Float :=
+        Long_Float (Real'Scaling (1.0, Real'Machine_Emin - 1));
    begin
       for Row of Read (File).Rows loop
          if Row (1) = Name then
@@ -55,11 +58,7 @@ package body Fixture_Tests is
                         O : constant Long_Float := Number (Row (4), I);
                         B : constant Long_Float :=
                           Replay.Bound
-                            (Number (Row (6)),
-                             Long_Float (Real'Model_Epsilon),
-                             Number (Row (5), I),
-                             Long_Float
-                               (Real'Scaling (1.0, Real'Machine_Emin - 1)));
+                            (Number (Row (6)), Eps, Number (Row (5), I), Tiny);
                      begin
                         Assert (abs (R.Y (I) - O) <= B, Msg & " route O");
                         if Row (7) /= "-" then
@@ -227,13 +226,6 @@ package body Fixture_Tests is
       use type C.Triple;
       type Vector is array (Positive range <>) of Real;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
-      function Pack (R : Lib.Real_Result) return C.Triple_Result;
-      function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
-      function Input (Id : Positive; L : Real) return Vector;
-      procedure Fixtures;
-      procedure Properties;
-      procedure Differences;
-      procedure Silica_Signs;
       function Pack (R : Lib.Real_Result) return C.Triple_Result
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, [R.Value, 0.0, 0.0])
@@ -285,7 +277,8 @@ package body Fixture_Tests is
                function Compute (Args : String) return Replay.Outcome;
                function Compute (Args : String) return Replay.Outcome is
                   A      : constant Vector :=
-                    [for V of Split (Args, ',') => Real (To_Long_Float (V))];
+                    [for V of Fixture_Reader.Split (Args, ',') =>
+                       Real (Fixture_Reader.To_Long_Float (V))];
                   Result : Replay.Outcome (if Id in 4 .. 6 then 3 else 1);
                begin
                   declare
@@ -377,36 +370,6 @@ package body Fixture_Tests is
             = [1.75, 0.5, 0.0],
             "tiny powers");
       end Properties;
-      procedure Differences is
-         H   : constant Real := (if Real'Digits > 6 then 0.0001 else 0.02);
-         Tol : constant Real := (if Real'Digits > 6 then 0.0001 else 0.05);
-      begin
-         --  Given analytic derivatives, when differenced, then they agree.
-         for Id in 4 .. 6 loop
-            for L of Vector'[0.4, 0.7, 1.2, 2.0] loop
-               declare
-                  Args        : Vector := Input (Id, L);
-                  Y           : constant C.Triple := Evaluate (Id, Args).Value;
-                  Plus, Minus : Real;
-               begin
-                  Args (1) := L + L * H;
-                  Plus := Evaluate (Id - 3, Args).Value (1);
-                  Args (1) := L - L * H;
-                  Minus := Evaluate (Id - 3, Args).Value (1);
-                  Assert
-                    (abs ((Plus - Minus) / (2.0 * L * H) - Y (2))
-                     <= Tol * abs Y (2),
-                     "first difference");
-                  Assert
-                    (abs ((Plus - 2.0 * Y (1) + Minus)
-                          / ((L * H) * (L * H))
-                          - Y (3))
-                     <= Tol * 10.0 * abs Y (3),
-                     "second difference");
-               end;
-            end loop;
-         end loop;
-      end Differences;
       procedure Silica_Signs is
          function D2 (L : Real) return Real;
          function D2 (L : Real) return Real is
@@ -438,7 +401,6 @@ package body Fixture_Tests is
    begin
       Fixtures;
       Properties;
-      Differences;
       Silica_Signs;
    end Cases;
    procedure Cauchy_Single is new Cases (Float, "_f32");

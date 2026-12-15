@@ -20,7 +20,6 @@ is
       when Constraint_Error =>
          return Check.Fail;
    end Group_Index;
-   function Dispersion (Lambda, D2n : Real; Gvd : Boolean) return Real_Result;
    function Dispersion (Lambda, D2n : Real; Gvd : Boolean) return Real_Result
    is
    begin

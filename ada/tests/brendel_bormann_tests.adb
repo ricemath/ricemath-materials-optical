@@ -25,8 +25,6 @@ package body Brendel_Bormann_Tests is
    function Hyp (X, Y : Long_Float) return Long_Float
    is (Ada.Numerics.Long_Elementary_Functions.Sqrt (X * X + Y * Y));
 
-   function Items (Text : String) return Field_Vectors.Vector;
-
    function Field (Row : Field_Vectors.Vector; Index : Positive) return String
    is (Row.Element (Index));
 
@@ -39,7 +37,6 @@ package body Brendel_Bormann_Tests is
    package Cases is
       procedure Replay_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Invalid_Layout (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Passive_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Narrow_Gaussian (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Validation_First (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -60,18 +57,13 @@ package body Brendel_Bormann_Tests is
           and then R.Kind = Lib.Invalid_Input
           and then R.Failure.Name = Name);
 
-      function Layout
-        (Text : String; Count : out Natural) return BB.Oscillator_Array;
-      function Layout
-        (Text : String; Count : out Natural) return BB.Oscillator_Array
-      is
+      function Layout (Text : String) return BB.Oscillator_Array is
          A     : constant Field_Vectors.Vector := Items (Text);
          Start : constant Positive :=
            (if Natural (A.Length) = 9 then 6 else 5);
          N     : constant Natural := (Natural (A.Length) - Start + 1) / 4;
          Osc   : BB.Oscillator_Array (1 .. N);
       begin
-         Count := N;
          for J in 1 .. N loop
             for K in 1 .. 4 loop
                Osc (J) (K) :=
@@ -84,8 +76,7 @@ package body Brendel_Bormann_Tests is
       function Compute (Args : String) return Replay.Outcome;
       function Compute (Args : String) return Replay.Outcome is
          A      : constant Field_Vectors.Vector := Items (Args);
-         N      : Natural;
-         Osc    : constant BB.Oscillator_Array := Layout (Args, N);
+         Osc    : constant BB.Oscillator_Array := Layout (Args);
          R      : constant Lib.Complex_Result :=
            BB.Evaluate
              (Real (To_Long_Float (A (1))),
@@ -97,6 +88,7 @@ package body Brendel_Bormann_Tests is
       begin
          if R.Is_Ok then
             Result.Y := [Long_Float (R.Value.Re), Long_Float (R.Value.Im)];
+            Assert (R.Value.Im >= 0.0, "passive");
          else
             Result.Error :=
               Ada.Strings.Unbounded.To_Unbounded_String
@@ -130,24 +122,6 @@ package body Brendel_Bormann_Tests is
            (BB.Evaluate (1.0, 2.0, 0.0, 0.0, [[0.7, 2.0, 0.1, 0.3]]).Is_Ok,
             "valid oscillator");
       end Invalid_Layout;
-
-      procedure Passive_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-      begin
-         for R of Read (File).Rows loop
-            if Field (R, 1) = "brendel_bormann" and then Field (R, 3) = "-"
-            then
-               declare
-                  Res : constant Replay.Outcome := Compute (Field (R, 2));
-               begin
-                  Assert
-                    (Ada.Strings.Unbounded.Length (Res.Error) = 0
-                     and then Res.Y (2) >= 0.0,
-                     "passive");
-               end;
-            end if;
-         end loop;
-      end Passive_Rows;
 
       procedure Drude_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
@@ -301,8 +275,6 @@ package body Brendel_Bormann_Tests is
       Register_Routine (T, Double.Replay_Rows'Access, "BB replay f64");
       Register_Routine (T, Single.Invalid_Layout'Access, "BB layout f32");
       Register_Routine (T, Double.Invalid_Layout'Access, "BB layout f64");
-      Register_Routine (T, Single.Passive_Rows'Access, "BB passive f32");
-      Register_Routine (T, Double.Passive_Rows'Access, "BB passive f64");
       Register_Routine (T, Single.Drude_Limit'Access, "BB drude f32");
       Register_Routine (T, Double.Drude_Limit'Access, "BB drude f64");
       Register_Routine (T, Single.Narrow_Gaussian'Access, "BB narrow f32");

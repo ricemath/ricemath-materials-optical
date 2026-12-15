@@ -8,12 +8,6 @@ is
    package Math renames Check.Math;
    Pole_64  : constant Long_Float := 0.028;
    Power_64 : constant Long_Float := 3.5;
-   function Positive_Index (N : Real) return Real_Result;
-   function Failure (R : Real_Result) return Triple_Result;
-   function Finish (N, Dn, D2n : Real) return Triple_Result;
-   function Differentiate
-     (N : Real_Result; Lambda : Real; Terms : Term_Array) return Triple_Result;
-
    function Positive_Index (N : Real) return Real_Result
    is (if not Math.Is_Finite (N)
        then Check.Fail
