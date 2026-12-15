@@ -20,3 +20,5 @@ Choose `absorption_coefficient` for fixed products and division over spectra, an
 | `interpolate_nk`, `parse_formula`, `parse_tabulated`, `material`, `find` | Parsing, lookup or search, with early stopping for interpolation, rather than arithmetic lanes. |
 
 The restarted gate has passed formatting, clippy, fixture hashes, specs, user pages and language lint checks; waiting for the full language test matrix.
+Full gate: Rust workspace tests, no_std host tests, rustdoc, report comparison and microcontroller build passed; Go and remaining binding checks are next. No production fixture changed.
+The gate stopped at Go staticcheck: the shared cache is read-only and reports stale paths from an older checkout. Retrying with fresh workspace-local XDG, Go build and golangci-lint caches; no gate check is changed.
