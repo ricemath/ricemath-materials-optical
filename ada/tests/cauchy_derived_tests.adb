@@ -54,6 +54,11 @@ package body Cauchy_Derived_Tests is
       function Pack (R : Lib.Real_Result) return C.Triple_Result;
       function Evaluate (Id : Positive; A : Vector) return C.Triple_Result;
       procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive);
+      procedure Fixtures;
+      procedure Properties;
+      procedure Rules;
+      procedure Differences;
+      procedure Silica_Signs;
       function Pack (R : Lib.Real_Result) return C.Triple_Result is
       begin
          if R.Is_Ok then
@@ -69,32 +74,25 @@ package body Cauchy_Derived_Tests is
                Terms (I) := [A (2 * I + 1), A (2 * I + 2)];
             end loop;
          end if;
-         return (case Id is
-            when 1      =>
-               Pack (C.Cauchy (A (1), A (2), Terms)),
-            when 2      =>
-               Pack (C.Conrady (A (1), A (2), A (3), A (4))),
-            when 3      =>
-               Pack (C.Herzberger (A (1), C.Six (A (2 .. 7)))),
-            when 4      =>
-               C.Cauchy_Derivatives (A (1), A (2), Terms),
-            when 5      =>
-               C.Conrady_Derivatives (A (1), A (2), A (3), A (4)),
-            when 6      =>
-               C.Herzberger_Derivatives (A (1), C.Six (A (2 .. 7))),
-            when 7      =>
-               Pack (D.Group_Index (A (1), A (2), A (3))),
-            when 8      =>
-               Pack (D.Group_Velocity_Dispersion (A (1), A (2))),
-            when 9      =>
-               Pack (D.Dispersion_Parameter (A (1), A (2))),
-            when others =>
-               Pack (D.Abbe_Number (A (1), A (2), A (3))));
+         return
+           (case Id is
+              when 1      => Pack (C.Cauchy (A (1), A (2), Terms)),
+              when 2      => Pack (C.Conrady (A (1), A (2), A (3), A (4))),
+              when 3      => Pack (C.Herzberger (A (1), C.Six (A (2 .. 7)))),
+              when 4      => C.Cauchy_Derivatives (A (1), A (2), Terms),
+              when 5      =>
+                C.Conrady_Derivatives (A (1), A (2), A (3), A (4)),
+              when 6      =>
+                C.Herzberger_Derivatives (A (1), C.Six (A (2 .. 7))),
+              when 7      => Pack (D.Group_Index (A (1), A (2), A (3))),
+              when 8      => Pack (D.Group_Velocity_Dispersion (A (1), A (2))),
+              when 9      => Pack (D.Dispersion_Parameter (A (1), A (2))),
+              when others => Pack (D.Abbe_Number (A (1), A (2), A (3))));
       end Evaluate;
       procedure Check_Row (Row : Field_Vectors.Vector; Id : Positive) is
          Args : constant Field_Vectors.Vector := Split (Row (2), ',');
-         A : constant Vector :=
-           [for Item of Args => Real (To_Long_Float (Item))];
+         A    : constant Vector :=
+           [for Item of Args => Real (Fixture_Reader.To_Long_Float (Item))];
       begin
          declare
             R   : constant C.Triple_Result := Evaluate (Id, A);
@@ -319,11 +317,11 @@ package body Cauchy_Derived_Tests is
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
       begin
-      Fixtures;
-      Properties;
-      Rules;
-      Differences;
-      Silica_Signs;
+         Fixtures;
+         Properties;
+         Rules;
+         Differences;
+         Silica_Signs;
       end Run;
    end Cases;
    package Single is new Cases (Float, "_f32");

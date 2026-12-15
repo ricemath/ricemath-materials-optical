@@ -15,7 +15,9 @@ is
       Rows    : Row_Vectors.Vector;
    end record;
    Fixture_Error : exception;
-   function Split (Line : String; Separator : Character := ASCII.HT) return Field_Vectors.Vector;
+   function Split
+     (Line : String; Separator : Character := ASCII.HT)
+      return Field_Vectors.Vector;
    function Parse (Lines : Field_Vectors.Vector) return Table;
    function Read (Path : String) return Table;
    function Column (T : Table; Name : String) return Natural;
