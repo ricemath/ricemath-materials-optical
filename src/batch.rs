@@ -1,5 +1,5 @@
 //! Scalar batch conversions; constants and input rules follow `spec/optical.yaml`.
-use crate::{Error, Float};
+use crate::{Error, Float, absorption_coefficient, photon_energy_ev};
 use core::fmt;
 mod kernel;
 
@@ -62,12 +62,11 @@ pub fn absorption_coefficient_batch<T: Float>(
 ) -> Result<(), BatchError> {
     length("lambda", k.len(), lambda.len())?;
     length("out", k.len(), out.len())?;
-    kernel::run(
-        k.iter()
-            .zip(lambda)
-            .map(|(&k, &l)| crate::absorption_coefficient(k, l)),
-        out,
-    );
+    let lanes = k
+        .iter()
+        .zip(lambda)
+        .map(|(&k, &l)| absorption_coefficient(k, l));
+    kernel::run(lanes, out);
     Ok(())
 }
 
@@ -91,7 +90,7 @@ pub fn photon_energy_ev_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     length("out", lambda_um.len(), out.len())?;
-    kernel::run(lambda_um.iter().map(|&l| crate::photon_energy_ev(l)), out);
+    kernel::run(lambda_um.iter().map(|&l| photon_energy_ev(l)), out);
     Ok(())
 }
 

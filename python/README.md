@@ -1971,9 +1971,7 @@ The [validation report](https://github.com/ricemath/ricemath-materials-optical/b
 These checks compare the code with the formulas. They do not show the experimental accuracy of a material fit.
 
 The batch functions are in the Rust library only.
-
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
-
 ## Release notes
 
 Newest first. The [full list](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md) is in CHANGELOG.md.

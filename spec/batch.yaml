@@ -16,12 +16,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Replay the scalar fixture oracle through batch lanes for both types; exact scalar bit and error equality for 0, 1, 63, 64, 65 and 200 lanes"
     test: tests/batch.rs
   - route: X
-    what: "Replay the existing independent numpy and scipy reference columns through batch lanes"
     test: tests/batch.rs
   - route: P
-    what: "Bit equality with scalar calls, isolated exceptional lanes, typed lengths and unchanged output on length failure"
     test: tests/batch.rs
 types: [f32, f64]

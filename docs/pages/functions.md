@@ -542,7 +542,6 @@ These functions give numbers that describe how the index changes with the colour
 
 **In plain words:** Tells you which implementation runs the batch functions.
 
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

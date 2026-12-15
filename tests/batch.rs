@@ -50,12 +50,6 @@ fn fixtures<T: Bits>() {
         assert!(counts.0 > 0 && counts.1 > 0 && counts.2 > 0);
     }
 }
-// Given fixture rows, when either float type runs, then scalar bits/errors and O/X agree.
-#[test]
-fn fixture_lanes_match_scalar_bits_and_oracles() {
-    fixtures::<f64>();
-    fixtures::<f32>();
-}
 fn isolated<T: Bits>() {
     for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
         for lane in [0, 63, 64, 65, 199] {
@@ -75,12 +69,6 @@ fn isolated<T: Bits>() {
         }
     }
 }
-// Given one bad lane, when run, then its scalar error does not affect its neighbors.
-#[test]
-fn exceptional_lane_is_isolated() {
-    isolated::<f64>();
-    isolated::<f32>();
-}
 fn lengths<T: Float>() {
     for count in [0, 1, 63, 64, 65, 200] {
         let input = vec![T::ONE; count];
@@ -96,28 +84,31 @@ fn lengths<T: Float>() {
                 })
             };
             let mut out = vec![Ok(-T::ONE); count];
-            let saved = out.clone();
             assert_eq!(
                 absorption_coefficient_batch(&input, &vec![T::ONE; actual], &mut out),
                 expected("lambda")
             );
-            assert_eq!(out, saved);
+            assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
             let mut out = vec![Ok(-T::ONE); actual];
-            let saved = out.clone();
             assert_eq!(
                 absorption_coefficient_batch(&input, &input, &mut out),
                 expected("out")
             );
-            assert_eq!(out, saved);
+            assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
             assert_eq!(photon_energy_ev_batch(&input, &mut out), expected("out"));
-            assert_eq!(out, saved);
+            assert!(out.iter().all(|x| *x == Ok(-T::ONE)));
         }
     }
     assert_eq!(batch_kernel(), "scalar");
 }
-// Given each mismatched slice, when run, then the typed error leaves the output untouched.
+// Given fixtures, bad lanes, and mismatched lengths, when batched, then scalar bits/errors
+// agree for both types, exceptional lanes stay isolated, and shape errors write nothing.
 #[test]
-fn length_errors_write_nothing() {
+fn batch_contract() {
+    fixtures::<f64>();
+    fixtures::<f32>();
+    isolated::<f64>();
+    isolated::<f32>();
     lengths::<f64>();
     lengths::<f32>();
 }
