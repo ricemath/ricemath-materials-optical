@@ -87,28 +87,19 @@ package body Ricemath_Materials_Optical.Loader is
          then Reason ("missing matching item")
          else Reason ("missing DATA"));
    end Item;
-   function Key
-     (Text        : String;
-      Name        : String;
-      S           : out Text_Span;
-      Column_Zero : Boolean := False) return Fault;
-   function Key
-     (Text        : String;
-      Name        : String;
-      S           : out Text_Span;
-      Column_Zero : Boolean := False) return Fault
+   function Key (Text : String; Name : String; S : out Text_Span) return Fault;
+   function Key (Text : String; Name : String; S : out Text_Span) return Fault
    is
       P : Positive := Text'First;
    begin
       while P <= Text'Last loop
          Line (Text, P, S);
          declare
-            T : constant String :=
-              (if Column_Zero
-               then Text (S.First .. S.Last)
-               else Trim (Text (S.First .. S.Last)));
+            T : constant String := Trim (Text (S.First .. S.Last));
          begin
-            if Starts (T, Name) then
+            if Starts (T, Name)
+              and then (Name /= "REFERENCES:" or else T'First = S.First)
+            then
                S := (T'First + Name'Length, T'Last);
                return Ok;
             end if;
@@ -173,7 +164,7 @@ package body Ricemath_Materials_Optical.Loader is
    function References (Text : String) return Text_Span is
       S : Text_Span;
    begin
-      if Key (Text, "REFERENCES:", S, True) /= Ok then
+      if Key (Text, "REFERENCES:", S) /= Ok then
          return (1, 0);
       end if;
       declare
