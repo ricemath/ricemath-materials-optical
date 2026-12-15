@@ -13,8 +13,7 @@ is
       Count        : Natural;
       References   : Text_Span;
    end record;
-   --  References are bounds in the original input, not allocated text.
-   --  Slice Text(References.First .. References.Last) while Text is alive.
+   --  References are bounds to slice from the original Text while it lives.
    package Formula_Results is new Results (Formula_Entry);
    subtype Formula_Result is Formula_Results.Result;
    package Count_Results is new Results (Natural);

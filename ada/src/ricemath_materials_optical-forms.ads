@@ -8,9 +8,8 @@ is
    type Triple is array (1 .. 3) of Real;
    package Triple_Results is new Results (Triple);
    subtype Triple_Result is Triple_Results.Result;
-   --  All functions check lambda positive then coefficients finite.
-   --  Invalid_Input names the first bad input. No_Value means a pole,
-   --  a nonpositive index/square, or a nonfinite result.
+   --  Invalid_Input: lambda positive, then coefficients finite.
+   --  No_Value: pole, nonpositive index/square, or nonfinite result.
    function Gas (Lambda, A : Real; Terms : Term_Array) return Real_Result;
    --  n=1+a+sum(b/(c-lambda^-2)); coefficient wavelength units.
    function Retro (Lambda : Real; C : Four) return Real_Result;
@@ -25,6 +24,6 @@ is
    --  Differentiate r, then s=(1+2r)/(1-r), then sqrt(s).
    function Exotic_Derivatives (Lambda : Real; C : Six) return Triple_Result;
    --  Differentiate s=n^2, then n'=s'/(2n), n''=(s''-2n'^2)/(2n).
-   --  Derivative units: index, inverse wavelength, inverse wavelength squared.
-   --  Base errors apply first; nonfinite derivatives give No_Value.
+   --  Units: index, 1/wavelength, 1/wavelength^2. Base errors apply first.
+   --  Nonfinite derivatives give No_Value.
 end Ricemath_Materials_Optical.Forms;

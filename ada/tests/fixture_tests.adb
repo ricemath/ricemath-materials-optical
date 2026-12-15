@@ -355,6 +355,7 @@ package body Fixture_Tests is
       procedure Properties is
          Previous     : C.Triple := [others => Real'Last];
          B, Want, Got : Real;
+         Huge         : constant Real := Real'Last * 0.75;
       begin
          --  Given constant models, when evaluated, then return the constant.
          for L of Vector'[0.001, 0.5, 1.0, 7.0] loop
@@ -384,11 +385,6 @@ package body Fixture_Tests is
             Got := D.Dispersion_Parameter (L, -0.04).Value;
             Close (Got, Want);
          end loop;
-      end Properties;
-      procedure Forms_Properties;
-      procedure Forms_Properties is
-         Huge : constant Real := Real'Last * 0.75;
-      begin
          --  Given constants, when evaluated, then identities hold.
          for Lam of Vector'[0.25, 0.5, 2.0, 8.0] loop
             for A of Vector'[-0.5, 0.0, 0.25, 2.0] loop
@@ -412,7 +408,7 @@ package body Fixture_Tests is
            (not F.Exotic_Derivatives (1.0, [1.0, 0.0, 0.0, Huge, 1.0, 1.0])
                   .Is_Ok,
             "derivative overflow");
-      end Forms_Properties;
+      end Properties;
       function Error_Text (E : Lib.Error) return String
       is (if E.Kind = Lib.Invalid_Input
           then "InvalidInput:" & E.Name
@@ -504,8 +500,8 @@ package body Fixture_Tests is
             end;
          end if;
       end Table_Row;
-      procedure Loader_Grammar;
-      procedure Loader_Grammar is
+      procedure Loader;
+      procedure Loader is
          Text   : constant String :=
            Unescape
              ("REFERENCES: ""test""\nREFERENCES: ignored\nDATA:  \n"
@@ -518,7 +514,19 @@ package body Fixture_Tests is
          R      : constant L.Formula_Result := L.Parse_Formula (Text);
          Output : L.Table_Array (1 .. 3) := [others => [others => 9.0]];
          Count  : constant L.Count_Result := L.Parse_Tabulated (Text, Output);
+         Seen   : Natural := 0;
       begin
+         for V of Read ("tests/fixtures/exact.tsv").Rows loop
+            if V (1) in "parse_formula" | "parse_tabulated" then
+               Seen := Seen + 1;
+               if V (1) = "parse_formula" then
+                  Formula_Row (Unescape (V (2)), V);
+               else
+                  Table_Row (Unescape (V (2)), V);
+               end if;
+            end if;
+         end loop;
+         Assert (Seen = 40, "all loader rows in both precisions");
          Assert
            (R.Is_Ok
             and then R.Value.Formula = 5
@@ -547,22 +555,6 @@ package body Fixture_Tests is
               .Name
             = "text",
             "text before capacity");
-      end Loader_Grammar;
-      procedure Loader;
-      procedure Loader is
-         Seen : Natural := 0;
-      begin
-         for V of Read ("tests/fixtures/exact.tsv").Rows loop
-            if V (1) in "parse_formula" | "parse_tabulated" then
-               Seen := Seen + 1;
-               if V (1) = "parse_formula" then
-                  Formula_Row (Unescape (V (2)), V);
-               else
-                  Table_Row (Unescape (V (2)), V);
-               end if;
-            end if;
-         end loop;
-         Assert (Seen = 40, "all loader rows in both precisions");
       end Loader;
       procedure Silica_Signs;
       procedure Silica_Signs is
@@ -597,9 +589,7 @@ package body Fixture_Tests is
       begin
          Fixtures;
          Properties;
-         Forms_Properties;
          Loader;
-         Loader_Grammar;
          Silica_Signs;
          Close (Math.Sqrt (4.0), 2.0);
          Close (Math.Sqrt (2.25), 1.5);
@@ -632,12 +622,8 @@ package body Fixture_Tests is
       Register_Routine (T, Row_Counts'Access, "Fixture counts match Go");
       Register_Routine (T, Reader_Fields'Access, "Fields and errors");
       Register_Routine (T, Replay_Rules'Access, "Rust replay rules");
-      Register_Routine
-        (T, Single.Run'Access, "Given Float when replayed then bounds pass");
-      Register_Routine
-        (T,
-         Double.Run'Access,
-         "Given Long_Float when replayed then bounds pass");
+      Register_Routine (T, Single.Run'Access, "Float helper tolerance");
+      Register_Routine (T, Double.Run'Access, "Long_Float helper tolerance");
    end Register_Tests;
    overriding
    function Name (T : Test) return AUnit.Message_String
