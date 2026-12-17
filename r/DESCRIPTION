@@ -1,0 +1,13 @@
+Package: ricemathmaterialsoptical
+Type: Package
+Title: Optical Constants of Materials
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cph", "cre"), email = "noreply@ricemath.com")
+Description: Refractive index and permittivity of optical materials from dispersion
+    formulas and oscillator models. The package calls the C library of
+    ricemath-materials-optical.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
