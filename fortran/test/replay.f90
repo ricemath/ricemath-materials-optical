@@ -20,6 +20,11 @@ program replay
     call file_replay("../tests/data/" // trim(DERIVED(i)) // "_f32.tsv", .true.)
   end do
   print "(a,i0,a,i0)", "replay: rows=", seen, " failures=", failures
+  if (.not. all(hit)) then
+    print *, "functions not called (f64, f32):", pack([(i, i = 1, FUNCTIONS)], .not. hit(:, 1)), &
+      ";", pack([(i, i = 1, FUNCTIONS)], .not. hit(:, 2))
+    error stop "replay did not call every function"
+  end if
   if (failures > 0 .or. seen == 0) error stop "replay failed"
 
 contains
