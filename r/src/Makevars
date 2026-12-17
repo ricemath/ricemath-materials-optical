@@ -1,0 +1,6 @@
+# The C library of capi/ is built first (cargo build --release -p ricemath-materials-optical-capi).
+# RICEMATH_CAPI_INCLUDE and RICEMATH_CAPI_LIB name its header folder and its library folder.
+RICEMATH_CAPI_INCLUDE ?= ../../capi/include
+RICEMATH_CAPI_LIB ?= ../../target/release
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
+PKG_LIBS = $(RICEMATH_CAPI_LIB)/libricemath_materials_optical_capi.a -ldl -lpthread -lm
