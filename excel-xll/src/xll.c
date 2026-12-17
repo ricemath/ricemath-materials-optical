@@ -1,7 +1,7 @@
 /* Excel XLL over the static library of capi/: registration, error mapping and the UDFs. */
 #include <stdint.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): the sub-headers below need windows.h first
+#include <windows.h>
 #include <libloaderapi.h>
 #include <minwindef.h>
 #include "ricemath_materialsoptical.h"
@@ -163,9 +163,8 @@ static int32_t load_text(XLOPER12 *arg, Bytes *text) {
   free_oper(&res);
   return err;
 }
-/* The untyped pointer lets the caller view the flat cells as rows without a cast. */
-// cppcheck-suppress constParameterPointer ; the writable void pointer avoids a const array cast
-static void *cells_ptr(Cells *cells) { return cells->v; }
+/* The untyped pointer lets the caller view the flat cells as read-only rows without a cast. */
+static const void *cells_ptr(const Cells *cells) { return cells->v; }
 static int is_byte(double x) { return x >= 0.0 && x <= 255.0 && (double)(uint8_t)x == x; }
 /* A whole number from 0 to 1e6 as a size; else #NUM!. */
 static int32_t to_count(double x, size_t *n) {
@@ -210,7 +209,7 @@ static size_t table_values(const double *flat, size_t written, double *v) {
   for (i = 0U; i < count * 3U; i++) { v[i + 1U] = flat[i]; }
   return count * 3U + 1U;
 }
-#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) }
 #include "udf_list.h"
 #undef XLL_UDF
 static const UdfRow k_rows[] = {
