@@ -16,5 +16,5 @@ program quickstart
   print "(a,f7.5)", "fused silica index at 0.5876 um: ", n
 
   code = rm_materialsoptical_photon_energy_ev(-1.0_c_double, n, detail)
-  if (code /= RM_OK) print "(a)", rm_error_text(code, detail)
+  if (code /= RM_OK) print "(2a)", "invalid input in ", rm_chars(detail%field)
 end program quickstart
