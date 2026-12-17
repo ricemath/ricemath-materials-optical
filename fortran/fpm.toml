@@ -1,0 +1,31 @@
+name = "ricemath_materialsoptical"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding of ricemath materials optical: refractive index and permittivity models"
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+link = ["ricemath_materials_optical_capi", "dl", "pthread", "m"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[test]]
+name = "rejects"
+source-dir = "test"
+main = "rejects.f90"
+
+[[example]]
+name = "quickstart"
+source-dir = "example"
+main = "quickstart.f90"
