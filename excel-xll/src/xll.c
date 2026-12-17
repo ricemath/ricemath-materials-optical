@@ -15,6 +15,7 @@
 #define FIXED_OPERS 10U
 #define ERR(c) (g_out.xltype = xltypeErr, g_out.val.err = (c), &g_out)
 typedef int (*Excel12Fn)(int, int, XLOPER12 **, XLOPER12 *);
+typedef XLOPER12 *UdfResult;
 typedef struct { double v[MAX_CELLS]; size_t n; } Cells;
 typedef struct { XCHAR s[TEXT_CHARS + 1U]; } Text;
 typedef struct { uint8_t b[TEXT_MAX]; size_t n; } Bytes;
@@ -86,7 +87,7 @@ static _Thread_local Text g_info;
 #define XLL_BODY_MAT(F) double v[MAX_CELLS] = {0.0}; OptMat m = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0}; size_t idx = 0U; const int32_t err = to_count(a, &idx); const int32_t rc = err == 0 ? F(idx, &m, NULL) : 0; return finish(err, rc, v, err == 0 && rc == RM_MATERIALSOPTICAL_OK ? material_values(&m, v) : 1U);
 #define XLL_PARAMS_RI XLL_PARAMS_D2
 #define XLL_BODY_RI(F) Out o = {{0.0, 0.0, 0.0}}; OptMat m = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0}; size_t idx = 0U; int32_t err = to_count(a, &idx); int32_t rc = err == 0 ? rm_materialsoptical_material(idx, &m, NULL) : 0; err = err == 0 && rc == RM_MATERIALSOPTICAL_OK && m.present == 0 ? xlerrNum : err; rc = err == 0 && rc == RM_MATERIALSOPTICAL_OK ? F(&m.value, b, o.v, NULL) : rc; return finish(err, rc, o.v, 1U);
-#define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT UdfResult xll_##name(XLL_PARAMS_##shape);
 #include "udf_list.h"
 #undef XLL_UDF
 XLL_EXPORT int xlAutoOpen(void);
@@ -206,7 +207,7 @@ static size_t table_values(const double *flat, size_t written, double *v) {
   for (i = 0U; i < count * 3U; i++) { v[i + 1U] = flat[i]; }
   return count * 3U + 1U;
 }
-#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) }
+#define XLL_UDF(shape, name, id, types, args, help, ah) UdfResult xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) }
 #include "udf_list.h"
 #undef XLL_UDF
 static const UdfRow k_rows[] = {
