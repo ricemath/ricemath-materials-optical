@@ -4,7 +4,7 @@ generic
    type Real is digits <>;
    --  Floating constants must round to the selected Real type.
 package Ricemath_Materials_Optical with SPARK_Mode => Off is
-   Version       : constant String := "0.1.2";
+   Version       : constant String := "0.1.1";
    subtype Error_Kind is Ricemath_Materials_Optical_Errors.Error_Kind;
    subtype Error is Ricemath_Materials_Optical_Errors.Error;
    Invalid_Input : constant Error_Kind :=
