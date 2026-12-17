@@ -1,4 +1,9 @@
-/* Document check: the example lines of docs/excel-xll.md equal the output of the exported UDFs, and the document names every registered id. Included by harness.c. */
+/* Document check: the example lines of docs/excel-xll.md equal the output of the exported UDFs, and the document names every registered id. A part of the harness. */
+#include <stdio.h>
+#include <string.h>
+#include <minwindef.h>
+#include "xll_abi.h"
+#include "harness.h"
 #define DOC_PATH "docs/excel-xll.md"
 #define DOC_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOC_MAX 131072U
@@ -61,7 +66,7 @@ static void doc_compare(char (*want)[DOC_LINE], size_t count) {
   if (equal && strncmp(p, "```", 3U) != 0) { (void)printf("DOC has more example lines than the harness\n"); equal = 0; }
   check("document example equals the XLL output", equal);
 }
-static void doc_check(HMODULE dll) {
+void doc_check(HMODULE dll) {
   char want[DOC_LINES][DOC_LINE];
   size_t count;
   size_t j;

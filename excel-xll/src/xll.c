@@ -1,7 +1,6 @@
 /* Excel XLL over the static library of capi/: registration, error mapping and the UDFs. */
 #include <stdint.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): the sub-headers below need windows.h first
 #include <libloaderapi.h>
 #include <minwindef.h>
 #include "ricemath_materialsoptical.h"
@@ -16,6 +15,7 @@
 #define FIXED_OPERS 10U
 #define ERR(c) (g_out.xltype = xltypeErr, g_out.val.err = (c), &g_out)
 typedef int (*Excel12Fn)(int, int, XLOPER12 **, XLOPER12 *);
+typedef XLOPER12 *UdfResult;
 typedef struct { double v[MAX_CELLS]; size_t n; } Cells;
 typedef struct { XCHAR s[TEXT_CHARS + 1U]; } Text;
 typedef struct { uint8_t b[TEXT_MAX]; size_t n; } Bytes;
@@ -31,8 +31,8 @@ static _Thread_local XLOPER12 g_cells[MAX_CELLS];
 static _Thread_local Text g_info;
 /* Shapes: the parameter list and the body of each UDF; the body calls the C export F directly. */
 #define XLL_RUN(F, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; const int32_t rc = F(__VA_ARGS__, OUT, NULL); return finish(0, rc, o.v, N);
-#define XLL_SLICE(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; const int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = cells_ptr(&cells); const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, cells.n / (W), OUT, NULL) : 0; return finish(err, rc, o.v, N);
-#define XLL_FIXED(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = cells_ptr(&cells); err = err == 0 && cells.n != (W) ? xlerrNum : err; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, OUT, NULL) : 0; return finish(err, rc, o.v, N);
+#define XLL_SLICE(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; const int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = (const double(*)[W])cells.v; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, cells.n / (W), OUT, NULL) : 0; return finish(err, rc, o.v, N);
+#define XLL_FIXED(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = (const double(*)[W])cells.v; err = err == 0 && cells.n != (W) ? xlerrNum : err; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, OUT, NULL) : 0; return finish(err, rc, o.v, N);
 #define XLL_PARAMS_D1 double a
 #define XLL_BODY_D1(F) XLL_RUN(F, 1U, o.v, a)
 #define XLL_PARAMS_D2 double a, double b
@@ -87,7 +87,7 @@ static _Thread_local Text g_info;
 #define XLL_BODY_MAT(F) double v[MAX_CELLS] = {0.0}; OptMat m = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0}; size_t idx = 0U; const int32_t err = to_count(a, &idx); const int32_t rc = err == 0 ? F(idx, &m, NULL) : 0; return finish(err, rc, v, err == 0 && rc == RM_MATERIALSOPTICAL_OK ? material_values(&m, v) : 1U);
 #define XLL_PARAMS_RI XLL_PARAMS_D2
 #define XLL_BODY_RI(F) Out o = {{0.0, 0.0, 0.0}}; OptMat m = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0}; size_t idx = 0U; int32_t err = to_count(a, &idx); int32_t rc = err == 0 ? rm_materialsoptical_material(idx, &m, NULL) : 0; err = err == 0 && rc == RM_MATERIALSOPTICAL_OK && m.present == 0 ? xlerrNum : err; rc = err == 0 && rc == RM_MATERIALSOPTICAL_OK ? F(&m.value, b, o.v, NULL) : rc; return finish(err, rc, o.v, 1U);
-#define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT XLOPER12 *xll_##name(XLL_PARAMS_##shape);
+#define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT UdfResult xll_##name(XLL_PARAMS_##shape);
 #include "udf_list.h"
 #undef XLL_UDF
 XLL_EXPORT int xlAutoOpen(void);
@@ -163,9 +163,6 @@ static int32_t load_text(XLOPER12 *arg, Bytes *text) {
   free_oper(&res);
   return err;
 }
-/* The untyped pointer lets the caller view the flat cells as rows without a cast. */
-// cppcheck-suppress constParameterPointer ; the writable void pointer avoids a const array cast
-static void *cells_ptr(Cells *cells) { return cells->v; }
 static int is_byte(double x) { return x >= 0.0 && x <= 255.0 && (double)(uint8_t)x == x; }
 /* A whole number from 0 to 1e6 as a size; else #NUM!. */
 static int32_t to_count(double x, size_t *n) {
@@ -210,7 +207,7 @@ static size_t table_values(const double *flat, size_t written, double *v) {
   for (i = 0U; i < count * 3U; i++) { v[i + 1U] = flat[i]; }
   return count * 3U + 1U;
 }
-#define XLL_UDF(shape, name, id, types, args, help, ah) XLOPER12 *xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) } // NOLINT(bugprone-macro-parentheses): a function definition cannot be parenthesised
+#define XLL_UDF(shape, name, id, types, args, help, ah) UdfResult xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) }
 #include "udf_list.h"
 #undef XLL_UDF
 static const UdfRow k_rows[] = {

@@ -11,16 +11,15 @@
 #include <wchar.h>
 #include "ricemath_materialsoptical.h"
 #include "xll_abi.h"
-#define MAX_REG 64U
+#include "harness.h"
 #define FIXED_OPERS 10
-typedef struct { char proc[64], types[32], name[64]; } Reg;
 typedef XLOPER12 *(*FnOsc)(double, double, double, double, XLOPER12 *);
 typedef XLOPER12 *(*FnTerms)(double, double, XLOPER12 *);
 typedef XLOPER12 *(*FnC4)(double, double, double, double);
 typedef XLOPER12 *(*FnC6)(double, XLOPER12 *);
 __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result);
-static Reg g_reg[MAX_REG];
-static size_t g_reg_count;
+Reg g_reg[MAX_REG];
+size_t g_reg_count;
 static int g_failures;
 static XCHAR g_dll_name[16] = {10, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'x', 'l'};
 static void decode(const XLOPER12 *o, char *dst, size_t cap) {
@@ -44,7 +43,7 @@ int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result) {
   }
   return xlretFailed;
 }
-static void check(const char *what, int ok) {
+void check(const char *what, int ok) {
   (void)printf("%s: %s\n", ok ? "ok  " : "FAIL", what); g_failures += ok ? 0 : 1;
 }
 static XLOPER12 *multi(XLOPER12 *m, XLOPER12 *cells, const double *v, size_t n, int32_t cols) {
@@ -61,13 +60,16 @@ static int is_num_bits(const XLOPER12 *r, double want) {
   return r->xltype == xltypeNum && got == exp;
 }
 static int is_err(const XLOPER12 *r, int32_t code) { return r->xltype == xltypeErr && r->val.err == code; }
-static void load_fn(HMODULE dll, const char *name, void *dst) {
+void load_fn(HMODULE dll, const char *name, void *dst) {
   FARPROC p = GetProcAddress(dll, name);
   check(name, p != NULL);
   (void)memcpy(dst, (const void *)&p, sizeof p);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and registration state in one translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the document check shares the harness registration state in one translation unit.
+const Reg *find_reg(const char *proc) {
+  size_t j;
+  for (j = 0U; j < g_reg_count; j++) { if (strcmp(g_reg[j].proc, proc) == 0) { return &g_reg[j]; } }
+  return NULL;
+}
 static void check_registration(void) {
   static const char *const expect[][3] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, "MATOPTICAL." id, types},
