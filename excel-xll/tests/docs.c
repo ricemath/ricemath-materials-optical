@@ -1,9 +1,6 @@
 /* Document check: the example lines of docs/excel-xll.md equal the output of the exported UDFs, and the document names every registered id. A part of the harness. */
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
-#include <libloaderapi.h>
 #include <minwindef.h>
 #include "xll_abi.h"
 #include "harness.h"

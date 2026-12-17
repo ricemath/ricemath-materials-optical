@@ -2,7 +2,6 @@
 #ifndef RICEMATH_XLL_HARNESS_H
 #define RICEMATH_XLL_HARNESS_H
 #include <stddef.h>
-#include <windows.h>
 #include <minwindef.h>
 #define MAX_REG 64U
 typedef struct { char proc[64], types[32], name[64]; } Reg;
