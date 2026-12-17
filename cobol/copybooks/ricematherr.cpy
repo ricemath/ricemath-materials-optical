@@ -1,6 +1,6 @@
-      * Status codes and detail flags of ricemath_materialsoptical.h.
-      * A status is kind + 256 * (position + 1), or the kind alone.
-      * Use RM-ERROR-KIND (status / 256 remainder) with FUNCTION MOD.
+*> Status codes and detail flags of ricemath_materialsoptical.h.
+*> A status is kind + 256 * (position + 1), or the kind alone.
+*> Use RM-ERROR-KIND (status / 256 remainder) with FUNCTION MOD.
        78 RM-OK                  VALUE 0.
        78 RM-INVALID-INPUT       VALUE 1.
        78 RM-NO-VALUE            VALUE 2.
