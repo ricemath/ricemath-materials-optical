@@ -1,0 +1,639 @@
+# ricemath-materials-optical, for R
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates how light moves through glass, crystal, gas and metal. It answers one question: how much does a material bend, slow down and absorb light of a given colour? An optical engineer needs this answer to design a lens, a coating or a fibre. A materials scientist needs it to compare materials.
+
+This page is for the R package `ricemathmaterialsoptical`. It gives you 31 functions of the library. Each function takes numbers and gives back numbers.
+
+## Install
+
+You need R 4.0 or newer, a C compiler and the Rust toolchain. Build the C library once, then install the package from the folder `r` of the source:
+
+```sh
+cargo build --release -p ricemath-materials-optical-capi
+R CMD INSTALL r
+```
+
+If the C library is somewhere else, set `RICEMATH_CAPI_INCLUDE` to the folder of its header and `RICEMATH_CAPI_LIB` to the folder of its library before you run `R CMD INSTALL`.
+
+Then load it:
+
+```r
+library(ricemathmaterialsoptical)
+```
+
+## Quick start
+
+All wavelengths are in micrometres (um). The numbers below are test numbers, not a material fit.
+
+```r
+library(ricemathmaterialsoptical)
+terms <- rbind(c(1.25, 1.0))
+cat(sprintf("Sellmeier n=%.15g\n", sellmeier(2.0, 0.0, terms)))
+cat(sprintf("Conrady n=%.15g\n", conrady(2.0, 1.5, 0.25, 0.0)))
+eps <- drude(1.0, 1.0, 2.0, 1.0)
+cat(sprintf("Drude eps=%.15g + i %.15g\n", Re(eps), Im(eps)))
+cat(sprintf("Group index=%.15g\n", group_index(2.0, 1.5, -0.1)))
+tryCatch(photon_energy_ev(0.0), error = function(e) cat(conditionMessage(e), "\n"))
+```
+
+It prints:
+
+```text
+Sellmeier n=1.63299316185545
+Conrady n=1.625
+Drude eps=-1 + i 2
+Group index=1.7
+photon_energy_ev: invalid_input in lambda_um (must be finite and greater than 0)
+```
+
+## How to read an error
+
+A function that gets input it cannot use stops with an R error of class `ricemath_error`. R itself goes on, so you can catch the error with `tryCatch`. The message names the function, the kind of error and the input that is wrong. The error object also holds these parts:
+
+- `status`: the number from the C library.
+- `kind`: the name of the kind, such as `invalid_input`.
+- `field`: the name of the input that is wrong.
+- `reason`: a short text that says why.
+
+```r
+res <- tryCatch(photon_energy_ev(0.0), ricemath_error = function(e) e)
+res$kind
+res$field
+```
+
+## Words to know
+
+- **Refractive index:** A number that tells how much a material slows down light. Air is close to 1. Glass is about 1.5.
+- **Wavelength:** The length of one wave of light. It sets the colour. This library mostly uses micrometres (um).
+- **Complex number:** A number with two parts, a real part and an imaginary part. R gives it as a `complex` value.
+- **Relative permittivity:** A complex number that tells how a material answers an electric field.
+
+A list of pairs, for example `terms`, is a matrix with one row for each pair. A list of oscillators is a matrix with one row for each oscillator. A derivative function gives a named vector `n`, `dn`, `d2n`: the value, the first and the second derivative with respect to the wavelength. Materials are counted from 0.
+
+## Functions
+
+### sellmeier
+
+```r
+sellmeier(lambda, a, terms)
+```
+
+**In plain words:** Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: a constant offset, no unit. Any finite number.
+- `terms`: a list of `[b, c]` pairs. `b` is the strength (any finite number). `c` is the resonance, in the unit of the wavelength squared (finite, not negative).
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a `c` is negative; the wavelength equals the root of a `c`; or the sum has no real square root.
+
+### sellmeier2
+
+```r
+sellmeier2(lambda, a, terms)
+```
+
+**In plain words:** Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: a constant offset, no unit. Any finite number.
+- `terms`: a list of `[b, c]` pairs. Both numbers are finite. A negative `c` is allowed.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a term has a zero denominator; or the sum has no real square root.
+
+### cauchy
+
+```r
+cauchy(lambda, a, terms)
+```
+
+**In plain words:** Tells you the refractive index from a Cauchy power series. Use it for formula 5 of the database.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a list of `[coefficient, power]` pairs. Both are finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; or the index is not finite or not above 0.
+
+### conrady
+
+```r
+conrady(lambda, a, b, c)
+```
+
+**In plain words:** Tells you the refractive index from the three Conrady numbers of a glass.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`, `b`, `c`: the three Conrady numbers. Each is finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a number is not finite; or the index is not finite or not above 0.
+
+### herzberger
+
+```r
+herzberger(lambda, coefficients)
+```
+
+**In plain words:** Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the database.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: 6 coefficients. Each is finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; the denominator is 0; or the index is not finite or not above 0.
+
+### gas
+
+```r
+gas(lambda, a, terms)
+```
+
+**In plain words:** Tells you the refractive index of a gas at one wavelength. Use it for formula 6 of the database.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: a constant offset. Any finite number.
+- `terms`: a list of `[strength, resonance]` pairs. Both are finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a denominator is 0; or the index is not finite or not above 0.
+
+### retro
+
+```r
+retro(lambda, coefficients)
+```
+
+**In plain words:** Tells you the refractive index for formula 8 of the database. Use it when a material lists four numbers for that formula.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: 4 coefficients. Each is finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a denominator is 0; the right-hand side is 1 or more; or the result is not finite or not above 0.
+
+### exotic
+
+```r
+exotic(lambda, coefficients)
+```
+
+**In plain words:** Tells you the refractive index for formula 9 of the database. Use it when a material lists six numbers for that formula.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: 6 coefficients. Each is finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a denominator is 0; or the result is not finite or not above 0.
+
+### polynomial
+
+```r
+polynomial(lambda, a, terms)
+```
+
+**In plain words:** Tells you the refractive index when the material is given as a power series. Use it for formula 3 of the database.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: a constant offset. Any finite number.
+- `terms`: a list of `[coefficient, power]` pairs. Both are finite.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; or the sum is not above 0.
+
+### formula4
+
+```r
+formula4(lambda, coefficients)
+```
+
+**In plain words:** Tells you the refractive index for formula 4 of the database. Use it when a material lists 17 numbers for that formula.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: 17 coefficients. Each is finite. The 4th and the 8th are also not negative.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient breaks its rule; a term is at a pole; or the sum is not above 0.
+
+### evaluate
+
+```r
+evaluate(formula, coefficients, lambda)
+```
+
+**In plain words:** Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file.
+
+**Inputs:**
+
+- `formula`: the formula number, from 1 to 9.
+- `coefficients`: the list `C1`, `C2` and so on. At most 17 numbers. Missing numbers count as 0.
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** The formula number is not 1 to 9; there are more than 17 coefficients; or the chosen formula fails for its own reasons.
+
+### sellmeier_derivatives
+
+```r
+sellmeier_derivatives(lambda, a, terms)
+```
+
+**In plain words:** Tells you the refractive index and how fast it changes with the wavelength, in one call. Use it when you need the index and its slope, for example for the group index.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: a constant offset, no unit. Any finite number.
+- `terms`: a list of `[b, c]` pairs. `b` is finite. `c` is finite and not negative.
+
+**Result:** Three numbers: the index, its first derivative and its second derivative. The derivatives use the inverse of the wavelength unit.
+
+**It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a `c` is negative; the wavelength equals the root of a `c`; the sum has no real square root; or a derivative is not finite.
+
+### group_index
+
+```r
+group_index(lambda, n, dn_dlambda)
+```
+
+**In plain words:** Tells you how fast a pulse of light travels in a material, as an index. Use it for short pulses and fibre timing.
+
+**Inputs:**
+
+- `lambda`: the wavelength. Finite and greater than 0.
+- `n`: the refractive index. Finite and greater than 0.
+- `dn_dlambda`: the rate of change of `n` with the wavelength. Finite. It uses the inverse of the wavelength unit.
+
+**Result:** The group index, no unit.
+
+**It fails when:** An input breaks its rule; or the result is not finite.
+
+### group_velocity_dispersion
+
+```r
+group_velocity_dispersion(lambda, d2n_dlambda2)
+```
+
+**In plain words:** Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design.
+
+**Inputs:**
+
+- `lambda`: the wavelength. Finite and greater than 0.
+- `d2n_dlambda2`: the second rate of change of `n` with the wavelength. Finite.
+
+**Result:** The group velocity dispersion.
+
+**It fails when:** An input breaks its rule; or the result is not finite.
+
+### dispersion_parameter
+
+```r
+dispersion_parameter(lambda, d2n_dlambda2)
+```
+
+**In plain words:** Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D number).
+
+**Inputs:**
+
+- `lambda`: the wavelength. Finite and greater than 0.
+- `d2n_dlambda2`: the second rate of change of `n` with the wavelength. Finite.
+
+**Result:** The dispersion parameter.
+
+**It fails when:** An input breaks its rule; or the result is not finite.
+
+### abbe_number
+
+```r
+abbe_number(n_d, n_f, n_c)
+```
+
+**In plain words:** Tells you how strongly a glass spreads colours. A high number means little spread. Use it to sort glasses.
+
+**Inputs:**
+
+- `n_d`: the index at the yellow d line. Finite and greater than 0.
+- `n_f`: the index at the blue F line. Finite and greater than 0.
+- `n_c`: the index at the red C line. Finite and greater than 0.
+
+**Result:** The Abbe number, no unit.
+
+**It fails when:** An input breaks its rule; `n_f` equals `n_c`; or the result is not finite.
+
+### nk_from_permittivity
+
+```r
+nk_from_permittivity(eps)
+```
+
+**In plain words:** Turns a relative permittivity into the refractive index `n` and the absorption number `k`. Use it after a model of light and electrons.
+
+**Inputs:**
+
+- `eps`: the complex relative permittivity. The real part is finite. The imaginary part is finite and not negative.
+
+**Result:** A complex number: `n` (real part) and `k` (imaginary part).
+
+**It fails when:** A part of the input breaks its rule; or a part of the result is not finite.
+
+### permittivity_from_nk
+
+```r
+permittivity_from_nk(n, k)
+```
+
+**In plain words:** Turns a refractive index `n` and an absorption number `k` into a relative permittivity. Use it to go from measured data to a model.
+
+**Inputs:**
+
+- `n`: the refractive index. Finite, not negative.
+- `k`: the extinction coefficient, no unit. Finite, not negative.
+
+**Result:** The complex relative permittivity.
+
+**It fails when:** An input breaks its rule; or a part of the result is not finite.
+
+### absorption_coefficient
+
+```r
+absorption_coefficient(k, lambda)
+```
+
+**In plain words:** Tells you how fast light fades inside a material, per unit of length. Use it when you know `k` and the wavelength.
+
+**Inputs:**
+
+- `k`: the extinction coefficient, no unit. Finite, not negative.
+- `lambda`: the wavelength, in any unit of length. Finite and greater than 0.
+
+**Result:** The absorption per unit of length of the wavelength unit.
+
+**It fails when:** An input breaks its rule; or the result is not finite.
+
+### photon_energy_ev
+
+```r
+photon_energy_ev(lambda_um)
+```
+
+**In plain words:** Tells you the energy of one light particle (photon) in electron volts (eV), when you know the wavelength.
+
+**Inputs:**
+
+- `lambda_um`: the vacuum wavelength, in micrometres (um). Finite and greater than 0.
+
+**Result:** The energy in eV.
+
+**It fails when:** The wavelength breaks its rule; or the result is not finite.
+
+### wavelength_um
+
+```r
+wavelength_um(energy_ev)
+```
+
+**In plain words:** Tells you the wavelength of light in micrometres (um), when you know the photon energy.
+
+**Inputs:**
+
+- `energy_ev`: the photon energy, in eV. Finite and greater than 0.
+
+**Result:** The vacuum wavelength in um.
+
+**It fails when:** The energy breaks its rule; or the result is not finite.
+
+### drude
+
+```r
+drude(omega, eps_inf, omega_p, gamma)
+```
+
+**In plain words:** Tells you how a metal answers light of one frequency, in the Drude model. Use it for metals.
+
+**Inputs:**
+
+- `omega`: the frequency. Finite and greater than 0.
+- `eps_inf`: the permittivity at very high frequency. Any finite number.
+- `omega_p`: the plasma frequency. Finite, not negative.
+- `gamma`: the damping. Finite, not negative. All frequencies use the same unit.
+
+**Result:** The complex relative permittivity.
+
+**It fails when:** An input breaks its rule; or a result is not finite.
+
+### lorentz
+
+```r
+lorentz(omega, eps_inf, oscillators)
+```
+
+**In plain words:** Tells you how a material with bound electrons answers light of one frequency. Use it for glasses and crystals that have absorption bands.
+
+**Inputs:**
+
+- `omega`: the frequency. Finite and greater than 0.
+- `eps_inf`: the permittivity at very high frequency. Any finite number.
+- `oscillators`: rows of `[strength, resonance frequency, damping]`. The strength is finite. The other two are finite and not negative.
+
+**Result:** The complex relative permittivity.
+
+**It fails when:** An input breaks its rule; the frequency is at an undamped resonance; or a result is not finite.
+
+### drude_lorentz
+
+```r
+drude_lorentz(omega, omega_p, f0, gamma0, oscillators)
+```
+
+**In plain words:** Tells you how a metal answers light of one frequency, with free electrons and bound electrons together. Use it for metals with absorption bands.
+
+**Inputs:**
+
+- `omega`: the frequency. Finite and greater than 0.
+- `omega_p`: the plasma frequency. Finite, not negative.
+- `f0`: the strength of the free-electron term. Finite, not negative.
+- `gamma0`: the damping of that term. Finite, not negative.
+- `oscillators`: rows of `[strength, resonance frequency, damping]`. The strength is finite. The other two are finite and not negative.
+
+**Result:** The complex relative permittivity.
+
+**It fails when:** An input breaks its rule; the frequency is at an undamped resonance; or a result is not finite.
+
+### brendel_bormann
+
+```r
+brendel_bormann(omega, omega_p, f0, gamma0, oscillators)
+```
+
+**In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.
+
+**Inputs:**
+
+- `omega`: the frequency. Finite and greater than 0.
+- `omega_p`: the plasma frequency. Finite, not negative.
+- `f0`: the strength of the free-electron term. Finite, not negative.
+- `gamma0`: the damping of that term. Finite, not negative.
+- `oscillators`: rows of `[strength, resonance frequency, damping, width]`. The strength is finite. The resonance and the damping are not negative. The width is above 0.
+
+**Result:** The complex relative permittivity.
+
+**It fails when:** An input breaks its rule; or a part of the result is not finite.
+
+### interpolate_nk
+
+```r
+interpolate_nk(lambda, table)
+```
+
+**In plain words:** Tells you the refractive index and the absorption of a material at one wavelength, when you have a table of measured values. Use it for measured data.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `table`: rows of `[wavelength, n, k]`. The wavelength is above 0 and rises from row to row. `n` and `k` are finite and not negative. There are at least 2 rows. The wavelength is in the range of the table.
+
+**Result:** A complex number: `n` (the real part) and `k` (the imaginary part).
+
+**It fails when:** The wavelength is outside the table; a row breaks its rule; the table has fewer than 2 rows; or the wavelengths do not rise.
+
+### parse_tabulated
+
+```r
+parse_tabulated(text, capacity = 4096L)
+```
+
+**In plain words:** Reads the text of a data file that holds a table of wavelength, `n` and `k`. Use it to load measured data for `interpolate_nk`.
+
+**Inputs:**
+
+- `text`: the file text with rows of three numbers.
+- `out`: a space for the rows that you give. It must be large enough.
+
+**Result:** The number of rows that it wrote into `out`.
+
+**It fails when:** The text is not in the expected form; rows are missing; the wavelengths do not rise; or `out` is too small.
+
+### parse_formula
+
+```r
+parse_formula(text)
+```
+
+**In plain words:** Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in.
+
+**Inputs:**
+
+- `text`: the file text. It must hold a formula entry with a type from 1 to 9, a wavelength range that rises, and 1 to 17 numbers.
+
+**Result:** An entry with the formula number, the range, 17 coefficients, the count and the reference.
+
+**It fails when:** The text is not in the expected form; a field is missing; or a number is not finite.
+
+### material
+
+```r
+material(index)
+```
+
+**In plain words:** Gives you one of the 13 built-in material records by its place in the list. Use it to step through all records.
+
+**Inputs:**
+
+- `index`: the place in the list, from 0 to 12.
+
+**Result:** The record, or nothing when the place does not exist.
+
+**It fails when:** It never fails. It gives nothing for an index of 13 or more.
+
+### refractive_index
+
+```r
+refractive_index(index, lambda_um)
+```
+
+**In plain words:** Tells you the refractive index of a built-in material at one wavelength. Use it when you want a number for a known material and no setup.
+
+**Inputs:**
+
+- `material`: a record from `find` or `material`.
+- `lambda_um`: the wavelength, in micrometres (um). Finite and inside the range of the record.
+
+**Result:** The refractive index, a number without a unit.
+
+**It fails when:** The wavelength is not finite or is outside the range of the record; or the formula of the record fails.
+
+### find
+
+```r
+find_material(name)
+```
+
+**In plain words:** Gives you a built-in material record by its name. Use it when you know the name.
+
+**Inputs:**
+
+- `name`: the exact name of the record. Capital letters and spaces count.
+
+**Result:** The record, or nothing when the name is not in the table.
+
+**It fails when:** It never fails. It gives nothing for an unknown name.
+
+## Not in this package
+
+The batch functions are not in this package. Call the single functions in a loop or with `Vectorize`.
+
+Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch.
+
+## Number types
+
+The package works with 64-bit numbers (R `double`). It has no 32-bit variants.
+
+## Release notes
+
+- 0.1.0: first release. It has 31 functions for dispersion formulas, derivatives, permittivity models, conversions, tables and the built-in materials.
+
+## Source
+
+The source of this package is in [the folder r of the repository](https://github.com/ricemath/ricemath-materials-optical/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
