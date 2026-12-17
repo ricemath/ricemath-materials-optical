@@ -1,1 +1,0 @@
-Added .gitattributes, python skips in tests/lint_standard.rs and doc_examples.rs. c_char uses already safe; no retired macOS runners. Workflow edits need the input names of the shared workflows (not readable offline): NEEDS_INPUT filed.
