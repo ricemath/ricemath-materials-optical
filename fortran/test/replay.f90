@@ -316,7 +316,7 @@ contains
     real(c_double) :: y, y3(3)
     type(rm_complex) :: z
     type(rm_optional_material) :: m
-    integer(c_size_t) :: n2, n3
+    integer(c_size_t) :: n2, n3, n4
     include "calls.inc"
   end subroutine call_f64
 
@@ -329,7 +329,7 @@ contains
     real(c_float) :: y, y3(3)
     type(rm_complex_f32) :: z
     type(rm_optional_material) :: m
-    integer(c_size_t) :: n2, n3
+    integer(c_size_t) :: n2, n3, n4
     include "calls_f32.inc"
   end subroutine call_f32
 
