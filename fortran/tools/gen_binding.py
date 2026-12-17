@@ -352,7 +352,7 @@ First Fortran binding.
 def readme() -> str:
     """Build the user page from the plain function descriptions and the header."""
     sys.path.insert(0, str(ROOT / "tools"))
-    from check_pages import FOOTER, LANGUAGES  # noqa: PLC0415
+    from check_pages import FOOTER, LANGUAGES
     text = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     body = text[text.index("## Refractive index from"):text.index("## Batch functions")]
     header = HEADER.read_text(encoding="utf-8")
