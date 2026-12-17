@@ -844,6 +844,10 @@ fn readme_examples_print_the_documented_result() {
 // Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
 #[test]
 fn spec_checker_requires_explicit_scalar_rows() {
+    if std::process::Command::new("python3").arg("--version").output().is_err() {
+        eprintln!("skipped: python3 is not installed, and this test checks a repository tool");
+        return;
+    }
     let result = std::process::Command::new("python3")
         .args(["-I", "-c", r#"
 import pathlib, sys

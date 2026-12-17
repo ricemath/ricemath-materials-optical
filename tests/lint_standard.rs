@@ -3,6 +3,10 @@
 use std::process::Command;
 
 fn python(arguments: &[&str]) {
+    if Command::new("python3").arg("--version").output().is_err() {
+        eprintln!("skipped: python3 is not installed, and this test checks a repository tool");
+        return;
+    }
     let output = Command::new("python3")
         .arg("-I")
         .args(arguments)
