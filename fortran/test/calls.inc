@@ -4,11 +4,19 @@ allocate (got(0))
 select case (name)
 case ("brendel_bormann")
   hit(1, 1) = .true.
+  if (mod(size(a) - 4, 4) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n4 = (size(a) - 4) / 4
   code = rm_materialsoptical_brendel_bormann(a(1), a(2), a(3), a(4), a(5:), n4, z, d)
   got = real([z%re, z%im], c_double)
 case ("cauchy")
   hit(2, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_cauchy(a(1), a(2), a(3:), n2, y, d)
   got = [real(y, c_double)]
@@ -22,6 +30,10 @@ case ("herzberger")
   got = [real(y, c_double)]
 case ("cauchy_derivatives")
   hit(5, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_cauchy_derivatives(a(1), a(2), a(3:), n2, y3, d)
   got = real(y3, c_double)
@@ -51,6 +63,10 @@ case ("abbe_number")
   got = [real(y, c_double)]
 case ("gas")
   hit(12, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_gas(a(1), a(2), a(3:), n2, y, d)
   got = [real(y, c_double)]
@@ -64,6 +80,10 @@ case ("exotic")
   got = [real(y, c_double)]
 case ("gas_derivatives")
   hit(15, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_gas_derivatives(a(1), a(2), a(3:), n2, y3, d)
   got = real(y3, c_double)
@@ -125,36 +145,64 @@ case ("tauc_lorentz")
   got = real([z%re, z%im], c_double)
 case ("lorentz")
   hit(30, 1) = .true.
+  if (mod(size(a) - 2, 3) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n3 = (size(a) - 2) / 3
   code = rm_materialsoptical_lorentz(a(1), a(2), a(3:), n3, z, d)
   got = real([z%re, z%im], c_double)
 case ("drude_lorentz")
   hit(31, 1) = .true.
+  if (mod(size(a) - 4, 3) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n3 = (size(a) - 4) / 3
   code = rm_materialsoptical_drude_lorentz(a(1), a(2), a(3), a(4), a(5:), n3, z, d)
   got = real([z%re, z%im], c_double)
 case ("polynomial")
   hit(32, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_polynomial(a(1), a(2), a(3:), n2, y, d)
   got = [real(y, c_double)]
 case ("polynomial_derivatives")
   hit(33, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_polynomial_derivatives(a(1), a(2), a(3:), n2, y3, d)
   got = real(y3, c_double)
 case ("sellmeier")
   hit(34, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_sellmeier(a(1), a(2), a(3:), n2, y, d)
   got = [real(y, c_double)]
 case ("sellmeier2")
   hit(35, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_sellmeier2(a(1), a(2), a(3:), n2, y, d)
   got = [real(y, c_double)]
 case ("sellmeier_derivatives")
   hit(36, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_sellmeier_derivatives(a(1), a(2), a(3:), n2, y3, d)
   got = real(y3, c_double)
@@ -178,11 +226,19 @@ case ("refractive_index")
   got = [real(y, c_double)]
 case ("interpolate_nk")
   hit(41, 1) = .true.
+  if (mod(size(a) - 1, 3) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n3 = (size(a) - 1) / 3
   code = rm_materialsoptical_interpolate_nk(a(1), a(2:), n3, z, d)
   got = real([z%re, z%im], c_double)
 case ("kk_eps1")
   hit(42, 1) = .true.
+  if (mod(size(a) - 2, 2) /= 0) then
+    code = NOT_EXPRESSIBLE
+    return
+  end if
   n2 = (size(a) - 2) / 2
   code = rm_materialsoptical_kk_eps1(a(1), a(2), a(3:), n2, y, d)
   got = [real(y, c_double)]

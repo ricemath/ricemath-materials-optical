@@ -240,6 +240,9 @@ def call_lines(name: str, params: list[str], suffix: str) -> list[str]:
             actual.append("a(2)")
         elif shape and shape[1].endswith(",*"):
             width = int(shape[1][:-2])
+            # The C argument holds whole rows only: a list with a part row cannot be passed.
+            before.append(f"if (mod(size(a) - {at - 1}, {width}) /= 0) then")
+            before.extend(["  code = NOT_EXPRESSIBLE", "  return", "end if"])
             before.append(f"n{width} = (size(a) - {at - 1}) / {width}")
             actual.extend([f"a({at}:)", f"n{width}"])
         elif pname.endswith("_len"):

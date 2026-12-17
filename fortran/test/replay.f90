@@ -9,7 +9,8 @@ program replay
   character(len=*), parameter :: DERIVED(6) = [character(len=24) :: "cauchy_derivatives", &
     "forms_derivatives", "kk_table", "optical_units", "polynomial_derivatives", "tauc_lorentz"]
   include "coverage.inc"
-  integer :: failures = 0, seen = 0, i
+  integer(c_int32_t), parameter :: NOT_EXPRESSIBLE = -1
+  integer :: failures = 0, seen = 0, skipped = 0, i
   logical :: hit(FUNCTIONS, 2) = .false.
 
   call file_replay("../tests/fixtures/values.tsv", .false.)
@@ -19,7 +20,8 @@ program replay
     call file_replay("../tests/data/" // trim(DERIVED(i)) // ".tsv", .false.)
     call file_replay("../tests/data/" // trim(DERIVED(i)) // "_f32.tsv", .true.)
   end do
-  print "(a,i0,a,i0)", "replay: rows=", seen, " failures=", failures
+  print "(a,i0,a,i0,a,i0)", "replay: rows=", seen, " failures=", failures, &
+    " skipped (part row, not expressible in C)=", skipped
   if (.not. all(hit)) then
     print *, "functions not called (f64, f32):", pack([(i, i = 1, FUNCTIONS)], .not. hit(:, 1)), &
       ";", pack([(i, i = 1, FUNCTIONS)], .not. hit(:, 2))
@@ -164,7 +166,9 @@ contains
     else
       call call_f64(name, numbers(args), code, got, detail)
     end if
-    if (want /= "-") then
+    if (code == NOT_EXPRESSIBLE) then
+      skipped = skipped + 1
+    else if (want /= "-") then
       call check_error(line, code, detail, want)
     else if (code /= RM_OK) then
       call fail(line, rm_error_text(code, detail))
