@@ -1,7 +1,6 @@
 /* Excel XLL over the static library of capi/: registration, error mapping and the UDFs. */
 #include <stdint.h>
 #include <string.h>
-#include <windows.h>
 #include <libloaderapi.h>
 #include <minwindef.h>
 #include "ricemath_materialsoptical.h"
@@ -31,8 +30,8 @@ static _Thread_local XLOPER12 g_cells[MAX_CELLS];
 static _Thread_local Text g_info;
 /* Shapes: the parameter list and the body of each UDF; the body calls the C export F directly. */
 #define XLL_RUN(F, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; const int32_t rc = F(__VA_ARGS__, OUT, NULL); return finish(0, rc, o.v, N);
-#define XLL_SLICE(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; const int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = cells_ptr(&cells); const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, cells.n / (W), OUT, NULL) : 0; return finish(err, rc, o.v, N);
-#define XLL_FIXED(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = cells_ptr(&cells); err = err == 0 && cells.n != (W) ? xlerrNum : err; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, OUT, NULL) : 0; return finish(err, rc, o.v, N);
+#define XLL_SLICE(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; const int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = (const double(*)[W])cells.v; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, cells.n / (W), OUT, NULL) : 0; return finish(err, rc, o.v, N);
+#define XLL_FIXED(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = (const double(*)[W])cells.v; err = err == 0 && cells.n != (W) ? xlerrNum : err; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, OUT, NULL) : 0; return finish(err, rc, o.v, N);
 #define XLL_PARAMS_D1 double a
 #define XLL_BODY_D1(F) XLL_RUN(F, 1U, o.v, a)
 #define XLL_PARAMS_D2 double a, double b
@@ -163,8 +162,6 @@ static int32_t load_text(XLOPER12 *arg, Bytes *text) {
   free_oper(&res);
   return err;
 }
-/* The untyped pointer lets the caller view the flat cells as read-only rows without a cast. */
-static const void *cells_ptr(const Cells *cells) { return cells->v; }
 static int is_byte(double x) { return x >= 0.0 && x <= 255.0 && (double)(uint8_t)x == x; }
 /* A whole number from 0 to 1e6 as a size; else #NUM!. */
 static int32_t to_count(double x, size_t *n) {
