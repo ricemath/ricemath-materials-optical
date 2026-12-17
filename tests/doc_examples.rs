@@ -381,6 +381,7 @@ fn readme_covers_supplementary_access_paths() {
     let readme = include_str!("../README.md");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for module in [
+        "batch",
         "cauchy",
         "polynomial",
         "forms",
@@ -390,7 +391,13 @@ fn readme_covers_supplementary_access_paths() {
     ] {
         let source =
             std::fs::read_to_string(root.join(format!("src/{module}.rs"))).expect("public module");
-        for function in source.split("\npub fn ").skip(1) {
+        let mut remaining = source.as_str();
+        while let Some((declaration, function)) = remaining.split_once("\npub fn ") {
+            remaining = function;
+            // Hidden test controls are checked by their contract tests, not the user index.
+            if declaration.lines().last() == Some("#[doc(hidden)]") {
+                continue;
+            }
             let name = function.split(['<', '(']).next().expect("function name");
             assert!(
                 readme.contains(&format!("| [`{name}`](#{name}) |"))
@@ -399,7 +406,7 @@ fn readme_covers_supplementary_access_paths() {
             );
         }
     }
-    assert!(readme.contains("31 root re-exports and 15 supplementary module functions"));
+    assert!(readme.contains("34 root re-exports and 15 supplementary module functions"));
 }
 
 // Given Rust records and C statuses, when documented, then record and position semantics agree.
@@ -544,9 +551,11 @@ mod readme_examples {
             println!("n = {n:.6}");
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `sellmeier_derivatives`\n", || {
             use ricemath_materials_optical::sellmeier_derivatives;
-            let [n, dn, d2n] = sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
+            let [n, dn, d2n] =
+                sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
             println!("n = {n:.6}, dn = {dn:.6}, d2n = {d2n:.6}");
             Ok(())
         });
@@ -556,10 +565,12 @@ mod readme_examples {
             println!("n = {n:.6}");
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `formula4`\n", || {
             use ricemath_materials_optical::formula4;
             let c = [
-                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0,
+                0.0, 0.0, 0.0, 0.0,
             ];
             let n = formula4(0.55_f64, &c)?;
             println!("n = {n:.6}");
@@ -641,9 +652,14 @@ mod readme_examples {
             println!("n = {:.6}, k = {:.6}", nk.re, nk.im);
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `parse_formula`\n", || {
             use ricemath_materials_optical::parse_formula;
-            let text = "DATA:\n- type: formula 1\n  wavelength_range: 0.2 2.0\n  coefficients: 0 0.7 0.07\n";
+            let text = concat!(
+                "DATA:\n- type: formula 1\n",
+                "  wavelength_range: 0.2 2.0\n",
+                "  coefficients: 0 0.7 0.07\n",
+            );
             let entry = parse_formula::<f64>(text)?;
             println!(
                 "formula {}, {} coefficients, range {:?}",
@@ -651,9 +667,15 @@ mod readme_examples {
             );
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `parse_tabulated`\n", || {
             use ricemath_materials_optical::parse_tabulated;
-            let text = "DATA:\n- type: tabulated nk\n  data: |\n    1 1.5 0\n    2 1.4 0.1\n";
+            let text = concat!(
+                "DATA:\n- type: tabulated nk\n",
+                "  data: |\n",
+                "    1 1.5 0\n",
+                "    2 1.4 0.1\n",
+            );
             let mut rows = [[0.0_f64; 3]; 4];
             let count = parse_tabulated(text, &mut rows)?;
             println!("{count} rows, first row {:?}", rows[0]);
@@ -682,9 +704,11 @@ mod readme_examples {
             println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
             Ok(())
         });
+        #[rustfmt::skip]
         run("\n### `brendel_bormann`\n", || {
             use ricemath_materials_optical::brendel_bormann;
-            let eps = brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
+            let eps =
+                brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
             println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
             Ok(())
         });
@@ -815,4 +839,28 @@ fn readme_examples_print_the_documented_result() {
         let printed = String::from_utf8_lossy(&run.stdout).trim().to_string();
         assert_eq!(&printed, expected, "example {index}:\n{program}");
     }
+}
+
+// Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
+#[test]
+fn spec_checker_requires_explicit_scalar_rows() {
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", r#"
+import pathlib, sys
+from unittest.mock import patch
+sys.path.insert(0, str(pathlib.Path.cwd() / "tools"))
+import check_specs as c
+rows = c.keys_of("values.tsv")
+for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
+    names = list(c.BATCH_SCALAR_FIXTURES) + ([missing] if missing == "unknown_batch" else [])
+    with patch.object(c, "keys_of", return_value=rows - {missing}):
+        state = c.Specs()
+        state.fixture(pathlib.Path("spec/batch.yaml"), "values.tsv wavelength_um", names)
+    expected = [] if missing is None else [f"spec/batch.yaml: {missing.removesuffix('_batch')}_batch has no rows in values.tsv"]
+    assert state.errors == expected, state.errors
+"#])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
 }

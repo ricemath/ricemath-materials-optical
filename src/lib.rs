@@ -35,7 +35,8 @@
 //! assert!(n > 1.44 && n < 1.45);
 //! assert!(dn < 0.0 && d2n < 0.0);
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -43,6 +44,7 @@ mod float;
 
 pub mod complex;
 
+pub mod batch;
 pub mod brendel_bormann;
 pub mod cauchy;
 pub mod derived;
@@ -56,12 +58,23 @@ pub mod polynomial;
 pub mod sellmeier;
 pub mod tabulated;
 
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
+
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 
 // Root-level re-exports of the public functions and items of the modules, in the order of the
 // modules above.
+pub use batch::{BatchError, absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch};
 pub use brendel_bormann::brendel_bormann;
 pub use cauchy::{cauchy, conrady, herzberger};
 pub use derived::{abbe_number, dispersion_parameter, group_index, group_velocity_dispersion};

@@ -1,6 +1,6 @@
 # ricemath-materials-optical
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates how light moves through glass, crystal, gas and metal. It answers one question: how much does a material bend, slow down and absorb light of a given colour? An optical engineer needs this answer to design a lens, a coating or a fibre. A materials scientist needs it to compare a new material with a known one. You give the library a wavelength, which is the colour of the light, and the data of a material. The library gives back the refractive index, the number that tells how much the material bends light. For example, you can ask for the index of a built-in glass at 0.55 micrometres, which is green light. The library has 13 built-in materials, and it reads data files from the open refractiveindex.info database.
 
@@ -30,13 +30,17 @@ ricemath-materials-optical = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency.
 
+For Perl, install the CPAN distribution with `cpanm Math::RiceMath::MaterialsOptical`. See [docs/perl.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md).
+
 - Supported Rust: version 1.85 or newer, edition 2024.
 - Supported platforms: all platforms that Rust supports. The library also builds for `no_std` targets such as `thumbv7em-none-eabihf`, and for `wasm32-unknown-unknown`.
 
 Import the functions that you need:
 
 ```rust,ignore
-use ricemath_materials_optical::{Error, find, refractive_index, sellmeier};
+use ricemath_materials_optical::{
+    Error, find, refractive_index, sellmeier,
+};
 ```
 
 ## Quick start
@@ -83,13 +87,16 @@ error: invalid input lambda: must be finite and greater than 0
 
 ## Functions
 
-The library has 31 functions at the crate root. This table is the index: each name links to its section.
+The library has 34 functions at the crate root. This table is the index: each name links to its section.
 Each function accepts `f32` and `f64`. Each section shows the call with a type `T`, which is `f32` or `f64`.
 The wavelength unit is micrometres (um) for the refractiveindex.info coefficients.
-`material` and `find` give an `Option<&Material>`. The other functions give a `Result<value, Error>`.
+`material` and `find` give an `Option<&Material>`. Scalar calculations give a `Result<value, Error>`. The batch functions and selector have the return types shown below.
 
 | Function | What it gives |
 |---|---|
+| [`absorption_coefficient_batch`](#absorption_coefficient_batch) | Computes the absorption for each pair of extinction coefficient and wavelength. |
+| [`photon_energy_ev_batch`](#photon_energy_ev_batch) | Converts each vacuum wavelength in micrometres to photon energy in eV. |
+| [`batch_kernel`](#batch_kernel) | Tells you which implementation runs the batch functions. |
 | [`sellmeier`](#sellmeier) | Refractive index from the Sellmeier formula 1 |
 | [`sellmeier2`](#sellmeier2) | Refractive index from the Sellmeier formula 2 |
 | [`sellmeier_derivatives`](#sellmeier_derivatives) | Index and two derivatives from the Sellmeier formula 1 |
@@ -145,16 +152,18 @@ These guides give a longer path for each task. Each guide has a runnable example
 - **Call:**
 
 ```rust,ignore
-pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+pub fn sellmeier<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | Constant offset | Finite |
-| `terms` | `&[[T; 2]]` | `b`: none, `c`: um | List of `[b, c]` pairs: strength and resonance wavelength | `b` finite; `c` finite and not negative; an empty list is allowed |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um. List of `[b, c]` pairs: strength and resonance wavelength. Limits: `b` finite; `c` finite and not negative; an empty list is allowed.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -182,16 +191,18 @@ n = 1.457807
 - **Call:**
 
 ```rust,ignore
-pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+pub fn sellmeier2<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | Constant offset | Finite |
-| `terms` | `&[[T; 2]]` | `b`: none, `c`: um² | List of `[b, c]` pairs | Both numbers finite; a negative `c` is allowed |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um². List of `[b, c]` pairs. Limits: Both numbers finite; a negative `c` is allowed.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -218,16 +229,18 @@ n = 1.308344
 - **Call:**
 
 ```rust,ignore
-pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error>
+pub fn sellmeier_derivatives<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<[T; 3], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | Constant offset | Finite |
-| `terms` | `&[[T; 2]]` | `b`: none, `c`: um | List of `[b, c]` pairs | `b` finite; `c` finite and not negative |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um. List of `[b, c]` pairs. Limits: `b` finite; `c` finite and not negative.
 
 - **Result:** Three numbers `[n, dn, d2n]`: the index (no unit), its first derivative (um⁻¹) and its second derivative (um⁻²). The `n` matches `sellmeier` bit for bit.
 
@@ -237,7 +250,8 @@ pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Res
 
 ```rust
 use ricemath_materials_optical::sellmeier_derivatives;
-let [n, dn, d2n] = sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
+let [n, dn, d2n] =
+    sellmeier_derivatives(0.55_f64, 0.0, &[[0.7, 0.07]])?;
 println!("n = {n:.6}, dn = {dn:.6}, d2n = {d2n:.6}");
 ```
 
@@ -254,16 +268,18 @@ n = 1.308253, dn = -0.016282, d2n = 0.090556
 - **Call:**
 
 ```rust,ignore
-pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+pub fn polynomial<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | Constant offset (the first term of `n²`) | Finite |
-| `terms` | `&[[T; 2]]` | coefficient: um⁻ᵖ, power: none | List of `[coefficient, power]` pairs | Both numbers finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset (the first term of `n²`). Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: coefficient: um⁻ᵖ, power: none. List of `[coefficient, power]` pairs. Limits: Both numbers finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -295,10 +311,8 @@ pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `c` | `&[T; 17]` | The units make `n²` dimensionless | The 17 coefficients `C1` to `C17` of the formula | All finite; `C4` and `C8` not negative |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `c`: type `&[T; 17]`; unit: The units make `n²` dimensionless. The 17 coefficients `C1` to `C17` of the formula. Limits: All finite; `C4` and `C8` not negative.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -309,7 +323,8 @@ pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 ```rust
 use ricemath_materials_optical::formula4;
 let c = [
-    2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    2.0, 0.5, 2.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0,
 ];
 let n = formula4(0.55_f64, &c)?;
 println!("n = {n:.6}");
@@ -328,16 +343,18 @@ n = 1.657382
 - **Call:**
 
 ```rust,ignore
-pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+pub fn cauchy<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | The constant term | Finite |
-| `terms` | `&[[T; 2]]` | coefficient: um⁻ᵖ, power: none | List of `[coefficient, power]` pairs | Both numbers finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. The constant term. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: coefficient: um⁻ᵖ, power: none. List of `[coefficient, power]` pairs. Limits: Both numbers finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -364,17 +381,20 @@ n = 1.513223
 - **Call:**
 
 ```rust,ignore
-pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error>
+pub fn conrady<T: Float>(
+    lambda: T,
+    a: T,
+    b: T,
+    c: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | Constant term | Finite |
-| `b` | `T` | um | Coefficient of the `1 / lambda` term | Finite |
-| `c` | `T` | um³·⁵ | Coefficient of the `1 / lambda^3.5` term | Finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant term. Limits: Finite.
+  - `b`: type `T`; unit: um. Coefficient of the `1 / lambda` term. Limits: Finite.
+  - `c`: type `T`; unit: um³·⁵. Coefficient of the `1 / lambda^3.5` term. Limits: Finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -406,10 +426,8 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light (the formula has a fixed constant of 0.028 um²) | Finite, above 0 |
-| `c` | `&[T; 6]` | The units follow the formula | The 6 coefficients | All finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light (the formula has a fixed constant of 0.028 um²). Limits: Finite, above 0.
+  - `c`: type `&[T; 6]`; unit: The units follow the formula. The 6 coefficients. Limits: All finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -436,16 +454,18 @@ n = 1.515899
 - **Call:**
 
 ```rust,ignore
-pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
+pub fn gas<T: Float>(
+    lambda: T,
+    a: T,
+    terms: &[[T; 2]],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `a` | `T` | none | Constant offset | Finite |
-| `terms` | `&[[T; 2]]` | `b`: none, `c`: um⁻² | List of `[b, c]` pairs: strength and resonance | Both numbers finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `a`: type `T`; unit: none. Constant offset. Limits: Finite.
+  - `terms`: type `&[[T; 2]]`; unit: `b`: none, `c`: um⁻². List of `[b, c]` pairs: strength and resonance. Limits: Both numbers finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -477,10 +497,8 @@ pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `c` | `&[T; 4]` | The units make the Lorentz-Lorenz ratio dimensionless | The 4 coefficients | All finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `c`: type `&[T; 4]`; unit: The units make the Lorentz-Lorenz ratio dimensionless. The 4 coefficients. Limits: All finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -512,10 +530,8 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
-| `c` | `&[T; 6]` | The units make `n²` dimensionless | The 6 coefficients | All finite |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
+  - `c`: type `&[T; 6]`; unit: The units make `n²` dimensionless. The 6 coefficients. Limits: All finite.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -542,16 +558,18 @@ n = 1.579787
 - **Call:**
 
 ```rust,ignore
-pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error>
+pub fn evaluate<T: Float>(
+    formula: u8,
+    coefficients: &[T],
+    lambda: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `formula` | `u8` | none | The formula number | 1 to 9 |
-| `coefficients` | `&[T]` | The units follow the formula | The list `C1`, `C2` and so on | At most 17 numbers; a missing number counts as 0 |
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0 |
+  - `formula`: type `u8`; unit: none. The formula number. Limits: 1 to 9.
+  - `coefficients`: type `&[T]`; unit: The units follow the formula. The list `C1`, `C2` and so on. Limits: At most 17 numbers; a missing number counts as 0.
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -583,9 +601,7 @@ pub fn material(index: usize) -> Option<&'static Material>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `index` | `usize` | none | Place in the list, from 0 | 0 to 12 |
+  - `index`: type `usize`; unit: none. Place in the list, from 0. Limits: 0 to 12.
 
 - **Result:** `Option<&'static Material>`. The record, or `None` when the place does not exist. A `Material` has these fields:
   - `name`: `&'static str`, the name of the record, for example `fused_silica`.
@@ -624,9 +640,7 @@ pub fn find(name: &str) -> Option<&'static Material>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `name` | `&str` | none | The exact name of the record | Capital letters and spaces count |
+  - `name`: type `&str`; unit: none. The exact name of the record. Limits: Capital letters and spaces count.
 
 - **Result:** `Option<&'static Material>`. The record, or `None` when the name is not in the table. The fields of `Material` are in the section of [`material`](#material).
 
@@ -656,15 +670,16 @@ silicon works from 1.36 um to 11 um
 - **Call:**
 
 ```rust,ignore
-pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error>
+pub fn refractive_index<T: Float>(
+    material: &Material,
+    lambda_um: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `material` | `&Material` | none | A record from `find` or `material`, or a record that you build | Any record |
-| `lambda_um` | `T` | um | Wavelength of the light | Finite, inside the inclusive `range_um` of the record |
+  - `material`: type `&Material`; unit: none. A record from `find` or `material`, or a record that you build. Limits: Any record.
+  - `lambda_um`: type `T`; unit: um. Wavelength of the light. Limits: Finite, inside the inclusive `range_um` of the record.
 
 - **Result:** `T`, the refractive index `n`. It has no unit.
 
@@ -692,15 +707,16 @@ n = 1.459911
 - **Call:**
 
 ```rust,ignore
-pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
+pub fn interpolate_nk<T: Float>(
+    lambda: T,
+    table: &[[T; 3]],
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | Wavelength of the light | Finite, above 0, inside the range of the table |
-| `table` | `&[[T; 3]]` | wavelength: um, `n` and `k`: none | Rows of `[wavelength, n, k]` | At least 2 rows; wavelength above 0 and rising; `n` and `k` finite and not negative |
+  - `lambda`: type `T`; unit: um. Wavelength of the light. Limits: Finite, above 0, inside the range of the table.
+  - `table`: type `&[[T; 3]]`; unit: wavelength: um, `n` and `k`: none. Rows of `[wavelength, n, k]`. Limits: At least 2 rows; wavelength above 0 and rising; `n` and `k` finite and not negative.
 
 - **Result:** `Complex<T>`. The real part `re` is `n`. The imaginary part `im` is `k`. `Complex` has two public fields, `re` and `im`.
 
@@ -728,14 +744,14 @@ n = 1.450000, k = 0.050000
 - **Call:**
 
 ```rust,ignore
-pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error>
+pub fn parse_formula<T: Float>(
+    text: &str,
+) -> Result<FormulaEntry<'_, T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `text` | `&str` | none | The file text in the YAML layout of the database | A formula entry with a type from 1 to 9, a rising wavelength range, and 1 to 17 numbers |
+  - `text`: type `&str`; unit: none. The file text in the YAML layout of the database. Limits: A formula entry with a type from 1 to 9, a rising wavelength range, and 1 to 17 numbers.
 
 - **Result:** `FormulaEntry<'_, T>`, with these fields:
   - `formula`: `u8`, the formula number.
@@ -750,7 +766,11 @@ pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error>
 
 ```rust
 use ricemath_materials_optical::parse_formula;
-let text = "DATA:\n- type: formula 1\n  wavelength_range: 0.2 2.0\n  coefficients: 0 0.7 0.07\n";
+let text = concat!(
+    "DATA:\n- type: formula 1\n",
+    "  wavelength_range: 0.2 2.0\n",
+    "  coefficients: 0 0.7 0.07\n",
+);
 let entry = parse_formula::<f64>(text)?;
 println!(
     "formula {}, {} coefficients, range {:?}",
@@ -771,15 +791,16 @@ formula 1, 3 coefficients, range [0.2, 2.0]
 - **Call:**
 
 ```rust,ignore
-pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error>
+pub fn parse_tabulated<T: Float>(
+    text: &str,
+    out: &mut [[T; 3]],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `text` | `&str` | none | The file text with rows of three numbers | The YAML layout of the database |
-| `out` | `&mut [[T; 3]]` | none | The space for the rows that you give | Large enough for all rows |
+  - `text`: type `&str`; unit: none. The file text with rows of three numbers. Limits: The YAML layout of the database.
+  - `out`: type `&mut [[T; 3]]`; unit: none. The space for the rows that you give. Limits: Large enough for all rows.
 
 - **Result:** `usize`, the number of rows that it wrote into `out`.
 
@@ -789,7 +810,12 @@ pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize
 
 ```rust
 use ricemath_materials_optical::parse_tabulated;
-let text = "DATA:\n- type: tabulated nk\n  data: |\n    1 1.5 0\n    2 1.4 0.1\n";
+let text = concat!(
+    "DATA:\n- type: tabulated nk\n",
+    "  data: |\n",
+    "    1 1.5 0\n",
+    "    2 1.4 0.1\n",
+);
 let mut rows = [[0.0_f64; 3]; 4];
 let count = parse_tabulated(text, &mut rows)?;
 println!("{count} rows, first row {:?}", rows[0]);
@@ -808,17 +834,20 @@ println!("{count} rows, first row {:?}", rows[0]);
 - **Call:**
 
 ```rust,ignore
-pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Complex<T>, Error>
+pub fn drude<T: Float>(
+    omega: T,
+    eps_inf: T,
+    omega_p: T,
+    gamma: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega` | `T` | One frequency unit (for example eV) | The frequency of the light | Finite, above 0 |
-| `eps_inf` | `T` | none | The permittivity at very high frequency | Finite |
-| `omega_p` | `T` | The same frequency unit | The plasma frequency | Finite, not negative |
-| `gamma` | `T` | The same frequency unit | The damping | Finite, not negative |
+  - `omega`: type `T`; unit: One frequency unit (for example eV). The frequency of the light. Limits: Finite, above 0.
+  - `eps_inf`: type `T`; unit: none. The permittivity at very high frequency. Limits: Finite.
+  - `omega_p`: type `T`; unit: The same frequency unit. The plasma frequency. Limits: Finite, not negative.
+  - `gamma`: type `T`; unit: The same frequency unit. The damping. Limits: Finite, not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. The real part `re` and the imaginary part `im` have no unit.
 
@@ -845,16 +874,18 @@ re = -19.225224, im = 0.707883
 - **Call:**
 
 ```rust,ignore
-pub fn lorentz<T: Float>(omega: T, eps_inf: T, oscillators: &[[T; 3]]) -> Result<Complex<T>, Error>
+pub fn lorentz<T: Float>(
+    omega: T,
+    eps_inf: T,
+    oscillators: &[[T; 3]],
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega` | `T` | One frequency unit | The frequency of the light | Finite, above 0 |
-| `eps_inf` | `T` | none | The permittivity at very high frequency | Finite |
-| `oscillators` | `&[[T; 3]]` | strength: none; the others: the frequency unit | Rows of `[strength, resonance frequency, damping]` | Strength finite; the other two finite and not negative |
+  - `omega`: type `T`; unit: One frequency unit. The frequency of the light. Limits: Finite, above 0.
+  - `eps_inf`: type `T`; unit: none. The permittivity at very high frequency. Limits: Finite.
+  - `oscillators`: type `&[[T; 3]]`; unit: strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping]`. Limits: Strength finite; the other two finite and not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -892,13 +923,11 @@ pub fn drude_lorentz<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega` | `T` | One frequency unit | The frequency of the light | Finite, above 0 |
-| `omega_p` | `T` | The same frequency unit | The plasma frequency | Finite, not negative |
-| `f0` | `T` | none | The strength of the free-electron term | Finite, not negative |
-| `gamma0` | `T` | The same frequency unit | The damping of that term | Finite, not negative |
-| `oscillators` | `&[[T; 3]]` | strength: none; the others: the frequency unit | Rows of `[strength, resonance frequency, damping]` | Strength finite; the other two finite and not negative |
+  - `omega`: type `T`; unit: One frequency unit. The frequency of the light. Limits: Finite, above 0.
+  - `omega_p`: type `T`; unit: The same frequency unit. The plasma frequency. Limits: Finite, not negative.
+  - `f0`: type `T`; unit: none. The strength of the free-electron term. Limits: Finite, not negative.
+  - `gamma0`: type `T`; unit: The same frequency unit. The damping of that term. Limits: Finite, not negative.
+  - `oscillators`: type `&[[T; 3]]`; unit: strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping]`. Limits: Strength finite; the other two finite and not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -936,13 +965,11 @@ pub fn brendel_bormann<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega` | `T` | One frequency unit | The frequency of the light | Finite, above 0 |
-| `omega_p` | `T` | The same frequency unit | The plasma frequency | Finite, not negative |
-| `f0` | `T` | none | The strength of the free-electron term | Finite, not negative |
-| `gamma0` | `T` | The same frequency unit | The damping of that term | Finite, not negative |
-| `oscillators` | `&[[T; 4]]` | strength: none; the others: the frequency unit | Rows of `[strength, resonance frequency, damping, width]` | Strength finite; resonance and damping not negative; width above 0 |
+  - `omega`: type `T`; unit: One frequency unit. The frequency of the light. Limits: Finite, above 0.
+  - `omega_p`: type `T`; unit: The same frequency unit. The plasma frequency. Limits: Finite, not negative.
+  - `f0`: type `T`; unit: none. The strength of the free-electron term. Limits: Finite, not negative.
+  - `gamma0`: type `T`; unit: The same frequency unit. The damping of that term. Limits: Finite, not negative.
+  - `oscillators`: type `&[[T; 4]]`; unit: strength: none; the others: the frequency unit. Rows of `[strength, resonance frequency, damping, width]`. Limits: Strength finite; resonance and damping not negative; width above 0.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -952,7 +979,8 @@ pub fn brendel_bormann<T: Float>(
 
 ```rust
 use ricemath_materials_optical::brendel_bormann;
-let eps = brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
+let eps =
+    brendel_bormann(2.0_f64, 9.0, 0.8, 0.07, &[[0.5, 3.0, 0.1, 0.5]])?;
 println!("re = {:.6}, im = {:.6}", eps.re, eps.im);
 ```
 
@@ -969,14 +997,14 @@ re = -4.847745, im = 4.288536
 - **Call:**
 
 ```rust,ignore
-pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error>
+pub fn nk_from_permittivity<T: Float>(
+    eps: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `eps` | `Complex<T>` | none | The complex relative permittivity | Real part finite; imaginary part finite and not negative |
+  - `eps`: type `Complex<T>`; unit: none. The complex relative permittivity. Limits: Real part finite; imaginary part finite and not negative.
 
 - **Result:** `Complex<T>`. The real part is `n`. The imaginary part is `k`. Both have no unit.
 
@@ -1003,15 +1031,16 @@ n = 1.500370, k = 0.033325
 - **Call:**
 
 ```rust,ignore
-pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error>
+pub fn permittivity_from_nk<T: Float>(
+    n: T,
+    k: T,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `T` | none | The refractive index | Finite, not negative |
-| `k` | `T` | none | The extinction coefficient | Finite, not negative |
+  - `n`: type `T`; unit: none. The refractive index. Limits: Finite, not negative.
+  - `k`: type `T`; unit: none. The extinction coefficient. Limits: Finite, not negative.
 
 - **Result:** `Complex<T>`, the complex relative permittivity. It has no unit.
 
@@ -1038,15 +1067,16 @@ re = 2.249900, im = 0.030000
 - **Call:**
 
 ```rust,ignore
-pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error>
+pub fn absorption_coefficient<T: Float>(
+    k: T,
+    lambda: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `T` | none | The extinction coefficient | Finite, not negative |
-| `lambda` | `T` | Any unit of length | The wavelength | Finite, above 0 |
+  - `k`: type `T`; unit: none. The extinction coefficient. Limits: Finite, not negative.
+  - `lambda`: type `T`; unit: Any unit of length. The wavelength. Limits: Finite, above 0.
 
 - **Result:** `T`, the absorption coefficient. Its unit is the inverse of the unit of `lambda`.
 
@@ -1078,9 +1108,7 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda_um` | `T` | um | The vacuum wavelength | Finite, above 0 |
+  - `lambda_um`: type `T`; unit: um. The vacuum wavelength. Limits: Finite, above 0.
 
 - **Result:** `T`, the energy in eV.
 
@@ -1112,9 +1140,7 @@ pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `energy_ev` | `T` | eV | The photon energy | Finite, above 0 |
+  - `energy_ev`: type `T`; unit: eV. The photon energy. Limits: Finite, above 0.
 
 - **Result:** `T`, the vacuum wavelength in um.
 
@@ -1141,16 +1167,18 @@ println!("{lambda:.6} um");
 - **Call:**
 
 ```rust,ignore
-pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
+pub fn group_index<T: Float>(
+    lambda: T,
+    n: T,
+    dn_dlambda: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | Any unit of length | The wavelength | Finite, above 0 |
-| `n` | `T` | none | The refractive index | Finite, above 0 |
-| `dn_dlambda` | `T` | The inverse of the unit of `lambda` | The rate of change of `n` with the wavelength | Finite |
+  - `lambda`: type `T`; unit: Any unit of length. The wavelength. Limits: Finite, above 0.
+  - `n`: type `T`; unit: none. The refractive index. Limits: Finite, above 0.
+  - `dn_dlambda`: type `T`; unit: The inverse of the unit of `lambda`. The rate of change of `n` with the wavelength. Limits: Finite.
 
 - **Result:** `T`, the group index. It has no unit.
 
@@ -1177,15 +1205,16 @@ group index = 1.476500
 - **Call:**
 
 ```rust,ignore
-pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error>
+pub fn group_velocity_dispersion<T: Float>(
+    lambda: T,
+    d2n_dlambda2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | The wavelength | Finite, above 0 |
-| `d2n_dlambda2` | `T` | um⁻² | The second rate of change of `n` with the wavelength | Finite |
+  - `lambda`: type `T`; unit: um. The wavelength. Limits: Finite, above 0.
+  - `d2n_dlambda2`: type `T`; unit: um⁻². The second rate of change of `n` with the wavelength. Limits: Finite.
 
 - **Result:** `T`, the group velocity dispersion in ps²/km.
 
@@ -1212,15 +1241,16 @@ println!("{gvd:.4} ps^2/km");
 - **Call:**
 
 ```rust,ignore
-pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error>
+pub fn dispersion_parameter<T: Float>(
+    lambda: T,
+    d2n_dlambda2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lambda` | `T` | um | The wavelength | Finite, above 0 |
-| `d2n_dlambda2` | `T` | um⁻² | The second rate of change of `n` with the wavelength | Finite |
+  - `lambda`: type `T`; unit: um. The wavelength. Limits: Finite, above 0.
+  - `d2n_dlambda2`: type `T`; unit: um⁻². The second rate of change of `n` with the wavelength. Limits: Finite.
 
 - **Result:** `T`, the dispersion parameter in ps/(nm km).
 
@@ -1252,11 +1282,9 @@ pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n_d` | `T` | none | The index at the yellow d line | Finite, above 0 |
-| `n_f` | `T` | none | The index at the blue F line | Finite, above 0 |
-| `n_c` | `T` | none | The index at the red C line | Finite, above 0 |
+  - `n_d`: type `T`; unit: none. The index at the yellow d line. Limits: Finite, above 0.
+  - `n_f`: type `T`; unit: none. The index at the blue F line. Limits: Finite, above 0.
+  - `n_c`: type `T`; unit: none. The index at the red C line. Limits: Finite, above 0.
 
 - **Result:** `T`, the Abbe number. It has no unit.
 
@@ -1278,7 +1306,7 @@ Abbe number = 63.80
 
 ### More functions in modules
 
-The API has 31 root re-exports and 15 supplementary module functions.
+The API has 34 root re-exports and 15 supplementary module functions.
 The supplementary functions have no root re-export. Prefix each path with `ricemath_materials_optical::`.
 Wavelengths must be finite and above 0. Poles, index squares that are not above 0, and results that are not finite give `NoValue`.
 The derivative functions return `[n, dn/dlambda, d²n/dlambda²]` in the units none, U⁻¹ and U⁻², where U is the wavelength unit of the coefficients.
@@ -1318,6 +1346,63 @@ Each specification file gives the formula, the argument order, the input range a
 
 `material(index)` takes a zero-based `usize`. `refractive_index(&Material, lambda_um)` takes a record, including a record that you build.
 The index of a record selects the record before the evaluation. The wavelength must be inside the inclusive `range_um` of the record.
+
+The batch functions are in the Rust library only. They accept `f32` or `f64`, allocate nothing, and use stack chunks of at most 64 lanes. Each lane has the same bits or error as its scalar call. See the [batch specification](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/batch.yaml).
+
+#### The feature `simd`
+
+The feature `simd` is off by default. To turn it on, add it to your dependency:
+
+```toml
+ricemath-materials-optical = { version = "0.1", features = ["simd"] }
+```
+
+It gives AVX2 kernels on x86-64 and NEON kernels on ARM64 for the two batch functions. The crate then contains `unsafe` code. Without the feature, the crate forbids `unsafe` code. The kernel is chosen at run time. Results do not change: each lane has the same bits as the scalar function. The measured speed is in [docs/benchmarks.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/benchmarks.md).
+
+### `absorption_coefficient_batch`
+
+- **In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
+
+- **Call:** `absorption_coefficient_batch(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** All slices have equal lengths.
+
+  - k: type &[T]; unit: none. Extinction coefficients. Limits: Finite and nonnegative.
+  - lambda: type &[T]; unit: Wavelength unit. Wavelengths. Limits: Finite and positive.
+  - out: type &mut [Result<T, Error>]; unit: Inverse wavelength unit. Lane results. Limits: Same length as k.
+
+- **Result:** `Ok(())` after all scalar values or errors are stored.
+- **Errors:** `BatchError::LengthMismatch` writes nothing; checks `lambda` before `out`. Lane errors are scalar `InvalidInput` or `NoValue`.
+- **Example:** k = [0.0] and lambda = [1.0] give [Ok(0.0)].
+- **Method:** Calls absorption_coefficient for each lane.
+
+### `photon_energy_ev_batch`
+
+- **In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
+
+- **Call:** `photon_energy_ev_batch(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** All slices have equal lengths.
+
+  - lambda_um: type &[T]; unit: um. Vacuum wavelengths. Limits: Finite and positive.
+  - out: type &mut [Result<T, Error>]; unit: eV. Lane results. Limits: Same length as lambda_um.
+
+- **Result:** `Ok(())` after all scalar values or errors are stored.
+- **Errors:** `BatchError::LengthMismatch` writes nothing. Lane errors are scalar `InvalidInput` or `NoValue`.
+- **Example:** [1.0, -1.0] gives one value and one InvalidInput error.
+- **Method:** Calls photon_energy_ev for each lane.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which implementation runs the batch functions.
+
+- **Call:** `batch_kernel() -> &'static str`
+- **Inputs:** None.
+
+  - none: type none; unit: none. No inputs. Limits: none.
+
+- **Result:** The string `"scalar"`. With the feature `simd` it can also be `"avx2"` or `"neon"`.
+- **Errors:** None.
+- **Example:** batch_kernel() returns scalar.
+- **Method:** Returns a constant string.
 
 ## Errors
 

@@ -56,5 +56,9 @@
 {"function":"sellmeier_derivatives","type":"f64","rows":43,"error_rows":17,"x_rows":23,"worst":1.210e0},
 {"function":"sellmeier_derivatives","type":"f32","rows":43,"error_rows":21,"x_rows":22,"worst":1.113e0},
 {"function":"interpolate_nk","type":"f64","rows":21,"error_rows":10,"x_rows":11,"worst":0.000e0},
-{"function":"interpolate_nk","type":"f32","rows":21,"error_rows":11,"x_rows":10,"worst":1.090e-1}
+{"function":"interpolate_nk","type":"f32","rows":21,"error_rows":11,"x_rows":10,"worst":1.090e-1},
+{"function":"absorption_coefficient_batch","type":"f64","rows":15,"error_rows":7,"x_rows":8,"worst":9.900e-1},
+{"function":"absorption_coefficient_batch","type":"f32","rows":15,"error_rows":8,"x_rows":7,"worst":5.547e-1},
+{"function":"photon_energy_ev_batch","type":"f64","rows":11,"error_rows":4,"x_rows":7,"worst":6.452e-1},
+{"function":"photon_energy_ev_batch","type":"f32","rows":11,"error_rows":5,"x_rows":6,"worst":3.133e-1}
 ]

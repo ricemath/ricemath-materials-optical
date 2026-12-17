@@ -64,7 +64,7 @@ func TestReadmeExamplesRunAndMatchTheirOutput(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	env := append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "CGO_ENABLED=0")
+	env := append(os.Environ(), "GOFLAGS=-mod=mod -buildvcs=false", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "CGO_ENABLED=0")
 	build := exec.Command("go", "build", "./cmd/...")
 	build.Dir, build.Env = dir, env
 	if out, err := build.CombinedOutput(); err != nil {

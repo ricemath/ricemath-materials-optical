@@ -1,0 +1,24 @@
+name: batch
+module: batch
+status: implemented
+row: MATOPT-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [absorption_coefficient_batch, photon_energy_ev_batch]
+signatures: |
+  pub fn absorption_coefficient_batch<T: Float>(k: &[T], lambda: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn photon_energy_ev_batch<T: Float>(lambda_um: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+summary: "Optical conversions over equal length slices, with per-lane errors and optional AVX2 kernels"
+fixture: values.tsv absorption_coefficient
+formula: "Each lane matches scalar absorption_coefficient or photon_energy_ev, in chunks of at most 64 lanes. With simd and std on x86_64, AVX2 is detected at run time: four f64 or eight f32 lanes use the same multiplication and division order, without FMA; tails and invalid lanes use scalar operations. Without std, or when forced by the test hook, dispatch stays scalar."
+range_note: "k finite and nonnegative, lambda and lambda_um finite and positive; out and all inputs must have the length of the first input. LengthMismatch writes nothing, checking lambda before out. Each lane retains scalar InvalidInput or NoValue errors."
+citations:
+  - source: "SI defining constants, as recalled in spec/optical.yaml; no new source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/batch.rs
+  - route: X
+    test: tests/batch.rs
+  - route: P
+    test: tests/batch.rs
+types: [f32, f64]
