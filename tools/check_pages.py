@@ -14,7 +14,7 @@ _LANGS = [
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran", BASE + "fortran/README.md"),
+    ("Fortran", BASE + "fortran/README.md"), ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET (under construction)", UC + "csharp"), ("Excel", BASE + "docs/excel.md"),
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
@@ -34,7 +34,7 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "fortran/README.md"]
+         "fortran/README.md", "cobol/README.md"]
 TECH = "## Technical notes"
 MD = re.MULTILINE | re.DOTALL
 PLAIN = r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)"
