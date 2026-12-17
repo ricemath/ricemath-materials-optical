@@ -1,4 +1,12 @@
-/* Replay of the results file (the R lines of the fixture rows) through the registered UDFs. Included by harness.c. */
+/* Replay of the results file (the R lines of the fixture rows) through the registered UDFs. A part of the harness. */
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+#include <libloaderapi.h>
+#include <minwindef.h>
+#include "xll_abi.h"
+#include "harness.h"
 #define REP_FUNCS 46U
 #define REP_ARGS 4200U
 #define REP_TEXT 4096U
@@ -67,11 +75,6 @@ static int64_t parse_int(const char *s) {
   int64_t v = 0;
   for (s += neg; *s >= '0' && *s <= '9'; s++) { v = v * 10 + (*s - '0'); }
   return neg ? -v : v;
-}
-static const Reg *find_reg(const char *proc) {
-  size_t j;
-  for (j = 0U; j < g_reg_count; j++) { if (strcmp(g_reg[j].proc, proc) == 0) { return &g_reg[j]; } }
-  return NULL;
 }
 static void fill_text(XLOPER12 *q, const double *pay, size_t m) {
   size_t i;
@@ -181,7 +184,7 @@ static int64_t read_lines(HMODULE dll, FILE *fp) {
   }
   return end;
 }
-static void replay(HMODULE dll, const char *path) {
+void replay(HMODULE dll, const char *path) {
   FILE *fp = fopen(path, "r");
   int64_t end;
   size_t i;
