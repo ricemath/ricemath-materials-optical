@@ -2,6 +2,7 @@
 
 Run: python3 -I fortran/tools/gen_binding.py [--check].
 """
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -173,7 +174,7 @@ def declare(param: str) -> tuple[str, str]:
     array = re.fullmatch(r"(const )?(\w+) \(\*(\w+)\)\[(\d+)\]", param)
     if array:
         const, ctype, name, size = array.groups()
-        many = name in ("terms", "oscillators", "table") or name == "out" and ctype
+        many = name in ("terms", "oscillators", "table") or (name == "out" and ctype)
         intent = "in" if const else "inout"
         shape = f"{size},*" if many else size
         return name, f"{KINDS[ctype]}, intent({intent}) :: {name}({shape})"
@@ -211,6 +212,18 @@ def generate() -> str:
 EXACT = ("parse_formula", "parse_tabulated", "material", "find")
 
 
+FIXED = {"detail": "d", "eps": "{cplx}(a(1), a(2))", "coefficients": "a(3:)",
+         "coefficients_len": "size(a(3:), kind=c_size_t)"}
+
+
+def row_guard(at: int, width: int) -> list[str]:
+    """Write the lines that reject a list with a part row before the call."""
+    # The C argument holds whole rows only: a list with a part row cannot be passed.
+    return [f"if (mod(size(a) - {at - 1}, {width}) /= 0) then",
+            "  code = NOT_EXPRESSIBLE", "  return", "end if",
+            f"n{width} = (size(a) - {at - 1}) / {width}"]
+
+
 def call_lines(name: str, params: list[str], suffix: str) -> list[str]:
     """Write the call of one numeric function with its inputs taken from the array a."""
     before, actual, out, at = [], [], "", 1
@@ -218,8 +231,8 @@ def call_lines(name: str, params: list[str], suffix: str) -> list[str]:
     for param in params:
         pname, decl = declare(param)
         shape = re.search(r":: \w+\((.*)\)$", decl)
-        if pname == "detail":
-            actual.append("d")
+        if pname in FIXED:
+            actual.append(FIXED[pname].format(cplx=cplx))
         elif pname == "out":
             out = "z" if "rm_complex" in decl else "y3" if shape else "y"
             actual.append(out)
@@ -227,23 +240,14 @@ def call_lines(name: str, params: list[str], suffix: str) -> list[str]:
             before.append("code = rm_materialsoptical_material(int(a(1), c_size_t), m, d)")
             actual.append("m%value")
             at = 2
-        elif pname == "eps":
-            actual.append(f"{cplx}(a(1), a(2))")
         elif pname == "formula":
             actual.append("int(a(1), c_int8_t)")
             at = 2
-        elif pname == "coefficients":
-            actual.append("a(3:)")
-        elif pname == "coefficients_len":
-            actual.append("size(a(3:), kind=c_size_t)")
         elif name.endswith("evaluate") and pname == "lambda":
             actual.append("a(2)")
         elif shape and shape[1].endswith(",*"):
             width = int(shape[1][:-2])
-            # The C argument holds whole rows only: a list with a part row cannot be passed.
-            before.append(f"if (mod(size(a) - {at - 1}, {width}) /= 0) then")
-            before.extend(["  code = NOT_EXPRESSIBLE", "  return", "end if"])
-            before.append(f"n{width} = (size(a) - {at - 1}) / {width}")
+            before.extend(row_guard(at, width))
             actual.extend([f"a({at}:)", f"n{width}"])
         elif pname.endswith("_len"):
             continue
@@ -355,7 +359,8 @@ First Fortran binding.
 def readme() -> str:
     """Build the user page from the plain function descriptions and the header."""
     sys.path.insert(0, str(ROOT / "tools"))
-    from check_pages import FOOTER, LANGUAGES
+    pages = importlib.import_module("check_pages")
+    FOOTER, LANGUAGES = pages.FOOTER, pages.LANGUAGES
     text = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     body = text[text.index("## Refractive index from"):text.index("## Batch functions")]
     header = HEADER.read_text(encoding="utf-8")
