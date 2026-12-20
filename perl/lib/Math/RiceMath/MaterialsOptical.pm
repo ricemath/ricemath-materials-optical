@@ -7,7 +7,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus::Buffer                 qw(scalar_to_buffer buffer_to_scalar);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub library_names {
     my ($os) = @_;

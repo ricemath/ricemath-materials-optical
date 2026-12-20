@@ -75,6 +75,7 @@ fn no_unpublished_status_text() {
 // Given the README, when the release notes are read, then they have dates and the footer is last.
 #[test]
 fn release_notes_have_dates_and_the_footer_is_last() {
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
     assert!(README.contains("### 0.1.0 (2026-12-08)"));
     assert!(README.contains("blob/main/CHANGELOG.md"));

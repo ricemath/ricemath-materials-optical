@@ -9,7 +9,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathmaterialsoptical"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate how glass, crystal, gas and metal bend and absorb light, for each wavelength."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

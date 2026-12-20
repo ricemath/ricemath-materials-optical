@@ -1306,7 +1306,7 @@ fprintf('%.12g %.12g\n', real(result), imag(result));
 
 - **Call:** `result = ricemath.materialsoptical.version()`.
 - **Inputs:** none.
-- **Result:** A character vector, for example `0.1.1`.
+- **Result:** A character vector, for example `0.1.2`.
 - **Errors:** This function does not fail.
 - **Example:**
 
@@ -1315,7 +1315,7 @@ fprintf('%s\n', ricemath.materialsoptical.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It reads the version text of the compiled library.
@@ -1453,7 +1453,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 ## Release notes
 
 - Unreleased: the MATLAB and Octave functions are in this repository. They are in no package registry. Build them from a checkout, as this page shows.
-- The Rust crate `ricemath-materials-optical` 0.1.1 and 0.1.0 are on crates.io (2026-12-08). The core of this package has the same version, 0.1.1.
+- The Rust crate `ricemath-materials-optical` 0.1.2 (2026-12-14), 0.1.1 and 0.1.0 (2026-12-08) are on crates.io. The core of this package has the same version, 0.1.2.
 - The Python package `pyrmathmaterialsoptical` 0.1.1 (2026-12-13) and the npm package `@ricemath/materials-optical` 0.1.1 (2026-12-10) are released.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

@@ -1,5 +1,5 @@
 name = "materials_optical_tests"
-version = "0.1.1"
+version = "0.1.2"
 description = "AUnit tests for the optical material types"
 licenses = "MIT OR Apache-2.0"
 project-files = ["tests.gpr"]

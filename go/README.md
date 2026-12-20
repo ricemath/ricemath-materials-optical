@@ -1808,7 +1808,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
 
 - **Unreleased:** Go is in this repository. It is in no package registry yet, and `go get` does not work yet. Build it from a checkout, as the Install section shows.
-- **0.1.1 (planned tag `go/v0.1.1`):** the first Go release. It has all 46 functions of this page: dispersion formulas and their derivatives, permittivity models, optical conversions, interpolation, the Kramers-Kronig function, the loader and the 13 built-in materials. The Go version is the version of the Rust crate.
+- **0.1.2 (planned tag `go/v0.1.2`):** the first Go release. It has all 46 functions of this page: dispersion formulas and their derivatives, permittivity models, optical conversions, interpolation, the Kramers-Kronig function, the loader and the 13 built-in materials. The Go version is the version of the Rust crate.
 - Version v0 makes no promise of a stable interface.
 
 ## Help

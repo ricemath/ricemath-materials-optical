@@ -20,7 +20,7 @@ for my $value (
     )
 {
     ok( version::is_strict($value), 'strict version' );
-    is( $value, 'v0.1.1', 'release version' );
+    is( $value, 'v0.1.2', 'release version' );
 }
 
 # Given an operating system, when names are selected, then native suffixes agree.

@@ -1503,7 +1503,7 @@ This page does not say that a source was read when the table says `none`.
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - This page now has a plain-language section for the library and for each function.
 
