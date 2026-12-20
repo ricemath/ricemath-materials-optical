@@ -1976,7 +1976,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 
 Newest first. The [full list](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md) is in CHANGELOG.md.
 
-- **Unreleased:** plain-language pages for the library and for each function (this page).
+- **Python 0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **Python 0.1.1 (2026-12-13):** first release of `pyrmathmaterialsoptical` on PyPI. It has the same version number as the Rust core.
 
 ## Help

@@ -480,7 +480,7 @@ wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathmaterialsoptical-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathmaterialsoptical-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmathmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmathmaterialsoptical/_native_pyo3.", "pyrmathmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"

@@ -57,12 +57,12 @@ my $check = run_checked( $make, 'distcheck' );
 unlike( $check, qr/(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/smx, 'distcheck has no missing files' );
 run_checked( $make, 'dist' );
 my @archives = glob 'Math-RiceMath-MaterialsOptical-*.tar.gz';
-is( \@archives, ['Math-RiceMath-MaterialsOptical-v0.1.1.tar.gz'], 'strict archive version' );
+is( \@archives, ['Math-RiceMath-MaterialsOptical-v0.1.2.tar.gz'], 'strict archive version' );
 
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     my @members = $archive->list_files;
-    my $json    = $archive->get_content('Math-RiceMath-MaterialsOptical-v0.1.1/META.json');
+    my $json    = $archive->get_content('Math-RiceMath-MaterialsOptical-v0.1.2/META.json');
     ok( defined $json, 'JSON metadata is packaged' );
     my $data      = decode_json($json);
     my $validator = CPAN::Meta::Validator->new($data);
@@ -88,7 +88,7 @@ if (@archives) {
     my $unpack = tempdir( 'materials-optical-unpack-XXXXXXXX', TMPDIR => 1, CLEANUP => 1 );
     chdir $unpack                                 or croak "chdir unpack: $!";
     $archive->extract                             or croak 'extract tarball';
-    chdir 'Math-RiceMath-MaterialsOptical-v0.1.1' or croak "chdir dist: $!";
+    chdir 'Math-RiceMath-MaterialsOptical-v0.1.2' or croak "chdir dist: $!";
     local $ENV{RICEMATH_MATOPTICAL_LIB}            = $library;
     local $ENV{RICEMATH_MATERIALS_OPTICAL_RESULTS} = undef;
     run_checked( $^X,   'Makefile.PL' );
