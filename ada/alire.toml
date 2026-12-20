@@ -1,5 +1,5 @@
 name = "ricemath_materials_optical"
-version = "0.1.1"
+version = "0.1.2"
 description = "Refractive index and permittivity of optical materials, in Ada 2022"
 long-description = """Refractive index and permittivity of optical materials for Ada 2022.
 
