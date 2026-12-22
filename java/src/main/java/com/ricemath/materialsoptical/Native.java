@@ -33,6 +33,8 @@ final class Native {
         return ValueLayout.JAVA_LONG;
     }
 
+    // Native addresses are bounded by the C ABI and copied before their arena closes.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_materials_optical_capi");
         String property = System.getProperty("ricemath.materials-optical.lib");
@@ -70,6 +72,8 @@ final class Native {
         throw failure;
     }
 
+    // Native addresses are bounded by the C ABI and copied before their arena closes.
+    @SuppressWarnings("restricted")
     static Object call(String name, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
                 LIBRARY.find("rm_materialsoptical_" + key).orElseThrow(),
@@ -103,11 +107,15 @@ final class Native {
         }
     }
 
+    // Native addresses are bounded by the C ABI and copied before their arena closes.
+    @SuppressWarnings("restricted")
     static String text(MemorySegment pointer, long length) {
         if (length == 0) return "";
         return new String(pointer.reinterpret(length).toArray(ValueLayout.JAVA_BYTE), java.nio.charset.StandardCharsets.UTF_8);
     }
 
+    // Native addresses are bounded by the C ABI and copied before their arena closes.
+    @SuppressWarnings("restricted")
     static MaterialsOptical.Material material(MemorySegment optional) {
         if (optional.get(ValueLayout.JAVA_INT, 72) == 0) return null;
         long length = optional.get(SIZE, 32);

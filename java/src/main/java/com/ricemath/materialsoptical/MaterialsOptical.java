@@ -1809,6 +1809,8 @@ public final class MaterialsOptical {
     }
 
     /** Returns the C name for a kind. @param code encoded C code @return kind name */
+    // The C ABI returns a static nul-terminated string.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         MemorySegment text = (MemorySegment) Native.call("error_kind_name", ValueLayout.ADDRESS,
                 new MemoryLayout[] {ValueLayout.JAVA_INT}, code);
@@ -1816,6 +1818,8 @@ public final class MaterialsOptical {
     }
 
     /** Returns the C library version. @return semantic version */
+    // The C ABI returns a static nul-terminated string.
+    @SuppressWarnings("restricted")
     public static String version() {
         MemorySegment text = (MemorySegment) Native.call("version", ValueLayout.ADDRESS, new MemoryLayout[0]);
         return text.reinterpret(64).getString(0);
