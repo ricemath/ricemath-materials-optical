@@ -49,3 +49,18 @@ Steps the owner does by hand:
 2. On crates.io, open the crate settings, then Trusted Publishing. Add this repository, the workflow file `release.yml` and the environment `crates-io`.
 3. Push one `v*` tag. The publish runs without the token.
 4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
+
+## Values of this library
+
+| Name | Value |
+| --- | --- |
+| `LIB_CRATE` | `ricemath-materials-optical` |
+| `LIB_CAPI_PACKAGE` | `ricemath-materials-optical-capi` |
+| `LIB_CAPI_FILE` | `ricemath_materials_optical_capi` |
+| `LIB_HEADER` | `ricemath_materialsoptical.h` |
+| `LIB_WASM_PACKAGE` | `ricemath-materials-optical-wasm` |
+| `LIB_PYTHON_PACKAGE` | `pyrmathmaterialsoptical` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` |
+
+This library has no `release.yml` of the template and no `catalog` feature.
+The wheel replay runs `python/tests/test_replay.py` and `python/tests/test_pyo3_wheel.py`.
