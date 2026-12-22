@@ -237,6 +237,50 @@ public final class BindingTest {
         System.out.println("Java exact.tsv: " + count + " rows");
     }
 
+    private static void detailsAndShapes() {
+        try {
+            MaterialsOptical.photonEnergyEv(-1.0);
+            throw new AssertionError("Expected exception");
+        } catch (OpticalException error) {
+            check(error.kind == OpticalException.Kind.INVALID_INPUT, "Error kind");
+            check(error.field.equals("lambda_um") && error.reason.equals("must be finite and greater than 0"), "Error text");
+            check(error.set == 0 && error.expected == 0 && error.found == 0 && error.index == 0
+                    && error.expectedValue == 0 && error.foundValue == 0, "Unused error fields");
+        }
+        try {
+            MaterialsOptical.herzberger(0.5, new double[5]);
+            throw new AssertionError("Short fixed array accepted");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("6"), "Fixed array message");
+        }
+        try {
+            MaterialsOptical.lorentz(1.0, 1.0, new double[2]);
+            throw new AssertionError("Partial row accepted");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("3"), "Row message");
+        }
+        check(MaterialsOptical.lorentz(1.0, 1.0, new double[0]).re() == 1.0, "Empty slice");
+        var material = MaterialsOptical.material(0);
+        var singleMaterial = MaterialsOptical.materialF32(0);
+        check(Arrays.equals(material.coefficients(), singleMaterial.coefficients()), "f32 material coefficients");
+        check(MaterialsOptical.findF32(material.name()).name().equals(material.name()), "f32 find");
+        double[] coefficients = material.coefficients();
+        double first = coefficients[0];
+        coefficients[0] = first + 1;
+        check(material.coefficients()[0] == first, "Record coefficient copy");
+        String text = "DATA:\n  - type: formula 5\n    wavelength_range: 0.3 1.0\n    coefficients: 1.5 0.01 -2\n";
+        var formula = MaterialsOptical.parseFormula(text);
+        var formula32 = MaterialsOptical.parseFormulaF32(text);
+        check(formula32.formula() == formula.formula() && formula32.count() == formula.count(), "f32 formula metadata");
+        for (int i = 0; i < 17; i++) check(formula32.coefficients()[i] == (float) formula.coefficients()[i], "f32 formula coefficients");
+        String table = "DATA:\n  - type: tabulated nk\n    data: |\n        0.3 1.4 0.0\n        0.5 1.5 0.1\n";
+        double[] rows = MaterialsOptical.parseTabulated(table, 2);
+        float[] rows32 = MaterialsOptical.parseTabulatedF32(table, 2);
+        check(rows.length == rows32.length, "f32 table count");
+        for (int i = 0; i < rows.length; i++) check(rows32[i] == (float) rows[i], "f32 table values");
+        System.out.println("Java error details, shapes and f32 records: passed");
+    }
+
     private static void threads() throws Exception {
         try (var pool = Executors.newFixedThreadPool(4)) {
             List<Callable<Boolean>> jobs = new ArrayList<>();
@@ -264,6 +308,7 @@ public final class BindingTest {
         replay(false);
         replay(true);
         exactReplay();
+        detailsAndShapes();
         threads();
         check(MaterialsOptical.version().matches("[0-9]+\\.[0-9]+\\.[0-9]+"), "Version");
         for (int i = 0; i < 6; i++) {

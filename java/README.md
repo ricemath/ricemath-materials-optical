@@ -66,7 +66,7 @@ Output:
 
 ```text
 n(0.5876 um) = 1.458462
-INVALID_INPUT: lambda_um: must be finite and > 0
+INVALID_INPUT: lambda_um: must be finite and greater than 0
 ```
 
 ## Errors and memory
