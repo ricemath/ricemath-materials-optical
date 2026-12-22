@@ -62,7 +62,7 @@ fn lock_files_state_the_crate_version_for_own_packages() -> Checked {
 }
 
 /// Runs the Python version check of `tools/gate.sh` on a tree with these two versions.
-fn gate_check(case: &str, crate_version: &str, python_version: &str) -> Checked<Output> {
+fn gate_check(case: &str, crate_version: &str, python_version: &str) -> Checked<Option<Output>> {
     let gate = read("tools/gate.sh")?;
     let script = gate
         .split_once("step \"python version:")
@@ -79,16 +79,23 @@ fn gate_check(case: &str, crate_version: &str, python_version: &str) -> Checked<
         let text = format!("[{table}]\nversion = \"{version}\"\n");
         fs::write(tree.join(path), text)?;
     }
-    Ok(Command::new("python3")
+    let Ok(output) = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(tree)
-        .output()?)
+        .output()
+    else {
+        println!("SKIP: python3 cannot start");
+        return Ok(None);
+    };
+    Ok(Some(output))
 }
 
 #[test]
 fn gate_check_fails_when_the_python_version_differs() -> Checked {
     // Given a pyproject version that differs, when the gate check runs, then it fails.
-    let output = gate_check("version-differs", "0.1.1", "0.1.0")?;
+    let Some(output) = gate_check("version-differs", "0.1.1", "0.1.0")? else {
+        return Ok(());
+    };
     assert!(!output.status.success());
     let error = String::from_utf8_lossy(&output.stderr);
     assert!(error.contains("differs from Cargo.toml"), "{error}");
@@ -98,7 +105,9 @@ fn gate_check_fails_when_the_python_version_differs() -> Checked {
 #[test]
 fn gate_check_passes_when_the_versions_are_equal() -> Checked {
     // Given equal versions, when the gate check runs, then it passes.
-    let output = gate_check("version-equal", "0.1.1", "0.1.1")?;
+    let Some(output) = gate_check("version-equal", "0.1.1", "0.1.1")? else {
+        return Ok(());
+    };
     assert!(output.status.success(), "{output:?}");
     Ok(())
 }
