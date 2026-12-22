@@ -87,6 +87,20 @@ final class Native {
         }
     }
 
+    // Status-returning functions end with caller-owned output and error detail pointers.
+    static MemorySegment result(Arena arena, long size, String name, MemoryLayout[] parameters, Object... args) {
+        MemorySegment out = arena.allocate(size, 8);
+        MemorySegment detail = arena.allocate(208, 8);
+        MemoryLayout[] layouts = java.util.Arrays.copyOf(parameters, parameters.length + 2);
+        layouts[parameters.length] = ValueLayout.ADDRESS;
+        layouts[parameters.length + 1] = ValueLayout.ADDRESS;
+        Object[] arguments = java.util.Arrays.copyOf(args, args.length + 2);
+        arguments[args.length] = out;
+        arguments[args.length + 1] = detail;
+        OpticalException.check((int) call(name, ValueLayout.JAVA_INT, layouts, arguments), detail);
+        return out;
+    }
+
     static MemorySegment array(Arena arena, double[] values, int width, boolean fixed) {
         checkLength(values.length, width, fixed);
         MemorySegment data = arena.allocate(Math.max(1, values.length) * 8L, 8);
