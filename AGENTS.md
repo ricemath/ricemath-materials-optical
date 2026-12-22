@@ -107,6 +107,10 @@ fixture layout, rows).
     Give each recursion exception a reason. Use Ada 2022, no library dependency,
     and AUnit only for tests. Put build outputs under `target/ada`.
 
+13. Java rows edit only `java/`, `tools/gate.sh`, the page checker and user pages.
+    Use Java 22 FFM, no third-party dependency, and confined per-call arenas.
+    Tests are plain Java main programs; compilation and Javadoc must have no warnings.
+
 ## 7. Where things are
 
 | Path | Content |
