@@ -36,10 +36,15 @@ jobs:
           - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
           - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
           - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
-          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
-          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
-          - { name: windows-x64, os: windows-2025, arch: x64 }
-          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
+          - name: macos-x86_64
+            os: macos-15-intel
+            arch: x64
+            deployment: "10.12"
+          - { name: macos-arm64, os: macos-15, pyarch: arm64, deployment: "11.0" }
+          - name: windows-x64
+            os: windows-2025
+            arch: x64
+          - { name: windows-arm64, os: windows-11-arm, pyarch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
@@ -80,7 +85,7 @@ jobs:
         if: matrix.image == ''
         with:
           python-version: "3.12"
-          architecture: ${{ matrix.arch }}
+          architecture: ${{ matrix.pyarch || matrix.arch }}
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
         if: matrix.image == ''
         with:
