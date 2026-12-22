@@ -109,7 +109,7 @@ final class Native {
     }
 
     static MaterialsOptical.Material material(MemorySegment optional) {
-        if (optional.get(ValueLayout.JAVA_INT, 80) == 0) return null;
+        if (optional.get(ValueLayout.JAVA_INT, 72) == 0) return null;
         long length = optional.get(SIZE, 32);
         return new MaterialsOptical.Material(
                 text(optional.get(ValueLayout.ADDRESS, 0), optional.get(SIZE, 8)),
