@@ -1,0 +1,138 @@
+package com.ricemath.materialsoptical;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.ConcurrentHashMap;
+
+final class Native {
+    static final ValueLayout.OfLong SIZE = sizeLayout();
+    static final MemoryLayout COMPLEX = MemoryLayout.structLayout(
+            ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE);
+    static final MemoryLayout COMPLEX32 = MemoryLayout.structLayout(
+            ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT);
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final SymbolLookup LIBRARY = load();
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+
+    private Native() {}
+
+    private static ValueLayout.OfLong sizeLayout() {
+        if (ValueLayout.ADDRESS.byteSize() != 8) {
+            throw new UnsupportedOperationException("The Java binding requires a 64-bit C ABI");
+        }
+        return ValueLayout.JAVA_LONG;
+    }
+
+    private static SymbolLookup load() {
+        String filename = System.mapLibraryName("ricemath_materials_optical_capi");
+        String property = System.getProperty("ricemath.materials-optical.lib");
+        String environment = System.getenv("RICEMATH_MATERIALS_OPTICAL_LIB");
+        UnsatisfiedLinkError failure = new UnsatisfiedLinkError(
+                "Cannot load " + filename + "; set -Dricemath.materials-optical.lib=/path/" + filename);
+        for (String path : new String[] {property, environment}) {
+            if (path == null || path.isBlank()) continue;
+            try {
+                return SymbolLookup.libraryLookup(Path.of(path), Arena.global());
+            } catch (IllegalArgumentException | UnsatisfiedLinkError error) {
+                failure.addSuppressed(error);
+            }
+        }
+        // Packaged resources are separated by OS and architecture to avoid loading a wrong ABI.
+        String resource = "/native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
+                .replace(' ', '-') + "/" + System.getProperty("os.arch") + "/" + filename;
+        try (InputStream input = Native.class.getResourceAsStream(resource)) {
+            if (input != null) {
+                Path extracted = Files.createTempFile("ricemath-materials-optical-", "-" + filename);
+                extracted.toFile().deleteOnExit();
+                Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                return SymbolLookup.libraryLookup(extracted, Arena.global());
+            }
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
+            failure.addSuppressed(error);
+        }
+        for (String directory : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
+            try {
+                return SymbolLookup.libraryLookup(Path.of(directory, filename), Arena.global());
+            } catch (IllegalArgumentException | UnsatisfiedLinkError error) {
+                failure.addSuppressed(error);
+            }
+        }
+        throw failure;
+    }
+
+    static Object call(String name, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
+        MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
+                LIBRARY.find("rm_materialsoptical_" + key).orElseThrow(),
+                FunctionDescriptor.of(result, parameters)));
+        try {
+            return handle.invokeWithArguments(args);
+        } catch (RuntimeException | Error error) {
+            throw error;
+        } catch (Throwable error) {
+            throw new IllegalStateException("Native invocation failed: " + name, error);
+        }
+    }
+
+    static MemorySegment array(Arena arena, double[] values, int width, boolean fixed) {
+        checkLength(values.length, width, fixed);
+        MemorySegment data = arena.allocate(Math.max(1, values.length) * 8L, 8);
+        MemorySegment.copy(values, 0, data, ValueLayout.JAVA_DOUBLE, 0, values.length);
+        return data;
+    }
+
+    static MemorySegment array(Arena arena, float[] values, int width, boolean fixed) {
+        checkLength(values.length, width, fixed);
+        MemorySegment data = arena.allocate(Math.max(1, values.length) * 4L, 4);
+        MemorySegment.copy(values, 0, data, ValueLayout.JAVA_FLOAT, 0, values.length);
+        return data;
+    }
+
+    private static void checkLength(int length, int width, boolean fixed) {
+        if (length % width != 0 || (fixed && length != width)) {
+            throw new IllegalArgumentException("Array length must " + (fixed ? "equal " : "be a multiple of ") + width);
+        }
+    }
+
+    static String text(MemorySegment pointer, long length) {
+        if (length == 0) return "";
+        return new String(pointer.reinterpret(length).toArray(ValueLayout.JAVA_BYTE), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    static MaterialsOptical.Material material(MemorySegment optional) {
+        if (optional.get(ValueLayout.JAVA_INT, 80) == 0) return null;
+        long length = optional.get(SIZE, 32);
+        return new MaterialsOptical.Material(
+                text(optional.get(ValueLayout.ADDRESS, 0), optional.get(SIZE, 8)),
+                Byte.toUnsignedInt(optional.get(ValueLayout.JAVA_BYTE, 16)),
+                optional.get(ValueLayout.ADDRESS, 24).reinterpret(length * 8).toArray(ValueLayout.JAVA_DOUBLE),
+                optional.get(ValueLayout.JAVA_DOUBLE, 40), optional.get(ValueLayout.JAVA_DOUBLE, 48),
+                text(optional.get(ValueLayout.ADDRESS, 56), optional.get(SIZE, 64)));
+    }
+
+    static MemorySegment material(Arena arena, MaterialsOptical.Material material) {
+        MemorySegment value = arena.allocate(80, 8);
+        byte[] name = material.name().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] references = material.references().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        value.set(ValueLayout.ADDRESS, 0, arena.allocateFrom(ValueLayout.JAVA_BYTE, name));
+        value.set(SIZE, 8, (long) name.length);
+        value.set(ValueLayout.JAVA_BYTE, 16, (byte) material.formula());
+        double[] coefficients = material.coefficients();
+        value.set(ValueLayout.ADDRESS, 24, array(arena, coefficients, 1, false));
+        value.set(SIZE, 32, (long) coefficients.length);
+        value.set(ValueLayout.JAVA_DOUBLE, 40, material.minWavelengthUm());
+        value.set(ValueLayout.JAVA_DOUBLE, 48, material.maxWavelengthUm());
+        value.set(ValueLayout.ADDRESS, 56, arena.allocateFrom(ValueLayout.JAVA_BYTE, references));
+        value.set(SIZE, 64, (long) references.length);
+        return value;
+    }
+}
