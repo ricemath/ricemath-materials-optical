@@ -862,7 +862,7 @@ for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output();
     let Ok(result) = spawned else {
-        println!("SKIP: python3 cannot start");
+        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
         return;
     };
     assert!(result.status.success(), "{result:?}");

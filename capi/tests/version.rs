@@ -84,7 +84,7 @@ fn gate_check(case: &str, crate_version: &str, python_version: &str) -> Checked<
         .current_dir(tree)
         .output()
     else {
-        println!("SKIP: python3 cannot start");
+        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
         return Ok(None);
     };
     Ok(Some(output))

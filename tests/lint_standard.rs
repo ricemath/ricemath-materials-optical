@@ -9,7 +9,7 @@ fn python(arguments: &[&str]) {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
     else {
-        println!("SKIP: python3 cannot start");
+        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
         return;
     };
     assert!(
