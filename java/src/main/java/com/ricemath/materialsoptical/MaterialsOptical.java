@@ -12,83 +12,121 @@ import java.lang.foreign.ValueLayout;
 public final class MaterialsOptical {
     private MaterialsOptical() {}
     /** A double precision complex value.
+     *
      * @param re re value
+     *
      * @param im im value
      */
     public record Complex(double re, double im) {}
 
     /** A single precision complex value.
+     *
      * @param re re value
+     *
      * @param im im value
      */
     public record Complex32(float re, float im) {}
 
     /** Index and its first two wavelength derivatives.
+     *
      * @param n n value
+     *
      * @param dn dn value
+     *
      * @param d2n d2n value
      */
     public record Derivatives(double n, double dn, double d2n) {}
 
     /** Single precision index and its derivatives.
+     *
      * @param n n value
+     *
      * @param dn dn value
+     *
      * @param d2n d2n value
      */
     public record Derivatives32(float n, float dn, float d2n) {}
 
     /** A parsed formula with copied references.
+     *
      * @param formula formula value
+     *
      * @param minWavelengthUm minWavelengthUm value
+     *
      * @param maxWavelengthUm maxWavelengthUm value
+     *
      * @param coefficients coefficients value
+     *
      * @param count count value
+     *
      * @param references references value
      */
     public record FormulaEntry(int formula, double minWavelengthUm, double maxWavelengthUm, double[] coefficients, long count, String references) {
         /** Copies the coefficient array. */
         public FormulaEntry { coefficients = coefficients.clone(); }
-        /** Returns a copy of the coefficients. @return coefficient copy */
+        /** Returns a copy of the coefficients.
+     * @return coefficient copy */
         @Override public double[] coefficients() { return coefficients.clone(); }
     }
 
     /** A single precision parsed formula.
+     *
      * @param formula formula value
+     *
      * @param minWavelengthUm minWavelengthUm value
+     *
      * @param maxWavelengthUm maxWavelengthUm value
+     *
      * @param coefficients coefficients value
+     *
      * @param count count value
+     *
      * @param references references value
      */
     public record FormulaEntry32(int formula, float minWavelengthUm, float maxWavelengthUm, float[] coefficients, long count, String references) {
         /** Copies the coefficient array. */
         public FormulaEntry32 { coefficients = coefficients.clone(); }
-        /** Returns a copy of the coefficients. @return coefficient copy */
+        /** Returns a copy of the coefficients.
+     * @return coefficient copy */
         @Override public float[] coefficients() { return coefficients.clone(); }
     }
 
     /** A material whose arrays and text are owned by Java.
+     *
      * @param name name value
+     *
      * @param formula formula value
+     *
      * @param coefficients coefficients value
+     *
      * @param minWavelengthUm minWavelengthUm value
+     *
      * @param maxWavelengthUm maxWavelengthUm value
+     *
      * @param references references value
      */
     public record Material(String name, int formula, double[] coefficients, double minWavelengthUm, double maxWavelengthUm, String references) {
         /** Copies the coefficient array. */
         public Material { coefficients = coefficients.clone(); }
-        /** Returns a copy of the coefficients. @return coefficient copy */
+        /** Returns a copy of the coefficients.
+     * @return coefficient copy */
         @Override public double[] coefficients() { return coefficients.clone(); }
     }
 
     /** Brendel-Bormann permittivity; all frequencies use one common unit.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param omegaP omegaP (flat rows for arrays)
+     *
      * @param f0 f0 (flat rows for arrays)
+     *
      * @param gamma0 gamma0 (flat rows for arrays)
+     *
      * @param oscillators oscillators (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex brendelBormann(double omega, double omegaP, double f0, double gamma0, double[] oscillators) {
@@ -104,12 +142,19 @@ public final class MaterialsOptical {
     }
 
     /** Brendel-Bormann permittivity; all frequencies use one common unit.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param omegaP omegaP (flat rows for arrays)
+     *
      * @param f0 f0 (flat rows for arrays)
+     *
      * @param gamma0 gamma0 (flat rows for arrays)
+     *
      * @param oscillators oscillators (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 brendelBormann(float omega, float omegaP, float f0, float gamma0, float[] oscillators) {
@@ -125,10 +170,15 @@ public final class MaterialsOptical {
     }
 
     /** Cauchy index with power terms `[coefficient, power]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double cauchy(double lambda, double a, double[] terms) {
@@ -144,10 +194,15 @@ public final class MaterialsOptical {
     }
 
     /** Cauchy index with power terms `[coefficient, power]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float cauchy(float lambda, float a, float[] terms) {
@@ -163,11 +218,17 @@ public final class MaterialsOptical {
     }
 
     /** Conrady index.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param b b (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double conrady(double lambda, double a, double b, double c) {
@@ -183,11 +244,17 @@ public final class MaterialsOptical {
     }
 
     /** Conrady index.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param b b (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float conrady(float lambda, float a, float b, float c) {
@@ -203,9 +270,13 @@ public final class MaterialsOptical {
     }
 
     /** Herzberger index from six coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double herzberger(double lambda, double[] c) {
@@ -221,9 +292,13 @@ public final class MaterialsOptical {
     }
 
     /** Herzberger index from six coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float herzberger(float lambda, float[] c) {
@@ -239,10 +314,15 @@ public final class MaterialsOptical {
     }
 
     /** Cauchy index and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives cauchyDerivatives(double lambda, double a, double[] terms) {
@@ -258,10 +338,15 @@ public final class MaterialsOptical {
     }
 
     /** Cauchy index and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 cauchyDerivatives(float lambda, float a, float[] terms) {
@@ -277,11 +362,17 @@ public final class MaterialsOptical {
     }
 
     /** Conrady index and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param b b (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives conradyDerivatives(double lambda, double a, double b, double c) {
@@ -297,11 +388,17 @@ public final class MaterialsOptical {
     }
 
     /** Conrady index and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param b b (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 conradyDerivatives(float lambda, float a, float b, float c) {
@@ -317,9 +414,13 @@ public final class MaterialsOptical {
     }
 
     /** Herzberger index and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives herzbergerDerivatives(double lambda, double[] c) {
@@ -335,9 +436,13 @@ public final class MaterialsOptical {
     }
 
     /** Herzberger index and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 herzbergerDerivatives(float lambda, float[] c) {
@@ -353,10 +458,15 @@ public final class MaterialsOptical {
     }
 
     /** Group index.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param n n (flat rows for arrays)
+     *
      * @param dnDlambda dnDlambda (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double groupIndex(double lambda, double n, double dnDlambda) {
@@ -372,10 +482,15 @@ public final class MaterialsOptical {
     }
 
     /** Group index.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param n n (flat rows for arrays)
+     *
      * @param dnDlambda dnDlambda (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float groupIndex(float lambda, float n, float dnDlambda) {
@@ -391,9 +506,13 @@ public final class MaterialsOptical {
     }
 
     /** Group velocity dispersion.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param d2nDlambda2 d2nDlambda2 (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double groupVelocityDispersion(double lambda, double d2nDlambda2) {
@@ -409,9 +528,13 @@ public final class MaterialsOptical {
     }
 
     /** Group velocity dispersion.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param d2nDlambda2 d2nDlambda2 (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float groupVelocityDispersion(float lambda, float d2nDlambda2) {
@@ -427,9 +550,13 @@ public final class MaterialsOptical {
     }
 
     /** Dispersion parameter.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param d2nDlambda2 d2nDlambda2 (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double dispersionParameter(double lambda, double d2nDlambda2) {
@@ -445,9 +572,13 @@ public final class MaterialsOptical {
     }
 
     /** Dispersion parameter.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param d2nDlambda2 d2nDlambda2 (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float dispersionParameter(float lambda, float d2nDlambda2) {
@@ -463,10 +594,15 @@ public final class MaterialsOptical {
     }
 
     /** Abbe number.
+     *
      * @param nD nD (flat rows for arrays)
+     *
      * @param nF nF (flat rows for arrays)
+     *
      * @param nC nC (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double abbeNumber(double nD, double nF, double nC) {
@@ -482,10 +618,15 @@ public final class MaterialsOptical {
     }
 
     /** Abbe number.
+     *
      * @param nD nD (flat rows for arrays)
+     *
      * @param nF nF (flat rows for arrays)
+     *
      * @param nC nC (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float abbeNumber(float nD, float nF, float nC) {
@@ -501,10 +642,15 @@ public final class MaterialsOptical {
     }
 
     /** Gas refractivity form with terms `[b, c]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double gas(double lambda, double a, double[] terms) {
@@ -520,10 +666,15 @@ public final class MaterialsOptical {
     }
 
     /** Gas refractivity form with terms `[b, c]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float gas(float lambda, float a, float[] terms) {
@@ -539,9 +690,13 @@ public final class MaterialsOptical {
     }
 
     /** Retro form with four coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double retro(double lambda, double[] c) {
@@ -557,9 +712,13 @@ public final class MaterialsOptical {
     }
 
     /** Retro form with four coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float retro(float lambda, float[] c) {
@@ -575,9 +734,13 @@ public final class MaterialsOptical {
     }
 
     /** Exotic form with six coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double exotic(double lambda, double[] c) {
@@ -593,9 +756,13 @@ public final class MaterialsOptical {
     }
 
     /** Exotic form with six coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float exotic(float lambda, float[] c) {
@@ -611,10 +778,15 @@ public final class MaterialsOptical {
     }
 
     /** Gas form and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives gasDerivatives(double lambda, double a, double[] terms) {
@@ -630,10 +802,15 @@ public final class MaterialsOptical {
     }
 
     /** Gas form and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 gasDerivatives(float lambda, float a, float[] terms) {
@@ -649,9 +826,13 @@ public final class MaterialsOptical {
     }
 
     /** Retro form and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives retroDerivatives(double lambda, double[] c) {
@@ -667,9 +848,13 @@ public final class MaterialsOptical {
     }
 
     /** Retro form and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 retroDerivatives(float lambda, float[] c) {
@@ -685,9 +870,13 @@ public final class MaterialsOptical {
     }
 
     /** Exotic form and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives exoticDerivatives(double lambda, double[] c) {
@@ -703,9 +892,13 @@ public final class MaterialsOptical {
     }
 
     /** Exotic form and wavelength derivatives `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 exoticDerivatives(float lambda, float[] c) {
@@ -721,8 +914,11 @@ public final class MaterialsOptical {
     }
 
     /** Parse the first formula from UTF-8 bytes; references borrow text.
+     *
      * @param text text (flat rows for arrays)
+     *
      * @return FormulaEntry result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static FormulaEntry parseFormula(String text) {
@@ -740,8 +936,11 @@ public final class MaterialsOptical {
     }
 
     /** Parse the first formula from UTF-8 bytes; references borrow text.
+     *
      * @param text text (flat rows for arrays)
+     *
      * @return FormulaEntry32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static FormulaEntry32 parseFormulaF32(String text) {
@@ -759,9 +958,13 @@ public final class MaterialsOptical {
     }
 
     /** Parse UTF-8 table bytes into caller rows and write their count.
+     *
      * @param text text (flat rows for arrays)
+     *
      * @param capacity capacity (flat rows for arrays)
+     *
      * @return double[] result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double[] parseTabulated(String text, int capacity) {
@@ -781,9 +984,13 @@ public final class MaterialsOptical {
     }
 
     /** Parse UTF-8 table bytes into caller rows and write their count.
+     *
      * @param text text (flat rows for arrays)
+     *
      * @param capacity capacity (flat rows for arrays)
+     *
      * @return float[] result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float[] parseTabulatedF32(String text, int capacity) {
@@ -803,8 +1010,11 @@ public final class MaterialsOptical {
     }
 
     /** Refractive index n + i k from permittivity.
+     *
      * @param eps eps (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex nkFromPermittivity(Complex eps) {
@@ -823,8 +1033,11 @@ public final class MaterialsOptical {
     }
 
     /** Refractive index n + i k from permittivity.
+     *
      * @param eps eps (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 nkFromPermittivity(Complex32 eps) {
@@ -843,9 +1056,13 @@ public final class MaterialsOptical {
     }
 
     /** Permittivity from n and k.
+     *
      * @param n n (flat rows for arrays)
+     *
      * @param k k (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex permittivityFromNk(double n, double k) {
@@ -861,9 +1078,13 @@ public final class MaterialsOptical {
     }
 
     /** Permittivity from n and k.
+     *
      * @param n n (flat rows for arrays)
+     *
      * @param k k (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 permittivityFromNk(float n, float k) {
@@ -879,9 +1100,13 @@ public final class MaterialsOptical {
     }
 
     /** Absorption coefficient in inverse wavelength units.
+     *
      * @param k k (flat rows for arrays)
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double absorptionCoefficient(double k, double lambda) {
@@ -897,9 +1122,13 @@ public final class MaterialsOptical {
     }
 
     /** Absorption coefficient in inverse wavelength units.
+     *
      * @param k k (flat rows for arrays)
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float absorptionCoefficient(float k, float lambda) {
@@ -915,8 +1144,11 @@ public final class MaterialsOptical {
     }
 
     /** Photon energy in eV from wavelength in um.
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double photonEnergyEv(double lambdaUm) {
@@ -932,8 +1164,11 @@ public final class MaterialsOptical {
     }
 
     /** Photon energy in eV from wavelength in um.
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float photonEnergyEv(float lambdaUm) {
@@ -949,8 +1184,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavelength in um from photon energy in eV.
+     *
      * @param energyEv energyEv (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double wavelengthUm(double energyEv) {
@@ -966,8 +1204,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavelength in um from photon energy in eV.
+     *
      * @param energyEv energyEv (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float wavelengthUm(float energyEv) {
@@ -983,9 +1224,13 @@ public final class MaterialsOptical {
     }
 
     /** Extinction coefficient from absorption and wavelength.
+     *
      * @param alpha alpha (flat rows for arrays)
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double extinctionCoefficient(double alpha, double lambda) {
@@ -1001,9 +1246,13 @@ public final class MaterialsOptical {
     }
 
     /** Extinction coefficient from absorption and wavelength.
+     *
      * @param alpha alpha (flat rows for arrays)
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float extinctionCoefficient(float alpha, float lambda) {
@@ -1019,8 +1268,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavenumber per cm from wavelength in um.
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double wavenumberPerCm(double lambdaUm) {
@@ -1036,8 +1288,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavenumber per cm from wavelength in um.
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float wavenumberPerCm(float lambdaUm) {
@@ -1053,8 +1308,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavelength in um from wavenumber per cm.
+     *
      * @param wavenumberPerCm wavenumberPerCm (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double wavelengthFromWavenumberUm(double wavenumberPerCm) {
@@ -1070,8 +1328,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavelength in um from wavenumber per cm.
+     *
      * @param wavenumberPerCm wavenumberPerCm (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float wavelengthFromWavenumberUm(float wavenumberPerCm) {
@@ -1087,8 +1348,11 @@ public final class MaterialsOptical {
     }
 
     /** Frequency in THz from wavelength in um.
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double frequencyThz(double lambdaUm) {
@@ -1104,8 +1368,11 @@ public final class MaterialsOptical {
     }
 
     /** Frequency in THz from wavelength in um.
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float frequencyThz(float lambdaUm) {
@@ -1121,8 +1388,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavelength in um from frequency in THz.
+     *
      * @param frequencyThz frequencyThz (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double wavelengthFromFrequencyUm(double frequencyThz) {
@@ -1138,8 +1408,11 @@ public final class MaterialsOptical {
     }
 
     /** Wavelength in um from frequency in THz.
+     *
      * @param frequencyThz frequencyThz (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float wavelengthFromFrequencyUm(float frequencyThz) {
@@ -1155,11 +1428,17 @@ public final class MaterialsOptical {
     }
 
     /** Drude permittivity.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param omegaP omegaP (flat rows for arrays)
+     *
      * @param gamma gamma (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex drude(double omega, double epsInf, double omegaP, double gamma) {
@@ -1175,11 +1454,17 @@ public final class MaterialsOptical {
     }
 
     /** Drude permittivity.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param omegaP omegaP (flat rows for arrays)
+     *
      * @param gamma gamma (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 drude(float omega, float epsInf, float omegaP, float gamma) {
@@ -1195,13 +1480,21 @@ public final class MaterialsOptical {
     }
 
     /** Tauc-Lorentz permittivity.
+     *
      * @param energy energy (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param e0 e0 (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @param eg eg (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex taucLorentz(double energy, double epsInf, double a, double e0, double c, double eg) {
@@ -1217,13 +1510,21 @@ public final class MaterialsOptical {
     }
 
     /** Tauc-Lorentz permittivity.
+     *
      * @param energy energy (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param e0 e0 (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @param eg eg (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 taucLorentz(float energy, float epsInf, float a, float e0, float c, float eg) {
@@ -1239,10 +1540,15 @@ public final class MaterialsOptical {
     }
 
     /** Oscillator permittivity with triples.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param oscillators oscillators (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex lorentz(double omega, double epsInf, double[] oscillators) {
@@ -1258,10 +1564,15 @@ public final class MaterialsOptical {
     }
 
     /** Oscillator permittivity with triples.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param oscillators oscillators (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 lorentz(float omega, float epsInf, float[] oscillators) {
@@ -1277,12 +1588,19 @@ public final class MaterialsOptical {
     }
 
     /** Oscillator permittivity with triples.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param omegaP omegaP (flat rows for arrays)
+     *
      * @param f0 f0 (flat rows for arrays)
+     *
      * @param gamma0 gamma0 (flat rows for arrays)
+     *
      * @param oscillators oscillators (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex drudeLorentz(double omega, double omegaP, double f0, double gamma0, double[] oscillators) {
@@ -1298,12 +1616,19 @@ public final class MaterialsOptical {
     }
 
     /** Oscillator permittivity with triples.
+     *
      * @param omega omega (flat rows for arrays)
+     *
      * @param omegaP omegaP (flat rows for arrays)
+     *
      * @param f0 f0 (flat rows for arrays)
+     *
      * @param gamma0 gamma0 (flat rows for arrays)
+     *
      * @param oscillators oscillators (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 drudeLorentz(float omega, float omegaP, float f0, float gamma0, float[] oscillators) {
@@ -1319,10 +1644,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double polynomial(double lambda, double a, double[] terms) {
@@ -1338,10 +1668,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float polynomial(float lambda, float a, float[] terms) {
@@ -1357,10 +1692,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives polynomialDerivatives(double lambda, double a, double[] terms) {
@@ -1376,10 +1716,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 polynomialDerivatives(float lambda, float a, float[] terms) {
@@ -1395,10 +1740,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double sellmeier(double lambda, double a, double[] terms) {
@@ -1414,10 +1764,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float sellmeier(float lambda, float a, float[] terms) {
@@ -1433,10 +1788,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double sellmeier2(double lambda, double a, double[] terms) {
@@ -1452,10 +1812,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float sellmeier2(float lambda, float a, float[] terms) {
@@ -1471,10 +1836,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives sellmeierDerivatives(double lambda, double a, double[] terms) {
@@ -1490,10 +1860,15 @@ public final class MaterialsOptical {
     }
 
     /** Index model; derivatives return `[n, dn, d2n]`.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param a a (flat rows for arrays)
+     *
      * @param terms terms (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 sellmeierDerivatives(float lambda, float a, float[] terms) {
@@ -1509,9 +1884,13 @@ public final class MaterialsOptical {
     }
 
     /** Formula 4 with 17 coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double formula4(double lambda, double[] c) {
@@ -1527,9 +1906,13 @@ public final class MaterialsOptical {
     }
 
     /** Formula 4 with 17 coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float formula4(float lambda, float[] c) {
@@ -1545,9 +1928,13 @@ public final class MaterialsOptical {
     }
 
     /** Formula 4 with 17 coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives formula4Derivatives(double lambda, double[] c) {
@@ -1563,9 +1950,13 @@ public final class MaterialsOptical {
     }
 
     /** Formula 4 with 17 coefficients.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param c c (flat rows for arrays)
+     *
      * @return Derivatives32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Derivatives32 formula4Derivatives(float lambda, float[] c) {
@@ -1581,10 +1972,15 @@ public final class MaterialsOptical {
     }
 
     /** Evaluate a numbered formula.
+     *
      * @param formula formula (flat rows for arrays)
+     *
      * @param coefficients coefficients (flat rows for arrays)
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double evaluate(int formula, double[] coefficients, double lambda) {
@@ -1601,10 +1997,15 @@ public final class MaterialsOptical {
     }
 
     /** Evaluate a numbered formula.
+     *
      * @param formula formula (flat rows for arrays)
+     *
      * @param coefficients coefficients (flat rows for arrays)
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float evaluate(int formula, float[] coefficients, float lambda) {
@@ -1621,8 +2022,11 @@ public final class MaterialsOptical {
     }
 
     /** Look up a built-in material; absent records have present = 0.
+     *
      * @param index index (flat rows for arrays)
+     *
      * @return Material result (null when absent)
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Material material(long index) {
@@ -1638,8 +2042,11 @@ public final class MaterialsOptical {
     }
 
     /** Look up a built-in material; absent records have present = 0.
+     *
      * @param index index (flat rows for arrays)
+     *
      * @return Material result (null when absent)
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Material materialF32(long index) {
@@ -1655,8 +2062,11 @@ public final class MaterialsOptical {
     }
 
     /** Find a material by exact UTF-8 name; absent records have present = 0.
+     *
      * @param name name (flat rows for arrays)
+     *
      * @return Material result (null when absent)
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Material find(String name) {
@@ -1674,8 +2084,11 @@ public final class MaterialsOptical {
     }
 
     /** Find a material by exact UTF-8 name; absent records have present = 0.
+     *
      * @param name name (flat rows for arrays)
+     *
      * @return Material result (null when absent)
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Material findF32(String name) {
@@ -1693,9 +2106,13 @@ public final class MaterialsOptical {
     }
 
     /** Evaluate a material record at a wavelength in micrometres.
+     *
      * @param material material (flat rows for arrays)
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double refractiveIndex(Material material, double lambdaUm) {
@@ -1711,9 +2128,13 @@ public final class MaterialsOptical {
     }
 
     /** Evaluate a material record at a wavelength in micrometres.
+     *
      * @param material material (flat rows for arrays)
+     *
      * @param lambdaUm lambdaUm (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float refractiveIndex(Material material, float lambdaUm) {
@@ -1729,9 +2150,13 @@ public final class MaterialsOptical {
     }
 
     /** Interpolate wavelength, n, k triples.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param table table (flat rows for arrays)
+     *
      * @return Complex result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex interpolateNk(double lambda, double[] table) {
@@ -1747,9 +2172,13 @@ public final class MaterialsOptical {
     }
 
     /** Interpolate wavelength, n, k triples.
+     *
      * @param lambda lambda (flat rows for arrays)
+     *
      * @param table table (flat rows for arrays)
+     *
      * @return Complex32 result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static Complex32 interpolateNk(float lambda, float[] table) {
@@ -1765,10 +2194,15 @@ public final class MaterialsOptical {
     }
 
     /** Kramers-Kronig real permittivity from energy, eps2 pairs.
+     *
      * @param energy energy (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param table table (flat rows for arrays)
+     *
      * @return double result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static double kkEps1(double energy, double epsInf, double[] table) {
@@ -1784,10 +2218,15 @@ public final class MaterialsOptical {
     }
 
     /** Kramers-Kronig real permittivity from energy, eps2 pairs.
+     *
      * @param energy energy (flat rows for arrays)
+     *
      * @param epsInf epsInf (flat rows for arrays)
+     *
      * @param table table (flat rows for arrays)
+     *
      * @return float result
+     *
      * @throws OpticalException if the C library rejects the call
      */
     public static float kkEps1(float energy, float epsInf, float[] table) {
@@ -1802,13 +2241,17 @@ public final class MaterialsOptical {
         }
     }
 
-    /** Extracts the kind from an encoded C code. @param code C code @return error kind */
+    /** Extracts the kind from an encoded C code.
+     * @param code C code
+     * @return error kind */
     public static OpticalException.Kind errorKind(int code) {
         return OpticalException.kindOf((int) Native.call("error_kind", ValueLayout.JAVA_INT,
                 new MemoryLayout[] {ValueLayout.JAVA_INT}, code));
     }
 
-    /** Returns the C name for a kind. @param code encoded C code @return kind name */
+    /** Returns the C name for a kind.
+     * @param code encoded C code
+     * @return kind name */
     // The C ABI returns a static nul-terminated string.
     @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
@@ -1817,7 +2260,8 @@ public final class MaterialsOptical {
         return text.reinterpret(32).getString(0);
     }
 
-    /** Returns the C library version. @return semantic version */
+    /** Returns the C library version.
+     * @return semantic version */
     // The C ABI returns a static nul-terminated string.
     @SuppressWarnings("restricted")
     public static String version() {
