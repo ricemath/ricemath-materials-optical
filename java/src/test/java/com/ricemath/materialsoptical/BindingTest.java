@@ -46,10 +46,14 @@ public final class BindingTest {
 
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_materialsoptical.h"));
+        String page = Files.readString(Path.of("java/README.md"));
+        check(page.contains("## Example") && page.contains("```java") && page.contains("```text")
+                && page.contains("catch (OpticalException error)"), "Complete page example");
         var matcher = Pattern.compile("rm_materialsoptical_([a-z0-9_]+)\\(").matcher(header);
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
+            check(page.contains("`rm_materialsoptical_" + name + "`"), "Undocumented C export: " + name);
             if (List.of("error_kind", "error_kind_name", "version").contains(name)) {
                 check(Arrays.stream(MaterialsOptical.class.getMethods()).anyMatch(m -> m.getName().equals(camel(name))), name);
             } else {
