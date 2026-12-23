@@ -1,6 +1,6 @@
 """Insert the `_propagate` declarations into the optional uncertainty header.
 
-The declarations are read from `capi/src/propagate.rs`, so the header and the exports stay consistent.
+The declarations are read from `capi/src/propagate.rs`, so header and exports agree.
 Run from the repository root: `python3 tools/gen_propagate_header.py`. The edit is idempotent.
 """
 
@@ -27,14 +27,16 @@ INTRO = """/* Correlated propagation (lower-level interface), double precision o
 
 
 def main() -> None:
+    """Rewrite the declaration block of the header."""
     source = Path("capi/src/propagate.rs").read_text(encoding="utf-8")
     lines = [INTRO]
-    pattern = r'propagate_export!\("([^"]*)", (\w+),'
+    pattern = r'propagate_export!\(\s*"([^"]*)",\s*(\w+),'
     for match in re.finditer(pattern, source):
         doc, name = match.groups()
         lines.append(f"/* {doc} */\nint32_t {name}({ARGS});\n")
     lines.append(
-        "/* Propagated uncertainty of refractive_index(material, lambda_um); the material comes first. */\n"
+        "/* Propagated uncertainty of refractive_index(material, lambda_um); "
+        "the material comes first. */\n"
         "int32_t rm_materials_optical_refractive_index_propagate("
         f"const RmMaterialsopticalMaterial *material, {ARGS});\n"
     )
