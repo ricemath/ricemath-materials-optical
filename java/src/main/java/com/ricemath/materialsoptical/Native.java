@@ -50,15 +50,20 @@ final class Native {
             }
         }
         // Packaged resources are separated by OS and architecture to avoid loading a wrong ABI.
-        String resource = "/native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                .replace(' ', '-') + "/" + System.getProperty("os.arch") + "/" + filename;
+        String platform = Platform.of(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String resource = "/native/" + platform + "/" + filename;
+        Path folder = null;
         try (InputStream input = Native.class.getResourceAsStream(resource)) {
             if (input != null) {
-                Path extracted = Files.createTempFile("ricemath-materials-optical-", "-" + filename);
-                extracted.toFile().deleteOnExit();
-                Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                folder = Files.createTempDirectory("ricemath-materials-optical-");
+                Path extracted = folder.resolve(filename);
+                Files.copy(input, extracted);
+                removeAtExit(folder, extracted);
                 return SymbolLookup.libraryLookup(extracted, Arena.global());
             }
+            failure = new UnsatisfiedLinkError(failure.getMessage() + "; the jar holds no library for platform "
+                    + platform + " (resource " + resource + "); use -Dricemath.materials-optical.lib=/path/"
+                    + filename + " to name a file");
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
             failure.addSuppressed(error);
         }
@@ -70,6 +75,19 @@ final class Native {
             }
         }
         throw failure;
+    }
+
+    // The library stays mapped until exit, so the hook removes the private folder last.
+    private static void removeAtExit(Path folder, Path file) {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(folder);
+            } catch (IOException | RuntimeException error) {
+                file.toFile().deleteOnExit();
+                folder.toFile().deleteOnExit();
+            }
+        }));
     }
 
     // Native addresses are bounded by the C ABI and copied before their arena closes.

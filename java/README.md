@@ -6,7 +6,39 @@ This library calculates the refractive index and permittivity of glass, crystal,
 Use Java 22 or later. It calls the C library through Java's Foreign Function and Memory API.
 It needs no JNI or third-party Java package. Use a 64-bit operating system.
 
-## Install
+## Install from Maven Central
+
+The jar holds the C library for each platform, so you install no C library.
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-materials-optical</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```kotlin
+implementation("com.ricemath:ricemath-materials-optical:0.1.2")
+```
+
+The jar holds `native/<os>-<arch>/<file>` for these platforms:
+
+- `linux-x86_64`
+- `linux-aarch64`
+- `macos-x86_64`
+- `macos-aarch64`
+- `windows-x86_64`
+
+Start Java with `--enable-native-access=ALL-UNNAMED`. The loader copies the file of your platform
+to a private temporary folder, loads it, and removes it when the process ends. On another platform it
+throws an `UnsatisfiedLinkError` that names the platform and the property
+`ricemath.materials-optical.lib`; set that property to the path of a C library that you built.
+
+## Install from the sources
 
 Get the [Java sources](https://github.com/ricemath/ricemath-materials-optical/tree/main/java)
 and a matching C shared library. From the repository directory, build them with:
