@@ -23,3 +23,4 @@ The cache-adjusted full gate is continuing through the remaining checks; impleme
 The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
 The cache-adjusted gate reported a failure; command output identifies the remaining check before handoff.
 The cache-adjusted gate passed Go lint, race and cross builds, then its isolated Go-module copy failed because tar rejected its input. Inspecting that gate step to resolve the invocation/tool issue without weakening any check.
+The isolated Go-copy failure came from the launcher's Git shim, which does not produce a tar archive for git archive. Changed the authorized gate copy step to archive the checked-out go/ directory directly with tar; all standalone-module checks remain unchanged and now validate the working tree.
