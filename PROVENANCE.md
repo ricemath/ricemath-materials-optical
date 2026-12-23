@@ -41,3 +41,4 @@ Each specification file in `spec/` records `read: none` and `locator: missing` f
 | Database citation of M. N. Polyanskiy and the papers of the 13 built-in records (Malitson; Malitson and Dodge; Dodge; Connolly et al.; Salzberg and Villa; Peter; Zelmon et al.; Ciddor; Peck and Reeder) | `NOTICE`, `spec/material_table.yaml` | none |
 | SI defining constants for the conversions | `spec/optical.yaml` | none |
 | mpmath, NumPy and SciPy (the oracle packages) | this file | documentation only |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
