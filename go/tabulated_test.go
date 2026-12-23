@@ -88,6 +88,46 @@ func nkProperties[T Float](t *testing.T) {
 	}
 }
 
+// The Go row for uncertain numbers empties pendingGo.
+var pendingGo = map[string]bool{
+	"abbe_number_propagate":                   true,
+	"abbe_number_u":                           true,
+	"absorption_coefficient_propagate":        true,
+	"absorption_coefficient_u":                true,
+	"conrady_derivatives_propagate":           true,
+	"conrady_derivatives_u":                   true,
+	"conrady_propagate":                       true,
+	"conrady_u":                               true,
+	"dispersion_parameter_propagate":          true,
+	"dispersion_parameter_u":                  true,
+	"drude_propagate":                         true,
+	"drude_u":                                 true,
+	"extinction_coefficient_propagate":        true,
+	"extinction_coefficient_u":                true,
+	"frequency_thz_propagate":                 true,
+	"frequency_thz_u":                         true,
+	"group_index_propagate":                   true,
+	"group_index_u":                           true,
+	"group_velocity_dispersion_propagate":     true,
+	"group_velocity_dispersion_u":             true,
+	"permittivity_from_nk_propagate":          true,
+	"permittivity_from_nk_u":                  true,
+	"photon_energy_ev_propagate":              true,
+	"photon_energy_ev_u":                      true,
+	"refractive_index_propagate":              true,
+	"refractive_index_u":                      true,
+	"tauc_lorentz_propagate":                  true,
+	"tauc_lorentz_u":                          true,
+	"wavelength_from_frequency_um_propagate":  true,
+	"wavelength_from_frequency_um_u":          true,
+	"wavelength_from_wavenumber_um_propagate": true,
+	"wavelength_from_wavenumber_um_u":         true,
+	"wavelength_um_propagate":                 true,
+	"wavelength_um_u":                         true,
+	"wavenumber_per_cm_propagate":             true,
+	"wavenumber_per_cm_u":                     true,
+}
+
 // Given public Rust modules, when function names are collected, then every name
 // has a compiled Go function value and no mapping names a missing Rust function.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -108,45 +148,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"polynomial": Polynomial[float64], "formula4": Formula4[float64], "polynomial_derivatives": PolynomialDerivatives[float64], "formula4_derivatives": Formula4Derivatives[float64],
 		"sellmeier": Sellmeier[float64], "sellmeier2": Sellmeier2[float64], "sellmeier_derivatives": SellmeierDerivatives[float64],
 		"interpolate_nk": InterpolateNk[float64], "kk_eps1": KkEps1[float64],
-	}
-	// The Go row for uncertain numbers empties pendingGo.
-	pendingGo := map[string]bool{
-		"abbe_number_propagate":                   true,
-		"abbe_number_u":                           true,
-		"absorption_coefficient_propagate":        true,
-		"absorption_coefficient_u":                true,
-		"conrady_derivatives_propagate":           true,
-		"conrady_derivatives_u":                   true,
-		"conrady_propagate":                       true,
-		"conrady_u":                               true,
-		"dispersion_parameter_propagate":          true,
-		"dispersion_parameter_u":                  true,
-		"drude_propagate":                         true,
-		"drude_u":                                 true,
-		"extinction_coefficient_propagate":        true,
-		"extinction_coefficient_u":                true,
-		"frequency_thz_propagate":                 true,
-		"frequency_thz_u":                         true,
-		"group_index_propagate":                   true,
-		"group_index_u":                           true,
-		"group_velocity_dispersion_propagate":     true,
-		"group_velocity_dispersion_u":             true,
-		"permittivity_from_nk_propagate":          true,
-		"permittivity_from_nk_u":                  true,
-		"photon_energy_ev_propagate":              true,
-		"photon_energy_ev_u":                      true,
-		"refractive_index_propagate":              true,
-		"refractive_index_u":                      true,
-		"tauc_lorentz_propagate":                  true,
-		"tauc_lorentz_u":                          true,
-		"wavelength_from_frequency_um_propagate":  true,
-		"wavelength_from_frequency_um_u":          true,
-		"wavelength_from_wavenumber_um_propagate": true,
-		"wavelength_from_wavenumber_um_u":         true,
-		"wavelength_um_propagate":                 true,
-		"wavelength_um_u":                         true,
-		"wavenumber_per_cm_propagate":             true,
-		"wavenumber_per_cm_u":                     true,
 	}
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
