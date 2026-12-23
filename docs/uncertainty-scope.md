@@ -49,24 +49,24 @@ scalar input. Rounding boundaries of IEEE arithmetic are not formula seams.
 | `cauchy::cauchy_derivatives` | Out: array or slice input | — | — | [cauchy.rs:244](../src/cauchy.rs#L244) |
 | `cauchy::conrady` | In scope | lambda P; a,b,c F; computed n > 0 | Smooth on valid domain; n=0 rejected; lambda=0 excluded | [cauchy.rs:146](../src/cauchy.rs#L146) |
 | `cauchy::conrady_derivatives` | In scope | conrady limits; all three outputs finite | Same domain as conrady; b=0 and c=0 skip derivative terms: F | [cauchy.rs:296](../src/cauchy.rs#L296) |
-| `cauchy::conrady_derivatives_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:502](../src/cauchy.rs#L502) |
-| `cauchy::conrady_derivatives_u` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:469](../src/cauchy.rs#L469) |
-| `cauchy::conrady_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:413](../src/cauchy.rs#L413) |
-| `cauchy::conrady_u` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:384](../src/cauchy.rs#L384) |
+| `cauchy::conrady_derivatives_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:465](../src/cauchy.rs#L465) |
+| `cauchy::conrady_derivatives_u` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:440](../src/cauchy.rs#L440) |
+| `cauchy::conrady_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:387](../src/cauchy.rs#L387) |
+| `cauchy::conrady_u` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:367](../src/cauchy.rs#L367) |
 | `cauchy::herzberger` | Out: array or slice input | — | — | [cauchy.rs:192](../src/cauchy.rs#L192) |
 | `cauchy::herzberger_derivatives` | Out: array or slice input | — | — | [cauchy.rs:335](../src/cauchy.rs#L335) |
 | `derived::abbe_number` | In scope | n_d,n_f,n_c P; n_f != n_c | n_f=n_c: excluded pole; see B | [derived.rs:222](../src/derived.rs#L222) |
-| `derived::abbe_number_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:498](../src/derived.rs#L498) |
-| `derived::abbe_number_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:470](../src/derived.rs#L470) |
+| `derived::abbe_number_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:453](../src/derived.rs#L453) |
+| `derived::abbe_number_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:434](../src/derived.rs#L434) |
 | `derived::dispersion_parameter` | In scope | lambda P; d2n_dlambda2 F | None inside domain | [derived.rs:179](../src/derived.rs#L179) |
-| `derived::dispersion_parameter_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:421](../src/derived.rs#L421) |
-| `derived::dispersion_parameter_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:394](../src/derived.rs#L394) |
+| `derived::dispersion_parameter_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:388](../src/derived.rs#L388) |
+| `derived::dispersion_parameter_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:370](../src/derived.rs#L370) |
 | `derived::group_index` | In scope | lambda,n P; dn_dlambda F | None inside domain | [derived.rs:91](../src/derived.rs#L91) |
-| `derived::group_index_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:276](../src/derived.rs#L276) |
-| `derived::group_index_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:248](../src/derived.rs#L248) |
+| `derived::group_index_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:264](../src/derived.rs#L264) |
+| `derived::group_index_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:245](../src/derived.rs#L245) |
 | `derived::group_velocity_dispersion` | In scope | lambda P; d2n_dlambda2 F | None inside domain | [derived.rs:136](../src/derived.rs#L136) |
-| `derived::group_velocity_dispersion_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:345](../src/derived.rs#L345) |
-| `derived::group_velocity_dispersion_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:318](../src/derived.rs#L318) |
+| `derived::group_velocity_dispersion_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:324](../src/derived.rs#L324) |
+| `derived::group_velocity_dispersion_u` | Out: uncertainty API (does not add a plain function) | — | — | [derived.rs:303](../src/derived.rs#L303) |
 | `forms::exotic` | Out: array or slice input | — | — | [forms.rs:209](../src/forms.rs#L209) |
 | `forms::exotic_derivatives` | Out: array or slice input | — | — | [forms.rs:337](../src/forms.rs#L337) |
 | `forms::gas` | Out: array or slice input | — | — | [forms.rs:98](../src/forms.rs#L98) |
@@ -82,41 +82,41 @@ scalar input. Rounding boundaries of IEEE arithmetic are not formula seams.
 | `materials::refractive_index_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [materials.rs:424](../src/materials.rs#L424) |
 | `materials::refractive_index_u` | Out: uncertainty API (does not add a plain function) | — | — | [materials.rs:398](../src/materials.rs#L398) |
 | `optical::absorption_coefficient` | In scope | k N; lambda P | None inside domain | [optical.rs:195](../src/optical.rs#L195) |
-| `optical::absorption_coefficient_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:453](../src/optical.rs#L453) |
-| `optical::absorption_coefficient_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:426](../src/optical.rs#L426) |
+| `optical::absorption_coefficient_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:441](../src/optical.rs#L441) |
+| `optical::absorption_coefficient_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:423](../src/optical.rs#L423) |
 | `optical::extinction_coefficient` | In scope | alpha N; lambda P | None inside domain | [optical.rs:302](../src/optical.rs#L302) |
-| `optical::extinction_coefficient_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:527](../src/optical.rs#L527) |
-| `optical::extinction_coefficient_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:500](../src/optical.rs#L500) |
+| `optical::extinction_coefficient_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:503](../src/optical.rs#L503) |
+| `optical::extinction_coefficient_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:485](../src/optical.rs#L485) |
 | `optical::frequency_thz` | In scope | lambda_um P | None inside domain | [optical.rs:381](../src/optical.rs#L381) |
-| `optical::frequency_thz_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:841](../src/optical.rs#L841) |
-| `optical::frequency_thz_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:823](../src/optical.rs#L823) |
+| `optical::frequency_thz_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:781](../src/optical.rs#L781) |
+| `optical::frequency_thz_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:766](../src/optical.rs#L766) |
 | `optical::nk_from_permittivity` | In scope | eps.re F; eps.im N | eps.re=0: A; eps=(0,0): singular boundary A0 | [optical.rs:97](../src/optical.rs#L97) |
 | `optical::permittivity_from_nk` | In scope | n,k N | None inside domain; n=k is smooth (factored difference) | [optical.rs:151](../src/optical.rs#L151) |
-| `optical::permittivity_from_nk_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:987](../src/optical.rs#L987) |
-| `optical::permittivity_from_nk_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:957](../src/optical.rs#L957) |
+| `optical::permittivity_from_nk_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:904](../src/optical.rs#L904) |
+| `optical::permittivity_from_nk_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:882](../src/optical.rs#L882) |
 | `optical::photon_energy_ev` | In scope | lambda_um P | None inside domain | [optical.rs:236](../src/optical.rs#L236) |
-| `optical::photon_energy_ev_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:594](../src/optical.rs#L594) |
-| `optical::photon_energy_ev_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:574](../src/optical.rs#L574) |
+| `optical::photon_energy_ev_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:564](../src/optical.rs#L564) |
+| `optical::photon_energy_ev_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:547](../src/optical.rs#L547) |
 | `optical::wavelength_from_frequency_um` | In scope | frequency_thz P | None inside domain | [optical.rs:406](../src/optical.rs#L406) |
-| `optical::wavelength_from_frequency_um_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:911](../src/optical.rs#L911) |
-| `optical::wavelength_from_frequency_um_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:885](../src/optical.rs#L885) |
+| `optical::wavelength_from_frequency_um_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:839](../src/optical.rs#L839) |
+| `optical::wavelength_from_frequency_um_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:822](../src/optical.rs#L822) |
 | `optical::wavelength_from_wavenumber_um` | In scope | wavenumber_per_cm P | None inside domain | [optical.rs:356](../src/optical.rs#L356) |
-| `optical::wavelength_from_wavenumber_um_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:779](../src/optical.rs#L779) |
-| `optical::wavelength_from_wavenumber_um_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:753](../src/optical.rs#L753) |
+| `optical::wavelength_from_wavenumber_um_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:725](../src/optical.rs#L725) |
+| `optical::wavelength_from_wavenumber_um_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:705](../src/optical.rs#L705) |
 | `optical::wavelength_um` | In scope | energy_ev P | None inside domain | [optical.rs:276](../src/optical.rs#L276) |
-| `optical::wavelength_um_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:649](../src/optical.rs#L649) |
-| `optical::wavelength_um_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:631](../src/optical.rs#L631) |
+| `optical::wavelength_um_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:613](../src/optical.rs#L613) |
+| `optical::wavelength_um_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:598](../src/optical.rs#L598) |
 | `optical::wavenumber_per_cm` | In scope | lambda_um P | None inside domain | [optical.rs:330](../src/optical.rs#L330) |
-| `optical::wavenumber_per_cm_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:709](../src/optical.rs#L709) |
-| `optical::wavenumber_per_cm_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:686](../src/optical.rs#L686) |
+| `optical::wavenumber_per_cm_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:664](../src/optical.rs#L664) |
+| `optical::wavenumber_per_cm_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:647](../src/optical.rs#L647) |
 | `oscillator::drude` | In scope | omega P; eps_inf F; omega_p,gamma N | Smith division at omega=gamma: C; omega=0 excluded | [oscillator.rs:118](../src/oscillator.rs#L118) |
 | `oscillator::drude_lorentz` | Out: array or slice input | — | — | [oscillator.rs:231](../src/oscillator.rs#L231) |
-| `oscillator::drude_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:404](../src/oscillator.rs#L404) |
-| `oscillator::drude_u` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:362](../src/oscillator.rs#L362) |
+| `oscillator::drude_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:383](../src/oscillator.rs#L383) |
+| `oscillator::drude_u` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:359](../src/oscillator.rs#L359) |
 | `oscillator::lorentz` | Out: array or slice input | — | — | [oscillator.rs:167](../src/oscillator.rs#L167) |
 | `oscillator::tauc_lorentz` | In scope | energy,e0,c P; eps_inf F; a,eg N; c < 2 e0 | energy=eg: D; a=0: D0; domain ends at c=2 e0 | [oscillator.rs:286](../src/oscillator.rs#L286) |
-| `oscillator::tauc_lorentz_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:518](../src/oscillator.rs#L518) |
-| `oscillator::tauc_lorentz_u` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:470](../src/oscillator.rs#L470) |
+| `oscillator::tauc_lorentz_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:473](../src/oscillator.rs#L473) |
+| `oscillator::tauc_lorentz_u` | Out: uncertainty API (does not add a plain function) | — | — | [oscillator.rs:446](../src/oscillator.rs#L446) |
 | `polynomial::formula4` | Out: array or slice input | — | — | [polynomial.rs:160](../src/polynomial.rs#L160) |
 | `polynomial::formula4_derivatives` | Out: array or slice input | — | — | [polynomial.rs:322](../src/polynomial.rs#L322) |
 | `polynomial::polynomial` | Out: array or slice input | — | — | [polynomial.rs:97](../src/polynomial.rs#L97) |
@@ -126,10 +126,10 @@ scalar input. Rounding boundaries of IEEE arithmetic are not formula seams.
 | `sellmeier::sellmeier_derivatives` | Out: array or slice input | — | — | [sellmeier.rs:240](../src/sellmeier.rs#L240) |
 | `tabulated::interpolate_nk` | Out: array or slice input | — | — | [tabulated.rs:94](../src/tabulated.rs#L94) |
 | `tabulated::kk_eps1` | Out: array or slice input | — | — | [tabulated.rs:160](../src/tabulated.rs#L160) |
-| `uncertain::exact` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:23](../src/uncertain.rs#L23) |
-| `uncertain::new` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:15](../src/uncertain.rs#L15) |
-| `uncertain::std_dev` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:36](../src/uncertain.rs#L36) |
-| `uncertain::value` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:31](../src/uncertain.rs#L31) |
+| `uncertain::exact` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:41](../src/uncertain.rs#L41) |
+| `uncertain::new` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:24](../src/uncertain.rs#L24) |
+| `uncertain::std_dev` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:72](../src/uncertain.rs#L72) |
+| `uncertain::value` | Out: uncertainty API (does not add a plain function) | — | — | [uncertain.rs:58](../src/uncertain.rs#L58) |
 
 ## Seam measurements
 

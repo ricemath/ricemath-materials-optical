@@ -197,6 +197,9 @@ fn record_optical<T: Float>(
     sigma: &[T],
     linked: bool,
 ) -> Result<Option<Vec<Record<T>>>, Box<dyn core::error::Error>> {
+    if let Some(result) = record_conversions(base, args, sigma, linked)? {
+        return Ok(Some(result));
+    }
     Ok(Some(match base {
         "absorption_coefficient" => case!(
             optical,
@@ -222,6 +225,28 @@ fn record_optical<T: Float>(
             [0, 1],
             scalar
         ),
+        "permittivity_from_nk" => case!(
+            optical,
+            permittivity_from_nk,
+            permittivity_from_nk_u,
+            permittivity_from_nk_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            complex
+        ),
+        _ => return Ok(None),
+    }))
+}
+fn record_conversions<T: Float>(
+    base: &str,
+    args: &[T],
+    sigma: &[T],
+    linked: bool,
+) -> Result<Option<Vec<Record<T>>>, Box<dyn core::error::Error>> {
+    Ok(Some(match base {
         "photon_energy_ev" => case!(
             optical,
             photon_energy_ev,
@@ -293,18 +318,6 @@ fn record_optical<T: Float>(
             linked,
             [0],
             scalar
-        ),
-        "permittivity_from_nk" => case!(
-            optical,
-            permittivity_from_nk,
-            permittivity_from_nk_u,
-            permittivity_from_nk_propagate,
-            2,
-            args,
-            sigma,
-            linked,
-            [0, 1],
-            complex
         ),
         _ => return Ok(None),
     }))
@@ -402,159 +415,30 @@ fn covariance_validation_and_rank_deficiency() -> TestResult {
 }
 #[test]
 fn every_input_limit_names_the_input() -> TestResult {
-    let cases: &[(&str, &[f64], &[f64], &str)] = &[
-        (
-            "group_index_u",
-            &[0.001, 1.5, -0.25],
-            &[0.001, 0.0, 0.0],
-            "lambda",
-        ),
-        (
-            "group_index_u",
-            &[2.0, 0.001, -0.25],
-            &[0.0, 0.001, 0.0],
-            "n",
-        ),
-        (
-            "group_velocity_dispersion_u",
-            &[0.001, 0.01],
-            &[0.001, 0.0],
-            "lambda",
-        ),
-        (
-            "dispersion_parameter_u",
-            &[0.001, 0.01],
-            &[0.001, 0.0],
-            "lambda",
-        ),
-        (
-            "abbe_number_u",
-            &[0.001, 1.6, 1.4],
-            &[0.001, 0.0, 0.0],
-            "n_d",
-        ),
-        (
-            "abbe_number_u",
-            &[1.5, 0.001, 1.4],
-            &[0.0, 0.001, 0.0],
-            "n_f",
-        ),
-        (
-            "abbe_number_u",
-            &[1.5, 1.6, 0.001],
-            &[0.0, 0.0, 0.001],
-            "n_c",
-        ),
-        (
-            "conrady_u",
-            &[0.001, 1.5, 0.01, 0.001],
-            &[0.001, 0.0, 0.0, 0.0],
-            "lambda",
-        ),
-        (
-            "absorption_coefficient_u",
-            &[0.001, 1.0],
-            &[0.001, 0.0],
-            "k",
-        ),
-        (
-            "absorption_coefficient_u",
-            &[0.1, 0.001],
-            &[0.0, 0.001],
-            "lambda",
-        ),
-        (
-            "extinction_coefficient_u",
-            &[0.001, 1.0],
-            &[0.001, 0.0],
-            "alpha",
-        ),
-        (
-            "extinction_coefficient_u",
-            &[0.1, 0.001],
-            &[0.0, 0.001],
-            "lambda",
-        ),
-        ("photon_energy_ev_u", &[0.001], &[0.001], "lambda_um"),
-        ("wavelength_um_u", &[0.001], &[0.001], "energy_ev"),
-        ("wavenumber_per_cm_u", &[0.001], &[0.001], "lambda_um"),
-        (
-            "wavelength_from_wavenumber_um_u",
-            &[0.001],
-            &[0.001],
-            "wavenumber_per_cm",
-        ),
-        ("frequency_thz_u", &[0.001], &[0.001], "lambda_um"),
-        (
-            "wavelength_from_frequency_um_u",
-            &[0.001],
-            &[0.001],
-            "frequency_thz",
-        ),
-        (
-            "conrady_derivatives_u",
-            &[0.001, 1.5, 0.01, 0.001],
-            &[0.001, 0.0, 0.0, 0.0],
-            "lambda",
-        ),
-        ("permittivity_from_nk_u", &[0.001, 0.1], &[0.001, 0.0], "n"),
-        ("permittivity_from_nk_u", &[1.5, 0.001], &[0.0, 0.001], "k"),
-        (
-            "drude_u",
-            &[0.001, 1.5, 2.0, 0.5],
-            &[0.001, 0.0, 0.0, 0.0],
-            "omega",
-        ),
-        (
-            "drude_u",
-            &[1.0, 1.5, 0.001, 0.5],
-            &[0.0, 0.0, 0.001, 0.0],
-            "omega_p",
-        ),
-        (
-            "drude_u",
-            &[1.0, 1.5, 2.0, 0.001],
-            &[0.0, 0.0, 0.0, 0.001],
-            "gamma",
-        ),
-        (
-            "tauc_lorentz_u",
-            &[0.001, 1.5, 2.0, 3.0, 0.5, 0.0001],
-            &[0.001, 0.0, 0.0, 0.0, 0.0, 0.0],
-            "energy",
-        ),
-        (
-            "tauc_lorentz_u",
-            &[2.0, 1.5, 0.001, 3.0, 0.5, 1.0],
-            &[0.0, 0.0, 0.001, 0.0, 0.0, 0.0],
-            "a",
-        ),
-        (
-            "tauc_lorentz_u",
-            &[2.0, 1.5, 2.0, 0.001, 0.0005, 1.0],
-            &[0.0, 0.0, 0.0, 0.001, 0.0, 0.0],
-            "e0",
-        ),
-        (
-            "tauc_lorentz_u",
-            &[2.0, 1.5, 2.0, 3.0, 0.001, 1.0],
-            &[0.0, 0.0, 0.0, 0.0, 0.001, 0.0],
-            "c",
-        ),
-        (
-            "tauc_lorentz_u",
-            &[2.0, 1.5, 2.0, 3.0, 0.5, 0.001],
-            &[0.0, 0.0, 0.0, 0.0, 0.0, 0.001],
-            "eg",
-        ),
-    ];
-    for &(name, values, sigma, input) in cases {
-        for row in record(name, 0, values, sigma)? {
-            assert_eq!(
-                row.output.warning.map(|w| w.input),
-                Some(input),
-                "{name}: {input}"
-            );
+    for (name, mut v, limits) in boundary_cases() {
+        for (i, &bounded) in limits.iter().enumerate() {
+            if !bounded {
+                continue;
+            }
+            let mut sigma = vec![0.0; v.len()];
+            let original = *v.get(i).ok_or("input")?;
+            *v.get_mut(i).ok_or("input")? = 0.001;
+            *sigma.get_mut(i).ok_or("input")? = 0.001;
+            if name == "tauc_lorentz_u" && i == 3 {
+                *v.get_mut(4).ok_or("width")? = 0.0005;
+            }
+            let expected = limits_name(name, i)?;
+            for row in record(name, 0, &v, &sigma)? {
+                assert_eq!(
+                    row.output.warning.map(|w| w.input),
+                    Some(expected),
+                    "{name}: {expected}"
+                );
+            }
+            *v.get_mut(i).ok_or("input")? = original;
+            if name == "tauc_lorentz_u" && i == 3 {
+                *v.get_mut(4).ok_or("width")? = 0.5;
+            }
         }
     }
     for m in &materials::MATERIALS {
@@ -736,4 +620,68 @@ fn sampling_cases() -> [(&'static str, Vec<f64>, usize, bool); 7] {
             true,
         ),
     ]
+}
+
+fn boundary_cases() -> Vec<(&'static str, Vec<f64>, Vec<bool>)> {
+    vec![
+        (
+            "conrady_u",
+            vec![1.0, 1.5, 0.01, 0.001],
+            vec![true, false, false, false],
+        ),
+        (
+            "conrady_derivatives_u",
+            vec![1.0, 1.5, 0.01, 0.001],
+            vec![true, false, false, false],
+        ),
+        (
+            "group_index_u",
+            vec![2.0, 1.5, -0.25],
+            vec![true, true, false],
+        ),
+        (
+            "group_velocity_dispersion_u",
+            vec![1.0, 0.01],
+            vec![true, false],
+        ),
+        ("dispersion_parameter_u", vec![1.0, 0.01], vec![true, false]),
+        ("abbe_number_u", vec![1.5, 1.6, 1.4], vec![true; 3]),
+        ("absorption_coefficient_u", vec![0.1, 1.0], vec![true; 2]),
+        ("extinction_coefficient_u", vec![0.1, 1.0], vec![true; 2]),
+        ("permittivity_from_nk_u", vec![1.5, 0.1], vec![true; 2]),
+        ("photon_energy_ev_u", vec![1.0], vec![true]),
+        ("wavelength_um_u", vec![1.0], vec![true]),
+        ("wavenumber_per_cm_u", vec![1.0], vec![true]),
+        ("wavelength_from_wavenumber_um_u", vec![1.0], vec![true]),
+        ("frequency_thz_u", vec![1.0], vec![true]),
+        ("wavelength_from_frequency_um_u", vec![1.0], vec![true]),
+        (
+            "drude_u",
+            vec![1.0, 1.5, 2.0, 0.5],
+            vec![true, false, true, true],
+        ),
+        (
+            "tauc_lorentz_u",
+            vec![2.0, 1.5, 2.0, 3.0, 0.5, 1.0],
+            vec![true, false, true, true, true, true],
+        ),
+    ]
+}
+fn limits_name(name: &str, index: usize) -> Result<&'static str, Box<dyn core::error::Error>> {
+    let names: &[&str] = match name {
+        "drude_u" => &["omega", "eps_inf", "omega_p", "gamma"],
+        "tauc_lorentz_u" => &["energy", "eps_inf", "a", "e0", "c", "eg"],
+        "conrady_u" | "conrady_derivatives_u" => &["lambda", "a", "b", "c"],
+        "group_index_u" => &["lambda", "n", "dn_dlambda"],
+        "group_velocity_dispersion_u" | "dispersion_parameter_u" => &["lambda", "d2n_dlambda2"],
+        "abbe_number_u" => &["n_d", "n_f", "n_c"],
+        "permittivity_from_nk_u" => &["n", "k"],
+        "absorption_coefficient_u" => &["k", "lambda"],
+        "extinction_coefficient_u" => &["alpha", "lambda"],
+        "wavelength_um_u" => &["energy_ev"],
+        "wavelength_from_wavenumber_um_u" => &["wavenumber_per_cm"],
+        "wavelength_from_frequency_um_u" => &["frequency_thz"],
+        _ => &["lambda_um"],
+    };
+    Ok(*names.get(index).ok_or("input name")?)
 }
