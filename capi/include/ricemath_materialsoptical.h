@@ -189,8 +189,6 @@ int32_t rm_materialsoptical_error_kind(int32_t code);
 const char *rm_materialsoptical_error_kind_name(int32_t code);
 /* Static nul-terminated crate version. */
 const char *rm_materialsoptical_version(void);
-/* Static text for an uncertainty note: 0, or kind + 256 * (zero-based input position + 1). */
-const char *rm_materials_optical_note_text(int32_t note);
 #ifdef __cplusplus
 }
 #endif
