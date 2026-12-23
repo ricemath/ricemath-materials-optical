@@ -13,3 +13,4 @@ Writable cache retry passed Go lint, race tests and cross builds, plus ARM64 SIM
 Gate passed Java, WebAssembly and independent cross-binding checks; Python binding checks are running without failures.
 Gate passed 144 Python tests, installed-wheel replay and 923 Perl checks; MATLAB/Octave checks are continuing.
 Octave replay passed 1900 rows with zero differences; all Excel tests passed. Gate is running XLL checks.
+Complete: full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME=/tmp/matopt-uncertain-cache. All reported generator findings fixed; test-related files reduced to 1000 lines with unchanged generated pins.
