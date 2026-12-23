@@ -10,3 +10,4 @@ Final focused tests: four passed in 0.02 seconds. Vulture, Refurb, Ruff, Clippy 
 Full gate passed standard and no_std Rust tests and is running SIMD and binding checks; no further code changes are needed.
 - 2026-12-23T10:20:16Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-9a5dc70af96e4e9299e7ef4dc55d4d29.md, tests/data/plain_api.txt, tests/plain_api/support.rs, tests/plain_api_unchanged.rs, tests/sverif.rs, tools/gate.sh, tools/oracle/gen_plain_api.rs, tools/oracle/gen_uncertainty_scope.py.
 Writable cache retry passed Go lint, race tests and cross builds, plus ARM64 SIMD tests. Remaining gate stages are binding and packaging checks.
+Gate passed Java, WebAssembly and independent cross-binding checks; Python binding checks are running without failures.
