@@ -51,7 +51,10 @@ LIMITS = {
         "energy=eg: D; a=0: D0; domain ends at c=2 e0",
     ),
     "materials::refractive_index": (
-        "lambda_um F within inclusive material.range_um; <=17 coefficients; formula 1..9; model rules",
+        (
+            "lambda_um F within inclusive material.range_um; "
+            "<=17 coefficients; formula 1..9; model rules"
+        ),
         "Range ends: E; fixed record selects one formula; no table-row switching",
     ),
 }

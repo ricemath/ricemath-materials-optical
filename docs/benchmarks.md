@@ -42,3 +42,28 @@ cargo bench --offline --features simd --bench batch
 | `permittivity_from_nk`, `nk_from_permittivity`, `drude`, `lorentz`, `drude_lorentz` | Complex output adds another layout. The inverse uses hypot and a sign branch; oscillators add division branches and slice inputs. |
 | `brendel_bormann`, `kk_eps1`, `tauc_lorentz` | Special functions dominate: iterative evaluation, logarithmic table integration, and logarithms with arctangents, respectively. |
 | `interpolate_nk`, `parse_formula`, `parse_tabulated`, `material`, `find` | Parsing, lookup or search, with early stopping for interpolation, rather than arithmetic lanes. |
+
+## Plain scalar calls before uncertainty support
+
+Measured on 2026-12-23 with Rust 1.100.0, the release profile, default features,
+one thread, and f64 inputs. The library sources are unchanged by this row.
+These are three representative high-use entry points: Sellmeier for dispersion,
+absorption for spectra, and photon energy for wavelength conversion. There is no
+usage telemetry to rank callers; the choice extends the two conversion functions
+used in the batch measurements above with the seed dispersion model.
+
+Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
+Each reported value is the minimum of five runs of 1,000,000 calls; elapsed wall
+time divided by the call count gives ns/call. Both arguments and the complete
+Result pass through `core::hint::black_box`, including input checks and error
+handling. There is no baseline-loop subtraction. Compilation is outside the timed
+region. Scheduling noise, compiler version and target can change these timings;
+this table is a reference measurement, not a performance assertion.
+
+Test inputs: lambda=1, k=0.02; Sellmeier a=0.2 and terms [[0.3,0.1],[0.2,0.2]].
+
+| Function | ns/call (f64) |
+|---|---:|
+| `sellmeier` | 24.01 |
+| `absorption_coefficient` | 8.28 |
+| `photon_energy_ev` | 3.87 |
