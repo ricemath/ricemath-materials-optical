@@ -22,7 +22,11 @@ fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::
     let pinned = fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
     let current = support::snapshot(root)?;
     let changed = missing(&pinned, &current);
-    assert!(changed.is_empty(), "Changed or missing plain API:\n{}", changed.join("\n"));
+    assert!(
+        changed.is_empty(),
+        "Changed or missing plain API:\n{}",
+        changed.join("\n")
+    );
     Ok(())
 }
 
@@ -38,21 +42,40 @@ fn changed_signature_bits_and_missing_function_name_the_function() {
         assert!(!errors.is_empty());
         assert!(errors.iter().all(|s| s.contains("photon_energy_ev")));
     }
-    assert!(missing(baseline, &format!("{baseline}rust\tnew_function\tnew signature\n")).is_empty());
+    assert!(
+        missing(
+            baseline,
+            &format!("{baseline}rust\tnew_function\tnew signature\n")
+        )
+        .is_empty()
+    );
 }
 
 #[test]
 fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let table = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
-    for line in support::signatures(root)?.lines().filter(|line| line.starts_with("rust\t")) {
+    for line in support::signatures(root)?
+        .lines()
+        .filter(|line| line.starts_with("rust\t"))
+    {
         let name = line.split('\t').nth(1).unwrap_or_default();
         let prefix = format!("| `{name}` | ");
-        let rows: Vec<_> = table.lines().filter(|row| row.starts_with(&prefix)).collect();
+        let rows: Vec<_> = table
+            .lines()
+            .filter(|row| row.starts_with(&prefix))
+            .collect();
         assert_eq!(rows.len(), 1, "scope table must name {name} exactly once");
         for row in rows {
-            assert!(row.contains("| In scope |") || row.contains("| Out: "), "{name}: missing decision");
-            assert_eq!(row.split('|').count(), 7, "{name}: expected function, scope, limits, seams, source");
+            assert!(
+                row.contains("| In scope |") || row.contains("| Out: "),
+                "{name}: missing decision"
+            );
+            assert_eq!(
+                row.split('|').count(),
+                7,
+                "{name}: expected function, scope, limits, seams, source"
+            );
         }
     }
     Ok(())
