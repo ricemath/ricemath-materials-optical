@@ -56,23 +56,6 @@ pub struct RmMeasuredDerivativesOutOf<T> {
     /// Second wavelength derivative.
     pub d2n: RmMeasuredOutOf<T>,
 }
-/// Measured input, double precision.
-pub type RmMeasured = RmMeasuredOf<f64>;
-/// Measured input, single precision.
-pub type RmMeasured_f32 = RmMeasuredOf<f32>;
-/// Measured output, double precision.
-pub type RmMeasuredOut = RmMeasuredOutOf<f64>;
-/// Measured output, single precision.
-pub type RmMeasuredOut_f32 = RmMeasuredOutOf<f32>;
-/// Complex measured output, double precision.
-pub type RmMeasuredComplexOut = RmMeasuredComplexOutOf<f64>;
-/// Complex measured output, single precision.
-pub type RmMeasuredComplexOut_f32 = RmMeasuredComplexOutOf<f32>;
-/// Derivative measured output, double precision.
-pub type RmMeasuredDerivativesOut = RmMeasuredDerivativesOutOf<f64>;
-/// Derivative measured output, single precision.
-pub type RmMeasuredDerivativesOut_f32 = RmMeasuredDerivativesOutOf<f32>;
-
 fn position(names: &[&str], name: &str) -> usize {
     names.iter().position(|n| *n == name).unwrap_or(0)
 }

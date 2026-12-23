@@ -34,11 +34,15 @@ extern "C" {
 #define RM_MEASURED_F64_DEFINED
 typedef struct { double value; double std_dev; } RmMeasured;
 typedef struct { double value; double std_dev; int32_t note; } RmMeasuredOut;
+typedef struct { RmMeasuredOut re; RmMeasuredOut im; } RmMeasuredComplexOut;
+typedef struct { RmMeasuredOut n; RmMeasuredOut dn; RmMeasuredOut d2n; } RmMeasuredDerivativesOut;
 #endif
 #ifndef RM_MEASURED_F32_DEFINED
 #define RM_MEASURED_F32_DEFINED
 typedef struct { float value; float std_dev; } RmMeasured_f32;
 typedef struct { float value; float std_dev; int32_t note; } RmMeasuredOut_f32;
+typedef struct { RmMeasuredOut_f32 re; RmMeasuredOut_f32 im; } RmMeasuredComplexOut_f32;
+typedef struct { RmMeasuredOut_f32 n; RmMeasuredOut_f32 dn; RmMeasuredOut_f32 d2n; } RmMeasuredDerivativesOut_f32;
 #endif
 /* Static nul-terminated text for a note; unknown notes give "unknown note". */
 const char *rm_materials_optical_note_text(int32_t note);
@@ -89,6 +93,86 @@ int32_t rm_materials_optical_abbe_number_propagate(const double *value, const do
 /* Propagated uncertainty of refractive_index(material, lambda_um); the material comes first. */
 int32_t rm_materials_optical_refractive_index_propagate(const RmMaterialsopticalMaterial *material, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
 /* END propagate declarations */
+/* BEGIN measured declarations */
+/* Measured calls: plain parameter order, each real input a measured pair, one measured output or
+ * a result struct of measured fields, error detail last (may be NULL). Required pointers (out,
+ * material) are checked first. A bad std_dev names the field std_dev; a nominal error is the plain
+ * error. A failed call leaves *out unchanged. Complex results have fields re and im;
+ * conrady_derivatives has n, dn and d2n. An output with note kind 2 has NaN value and std_dev; the
+ * other fields are still valid. A call whose only output is unavailable reports an error. */
+/* Measured `absorption_coefficient(k, lambda)`. */
+int32_t rm_materials_optical_absorption_coefficient_u(RmMeasured k, RmMeasured lambda, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `absorption_coefficient(k, lambda)`. */
+int32_t rm_materials_optical_absorption_coefficient_f32_u(RmMeasured_f32 k, RmMeasured_f32 lambda, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `extinction_coefficient(alpha, lambda)`. */
+int32_t rm_materials_optical_extinction_coefficient_u(RmMeasured alpha, RmMeasured lambda, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `extinction_coefficient(alpha, lambda)`. */
+int32_t rm_materials_optical_extinction_coefficient_f32_u(RmMeasured_f32 alpha, RmMeasured_f32 lambda, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `photon_energy_ev(lambda_um)`. */
+int32_t rm_materials_optical_photon_energy_ev_u(RmMeasured lambda_um, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `photon_energy_ev(lambda_um)`. */
+int32_t rm_materials_optical_photon_energy_ev_f32_u(RmMeasured_f32 lambda_um, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavelength_um(energy_ev)`. */
+int32_t rm_materials_optical_wavelength_um_u(RmMeasured energy_ev, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavelength_um(energy_ev)`. */
+int32_t rm_materials_optical_wavelength_um_f32_u(RmMeasured_f32 energy_ev, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavenumber_per_cm(lambda_um)`. */
+int32_t rm_materials_optical_wavenumber_per_cm_u(RmMeasured lambda_um, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavenumber_per_cm(lambda_um)`. */
+int32_t rm_materials_optical_wavenumber_per_cm_f32_u(RmMeasured_f32 lambda_um, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavelength_from_wavenumber_um(wavenumber_per_cm)`. */
+int32_t rm_materials_optical_wavelength_from_wavenumber_um_u(RmMeasured wavenumber_per_cm, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavelength_from_wavenumber_um(wavenumber_per_cm)`. */
+int32_t rm_materials_optical_wavelength_from_wavenumber_um_f32_u(RmMeasured_f32 wavenumber_per_cm, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `frequency_thz(lambda_um)`. */
+int32_t rm_materials_optical_frequency_thz_u(RmMeasured lambda_um, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `frequency_thz(lambda_um)`. */
+int32_t rm_materials_optical_frequency_thz_f32_u(RmMeasured_f32 lambda_um, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavelength_from_frequency_um(frequency_thz)`. */
+int32_t rm_materials_optical_wavelength_from_frequency_um_u(RmMeasured frequency_thz, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `wavelength_from_frequency_um(frequency_thz)`. */
+int32_t rm_materials_optical_wavelength_from_frequency_um_f32_u(RmMeasured_f32 frequency_thz, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `permittivity_from_nk(n, k)`. */
+int32_t rm_materials_optical_permittivity_from_nk_u(RmMeasured n, RmMeasured k, RmMeasuredComplexOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `permittivity_from_nk(n, k)`. */
+int32_t rm_materials_optical_permittivity_from_nk_f32_u(RmMeasured_f32 n, RmMeasured_f32 k, RmMeasuredComplexOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `drude(omega, eps_inf, omega_p, gamma)`. */
+int32_t rm_materials_optical_drude_u(RmMeasured omega, RmMeasured eps_inf, RmMeasured omega_p, RmMeasured gamma, RmMeasuredComplexOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `drude(omega, eps_inf, omega_p, gamma)`. */
+int32_t rm_materials_optical_drude_f32_u(RmMeasured_f32 omega, RmMeasured_f32 eps_inf, RmMeasured_f32 omega_p, RmMeasured_f32 gamma, RmMeasuredComplexOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `tauc_lorentz(energy, eps_inf, a, e0, c, eg)`. */
+int32_t rm_materials_optical_tauc_lorentz_u(RmMeasured energy, RmMeasured eps_inf, RmMeasured a, RmMeasured e0, RmMeasured c, RmMeasured eg, RmMeasuredComplexOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `tauc_lorentz(energy, eps_inf, a, e0, c, eg)`. */
+int32_t rm_materials_optical_tauc_lorentz_f32_u(RmMeasured_f32 energy, RmMeasured_f32 eps_inf, RmMeasured_f32 a, RmMeasured_f32 e0, RmMeasured_f32 c, RmMeasured_f32 eg, RmMeasuredComplexOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `conrady(lambda, a, b, c)`. */
+int32_t rm_materials_optical_conrady_u(RmMeasured lambda, RmMeasured a, RmMeasured b, RmMeasured c, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `conrady(lambda, a, b, c)`. */
+int32_t rm_materials_optical_conrady_f32_u(RmMeasured_f32 lambda, RmMeasured_f32 a, RmMeasured_f32 b, RmMeasured_f32 c, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `conrady_derivatives(lambda, a, b, c)`; fields n, dn, d2n. */
+int32_t rm_materials_optical_conrady_derivatives_u(RmMeasured lambda, RmMeasured a, RmMeasured b, RmMeasured c, RmMeasuredDerivativesOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `conrady_derivatives(lambda, a, b, c)`; fields n, dn, d2n. */
+int32_t rm_materials_optical_conrady_derivatives_f32_u(RmMeasured_f32 lambda, RmMeasured_f32 a, RmMeasured_f32 b, RmMeasured_f32 c, RmMeasuredDerivativesOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `group_index(lambda, n, dn_dlambda)`. */
+int32_t rm_materials_optical_group_index_u(RmMeasured lambda, RmMeasured n, RmMeasured dn_dlambda, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `group_index(lambda, n, dn_dlambda)`. */
+int32_t rm_materials_optical_group_index_f32_u(RmMeasured_f32 lambda, RmMeasured_f32 n, RmMeasured_f32 dn_dlambda, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `group_velocity_dispersion(lambda, d2n_dlambda2)`. */
+int32_t rm_materials_optical_group_velocity_dispersion_u(RmMeasured lambda, RmMeasured d2n_dlambda2, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `group_velocity_dispersion(lambda, d2n_dlambda2)`. */
+int32_t rm_materials_optical_group_velocity_dispersion_f32_u(RmMeasured_f32 lambda, RmMeasured_f32 d2n_dlambda2, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `dispersion_parameter(lambda, d2n_dlambda2)`. */
+int32_t rm_materials_optical_dispersion_parameter_u(RmMeasured lambda, RmMeasured d2n_dlambda2, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `dispersion_parameter(lambda, d2n_dlambda2)`. */
+int32_t rm_materials_optical_dispersion_parameter_f32_u(RmMeasured_f32 lambda, RmMeasured_f32 d2n_dlambda2, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `abbe_number(n_d, n_f, n_c)`. */
+int32_t rm_materials_optical_abbe_number_u(RmMeasured n_d, RmMeasured n_f, RmMeasured n_c, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `abbe_number(n_d, n_f, n_c)`. */
+int32_t rm_materials_optical_abbe_number_f32_u(RmMeasured_f32 n_d, RmMeasured_f32 n_f, RmMeasured_f32 n_c, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `refractive_index(material, lambda_um)`; the material comes first. */
+int32_t rm_materials_optical_refractive_index_u(const RmMaterialsopticalMaterial *material, RmMeasured lambda_um, RmMeasuredOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `refractive_index(material, lambda_um)`; the material comes first. */
+int32_t rm_materials_optical_refractive_index_f32_u(const RmMaterialsopticalMaterial *material, RmMeasured_f32 lambda_um, RmMeasuredOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* END measured declarations */
 #ifdef __cplusplus
 }
 #endif
