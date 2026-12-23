@@ -75,6 +75,9 @@ pub(crate) fn signatures(root: &Path) -> std::io::Result<String> {
             );
         }
         if module == "lib" || module == "batch" {
+            for declaration in source.lines().filter(|line| line.starts_with("pub mod ")) {
+                out.push(format!("module\t{module}\t{}", normalized(declaration)));
+            }
             let mut lines = source.lines();
             while let Some(line) = lines.next() {
                 if line.starts_with("pub use ") {
