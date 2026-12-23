@@ -350,28 +350,31 @@ fn warnings_and_unavailable_outputs() {
         let edge = material_call(0, wide, lo + 0.01, 0.01);
         assert_eq!((edge.code, edge.fields[0].2), (0, 1 + 256), "{wide}");
     }
-    for l in [1e-60, 1e-70, 1e-77, 1e-80, 1e-90, 1e-100] {
-        for b in [0.01, 1.0, 1e-8] {
-            let r = run("conrady_derivatives", 0, true, &[l, 1.5, b, 0.0], &[l * 1e-3, 0.0, 0.0, 0.0]);
-            println!("PROBE {l:e} {b:e} -> {} {:?}", r.code, r.fields);
-        }
-    }
-    // A slope that is not finite is unavailable for only some of the outputs.
+    // A slope that is not finite makes only the affected field unavailable.
     let part = run(
         "conrady_derivatives",
         0,
         true,
-        &[1e-80, 1.5, 0.01, 0.001],
-        &[1e-81, 0.1, 0.0, 0.0],
+        &[1e-80, 1.5, 0.01, 0.0],
+        &[1e-83, 0.0, 0.0, 0.0],
     );
     assert_eq!(part.code, 0, "{:?}", part.fields);
     assert!(!part.unchanged);
     let unavailable: Vec<_> = part.fields.iter().map(|f| f.2 % 256 == 2).collect();
-    assert_eq!(unavailable, [false, true, true], "{:?}", part.fields);
-    for (value, sd, note) in part.fields.iter().filter(|f| f.2 % 256 == 2) {
-        assert!(value.is_nan() && sd.is_nan(), "{note}");
-        assert_eq!(note / 256, 1, "the note names lambda");
-    }
+    assert_eq!(unavailable, [false, false, true], "{:?}", part.fields);
+    let (value, sd, note) = part.fields[2];
+    assert!(value.is_nan() && sd.is_nan());
+    assert_eq!(note, 2 + 256, "the note names lambda, the first input");
+    // A jump that leaves no output is an error and the output memory is unchanged.
+    let none = run(
+        "conrady_derivatives",
+        0,
+        true,
+        &[1e-100, 1.5, 0.01, 0.0],
+        &[1e-103, 0.0, 0.0, 0.0],
+    );
+    assert_eq!(none.code & 255, 2);
+    assert!(none.unchanged);
 }
 
 #[test]
