@@ -14,6 +14,25 @@ awk '/^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' 
   csharp/README.md > target/csharp/example-expected.txt
 diff -u target/csharp/example-expected.txt target/csharp/example-actual.txt
 
+step "nuget.yml: only a v* tag publishes, full commit ids, no workflow of another repository"
+python3 -I - .github/workflows/nuget.yml <<'PY'
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+for line in text.splitlines():
+    if re.match(r"^\s*(-\s*)?uses:", line):
+        assert re.search(r"@[0-9a-f]{40} # \S", line), f"action not pinned: {line.strip()}"
+        assert not re.search(r"uses:\s*\S*ricemath/", line), f"workflow of another repository: {line.strip()}"
+assert "tags: ['v*']" in text, "no v* tag trigger"
+assert text.count("startsWith(github.ref, 'refs/tags/v')") == 1, "publish condition must name the v* tag once"
+assert "environment: nuget" in text, "publish needs the nuget environment"
+assert text.count("dotnet nuget push") == 1
+publish = text.split("  publish:", 1)[1]
+assert "dotnet nuget push" in publish and "dotnet nuget push" not in text.split("  publish:", 1)[0]
+PY
+
 step "C#: pack the NuGet package and replay the tests against it"
 cs_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 cs_proj_version=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' csharp/src/RiceMath.MaterialsOptical.csproj)
