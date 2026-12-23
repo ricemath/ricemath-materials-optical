@@ -34,13 +34,17 @@ extern "C" {
 #define RM_MEASURED_F64_DEFINED
 typedef struct { double value; double std_dev; } RmMeasured;
 typedef struct { double value; double std_dev; int32_t note; } RmMeasuredOut;
-typedef struct { RmMeasuredOut re; RmMeasuredOut im; } RmMeasuredComplexOut;
-typedef struct { RmMeasuredOut n; RmMeasuredOut dn; RmMeasuredOut d2n; } RmMeasuredDerivativesOut;
 #endif
 #ifndef RM_MEASURED_F32_DEFINED
 #define RM_MEASURED_F32_DEFINED
 typedef struct { float value; float std_dev; } RmMeasured_f32;
 typedef struct { float value; float std_dev; int32_t note; } RmMeasuredOut_f32;
+#endif
+#ifndef RM_MEASURED_RESULTS_DEFINED
+#define RM_MEASURED_RESULTS_DEFINED
+/* Result structs of measured calls with more than one output. */
+typedef struct { RmMeasuredOut re; RmMeasuredOut im; } RmMeasuredComplexOut;
+typedef struct { RmMeasuredOut n; RmMeasuredOut dn; RmMeasuredOut d2n; } RmMeasuredDerivativesOut;
 typedef struct { RmMeasuredOut_f32 re; RmMeasuredOut_f32 im; } RmMeasuredComplexOut_f32;
 typedef struct { RmMeasuredOut_f32 n; RmMeasuredOut_f32 dn; RmMeasuredOut_f32 d2n; } RmMeasuredDerivativesOut_f32;
 #endif
