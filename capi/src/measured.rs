@@ -239,57 +239,142 @@ macro_rules! measured_pair {
     };
 }
 
-measured_pair!("Measured `absorption_coefficient(k, lambda)`.",
-    rm_materials_optical_absorption_coefficient_u, rm_materials_optical_absorption_coefficient_f32_u,
-    [k, lambda], optical::optical::absorption_coefficient_u, one);
-measured_pair!("Measured `extinction_coefficient(alpha, lambda)`.",
-    rm_materials_optical_extinction_coefficient_u, rm_materials_optical_extinction_coefficient_f32_u,
-    [alpha, lambda], optical::optical::extinction_coefficient_u, one);
-measured_pair!("Measured `photon_energy_ev(lambda_um)`.",
-    rm_materials_optical_photon_energy_ev_u, rm_materials_optical_photon_energy_ev_f32_u,
-    [lambda_um], optical::optical::photon_energy_ev_u, one);
-measured_pair!("Measured `wavelength_um(energy_ev)`.",
-    rm_materials_optical_wavelength_um_u, rm_materials_optical_wavelength_um_f32_u,
-    [energy_ev], optical::optical::wavelength_um_u, one);
-measured_pair!("Measured `wavenumber_per_cm(lambda_um)`.",
-    rm_materials_optical_wavenumber_per_cm_u, rm_materials_optical_wavenumber_per_cm_f32_u,
-    [lambda_um], optical::optical::wavenumber_per_cm_u, one);
-measured_pair!("Measured `wavelength_from_wavenumber_um(wavenumber_per_cm)`.",
-    rm_materials_optical_wavelength_from_wavenumber_um_u, rm_materials_optical_wavelength_from_wavenumber_um_f32_u,
-    [wavenumber_per_cm], optical::optical::wavelength_from_wavenumber_um_u, one);
-measured_pair!("Measured `frequency_thz(lambda_um)`.",
-    rm_materials_optical_frequency_thz_u, rm_materials_optical_frequency_thz_f32_u,
-    [lambda_um], optical::optical::frequency_thz_u, one);
-measured_pair!("Measured `wavelength_from_frequency_um(frequency_thz)`.",
-    rm_materials_optical_wavelength_from_frequency_um_u, rm_materials_optical_wavelength_from_frequency_um_f32_u,
-    [frequency_thz], optical::optical::wavelength_from_frequency_um_u, one);
-measured_pair!("Measured `permittivity_from_nk(n, k)`.",
-    rm_materials_optical_permittivity_from_nk_u, rm_materials_optical_permittivity_from_nk_f32_u,
-    [n, k], optical::optical::permittivity_from_nk_u, two);
-measured_pair!("Measured `drude(omega, eps_inf, omega_p, gamma)`.",
-    rm_materials_optical_drude_u, rm_materials_optical_drude_f32_u,
-    [omega, eps_inf, omega_p, gamma], optical::oscillator::drude_u, two);
-measured_pair!("Measured `tauc_lorentz(energy, eps_inf, a, e0, c, eg)`.",
-    rm_materials_optical_tauc_lorentz_u, rm_materials_optical_tauc_lorentz_f32_u,
-    [energy, eps_inf, a, e0, c, eg], optical::oscillator::tauc_lorentz_u, two);
-measured_pair!("Measured `conrady(lambda, a, b, c)`.",
-    rm_materials_optical_conrady_u, rm_materials_optical_conrady_f32_u,
-    [lambda, a, b, c], optical::cauchy::conrady_u, one);
-measured_pair!("Measured `conrady_derivatives(lambda, a, b, c)`; fields n, dn, d2n.",
-    rm_materials_optical_conrady_derivatives_u, rm_materials_optical_conrady_derivatives_f32_u,
-    [lambda, a, b, c], optical::cauchy::conrady_derivatives_u, three);
-measured_pair!("Measured `group_index(lambda, n, dn_dlambda)`.",
-    rm_materials_optical_group_index_u, rm_materials_optical_group_index_f32_u,
-    [lambda, n, dn_dlambda], optical::derived::group_index_u, one);
-measured_pair!("Measured `group_velocity_dispersion(lambda, d2n_dlambda2)`.",
-    rm_materials_optical_group_velocity_dispersion_u, rm_materials_optical_group_velocity_dispersion_f32_u,
-    [lambda, d2n_dlambda2], optical::derived::group_velocity_dispersion_u, one);
-measured_pair!("Measured `dispersion_parameter(lambda, d2n_dlambda2)`.",
-    rm_materials_optical_dispersion_parameter_u, rm_materials_optical_dispersion_parameter_f32_u,
-    [lambda, d2n_dlambda2], optical::derived::dispersion_parameter_u, one);
-measured_pair!("Measured `abbe_number(n_d, n_f, n_c)`.",
-    rm_materials_optical_abbe_number_u, rm_materials_optical_abbe_number_f32_u,
-    [n_d, n_f, n_c], optical::derived::abbe_number_u, one);
+measured_pair!(
+    "Measured `absorption_coefficient(k, lambda)`.",
+    rm_materials_optical_absorption_coefficient_u,
+    rm_materials_optical_absorption_coefficient_f32_u,
+    [k, lambda],
+    optical::optical::absorption_coefficient_u,
+    one
+);
+measured_pair!(
+    "Measured `extinction_coefficient(alpha, lambda)`.",
+    rm_materials_optical_extinction_coefficient_u,
+    rm_materials_optical_extinction_coefficient_f32_u,
+    [alpha, lambda],
+    optical::optical::extinction_coefficient_u,
+    one
+);
+measured_pair!(
+    "Measured `photon_energy_ev(lambda_um)`.",
+    rm_materials_optical_photon_energy_ev_u,
+    rm_materials_optical_photon_energy_ev_f32_u,
+    [lambda_um],
+    optical::optical::photon_energy_ev_u,
+    one
+);
+measured_pair!(
+    "Measured `wavelength_um(energy_ev)`.",
+    rm_materials_optical_wavelength_um_u,
+    rm_materials_optical_wavelength_um_f32_u,
+    [energy_ev],
+    optical::optical::wavelength_um_u,
+    one
+);
+measured_pair!(
+    "Measured `wavenumber_per_cm(lambda_um)`.",
+    rm_materials_optical_wavenumber_per_cm_u,
+    rm_materials_optical_wavenumber_per_cm_f32_u,
+    [lambda_um],
+    optical::optical::wavenumber_per_cm_u,
+    one
+);
+measured_pair!(
+    "Measured `wavelength_from_wavenumber_um(wavenumber_per_cm)`.",
+    rm_materials_optical_wavelength_from_wavenumber_um_u,
+    rm_materials_optical_wavelength_from_wavenumber_um_f32_u,
+    [wavenumber_per_cm],
+    optical::optical::wavelength_from_wavenumber_um_u,
+    one
+);
+measured_pair!(
+    "Measured `frequency_thz(lambda_um)`.",
+    rm_materials_optical_frequency_thz_u,
+    rm_materials_optical_frequency_thz_f32_u,
+    [lambda_um],
+    optical::optical::frequency_thz_u,
+    one
+);
+measured_pair!(
+    "Measured `wavelength_from_frequency_um(frequency_thz)`.",
+    rm_materials_optical_wavelength_from_frequency_um_u,
+    rm_materials_optical_wavelength_from_frequency_um_f32_u,
+    [frequency_thz],
+    optical::optical::wavelength_from_frequency_um_u,
+    one
+);
+measured_pair!(
+    "Measured `permittivity_from_nk(n, k)`.",
+    rm_materials_optical_permittivity_from_nk_u,
+    rm_materials_optical_permittivity_from_nk_f32_u,
+    [n, k],
+    optical::optical::permittivity_from_nk_u,
+    two
+);
+measured_pair!(
+    "Measured `drude(omega, eps_inf, omega_p, gamma)`.",
+    rm_materials_optical_drude_u,
+    rm_materials_optical_drude_f32_u,
+    [omega, eps_inf, omega_p, gamma],
+    optical::oscillator::drude_u,
+    two
+);
+measured_pair!(
+    "Measured `tauc_lorentz(energy, eps_inf, a, e0, c, eg)`.",
+    rm_materials_optical_tauc_lorentz_u,
+    rm_materials_optical_tauc_lorentz_f32_u,
+    [energy, eps_inf, a, e0, c, eg],
+    optical::oscillator::tauc_lorentz_u,
+    two
+);
+measured_pair!(
+    "Measured `conrady(lambda, a, b, c)`.",
+    rm_materials_optical_conrady_u,
+    rm_materials_optical_conrady_f32_u,
+    [lambda, a, b, c],
+    optical::cauchy::conrady_u,
+    one
+);
+measured_pair!(
+    "Measured `conrady_derivatives(lambda, a, b, c)`; fields n, dn, d2n.",
+    rm_materials_optical_conrady_derivatives_u,
+    rm_materials_optical_conrady_derivatives_f32_u,
+    [lambda, a, b, c],
+    optical::cauchy::conrady_derivatives_u,
+    three
+);
+measured_pair!(
+    "Measured `group_index(lambda, n, dn_dlambda)`.",
+    rm_materials_optical_group_index_u,
+    rm_materials_optical_group_index_f32_u,
+    [lambda, n, dn_dlambda],
+    optical::derived::group_index_u,
+    one
+);
+measured_pair!(
+    "Measured `group_velocity_dispersion(lambda, d2n_dlambda2)`.",
+    rm_materials_optical_group_velocity_dispersion_u,
+    rm_materials_optical_group_velocity_dispersion_f32_u,
+    [lambda, d2n_dlambda2],
+    optical::derived::group_velocity_dispersion_u,
+    one
+);
+measured_pair!(
+    "Measured `dispersion_parameter(lambda, d2n_dlambda2)`.",
+    rm_materials_optical_dispersion_parameter_u,
+    rm_materials_optical_dispersion_parameter_f32_u,
+    [lambda, d2n_dlambda2],
+    optical::derived::dispersion_parameter_u,
+    one
+);
+measured_pair!(
+    "Measured `abbe_number(n_d, n_f, n_c)`.",
+    rm_materials_optical_abbe_number_u,
+    rm_materials_optical_abbe_number_f32_u,
+    [n_d, n_f, n_c],
+    optical::derived::abbe_number_u,
+    one
+);
 
 macro_rules! measured_material {
     ($f:ident, $t:ty) => {
@@ -314,14 +399,22 @@ macro_rules! measured_material {
             };
             // SAFETY: the pointer rules above are the caller's; nulls are checked inside.
             unsafe {
-                run(1, record.is_none(), ["lambda_um"], [lambda_um], out, detail, |[l]| {
-                    let m = record
-                        .ok_or(UncertainError::Plain(optical::Error::NoValue {
-                            reason: "null material",
-                        }))?
-                        .map_err(UncertainError::Plain)?;
-                    one(NAMES, optical::materials::refractive_index_u(&m, l))
-                })
+                run(
+                    1,
+                    record.is_none(),
+                    ["lambda_um"],
+                    [lambda_um],
+                    out,
+                    detail,
+                    |[l]| {
+                        let m = record
+                            .ok_or(UncertainError::Plain(optical::Error::NoValue {
+                                reason: "null material",
+                            }))?
+                            .map_err(UncertainError::Plain)?;
+                        one(NAMES, optical::materials::refractive_index_u(&m, l))
+                    },
+                )
             }
         }
     };

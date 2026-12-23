@@ -181,8 +181,8 @@ macro_rules! define {
         }
     };
 }
-use ricemath_materials_optical_capi::measured as m;
 use m::{RmMeasuredComplexOutOf as C, RmMeasuredDerivativesOutOf as D, RmMeasuredOutOf as O};
+use ricemath_materials_optical_capi::measured as m;
 define! {
     ("absorption_coefficient", rm_materials_optical_absorption_coefficient_u, rm_materials_optical_absorption_coefficient_f32_u, optical::optical::absorption_coefficient, O, [0, 1]);
     ("extinction_coefficient", rm_materials_optical_extinction_coefficient_u, rm_materials_optical_extinction_coefficient_f32_u, optical::optical::extinction_coefficient, O, [0, 1]);
@@ -296,8 +296,17 @@ fn complete_measured_call_coverage_and_reference_replay() -> Checked {
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
         let cols: Vec<_> = line.split('\t').collect();
-        let [name, material, args, sigma, component, value, _gradient, sd, tolerance] =
-            cols.as_slice()
+        let [
+            name,
+            material,
+            args,
+            sigma,
+            component,
+            value,
+            _gradient,
+            sd,
+            tolerance,
+        ] = cols.as_slice()
         else {
             return Err("bad row".into());
         };
@@ -342,9 +351,21 @@ fn complete_measured_call_coverage_and_reference_replay() -> Checked {
 fn warnings_and_unavailable_outputs() {
     for wide in [true, false] {
         // The two-standard-deviation interval of lambda reaches zero.
-        let near = run("absorption_coefficient", 0, wide, &[0.1, 0.8], &[0.001, 0.4]);
+        let near = run(
+            "absorption_coefficient",
+            0,
+            wide,
+            &[0.1, 0.8],
+            &[0.001, 0.4],
+        );
         assert_eq!((near.code, near.fields[0].2), (0, 1 + 256 * 2), "{wide}");
-        let quiet = run("absorption_coefficient", 0, wide, &[0.1, 0.8], &[0.001, 0.001]);
+        let quiet = run(
+            "absorption_coefficient",
+            0,
+            wide,
+            &[0.1, 0.8],
+            &[0.001, 0.001],
+        );
         assert_eq!((quiet.code, quiet.fields[0].2), (0, 0));
         let [lo, _] = MATERIALS[0].range_um;
         let edge = material_call(0, wide, lo + 0.01, 0.01);
@@ -381,12 +402,24 @@ fn warnings_and_unavailable_outputs() {
 fn errors_leave_outputs_untouched() {
     for wide in [true, false] {
         for bad in [-0.1, f64::INFINITY, f64::NAN] {
-            let ran = run("absorption_coefficient", 0, wide, &[0.1, 0.8], &[0.001, bad]);
+            let ran = run(
+                "absorption_coefficient",
+                0,
+                wide,
+                &[0.1, 0.8],
+                &[0.001, bad],
+            );
             assert_eq!(ran.code & 255, 1);
             assert_eq!(ran.code >> 8, 2, "position of the second input");
             assert_eq!(field(&ran.detail), "std_dev");
             assert!(ran.unchanged);
-            let first = run("conrady", 0, wide, &[1.0, 1.5, 0.01, 0.001], &[bad, 0.0, 0.0, 0.0]);
+            let first = run(
+                "conrady",
+                0,
+                wide,
+                &[1.0, 1.5, 0.01, 0.001],
+                &[bad, 0.0, 0.0, 0.0],
+            );
             assert_eq!(first.code & 255, 1);
             assert_eq!(field(&first.detail), "std_dev");
             assert!(first.unchanged);
@@ -427,9 +460,7 @@ fn required_null_pointers_change_nothing() {
     };
     let mut detail = sentinel_detail();
     // SAFETY: a null output is rejected before any write; detail is valid.
-    let code = unsafe {
-        rm_materials_optical_photon_energy_ev_u(v, null_mut(), &raw mut detail)
-    };
+    let code = unsafe { rm_materials_optical_photon_energy_ev_u(v, null_mut(), &raw mut detail) };
     assert_eq!(code & 255, 3);
     assert_eq!(field(&detail), "out");
     let mut out: RmMeasuredOutOf<f64> = Shape::<f64>::sentinel();
@@ -458,7 +489,8 @@ fn required_null_pointers_change_nothing() {
 #[test]
 fn header_matches_exports() -> Checked {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let header = std::fs::read_to_string(root.join("capi/include/ricemath_materials_optical_uncertain.h"))?;
+    let header =
+        std::fs::read_to_string(root.join("capi/include/ricemath_materials_optical_uncertain.h"))?;
     let source = std::fs::read_to_string(root.join("capi/src/measured.rs"))?;
     let names = |text: &str, prefix: &str| {
         let mut set = std::collections::BTreeSet::new();
@@ -476,7 +508,8 @@ fn header_matches_exports() -> Checked {
     let exported = names(&source, "");
     assert_eq!(declared, exported);
     assert_eq!(declared.len(), 36);
-    let plain_header = std::fs::read_to_string(root.join("capi/include/ricemath_materialsoptical.h"))?;
+    let plain_header =
+        std::fs::read_to_string(root.join("capi/include/ricemath_materialsoptical.h"))?;
     assert!(!plain_header.contains("RmMeasured"));
     Ok(())
 }
@@ -561,7 +594,14 @@ fn documentation_is_plain_first_and_its_example_runs() -> Checked {
     let library = target.join("release/libricemath_materials_optical_capi.a");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let status = std::process::Command::new(cargo)
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-materials-optical-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-materials-optical-capi",
+        ])
         .current_dir(&root)
         .status()?;
     assert!(status.success(), "cargo build of the C library failed");

@@ -1518,7 +1518,7 @@ mod tests {
     }
 }
 
-/// Correlated uncertainty propagation exports.
-pub mod propagate;
 /// Measured (`_u`) exports.
 pub mod measured;
+/// Correlated uncertainty propagation exports.
+pub mod propagate;
