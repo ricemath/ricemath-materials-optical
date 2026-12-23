@@ -113,7 +113,7 @@ fn fault_for(e: &UncertainError, lead: usize, names: &[&'static str]) -> Fault {
             if lead == 1 {
                 params[0] = &["material"];
             }
-            fault_of(plain, &params[..lead + names.len()])
+            fault_of(plain, params.get(..lead + names.len()).unwrap_or(&[]))
         }
         UncertainError::Unavailable(u) => Fault {
             code: RM_MATERIALSOPTICAL_NO_VALUE,
@@ -165,17 +165,16 @@ unsafe fn run<T: Float, const N: usize, R>(
     }
     let mut measured = [Measured::exact(T::from_f64(0.0)); N];
     for (i, (slot, m)) in measured.iter_mut().zip(inputs).enumerate() {
-        match Measured::new(m.value, m.std_dev) {
-            Ok(v) => *slot = v,
-            Err(_) => {
-                let fault = Fault {
-                    code: positioned(RM_MATERIALSOPTICAL_INVALID_INPUT, Some(lead + i)),
-                    field: "std_dev",
-                    reason: "a standard deviation is negative, infinite or NaN",
-                };
-                // SAFETY: the caller guarantees detail storage when nonnull.
-                return unsafe { finish(Err(fault), detail) };
-            }
+        if let Ok(v) = Measured::new(m.value, m.std_dev) {
+            *slot = v;
+        } else {
+            let fault = Fault {
+                code: positioned(RM_MATERIALSOPTICAL_INVALID_INPUT, Some(lead + i)),
+                field: "std_dev",
+                reason: "a standard deviation is negative, infinite or NaN",
+            };
+            // SAFETY: the caller guarantees detail storage when nonnull.
+            return unsafe { finish(Err(fault), detail) };
         }
     }
     let call = || eval(measured);
