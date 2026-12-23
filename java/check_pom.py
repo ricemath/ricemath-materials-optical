@@ -21,6 +21,36 @@ REQUIRED = (
 )
 
 
+def _text(root: ET.Element, path: str) -> str:
+    node = root.find(path, NS)
+    return (node.text or "").strip() if node is not None else ""
+
+
+def _identity_problem(root: ET.Element) -> str:
+    """Return the first problem with the required fields or coordinates, or an empty string."""
+    for path in REQUIRED:
+        if not _text(root, path):
+            return f"pom.xml lacks {path}"
+    if _text(root, "m:groupId") != "com.ricemath" or _text(root, "m:artifactId") != "ricemath-materials-optical":
+        return "pom.xml coordinates must be com.ricemath:ricemath-materials-optical"
+    if _text(root, "m:url") != "https://ricemath.com":
+        return "pom.xml url must be https://ricemath.com"
+    return ""
+
+
+def _build_problem(root: ET.Element) -> str:
+    """Return the first problem with licences, dependencies or plugins, or an empty string."""
+    names = [(node.text or "").strip() for node in root.findall("m:licenses/m:license/m:name", NS)]
+    if len(names) != 2 or not any("MIT" in n for n in names) or not any("Apache" in n for n in names):
+        return "pom.xml must name the MIT and Apache-2.0 licences"
+    if root.find("m:dependencies", NS) is not None:
+        return "pom.xml must have no dependency"
+    plugins = {(node.text or "").strip() for node in root.findall(".//m:plugin/m:artifactId", NS)}
+    if not {"maven-source-plugin", "maven-javadoc-plugin"} <= plugins:
+        return "pom.xml must build the source and javadoc jars"
+    return ""
+
+
 def main(pom_path: str, cargo_path: str) -> str:
     """Return a one-line report, or raise SystemExit with the first problem."""
     try:
@@ -28,28 +58,11 @@ def main(pom_path: str, cargo_path: str) -> str:
         crate = tomllib.loads(Path(cargo_path).read_text(encoding="utf-8"))["package"]["version"]
     except (OSError, KeyError, ET.ParseError, tomllib.TOMLDecodeError) as error:
         sys.exit(f"gate: ERROR: pom.xml: {error}")
-
-    def text(path: str) -> str:
-        node = root.find(path, NS)
-        return (node.text or "").strip() if node is not None else ""
-
-    for path in REQUIRED:
-        if not text(path):
-            sys.exit(f"gate: ERROR: pom.xml lacks {path}")
-    if text("m:groupId") != "com.ricemath" or text("m:artifactId") != "ricemath-materials-optical":
-        sys.exit("gate: ERROR: pom.xml coordinates must be com.ricemath:ricemath-materials-optical")
-    if text("m:url") != "https://ricemath.com":
-        sys.exit("gate: ERROR: pom.xml url must be https://ricemath.com")
-    names = [(node.text or "").strip() for node in root.findall("m:licenses/m:license/m:name", NS)]
-    if len(names) != 2 or not any("MIT" in n for n in names) or not any("Apache" in n for n in names):
-        sys.exit("gate: ERROR: pom.xml must name the MIT and Apache-2.0 licences")
-    if root.find("m:dependencies", NS) is not None:
-        sys.exit("gate: ERROR: pom.xml must have no dependency")
-    plugins = {(node.text or "").strip() for node in root.findall(".//m:plugin/m:artifactId", NS)}
-    if not {"maven-source-plugin", "maven-javadoc-plugin"} <= plugins:
-        sys.exit("gate: ERROR: pom.xml must build the source and javadoc jars")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", crate) or text("m:version") != crate:
-        sys.exit(f"gate: ERROR: pom.xml version {text('m:version')} differs from Cargo.toml version {crate}")
+    problem = _identity_problem(root) or _build_problem(root)
+    if not problem and (not re.fullmatch(r"\d+\.\d+\.\d+", crate) or _text(root, "m:version") != crate):
+        problem = f"pom.xml version {_text(root, 'm:version')} differs from Cargo.toml version {crate}"
+    if problem:
+        sys.exit(f"gate: ERROR: {problem}")
     return f"pom.xml is well formed, has the Maven Central fields and version {crate}"
 
 
