@@ -439,7 +439,7 @@ fn drude_uncertain<T: Float>(
     )?
     .output
     .std_dev;
-    if distance > 0.0 && (x[0] - x[3]).abs() <= 2.0 * distance {
+    if warning.is_none() && distance > 0.0 && (x[0] - x[3]).abs() <= 2.0 * distance {
         warning = Some(crate::uncertain::near("omega - gamma"));
     }
     let result = ComplexFields {
@@ -551,7 +551,7 @@ fn tauc_lorentz_uncertain<T: Float>(
     )?
     .output
     .std_dev;
-    if gap_sd > 0.0 && (x[0] - x[5]).abs() <= 2.0 * gap_sd {
+    if warning.is_none() && gap_sd > 0.0 && (x[0] - x[5]).abs() <= 2.0 * gap_sd {
         warning = Some(crate::uncertain::near("energy - eg"));
     }
     let domain_sd = finish(
@@ -564,7 +564,7 @@ fn tauc_lorentz_uncertain<T: Float>(
     )?
     .output
     .std_dev;
-    if domain_sd > 0.0 && 2.0 * x[3] - x[4] <= 2.0 * domain_sd {
+    if warning.is_none() && domain_sd > 0.0 && 2.0 * x[3] - x[4] <= 2.0 * domain_sd {
         warning = Some(crate::uncertain::near("c - 2 e0"));
     }
     let result = ComplexFields {

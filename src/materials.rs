@@ -457,11 +457,13 @@ fn material_slope(m: &Material, x: f64, n: f64) -> Result<f64, Error> {
     let [a, tail @ ..] = c;
     let mut terms = [[0.0; 2]; 8];
     let mut count = 0;
-    for (slot, pair) in terms.iter_mut().zip(tail.chunks_exact(2)) {
-        if let &[b, r] = pair {
-            *slot = [b, r];
-            count += 1;
-        }
+    let nonzero = tail.chunks_exact(2).filter_map(|pair| match pair {
+        &[b, r] if b.abs() > 0.0 => Some([b, r]),
+        _ => None,
+    });
+    for (slot, pair) in terms.iter_mut().zip(nonzero) {
+        *slot = pair;
+        count += 1;
     }
     let (terms, _) = terms.split_at(count);
     Ok(match m.formula {

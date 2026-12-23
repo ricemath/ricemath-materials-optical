@@ -12,6 +12,15 @@ impl<T: Float> Measured<T> {
     /// Construct a measurement. The receiving model checks the nominal value.
     /// # Errors
     /// Returns [`UncertainError::BadStdDev`] for negative or nonfinite uncertainty.
+    /// # Usage
+    /// Use a standard deviation in the same unit as the nominal input.
+    /// # Examples
+    /// ```
+    /// use ricemath_materials_optical::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
+    /// ```
+    /// # See also
+    /// [`Measured`], [`Uncertain`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -19,6 +28,15 @@ impl<T: Float> Measured<T> {
         Ok(Self { value, std_dev })
     }
     /// Construct an exact number.
+    /// # Usage
+    /// Use a standard deviation in the same unit as the nominal input.
+    /// # Examples
+    /// ```
+    /// use ricemath_materials_optical::uncertain::Measured;
+    /// let m = Measured::exact(1.0_f64);
+    /// ```
+    /// # See also
+    /// [`Measured`], [`Uncertain`].
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -27,11 +45,29 @@ impl<T: Float> Measured<T> {
         }
     }
     /// Read the nominal number.
+    /// # Usage
+    /// Use a standard deviation in the same unit as the nominal input.
+    /// # Examples
+    /// ```
+    /// use ricemath_materials_optical::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).value(), 1.0);
+    /// ```
+    /// # See also
+    /// [`Measured`], [`Uncertain`].
     #[must_use]
     pub fn value(self) -> T {
         self.value
     }
     /// Read the standard deviation.
+    /// # Usage
+    /// Use a standard deviation in the same unit as the nominal input.
+    /// # Examples
+    /// ```
+    /// use ricemath_materials_optical::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Measured`], [`Uncertain`].
     #[must_use]
     pub fn std_dev(self) -> T {
         self.std_dev
