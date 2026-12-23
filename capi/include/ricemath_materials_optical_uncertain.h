@@ -42,6 +42,53 @@ typedef struct { float value; float std_dev; int32_t note; } RmMeasuredOut_f32;
 #endif
 /* Static nul-terminated text for a note; unknown notes give "unknown note". */
 const char *rm_materials_optical_note_text(int32_t note);
+/* BEGIN propagate declarations */
+/* Correlated propagation (lower-level interface), double precision only.
+ * value[N] and std_dev[N] are the nominal inputs and their standard deviations in plain
+ * argument order. corr is NULL (independent inputs) or a row-major N x N matrix (finite,
+ * symmetric, positive semidefinite, unit diagonal). The outputs are out_value[K],
+ * out_std_dev[K], out_note[K] and optional row-major out_grad[K * N] (NULL is accepted);
+ * the error detail comes last and may be NULL. Outputs of a failed call are not changed.
+ * An output with note 2 (unavailable) has NaN value, NaN std_dev and NaN gradient; the
+ * other outputs of the call are still valid. Complex results have K = 2 (re, im);
+ * conrady_derivatives has K = 3 (n, dn, d2n). A std_dev error names the field std_dev. */
+/* Propagated uncertainty of `absorption_coefficient(k, lambda)`. */
+int32_t rm_materials_optical_absorption_coefficient_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `extinction_coefficient(alpha, lambda)`. */
+int32_t rm_materials_optical_extinction_coefficient_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `photon_energy_ev(lambda_um)`. */
+int32_t rm_materials_optical_photon_energy_ev_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `wavelength_um(energy_ev)`. */
+int32_t rm_materials_optical_wavelength_um_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `wavenumber_per_cm(lambda_um)`. */
+int32_t rm_materials_optical_wavenumber_per_cm_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `wavelength_from_wavenumber_um(wavenumber_per_cm)`. */
+int32_t rm_materials_optical_wavelength_from_wavenumber_um_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `frequency_thz(lambda_um)`. */
+int32_t rm_materials_optical_frequency_thz_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `wavelength_from_frequency_um(frequency_thz)`. */
+int32_t rm_materials_optical_wavelength_from_frequency_um_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `permittivity_from_nk(n, k)`; outputs are re, im. */
+int32_t rm_materials_optical_permittivity_from_nk_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `drude`; inputs omega, eps_inf, omega_p, gamma; outputs re, im. */
+int32_t rm_materials_optical_drude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `tauc_lorentz`; inputs energy, eps_inf, a, e0, c, eg; outputs re, im. */
+int32_t rm_materials_optical_tauc_lorentz_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `conrady(lambda, a, b, c)`. */
+int32_t rm_materials_optical_conrady_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `conrady_derivatives`; outputs n, dn, d2n. */
+int32_t rm_materials_optical_conrady_derivatives_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `group_index(lambda, n, dn_dlambda)`. */
+int32_t rm_materials_optical_group_index_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `group_velocity_dispersion(lambda, d2n_dlambda2)`. */
+int32_t rm_materials_optical_group_velocity_dispersion_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `dispersion_parameter(lambda, d2n_dlambda2)`. */
+int32_t rm_materials_optical_dispersion_parameter_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `abbe_number(n_d, n_f, n_c)`. */
+int32_t rm_materials_optical_abbe_number_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of refractive_index(material, lambda_um); the material comes first. */
+int32_t rm_materials_optical_refractive_index_propagate(const RmMaterialsopticalMaterial *material, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* END propagate declarations */
 #ifdef __cplusplus
 }
 #endif
