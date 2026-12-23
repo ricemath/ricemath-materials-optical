@@ -124,6 +124,11 @@ def functions(source: str, structs: dict[str, bool], seen: set[str]) -> list[str
 def generate(source: str) -> str:
     """Render the header only after all source items have been validated."""
     source = source.split("#[cfg(test)]", 1)[0]
+    # The note text function belongs to the optional uncertainty header only.
+    source = re.sub(
+        r"/// Static text for an uncertainty note[^\n]*\n#\[unsafe\(no_mangle\)\]\n"
+        r"pub extern \"C\" fn rm_materials_optical_note_text.*?\n\}\n",
+        "", source, count=1, flags=re.DOTALL)
     seen: set[str] = set()
     structs, typedefs = structures(source, seen)
     constants = []

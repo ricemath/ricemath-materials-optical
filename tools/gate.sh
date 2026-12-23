@@ -397,13 +397,16 @@ source java/gate.sh
 source csharp/gate.sh
 
 step "C library: header names equal the exported symbols"
-nm -D --defined-only target/release/libricemath_materials_optical_capi.so | awk '$3 ~ /^rm_materialsoptical_/ {print $3}' | sort > target/capi/exported.txt
-sed -n 's/^[^/]*\(rm_materialsoptical_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_materialsoptical.h | sort > target/capi/declared.txt
+nm -D --defined-only target/release/libricemath_materials_optical_capi.so | awk '$3 ~ /^rm_materials_?optical_/ {print $3}' | sort > target/capi/exported.txt
+sed -n 's/^[^/]*\(rm_materials_\{0,1\}optical_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_materialsoptical.h capi/include/ricemath_materials_optical_uncertain.h | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_materialsoptical.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
 c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header.c
+printf '#include "ricemath_materials_optical_uncertain.h"\n' > target/capi/header_u.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_u.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header_u.c
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_materials_optical_capi.a -ldl -lpthread -lm -o target/capi/smoke

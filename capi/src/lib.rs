@@ -324,6 +324,22 @@ static VERSION: &[u8] = concat!(env!("CARGO_PKG_VERSION"), "\0").as_bytes();
 pub extern "C" fn rm_materialsoptical_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
+/// Static text for an uncertainty note: 0, or kind + 256 * (zero-based input position + 1).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_materials_optical_note_text(note: i32) -> *const c_char {
+    let text: &'static [u8] = if note == 0 {
+        b"no warning\0"
+    } else if note < 0 || note / 256 == 0 {
+        b"unknown note\0"
+    } else {
+        match note % 256 {
+            1 => b"near_limit: the two-standard-deviation interval crosses a limit or seam\0",
+            2 => b"unavailable: no finite single linear uncertainty\0",
+            _ => b"unknown note\0",
+        }
+    };
+    text.as_ptr().cast()
+}
 export!("Brendel-Bormann permittivity; all frequencies use one common unit.", rm_materialsoptical_brendel_bormann, rm_materialsoptical_brendel_bormann_f32,
 (omega: real, omega_p: real, f0: real, gamma0: real, oscillators: rows4, oscillators_len: len, out: complex),
 |omega, omega_p, f0, gamma0, oscillators, oscillators_len, out| {
