@@ -144,18 +144,17 @@ def main() -> None:
             u = [mp.mpf("0.0001") for _ in x]
             output = evaluate(name, x)
             for component, value in enumerate(output):
-                gradient = []
-                for i, nominal in enumerate(x):
-                    gradient.append(
-                        mp.diff(
-                            lambda t, i=i, x=x, name=name, component=component: (
-                                evaluate(
-                                    name, [t if k == i else v for k, v in enumerate(x)]
-                                )[component]
-                            ),
-                            nominal,
-                        )
+                gradient = [
+                    mp.diff(
+                        lambda t, i=i, x=x, name=name, component=component: (
+                            evaluate(
+                                name, [t if k == i else v for k, v in enumerate(x)]
+                            )[component]
+                        ),
+                        nominal,
                     )
+                    for i, nominal in enumerate(x)
+                ]
                 for suffix, rho in (("u", mp.mpf(0)), ("propagate", mp.mpf("0.25"))):
                     variance = sum(
                         g * h * s * t * (1 if i == j else rho)
