@@ -242,8 +242,8 @@ pub unsafe extern "C" fn rm_materials_optical_refractive_index_propagate(
     // SAFETY: the caller guarantees the pointer rules above; nulls are checked inside.
     unsafe {
         propagate::<1, 1>(1, lead, ["lambda_um"], &p, |v, u, r| {
-            // SAFETY: the material pointer is nonnull here and the caller guarantees the record.
-            let m = unsafe { material_value(material) }?;
+            // The material pointer is nonnull here and the caller guarantees the record.
+            let m = material_value(material)?;
             one(optical::materials::refractive_index_propagate(&m, v, u, r))
         })
     }
