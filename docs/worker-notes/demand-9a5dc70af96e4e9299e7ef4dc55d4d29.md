@@ -18,3 +18,4 @@ The focused verification-inventory test and all four compatibility tests pass. F
 The full gate has passed workspace tests and is checking no_std/SIMD configurations. The final capture generator, focused Clippy and four compatibility tests are queued or running against the completed implementation.
 The final gate reported a failure; its command output identifies the remaining check to resolve before handoff.
 Gate reached Go linting after Rust, no_std, SIMD and documentation checks, then staticcheck could not write its default read-only cache. Rerunning the same gate with XDG_CACHE_HOME under target/ and GOMAXPROCS=2; this changes only the invocation environment.
+The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
