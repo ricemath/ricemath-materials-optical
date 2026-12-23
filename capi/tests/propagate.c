@@ -24,7 +24,7 @@ static Result run_case(int which, double scale)
 {
     Result r;
     RmMaterialsopticalErrorDetail detail;
-    double v[2] = {0.1 * scale, 0.8 * scale};
+    const double v[2] = {0.1 * scale, 0.8 * scale};
     double u[2] = {0.001 * scale, 0.002 * scale};
     const double corr[4] = {1.0, 0.25, 0.25, 1.0};
     memset(&r, 0, sizeof r);
@@ -71,11 +71,10 @@ static int same(const Result *a, const Result *b)
 }
 
 static Result serial[CALLERS][3];
-static int failed;
 
 static void *worker(void *arg)
 {
-    const int *index = arg;
+    int *index = arg;
     int id = *index;
     int i;
     int which;
@@ -83,27 +82,48 @@ static void *worker(void *arg)
         for (which = 0; which < 3; which++) {
             Result r = run_case(which, 1.0 + (double)id);
             if (!same(&r, &serial[id][which])) {
-                failed = 1;
+                *index = -1; /* report the mismatch to main through the slot */
             }
         }
     }
     return NULL;
 }
 
-int main(void)
+/* Runs the four callers and returns 0 when each matches its serial results. */
+static int run_threads(void)
 {
     pthread_t threads[CALLERS];
     int ids[CALLERS] = {0, 1, 2, 3};
     int id;
     int which;
+    int failed = 0;
+    for (id = 0; id < CALLERS; id++) {
+        for (which = 0; which < 3; which++) {
+            serial[id][which] = run_case(which, 1.0 + (double)id);
+        }
+    }
+    for (id = 0; id < CALLERS; id++) {
+        if (pthread_create(&threads[id], NULL, worker, &ids[id]) != 0) {
+            return 1;
+        }
+    }
+    for (id = 0; id < CALLERS; id++) {
+        pthread_join(threads[id], NULL);
+        failed |= ids[id] < 0;
+    }
+    return failed;
+}
+
+int main(void)
+{
     Result first = run_case(0, 1.0);
     Result warn = run_case(1, 1.0);
     Result bad = run_case(2, 1.0);
     double lambda_sd;
     double expected;
     int32_t code;
-    double v[1] = {0.8};
-    double u[1] = {0.0};
+    const double v[1] = {0.8};
+    const double u[1] = {0.0};
     double value[1] = {-777.0};
     double sd[1] = {-777.0};
     int32_t note[1] = {-777};
@@ -140,20 +160,7 @@ int main(void)
         puts("FAIL: required pointer");
         return 1;
     }
-    for (id = 0; id < CALLERS; id++) {
-        for (which = 0; which < 3; which++) {
-            serial[id][which] = run_case(which, 1.0 + (double)id);
-        }
-    }
-    for (id = 0; id < CALLERS; id++) {
-        if (pthread_create(&threads[id], NULL, worker, &ids[id]) != 0) {
-            return 1;
-        }
-    }
-    for (id = 0; id < CALLERS; id++) {
-        pthread_join(threads[id], NULL);
-    }
-    if (failed) {
+    if (run_threads() != 0) {
         puts("FAIL: concurrent callers differ from serial results");
         return 1;
     }
