@@ -135,6 +135,20 @@ export	lib	sellmeier::sellmeier
 export	lib	sellmeier::sellmeier2
 export	lib	sellmeier::sellmeier_derivatives
 export	lib	tabulated::interpolate_nk
+module	lib	pub mod batch;
+module	lib	pub mod brendel_bormann;
+module	lib	pub mod cauchy;
+module	lib	pub mod complex;
+module	lib	pub mod derived;
+module	lib	pub mod forms;
+module	lib	pub mod formula;
+module	lib	pub mod loader;
+module	lib	pub mod materials;
+module	lib	pub mod optical;
+module	lib	pub mod oscillator;
+module	lib	pub mod polynomial;
+module	lib	pub mod sellmeier;
+module	lib	pub mod tabulated;
 rust	Complex::abs	pub fn abs(self) -> T
 rust	Complex::conj	pub fn conj(self) -> Self
 rust	Complex::is_finite	pub fn is_finite(self) -> bool
