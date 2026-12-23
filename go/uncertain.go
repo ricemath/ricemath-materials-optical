@@ -1,6 +1,7 @@
 package materialsoptical
 
 import (
+	"errors"
 	"fmt"
 	"math"
 )
@@ -88,6 +89,20 @@ func badMatrix() error {
 	return &BadCorrelationError{"must be finite, symmetric, positive semidefinite, with diagonal 1"}
 }
 
+// corrEntry checks the pair r[i][j], r[j][i] and returns r[i][j].
+func corrEntry(r [][]float64, i, j int) (float64, error) {
+	n := len(r)
+	if len(r[i]) != n || len(r[j]) != n {
+		return 0, badMatrix()
+	}
+	a, b := r[i][j], r[j][i]
+	if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) || math.IsInf(b, 0) ||
+		a != b || (i == j && a != 1) {
+		return 0, badMatrix()
+	}
+	return a, nil
+}
+
 // cholesky returns the lower factor of r (identity when r is nil), accepting
 // rank-deficient positive semidefinite matrices.
 func cholesky(u []float64, names []string, r [][]float64) ([][]float64, error) {
@@ -112,13 +127,9 @@ func cholesky(u []float64, names []string, r [][]float64) ([][]float64, error) {
 				v = 1
 			}
 			if r != nil {
-				if len(r[i]) != n || len(r[j]) != n {
-					return nil, badMatrix()
-				}
-				a, b := r[i][j], r[j][i]
-				if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) || math.IsInf(b, 0) ||
-					a != b || (i == j && a != 1) {
-					return nil, badMatrix()
+				a, err := corrEntry(r, i, j)
+				if err != nil {
+					return nil, err
 				}
 				v = a
 			}
@@ -289,7 +300,8 @@ func Resolve(outs []SeamOutput, u []float64, names []string, r [][]float64) ([]F
 	for i, o := range outs {
 		p, err := Corner(o, u, names, r)
 		if err != nil {
-			if _, bad := err.(*UnavailableError); !bad {
+			var ue *UnavailableError
+			if !errors.As(err, &ue) {
 				return nil, err
 			}
 			fields[i] = Field{Uncertain: Uncertain{Value: math.NaN(), StdDev: math.NaN()}, Err: err}
