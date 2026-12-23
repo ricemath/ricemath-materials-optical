@@ -115,8 +115,9 @@ func replayCalls(material int) map[string]replayCall {
 
 func csvFloats(t testing.TB, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatalf("bad number %q: %v", f, err)
