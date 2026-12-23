@@ -5,3 +5,4 @@ Removed duplicate capture names; focused tests retain all pins. Generator lint c
 Generator lint checks pass; full gate running. Removed intermediate capture allocations and preserved all pinned normal points.
 Test-related files now total 1000 lines including generated pins and the baseline writer. All four regression tests pass in 0.02 seconds; generators regenerated without output changes.
 Full gate reached Go linting, then failed because the default staticcheck cache is outside writable roots. Retry uses a temporary cache directory; corrected the focused Clippy empty-assert finding.
+Final review confirms no library-source or generated-data changes. Shared capture uses static names and one bit-encoding path for both precisions; all original regression scenarios remain.
