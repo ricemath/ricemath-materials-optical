@@ -104,13 +104,18 @@ unsafe fn propagate<const N: usize, const K: usize>(
         // SAFETY: the caller guarantees detail storage when nonnull.
         return unsafe { finish(Err(fault), p.detail) };
     }
-    // SAFETY: both pointers are nonnull; the caller guarantees `N` readable values each.
-    let v: [f64; N] = core::array::from_fn(|i| unsafe { p.value.add(i).read() });
-    // SAFETY: as above.
-    let u: [f64; N] = core::array::from_fn(|i| unsafe { p.std_dev.add(i).read() });
+    // SAFETY: the pointer is nonnull; the caller guarantees `N` readable values.
+    let value = unsafe { core::slice::from_raw_parts(p.value, N) };
+    // SAFETY: the pointer is nonnull; the caller guarantees `N` readable values.
+    let spread = unsafe { core::slice::from_raw_parts(p.std_dev, N) };
+    let v: [f64; N] = core::array::from_fn(|i| value.get(i).copied().unwrap_or(f64::NAN));
+    let u: [f64; N] = core::array::from_fn(|i| spread.get(i).copied().unwrap_or(f64::NAN));
     let r = (!p.corr.is_null()).then(|| {
         // SAFETY: a nonnull correlation has `N * N` readable row-major entries.
-        core::array::from_fn(|i| core::array::from_fn(|j| unsafe { p.corr.add(i * N + j).read() }))
+        let flat = unsafe { core::slice::from_raw_parts(p.corr, N * N) };
+        core::array::from_fn(|i| {
+            core::array::from_fn(|j| flat.get(i * N + j).copied().unwrap_or(f64::NAN))
+        })
     });
     let call = || eval(v, u, r);
     #[cfg(feature = "std")]
@@ -133,6 +138,7 @@ unsafe fn propagate<const N: usize, const K: usize>(
             return unsafe { finish(Err(fault), p.detail) };
         }
     };
+    let mut staged = ([0.0_f64; K], [0.0_f64; K], [0_i32; K], [0.0_f64; 18]);
     for (k, slot) in slots.iter().enumerate() {
         let (value, sd, note, grad) = match slot {
             Ok(s) => (
@@ -150,17 +156,27 @@ unsafe fn propagate<const N: usize, const K: usize>(
                 [f64::NAN; N],
             ),
         };
-        // SAFETY: the caller guarantees `K` writable entries per output and `K * N` gradients.
-        unsafe {
-            p.out_value.add(k).write(value);
-            p.out_std_dev.add(k).write(sd);
-            p.out_note.add(k).write(note);
-            if !p.out_grad.is_null() {
-                for (i, g) in grad.iter().enumerate() {
-                    p.out_grad.add(k * N + i).write(*g);
-                }
-            }
+        staged.0.get_mut(k).map(|slot| *slot = value);
+        staged.1.get_mut(k).map(|slot| *slot = sd);
+        staged.2.get_mut(k).map(|slot| *slot = note);
+        for (i, g) in grad.iter().enumerate() {
+            staged.3.get_mut(k * N + i).map(|slot| *slot = *g);
         }
+    }
+    // SAFETY: the pointer is nonnull; the caller guarantees `K` writable entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(p.out_value, K) };
+    out.copy_from_slice(&staged.0);
+    // SAFETY: the pointer is nonnull; the caller guarantees `K` writable entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(p.out_std_dev, K) };
+    out.copy_from_slice(&staged.1);
+    // SAFETY: the pointer is nonnull; the caller guarantees `K` writable entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(p.out_note, K) };
+    out.copy_from_slice(&staged.2);
+    if !p.out_grad.is_null() {
+        // SAFETY: a nonnull gradient has `K * N` writable row-major entries.
+        let out = unsafe { core::slice::from_raw_parts_mut(p.out_grad, K * N) };
+        let n = out.len();
+        out.copy_from_slice(staged.3.get(..n).unwrap_or(&[]));
     }
     // SAFETY: the caller guarantees detail storage when nonnull.
     unsafe { finish(Ok(()), p.detail) }
@@ -290,7 +306,7 @@ propagate_export!(
     two
 );
 propagate_export!(
-    "Propagated uncertainty of `drude`; inputs omega, eps_inf, omega_p, gamma; outputs re, im.",
+    "Propagated uncertainty of `drude`; outputs `re` and `im`.",
     rm_materials_optical_drude_propagate,
     4,
     2,
@@ -299,7 +315,7 @@ propagate_export!(
     two
 );
 propagate_export!(
-    "Propagated uncertainty of `tauc_lorentz`; inputs energy, eps_inf, a, e0, c, eg; outputs re, im.",
+    "Propagated uncertainty of `tauc_lorentz`; outputs `re` and `im`.",
     rm_materials_optical_tauc_lorentz_propagate,
     6,
     2,
@@ -317,7 +333,7 @@ propagate_export!(
     one
 );
 propagate_export!(
-    "Propagated uncertainty of `conrady_derivatives`; outputs n, dn, d2n.",
+    "Propagated uncertainty of `conrady_derivatives`; outputs `n`, `dn` and `d2n`.",
     rm_materials_optical_conrady_derivatives_propagate,
     4,
     3,
@@ -391,11 +407,18 @@ pub unsafe extern "C" fn rm_materials_optical_refractive_index_propagate(
         detail,
     };
     let lead = material.is_null().then_some("material");
+    let record = if material.is_null() {
+        Err(Error::NoValue {
+            reason: "null material",
+        })
+    } else {
+        // SAFETY: the pointer is nonnull; the caller guarantees the record and its borrowed storage.
+        unsafe { material_value(material) }
+    };
     // SAFETY: the caller guarantees the pointer rules above; nulls are checked inside.
     unsafe {
         propagate::<1, 1>(1, lead, ["lambda_um"], &p, |v, u, r| {
-            // The material pointer is nonnull here and the caller guarantees the record.
-            let m = material_value(material)?;
+            let m = record?;
             one(optical::materials::refractive_index_propagate(&m, v, u, r))
         })
     }
