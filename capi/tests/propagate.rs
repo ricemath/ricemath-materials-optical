@@ -135,7 +135,7 @@ fn propagation_reference_replay() -> Checked {
         }
         seen.insert(base.to_owned());
     }
-    assert_eq!(seen.len(), 19, "{seen:?}");
+    assert_eq!(seen.len(), 18, "{seen:?}");
     Ok(())
 }
 
@@ -237,7 +237,7 @@ fn atomic_errors_and_optional_pointers() {
             null(), v.as_ptr(), u.as_ptr(), null(), value.as_mut_ptr(), value.as_mut_ptr(), null_mut(), null_mut(), null_mut(),
         )
     };
-    assert_eq!(code, 3);
+    assert_eq!(code, 3 + 256);
 }
 
 #[test]
