@@ -25,7 +25,7 @@ DETAIL = "RmMaterialsopticalErrorDetail *detail"
 def block(source: str) -> str:
     """Build the declaration block from the export macro calls."""
     lines = [INTRO]
-    pattern = r'measured_pair!\("([^"]*)",\s*(\w+),\s*(\w+),\s*\[([^\]]*)\],\s*[\w:]+,\s*(\w+)\)'
+    pattern = r'measured_pair!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\[([^\]]*)\],\s*[\w:]+,\s*(\w+)\s*\)'
     for doc, wide, narrow, params, shape in re.findall(pattern, source):
         names = [p.strip() for p in params.split(",")]
         for name, suffix in ((wide, ""), (narrow, "_f32")):
