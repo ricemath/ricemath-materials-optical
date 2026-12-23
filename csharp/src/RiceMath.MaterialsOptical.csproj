@@ -10,6 +10,21 @@
     <AssemblyName>RiceMath.MaterialsOptical</AssemblyName>
     <RootNamespace>RiceMath.MaterialsOptical</RootNamespace>
     <Version>0.1.2</Version>
+    <PackageId>RiceMath.MaterialsOptical</PackageId>
+    <Description>Refractive index and permittivity of glass, crystal, gas and metal. Includes the native C library for each supported platform.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-materials-optical</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Directory that holds runtimes/<rid>/native/ files; set by the gate and by nuget.yml. -->
+    <NativeStage></NativeStage>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(NativeStage)/runtimes/**" Condition="'$(NativeStage)' != ''" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+  </ItemGroup>
 
 </Project>
