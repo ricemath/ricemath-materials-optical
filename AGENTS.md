@@ -110,6 +110,9 @@ fixture layout, rows).
 13. Java rows edit only `java/`, `tools/gate.sh`, the page checker and user pages.
     Use Java 22 FFM, no third-party dependency, and confined per-call arenas.
     Tests are plain Java main programs; compilation and Javadoc must have no warnings.
+14. C# rows edit only `csharp/`, `tools/gate.sh`, the page checker and user pages.
+    Use source-generated P/Invoke (`LibraryImport`), no third-party package, tests as a console
+    program, and build output under `target/csharp`.
 
 ## 7. Where things are
 

@@ -24,7 +24,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -394,6 +394,7 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/capi
 source java/gate.sh
+source csharp/gate.sh
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_materials_optical_capi.so | awk '$3 ~ /^rm_materialsoptical_/ {print $3}' | sort > target/capi/exported.txt
