@@ -9,7 +9,7 @@ import test from 'node:test';
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const source = readFileSync(gate, 'utf8');
 const tools = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'perl',
   'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc',
 ];
@@ -392,7 +392,7 @@ const imageTools = new Set([
   'tail', 'tar', 'cargo', 'rustc', 'rustup', 'go', 'node', 'perl', 'prove', 'podchecker', 'python3',
 ]);
 const aptTools = {
-  nm: 'binutils', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user', 'c++': 'build-essential', cc: 'build-essential',
+  dotnet: 'dotnet-sdk-10.0', nm: 'binutils', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user', 'c++': 'build-essential', cc: 'build-essential',
   'g++': 'build-essential', gcc: 'build-essential', 'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   octave: 'octave', mkoctfile: 'liboctave-dev',
