@@ -394,6 +394,7 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/capi
 source java/gate.sh
+source csharp/gate.sh
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_materials_optical_capi.so | awk '$3 ~ /^rm_materialsoptical_/ {print $3}' | sort > target/capi/exported.txt
