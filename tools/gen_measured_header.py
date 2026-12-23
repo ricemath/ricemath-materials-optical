@@ -42,13 +42,13 @@ def block(source: str) -> str:
             out = f"{OUT[shape]}{suffix} *out"
             lines.append(f"int32_t {name}({args}, {out}, {DETAIL});\n")
     for suffix in ("", "_f32"):
-        lines.append(
-            "/* Measured `refractive_index(material, lambda_um)`; the material comes first. */\n"
-        )
-        lines.append(
-            f"int32_t rm_materials_optical_refractive_index{suffix}_u("
-            f"const RmMaterialsopticalMaterial *material, RmMeasured{suffix} lambda_um, "
-            f"RmMeasuredOut{suffix} *out, {DETAIL});\n"
+        lines.extend(
+            (
+                "/* Measured `refractive_index(material, lambda_um)`; the material comes first. */\n",
+                f"int32_t rm_materials_optical_refractive_index{suffix}_u("
+                f"const RmMaterialsopticalMaterial *material, RmMeasured{suffix} lambda_um, "
+                f"RmMeasuredOut{suffix} *out, {DETAIL});\n",
+            )
         )
     return BEGIN + "".join(lines) + END
 
