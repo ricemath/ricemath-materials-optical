@@ -532,3 +532,55 @@ fn c99_four_thread_program() -> Checked {
     );
     Ok(())
 }
+
+#[test]
+fn documentation_is_plain_first_and_its_example_runs() -> Checked {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let page = std::fs::read_to_string(root.join("docs/c-api.md"))?;
+    let at = |needle: &str| page.find(needle).ok_or_else(|| format!("missing {needle}"));
+    let section = at("## Numbers with an uncertainty")?;
+    assert!(at("## Functions")? < at("## Technical notes")?);
+    assert!(at("## Technical notes")? < section);
+    let heads = [
+        "### Read the note first",
+        "### Units and temperature differences",
+        "### Lower-level form",
+    ];
+    let places: Vec<_> = heads.iter().map(|h| at(h)).collect::<Result<_, _>>()?;
+    assert!(section < places[0] && places[0] < places[1] && places[1] < places[2]);
+    assert!(page[section..].contains("rm_materialsoptical_absorption_coefficient("));
+    assert!(page[section..].contains("rm_materials_optical_absorption_coefficient_u("));
+    assert!(page[section..].contains("_f32_u"));
+    let fence = page[section..].find("```c\n").ok_or("no C example")? + section + 5;
+    let end = page[fence..].find("```").ok_or("open fence")? + fence;
+    let dir = std::env::temp_dir().join(format!("rm_measured_doc_{}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    std::fs::write(dir.join("doc.c"), &page[fence..end])?;
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| root.join("target"), std::path::PathBuf::from);
+    let library = target.join("release/libricemath_materials_optical_capi.a");
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let status = std::process::Command::new(cargo)
+        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-materials-optical-capi"])
+        .current_dir(&root)
+        .status()?;
+    assert!(status.success(), "cargo build of the C library failed");
+    let build = std::process::Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root.join("capi/include"))
+        .arg(dir.join("doc.c"))
+        .arg(&library)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(dir.join("doc"))
+        .output()?;
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
+    let run = std::process::Command::new(dir.join("doc")).output()?;
+    assert!(run.status.success());
+    let text = String::from_utf8_lossy(&run.stdout);
+    assert!(text.starts_with("alpha="), "{text}");
+    Ok(())
+}

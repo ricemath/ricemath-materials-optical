@@ -390,6 +390,7 @@ source ada/gate.sh
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_measured_header.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/capi
