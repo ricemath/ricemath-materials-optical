@@ -101,3 +101,6 @@ mod tests {
         assert_ne!(super::VERSION, "");
     }
 }
+
+/// Measured values and covariance propagation.
+pub mod uncertain;
