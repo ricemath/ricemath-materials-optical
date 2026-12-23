@@ -344,3 +344,19 @@ func TestUncertainCorrelationAndUnavailable(t *testing.T) {
 		}
 	}
 }
+
+func TestDocsGoUncertaintyComesAfterThePlainExample(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	plain, section, found := strings.Cut(doc, "\n## Optional uncertainty\n")
+	if !found {
+		t.Fatal("missing optional uncertainty section")
+	}
+	if strings.Contains(strings.ToLower(plain), "uncertain") {
+		t.Error("text before the uncertainty section mentions uncertainty")
+	}
+	for _, want := range []string{"PhotonEnergyEv(1.55)", "PhotonEnergyEvU(", "Plain calls do not change."} {
+		if !strings.Contains(section, want) {
+			t.Errorf("uncertainty section lacks %q", want)
+		}
+	}
+}
