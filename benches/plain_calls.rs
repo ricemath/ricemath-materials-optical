@@ -1,4 +1,4 @@
-//! Dependency-free scalar timings: cargo bench --offline --locked -j 2 --bench plain_calls.
+//! Dependency-free scalar timings: `cargo bench --offline --locked -j 2 --bench plain_calls`.
 use core::hint::black_box;
 use ricemath_materials_optical::{absorption_coefficient, photon_energy_ev, sellmeier};
 use std::io::Write;

@@ -1,5 +1,6 @@
 """Generate the uncertainty inventory and seam calculations from repository sources."""
 import re
+import platform
 from importlib import import_module
 from pathlib import Path
 
@@ -204,10 +205,14 @@ def measurements():
 
 if __name__ == "__main__":
     text = INTRO + inventory() + METHOD + measurements() + AFTER
-    text += f"\nGenerator environment: mpmath {mp.__version__}; precision 50 decimal digits.\n"
+    text += f"\nGenerator environment: mpmath {mp.__version__}; Python {platform.python_version()}; precision 50 decimal digits.\n"
     # Reuse the repository's exact page frame without duplicating it in the generator.
     sys_module = import_module("sys")
     sys_module.path.insert(0, str(ROOT / "tools"))
     pages = import_module("check_pages")
     text = text.replace("\n\nThis inventory", "\n\n" + pages.LANGUAGES + "\n\nThis inventory", 1)
+    reference = pages.parse_functions((ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"))
+    text += "\n## Function meanings\n\nThe names above refer to these plain operations.\n\n"
+    for name in pages.crate_functions(ROOT):
+        text += f"### {name}\n\n**In plain words:** {reference[name]}\n\n"
     (ROOT / "docs/uncertainty-scope.md").write_text(text + "\n" + pages.FOOTER + "\n", encoding="utf-8")

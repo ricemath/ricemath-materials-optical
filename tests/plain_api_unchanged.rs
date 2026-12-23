@@ -39,15 +39,15 @@ fn changed_signature_bits_and_missing_function_name_the_function() {
         String::new(),
     ] {
         let errors = missing(baseline, &changed);
-        assert!(!errors.is_empty());
+        assert_ne!(errors.len(), 0);
         assert!(errors.iter().all(|s| s.contains("photon_energy_ev")));
     }
-    assert!(
+    assert_eq!(
         missing(
             baseline,
             &format!("{baseline}rust\tnew_function\tnew signature\n")
-        )
-        .is_empty()
+        ),
+        Vec::<String>::new()
     );
 }
 

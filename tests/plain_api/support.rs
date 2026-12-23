@@ -1,4 +1,5 @@
 //! Shared read-only capture used by the regression test and the explicit baseline generator.
+use core::fmt::Write;
 use ricemath_materials_optical::{Complex, Error, Float};
 use ricemath_materials_optical::{
     cauchy, derived, forms, optical, oscillator, polynomial, sellmeier,
@@ -83,7 +84,20 @@ pub(crate) fn signatures(root: &Path) -> std::io::Result<String> {
                         item.push(' ');
                         item.push_str(next.trim());
                     }
-                    out.push(format!("export\t{module}\t{}", normalized(&item)));
+                    let item = normalized(&item);
+                    let item = item.trim_start_matches("pub use ").trim_end_matches(';');
+                    if let Some((prefix, names)) = item.split_once("::{") {
+                        for name in names
+                            .trim_end_matches('}')
+                            .split(',')
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                        {
+                            out.push(format!("export\t{module}\t{prefix}::{name}"));
+                        }
+                    } else {
+                        out.push(format!("export\t{module}\t{item}"));
+                    }
                 }
             }
         }
@@ -127,11 +141,7 @@ macro_rules! complex {
 fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     let f = T::from_f64;
     let terms = [[f(0.3), f(0.1)], [f(0.2), f(0.2)]];
-    scalar!(
-        out,
-        "sellmeier::sellmeier",
-        sellmeier(x, f(0.2), &terms)
-    );
+    scalar!(out, "sellmeier::sellmeier", sellmeier(x, f(0.2), &terms));
     scalar!(
         out,
         "sellmeier::sellmeier2",
@@ -189,6 +199,16 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
         "polynomial::formula4_derivatives",
         polynomial::formula4_derivatives(x, &c4)
     );
+    special_forms(x, out)?;
+    Ok(())
+}
+
+fn special_forms<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
+    let f = T::from_f64;
+    let mut c4 = [T::ZERO; 17];
+    for (slot, val) in c4.iter_mut().zip([2.0, 0.1, 2.0, 0.1, 2.0]) {
+        *slot = f(val);
+    }
     let gas = [[f(0.01), f(10.0)], [f(0.02), f(20.0)]];
     scalar!(out, "forms::gas", forms::gas(x, f(0.01), &gas));
     triple!(
@@ -370,7 +390,7 @@ pub(crate) fn snapshot(root: &Path) -> Result<String, Box<dyn core::error::Error
             .map(|v| format!("{:016x}", v.to_bits()))
             .collect::<Vec<_>>()
             .join(",");
-        text.push_str(&format!("bits\tf64\t{name}\t{bits}\n"));
+        writeln!(text, "bits\tf64\t{name}\t{bits}")?;
     }
     for (name, values) in cases::<f32>()? {
         let bits = values
@@ -378,7 +398,7 @@ pub(crate) fn snapshot(root: &Path) -> Result<String, Box<dyn core::error::Error
             .map(|v| format!("{:08x}", v.to_bits()))
             .collect::<Vec<_>>()
             .join(",");
-        text.push_str(&format!("bits\tf32\t{name}\t{bits}\n"));
+        writeln!(text, "bits\tf32\t{name}\t{bits}")?;
     }
     Ok(text)
 }
