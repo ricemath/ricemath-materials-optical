@@ -8,7 +8,7 @@
 use core::error::Error;
 use core::ptr::null_mut;
 use ricemath_materials_optical::materials::MATERIALS;
-use ricemath_materials_optical::{self as optical, Complex, Float};
+use ricemath_materials_optical::{self as optical, Complex};
 use ricemath_materials_optical_capi::measured::*;
 use ricemath_materials_optical_capi::{
     RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial, rm_materialsoptical_photon_energy_ev,
@@ -21,6 +21,21 @@ struct Ran {
     detail: RmMaterialsopticalErrorDetail,
     fields: Vec<(f64, f64, i32)>,
     unchanged: bool,
+}
+
+/// Conversion of a test number to the precision of the call.
+trait Narrow {
+    fn narrow(x: f64) -> Self;
+}
+impl Narrow for f64 {
+    fn narrow(x: f64) -> Self {
+        x
+    }
+}
+impl Narrow for f32 {
+    fn narrow(x: f64) -> Self {
+        x as f32
+    }
 }
 
 /// A result shape that can hold sentinels and be flattened.
@@ -131,7 +146,7 @@ macro_rules! call_one {
         let mut detail = sentinel_detail();
         // SAFETY: `out` and `detail` are writable, aligned and disjoint.
         let code = unsafe {
-            $f($(RmMeasuredOf { value: v[$i] as $t, std_dev: u[$i] as $t }),+, &raw mut out, &raw mut detail)
+            $f($(RmMeasuredOf { value: Narrow::narrow(v[$i]), std_dev: Narrow::narrow(u[$i]) }),+, &raw mut out, &raw mut detail)
         };
         Ran { code, detail, fields: out.flat(), unchanged: same_fields::<$t, _>(&out) }
     }};
@@ -165,9 +180,6 @@ macro_rules! define {
             }
         }
     };
-}
-fn complex_nk64(n: f64, k: f64) -> Result<Complex<f64>, optical::Error> {
-    optical::optical::permittivity_from_nk(n, k)
 }
 use ricemath_materials_optical_capi::measured as m;
 use m::{RmMeasuredComplexOutOf as C, RmMeasuredDerivativesOutOf as D, RmMeasuredOutOf as O};
@@ -337,21 +349,22 @@ fn warnings_and_unavailable_outputs() {
         let [lo, _] = MATERIALS[0].range_um;
         let edge = material_call(0, wide, lo + 0.01, 0.01);
         assert_eq!((edge.code, edge.fields[0].2), (0, 1 + 256), "{wide}");
-        // A single linear slope is unavailable for only some of the outputs.
-        let part = run(
-            "conrady_derivatives",
-            0,
-            wide,
-            &[1e-80, 1.5, 0.0, 0.0],
-            &[1e-81, 0.0, 0.0, 0.0],
-        );
-        assert_eq!(part.code, 0, "{wide}");
-        for (value, sd, note) in &part.fields {
-            if note % 256 == 2 {
-                assert!(value.is_nan() && sd.is_nan());
-            }
-        }
-        assert!(part.unchanged == false);
+    }
+    // A slope that is not finite is unavailable for only some of the outputs.
+    let part = run(
+        "conrady_derivatives",
+        0,
+        true,
+        &[1e-80, 1.5, 0.0, 0.0],
+        &[1e-81, 0.0, 0.0, 0.0],
+    );
+    assert_eq!(part.code, 0, "{:?}", part.fields);
+    assert!(!part.unchanged);
+    let unavailable: Vec<_> = part.fields.iter().map(|f| f.2 % 256 == 2).collect();
+    assert_eq!(unavailable, [false, true, true], "{:?}", part.fields);
+    for (value, sd, note) in part.fields.iter().filter(|f| f.2 % 256 == 2) {
+        assert!(value.is_nan() && sd.is_nan(), "{note}");
+        assert_eq!(note / 256, 1, "the note names lambda");
     }
 }
 
@@ -456,8 +469,6 @@ fn header_matches_exports() -> Checked {
     assert_eq!(declared.len(), 36);
     let plain_header = std::fs::read_to_string(root.join("capi/include/ricemath_materialsoptical.h"))?;
     assert!(!plain_header.contains("RmMeasured"));
-    let _ = Float::from_f64(0.0_f64);
-    let _ = complex_nk64(1.0, 0.0);
     Ok(())
 }
 
