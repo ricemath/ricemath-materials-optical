@@ -153,7 +153,7 @@ var (
 			return [][]float64{
 				{coefficientPower(-x[2], w, 2) + coefficientPower(-3.5*x[3], w, 4.5), 1, 1 / w, 1 / math.Pow(w, 3.5)},
 				{coefficientPower(2*x[2], w, 3) + coefficientPower(15.75*x[3], w, 5.5), 0, -1 / (w * w), -3.5 / math.Pow(w, 4.5)},
-				{coefficientPower(-6*x[2], w, 4) + coefficientPower(-86.625*x[3], w, 6.5), 0, 2 / math.Pow(w, 3), 15.75 / math.Pow(w, 5.5)},
+				{coefficientPower(-6*x[2], w, 4) + coefficientPower(-86.625*x[3], w, 6.5), 0, 2 / (w * w * w), 15.75 / math.Pow(w, 5.5)},
 			}
 		},
 	}

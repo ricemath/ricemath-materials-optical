@@ -230,6 +230,9 @@ func TestDrudeAndTaucSeams(t *testing.T) {
 	if _, err := DrudeU(Exact(-1), Exact(1), Exact(1), Exact(1)); err == nil {
 		t.Fatal("expected error")
 	}
+}
+
+func TestTaucLorentzUncertain(t *testing.T) {
 	x := []float64{2.0, 1.5, 2.0, 3.0, 0.5, 1.0}
 	tp, err := TaucLorentz(x[0], x[1], x[2], x[3], x[4], x[5])
 	if err != nil {

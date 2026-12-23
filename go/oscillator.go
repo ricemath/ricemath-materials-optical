@@ -253,7 +253,7 @@ var (
 			return [][]float64{re.g, im.g}
 		},
 		// omega = gamma is the Smith seam.
-		seam: func(x, u []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
+		seam: func(x, _ []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
 			if s, err := sd([]float64{1, 0, 0, -1}); w == nil && err == nil && s > 0 && math.Abs(x[0]-x[3]) <= 2*s {
 				return near("omega - gamma")
 			}
@@ -271,7 +271,7 @@ var (
 			return [][]float64{re.g, im.g}
 		},
 		// energy = eg is the band-edge seam; c = 2 e0 ends the domain.
-		seam: func(x, u []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
+		seam: func(x, _ []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
 			if s, err := sd([]float64{1, 0, 0, 0, 0, -1}); w == nil && err == nil && s > 0 && math.Abs(x[0]-x[5]) <= 2*s {
 				w = near("energy - eg")
 			}

@@ -73,7 +73,7 @@ var (
 			return [][]float64{{1 / d, -(x[0] - 1) / (d * d), (x[0] - 1) / (d * d)}}
 		},
 		// The pole n_f = n_c is a seam: warn when n_f - n_c is within two standard deviations of zero.
-		seam: func(x, u []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
+		seam: func(x, _ []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
 			if s, err := sd([]float64{0, 1, -1}); err == nil && s > 0 && math.Abs(x[1]-x[2]) <= 2*s {
 				return near("n_f - n_c")
 			}
