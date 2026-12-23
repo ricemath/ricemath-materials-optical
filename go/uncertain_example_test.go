@@ -21,4 +21,6 @@ func ExamplePhotonEnergyEvU() {
 	fmt.Printf("plain = %.10g\n", plain)
 	fmt.Printf("U = %.10g +/- %.10g\n", measured.Value, measured.StdDev)
 	// Output:
+	// plain = 0.7998980544
+	// U = 0.7998980544 +/- 0.005160632609
 }
