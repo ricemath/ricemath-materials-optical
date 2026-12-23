@@ -121,9 +121,12 @@ fn frozen_layouts() -> Checked {
     ];
     let mut src =
         String::from("#include <stddef.h>\n#include \"ricemath_materials_optical_uncertain.h\"\n");
-    for (n, cond) in conds.iter().enumerate() {
-        src.push_str(&format!("typedef char rm_check_{n}[({cond}) ? 1 : -1];\n"));
-    }
+    src.extend(
+        conds
+            .iter()
+            .enumerate()
+            .map(|(n, cond)| format!("typedef char rm_check_{n}[({cond}) ? 1 : -1];\n")),
+    );
     compile("cc", "-std=c99", "layout", &src)
 }
 
