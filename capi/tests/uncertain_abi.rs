@@ -32,7 +32,15 @@ fn compile(compiler: &str, std: &str, tag: &str, source: &str) -> Checked {
         command.args(["-x", "c++"]);
     }
     let out = command
-        .args([std, "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only", "-I"])
+        .args([
+            std,
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-fsyntax-only",
+            "-I",
+        ])
         .arg(root().join("capi/include"))
         .arg(&file)
         .output()?;
@@ -84,7 +92,10 @@ fn shared_measured_types_coexist() -> Checked {
     let body = "void f(RmMeasuredOut *o, RmMeasured m, RmMeasuredOut_f32 *p) { o->value = m.value; (void)p; }\n";
     for (compiler, std) in [("cc", "-std=c99"), ("c++", "-std=c++11")] {
         for order in [[&own, &other], [&other, &own]] {
-            let src = format!("#include \"{}\"\n#include \"{}\"\n{body}", order[0], order[1]);
+            let src = format!(
+                "#include \"{}\"\n#include \"{}\"\n{body}",
+                order[0], order[1]
+            );
             compile(compiler, std, "both", &src)?;
         }
     }
@@ -108,7 +119,8 @@ fn frozen_layouts() -> Checked {
         "offsetof(RmMeasuredOut_f32, note) == 8",
         "sizeof(((RmMeasuredOut *)0)->note) == 4",
     ];
-    let mut src = String::from("#include <stddef.h>\n#include \"ricemath_materials_optical_uncertain.h\"\n");
+    let mut src =
+        String::from("#include <stddef.h>\n#include \"ricemath_materials_optical_uncertain.h\"\n");
     for (n, cond) in conds.iter().enumerate() {
         src.push_str(&format!("typedef char rm_check_{n}[({cond}) ? 1 : -1];\n"));
     }
@@ -145,7 +157,9 @@ fn optional_header_ships_and_is_checked() -> Checked {
     assert!(workflow.contains("cp capi/include/\"$LIB_HEADER_UNCERTAIN\""));
     assert!(workflow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
     let gate = read("tools/gate.sh")?;
-    assert!(gate.contains("ricemath_materials_optical_uncertain.h | sort > target/capi/declared.txt"));
+    assert!(
+        gate.contains("ricemath_materials_optical_uncertain.h | sort > target/capi/declared.txt")
+    );
     let optional = read("capi/include/ricemath_materials_optical_uncertain.h")?;
     assert!(optional.contains("const char *rm_materials_optical_note_text(int32_t note);"));
     Ok(())
