@@ -3,10 +3,10 @@
 //! Scenarios: replay, linked and exact inputs, range warning, seams, atomic errors, four threads.
 
 use core::error::Error;
+use core::ptr::{null, null_mut};
 use ricemath_materials_optical::materials::MATERIALS;
 use ricemath_materials_optical_capi::propagate::*;
 use ricemath_materials_optical_capi::{RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial};
-use std::ptr::{null, null_mut};
 
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 type Export = unsafe extern "C" fn(
@@ -122,6 +122,8 @@ const TABLE: [(&str, Export, usize, usize); 18] = [
     ),
 ];
 
+type Case = (String, Option<usize>, Vec<f64>, Vec<f64>);
+
 #[derive(Debug, Clone, PartialEq)]
 struct Out {
     code: i32,
@@ -186,10 +188,12 @@ fn call(
     } else {
         null_mut()
     };
-    // SAFETY: all arrays have the lengths the export documents and outlive the call.
-    out.code = unsafe {
-        if let Some(index) = material {
-            let record = RmMaterialsopticalMaterial::from(&MATERIALS[index]);
+    let record = material
+        .and_then(|i| MATERIALS.get(i))
+        .map(RmMaterialsopticalMaterial::from);
+    if let Some(record) = record {
+        // SAFETY: all arrays have the lengths the export documents and outlive the call.
+        out.code = unsafe {
             rm_materials_optical_refractive_index_propagate(
                 &raw const record,
                 v.as_ptr(),
@@ -201,10 +205,10 @@ fn call(
                 g,
                 &raw mut out.detail,
             )
-        } else {
-            let Some((f, _, _)) = export(name) else {
-                return out;
-            };
+        };
+    } else if let Some((f, _, _)) = export(name) {
+        // SAFETY: all arrays have the lengths the export documents and outlive the call.
+        out.code = unsafe {
             f(
                 v.as_ptr(),
                 u.as_ptr(),
@@ -215,8 +219,8 @@ fn call(
                 g,
                 &raw mut out.detail,
             )
-        }
-    };
+        };
+    }
     out
 }
 
@@ -353,17 +357,14 @@ fn seams_and_jumps_follow_the_core_crate() {
         Ok(f) => {
             assert_eq!(out.code, 0);
             for (k, slot) in [f.re, f.im].into_iter().enumerate() {
-                match slot {
-                    Ok(p) => {
-                        assert_eq!(out.value[k].to_bits(), p.output.value.to_bits());
-                        assert_eq!(out.sd[k].to_bits(), p.output.std_dev.to_bits());
-                        assert_eq!(out.note[k] % 256, i32::from(p.output.warning.is_some()));
-                        assert_eq!(out.grad[k * 6..(k + 1) * 6], p.gradient);
-                    }
-                    Err(_) => {
-                        assert!(out.value[k].is_nan() && out.sd[k].is_nan());
-                        assert_eq!(out.note[k] % 256, 2);
-                    }
+                if let Ok(p) = slot {
+                    assert_eq!(out.value[k].to_bits(), p.output.value.to_bits());
+                    assert_eq!(out.sd[k].to_bits(), p.output.std_dev.to_bits());
+                    assert_eq!(out.note[k] % 256, i32::from(p.output.warning.is_some()));
+                    assert_eq!(out.grad[k * 6..(k + 1) * 6], p.gradient);
+                } else {
+                    assert!(out.value[k].is_nan() && out.sd[k].is_nan());
+                    assert_eq!(out.note[k] % 256, 2);
                 }
             }
         }
@@ -376,7 +377,11 @@ fn atomic_errors_and_optional_pointers() {
     let (v, u) = ([0.1, 0.8], [0.001, 0.001]);
     let good = call("absorption_coefficient", None, &v, &u, None, false);
     assert_eq!(good.code, 0);
-    assert!(good.grad.iter().all(|g| *g == -777.0));
+    assert!(
+        good.grad
+            .iter()
+            .all(|g| g.to_bits() == (-777.0_f64).to_bits())
+    );
     for bad in [-0.1, f64::INFINITY, f64::NAN] {
         let out = call(
             "absorption_coefficient",
@@ -392,7 +397,11 @@ fn atomic_errors_and_optional_pointers() {
             (out.value[0], out.sd[0], out.note[0]),
             (-777.0, -777.0, -777)
         );
-        assert!(out.grad.iter().all(|g| *g == -777.0));
+        assert!(
+            out.grad
+                .iter()
+                .all(|g| g.to_bits() == (-777.0_f64).to_bits())
+        );
     }
     let outside = call("absorption_coefficient", None, &[0.1, -0.8], &u, None, true);
     assert_ne!(outside.code, 0);
@@ -453,7 +462,7 @@ fn atomic_errors_and_optional_pointers() {
 
 #[test]
 fn four_concurrent_propagation_callers() {
-    let cases: Vec<(String, Option<usize>, Vec<f64>, Vec<f64>)> = vec![
+    let cases: Vec<Case> = vec![
         (
             "absorption_coefficient".into(),
             None,
