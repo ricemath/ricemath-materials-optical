@@ -45,8 +45,9 @@ cargo bench --offline --features simd --bench batch
 
 ## Plain scalar calls before uncertainty support
 
-Measured on 2026-12-23 with Rust 1.100.0, the release profile, default features,
-one thread, and f64 inputs. The library sources are unchanged by this row.
+Measured on 2026-12-23 with Rust 1.100.1, the release profile, default features,
+one thread, and f64 inputs. The library sources are unchanged by this row. Their Git tree is
+`1adcdb5966bc64ed59b8966d04d110774e628c5d`.
 These are three representative high-use entry points: Sellmeier for dispersion,
 absorption for spectra, and photon energy for wavelength conversion. There is no
 usage telemetry to rank callers; the choice extends the two conversion functions

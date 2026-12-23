@@ -105,7 +105,9 @@ Tauc-Lorentz gap, samples at gap +/- 1e-20 approach the common limit, with a
 residual of order h log(h) in the slopes; displayed digits are limited accordingly.
 
 For illustration, take an expected **output std_dev of 0.001** in each displayed
-component (dimensionless n, k or permittivity). The corner threshold is then
+component (dimensionless n, k or permittivity). For a derivative record at a
+wavelength in um, use 0.001, 0.001/um and 0.001/um^2 for its three components.
+The corner threshold in the corresponding output unit is then
 0.00001. By the requested rule, a finite step of at most this threshold is called
 **corner**, including a smooth implementation seam; a larger step is a **jump**.
 This is a stated example, not a universal uncertainty estimate. A caller must
