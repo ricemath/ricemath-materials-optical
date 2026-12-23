@@ -1,0 +1,7 @@
+MATOPT-JAVA-2: jar with the C library per platform, Maven Central workflow
+
+Loader reads native/<os>-<arch>/<file> from the jar into a private temp folder.
+Adds java/pom.xml, java/check_pom.py, java/ci/install-jdk.sh, maven.yml,
+a gate step that replays from a jar, and the README install lines.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
