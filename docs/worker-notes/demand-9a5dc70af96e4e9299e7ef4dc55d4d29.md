@@ -12,3 +12,4 @@ Full gate passed standard and no_std Rust tests and is running SIMD and binding 
 Writable cache retry passed Go lint, race tests and cross builds, plus ARM64 SIMD tests. Remaining gate stages are binding and packaging checks.
 Gate passed Java, WebAssembly and independent cross-binding checks; Python binding checks are running without failures.
 Gate passed 144 Python tests, installed-wheel replay and 923 Perl checks; MATLAB/Octave checks are continuing.
+Octave replay passed 1900 rows with zero differences; all Excel tests passed. Gate is running XLL checks.
