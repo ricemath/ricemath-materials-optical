@@ -25,7 +25,7 @@ def camel(name):
 def parse_header():
     text = HEADER.read_text(encoding="utf-8")
     funcs = []
-    for m in re.finditer(r"^(?:int32_t|const char \*) (rm_materialsoptical_\w+)\((.*)\);$", text, re.M):
+    for m in re.finditer(r"^(?:int32_t |const char \*)(rm_materialsoptical_\w+)\((.*)\);$", text, re.M):
         ret = "nint" if m.group(0).startswith("const char") else "int"
         args = [] if m.group(2) == "void" else [a.strip() for a in m.group(2).split(",")]
         funcs.append((m.group(1)[len(PREFIX):], ret, args))
@@ -173,7 +173,8 @@ def wrap_generic(base, T, funcs_by):
         code.append(f"        NativeComplex{'32' if T == 'float' else ''} result = default;")
     else:
         code.append(f"        {T}* result = stackalloc {T}[3];")
-    code.append(f"        {T} dummy = default;")
+    if body:
+        code.append(f"        {T} dummy = default;")
     code.append("        int code;")
     ind = "        "
     for cn, _ in body:

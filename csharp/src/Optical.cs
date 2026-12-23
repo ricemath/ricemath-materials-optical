@@ -249,7 +249,7 @@ public static unsafe partial class Optical
         ArgumentNullException.ThrowIfNull(material);
         double result = default;
         NativeDetail detail = default;
-        int code = WithMaterial(material, (NativeMaterial* m) => Native.rm_materialsoptical_refractive_index(m, lambdaUm, &result, &detail));
+        int code = CallRefractive(material, false, lambdaUm, &result, &detail);
         return code == 0 ? result : throw MaterialsOpticalException.FromCode(code, detail);
     }
 
@@ -262,13 +262,11 @@ public static unsafe partial class Optical
         ArgumentNullException.ThrowIfNull(material);
         float result = default;
         NativeDetail detail = default;
-        int code = WithMaterial(material, (NativeMaterial* m) => Native.rm_materialsoptical_refractive_index_f32(m, lambdaUm, &result, &detail));
+        int code = CallRefractive(material, true, lambdaUm, &result, &detail);
         return code == 0 ? result : throw MaterialsOpticalException.FromCode(code, detail);
     }
 
-    private delegate int MaterialCall(NativeMaterial* material);
-
-    private static int WithMaterial(MaterialRecord material, MaterialCall call)
+    private static int CallRefractive(MaterialRecord material, bool single, double lambda, void* result, NativeDetail* detail)
     {
         byte[] name = Padded(Encoding.UTF8.GetBytes(material.Name), out int nameLength);
         byte[] references = Padded(Encoding.UTF8.GetBytes(material.References), out int referencesLength);
@@ -287,7 +285,9 @@ public static unsafe partial class Optical
             native.Range[1] = material.MaxWavelengthUm;
             native.References = pr;
             native.ReferencesLen = (nuint)referencesLength;
-            return call(&native);
+            return single
+                ? Native.rm_materialsoptical_refractive_index_f32(&native, (float)lambda, (float*)result, detail)
+                : Native.rm_materialsoptical_refractive_index(&native, lambda, (double*)result, detail);
         }
     }
 

@@ -94,7 +94,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_conrady(lambda, a, b, c, &result, &detail);
         if (code != 0)
@@ -110,7 +109,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_conrady_f32(lambda, a, b, c, &result, &detail);
         if (code != 0)
@@ -210,7 +208,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double* result = stackalloc double[3];
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_conrady_derivatives(lambda, a, b, c, result, &detail);
         if (code != 0)
@@ -226,7 +223,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float* result = stackalloc float[3];
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_conrady_derivatives_f32(lambda, a, b, c, result, &detail);
         if (code != 0)
@@ -284,7 +280,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_group_index(lambda, n, dnDlambda, &result, &detail);
         if (code != 0)
@@ -300,7 +295,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_group_index_f32(lambda, n, dnDlambda, &result, &detail);
         if (code != 0)
@@ -316,7 +310,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_group_velocity_dispersion(lambda, d2nDlambda2, &result, &detail);
         if (code != 0)
@@ -332,7 +325,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_group_velocity_dispersion_f32(lambda, d2nDlambda2, &result, &detail);
         if (code != 0)
@@ -348,7 +340,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_dispersion_parameter(lambda, d2nDlambda2, &result, &detail);
         if (code != 0)
@@ -364,7 +355,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_dispersion_parameter_f32(lambda, d2nDlambda2, &result, &detail);
         if (code != 0)
@@ -380,7 +370,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_abbe_number(nD, nF, nC, &result, &detail);
         if (code != 0)
@@ -396,7 +385,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_abbe_number_f32(nD, nF, nC, &result, &detail);
         if (code != 0)
@@ -664,7 +652,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_nk_from_permittivity(new NativeComplex { Re = eps.Re, Im = eps.Im }, &result, &detail);
         if (code != 0)
@@ -680,7 +667,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex32 result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_nk_from_permittivity_f32(new NativeComplex32 { Re = eps.Re, Im = eps.Im }, &result, &detail);
         if (code != 0)
@@ -696,7 +682,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_permittivity_from_nk(n, k, &result, &detail);
         if (code != 0)
@@ -712,7 +697,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex32 result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_permittivity_from_nk_f32(n, k, &result, &detail);
         if (code != 0)
@@ -728,7 +712,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_absorption_coefficient(k, lambda, &result, &detail);
         if (code != 0)
@@ -744,7 +727,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_absorption_coefficient_f32(k, lambda, &result, &detail);
         if (code != 0)
@@ -760,7 +742,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_photon_energy_ev(lambdaUm, &result, &detail);
         if (code != 0)
@@ -776,7 +757,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_photon_energy_ev_f32(lambdaUm, &result, &detail);
         if (code != 0)
@@ -792,7 +772,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavelength_um(energyEv, &result, &detail);
         if (code != 0)
@@ -808,7 +787,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavelength_um_f32(energyEv, &result, &detail);
         if (code != 0)
@@ -824,7 +802,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_extinction_coefficient(alpha, lambda, &result, &detail);
         if (code != 0)
@@ -840,7 +817,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_extinction_coefficient_f32(alpha, lambda, &result, &detail);
         if (code != 0)
@@ -856,7 +832,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavenumber_per_cm(lambdaUm, &result, &detail);
         if (code != 0)
@@ -872,7 +847,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavenumber_per_cm_f32(lambdaUm, &result, &detail);
         if (code != 0)
@@ -888,7 +862,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavelength_from_wavenumber_um(wavenumberPerCm, &result, &detail);
         if (code != 0)
@@ -904,7 +877,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavelength_from_wavenumber_um_f32(wavenumberPerCm, &result, &detail);
         if (code != 0)
@@ -920,7 +892,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_frequency_thz(lambdaUm, &result, &detail);
         if (code != 0)
@@ -936,7 +907,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_frequency_thz_f32(lambdaUm, &result, &detail);
         if (code != 0)
@@ -952,7 +922,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         double result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavelength_from_frequency_um(frequencyThz, &result, &detail);
         if (code != 0)
@@ -968,7 +937,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         float result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_wavelength_from_frequency_um_f32(frequencyThz, &result, &detail);
         if (code != 0)
@@ -984,7 +952,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_drude(omega, epsInf, omegaP, gamma, &result, &detail);
         if (code != 0)
@@ -1000,7 +967,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex32 result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_drude_f32(omega, epsInf, omegaP, gamma, &result, &detail);
         if (code != 0)
@@ -1016,7 +982,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex result = default;
-        double dummy = default;
         int code;
         code = Native.rm_materialsoptical_tauc_lorentz(energy, epsInf, a, e0, c, eg, &result, &detail);
         if (code != 0)
@@ -1032,7 +997,6 @@ public static unsafe partial class Optical
     {
         NativeDetail detail = default;
         NativeComplex32 result = default;
-        float dummy = default;
         int code;
         code = Native.rm_materialsoptical_tauc_lorentz_f32(energy, epsInf, a, e0, c, eg, &result, &detail);
         if (code != 0)

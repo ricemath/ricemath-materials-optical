@@ -286,4 +286,10 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_materialsoptical_error_kind")]
     internal static partial int rm_materialsoptical_error_kind(int code);
 
+    [LibraryImport(Lib, EntryPoint = "rm_materialsoptical_error_kind_name")]
+    internal static partial nint rm_materialsoptical_error_kind_name(int code);
+
+    [LibraryImport(Lib, EntryPoint = "rm_materialsoptical_version")]
+    internal static partial nint rm_materialsoptical_version();
+
 }
