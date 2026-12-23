@@ -5,6 +5,7 @@ with Fixture_Reader;
 with Fixture_Tests;
 with Optical_Tests;
 with Replay;
+with Ricemath_Materials_Optical.Catalog;
 with Ricemath_Materials_Optical.Forms;
 with Ricemath_Materials_Optical.Tabulated;
 
@@ -31,6 +32,9 @@ package body Tabulated_Tests is
       is (if R.Is_Ok
           then (True, Lib.No_Value, 0, 0, R.Value)
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
+      function Eval
+        (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
+         return F64.Result;
       function Eval
         (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
          return F64.Result
