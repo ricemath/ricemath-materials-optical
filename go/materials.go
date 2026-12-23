@@ -1,6 +1,9 @@
 package materialsoptical
 
-import "slices"
+import (
+	"math"
+	"slices"
+)
 
 // Material holds formula coefficients and a micrometre range; RefractiveIndex checks both.
 type Material struct {
@@ -63,4 +66,80 @@ func RefractiveIndex[T Float](material *Material, lambdaUm T) (T, error) {
 		c[i] = T(v)
 	}
 	return Evaluate(material.Formula, c[:len(material.Coefficients)], lambdaUm)
+}
+
+// materialSlope returns dn/dlambda at x (um) for the material formula, or NaN when it has none.
+func materialSlope(m *Material, x, n float64) float64 {
+	var c [17]float64
+	copy(c[:], m.Coefficients)
+	var terms [][2]float64
+	for i := 1; i+1 < len(c); i += 2 {
+		if math.Abs(c[i]) > 0 {
+			terms = append(terms, [2]float64{c[i], c[i+1]})
+		}
+	}
+	var d [3]float64
+	var err error
+	switch m.Formula {
+	case 1, 2:
+		derivative := 0.0
+		for _, t := range terms {
+			resonance, den := t[1], math.FMA(x, x, -t[1])
+			if m.Formula == 1 {
+				resonance, den = t[1]*t[1], (x-t[1])*(x+t[1])
+			}
+			derivative -= 2 * t[0] * x * resonance / (den * den)
+		}
+		return derivative / (2 * n)
+	case 3:
+		d, err = PolynomialDerivatives(x, c[0], terms)
+	case 4:
+		d, err = Formula4Derivatives(x, c)
+	case 5:
+		d, err = CauchyDerivatives(x, c[0], terms)
+	case 6:
+		d, err = GasDerivatives(x, c[0], terms)
+	case 7:
+		d, err = HerzbergerDerivatives(x, [6]float64(c[:6]))
+	case 8:
+		d, err = RetroDerivatives(x, [4]float64(c[:4]))
+	default:
+		d, err = ExoticDerivatives(x, [6]float64(c[:6]))
+	}
+	if err != nil {
+		return math.NaN()
+	}
+	return d[1]
+}
+
+// refractiveIndexSpec returns the uncertain call of one material record.
+func refractiveIndexSpec(m *Material) *uspec {
+	return &uspec{
+		names: []string{"lambda_um"}, bounded: []bool{false},
+		plain: func(x []float64) ([]float64, error) { v, e := RefractiveIndex(m, x[0]); return []float64{v}, e },
+		grad: func(x []float64) [][]float64 {
+			n, _ := RefractiveIndex(m, x[0])
+			return [][]float64{{materialSlope(m, x[0], n)}}
+		},
+		// The wavelength range ends are seams.
+		seam: func(x, u []float64, _ *Warning, _ func([]float64) (float64, error)) *Warning {
+			if u[0] > 0 && (x[0]-2*u[0] < m.RangeUm[0] || x[0]+2*u[0] > m.RangeUm[1]) {
+				return near("lambda_um")
+			}
+			return nil
+		},
+	}
+}
+
+// RefractiveIndexU propagates a measured wavelength in um through the material formula.
+// It warns when the two-standard-deviation interval leaves the material range.
+func RefractiveIndexU(material *Material, lambdaUm Measured) (Uncertain, error) {
+	f, err := refractiveIndexSpec(material).measured(lambdaUm)
+	return first(f).Output, err
+}
+
+// RefractiveIndexPropagate propagates values [lambda_um] with an optional correlation matrix.
+func RefractiveIndexPropagate(material *Material, values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := refractiveIndexSpec(material).run(values, stdDev, correlation, true)
+	return first(f), err
 }
