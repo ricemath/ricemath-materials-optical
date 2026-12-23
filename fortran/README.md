@@ -690,7 +690,7 @@ code = rm_materialsoptical_absorption_coefficient(k, lambda, out, detail)
 
 **More detail:** The result is `alpha = 4 pi k / lambda`. It tells how fast light fades inside the material (see the [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer–Lambert_law)). The unit of `alpha` is the inverse of the unit of `lambda`. For `lambda` in micrometres, `alpha` is per micrometre. Test numbers: a medium with `k = 0` gives `alpha = 0`.
 
-**How it fits:** Get `k` from [nk_from_permittivity](#nk_from_permittivity) or [interpolate_nk](#interpolate_nk). For many values at once, use [absorption_coefficient_batch](#absorption_coefficient_batch).
+**How it fits:** Get `k` from [nk_from_permittivity](#nk_from_permittivity) or [interpolate_nk](#interpolate_nk). For many values at once, use `absorption_coefficient_batch`.
 
 ### photon_energy_ev
 
@@ -712,7 +712,7 @@ code = rm_materialsoptical_photon_energy_ev(lambda_um, out, detail)
 
 **More detail:** The energy of one [photon](https://en.wikipedia.org/wiki/Photon) is `E = h c / lambda`. In these units, `E = HC / lambda_um`, with `HC = 1.2398419843320025` eV um. The code gets this constant from the exact SI values of `h`, `c` and `e`. So a wavelength of 1 um gives about 1.2398 eV (an [electronvolt](https://en.wikipedia.org/wiki/Electronvolt) is a small unit of energy). The wavelength is the vacuum wavelength. Test: going to energy and back gives the same wavelength within 1e-12.
 
-**How it fits:** The inverse is [wavelength_um](#wavelength_um). For many values at once, use [photon_energy_ev_batch](#photon_energy_ev_batch).
+**How it fits:** The inverse is [wavelength_um](#wavelength_um). For many values at once, use `photon_energy_ev_batch`.
 
 ### wavelength_um
 
