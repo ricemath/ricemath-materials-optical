@@ -35,13 +35,13 @@ void Run(string name, Action test)
     }
 }
 
-Run("header functions have a method or a reason", () => Coverage.Check(noMethod));
+Run("header functions have a method or a reason", () => Coverage.Verify(noMethod));
 Run("replay of tests/fixtures/values.tsv", () => Replay.Floats(false));
 Run("replay of tests/fixtures/values_f32.tsv", () => Replay.Floats(true));
 Run("replay of tests/fixtures/exact.tsv", Replay.Exact);
 Run("errors carry kind and fields", Replay.Errors);
 Run("4 threads agree", Replay.Threads);
-Run("loader names variable and file", Loader.Check);
+Run("loader names variable and file", Loader.Verify);
 Run("callback exceptions: the header has no callback", () => Coverage.NoCallbacks());
 Console.WriteLine(failures == 0 ? "csharp tests: all passed" : $"csharp tests: {failures} failed");
 return failures == 0 ? 0 : 1;
@@ -74,7 +74,7 @@ internal static class Coverage
 
     internal static string Pascal(string name) => string.Concat(name.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
 
-    internal static void Check(Dictionary<string, string> noMethod)
+    internal static void Verify(Dictionary<string, string> noMethod)
     {
         var methods = typeof(Optical).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         int seen = 0;
@@ -106,7 +106,15 @@ internal static class Coverage
 
 internal static class Replay
 {
-    private static double[] Numbers(string text) => text.Length == 0 || text == "-" ? Array.Empty<double>() : text.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+    private static double[] Numbers(string text) => text.Length == 0 || text == "-" ? Array.Empty<double>() : text.Split(',').Select(Number).ToArray();
+
+    private static double Number(string text) => text switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        "nan" or "-nan" => double.NaN,
+        _ => double.Parse(text, CultureInfo.InvariantCulture),
+    };
 
     private static IEnumerable<string[]> Rows(string file) =>
         File.ReadLines(Path.Combine("tests", "fixtures", file))
@@ -339,7 +347,7 @@ internal static class Loader
         return 1;
     }
 
-    internal static void Check()
+    internal static void Verify()
     {
         var info = new ProcessStartInfo(Environment.ProcessPath!, "\"" + typeof(Loader).Assembly.Location + "\" --loader-missing")
         {
@@ -349,8 +357,8 @@ internal static class Loader
         using var process = Process.Start(info)!;
         string output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
-        global::Check.That(process.ExitCode == 0, "the missing library did not throw DllNotFoundException: " + output);
-        global::Check.That(output.Contains("RICEMATH_MATERIALS_OPTICAL_LIB", StringComparison.Ordinal) && output.Contains("ricemath_materials_optical_capi", StringComparison.Ordinal), "message lacks variable or file name: " + output);
+        Check.That(process.ExitCode == 0, "the missing library did not throw DllNotFoundException: " + output);
+        Check.That(output.Contains("RICEMATH_MATERIALS_OPTICAL_LIB", StringComparison.Ordinal) && output.Contains("ricemath_materials_optical_capi", StringComparison.Ordinal), "message lacks variable or file name: " + output);
     }
 }
 
