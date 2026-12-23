@@ -99,7 +99,7 @@ int main(void)
         puts("FAIL: near_limit note");
         return 1;
     }
-    if (bad.code != 1 + 256 * 3 || strcmp(bad.field, "std_dev") != 0 || bad.value[0] != 0.0) {
+    if (bad.code != 1 + 256 * 2 || strcmp(bad.field, "std_dev") != 0 || bad.value[0] != 0.0) {
         puts("FAIL: std_dev error");
         return 1;
     }

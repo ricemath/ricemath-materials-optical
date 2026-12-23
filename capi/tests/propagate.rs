@@ -259,3 +259,25 @@ fn four_concurrent_propagation_callers() {
         }
     });
 }
+
+#[test]
+fn c99_four_thread_program() -> Checked {
+    let exe = std::env::current_exe()?;
+    let lib = "libricemath_materials_optical_capi.a";
+    let profile = exe.ancestors().find(|p| p.join(lib).exists()).ok_or("profile directory")?;
+    let library = profile.join(lib);
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let binary = std::env::temp_dir().join(format!("rm_propagate_c_{}", std::process::id()));
+    let build = std::process::Command::new("cc")
+        .args(["-std=c99", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root.join("capi/include"))
+        .arg(root.join("capi/tests/propagate.c"))
+        .arg(&library)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&binary)
+        .output()?;
+    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    let run = std::process::Command::new(&binary).output()?;
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stdout));
+    Ok(())
+}
