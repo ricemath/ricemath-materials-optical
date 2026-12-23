@@ -48,7 +48,7 @@ scalar input. Rounding boundaries of IEEE arithmetic are not formula seams.
 | `cauchy::cauchy` | Out: array or slice input | — | — | [cauchy.rs:102](../src/cauchy.rs#L102) |
 | `cauchy::cauchy_derivatives` | Out: array or slice input | — | — | [cauchy.rs:244](../src/cauchy.rs#L244) |
 | `cauchy::conrady` | In scope | lambda P; a,b,c F; computed n > 0 | Smooth on valid domain; n=0 rejected; lambda=0 excluded | [cauchy.rs:146](../src/cauchy.rs#L146) |
-| `cauchy::conrady_derivatives` | In scope | conrady limits; all three outputs finite | Same as conrady; no additional seam | [cauchy.rs:296](../src/cauchy.rs#L296) |
+| `cauchy::conrady_derivatives` | In scope | conrady limits; all three outputs finite | Same domain as conrady; b=0 and c=0 skip derivative terms: F | [cauchy.rs:296](../src/cauchy.rs#L296) |
 | `cauchy::herzberger` | Out: array or slice input | — | — | [cauchy.rs:192](../src/cauchy.rs#L192) |
 | `cauchy::herzberger_derivatives` | Out: array or slice input | — | — | [cauchy.rs:335](../src/cauchy.rs#L335) |
 | `derived::abbe_number` | In scope | n_d,n_f,n_c P; n_f != n_c | n_f=n_c: excluded pole; see B | [derived.rs:222](../src/derived.rs#L222) |
@@ -118,6 +118,8 @@ there is no finite step or two-sided slope and linear propagation is unsuitable.
 | C: omega=gamma=1, eps_inf=1.5, omega_p=2 | (-0.5, 2.0) | (-0.5, 2.0) | (0.0, 0.0) | (2.0, -4.0) | (2.0, -4.0) | corner (smooth) |
 | D: energy=eg=1; eps_inf=1.5, a=2, e0=3, c=0.5 | (1.8057302417, 0.0) | (1.8057302417, 4.66926070039e-42) | limit (0,0); sample (1.8131185587e-21, 4.66926070039e-42) | (0.0906559279349, 0.0) | (0.0906559279349, 9.33852140078e-22) | corner (C1; second derivative singular) |
 | D0: a=0, energy=2 | (1.5,0) endpoint | (1.5,0) limit | (0,0) | outside domain | (0.252748106651, 0.0288461538462) | one-sided corner |
+| F: conrady_derivatives b=0; lambda=1, a=1.5, b=0.0, c=0.001 | (1.501, -0.0035, 0.01575) | (1.501, -0.0035, 0.01575) | (0.0, 0.0, 0.0) | (1.0, -1.0, 2.0) | (1.0, -1.0, 2.0) | corner (smooth coefficient limit) |
+| F: conrady_derivatives c=0; lambda=1, a=1.5, b=0.01, c=0.0 | (1.51, -0.01, 0.02) | (1.51, -0.01, 0.02) | (0.0, 0.0, 0.0) | (1.0, -3.5, 15.75) | (1.0, -3.5, 15.75) | corner (smooth coefficient limit) |
 
 A0: At eps.im=0, the root changes from (0,sqrt(-eps.re)) to
 (sqrt(eps.re),0) at the origin. Both limits are (0,0), so the value

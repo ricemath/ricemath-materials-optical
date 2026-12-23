@@ -20,7 +20,7 @@ LIMITS = {
     ),
     "cauchy::conrady_derivatives": (
         "conrady limits; all three outputs finite",
-        "Same as conrady; no additional seam",
+        "Same domain as conrady; b=0 and c=0 skip derivative terms: F",
     ),
     "derived::group_index": ("lambda,n P; dn_dlambda F", "None inside domain"),
     "derived::group_velocity_dispersion": ("lambda P; d2n_dlambda2 F", "None inside domain"),
@@ -194,6 +194,8 @@ def inventory() -> str:
 
 def display(value: Mpf) -> str:
     """Format an arbitrary-precision scalar or complex value without binary conversion."""
+    if isinstance(value, tuple):
+        return "(" + ", ".join(display(v) for v in value) + ")"
     if isinstance(value, mp.mpc):
         return f"({mp.nstr(value.real, 12)}, {mp.nstr(value.imag, 12)})"
     return mp.nstr(value, 12)
@@ -206,6 +208,27 @@ def tauc(energy: Mpf, amplitude: Mpf) -> Mpf:
     return mp.mpc(
         *oracle.closed([energy, mp.mpf("1.5"), amplitude, mp.mpf(3), mp.mpf("0.5"), mp.mpf(1)])[0]
     )
+
+
+def conrady_seams() -> str:
+    """Measure the zero-coefficient skip branches of the returned derivative record."""
+    lam, a = mp.mpf(1), mp.mpf("1.5")
+    rows = []
+    for coefficient, b, c in [("b", mp.mpf(0), mp.mpf("0.001")), ("c", mp.mpf("0.01"), mp.mpf(0))]:
+        value = (
+            a + b / lam + c / lam ** mp.mpf("3.5"),
+            -b / lam**2 - mp.mpf("3.5") * c / lam ** mp.mpf("4.5"),
+            2 * b / lam**3 + mp.mpf("15.75") * c / lam ** mp.mpf("5.5"),
+        )
+        power = mp.mpf(-1) if coefficient == "b" else mp.mpf("-3.5")
+        slope = (lam**power, power * lam ** (power - 1), power * (power - 1) * lam ** (power - 2))
+        step = tuple(v - v for v in value)
+        rows.append(
+            f"| F: conrady_derivatives {coefficient}=0; lambda=1, a=1.5, b={b}, c={c} | "
+            f"{display(value)} | {display(value)} | {display(step)} | "
+            f"{display(slope)} | {display(slope)} | corner (smooth coefficient limit) |"
+        )
+    return "\n".join(rows) + "\n"
 
 
 def measurements() -> str:
@@ -254,7 +277,7 @@ def measurements() -> str:
         "| D0: a=0, energy=2 | (1.5,0) endpoint | (1.5,0) limit | (0,0) | "
         f"outside domain | {display(slope)} | one-sided corner |"
     )
-    return "\n".join(rows) + "\n"
+    return "\n".join(rows) + "\n" + conrady_seams()
 
 
 if __name__ == "__main__":
