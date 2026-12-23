@@ -365,3 +365,51 @@ mod tests {
         }
     }
 }
+
+/// Propagate independent measured inputs through [`conrady`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`conrady`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{cauchy::conrady_u, uncertain::Measured};
+/// let result = conrady_u(Measured::exact(1.0_f64), Measured::exact(1.5_f64), Measured::exact(0.01_f64), Measured::exact(0.001_f64)).unwrap();
+/// ```
+/// # See also
+/// [`conrady`], [`crate::uncertain::Measured`].
+pub fn conrady_u<T: Float>(lambda: Measured<T>, a: Measured<T>, b: Measured<T>, c: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(conrady_uncertain([lambda.value(), a.value(), b.value(), c.value()], [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`conrady`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`conrady`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{cauchy::conrady_propagate, uncertain::Measured};
+/// let result = conrady_propagate([1.0, 1.5, 0.01, 0.001], [0.0; 4], None).unwrap();
+/// ```
+/// # See also
+/// [`conrady`], [`crate::uncertain::Measured`].
+pub fn conrady_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T,4>, UncertainError> {
+    conrady_uncertain(values, std_dev, correlation, true)
+}
+fn conrady_uncertain<T: Float>(v: [T; 4], u: [T; 4], r: Option<[[T; 4]; 4]>, full: bool) -> Result<Propagated<T,4>, UncertainError> {
+    let l = inputs(u, ["lambda", "a", "b", "c"], r)?;
+    let value = conrady(v[0], v[1], v[2], v[3])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["lambda", "a", "b", "c"], [true, false, false, false]);
+    
+    Ok(finish(value, [-x[2]/(x[0]*x[0])-3.5*x[3]/libm::pow(x[0],4.5), 1.0, 1.0/x[0], 1.0/libm::pow(x[0],3.5)], u, &l, warning, full)?)
+}
+
+use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};

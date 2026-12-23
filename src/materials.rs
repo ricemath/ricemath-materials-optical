@@ -379,3 +379,5 @@ pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T
     let n = crate::formula::evaluate(material.formula, coefficients, lambda_um.to_f64())?;
     Ok(T::from_f64(n))
 }
+
+use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};

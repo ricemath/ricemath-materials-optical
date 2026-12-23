@@ -407,3 +407,373 @@ pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Err
     let value = check("frequency_thz", frequency_thz, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)
 }
+
+/// Propagate independent measured inputs through [`absorption_coefficient`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`absorption_coefficient`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::absorption_coefficient_u, uncertain::Measured};
+/// let result = absorption_coefficient_u(Measured::exact(0.1_f64), Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`absorption_coefficient`], [`crate::uncertain::Measured`].
+pub fn absorption_coefficient_u<T: Float>(k: Measured<T>, lambda: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(absorption_coefficient_uncertain([k.value(), lambda.value()], [k.std_dev(), lambda.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`absorption_coefficient`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`absorption_coefficient`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::absorption_coefficient_propagate, uncertain::Measured};
+/// let result = absorption_coefficient_propagate([0.1, 1.0], [0.0; 2], None).unwrap();
+/// ```
+/// # See also
+/// [`absorption_coefficient`], [`crate::uncertain::Measured`].
+pub fn absorption_coefficient_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T,2>, UncertainError> {
+    absorption_coefficient_uncertain(values, std_dev, correlation, true)
+}
+fn absorption_coefficient_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T; 2]; 2]>, full: bool) -> Result<Propagated<T,2>, UncertainError> {
+    let l = inputs(u, ["k", "lambda"], r)?;
+    let value = absorption_coefficient(v[0], v[1])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["k", "lambda"], [true, true]);
+    
+    Ok(finish(value, [4.0*core::f64::consts::PI/x[1], -4.0*core::f64::consts::PI*x[0]/(x[1]*x[1])], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`extinction_coefficient`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`extinction_coefficient`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::extinction_coefficient_u, uncertain::Measured};
+/// let result = extinction_coefficient_u(Measured::exact(0.1_f64), Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`extinction_coefficient`], [`crate::uncertain::Measured`].
+pub fn extinction_coefficient_u<T: Float>(alpha: Measured<T>, lambda: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(extinction_coefficient_uncertain([alpha.value(), lambda.value()], [alpha.std_dev(), lambda.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`extinction_coefficient`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`extinction_coefficient`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::extinction_coefficient_propagate, uncertain::Measured};
+/// let result = extinction_coefficient_propagate([0.1, 1.0], [0.0; 2], None).unwrap();
+/// ```
+/// # See also
+/// [`extinction_coefficient`], [`crate::uncertain::Measured`].
+pub fn extinction_coefficient_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T,2>, UncertainError> {
+    extinction_coefficient_uncertain(values, std_dev, correlation, true)
+}
+fn extinction_coefficient_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T; 2]; 2]>, full: bool) -> Result<Propagated<T,2>, UncertainError> {
+    let l = inputs(u, ["alpha", "lambda"], r)?;
+    let value = extinction_coefficient(v[0], v[1])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["alpha", "lambda"], [true, true]);
+    
+    Ok(finish(value, [x[1]/(4.0*core::f64::consts::PI), x[0]/(4.0*core::f64::consts::PI)], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`photon_energy_ev`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`photon_energy_ev`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::photon_energy_ev_u, uncertain::Measured};
+/// let result = photon_energy_ev_u(Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`photon_energy_ev`], [`crate::uncertain::Measured`].
+pub fn photon_energy_ev_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(photon_energy_ev_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`photon_energy_ev`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`photon_energy_ev`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::photon_energy_ev_propagate, uncertain::Measured};
+/// let result = photon_energy_ev_propagate([1.0], [0.0; 1], None).unwrap();
+/// ```
+/// # See also
+/// [`photon_energy_ev`], [`crate::uncertain::Measured`].
+pub fn photon_energy_ev_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+    photon_energy_ev_uncertain(values, std_dev, correlation, true)
+}
+fn photon_energy_ev_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+    let l = inputs(u, ["lambda_um"], r)?;
+    let value = photon_energy_ev(v[0])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
+    
+    Ok(finish(value, [-HC/x[0]/x[0]], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`wavelength_um`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavelength_um`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavelength_um_u, uncertain::Measured};
+/// let result = wavelength_um_u(Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`wavelength_um`], [`crate::uncertain::Measured`].
+pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(wavelength_um_uncertain([energy_ev.value()], [energy_ev.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`wavelength_um`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavelength_um`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavelength_um_propagate, uncertain::Measured};
+/// let result = wavelength_um_propagate([1.0], [0.0; 1], None).unwrap();
+/// ```
+/// # See also
+/// [`wavelength_um`], [`crate::uncertain::Measured`].
+pub fn wavelength_um_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+    wavelength_um_uncertain(values, std_dev, correlation, true)
+}
+fn wavelength_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+    let l = inputs(u, ["energy_ev"], r)?;
+    let value = wavelength_um(v[0])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["energy_ev"], [true]);
+    
+    Ok(finish(value, [-HC/x[0]/x[0]], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`wavenumber_per_cm`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavenumber_per_cm`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavenumber_per_cm_u, uncertain::Measured};
+/// let result = wavenumber_per_cm_u(Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`wavenumber_per_cm`], [`crate::uncertain::Measured`].
+pub fn wavenumber_per_cm_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(wavenumber_per_cm_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`wavenumber_per_cm`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavenumber_per_cm`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavenumber_per_cm_propagate, uncertain::Measured};
+/// let result = wavenumber_per_cm_propagate([1.0], [0.0; 1], None).unwrap();
+/// ```
+/// # See also
+/// [`wavenumber_per_cm`], [`crate::uncertain::Measured`].
+pub fn wavenumber_per_cm_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+    wavenumber_per_cm_uncertain(values, std_dev, correlation, true)
+}
+fn wavenumber_per_cm_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+    let l = inputs(u, ["lambda_um"], r)?;
+    let value = wavenumber_per_cm(v[0])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
+    
+    Ok(finish(value, [-10_000.0/x[0]/x[0]], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`wavelength_from_wavenumber_um`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavelength_from_wavenumber_um`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavelength_from_wavenumber_um_u, uncertain::Measured};
+/// let result = wavelength_from_wavenumber_um_u(Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`wavelength_from_wavenumber_um`], [`crate::uncertain::Measured`].
+pub fn wavelength_from_wavenumber_um_u<T: Float>(wavenumber_per_cm: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(wavelength_from_wavenumber_um_uncertain([wavenumber_per_cm.value()], [wavenumber_per_cm.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`wavelength_from_wavenumber_um`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavelength_from_wavenumber_um`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavelength_from_wavenumber_um_propagate, uncertain::Measured};
+/// let result = wavelength_from_wavenumber_um_propagate([1.0], [0.0; 1], None).unwrap();
+/// ```
+/// # See also
+/// [`wavelength_from_wavenumber_um`], [`crate::uncertain::Measured`].
+pub fn wavelength_from_wavenumber_um_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+    wavelength_from_wavenumber_um_uncertain(values, std_dev, correlation, true)
+}
+fn wavelength_from_wavenumber_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+    let l = inputs(u, ["wavenumber_per_cm"], r)?;
+    let value = wavelength_from_wavenumber_um(v[0])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["wavenumber_per_cm"], [true]);
+    
+    Ok(finish(value, [-10_000.0/x[0]/x[0]], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`frequency_thz`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`frequency_thz`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::frequency_thz_u, uncertain::Measured};
+/// let result = frequency_thz_u(Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`frequency_thz`], [`crate::uncertain::Measured`].
+pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(frequency_thz_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`frequency_thz`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`frequency_thz`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::frequency_thz_propagate, uncertain::Measured};
+/// let result = frequency_thz_propagate([1.0], [0.0; 1], None).unwrap();
+/// ```
+/// # See also
+/// [`frequency_thz`], [`crate::uncertain::Measured`].
+pub fn frequency_thz_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+    frequency_thz_uncertain(values, std_dev, correlation, true)
+}
+fn frequency_thz_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+    let l = inputs(u, ["lambda_um"], r)?;
+    let value = frequency_thz(v[0])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
+    
+    Ok(finish(value, [-C_UM_THZ/x[0]/x[0]], u, &l, warning, full)?)
+}
+
+/// Propagate independent measured inputs through [`wavelength_from_frequency_um`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavelength_from_frequency_um`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavelength_from_frequency_um_u, uncertain::Measured};
+/// let result = wavelength_from_frequency_um_u(Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`wavelength_from_frequency_um`], [`crate::uncertain::Measured`].
+pub fn wavelength_from_frequency_um_u<T: Float>(frequency_thz: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(wavelength_from_frequency_um_uncertain([frequency_thz.value()], [frequency_thz.std_dev()], None, false)?.output)
+}
+/// Propagate a covariance matrix and return every partial derivative of [`wavelength_from_frequency_um`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`wavelength_from_frequency_um`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::wavelength_from_frequency_um_propagate, uncertain::Measured};
+/// let result = wavelength_from_frequency_um_propagate([1.0], [0.0; 1], None).unwrap();
+/// ```
+/// # See also
+/// [`wavelength_from_frequency_um`], [`crate::uncertain::Measured`].
+pub fn wavelength_from_frequency_um_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+    wavelength_from_frequency_um_uncertain(values, std_dev, correlation, true)
+}
+fn wavelength_from_frequency_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+    let l = inputs(u, ["frequency_thz"], r)?;
+    let value = wavelength_from_frequency_um(v[0])?;
+    let x = v.map(Float::to_f64);
+    
+    let warning = limits(x, u.map(Float::to_f64), ["frequency_thz"], [true]);
+    
+    Ok(finish(value, [-C_UM_THZ/x[0]/x[0]], u, &l, warning, full)?)
+}
+
+use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};

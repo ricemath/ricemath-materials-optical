@@ -341,3 +341,5 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
         - g / (T::TWO * den) * (qp.ln() + qm.ln());
     logs - v * i2 - u * (e * e + h * T::HALF) * i1 + (T::ONE - v * (e * e + h)) * i0
 }
+
+use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
