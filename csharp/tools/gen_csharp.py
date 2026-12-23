@@ -94,7 +94,7 @@ def esc(n):
 
 
 def gen_native(funcs):
-    o = [BANNER, "namespace RiceMath.MaterialsOptical;\n", "internal static unsafe partial class Native\n{"]
+    o = [BANNER, "using System.Runtime.InteropServices;\n", "namespace RiceMath.MaterialsOptical;\n", "internal static unsafe partial class Native\n{"]
     for name, ret, args in funcs:
         ps = [parse_arg(a) for a in args]
         sig = ", ".join(f"{native_type(p)} {'result' if p['name'] == 'out' else p['name']}" for p in ps)
