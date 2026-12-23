@@ -343,3 +343,147 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
 }
 
 use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
+
+/// Propagate independent measured inputs through [`drude`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`drude`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{oscillator::drude_u, uncertain::Measured};
+/// let result = drude_u(Measured::exact(1.0_f64), Measured::exact(1.5_f64), Measured::exact(2.0_f64), Measured::exact(0.5_f64)).unwrap();
+/// ```
+/// # See also
+/// [`drude`], [`crate::uncertain::Measured`].
+pub fn drude_u<T: Float>(omega: Measured<T>, eps_inf: Measured<T>, omega_p: Measured<T>, gamma: Measured<T>) -> Result<ComplexFields<Field<T>>, UncertainError> {
+    let result = drude_uncertain([omega.value(), eps_inf.value(), omega_p.value(), gamma.value()], [omega.std_dev(), eps_inf.std_dev(), omega_p.std_dev(), gamma.std_dev()], None, false)?;
+    Ok(ComplexFields { re: result.re.map(|p| p.output), im: result.im.map(|p| p.output) })
+}
+/// Propagate a covariance matrix and return every partial derivative of [`drude`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`drude`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{oscillator::drude_propagate, uncertain::Measured};
+/// let result = drude_propagate([1.0, 1.5, 2.0, 0.5], [0.0; 4], None).unwrap();
+/// ```
+/// # See also
+/// [`drude`], [`crate::uncertain::Measured`].
+pub fn drude_propagate<T: Float>(values: [T;4], std_dev: [T;4], correlation: Option<[[T;4];4]>) -> Result<ComplexFields<Result<Propagated<T,4>, Unavailable>>, UncertainError> {
+    drude_uncertain(values,std_dev,correlation,true)
+}
+fn drude_uncertain<T: Float>(v: [T;4], u: [T;4], r: Option<[[T;4];4]>, full: bool) -> Result<ComplexFields<Result<Propagated<T,4>, Unavailable>>, UncertainError> {
+    let l = inputs(u,["omega", "eps_inf", "omega_p", "gamma"],r)?;
+    let value = drude(v[0], v[1], v[2], v[3])?;
+    let x = v.map(Float::to_f64);
+    let mut warning = limits(x,u.map(Float::to_f64),["omega", "eps_inf", "omega_p", "gamma"],[true, false, true, true]);
+    let [w, eps, p, gamma] = core::array::from_fn(|i| Jet::variable(x.get(i).copied().unwrap_or(0.0), i));
+    let den = w*w+gamma*gamma;
+    let re = eps-p*p/den;
+    let im = p*p*gamma/(w*den);
+    let gradients = [re.g, im.g];
+    let distance = finish(0.0_f64, [1.0,0.0,0.0,-1.0], u.map(Float::to_f64), &l, None, true)?.output.std_dev;
+    if distance > 0.0 && (x[0]-x[3]).abs() <= 2.0*distance { warning = crate::uncertain::near("omega - gamma"); }
+    let result = ComplexFields { re: finish(value.re,gradients[0],u,&l,warning,full), im: finish(value.im,gradients[1],u,&l,warning,full) };
+    if result.re.is_err() && result.im.is_err() { return Err(crate::uncertain::unavailable("all output slopes are unavailable").into()); }
+    Ok(result)
+}
+
+/// Propagate independent measured inputs through [`tauc_lorentz`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`tauc_lorentz`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{oscillator::tauc_lorentz_u, uncertain::Measured};
+/// let result = tauc_lorentz_u(Measured::exact(2.0_f64), Measured::exact(1.5_f64), Measured::exact(2.0_f64), Measured::exact(3.0_f64), Measured::exact(0.5_f64), Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`tauc_lorentz`], [`crate::uncertain::Measured`].
+pub fn tauc_lorentz_u<T: Float>(energy: Measured<T>, eps_inf: Measured<T>, a: Measured<T>, e0: Measured<T>, c: Measured<T>, eg: Measured<T>) -> Result<ComplexFields<Field<T>>, UncertainError> {
+    let result = tauc_lorentz_uncertain([energy.value(), eps_inf.value(), a.value(), e0.value(), c.value(), eg.value()], [energy.std_dev(), eps_inf.std_dev(), a.std_dev(), e0.std_dev(), c.std_dev(), eg.std_dev()], None, false)?;
+    Ok(ComplexFields { re: result.re.map(|p| p.output), im: result.im.map(|p| p.output) })
+}
+/// Propagate a covariance matrix and return every partial derivative of [`tauc_lorentz`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`tauc_lorentz`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{oscillator::tauc_lorentz_propagate, uncertain::Measured};
+/// let result = tauc_lorentz_propagate([2.0, 1.5, 2.0, 3.0, 0.5, 1.0], [0.0; 6], None).unwrap();
+/// ```
+/// # See also
+/// [`tauc_lorentz`], [`crate::uncertain::Measured`].
+pub fn tauc_lorentz_propagate<T: Float>(values: [T;6], std_dev: [T;6], correlation: Option<[[T;6];6]>) -> Result<ComplexFields<Result<Propagated<T,6>, Unavailable>>, UncertainError> {
+    tauc_lorentz_uncertain(values,std_dev,correlation,true)
+}
+fn tauc_lorentz_uncertain<T: Float>(v: [T;6], u: [T;6], r: Option<[[T;6];6]>, full: bool) -> Result<ComplexFields<Result<Propagated<T,6>, Unavailable>>, UncertainError> {
+    let l = inputs(u,["energy", "eps_inf", "a", "e0", "c", "eg"],r)?;
+    let value = tauc_lorentz(v[0], v[1], v[2], v[3], v[4], v[5])?;
+    let x = v.map(Float::to_f64);
+    let mut warning = limits(x,u.map(Float::to_f64),["energy", "eps_inf", "a", "e0", "c", "eg"],[true, false, true, true, true, true]);
+    let [energy, eps, a, e0, c, eg] = core::array::from_fn(|i| Jet::variable(x.get(i).copied().unwrap_or(0.0), i));
+    let (re, im) = tauc_gradient(energy,eps,a,e0,c,eg);
+    let gradients = [re.g,im.g];
+    let gap_sd = finish(0.0_f64, [1.0,0.0,0.0,0.0,0.0,-1.0], u.map(Float::to_f64), &l, None, true)?.output.std_dev;
+    if gap_sd > 0.0 && (x[0]-x[5]).abs() <= 2.0*gap_sd { warning = crate::uncertain::near("energy - eg"); }
+    let domain_sd = finish(0.0_f64, [0.0,0.0,0.0,-2.0,1.0,0.0], u.map(Float::to_f64), &l, None, true)?.output.std_dev;
+    if domain_sd > 0.0 && 2.0*x[3]-x[4] <= 2.0*domain_sd { warning = crate::uncertain::near("c - 2 e0"); }
+    let result = ComplexFields { re: finish(value.re,gradients[0],u,&l,warning,full), im: finish(value.im,gradients[1],u,&l,warning,full) };
+    if result.re.is_err() && result.im.is_err() { return Err(crate::uncertain::unavailable("all output slopes are unavailable").into()); }
+    Ok(result)
+}
+
+use crate::uncertain::{ComplexFields, Field, Unavailable};
+
+use crate::uncertain::Jet;
+
+// Analytic forward differentiation of the normalized principal-value integral.
+// The x² log|x| term has value and first derivative zero at the gap.
+fn tauc_gradient(energy: Jet<6>, eps: Jet<6>, a: Jet<6>, e0: Jet<6>, c: Jet<6>, eg: Jet<6>) -> (Jet<6>,Jet<6>) {
+    let k = Jet::constant;
+    let (e,g,width) = (energy/e0,eg/e0,c/e0);
+    let strength = (a/e0)*width;
+    let delta = ((e0-energy)/e0)*((e0+energy)/e0);
+    let den = delta*delta+width*width*e*e;
+    let alpha = ((k(2.0)-width)*(k(2.0)+width)).sqrt();
+    let h = width*width-k(2.0);
+    let qp = g*g+alpha*g+k(1.0);
+    let qm = (g-k(1.0))*(g-k(1.0))+width*width/(k(2.0)+alpha)*g;
+    let angle = k(2.0)/width*(width.atan2(k(2.0)*g+alpha)+width.atan2(k(2.0)*g-alpha));
+    let log_ratio = qp.ln()-qm.ln();
+    let i0 = (angle-log_ratio/alpha)/k(4.0);
+    let i2 = (angle+log_ratio/alpha)/k(4.0);
+    let i1 = (alpha*width).atan2(k(2.0)*g*g+h)/(alpha*width);
+    let u = -k(2.0)*g/den;
+    let v = (e*e+g*g)/den;
+    let minus = e-g;
+    let plus = e+g;
+    let edge = if minus.v.abs() <= 0.0 { k(0.0) } else {
+        let absolute = if minus.v > 0.0 { minus } else { -minus };
+        minus*minus*absolute.ln()
+    };
+    let logs = (plus*plus*plus.ln()-edge)/(k(2.0)*e*den)-g/(k(2.0)*den)*(qp.ln()+qm.ln());
+    let integral = logs-v*i2-u*(e*e+h*k(0.5))*i1+(k(1.0)-v*(e*e+h))*i0;
+    let re = eps+k(2.0/core::f64::consts::PI)*strength*integral;
+    let im = if energy.v > eg.v { strength*((energy-eg)/e0)*((energy-eg)/e0)/(den*e) } else { k(0.0) };
+    (re,im)
+}

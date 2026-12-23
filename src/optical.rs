@@ -777,3 +777,53 @@ fn wavelength_from_frequency_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Opt
 }
 
 use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
+
+/// Propagate independent measured inputs through [`permittivity_from_nk`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`permittivity_from_nk`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::permittivity_from_nk_u, uncertain::Measured};
+/// let result = permittivity_from_nk_u(Measured::exact(1.5_f64), Measured::exact(0.1_f64)).unwrap();
+/// ```
+/// # See also
+/// [`permittivity_from_nk`], [`crate::uncertain::Measured`].
+pub fn permittivity_from_nk_u<T: Float>(n: Measured<T>, k: Measured<T>) -> Result<ComplexFields<Field<T>>, UncertainError> {
+    let result = permittivity_from_nk_uncertain([n.value(), k.value()], [n.std_dev(), k.std_dev()], None, false)?;
+    Ok(ComplexFields { re: result.re.map(|p| p.output), im: result.im.map(|p| p.output) })
+}
+/// Propagate a covariance matrix and return every partial derivative of [`permittivity_from_nk`].
+///
+/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
+/// # Usage
+/// Inputs have the units and order of [`permittivity_from_nk`]. Standard deviations use the same units.
+/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// # Errors
+/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::permittivity_from_nk_propagate, uncertain::Measured};
+/// let result = permittivity_from_nk_propagate([1.5, 0.1], [0.0; 2], None).unwrap();
+/// ```
+/// # See also
+/// [`permittivity_from_nk`], [`crate::uncertain::Measured`].
+pub fn permittivity_from_nk_propagate<T: Float>(values: [T;2], std_dev: [T;2], correlation: Option<[[T;2];2]>) -> Result<ComplexFields<Result<Propagated<T,2>, Unavailable>>, UncertainError> {
+    permittivity_from_nk_uncertain(values,std_dev,correlation,true)
+}
+fn permittivity_from_nk_uncertain<T: Float>(v: [T;2], u: [T;2], r: Option<[[T;2];2]>, full: bool) -> Result<ComplexFields<Result<Propagated<T,2>, Unavailable>>, UncertainError> {
+    let l = inputs(u,["n", "k"],r)?;
+    let value = permittivity_from_nk(v[0], v[1])?;
+    let x = v.map(Float::to_f64);
+    let warning = limits(x,u.map(Float::to_f64),["n", "k"],[true, true]);
+    let gradients = [[2.0*x[0], -2.0*x[1]], [2.0*x[1], 2.0*x[0]]];
+    let result = ComplexFields { re: finish(value.re,gradients[0],u,&l,warning,full), im: finish(value.im,gradients[1],u,&l,warning,full) };
+    if result.re.is_err() && result.im.is_err() { return Err(crate::uncertain::unavailable("all output slopes are unavailable").into()); }
+    Ok(result)
+}
+
+use crate::uncertain::{ComplexFields, Field, Unavailable};

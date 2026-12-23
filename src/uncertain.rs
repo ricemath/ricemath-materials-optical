@@ -150,3 +150,43 @@ pub(crate) fn limits<const N: usize>(v: [f64; N], u: [f64; N], names: [&'static 
         if bounded && u > 0.0 && v-2.0*u <= 0.0 { return near(name); }
     } None
 }
+
+/// Forward analytic differentiation, used only by uncertain calls.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Jet<const N: usize> { pub(crate) v: f64, pub(crate) g: [f64; N] }
+impl<const N: usize> Jet<N> {
+    pub(crate) fn constant(v: f64) -> Self { Self { v, g: [0.0; N] } }
+    pub(crate) fn variable(v: f64, i: usize) -> Self {
+        let mut result = Self::constant(v);
+        if let Some(g) = result.g.get_mut(i) { *g = 1.0; } result
+    }
+    fn chain(self, v: f64, slope: f64) -> Self { Self { v, g: self.g.map(|g| if g.abs() > 0.0 { g*slope } else { 0.0 }) } }
+    pub(crate) fn sqrt(self) -> Self { let v = libm::sqrt(self.v); self.chain(v,0.5/v) }
+    pub(crate) fn ln(self) -> Self { self.chain(libm::log(self.v),1.0/self.v) }
+    pub(crate) fn atan2(self, x: Self) -> Self {
+        let den = self.v*self.v+x.v*x.v;
+        Self { v: libm::atan2(self.v,x.v), g: core::array::from_fn(|i| (x.v*at(&self.g,i)-self.v*at(&x.g,i))/den) }
+    }
+}
+fn product_rule(a: f64, b: f64, c: f64, d: f64) -> f64 { a*b+c*d }
+fn quotient_rule(a: f64, b: f64, c: f64, d: f64) -> f64 { (a*b-c*d)/(b*b) }
+impl<const N: usize> core::ops::Add for Jet<N> {
+    type Output = Self;
+    fn add(self, b: Self) -> Self { Self { v: self.v+b.v, g: core::array::from_fn(|i| at(&self.g,i)+at(&b.g,i)) } }
+}
+impl<const N: usize> core::ops::Sub for Jet<N> {
+    type Output = Self;
+    fn sub(self, b: Self) -> Self { Self { v: self.v-b.v, g: core::array::from_fn(|i| at(&self.g,i)-at(&b.g,i)) } }
+}
+impl<const N: usize> core::ops::Mul for Jet<N> {
+    type Output = Self;
+    fn mul(self, b: Self) -> Self { Self { v: self.v*b.v, g: core::array::from_fn(|i| product_rule(at(&self.g,i),b.v,self.v,at(&b.g,i))) } }
+}
+impl<const N: usize> core::ops::Div for Jet<N> {
+    type Output = Self;
+    fn div(self, b: Self) -> Self { Self { v: self.v/b.v, g: core::array::from_fn(|i| quotient_rule(at(&self.g,i),b.v,self.v,at(&b.g,i))) } }
+}
+impl<const N: usize> core::ops::Neg for Jet<N> {
+    type Output = Self;
+    fn neg(self) -> Self { Self { v: -self.v, g: self.g.map(|g| -g) } }
+}
