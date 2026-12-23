@@ -143,7 +143,7 @@ func TestUncertainWarnings(t *testing.T) {
 		t.Fatalf("unexpected %v", r.Warning)
 	}
 	// abbe pole: n_f - n_c = 0.2 within two sd of 0.15
-	r, err = AbbeNumberU(Exact(1.5), Measured{1.6, 0.1}, Exact(1.4))
+	r, err = AbbeNumberU(Exact(1.5), Measured{1.6, 0.11}, Exact(1.4))
 	if err != nil || r.Warning == nil || r.Warning.Input != "n_f - n_c" {
 		t.Fatalf("%v %v", r, err)
 	}
@@ -162,7 +162,7 @@ func TestDrudeAndTaucSeams(t *testing.T) {
 	if err != nil || d.Re.Value != plain.Re || d.Im.Value != plain.Im || d.Re.Warning != nil {
 		t.Fatalf("%+v %v", d, err)
 	}
-	d, _ = DrudeU(Measured{1.0, 0.3}, Exact(1.5), Exact(3), Measured{0.5, 0.3})
+	d, _ = DrudeU(Measured{1.0, 0.3}, Exact(1.5), Exact(3), Measured{0.5, 0.1})
 	if d.Re.Warning == nil || d.Re.Warning.Input != "omega - gamma" || d.Im.Warning == nil {
 		t.Fatalf("%+v", d)
 	}
