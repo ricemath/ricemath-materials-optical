@@ -98,8 +98,8 @@ int32_t rm_materials_optical_abbe_number_propagate(const double *value, const do
 int32_t rm_materials_optical_refractive_index_propagate(const RmMaterialsopticalMaterial *material, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
 /* END propagate declarations */
 /* BEGIN measured declarations */
-/* Measured calls: plain parameter order, each real input a measured pair, one measured output or
- * a result struct of measured fields, error detail last (may be NULL). Required pointers (out,
+/* Measured calls: plain parameter order, each real input a measured pair, one measured
+ * output or a result struct of measured fields, error detail last (may be NULL). Required pointers (out,
  * material) are checked first. A bad std_dev names the field std_dev; a nominal error is the plain
  * error. A failed call leaves *out unchanged. Complex results have fields re and im;
  * conrady_derivatives has n, dn and d2n. An output with note kind 2 has NaN value and std_dev; the

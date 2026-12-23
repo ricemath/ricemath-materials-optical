@@ -11,29 +11,39 @@ from pathlib import Path
 
 BEGIN = "/* BEGIN measured declarations */\n"
 END = "/* END measured declarations */\n"
-INTRO = """/* Measured calls: plain parameter order, each real input a measured pair, one measured output or
- * a result struct of measured fields, error detail last (may be NULL). Required pointers (out,
+INTRO = """/* Measured calls: plain parameter order, each real input a measured pair, one measured
+ * output or a result struct of measured fields, error detail last (may be NULL). Required pointers (out,
  * material) are checked first. A bad std_dev names the field std_dev; a nominal error is the plain
  * error. A failed call leaves *out unchanged. Complex results have fields re and im;
  * conrady_derivatives has n, dn and d2n. An output with note kind 2 has NaN value and std_dev; the
  * other fields are still valid. A call whose only output is unavailable reports an error. */
 """
-OUT = {"one": "RmMeasuredOut", "two": "RmMeasuredComplexOut", "three": "RmMeasuredDerivativesOut"}
+OUT = {
+    "one": "RmMeasuredOut",
+    "two": "RmMeasuredComplexOut",
+    "three": "RmMeasuredDerivativesOut",
+}
 DETAIL = "RmMaterialsopticalErrorDetail *detail"
 
 
 def block(source: str) -> str:
     """Build the declaration block from the export macro calls."""
     lines = [INTRO]
-    pattern = r'measured_pair!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\[([^\]]*)\],\s*[\w:]+,\s*(\w+)\s*\)'
+    pattern = (
+        r'measured_pair!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\[([^\]]*)\],'
+        r"\s*[\w:]+,\s*(\w+)\s*\)"
+    )
     for doc, wide, narrow, params, shape in re.findall(pattern, source):
         names = [p.strip() for p in params.split(",")]
         for name, suffix in ((wide, ""), (narrow, "_f32")):
             args = ", ".join(f"RmMeasured{suffix} {n}" for n in names)
             lines.append(f"/* {doc} */\n")
-            lines.append(f"int32_t {name}({args}, {OUT[shape]}{suffix} *out, {DETAIL});\n")
+            out = f"{OUT[shape]}{suffix} *out"
+            lines.append(f"int32_t {name}({args}, {out}, {DETAIL});\n")
     for suffix in ("", "_f32"):
-        lines.append("/* Measured `refractive_index(material, lambda_um)`; the material comes first. */\n")
+        lines.append(
+            "/* Measured `refractive_index(material, lambda_um)`; the material comes first. */\n"
+        )
         lines.append(
             f"int32_t rm_materials_optical_refractive_index{suffix}_u("
             f"const RmMaterialsopticalMaterial *material, RmMeasured{suffix} lambda_um, "
