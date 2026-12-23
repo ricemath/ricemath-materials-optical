@@ -22,19 +22,19 @@ fn main() -> std::io::Result<()> {
         (
             "sellmeier",
             measure(|| {
-                black_box(sellmeier(black_box(1.0), black_box(0.2), black_box(&terms)));
+                let _ = black_box(sellmeier(black_box(1.0), black_box(0.2), black_box(&terms)));
             }),
         ),
         (
             "absorption_coefficient",
             measure(|| {
-                black_box(absorption_coefficient(black_box(0.02_f64), black_box(1.0)));
+                let _ = black_box(absorption_coefficient(black_box(0.02_f64), black_box(1.0)));
             }),
         ),
         (
             "photon_energy_ev",
             measure(|| {
-                black_box(photon_energy_ev(black_box(1.0_f64)));
+                let _ = black_box(photon_energy_ev(black_box(1.0_f64)));
             }),
         ),
     ];

@@ -130,7 +130,7 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     scalar!(
         out,
         "sellmeier::sellmeier",
-        sellmeier::sellmeier(x, f(0.2), &terms)
+        sellmeier(x, f(0.2), &terms)
     );
     scalar!(
         out,
@@ -143,7 +143,7 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
         sellmeier::sellmeier_derivatives(x, f(0.2), &terms)
     );
     let powers = [[f(0.01), f(-2.0)], [f(0.001), f(-4.0)]];
-    scalar!(out, "cauchy::cauchy", cauchy::cauchy(x, f(1.5), &powers));
+    scalar!(out, "cauchy::cauchy", cauchy(x, f(1.5), &powers));
     triple!(
         out,
         "cauchy::cauchy_derivatives",
@@ -169,7 +169,7 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     scalar!(
         out,
         "polynomial::polynomial",
-        polynomial::polynomial(x, f(2.0), &powers)
+        polynomial(x, f(2.0), &powers)
     );
     triple!(
         out,
