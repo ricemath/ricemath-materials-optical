@@ -68,8 +68,8 @@ cat > target/csharp/pkg-nuget.config <<EOF
   </packageSources>
 </configuration>
 EOF
-dotnet restore csharp/tests/RiceMath.MaterialsOptical.Tests.csproj -p:PackageVersion="$cs_version" \
+dotnet restore csharp/tests/RiceMath.MaterialsOptical.Tests.csproj -p:ReplayPackageVersion="$cs_version" \
   --configfile target/csharp/pkg-nuget.config --packages target/csharp/packages >/dev/null
-dotnet build csharp/tests/RiceMath.MaterialsOptical.Tests.csproj --no-restore -c Release -p:PackageVersion="$cs_version" -o target/csharp/pkgout
+dotnet build csharp/tests/RiceMath.MaterialsOptical.Tests.csproj --no-restore -c Release -p:ReplayPackageVersion="$cs_version" -o target/csharp/pkgout
 test -f "target/csharp/pkgout/runtimes/$cs_rid/native/libricemath_materials_optical_capi.so"
 env -u RICEMATH_MATERIALS_OPTICAL_LIB dotnet target/csharp/pkgout/RiceMath.MaterialsOptical.Tests.dll

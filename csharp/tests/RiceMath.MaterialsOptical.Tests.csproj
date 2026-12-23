@@ -10,12 +10,12 @@
     <RootNamespace>RiceMath.MaterialsOptical.Tests</RootNamespace>
   </PropertyGroup>
 
-  <!-- The gate sets PackageVersion to replay the tests against the packed package (local feed only). -->
-  <ItemGroup Condition="'$(PackageVersion)' == ''">
+  <!-- The gate sets ReplayPackageVersion to replay the tests against the packed package (local feed only). -->
+  <ItemGroup Condition="'$(ReplayPackageVersion)' == ''">
     <ProjectReference Include="../src/RiceMath.MaterialsOptical.csproj" />
   </ItemGroup>
-  <ItemGroup Condition="'$(PackageVersion)' != ''">
-    <PackageReference Include="RiceMath.MaterialsOptical" Version="$(PackageVersion)" />
+  <ItemGroup Condition="'$(ReplayPackageVersion)' != ''">
+    <PackageReference Include="RiceMath.MaterialsOptical" Version="$(ReplayPackageVersion)" />
   </ItemGroup>
 
 </Project>

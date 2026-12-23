@@ -151,10 +151,10 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
           unset RICEMATH_MATERIALS_OPTICAL_LIB
-          dotnet restore csharp/tests/RiceMath.MaterialsOptical.Tests.csproj -p:PackageVersion="$version" \
+          dotnet restore csharp/tests/RiceMath.MaterialsOptical.Tests.csproj -p:ReplayPackageVersion="$version" \
             --source dist --packages pkgcache
           dotnet build csharp/tests/RiceMath.MaterialsOptical.Tests.csproj --no-restore -c Release \
-            -p:PackageVersion="$version" -o pkgout
+            -p:ReplayPackageVersion="$version" -o pkgout
           dotnet pkgout/RiceMath.MaterialsOptical.Tests.dll
 
   publish:
