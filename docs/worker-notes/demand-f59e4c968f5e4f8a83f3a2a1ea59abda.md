@@ -1,0 +1,1 @@
+- Plan: add C _propagate exports in capi/src/lib.rs wrapping existing Rust *_propagate fns (macro), header decls, Rust tests in capi/tests + tests/. Offline, gate must stay green.
