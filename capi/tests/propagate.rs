@@ -510,14 +510,27 @@ fn four_concurrent_propagation_callers() {
 
 #[test]
 fn c99_four_thread_program() -> Checked {
-    let exe = std::env::current_exe()?;
-    let lib = "libricemath_materials_optical_capi.a";
-    let profile = exe
-        .ancestors()
-        .find(|p| p.join(lib).exists())
-        .ok_or("profile directory")?;
-    let library = profile.join(lib);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| root.join("target"), std::path::PathBuf::from);
+    let library = target
+        .join("release")
+        .join("libricemath_materials_optical_capi.a");
+    if !library.is_file() {
+        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+        let status = std::process::Command::new(cargo)
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "--release",
+                "-p",
+                "ricemath-materials-optical-capi",
+            ])
+            .current_dir(&root)
+            .status()?;
+        assert!(status.success(), "cargo build of the C library failed");
+    }
     let binary = std::env::temp_dir().join(format!("rm_propagate_c_{}", std::process::id()));
     let build = std::process::Command::new("cc")
         .args([
