@@ -138,7 +138,26 @@ unsafe fn propagate<const N: usize, const K: usize>(
             return unsafe { finish(Err(fault), p.detail) };
         }
     };
-    let mut staged = ([0.0_f64; K], [0.0_f64; K], [0_i32; K], [0.0_f64; 18]);
+    // SAFETY: the caller guarantees the output counts documented above.
+    unsafe { commit::<N, K>(&slots, &names, p) };
+    // SAFETY: the caller guarantees detail storage when nonnull.
+    unsafe { finish(Ok(()), p.detail) }
+}
+
+/// Write every slot of a successful call; nothing is written before this point.
+///
+/// # Safety
+/// Required output pointers are nonnull and valid for `K` entries; a nonnull gradient is valid
+/// for `K * N` entries.
+unsafe fn commit<const N: usize, const K: usize>(
+    slots: &[Slot<N>; K],
+    names: &[&str; N],
+    p: &Pointers,
+) {
+    let mut values = [0.0_f64; K];
+    let mut spreads = [0.0_f64; K];
+    let mut notes = [0_i32; K];
+    let mut gradients = [[0.0_f64; N]; K];
     for (k, slot) in slots.iter().enumerate() {
         let (value, sd, note, grad) = match slot {
             Ok(s) => (
@@ -146,40 +165,38 @@ unsafe fn propagate<const N: usize, const K: usize>(
                 s.output.std_dev,
                 s.output
                     .warning
-                    .map_or(0, |w| positioned(1, Some(input_position(&names, w.input)))),
+                    .map_or(0, |w| positioned(1, Some(input_position(names, w.input)))),
                 s.gradient,
             ),
             Err(un) => (
                 f64::NAN,
                 f64::NAN,
-                positioned(2, Some(input_position(&names, un.reason))),
+                positioned(2, Some(input_position(names, un.reason))),
                 [f64::NAN; N],
             ),
         };
-        staged.0.get_mut(k).map(|slot| *slot = value);
-        staged.1.get_mut(k).map(|slot| *slot = sd);
-        staged.2.get_mut(k).map(|slot| *slot = note);
-        for (i, g) in grad.iter().enumerate() {
-            staged.3.get_mut(k * N + i).map(|slot| *slot = *g);
+        if let (Some(a), Some(b), Some(c), Some(d)) = (
+            values.get_mut(k),
+            spreads.get_mut(k),
+            notes.get_mut(k),
+            gradients.get_mut(k),
+        ) {
+            (*a, *b, *c, *d) = (value, sd, note, grad);
         }
     }
     // SAFETY: the pointer is nonnull; the caller guarantees `K` writable entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(p.out_value, K) };
-    out.copy_from_slice(&staged.0);
+    unsafe { core::slice::from_raw_parts_mut(p.out_value, K) }.copy_from_slice(&values);
     // SAFETY: the pointer is nonnull; the caller guarantees `K` writable entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(p.out_std_dev, K) };
-    out.copy_from_slice(&staged.1);
+    unsafe { core::slice::from_raw_parts_mut(p.out_std_dev, K) }.copy_from_slice(&spreads);
     // SAFETY: the pointer is nonnull; the caller guarantees `K` writable entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(p.out_note, K) };
-    out.copy_from_slice(&staged.2);
+    unsafe { core::slice::from_raw_parts_mut(p.out_note, K) }.copy_from_slice(&notes);
     if !p.out_grad.is_null() {
         // SAFETY: a nonnull gradient has `K * N` writable row-major entries.
         let out = unsafe { core::slice::from_raw_parts_mut(p.out_grad, K * N) };
-        let n = out.len();
-        out.copy_from_slice(staged.3.get(..n).unwrap_or(&[]));
+        for (row, grad) in out.chunks_mut(N.max(1)).zip(gradients) {
+            row.copy_from_slice(&grad);
+        }
     }
-    // SAFETY: the caller guarantees detail storage when nonnull.
-    unsafe { finish(Ok(()), p.detail) }
 }
 
 fn one<const N: usize>(r: Result<Propagated<f64, N>, UncertainError>) -> Call<N, 1> {
