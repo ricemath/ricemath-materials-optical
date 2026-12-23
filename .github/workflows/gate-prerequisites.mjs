@@ -392,7 +392,7 @@ const imageTools = new Set([
   'tail', 'tar', 'cargo', 'rustc', 'rustup', 'go', 'node', 'perl', 'prove', 'podchecker', 'python3',
 ]);
 const aptTools = {
-  nm: 'binutils', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user', 'c++': 'build-essential', cc: 'build-essential',
+  dotnet: 'dotnet-sdk-10.0', nm: 'binutils', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user', 'c++': 'build-essential', cc: 'build-essential',
   'g++': 'build-essential', gcc: 'build-essential', 'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   octave: 'octave', mkoctfile: 'liboctave-dev',

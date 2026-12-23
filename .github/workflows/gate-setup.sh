@@ -18,7 +18,7 @@ sudo apt-get "${apt_options[@]}" update
 sudo apt-get "${apt_options[@]}" install -y binutils build-essential clang-tidy cppcheck \
   libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy \
   python3-dev python3-pip python3-venv octave liboctave-dev gcc-mingw-w64-x86-64 wine \
-  gcc-aarch64-linux-gnu qemu-user
+  gcc-aarch64-linux-gnu qemu-user dotnet-sdk-10.0
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu x86_64-pc-windows-gnu
 python3 -m pip install --user --break-system-packages pip==25.1.1 \
   ruff==0.17.6 pytest==9.2.0 miss-hit==0.9.44 maturin==1.16.0
