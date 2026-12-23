@@ -55,6 +55,9 @@ fn positive_index<T: Float>(n: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the refractive index from a Cauchy power series. Use it for formula 5 of the
+/// database.
+///
 /// The refractive index of the Cauchy power series, refractiveindex.info formula 5:
 /// `n = a + sum c_i lambda^p_i` over the terms `[c_i, p_i]`.
 ///
@@ -86,6 +89,12 @@ fn positive_index<T: Float>(n: T) -> Result<T, Error> {
 /// assert_eq!(cauchy(1.0_f64, 1.5, &[]).unwrap().to_bits(), 1.5_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`conrady`] and [`herzberger`] are other
+/// fits for glass. [`evaluate`](crate::formula::evaluate) calls this function for formula 5.
+/// Background: [Cauchy's equation](https://en.wikipedia.org/wiki/Cauchy%27s_equation).
+///
 /// # See also
 ///
 /// - [`conrady`]: the Conrady formula.
@@ -101,6 +110,8 @@ pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     positive_index(n)
 }
 
+/// Tells you the refractive index from the three Conrady numbers of a glass.
+///
 /// The refractive index of the Conrady formula: `n = a + b / lambda + c / lambda^3.5`.
 ///
 /// Rules: `lambda` P (finite, greater than 0), `a`, `b` and `c` F (finite).
@@ -123,6 +134,11 @@ pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 /// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cauchy`] is the general power series.
+/// [`herzberger`] is another fit, with six numbers.
+///
 /// # See also
 ///
 /// - [`cauchy`]: the general power series.
@@ -135,6 +151,9 @@ pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
     positive_index((a + b / lambda) + c / lambda.powf(T::from_f64(3.5)))
 }
 
+/// Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the
+/// database.
+///
 /// The refractive index of the Herzberger formula, refractiveindex.info formula 7:
 /// `n = C1 + C2 L + C3 L^2 + C4 lambda^2 + C5 lambda^4 + C6 lambda^6` with
 /// `L = 1 / (lambda^2 - 0.028)`, `lambda` in micrometres and `c = [C1, ..., C6]`.
@@ -161,6 +180,11 @@ pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
 /// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cauchy`] and [`conrady`] are simpler fits.
+/// [`evaluate`](crate::formula::evaluate) calls this function for formula 7.
+///
 /// # See also
 ///
 /// - [`cauchy`]: formula 5.
@@ -185,6 +209,9 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     positive_index(n)
 }
 
+/// Gives the index of a Cauchy series and its first two slopes in one call. Use it when you need
+/// the index and its derivatives from formula 5.
+///
 /// Cauchy index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// A term `c lambda^p` contributes `c p lambda^(p-1)` and `c p (p-1) lambda^(p-2)`.
 ///
@@ -204,6 +231,12 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
 /// let [n, dn, d2n] = cauchy_derivatives(1.0_f64, 1.5, &[[0.01, -2.0]]).unwrap();
 /// assert!(n > 1.5 && dn < 0.0 && d2n > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`cauchy`] when you need the index alone. The derivatives feed
+/// [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
 ///
 /// # See also
 ///
@@ -228,6 +261,9 @@ fn power_derivatives<T: Float>(lambda: T, terms: &[[T; 2]]) -> (T, T) {
     (dn, d2n)
 }
 
+/// Gives the index of the Conrady formula and its first two slopes in one call. Use it when you
+/// need the derivatives of a Conrady glass.
+///
 /// Conrady index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// The two powers are `-1` and `-3.5`.
 ///
@@ -248,6 +284,12 @@ fn power_derivatives<T: Float>(lambda: T, terms: &[[T; 2]]) -> (T, T) {
 /// assert!(dn < 0.0 && d2n > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`conrady`] when you need the index alone. The derivatives feed
+/// [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
+///
 /// # See also
 ///
 /// [`conrady`], [`cauchy_derivatives`], [`herzberger_derivatives`].
@@ -257,6 +299,9 @@ pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 
     Ok([n, finite(dn)?, finite(d2n)?])
 }
 
+/// Gives the index of formula 7 and its first two slopes in one call. Use it when you need the
+/// derivatives of a Herzberger glass.
+///
 /// Herzberger index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// With `L = 1/(lambda^2-0.028)`, `L' = -2 lambda L^2` and
 /// `L'' = 8 lambda^2 L^3 - 2 L^2`; the polynomial terms are differentiated directly.
@@ -277,6 +322,12 @@ pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 
 /// let [_, dn, _] = herzberger_derivatives(1.0_f64, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]).unwrap();
 /// assert!(dn < 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`herzberger`] when you need the index alone. The derivatives
+/// feed [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
 ///
 /// # See also
 ///

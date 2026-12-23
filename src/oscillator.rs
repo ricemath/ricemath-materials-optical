@@ -75,6 +75,8 @@ fn finite_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
     Ok(eps)
 }
 
+/// Tells you how a metal answers light of one frequency, in the Drude model. Use it for metals.
+///
 /// Drude permittivity: `eps_inf - omega_p^2 / (omega (omega + i gamma))`.
 ///
 /// All frequencies use one unit. `omega` must be finite and positive; `eps_inf` finite;
@@ -101,6 +103,14 @@ fn finite_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
 /// Use for a free-electron metal with one plasma frequency and one damping rate. All
 /// frequencies use one unit.
 ///
+/// # How it fits
+///
+/// [`lorentz`] models bound electrons.
+/// [`drude_lorentz`] combines free and bound electrons. Turn
+/// the result into `n` and `k` with
+/// [`nk_from_permittivity`](crate::optical::nk_from_permittivity). Background: [Drude
+/// model](https://en.wikipedia.org/wiki/Drude_model).
+///
 /// # See also
 ///
 /// - [`lorentz`]: bound oscillators.
@@ -114,6 +124,9 @@ pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Com
     finite_permittivity(Complex::real(eps_inf) - z)
 }
 
+/// Tells you how a material with bound electrons answers light of one frequency. Use it for
+/// glasses and crystals that have absorption bands.
+///
 /// Lorentz permittivity: `eps_inf + sum A / (w^2 - omega^2 - i g omega)`.
 ///
 /// Each oscillator is `[A, w, g]`. `omega` is finite and positive, `eps_inf` and
@@ -140,6 +153,13 @@ pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Com
 /// assert_eq!((eps.re, eps.im), (2.0, 0.0));
 /// ```
 ///
+/// # How it fits
+///
+/// [`drude`] models free electrons.
+/// [`drude_lorentz`] combines both. Turn the result into `n`
+/// and `k` with [`nk_from_permittivity`](crate::optical::nk_from_permittivity). Background:
+/// [Lorentz oscillator model](https://en.wikipedia.org/wiki/Lorentz_oscillator_model).
+///
 /// # See also
 ///
 /// - [`drude`]: free electrons.
@@ -164,6 +184,9 @@ pub fn lorentz<T: Float>(
     finite_permittivity(eps)
 }
 
+/// Tells you how a metal answers light of one frequency, with free electrons and bound electrons
+/// together. Use it for metals with absorption bands.
+///
 /// Drude-Lorentz permittivity in the Rakic form:
 /// `1 - f0 omega_p^2 / (omega (omega + i gamma0))`
 /// `+ sum f omega_p^2 / (w^2 - omega^2 - i omega g)`.
@@ -192,6 +215,14 @@ pub fn lorentz<T: Float>(
 /// let eps = drude_lorentz(1.0_f64, 0.0, 0.0, 0.0, &[]).unwrap();
 /// assert_eq!((eps.re, eps.im), (1.0, 0.0));
 /// ```
+///
+/// # How it fits
+///
+/// [`drude`] and [`lorentz`] have one kind
+/// of term each, and [`brendel_bormann`](crate::brendel_bormann::brendel_bormann) widens each
+/// band. Turn the result into `n` and `k` with
+/// [`nk_from_permittivity`](crate::optical::nk_from_permittivity). Background: [Drude
+/// model](https://en.wikipedia.org/wiki/Drude_model).
 ///
 /// # See also
 ///
@@ -223,6 +254,9 @@ pub fn drude_lorentz<T: Float>(
     finite_permittivity(eps)
 }
 
+/// Gives the relative permittivity of a material with an energy gap (a gapped dielectric) at one
+/// photon energy. Absorption is zero at and below the gap energy.
+///
 /// Tauc-Lorentz relative permittivity with the `exp(-i omega t)` sign convention.
 ///
 /// All inputs are finite: `energy`, `e0`, `c` positive; `a`, `eg` nonnegative;
@@ -239,6 +273,14 @@ pub fn drude_lorentz<T: Float>(
 /// let eps = tauc_lorentz(1.0_f64, 2.0, 3.0, 4.0, 0.5, 1.0).unwrap();
 /// assert!(eps.re.is_finite() && eps.im.abs() <= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Compare [`lorentz`], which has no absorption gap. Turn the result
+/// into `n` and `k` with [`nk_from_permittivity`](crate::optical::nk_from_permittivity). The
+/// model is the Tauc-Lorentz model of Jellison and Modine; see [Tauc-Lorentz
+/// model](https://en.wikipedia.org/wiki/Tauc%E2%80%93Lorentz_model) if you want the background.
+///
 /// # See also
 /// - [`lorentz`]: oscillators without an absorption gap.
 pub fn tauc_lorentz<T: Float>(

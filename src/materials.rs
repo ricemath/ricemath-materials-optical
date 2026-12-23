@@ -258,6 +258,9 @@ pub const MATERIALS: [Material; 13] = [
 ];
 /// Return the built-in record at `index`, or `None` past the end of [`MATERIALS`].
 #[must_use]
+/// Gives you one of the 13 built-in material records by its place in the list. Use it to step
+/// through all records.
+///
 ///
 /// # Usage
 ///
@@ -271,6 +274,11 @@ pub const MATERIALS: [Material; 13] = [
 /// assert!(material(13).is_none());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`find`] to look up a record by name. Pass the record to
+/// [`refractive_index`].
+///
 /// # See also
 ///
 /// - [`find`]: look up a record by name.
@@ -281,6 +289,8 @@ pub fn material(index: usize) -> Option<&'static Material> {
 /// Find a built-in record by its exact name; case and spaces count.
 /// Returns `None` when the name is absent.
 #[must_use]
+/// Gives you a built-in material record by its name. Use it when you know the name.
+///
 ///
 /// # Usage
 ///
@@ -295,6 +305,11 @@ pub fn material(index: usize) -> Option<&'static Material> {
 /// assert!(find("no such material").is_none());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`material`] to walk the records by place. Pass the record to
+/// [`refractive_index`].
+///
 /// # See also
 ///
 /// - [`material`]: look up a record by position.
@@ -302,6 +317,9 @@ pub fn material(index: usize) -> Option<&'static Material> {
 pub fn find(name: &str) -> Option<&'static Material> {
     MATERIALS.iter().find(|record| record.name == name)
 }
+/// Tells you the refractive index of a built-in material at one wavelength. Use it when you want
+/// a number for a known material and no setup.
+///
 /// Evaluate the record's refractiveindex.info formula at `lambda_um` in micrometres.
 ///
 /// Checks that the wavelength is finite and inside the inclusive `range_um` using
@@ -330,6 +348,13 @@ pub fn find(name: &str) -> Option<&'static Material> {
 /// assert!(n.is_finite() && n > 0.0);
 /// # Ok::<(), ricemath_materials_optical::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Get the record with [`find`] or
+/// [`material`]. For your own coefficients, call
+/// [`evaluate`](crate::formula::evaluate) or one formula function such as
+/// [`sellmeier`](crate::sellmeier::sellmeier).
 ///
 /// # See also
 ///

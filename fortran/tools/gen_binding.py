@@ -356,6 +356,16 @@ First Fortran binding.
 """
 
 
+def unlink_missing(body: str) -> str:
+    """Turn a link [name](#name) whose section is not in this page into the code name."""
+    sections = set(re.findall(r"^### (\w+)$", body, flags=re.MULTILINE))
+
+    def fix(match: re.Match) -> str:
+        return match[0] if match[2] in sections else f"`{match[1]}`"
+
+    return re.sub(r"\[(\w+)\]\(#(\w+)\)", fix, body)
+
+
 def readme() -> str:
     """Build the user page from the plain function descriptions and the header."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -373,6 +383,7 @@ def readme() -> str:
         return f"### {match[1]}\n\n```fortran\n{line}\n```\n"
 
     body = re.sub(r"^### (\w+)\n", call, body, flags=re.MULTILINE)
+    body = unlink_missing(body)
     example = (ROOT / "fortran" / "example" / "quickstart.f90").read_text(encoding="utf-8")
     intro = INTRO.format(languages=LANGUAGES, example=example)
     omitted = ("Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, "

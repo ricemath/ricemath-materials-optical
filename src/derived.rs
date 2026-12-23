@@ -49,6 +49,9 @@ const K_GVD: f64 = 1_770.837_563_524_078;
 const K_D: f64 = 3_335.640_951_981_520_6;
 const NO_SPREAD: &str = "n_f equals n_c: the Abbe number has no value";
 
+/// Tells you how fast a pulse of light travels in a material, as an index. Use it for short
+/// pulses and fibre timing.
+///
 /// The group index `n_g = n - lambda dn/dlambda`, with `lambda` in um and `dn_dlambda` in
 /// 1/um.
 ///
@@ -74,6 +77,13 @@ const NO_SPREAD: &str = "n_f equals n_c: the Abbe number has no value";
 /// Use with the index and its first derivative from the same model. `lambda` and
 /// `dn_dlambda` must use the same length unit.
 ///
+/// # How it fits
+///
+/// Get `n` and `dn_dlambda` from
+/// [`sellmeier_derivatives`](crate::sellmeier::sellmeier_derivatives). The next step is
+/// [`group_velocity_dispersion`]. Background: [group
+/// velocity](https://en.wikipedia.org/wiki/Group_velocity).
+///
 /// # See also
 ///
 /// - [`group_velocity_dispersion`]: the second-derivative quantity in ps^2/km.
@@ -85,6 +95,9 @@ pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
     finite((-lambda).fma(dn_dlambda, n))
 }
 
+/// Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre
+/// and waveguide design.
+///
 /// The group velocity dispersion `beta2 = lambda^3 d2n / (2 pi c^2)` in ps^2/km, with
 /// `lambda` in um, `d2n_dlambda2` in 1/um^2 and `c = 299.792458` um/ps.
 ///
@@ -108,6 +121,14 @@ pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
 /// assert_eq!(group_velocity_dispersion(1.0_f64, 0.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get `d2n_dlambda2` from [`sellmeier_derivatives`](crate::sellmeier::sellmeier_derivatives).
+/// [`dispersion_parameter`] gives the same effect in the
+/// units of telecom. [`group_index`] uses the first derivative.
+/// Background: [group velocity
+/// dispersion](https://en.wikipedia.org/wiki/Group_velocity_dispersion).
+///
 /// # See also
 ///
 /// - [`dispersion_parameter`]: the same derivative in ps/(nm km).
@@ -118,6 +139,9 @@ pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result
     finite((((lambda * lambda) * lambda) * d2n) * T::from_f64(K_GVD))
 }
 
+/// Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D
+/// number).
+///
 /// The dispersion parameter `D = -(lambda / c) d2n` in ps/(nm km), with `lambda` in um,
 /// `d2n_dlambda2` in 1/um^2 and `c = 299.792458` um/ps.
 ///
@@ -141,6 +165,13 @@ pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result
 /// assert_eq!(dispersion_parameter(1.0_f64, 0.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get `d2n_dlambda2` from [`sellmeier_derivatives`](crate::sellmeier::sellmeier_derivatives).
+/// [`group_velocity_dispersion`] gives the same effect
+/// in ps^2/km. Background: [chromatic
+/// dispersion](https://en.wikipedia.org/wiki/Chromatic_dispersion).
+///
 /// # See also
 ///
 /// - [`group_velocity_dispersion`]: the same derivative in ps^2/km.
@@ -151,6 +182,9 @@ pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, E
     finite(-((lambda * d2n) * T::from_f64(K_D)))
 }
 
+/// Tells you how strongly a glass spreads colours. A high number means little spread. Use it to
+/// sort glasses.
+///
 /// The Abbe number `V = (n_d - 1) / (n_f - n_c)` from the indices at the d, F and C lines
 /// that the caller chooses.
 ///
@@ -172,6 +206,14 @@ pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, E
 /// // Test numbers: (2 - 1) / (1.5 - 1) = 2.
 /// assert_eq!(abbe_number(2.0_f64, 1.5, 1.0).unwrap(), 2.0);
 /// ```
+///
+/// # How it fits
+///
+/// Get the three indices from [`refractive_index`](crate::materials::refractive_index) or
+/// [`sellmeier`](crate::sellmeier::sellmeier), one call for each colour.
+/// [`group_index`] and
+/// [`dispersion_parameter`] are other measures of
+/// dispersion. Background: [Abbe number](https://en.wikipedia.org/wiki/Abbe_number).
 ///
 /// # See also
 ///

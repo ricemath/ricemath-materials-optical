@@ -157,6 +157,9 @@ fn references(text: &str) -> &str {
     }
 }
 
+/// Reads the text of a refractiveindex.info data file and gives you its formula number,
+/// wavelength range and numbers. Use it to load a material that is not built in.
+///
 /// Read the first formula entry using the module's YAML subset grammar.
 ///
 /// Numbers are parsed as finite f64 values and converted to `T`; the formula
@@ -180,6 +183,12 @@ fn references(text: &str) -> &str {
 ///
 /// Use on the text of a refractiveindex.info file that you loaded yourself; pass the
 /// formula number and coefficients to [`crate::formula::evaluate`].
+///
+/// # How it fits
+///
+/// Pass the formula number and the coefficients to [`evaluate`](crate::formula::evaluate). For a
+/// file with a table, use [`parse_tabulated`]. Background:
+/// [YAML](https://en.wikipedia.org/wiki/YAML).
 ///
 /// # See also
 ///
@@ -238,6 +247,9 @@ fn table_row(line: &str, nk: bool) -> Result<[f64; 3], Error> {
     Ok(row)
 }
 
+/// Reads the text of a data file that holds a table of wavelength, `n` and `k`. Use it to load
+/// measured data for `interpolate_nk`.
+///
 /// Read the first tabulated n or nk item into caller-provided rows `[lambda, n, k]`.
 ///
 /// Every row has exactly two (n) or three (nk) finite numbers. Wavelengths
@@ -266,6 +278,12 @@ fn table_row(line: &str, nk: bool) -> Result<[f64; 3], Error> {
 /// assert_eq!(rows[1][1].to_bits(), 1.75_f64.to_bits());
 /// # Ok::<(), ricemath_materials_optical::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Pass the rows to [`interpolate_nk`](crate::tabulated::interpolate_nk). For a file with a
+/// formula, use [`parse_formula`]. Background:
+/// [YAML](https://en.wikipedia.org/wiki/YAML).
 ///
 /// # See also
 ///

@@ -37,6 +37,9 @@ use crate::float::Float;
 
 const OUTSIDE: &str = "must be inside the wavelength range of the table";
 
+/// Tells you the refractive index and the absorption of a material at one wavelength, when you
+/// have a table of measured values. Use it for measured data.
+///
 /// The complex refractive index `n + i k` at `lambda`, by linear interpolation in the
 /// wavelength of a table with the rows `[lambda_i, n_i, k_i]`:
 /// `n = n_i + t (n_i+1 - n_i)`, `k` likewise, `t = (lambda - lambda_i) / (lambda_i+1 -
@@ -77,6 +80,13 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 /// assert!((z.im - 0.25).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Load the rows with [`parse_tabulated`](crate::loader::parse_tabulated). Pass `k` to
+/// [`absorption_coefficient`](crate::optical::absorption_coefficient). For formula data, use
+/// [`evaluate`](crate::formula::evaluate) instead. Background: [linear
+/// interpolation](https://en.wikipedia.org/wiki/Linear_interpolation).
+///
 /// # See also
 ///
 /// - [`crate::loader::parse_tabulated`]: reads the rows from text.
@@ -115,6 +125,10 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
         .ok_or(invalid("lambda", OUTSIDE))
 }
 
+/// Gives the real part of the permittivity from a table of the imaginary part (the loss), by a
+/// causality relation (a Hilbert-transform pair). Use it when you measured the loss and need the
+/// bending.
+///
 /// Real permittivity from piecewise-linear loss rows `[energy, eps2]`, zero outside the table.
 /// Computes `eps_inf + (2/pi) PV integral x eps2(x)/(x²-energy²) dx` in one energy unit.
 /// Adjacent logarithms are gathered at nodes; `(energy-x) ln|energy-x|` is zero at a node.
@@ -134,6 +148,12 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
 /// let table = [[1.0_f64, 0.0], [2.0, 1.0], [3.0, 0.0]]; // Test numbers.
 /// assert!(kk_eps1(0.5, 1.0, &table).unwrap() > 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Compare [`interpolate_nk`], which interpolates `n` and `k`
+/// directly. See the [causal relations of Kramers and
+/// Kronig](https://en.wikipedia.org/wiki/Kramers%E2%80%93Kronig_relations) for the background.
 ///
 /// # See also
 /// [`interpolate_nk`] interpolates refractive indices rather than transforming loss.
