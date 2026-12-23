@@ -24,14 +24,6 @@ WHEEL = "RICEMATH_MATERIALS_OPTICAL_WHEEL"
 PYO3_FOLDER = "RICEMATH_MATERIALS_OPTICAL_PYO3"
 # The loader and materials functions: the pyo3 module does not have them yet (continuation row).
 PYO3_PENDING = {"parse_formula", "parse_tabulated", "material", "find", "refractive_index"}
-# The platforms of the wheels workflow before the maturin switch: (runner, architecture).
-PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "aarch64"),
-    ("windows-2022", "x64"),
-}
 
 
 def native() -> object:
