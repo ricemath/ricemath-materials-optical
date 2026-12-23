@@ -52,8 +52,9 @@ package body Tabulated_Tests is
             return Lift (Forms64.Gas (Lambda, C (C'First), Terms));
          end if;
          for T of Terms loop
-            --  Formula 1 gives the resonance as a wavelength: C is squared here.
-            D := (if Formula = 1 then L2 - T (2) * T (2) else 0.0);
+            --  Formula 1 gives the resonance as a wavelength: C is squared.
+            D :=
+              (if Formula = 1 then L2 - T (2) * T (2) else 0.0);
             if abs D <= 0.0 then
                return
                  (False, Lib.No_Value, 0, 4, (Lib.No_Value, 0, 4, "pole"));
