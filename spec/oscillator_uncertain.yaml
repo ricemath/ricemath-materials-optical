@@ -13,7 +13,7 @@ fixture: ../data/uncertain_reference.tsv drude_u
 formula: "variance = sum_i sum_j gradient_i gradient_j sigma_i sigma_j correlation_ij; identity for independent inputs"
 range_note: "Argument eps_inf is the high-frequency permittivity. Arguments values and std_dev hold one entry per measured input. Plain nominal domains; finite nonnegative deviations; symmetric PSD correlation with diagonal 1; warn when the two-sigma interval crosses an input limit or smooth seam; each component can be unavailable"
 citations:
-  - source: "Propagate equations of the corresponding plain module and first-order covariance calculus"
+  - source: "Drude equations of the corresponding plain module and first-order covariance calculus"
     locator: "missing"
     read: none
 validation:

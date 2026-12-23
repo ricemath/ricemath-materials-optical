@@ -590,6 +590,11 @@ fn display_contract_and_plain_errors() -> TestResult {
     let error = optical::photon_energy_ev_u(Measured::exact(-1.0))
         .err()
         .ok_or("plain error")?;
+    // A nominal value outside the range gives the plain InvalidInput, wrapped unchanged.
+    assert!(matches!(
+        error,
+        UncertainError::Plain(ricemath_materials_optical::Error::InvalidInput { .. })
+    ));
     assert_eq!(
         error.to_string(),
         optical::photon_energy_ev(-1.0)
