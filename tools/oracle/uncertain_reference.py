@@ -75,7 +75,8 @@ def material_value(name: str, x: list[Mpf]) -> list[Mpf]:
             1
             + c[0]
             + sum(
-                b * wave**2 / (wave**2 - (r * r if material.formula == 1 else r)) for b, r in terms
+                b * wave**2 / (wave**2 - (r * r if material.formula == 1 else r))
+                for b, r in terms
             )
         )
     ]
@@ -115,14 +116,16 @@ def cases() -> list[tuple[str, list[float]]]:
         for e, a in ((0.999, 2.0), (1.0, 2.0), (1.001, 2.0), (2.0, 2.0), (2.0, 0.0))
     ]
     materials = import_module("materials").MATERIALS
-    rows += [(f"refractive_index:{i}", [max(0.55, m.range_um[0])]) for i, m in enumerate(materials)]
+    rows += [
+        (f"refractive_index:{i}", [max(0.55, m.range_um[0])])
+        for i, m in enumerate(materials)
+    ]
     return rows
 
 
 def main() -> None:
     """Write reproducible TSV rows, including full covariance and every partial."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    mp.mp.dps = 50
     lines = [
         (
             f"# uncertain_reference.py v1; mpmath {mp.__version__}; "
@@ -135,26 +138,23 @@ def main() -> None:
         "# _u uses independent inputs; _propagate uses off-diagonal correlation 0.25.",
         "function\tmaterial\targs\tstd_dev\tcomponent\tvalue\tgradient\tsigma\ttolerance",
     ]
-    for name, raw in cases():
+    with mp.workdps(50):
+        rows = cases()
+    for name, raw in rows:
         x = [mp.mpf(v) for v in raw]
         u = [mp.mpf("0.0001") for _ in x]
         output = evaluate(name, x)
         for component, value in enumerate(output):
             gradient = []
             for i, nominal in enumerate(x):
-
-                def partial(
-                    t: Mpf,
-                    i: int = i,
-                    x: list[Mpf] = x,
-                    name: str = name,
-                    component: int = component,
-                ) -> Mpf:
-                    args = list(x)
-                    args[i] = t
-                    return evaluate(name, args)[component]
-
-                gradient.append(mp.diff(partial, nominal))
+                gradient.append(
+                    mp.diff(
+                        lambda t, i=i, x=x, name=name, component=component: evaluate(
+                            name, [t if k == i else v for k, v in enumerate(x)]
+                        )[component],
+                        nominal,
+                    )
+                )
             for suffix, rho in (("u", mp.mpf(0)), ("propagate", mp.mpf("0.25"))):
                 variance = sum(
                     g * h * s * t * (1 if i == j else rho)
