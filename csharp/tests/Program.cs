@@ -98,7 +98,7 @@ internal static class Coverage
     internal static void NoCallbacks()
     {
         string header = File.ReadAllText("capi/include/ricemath_materialsoptical.h");
-        Check_(!header.Contains("(*callback)", StringComparison.Ordinal) && !header.Contains("void *ctx", StringComparison.Ordinal), "the header has a callback: add a delegate and a test");
+        Check_(!System.Text.RegularExpressions.Regex.IsMatch(header, @"\(\*\w+\)\("), "the header has a callback: add a delegate and a test");
     }
 
     private static void Check_(bool condition, string message) => Check.That(condition, message);
