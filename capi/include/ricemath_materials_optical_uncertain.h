@@ -99,7 +99,8 @@ int32_t rm_materials_optical_refractive_index_propagate(const RmMaterialsoptical
 /* END propagate declarations */
 /* BEGIN measured declarations */
 /* Measured calls: plain parameter order, each real input a measured pair, one measured
- * output or a result struct of measured fields, error detail last (may be NULL). Required pointers (out,
+ * output or a result struct of measured fields, error detail last (may be NULL). Required
+ * pointers (out,
  * material) are checked first. A bad std_dev names the field std_dev; a nominal error is the plain
  * error. A failed call leaves *out unchanged. Complex results have fields re and im;
  * conrady_derivatives has n, dn and d2n. An output with note kind 2 has NaN value and std_dev; the
