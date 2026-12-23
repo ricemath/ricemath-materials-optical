@@ -3,6 +3,7 @@
 #include "ricemath_materials_optical_uncertain.h"
 #include <math.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -40,6 +41,15 @@ static Result run_case(int which, double scale)
     return r;
 }
 
+static int same_bits(double a, double b)
+{
+    uint64_t x;
+    uint64_t y;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+
 static int same(const Result *a, const Result *b)
 {
     int i;
@@ -47,12 +57,17 @@ static int same(const Result *a, const Result *b)
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        if (memcmp(&a->value[i], &b->value[i], sizeof(double)) != 0 ||
-            memcmp(&a->std_dev[i], &b->std_dev[i], sizeof(double)) != 0 || a->note[i] != b->note[i]) {
+        if (!same_bits(a->value[i], b->value[i]) || !same_bits(a->std_dev[i], b->std_dev[i]) ||
+            a->note[i] != b->note[i]) {
             return 0;
         }
     }
-    return memcmp(a->grad, b->grad, sizeof a->grad) == 0;
+    for (i = 0; i < 4; i++) {
+        if (!same_bits(a->grad[i], b->grad[i])) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 static Result serial[CALLERS][3];
