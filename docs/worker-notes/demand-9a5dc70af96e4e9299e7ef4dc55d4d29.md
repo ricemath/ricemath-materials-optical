@@ -22,3 +22,4 @@ The cache-adjusted full gate is continuing through the remaining checks; impleme
 The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
 The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
 The cache-adjusted gate reported a failure; command output identifies the remaining check before handoff.
+The cache-adjusted gate passed Go lint, race and cross builds, then its isolated Go-module copy failed because tar rejected its input. Inspecting that gate step to resolve the invocation/tool issue without weakening any check.
