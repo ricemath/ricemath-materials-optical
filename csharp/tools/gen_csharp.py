@@ -202,9 +202,9 @@ def gen_dispatch(funcs, single):
     T = "float" if single else "double"
     out = []
     for name, ret, args in funcs:
-        if name in SPECIAL - {"evaluate"} or name.endswith("_f32") != single:
+        base = name[:-4] if name.endswith("_f32") else name
+        if base in SPECIAL or name.endswith("_f32") != single:
             continue
-        base = name[:-4] if single else name
         ps = [parse_arg(a) for a in args]
         ins = [p for p in ps if p["name"] not in ("out", "detail") and not p["name"].endswith("_len")]
         outp = next(p for p in ps if p["name"] == "out")
@@ -220,16 +220,13 @@ def gen_dispatch(funcs, single):
                 call.append(f"Take{'F32' if single else ''}(v, ref i, {p['N']})")
             elif p["kind"] in ("rows", "ptr"):
                 rest = sum(1 for q in ins[idx + 1:] if q["kind"] in ("scalar", "byte"))
-                extra = ""
+                suf = "F32" if single else ""
                 if base == "brendel_bormann":
-                    extra = "if (v.Length == 9) { i = 5; }\n            "
-                if base == "drude_lorentz":
-                    extra = "int tailLength = v.Length - i - " + str(rest) + ";\n            "
-                    lines.append(extra)
-                    call.append(f"Take{'F32' if single else ''}(v, ref i, ((tailLength + 2) / 3) * 3, tailLength)")
+                    call.append(f"TakeSkip{suf}(v, ref i, v.Length - i - {rest}, v.Length == 9 ? 1 : 0)")
                     continue
-                if extra:
-                    lines.append(extra)
+                if base == "drude_lorentz":
+                    call.append(f"TakePad{suf}(v, ref i, {rest})")
+                    continue
                 call.append(f"Take{'F32' if single else ''}(v, ref i, v.Length - i - {rest})")
         if outp["kind"] == "ptr":
             wrap = "new double[] { r }"
@@ -249,10 +246,10 @@ def main():
     by = {n: (n, r, a) for n, r, a in funcs}
     o = [BANNER, "namespace RiceMath.MaterialsOptical;\n", "public static unsafe partial class Optical\n{"]
     for name, ret, args in funcs:
-        if name in SPECIAL or name.endswith("_f32") and name[:-4] in SPECIAL:
+        base = name[:-4] if name.endswith("_f32") else name
+        if base in SPECIAL:
             continue
-        o.append(wrap_generic(name, "float" if name.endswith("_f32") else "double", (name[:-4] if name.endswith("_f32") else name, ret, args)).replace(
-            f"({'' }", "(", 1) if False else wrap_generic(name[:-4] if name.endswith("_f32") else name, "float" if name.endswith("_f32") else "double", (name, ret, args)))
+        o.append(wrap_generic(base, "float" if name.endswith("_f32") else "double", (base, ret, args)))
     o.append("}")
     (ROOT / "csharp/src/Optical.g.cs").write_text("\n".join(o) + "\n", encoding="utf-8")
     d = [BANNER, "namespace RiceMath.MaterialsOptical.Tests;\n", "using RiceMath.MaterialsOptical;\n",
