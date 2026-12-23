@@ -9,6 +9,18 @@ Use a 64-bit operating system. F# and Visual Basic call the same assembly.
 
 ## Install
 
+Add the NuGet package. It holds the assembly and the C library, so you install nothing else:
+
+```sh
+dotnet add package RiceMath.MaterialsOptical
+```
+
+The package has the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and
+win-x64. It has no library for win-arm64, because the release workflows do not build that platform. On
+win-arm64, build the C library yourself and use the manual steps below.
+
+Manual install, without the package:
+
 1. Build or download the C library file for your system:
    `libricemath_materials_optical_capi.so` (Linux), `libricemath_materials_optical_capi.dylib` (macOS)
    or `ricemath_materials_optical_capi.dll` (Windows).

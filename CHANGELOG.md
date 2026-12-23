@@ -1,5 +1,8 @@
 # Release notes
 
+- Add the NuGet package `RiceMath.MaterialsOptical` with the C library for linux-x64, linux-arm64,
+  osx-x64, osx-arm64 and win-x64. A `v*` tag publishes it through the workflow `nuget.yml`.
+
 - Add the off-by-default cargo feature `simd`: AVX2 kernels of the batch functions with a run-time
   processor check. `batch_kernel()` returns `"avx2"`; each lane keeps the scalar bits.
 - Add Rust-only `absorption_coefficient_batch`, `photon_energy_ev_batch` and `batch_kernel`.
