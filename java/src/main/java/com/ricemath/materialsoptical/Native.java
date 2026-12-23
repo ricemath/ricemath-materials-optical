@@ -50,7 +50,7 @@ final class Native {
             }
         }
         // Packaged resources are separated by OS and architecture to avoid loading a wrong ABI.
-        String platform = platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String platform = Platform.of(System.getProperty("os.name"), System.getProperty("os.arch"));
         String resource = "/native/" + platform + "/" + filename;
         Path folder = null;
         try (InputStream input = Native.class.getResourceAsStream(resource)) {
@@ -75,27 +75,6 @@ final class Native {
             }
         }
         throw failure;
-    }
-
-    /** Names a platform as the jar folder does: linux, macos or windows, then x86_64 or aarch64. */
-    static String platform(String osName, String osArch) {
-        String os = osName.toLowerCase(java.util.Locale.ROOT);
-        if (os.startsWith("linux")) {
-            os = "linux";
-        } else if (os.startsWith("mac") || os.startsWith("darwin")) {
-            os = "macos";
-        } else if (os.startsWith("windows")) {
-            os = "windows";
-        } else {
-            os = os.replace(' ', '-');
-        }
-        String arch = osArch.toLowerCase(java.util.Locale.ROOT);
-        if (arch.equals("amd64") || arch.equals("x86_64") || arch.equals("x64")) {
-            arch = "x86_64";
-        } else if (arch.equals("arm64") || arch.equals("aarch64")) {
-            arch = "aarch64";
-        }
-        return os + "-" + arch;
     }
 
     // The library stays mapped until exit, so the hook removes the private folder last.

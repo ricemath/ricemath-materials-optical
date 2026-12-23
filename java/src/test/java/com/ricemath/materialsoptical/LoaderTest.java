@@ -32,10 +32,12 @@ public final class LoaderTest {
     }
 
     private static String platform() {
-        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
-        String arch = System.getProperty("os.arch");
-        return (os.startsWith("linux") ? "linux" : os.startsWith("mac") ? "macos" : "windows")
-                + "-" + (arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch);
+        return Platform.of(System.getProperty("os.name"), System.getProperty("os.arch"));
+    }
+
+    private static void expect(String expected, String osName, String osArch) {
+        String actual = Platform.of(osName, osArch);
+        if (!actual.equals(expected)) throw new AssertionError(actual + " is not " + expected);
     }
 
     /** Runs a loader probe or all cases.
@@ -51,8 +53,7 @@ public final class LoaderTest {
                     MaterialsOptical.version();
                     throw new AssertionError("Missing library accepted");
                 } catch (UnsatisfiedLinkError error) {
-                    String platform = System.getProperty("os.name").equals("Plan9") ? "plan9-riscv" : "";
-                    if (!error.getMessage().contains(platform)
+                    if (!error.getMessage().contains("platform " + platform())
                             || !error.getMessage().contains("ricemath.materials-optical.lib")
                             || !error.getMessage().contains(System.mapLibraryName("ricemath_materials_optical_capi"))) {
                         throw new AssertionError(error);
@@ -61,6 +62,12 @@ public final class LoaderTest {
             }
             return;
         }
+        expect("linux-x86_64", "Linux", "amd64");
+        expect("linux-aarch64", "Linux", "aarch64");
+        expect("macos-aarch64", "Mac OS X", "aarch64");
+        expect("macos-x86_64", "Mac OS X", "x86_64");
+        expect("windows-x86_64", "Windows 11", "amd64");
+        expect("plan-9-riscv", "Plan 9", "riscv");
         String library = Path.of("target/release", System.mapLibraryName("ricemath_materials_optical_capi")).toAbsolutePath().toString();
         String classes = System.getProperty("java.class.path");
         String missing = Path.of("target/java/absent-library").toAbsolutePath().toString();
@@ -77,8 +84,6 @@ public final class LoaderTest {
                 output.closeEntry();
             }
             run(List.of("-cp", classes + java.io.File.pathSeparator + jar, "-Djava.library.path=" + missing), null, true);
-            run(List.of("-cp", classes + java.io.File.pathSeparator + jar, "-Dos.name=Plan9", "-Dos.arch=riscv",
-                    "-Djava.library.path=" + missing), null, false);
         } finally {
             Files.deleteIfExists(jar);
         }
