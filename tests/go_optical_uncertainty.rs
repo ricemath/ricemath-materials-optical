@@ -29,7 +29,10 @@ fn every_rust_uncertain_function_has_both_go_forms_beside_the_plain_one() {
         let text = fs::read_to_string(format!("go/{file}")).unwrap();
         assert!(text.contains(&format!("func {name}[T Float]")), "{name}");
         for suffix in ["U(", "Propagate("] {
-            assert!(text.contains(&format!("func {name}{suffix}")), "{name}{suffix}");
+            assert!(
+                text.contains(&format!("func {name}{suffix}")),
+                "{name}{suffix}"
+            );
         }
     }
 }
