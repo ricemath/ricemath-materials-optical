@@ -426,6 +426,11 @@ fn atomic_errors_and_optional_pointers() {
         true,
     );
     assert_eq!(field(&asymmetric.detail), "corr");
+}
+
+#[test]
+fn required_null_pointers_change_nothing() {
+    let (v, u) = ([0.1, 0.8], [0.001, 0.001]);
     // A required null pointer is reported before any write.
     let mut value = [-777.0];
     // SAFETY: only the null checks run; no pointer is dereferenced.
