@@ -16,3 +16,4 @@ The full workspace run found the verification report's closed test-file inventor
 The audit fix is narrowly limited to the new compatibility test file. Focused audit and compatibility tests are rerunning before the final full gate; no scope expansion or source-library changes are needed.
 The focused verification-inventory test and all four compatibility tests pass. Final review added public-module visibility pins so making a module private cannot evade the signature check; new exports remain permitted.
 The full gate has passed workspace tests and is checking no_std/SIMD configurations. The final capture generator, focused Clippy and four compatibility tests are queued or running against the completed implementation.
+The final gate reported a failure; its command output identifies the remaining check to resolve before handoff.
