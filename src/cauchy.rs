@@ -381,8 +381,19 @@ mod tests {
 /// ```
 /// # See also
 /// [`conrady`], [`crate::uncertain::Measured`].
-pub fn conrady_u<T: Float>(lambda: Measured<T>, a: Measured<T>, b: Measured<T>, c: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(conrady_uncertain([lambda.value(), a.value(), b.value(), c.value()], [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()], None, false)?.output)
+pub fn conrady_u<T: Float>(
+    lambda: Measured<T>,
+    a: Measured<T>,
+    b: Measured<T>,
+    c: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(conrady_uncertain(
+        [lambda.value(), a.value(), b.value(), c.value()],
+        [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`conrady`].
 ///
@@ -399,20 +410,46 @@ pub fn conrady_u<T: Float>(lambda: Measured<T>, a: Measured<T>, b: Measured<T>, 
 /// ```
 /// # See also
 /// [`conrady`], [`crate::uncertain::Measured`].
-pub fn conrady_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T,4>, UncertainError> {
+pub fn conrady_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
     conrady_uncertain(values, std_dev, correlation, true)
 }
-fn conrady_uncertain<T: Float>(v: [T; 4], u: [T; 4], r: Option<[[T; 4]; 4]>, full: bool) -> Result<Propagated<T,4>, UncertainError> {
+fn conrady_uncertain<T: Float>(
+    v: [T; 4],
+    u: [T; 4],
+    r: Option<[[T; 4]; 4]>,
+    full: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
     let l = inputs(u, ["lambda", "a", "b", "c"], r)?;
     let value = conrady(v[0], v[1], v[2], v[3])?;
     let x = v.map(Float::to_f64);
-    
-    let warning = limits(x, u.map(Float::to_f64), ["lambda", "a", "b", "c"], [true, false, false, false]);
-    
-    Ok(finish(value, [-x[2]/(x[0]*x[0])-3.5*x[3]/libm::pow(x[0],4.5), 1.0, 1.0/x[0], 1.0/libm::pow(x[0],3.5)], u, &l, warning, full)?)
+
+    let warning = limits(
+        x,
+        u.map(Float::to_f64),
+        ["lambda", "a", "b", "c"],
+        [true, false, false, false],
+    );
+
+    Ok(finish(
+        value,
+        [
+            -x[2] / (x[0] * x[0]) - 3.5 * x[3] / libm::pow(x[0], 4.5),
+            1.0,
+            1.0 / x[0],
+            1.0 / libm::pow(x[0], 3.5),
+        ],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
-use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
 
 /// Propagate independent measured inputs through [`conrady_derivatives`].
 ///
@@ -429,9 +466,23 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, 
 /// ```
 /// # See also
 /// [`conrady_derivatives`], [`crate::uncertain::Measured`].
-pub fn conrady_derivatives_u<T: Float>(lambda: Measured<T>, a: Measured<T>, b: Measured<T>, c: Measured<T>) -> Result<DerivativeFields<Field<T>>, UncertainError> {
-    let result = conrady_derivatives_uncertain([lambda.value(), a.value(), b.value(), c.value()], [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()], None, false)?;
-    Ok(DerivativeFields { n: result.n.map(|p| p.output), dn: result.dn.map(|p| p.output), d2n: result.d2n.map(|p| p.output) })
+pub fn conrady_derivatives_u<T: Float>(
+    lambda: Measured<T>,
+    a: Measured<T>,
+    b: Measured<T>,
+    c: Measured<T>,
+) -> Result<DerivativeFields<Field<T>>, UncertainError> {
+    let result = conrady_derivatives_uncertain(
+        [lambda.value(), a.value(), b.value(), c.value()],
+        [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()],
+        None,
+        false,
+    )?;
+    Ok(DerivativeFields {
+        n: result.n.map(|p| p.output),
+        dn: result.dn.map(|p| p.output),
+        d2n: result.d2n.map(|p| p.output),
+    })
 }
 /// Propagate a covariance matrix and return every partial derivative of [`conrady_derivatives`].
 ///
@@ -448,21 +499,57 @@ pub fn conrady_derivatives_u<T: Float>(lambda: Measured<T>, a: Measured<T>, b: M
 /// ```
 /// # See also
 /// [`conrady_derivatives`], [`crate::uncertain::Measured`].
-pub fn conrady_derivatives_propagate<T: Float>(values: [T;4], std_dev: [T;4], correlation: Option<[[T;4];4]>) -> Result<DerivativeFields<Result<Propagated<T,4>, Unavailable>>, UncertainError> {
-    conrady_derivatives_uncertain(values,std_dev,correlation,true)
+pub fn conrady_derivatives_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<DerivativeFields<Result<Propagated<T, 4>, Unavailable>>, UncertainError> {
+    conrady_derivatives_uncertain(values, std_dev, correlation, true)
 }
-fn conrady_derivatives_uncertain<T: Float>(v: [T;4], u: [T;4], r: Option<[[T;4];4]>, full: bool) -> Result<DerivativeFields<Result<Propagated<T,4>, Unavailable>>, UncertainError> {
-    let l = inputs(u,["lambda", "a", "b", "c"],r)?;
+fn conrady_derivatives_uncertain<T: Float>(
+    v: [T; 4],
+    u: [T; 4],
+    r: Option<[[T; 4]; 4]>,
+    full: bool,
+) -> Result<DerivativeFields<Result<Propagated<T, 4>, Unavailable>>, UncertainError> {
+    let l = inputs(u, ["lambda", "a", "b", "c"], r)?;
     let value = conrady_derivatives(v[0], v[1], v[2], v[3])?;
     let x = v.map(Float::to_f64);
-    let warning = limits(x,u.map(Float::to_f64),["lambda", "a", "b", "c"],[true, false, false, false]);
+    let warning = limits(
+        x,
+        u.map(Float::to_f64),
+        ["lambda", "a", "b", "c"],
+        [true, false, false, false],
+    );
     let wave = x[0];
     let gradients = [
-        [-x[2]/(wave*wave)-3.5*x[3]/libm::pow(wave,4.5),1.0,1.0/wave,1.0/libm::pow(wave,3.5)],
-        [2.0*x[2]/libm::pow(wave,3.0)+15.75*x[3]/libm::pow(wave,5.5),0.0,-1.0/(wave*wave),-3.5/libm::pow(wave,4.5)],
-        [-6.0*x[2]/libm::pow(wave,4.0)-86.625*x[3]/libm::pow(wave,6.5),0.0,2.0/libm::pow(wave,3.0),15.75/libm::pow(wave,5.5)]];
-    let result = DerivativeFields { n: finish(value[0],gradients[0],u,&l,warning,full), dn: finish(value[1],gradients[1],u,&l,warning,full), d2n: finish(value[2],gradients[2],u,&l,warning,full) };
-    if result.n.is_err() && result.dn.is_err() && result.d2n.is_err() { return Err(crate::uncertain::unavailable("all output slopes are unavailable").into()); }
+        [
+            -x[2] / (wave * wave) - 3.5 * x[3] / libm::pow(wave, 4.5),
+            1.0,
+            1.0 / wave,
+            1.0 / libm::pow(wave, 3.5),
+        ],
+        [
+            2.0 * x[2] / libm::pow(wave, 3.0) + 15.75 * x[3] / libm::pow(wave, 5.5),
+            0.0,
+            -1.0 / (wave * wave),
+            -3.5 / libm::pow(wave, 4.5),
+        ],
+        [
+            -6.0 * x[2] / libm::pow(wave, 4.0) - 86.625 * x[3] / libm::pow(wave, 6.5),
+            0.0,
+            2.0 / libm::pow(wave, 3.0),
+            15.75 / libm::pow(wave, 5.5),
+        ],
+    ];
+    let result = DerivativeFields {
+        n: finish(value[0], gradients[0], u, &l, warning, full),
+        dn: finish(value[1], gradients[1], u, &l, warning, full),
+        d2n: finish(value[2], gradients[2], u, &l, warning, full),
+    };
+    if result.n.is_err() && result.dn.is_err() && result.d2n.is_err() {
+        return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
+    }
     Ok(result)
 }
 

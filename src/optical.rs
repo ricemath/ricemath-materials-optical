@@ -423,8 +423,17 @@ pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Err
 /// ```
 /// # See also
 /// [`absorption_coefficient`], [`crate::uncertain::Measured`].
-pub fn absorption_coefficient_u<T: Float>(k: Measured<T>, lambda: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(absorption_coefficient_uncertain([k.value(), lambda.value()], [k.std_dev(), lambda.std_dev()], None, false)?.output)
+pub fn absorption_coefficient_u<T: Float>(
+    k: Measured<T>,
+    lambda: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(absorption_coefficient_uncertain(
+        [k.value(), lambda.value()],
+        [k.std_dev(), lambda.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`absorption_coefficient`].
 ///
@@ -441,17 +450,36 @@ pub fn absorption_coefficient_u<T: Float>(k: Measured<T>, lambda: Measured<T>) -
 /// ```
 /// # See also
 /// [`absorption_coefficient`], [`crate::uncertain::Measured`].
-pub fn absorption_coefficient_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T,2>, UncertainError> {
+pub fn absorption_coefficient_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     absorption_coefficient_uncertain(values, std_dev, correlation, true)
 }
-fn absorption_coefficient_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T; 2]; 2]>, full: bool) -> Result<Propagated<T,2>, UncertainError> {
+fn absorption_coefficient_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let l = inputs(u, ["k", "lambda"], r)?;
     let value = absorption_coefficient(v[0], v[1])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["k", "lambda"], [true, true]);
-    
-    Ok(finish(value, [4.0*core::f64::consts::PI/x[1], -4.0*core::f64::consts::PI*x[0]/(x[1]*x[1])], u, &l, warning, full)?)
+
+    Ok(finish(
+        value,
+        [
+            4.0 * core::f64::consts::PI / x[1],
+            -4.0 * core::f64::consts::PI * x[0] / (x[1] * x[1]),
+        ],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`extinction_coefficient`].
@@ -469,8 +497,17 @@ fn absorption_coefficient_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[
 /// ```
 /// # See also
 /// [`extinction_coefficient`], [`crate::uncertain::Measured`].
-pub fn extinction_coefficient_u<T: Float>(alpha: Measured<T>, lambda: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(extinction_coefficient_uncertain([alpha.value(), lambda.value()], [alpha.std_dev(), lambda.std_dev()], None, false)?.output)
+pub fn extinction_coefficient_u<T: Float>(
+    alpha: Measured<T>,
+    lambda: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(extinction_coefficient_uncertain(
+        [alpha.value(), lambda.value()],
+        [alpha.std_dev(), lambda.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`extinction_coefficient`].
 ///
@@ -487,17 +524,36 @@ pub fn extinction_coefficient_u<T: Float>(alpha: Measured<T>, lambda: Measured<T
 /// ```
 /// # See also
 /// [`extinction_coefficient`], [`crate::uncertain::Measured`].
-pub fn extinction_coefficient_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T,2>, UncertainError> {
+pub fn extinction_coefficient_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     extinction_coefficient_uncertain(values, std_dev, correlation, true)
 }
-fn extinction_coefficient_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T; 2]; 2]>, full: bool) -> Result<Propagated<T,2>, UncertainError> {
+fn extinction_coefficient_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let l = inputs(u, ["alpha", "lambda"], r)?;
     let value = extinction_coefficient(v[0], v[1])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["alpha", "lambda"], [true, true]);
-    
-    Ok(finish(value, [x[1]/(4.0*core::f64::consts::PI), x[0]/(4.0*core::f64::consts::PI)], u, &l, warning, full)?)
+
+    Ok(finish(
+        value,
+        [
+            x[1] / (4.0 * core::f64::consts::PI),
+            x[0] / (4.0 * core::f64::consts::PI),
+        ],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`photon_energy_ev`].
@@ -515,7 +571,9 @@ fn extinction_coefficient_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[
 /// ```
 /// # See also
 /// [`photon_energy_ev`], [`crate::uncertain::Measured`].
-pub fn photon_energy_ev_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn photon_energy_ev_u<T: Float>(
+    lambda_um: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     Ok(photon_energy_ev_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`photon_energy_ev`].
@@ -533,17 +591,26 @@ pub fn photon_energy_ev_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<
 /// ```
 /// # See also
 /// [`photon_energy_ev`], [`crate::uncertain::Measured`].
-pub fn photon_energy_ev_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+pub fn photon_energy_ev_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     photon_energy_ev_uncertain(values, std_dev, correlation, true)
 }
-fn photon_energy_ev_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+fn photon_energy_ev_uncertain<T: Float>(
+    v: [T; 1],
+    u: [T; 1],
+    r: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let l = inputs(u, ["lambda_um"], r)?;
     let value = photon_energy_ev(v[0])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
-    
-    Ok(finish(value, [-HC/x[0]/x[0]], u, &l, warning, full)?)
+
+    Ok(finish(value, [-HC / x[0] / x[0]], u, &l, warning, full)?)
 }
 
 /// Propagate independent measured inputs through [`wavelength_um`].
@@ -579,17 +646,26 @@ pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>,
 /// ```
 /// # See also
 /// [`wavelength_um`], [`crate::uncertain::Measured`].
-pub fn wavelength_um_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+pub fn wavelength_um_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     wavelength_um_uncertain(values, std_dev, correlation, true)
 }
-fn wavelength_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+fn wavelength_um_uncertain<T: Float>(
+    v: [T; 1],
+    u: [T; 1],
+    r: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let l = inputs(u, ["energy_ev"], r)?;
     let value = wavelength_um(v[0])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["energy_ev"], [true]);
-    
-    Ok(finish(value, [-HC/x[0]/x[0]], u, &l, warning, full)?)
+
+    Ok(finish(value, [-HC / x[0] / x[0]], u, &l, warning, full)?)
 }
 
 /// Propagate independent measured inputs through [`wavenumber_per_cm`].
@@ -607,8 +683,13 @@ fn wavelength_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]
 /// ```
 /// # See also
 /// [`wavenumber_per_cm`], [`crate::uncertain::Measured`].
-pub fn wavenumber_per_cm_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(wavenumber_per_cm_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
+pub fn wavenumber_per_cm_u<T: Float>(
+    lambda_um: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(
+        wavenumber_per_cm_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?
+            .output,
+    )
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavenumber_per_cm`].
 ///
@@ -625,17 +706,33 @@ pub fn wavenumber_per_cm_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain
 /// ```
 /// # See also
 /// [`wavenumber_per_cm`], [`crate::uncertain::Measured`].
-pub fn wavenumber_per_cm_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+pub fn wavenumber_per_cm_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     wavenumber_per_cm_uncertain(values, std_dev, correlation, true)
 }
-fn wavenumber_per_cm_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+fn wavenumber_per_cm_uncertain<T: Float>(
+    v: [T; 1],
+    u: [T; 1],
+    r: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let l = inputs(u, ["lambda_um"], r)?;
     let value = wavenumber_per_cm(v[0])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
-    
-    Ok(finish(value, [-10_000.0/x[0]/x[0]], u, &l, warning, full)?)
+
+    Ok(finish(
+        value,
+        [-10_000.0 / x[0] / x[0]],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`wavelength_from_wavenumber_um`].
@@ -653,8 +750,16 @@ fn wavenumber_per_cm_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]
 /// ```
 /// # See also
 /// [`wavelength_from_wavenumber_um`], [`crate::uncertain::Measured`].
-pub fn wavelength_from_wavenumber_um_u<T: Float>(wavenumber_per_cm: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(wavelength_from_wavenumber_um_uncertain([wavenumber_per_cm.value()], [wavenumber_per_cm.std_dev()], None, false)?.output)
+pub fn wavelength_from_wavenumber_um_u<T: Float>(
+    wavenumber_per_cm: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(wavelength_from_wavenumber_um_uncertain(
+        [wavenumber_per_cm.value()],
+        [wavenumber_per_cm.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavelength_from_wavenumber_um`].
 ///
@@ -671,17 +776,33 @@ pub fn wavelength_from_wavenumber_um_u<T: Float>(wavenumber_per_cm: Measured<T>)
 /// ```
 /// # See also
 /// [`wavelength_from_wavenumber_um`], [`crate::uncertain::Measured`].
-pub fn wavelength_from_wavenumber_um_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+pub fn wavelength_from_wavenumber_um_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     wavelength_from_wavenumber_um_uncertain(values, std_dev, correlation, true)
 }
-fn wavelength_from_wavenumber_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+fn wavelength_from_wavenumber_um_uncertain<T: Float>(
+    v: [T; 1],
+    u: [T; 1],
+    r: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let l = inputs(u, ["wavenumber_per_cm"], r)?;
     let value = wavelength_from_wavenumber_um(v[0])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["wavenumber_per_cm"], [true]);
-    
-    Ok(finish(value, [-10_000.0/x[0]/x[0]], u, &l, warning, full)?)
+
+    Ok(finish(
+        value,
+        [-10_000.0 / x[0] / x[0]],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`frequency_thz`].
@@ -717,17 +838,33 @@ pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>,
 /// ```
 /// # See also
 /// [`frequency_thz`], [`crate::uncertain::Measured`].
-pub fn frequency_thz_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+pub fn frequency_thz_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     frequency_thz_uncertain(values, std_dev, correlation, true)
 }
-fn frequency_thz_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+fn frequency_thz_uncertain<T: Float>(
+    v: [T; 1],
+    u: [T; 1],
+    r: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let l = inputs(u, ["lambda_um"], r)?;
     let value = frequency_thz(v[0])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
-    
-    Ok(finish(value, [-C_UM_THZ/x[0]/x[0]], u, &l, warning, full)?)
+
+    Ok(finish(
+        value,
+        [-C_UM_THZ / x[0] / x[0]],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`wavelength_from_frequency_um`].
@@ -745,8 +882,16 @@ fn frequency_thz_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]
 /// ```
 /// # See also
 /// [`wavelength_from_frequency_um`], [`crate::uncertain::Measured`].
-pub fn wavelength_from_frequency_um_u<T: Float>(frequency_thz: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(wavelength_from_frequency_um_uncertain([frequency_thz.value()], [frequency_thz.std_dev()], None, false)?.output)
+pub fn wavelength_from_frequency_um_u<T: Float>(
+    frequency_thz: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(wavelength_from_frequency_um_uncertain(
+        [frequency_thz.value()],
+        [frequency_thz.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavelength_from_frequency_um`].
 ///
@@ -763,20 +908,36 @@ pub fn wavelength_from_frequency_um_u<T: Float>(frequency_thz: Measured<T>) -> R
 /// ```
 /// # See also
 /// [`wavelength_from_frequency_um`], [`crate::uncertain::Measured`].
-pub fn wavelength_from_frequency_um_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T,1>, UncertainError> {
+pub fn wavelength_from_frequency_um_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     wavelength_from_frequency_um_uncertain(values, std_dev, correlation, true)
 }
-fn wavelength_from_frequency_um_uncertain<T: Float>(v: [T; 1], u: [T; 1], r: Option<[[T; 1]; 1]>, full: bool) -> Result<Propagated<T,1>, UncertainError> {
+fn wavelength_from_frequency_um_uncertain<T: Float>(
+    v: [T; 1],
+    u: [T; 1],
+    r: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let l = inputs(u, ["frequency_thz"], r)?;
     let value = wavelength_from_frequency_um(v[0])?;
     let x = v.map(Float::to_f64);
-    
+
     let warning = limits(x, u.map(Float::to_f64), ["frequency_thz"], [true]);
-    
-    Ok(finish(value, [-C_UM_THZ/x[0]/x[0]], u, &l, warning, full)?)
+
+    Ok(finish(
+        value,
+        [-C_UM_THZ / x[0] / x[0]],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
-use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
 
 /// Propagate independent measured inputs through [`permittivity_from_nk`].
 ///
@@ -793,9 +954,20 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, 
 /// ```
 /// # See also
 /// [`permittivity_from_nk`], [`crate::uncertain::Measured`].
-pub fn permittivity_from_nk_u<T: Float>(n: Measured<T>, k: Measured<T>) -> Result<ComplexFields<Field<T>>, UncertainError> {
-    let result = permittivity_from_nk_uncertain([n.value(), k.value()], [n.std_dev(), k.std_dev()], None, false)?;
-    Ok(ComplexFields { re: result.re.map(|p| p.output), im: result.im.map(|p| p.output) })
+pub fn permittivity_from_nk_u<T: Float>(
+    n: Measured<T>,
+    k: Measured<T>,
+) -> Result<ComplexFields<Field<T>>, UncertainError> {
+    let result = permittivity_from_nk_uncertain(
+        [n.value(), k.value()],
+        [n.std_dev(), k.std_dev()],
+        None,
+        false,
+    )?;
+    Ok(ComplexFields {
+        re: result.re.map(|p| p.output),
+        im: result.im.map(|p| p.output),
+    })
 }
 /// Propagate a covariance matrix and return every partial derivative of [`permittivity_from_nk`].
 ///
@@ -812,17 +984,31 @@ pub fn permittivity_from_nk_u<T: Float>(n: Measured<T>, k: Measured<T>) -> Resul
 /// ```
 /// # See also
 /// [`permittivity_from_nk`], [`crate::uncertain::Measured`].
-pub fn permittivity_from_nk_propagate<T: Float>(values: [T;2], std_dev: [T;2], correlation: Option<[[T;2];2]>) -> Result<ComplexFields<Result<Propagated<T,2>, Unavailable>>, UncertainError> {
-    permittivity_from_nk_uncertain(values,std_dev,correlation,true)
+pub fn permittivity_from_nk_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError> {
+    permittivity_from_nk_uncertain(values, std_dev, correlation, true)
 }
-fn permittivity_from_nk_uncertain<T: Float>(v: [T;2], u: [T;2], r: Option<[[T;2];2]>, full: bool) -> Result<ComplexFields<Result<Propagated<T,2>, Unavailable>>, UncertainError> {
-    let l = inputs(u,["n", "k"],r)?;
+fn permittivity_from_nk_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError> {
+    let l = inputs(u, ["n", "k"], r)?;
     let value = permittivity_from_nk(v[0], v[1])?;
     let x = v.map(Float::to_f64);
-    let warning = limits(x,u.map(Float::to_f64),["n", "k"],[true, true]);
-    let gradients = [[2.0*x[0], -2.0*x[1]], [2.0*x[1], 2.0*x[0]]];
-    let result = ComplexFields { re: finish(value.re,gradients[0],u,&l,warning,full), im: finish(value.im,gradients[1],u,&l,warning,full) };
-    if result.re.is_err() && result.im.is_err() { return Err(crate::uncertain::unavailable("all output slopes are unavailable").into()); }
+    let warning = limits(x, u.map(Float::to_f64), ["n", "k"], [true, true]);
+    let gradients = [[2.0 * x[0], -2.0 * x[1]], [2.0 * x[1], 2.0 * x[0]]];
+    let result = ComplexFields {
+        re: finish(value.re, gradients[0], u, &l, warning, full),
+        im: finish(value.im, gradients[1], u, &l, warning, full),
+    };
+    if result.re.is_err() && result.im.is_err() {
+        return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
+    }
     Ok(result)
 }
 

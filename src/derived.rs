@@ -245,8 +245,18 @@ pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`group_index`], [`crate::uncertain::Measured`].
-pub fn group_index_u<T: Float>(lambda: Measured<T>, n: Measured<T>, dn_dlambda: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(group_index_uncertain([lambda.value(), n.value(), dn_dlambda.value()], [lambda.std_dev(), n.std_dev(), dn_dlambda.std_dev()], None, false)?.output)
+pub fn group_index_u<T: Float>(
+    lambda: Measured<T>,
+    n: Measured<T>,
+    dn_dlambda: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(group_index_uncertain(
+        [lambda.value(), n.value(), dn_dlambda.value()],
+        [lambda.std_dev(), n.std_dev(), dn_dlambda.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`group_index`].
 ///
@@ -263,16 +273,30 @@ pub fn group_index_u<T: Float>(lambda: Measured<T>, n: Measured<T>, dn_dlambda: 
 /// ```
 /// # See also
 /// [`group_index`], [`crate::uncertain::Measured`].
-pub fn group_index_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T,3>, UncertainError> {
+pub fn group_index_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
     group_index_uncertain(values, std_dev, correlation, true)
 }
-fn group_index_uncertain<T: Float>(v: [T; 3], u: [T; 3], r: Option<[[T; 3]; 3]>, full: bool) -> Result<Propagated<T,3>, UncertainError> {
+fn group_index_uncertain<T: Float>(
+    v: [T; 3],
+    u: [T; 3],
+    r: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
     let l = inputs(u, ["lambda", "n", "dn_dlambda"], r)?;
     let value = group_index(v[0], v[1], v[2])?;
     let x = v.map(Float::to_f64);
-    
-    let warning = limits(x, u.map(Float::to_f64), ["lambda", "n", "dn_dlambda"], [true, true, false]);
-    
+
+    let warning = limits(
+        x,
+        u.map(Float::to_f64),
+        ["lambda", "n", "dn_dlambda"],
+        [true, true, false],
+    );
+
     Ok(finish(value, [-x[2], 1.0, -x[0]], u, &l, warning, full)?)
 }
 
@@ -291,8 +315,17 @@ fn group_index_uncertain<T: Float>(v: [T; 3], u: [T; 3], r: Option<[[T; 3]; 3]>,
 /// ```
 /// # See also
 /// [`group_velocity_dispersion`], [`crate::uncertain::Measured`].
-pub fn group_velocity_dispersion_u<T: Float>(lambda: Measured<T>, d2n_dlambda2: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(group_velocity_dispersion_uncertain([lambda.value(), d2n_dlambda2.value()], [lambda.std_dev(), d2n_dlambda2.std_dev()], None, false)?.output)
+pub fn group_velocity_dispersion_u<T: Float>(
+    lambda: Measured<T>,
+    d2n_dlambda2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(group_velocity_dispersion_uncertain(
+        [lambda.value(), d2n_dlambda2.value()],
+        [lambda.std_dev(), d2n_dlambda2.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`group_velocity_dispersion`].
 ///
@@ -309,17 +342,38 @@ pub fn group_velocity_dispersion_u<T: Float>(lambda: Measured<T>, d2n_dlambda2: 
 /// ```
 /// # See also
 /// [`group_velocity_dispersion`], [`crate::uncertain::Measured`].
-pub fn group_velocity_dispersion_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T,2>, UncertainError> {
+pub fn group_velocity_dispersion_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     group_velocity_dispersion_uncertain(values, std_dev, correlation, true)
 }
-fn group_velocity_dispersion_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T; 2]; 2]>, full: bool) -> Result<Propagated<T,2>, UncertainError> {
+fn group_velocity_dispersion_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let l = inputs(u, ["lambda", "d2n_dlambda2"], r)?;
     let value = group_velocity_dispersion(v[0], v[1])?;
     let x = v.map(Float::to_f64);
-    
-    let warning = limits(x, u.map(Float::to_f64), ["lambda", "d2n_dlambda2"], [true, false]);
-    
-    Ok(finish(value, [3.0*x[0]*x[0]*x[1]*K_GVD, x[0]*x[0]*x[0]*K_GVD], u, &l, warning, full)?)
+
+    let warning = limits(
+        x,
+        u.map(Float::to_f64),
+        ["lambda", "d2n_dlambda2"],
+        [true, false],
+    );
+
+    Ok(finish(
+        value,
+        [3.0 * x[0] * x[0] * x[1] * K_GVD, x[0] * x[0] * x[0] * K_GVD],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`dispersion_parameter`].
@@ -337,8 +391,17 @@ fn group_velocity_dispersion_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option
 /// ```
 /// # See also
 /// [`dispersion_parameter`], [`crate::uncertain::Measured`].
-pub fn dispersion_parameter_u<T: Float>(lambda: Measured<T>, d2n_dlambda2: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(dispersion_parameter_uncertain([lambda.value(), d2n_dlambda2.value()], [lambda.std_dev(), d2n_dlambda2.std_dev()], None, false)?.output)
+pub fn dispersion_parameter_u<T: Float>(
+    lambda: Measured<T>,
+    d2n_dlambda2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(dispersion_parameter_uncertain(
+        [lambda.value(), d2n_dlambda2.value()],
+        [lambda.std_dev(), d2n_dlambda2.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`dispersion_parameter`].
 ///
@@ -355,17 +418,38 @@ pub fn dispersion_parameter_u<T: Float>(lambda: Measured<T>, d2n_dlambda2: Measu
 /// ```
 /// # See also
 /// [`dispersion_parameter`], [`crate::uncertain::Measured`].
-pub fn dispersion_parameter_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T,2>, UncertainError> {
+pub fn dispersion_parameter_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     dispersion_parameter_uncertain(values, std_dev, correlation, true)
 }
-fn dispersion_parameter_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T; 2]; 2]>, full: bool) -> Result<Propagated<T,2>, UncertainError> {
+fn dispersion_parameter_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let l = inputs(u, ["lambda", "d2n_dlambda2"], r)?;
     let value = dispersion_parameter(v[0], v[1])?;
     let x = v.map(Float::to_f64);
-    
-    let warning = limits(x, u.map(Float::to_f64), ["lambda", "d2n_dlambda2"], [true, false]);
-    
-    Ok(finish(value, [-x[1]*K_D, -x[0]*K_D], u, &l, warning, full)?)
+
+    let warning = limits(
+        x,
+        u.map(Float::to_f64),
+        ["lambda", "d2n_dlambda2"],
+        [true, false],
+    );
+
+    Ok(finish(
+        value,
+        [-x[1] * K_D, -x[0] * K_D],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`abbe_number`].
@@ -383,8 +467,18 @@ fn dispersion_parameter_uncertain<T: Float>(v: [T; 2], u: [T; 2], r: Option<[[T;
 /// ```
 /// # See also
 /// [`abbe_number`], [`crate::uncertain::Measured`].
-pub fn abbe_number_u<T: Float>(n_d: Measured<T>, n_f: Measured<T>, n_c: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(abbe_number_uncertain([n_d.value(), n_f.value(), n_c.value()], [n_d.std_dev(), n_f.std_dev(), n_c.std_dev()], None, false)?.output)
+pub fn abbe_number_u<T: Float>(
+    n_d: Measured<T>,
+    n_f: Measured<T>,
+    n_c: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(abbe_number_uncertain(
+        [n_d.value(), n_f.value(), n_c.value()],
+        [n_d.std_dev(), n_f.std_dev(), n_c.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`abbe_number`].
 ///
@@ -401,21 +495,53 @@ pub fn abbe_number_u<T: Float>(n_d: Measured<T>, n_f: Measured<T>, n_c: Measured
 /// ```
 /// # See also
 /// [`abbe_number`], [`crate::uncertain::Measured`].
-pub fn abbe_number_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T,3>, UncertainError> {
+pub fn abbe_number_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
     abbe_number_uncertain(values, std_dev, correlation, true)
 }
-fn abbe_number_uncertain<T: Float>(v: [T; 3], u: [T; 3], r: Option<[[T; 3]; 3]>, full: bool) -> Result<Propagated<T,3>, UncertainError> {
+fn abbe_number_uncertain<T: Float>(
+    v: [T; 3],
+    u: [T; 3],
+    r: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
     let l = inputs(u, ["n_d", "n_f", "n_c"], r)?;
     let value = abbe_number(v[0], v[1], v[2])?;
     let x = v.map(Float::to_f64);
-    let d = x[1]-x[2];
-    let mut warning = limits(x, u.map(Float::to_f64), ["n_d", "n_f", "n_c"], [true, true, true]);
-    
-    let spread = finish(0.0_f64, [0.0,1.0,-1.0], u.map(Float::to_f64), &l, None, true)?.output.std_dev;
-    if spread > 0.0 && d.abs() <= 2.0*spread { warning = near("n_f - n_c"); }
+    let d = x[1] - x[2];
+    let mut warning = limits(
+        x,
+        u.map(Float::to_f64),
+        ["n_d", "n_f", "n_c"],
+        [true, true, true],
+    );
 
-    Ok(finish(value, [1.0/d, -(x[0]-1.0)/(d*d), (x[0]-1.0)/(d*d)], u, &l, warning, full)?)
+    let spread = finish(
+        0.0_f64,
+        [0.0, 1.0, -1.0],
+        u.map(Float::to_f64),
+        &l,
+        None,
+        true,
+    )?
+    .output
+    .std_dev;
+    if spread > 0.0 && d.abs() <= 2.0 * spread {
+        warning = Some(near("n_f - n_c"));
+    }
+
+    Ok(finish(
+        value,
+        [1.0 / d, -(x[0] - 1.0) / (d * d), (x[0] - 1.0) / (d * d)],
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
-use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
 use crate::uncertain::near;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
