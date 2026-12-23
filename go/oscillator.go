@@ -1,6 +1,9 @@
 package materialsoptical
 
-import "errors"
+import (
+	"errors"
+	"math"
+)
 
 func denominator[T Float](omega, w, damping T) (Complex[T], error) {
 	diff := T(w - omega)
@@ -184,4 +187,135 @@ func taucLogs[T Float](e, g, den, qp, qm T) T {
 	gd := T(g / T(two*den))
 	second := T(gd * T(ln(qp)+ln(qm)))
 	return T(first - second)
+}
+
+// taucGradient differentiates the Tauc-Lorentz real and imaginary parts forward.
+func taucGradient(x []float64) (re, im jet) {
+	in := make([]jet, 6)
+	for i := range in {
+		in[i] = jetVar(x[i], 6, i)
+	}
+	k := func(v float64) jet { return jetVar(v, 6, -1) }
+	energy, eps, a, e0, c, eg := in[0], in[1], in[2], in[3], in[4], in[5]
+	e, g, width := energy.op('/', e0), eg.op('/', e0), c.op('/', e0)
+	strength := a.op('/', e0).op('*', width)
+	delta := e0.op('-', energy).op('/', e0).op('*', e0.op('+', energy).op('/', e0))
+	den := delta.op('*', delta).op('+', width.op('*', width).op('*', e).op('*', e))
+	alpha := k(2).op('-', width).op('*', k(2).op('+', width)).fn('s')
+	h := width.op('*', width).op('-', k(2))
+	qp := g.op('*', g).op('+', alpha.op('*', g)).op('+', k(1))
+	gm := g.op('-', k(1))
+	qm := gm.op('*', gm).op('+', width.op('*', width).op('/', k(2).op('+', alpha)).op('*', g))
+	two := k(2).op('*', g)
+	angle := k(2).op('/', width).op('*', width.op('a', two.op('+', alpha)).op('+', width.op('a', two.op('-', alpha))))
+	logRatio := qp.fn('l').op('-', qm.fn('l'))
+	i0 := angle.op('-', logRatio.op('/', alpha)).op('/', k(4))
+	i2 := angle.op('+', logRatio.op('/', alpha)).op('/', k(4))
+	aw := alpha.op('*', width)
+	i1 := aw.op('a', two.op('*', g).op('+', h)).op('/', aw)
+	u := k(2).fn('n').op('*', g).op('/', den)
+	v := e.op('*', e).op('+', g.op('*', g)).op('/', den)
+	minus, plus := e.op('-', g), e.op('+', g)
+	edge := k(0)
+	if math.Abs(minus.v) > 0 {
+		abs := minus
+		if !(minus.v > 0) {
+			abs = minus.fn('n')
+		}
+		edge = minus.op('*', minus).op('*', abs.fn('l'))
+	}
+	logs := plus.op('*', plus).op('*', plus.fn('l')).op('-', edge).op('/', k(2).op('*', e).op('*', den)).
+		op('-', g.op('/', k(2).op('*', den)).op('*', qp.fn('l').op('+', qm.fn('l'))))
+	eh := e.op('*', e).op('+', h.op('*', k(0.5)))
+	integral := logs.op('-', v.op('*', i2)).op('-', u.op('*', eh).op('*', i1)).
+		op('+', k(1).op('-', v.op('*', e.op('*', e).op('+', h))).op('*', i0))
+	re = eps.op('+', k(2/math.Pi).op('*', strength).op('*', integral))
+	im = k(0)
+	if energy.v > eg.v {
+		d := energy.op('-', eg).op('/', e0)
+		im = strength.op('*', d).op('*', d).op('/', den.op('*', e))
+	}
+	return re, im
+}
+
+var (
+	drudeSpec = &uspec{
+		names: []string{"omega", "eps_inf", "omega_p", "gamma"}, bounded: []bool{true, false, true, true},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := Drude(x[0], x[1], x[2], x[3])
+			return []float64{v.Re, v.Im}, e
+		},
+		grad: func(x []float64) [][]float64 {
+			w, eps, p, gamma := jetVar(x[0], 4, 0), jetVar(x[1], 4, 1), jetVar(x[2], 4, 2), jetVar(x[3], 4, 3)
+			den := w.op('*', w).op('+', gamma.op('*', gamma))
+			re := eps.op('-', p.op('*', p).op('/', den))
+			im := p.op('*', p).op('*', gamma).op('/', w.op('*', den))
+			return [][]float64{re.g, im.g}
+		},
+		// omega = gamma is the Smith seam.
+		seam: func(x, _ []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
+			if s, err := sd([]float64{1, 0, 0, -1}); w == nil && err == nil && s > 0 && math.Abs(x[0]-x[3]) <= 2*s {
+				return near("omega - gamma")
+			}
+			return w
+		},
+	}
+	taucLorentzSpec = &uspec{
+		names: []string{"energy", "eps_inf", "a", "e0", "c", "eg"}, bounded: []bool{true, false, true, true, true, true},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := TaucLorentz(x[0], x[1], x[2], x[3], x[4], x[5])
+			return []float64{v.Re, v.Im}, e
+		},
+		grad: func(x []float64) [][]float64 {
+			re, im := taucGradient(x)
+			return [][]float64{re.g, im.g}
+		},
+		// energy = eg is the band-edge seam; c = 2 e0 ends the domain.
+		seam: func(x, _ []float64, w *Warning, sd func([]float64) (float64, error)) *Warning {
+			if s, err := sd([]float64{1, 0, 0, 0, 0, -1}); w == nil && err == nil && s > 0 && math.Abs(x[0]-x[5]) <= 2*s {
+				w = near("energy - eg")
+			}
+			if s, err := sd([]float64{0, 0, 0, -2, 1, 0}); w == nil && err == nil && s > 0 && 2*x[3]-x[4] <= 2*s {
+				w = near("c - 2 e0")
+			}
+			return w
+		},
+	}
+)
+
+// DrudeU propagates measured omega, epsInf, omegaP and gamma into the real and imaginary parts.
+// It warns when omega-gamma is within two standard deviations of the seam.
+func DrudeU(omega, epsInf, omegaP, gamma Measured) (ComplexU, error) {
+	f, err := drudeSpec.measured(omega, epsInf, omegaP, gamma)
+	if err != nil {
+		return ComplexU{}, err
+	}
+	return ComplexU{f[0].Field(), f[1].Field()}, nil
+}
+
+// DrudePropagate propagates values [omega, eps_inf, omega_p, gamma] with an optional correlation matrix.
+func DrudePropagate(values, stdDev []float64, correlation [][]float64) (ComplexPropagated, error) {
+	f, err := drudeSpec.run(values, stdDev, correlation, true)
+	if err != nil {
+		return ComplexPropagated{}, err
+	}
+	return ComplexPropagated{f[0], f[1]}, nil
+}
+
+// TaucLorentzU propagates measured energy, epsInf, a, e0, c and eg into the real and imaginary parts.
+func TaucLorentzU(energy, epsInf, a, e0, c, eg Measured) (ComplexU, error) {
+	f, err := taucLorentzSpec.measured(energy, epsInf, a, e0, c, eg)
+	if err != nil {
+		return ComplexU{}, err
+	}
+	return ComplexU{f[0].Field(), f[1].Field()}, nil
+}
+
+// TaucLorentzPropagate propagates values [energy, eps_inf, a, e0, c, eg] with an optional correlation matrix.
+func TaucLorentzPropagate(values, stdDev []float64, correlation [][]float64) (ComplexPropagated, error) {
+	f, err := taucLorentzSpec.run(values, stdDev, correlation, true)
+	if err != nil {
+		return ComplexPropagated{}, err
+	}
+	return ComplexPropagated{f[0], f[1]}, nil
 }

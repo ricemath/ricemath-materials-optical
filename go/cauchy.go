@@ -1,5 +1,7 @@
 package materialsoptical
 
+import "math"
+
 func positiveIndex[T Float](n T) (T, error) {
 	if e := finite(n); e != nil {
 		return 0, e
@@ -122,4 +124,68 @@ func HerzbergerDerivatives[T Float](lambda T, c [6]T) ([3]T, error) {
 	d2n := T(T(c[1]*lpp)+T(2*c[2]*(T(lp*lp)+T(l*lpp)))) + T(2*c[3])
 	d2n = T(d2n+T(12*c[4]*l2)) + T(30*c[5]*l2*l2)
 	return derivativeResult(n, dn, d2n)
+}
+
+// coefficientPower returns c/x^p, and 0 for a zero coefficient.
+func coefficientPower(c, x, p float64) float64 {
+	if math.Abs(c) <= 0 {
+		return 0
+	}
+	return c / math.Pow(x, p)
+}
+
+var (
+	conradySpec = &uspec{
+		names: []string{"lambda", "a", "b", "c"}, bounded: []bool{true, false, false, false},
+		plain: func(x []float64) ([]float64, error) { v, e := Conrady(x[0], x[1], x[2], x[3]); return []float64{v}, e },
+		grad: func(x []float64) [][]float64 {
+			return [][]float64{{coefficientPower(-x[2], x[0], 2) + coefficientPower(-3.5*x[3], x[0], 4.5), 1, 1 / x[0], 1 / math.Pow(x[0], 3.5)}}
+		},
+	}
+	conradyDerivativesSpec = &uspec{
+		names: []string{"lambda", "a", "b", "c"}, bounded: []bool{true, false, false, false},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := ConradyDerivatives(x[0], x[1], x[2], x[3])
+			return v[:], e
+		},
+		grad: func(x []float64) [][]float64 {
+			w := x[0]
+			return [][]float64{
+				{coefficientPower(-x[2], w, 2) + coefficientPower(-3.5*x[3], w, 4.5), 1, 1 / w, 1 / math.Pow(w, 3.5)},
+				{coefficientPower(2*x[2], w, 3) + coefficientPower(15.75*x[3], w, 5.5), 0, -1 / (w * w), -3.5 / math.Pow(w, 4.5)},
+				{coefficientPower(-6*x[2], w, 4) + coefficientPower(-86.625*x[3], w, 6.5), 0, 2 / (w * w * w), 15.75 / math.Pow(w, 5.5)},
+			}
+		},
+	}
+)
+
+// ConradyU propagates measured lambda, a, b and c.
+func ConradyU(lambda, a, b, c Measured) (Uncertain, error) {
+	f, err := conradySpec.measured(lambda, a, b, c)
+	return first(f).Output, err
+}
+
+// ConradyPropagate propagates values [lambda, a, b, c] with an optional correlation matrix.
+func ConradyPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := conradySpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// ConradyDerivativesU propagates measured lambda, a, b and c into n, n prime and n double prime.
+// An output without a finite slope has an Err; the call fails when none remains.
+func ConradyDerivativesU(lambda, a, b, c Measured) (DerivativeU, error) {
+	f, err := conradyDerivativesSpec.measured(lambda, a, b, c)
+	if err != nil {
+		return DerivativeU{}, err
+	}
+	return DerivativeU{f[0].Field(), f[1].Field(), f[2].Field()}, nil
+}
+
+// ConradyDerivativesPropagate propagates values [lambda, a, b, c] with an optional correlation matrix.
+func ConradyDerivativesPropagate(values, stdDev []float64, correlation [][]float64) (DerivativePropagated, error) {
+	f, err := conradyDerivativesSpec.run(values, stdDev, correlation, true)
+	if err != nil {
+		return DerivativePropagated{}, err
+	}
+	return DerivativePropagated{f[0], f[1], f[2]}, nil
 }
