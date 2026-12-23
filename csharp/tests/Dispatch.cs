@@ -62,29 +62,29 @@ internal static partial class Dispatch
         switch (name)
         {
             case "evaluate":
-            {
-                byte formula = (byte)v[0];
-                if (single)
                 {
-                    var c = new float[v.Length - 2];
-                    for (int k = 0; k < c.Length; k++)
+                    byte formula = (byte)v[0];
+                    if (single)
                     {
-                        c[k] = (float)v[k + 2];
+                        var c = new float[v.Length - 2];
+                        for (int k = 0; k < c.Length; k++)
+                        {
+                            c[k] = (float)v[k + 2];
+                        }
+
+                        return new double[] { Optical.Evaluate(formula, c, (float)v[1]) };
                     }
 
-                    return new double[] { Optical.Evaluate(formula, c, (float)v[1]) };
+                    return new double[] { Optical.Evaluate(formula, v.AsSpan(2), v[1]) };
                 }
 
-                return new double[] { Optical.Evaluate(formula, v.AsSpan(2), v[1]) };
-            }
-
             case "refractive_index":
-            {
-                var m = Optical.Material((ulong)v[0]) ?? throw new InvalidOperationException("no material");
-                return single
-                    ? new double[] { Optical.RefractiveIndex(m, (float)v[1]) }
-                    : new double[] { Optical.RefractiveIndex(m, v[1]) };
-            }
+                {
+                    var m = Optical.Material((ulong)v[0]) ?? throw new InvalidOperationException("no material");
+                    return single
+                        ? new double[] { Optical.RefractiveIndex(m, (float)v[1]) }
+                        : new double[] { Optical.RefractiveIndex(m, v[1]) };
+                }
 
             default:
                 throw new InvalidOperationException("unknown function " + name);

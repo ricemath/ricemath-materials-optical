@@ -207,41 +207,41 @@ internal static class Replay
                 switch (f[0])
                 {
                     case "parse_formula":
-                    {
-                        var e = Optical.ParseFormula(Unescape(f[1]));
-                        actual = $"{e.Formula}|{e.Count}|{Hex(new[] { e.MinWavelengthUm, e.MaxWavelengthUm })}|{Hex(e.Coefficients)}|{e.References}";
-                        break;
-                    }
-
-                    case "parse_tabulated":
-                    {
-                        int split = f[1].IndexOf(',', StringComparison.Ordinal);
-                        var rows = Optical.ParseTabulated(Unescape(f[1][(split + 1)..]), int.Parse(f[1][..split], CultureInfo.InvariantCulture));
-                        actual = $"{rows.Length}|{Hex(rows.SelectMany(r => new[] { r.Lambda, r.N, r.K }))}";
-                        break;
-                    }
-
-                    case "material":
-                    {
-                        var m = Optical.Material(ulong.Parse(f[1], CultureInfo.InvariantCulture));
-                        actual = m is null ? "none" : Show(m);
-                        break;
-                    }
-
-                    case "find":
-                    {
-                        var m = Optical.Find(Unescape(f[1]));
-                        actual = "none";
-                        for (ulong i = 0; m is not null && i < 13; i++)
                         {
-                            if (Optical.Material(i)!.Name == m.Name)
-                            {
-                                actual = i.ToString(CultureInfo.InvariantCulture);
-                            }
+                            var e = Optical.ParseFormula(Unescape(f[1]));
+                            actual = $"{e.Formula}|{e.Count}|{Hex(new[] { e.MinWavelengthUm, e.MaxWavelengthUm })}|{Hex(e.Coefficients)}|{e.References}";
+                            break;
                         }
 
-                        break;
-                    }
+                    case "parse_tabulated":
+                        {
+                            int split = f[1].IndexOf(',', StringComparison.Ordinal);
+                            var rows = Optical.ParseTabulated(Unescape(f[1][(split + 1)..]), int.Parse(f[1][..split], CultureInfo.InvariantCulture));
+                            actual = $"{rows.Length}|{Hex(rows.SelectMany(r => new[] { r.Lambda, r.N, r.K }))}";
+                            break;
+                        }
+
+                    case "material":
+                        {
+                            var m = Optical.Material(ulong.Parse(f[1], CultureInfo.InvariantCulture));
+                            actual = m is null ? "none" : Show(m);
+                            break;
+                        }
+
+                    case "find":
+                        {
+                            var m = Optical.Find(Unescape(f[1]));
+                            actual = "none";
+                            for (ulong i = 0; m is not null && i < 13; i++)
+                            {
+                                if (Optical.Material(i)!.Name == m.Name)
+                                {
+                                    actual = i.ToString(CultureInfo.InvariantCulture);
+                                }
+                            }
+
+                            break;
+                        }
 
                     default:
                         throw new InvalidOperationException(f[0]);
