@@ -742,6 +742,66 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Use it to see which code runs [absorption_coefficient_batch](#absorption_coefficient_batch) and [photon_energy_ev_batch](#photon_energy_ev_batch).
 
+
+## Numbers with uncertainty
+
+Use the plain function when you only need a number. To include a standard
+uncertainty, replace each real argument with `Measured::new(value, std_dev)`.
+The arguments stay in the same order and retain their units. Exact arguments use
+`Measured::exact(value)`. For example:
+
+```rust
+use ricemath_materials_optical::{optical, uncertain::Measured};
+let plain = optical::photon_energy_ev(0.55_f64)?;
+let measured = optical::photon_energy_ev_u(Measured::new(0.55_f64, 0.001)?)?;
+assert_eq!(plain.to_bits(), measured.value.to_bits());
+# Ok::<(), Box<dyn core::error::Error>>(())
+```
+
+Each `_propagate` form accepts fixed arrays of values and standard deviations,
+then an optional correlation matrix. It returns all partial derivatives in that
+same argument order, including exact inputs. The matrix must be finite,
+symmetric and positive semidefinite, with diagonal entries 1. `None` means
+independent inputs. Standard deviations and gradients calculate in f64 and f32
+rounds once; nominal results retain every bit of the corresponding plain call.
+
+`near_limit` names the first affected input when its two-standard-deviation
+interval reaches a positive/nonnegative limit, leaves a material range, or
+crosses a formula seam. Read the warning in the result or its Display text.
+Nominal domain errors retain the plain error and its text. A complex result has
+independent `re` and `im` fields; Conrady derivatives have `n`, `dn`, `d2n` fields.
+Each field is either a result or `Unavailable` with a reason. A single-output
+call, or a call with no available fields, returns an error. A nonfinite slope
+is unavailable when its input is uncertain; `_propagate` requires every slope
+to be finite, even for exact inputs. All-exact `_u` inputs give zero uncertainty.
+
+These functions have no finite jumps on their accepted domains. Smooth formula
+seams have zero limiting step and identical full gradients, so their corner
+estimate needs no step inflation. Rejected domain boundaries have no invented
+outside value. Uncertainties are first-order estimates; near a zero gradient,
+nonlinear variation may need direct sampling.
+
+| Plain function (module) | Measured form | Full gradient form | Limits and seams |
+|---|---|---|---|
+| `cauchy::conrady` | `conrady_u` | `conrady_propagate` | Positive wavelength; Conrady n must stay positive; zero coefficients have their full analytic slopes. |
+| `cauchy::conrady_derivatives` | `conrady_derivatives_u` | `conrady_derivatives_propagate` | Positive wavelength; Conrady n must stay positive; zero coefficients have their full analytic slopes. |
+| `derived::group_index` | `group_index_u` | `group_index_propagate` | Positive lambda and n; dn_dlambda finite. |
+| `derived::group_velocity_dispersion` | `group_velocity_dispersion_u` | `group_velocity_dispersion_propagate` | Positive lambda; second derivative finite. |
+| `derived::dispersion_parameter` | `dispersion_parameter_u` | `dispersion_parameter_propagate` | Positive lambda; second derivative finite. |
+| `derived::abbe_number` | `abbe_number_u` | `abbe_number_propagate` | Positive indices; warning if the correlated interval of n_f - n_c reaches its excluded pole. |
+| `optical::permittivity_from_nk` | `permittivity_from_nk_u` | `permittivity_from_nk_propagate` | Nonnegative n and k; n=k is smooth. |
+| `optical::absorption_coefficient` | `absorption_coefficient_u` | `absorption_coefficient_propagate` | Nonnegative k and positive lambda. |
+| `optical::photon_energy_ev` | `photon_energy_ev_u` | `photon_energy_ev_propagate` | Positive inputs as in the plain call. |
+| `optical::wavelength_um` | `wavelength_um_u` | `wavelength_um_propagate` | Positive inputs as in the plain call. |
+| `optical::extinction_coefficient` | `extinction_coefficient_u` | `extinction_coefficient_propagate` | Nonnegative alpha and positive lambda. |
+| `optical::wavenumber_per_cm` | `wavenumber_per_cm_u` | `wavenumber_per_cm_propagate` | Positive inputs as in the plain call. |
+| `optical::wavelength_from_wavenumber_um` | `wavelength_from_wavenumber_um_u` | `wavelength_from_wavenumber_um_propagate` | Positive inputs as in the plain call. |
+| `optical::frequency_thz` | `frequency_thz_u` | `frequency_thz_propagate` | Positive inputs as in the plain call. |
+| `optical::wavelength_from_frequency_um` | `wavelength_from_frequency_um_u` | `wavelength_from_frequency_um_propagate` | Positive inputs as in the plain call. |
+| `oscillator::drude` | `drude_u` | `drude_propagate` | Positive omega, nonnegative omega_p and gamma; corner warning at omega=gamma using their correlated difference. |
+| `oscillator::tauc_lorentz` | `tauc_lorentz_u` | `tauc_lorentz_propagate` | Positive energy, e0, c; nonnegative a, eg; c < 2 e0. Corners at energy=eg and a=0. Warn on the correlated energy-eg and c-2 e0 intervals. |
+| `materials::refractive_index` | `refractive_index_u` | `refractive_index_propagate` | Inclusive material wavelength range; only wavelength is measured; fixed coefficients select the formula. |
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

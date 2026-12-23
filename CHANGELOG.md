@@ -40,3 +40,10 @@ Each release has its own version number for each package.
 - The functions work with `f32` and `f64`. They work in `no_std` mode without allocation. `libm` is the only dependency.
 - The functions, types and material records are all available at the crate root.
 - The README lists the measured errors of each function.
+
+## Uncertainty propagation
+
+Rust scalar optical, Conrady, derived, Drude, Tauc-Lorentz and material functions
+now have measured-input and full covariance forms. Plain signatures and result
+bits are unchanged. Measured inputs, warnings and unavailable fields are in the
+`uncertain` module; see the functions page for limits and examples.
