@@ -90,7 +90,7 @@ package body Tabulated_Tests is
             (1,
              [Long_Float (R.Value)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
-          else (1, [0.0], Err (R.Kind, R.Failure.Name)));
+          else (1, [0.0], Err_Of (R.Kind, R.Is_Ok, R.Failure)));
       function Compute_Interpolate (Args : String) return Replay.Outcome;
       function Compute_Interpolate (Args : String) return Replay.Outcome is
          A    : constant Field_Vectors.Vector := Split (Args, ',');
