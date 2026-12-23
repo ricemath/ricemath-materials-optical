@@ -372,7 +372,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+# Check the working tree, including the changes being validated, without requiring Git archive.
+tar -cf - go | tar -xf - -C "$go_tmp"
 (
   cd "$go_tmp/go"
   unset RICEMATH_REPO_TESTS
