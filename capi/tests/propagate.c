@@ -42,7 +42,17 @@ static Result run_case(int which, double scale)
 
 static int same(const Result *a, const Result *b)
 {
-    return memcmp(a, b, sizeof *a) == 0;
+    int i;
+    if (a->code != b->code || strcmp(a->field, b->field) != 0) {
+        return 0;
+    }
+    for (i = 0; i < 2; i++) {
+        if (memcmp(&a->value[i], &b->value[i], sizeof(double)) != 0 ||
+            memcmp(&a->std_dev[i], &b->std_dev[i], sizeof(double)) != 0 || a->note[i] != b->note[i]) {
+            return 0;
+        }
+    }
+    return memcmp(a->grad, b->grad, sizeof a->grad) == 0;
 }
 
 static Result serial[CALLERS][3];
@@ -50,7 +60,8 @@ static int failed;
 
 static void *worker(void *arg)
 {
-    int id = (int)(size_t)arg;
+    const int *index = arg;
+    int id = *index;
     int i;
     int which;
     for (i = 0; i < REPEATS; i++) {
@@ -67,6 +78,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[CALLERS];
+    int ids[CALLERS] = {0, 1, 2, 3};
     int id;
     int which;
     Result first = run_case(0, 1.0);
@@ -119,7 +131,7 @@ int main(void)
         }
     }
     for (id = 0; id < CALLERS; id++) {
-        if (pthread_create(&threads[id], NULL, worker, (void *)(size_t)id) != 0) {
+        if (pthread_create(&threads[id], NULL, worker, &ids[id]) != 0) {
             return 1;
         }
     }
