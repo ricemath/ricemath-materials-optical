@@ -1,0 +1,3 @@
+# Worker notes demand-1d566ebdb66741ceac626efc2b8356a9
+- Plan: fix ada/tests missing with-clause for Lib.Catalog (tabulated_tests.adb:66), make gate run AUnit tests, fail on missing gprbuild/AUnit, add GPR path defaults.
+- Read AGENTS.md, tools/gate.sh, ada/ layout first.
