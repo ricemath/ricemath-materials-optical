@@ -102,3 +102,162 @@ func FrequencyThz[T Float](lambdaUm T) (T, error) {
 func WavelengthFromFrequencyUm[T Float](frequencyThz T) (T, error) {
 	return oneArg("frequency_thz", frequencyThz, func(x T) T { return T(cUmThz) / x })
 }
+
+// unary builds the spec of a one-input function with the slope g(x).
+func unary(name string, f func(float64) (float64, error), g func(float64) float64) *uspec {
+	return &uspec{
+		names: []string{name}, bounded: []bool{true},
+		plain: func(x []float64) ([]float64, error) { v, e := f(x[0]); return []float64{v}, e },
+		grad:  func(x []float64) [][]float64 { return [][]float64{{g(x[0])}} },
+	}
+}
+
+var (
+	absorptionSpec = &uspec{
+		names: []string{"k", "lambda"}, bounded: []bool{true, true},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := AbsorptionCoefficient(x[0], x[1])
+			return []float64{v}, e
+		},
+		grad: func(x []float64) [][]float64 {
+			return [][]float64{{4 * math.Pi / x[1], -4 * math.Pi * x[0] / (x[1] * x[1])}}
+		},
+	}
+	extinctionSpec = &uspec{
+		names: []string{"alpha", "lambda"}, bounded: []bool{true, true},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := ExtinctionCoefficient(x[0], x[1])
+			return []float64{v}, e
+		},
+		grad: func(x []float64) [][]float64 { return [][]float64{{x[1] / (4 * math.Pi), x[0] / (4 * math.Pi)}} },
+	}
+	photonEnergySpec  = unary("lambda_um", PhotonEnergyEv[float64], func(x float64) float64 { return -hcEvUm / x / x })
+	wavelengthSpec    = unary("energy_ev", WavelengthUm[float64], func(x float64) float64 { return -hcEvUm / x / x })
+	wavenumberSpec    = unary("lambda_um", WavenumberPerCm[float64], func(x float64) float64 { return -10000 / x / x })
+	fromWavenumSpec   = unary("wavenumber_per_cm", WavelengthFromWavenumberUm[float64], func(x float64) float64 { return -10000 / x / x })
+	frequencySpec     = unary("lambda_um", FrequencyThz[float64], func(x float64) float64 { return -cUmThz / x / x })
+	fromFrequencySpec = unary("frequency_thz", WavelengthFromFrequencyUm[float64], func(x float64) float64 { return -cUmThz / x / x })
+	permittivitySpec  = &uspec{
+		names: []string{"n", "k"}, bounded: []bool{true, true},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := PermittivityFromNk(x[0], x[1])
+			return []float64{v.Re, v.Im}, e
+		},
+		grad: func(x []float64) [][]float64 { return [][]float64{{2 * x[0], -2 * x[1]}, {2 * x[1], 2 * x[0]}} },
+	}
+)
+
+// AbsorptionCoefficientU propagates independent measured k and lambda.
+func AbsorptionCoefficientU(k, lambda Measured) (Uncertain, error) {
+	f, err := absorptionSpec.measured(k, lambda)
+	return first(f).Output, err
+}
+
+// AbsorptionCoefficientPropagate propagates values [k, lambda], their standard
+// deviations and an optional correlation matrix, and returns both partials.
+func AbsorptionCoefficientPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := absorptionSpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// ExtinctionCoefficientU propagates independent measured alpha and lambda.
+func ExtinctionCoefficientU(alpha, lambda Measured) (Uncertain, error) {
+	f, err := extinctionSpec.measured(alpha, lambda)
+	return first(f).Output, err
+}
+
+// ExtinctionCoefficientPropagate propagates values [alpha, lambda] with an optional correlation matrix.
+func ExtinctionCoefficientPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := extinctionSpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// PhotonEnergyEvU propagates a measured wavelength in um.
+func PhotonEnergyEvU(lambdaUm Measured) (Uncertain, error) {
+	f, err := photonEnergySpec.measured(lambdaUm)
+	return first(f).Output, err
+}
+
+// PhotonEnergyEvPropagate propagates values [lambda_um] with an optional correlation matrix.
+func PhotonEnergyEvPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := photonEnergySpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// WavelengthUmU propagates a measured energy in eV.
+func WavelengthUmU(energyEv Measured) (Uncertain, error) {
+	f, err := wavelengthSpec.measured(energyEv)
+	return first(f).Output, err
+}
+
+// WavelengthUmPropagate propagates values [energy_ev] with an optional correlation matrix.
+func WavelengthUmPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := wavelengthSpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// WavenumberPerCmU propagates a measured wavelength in um.
+func WavenumberPerCmU(lambdaUm Measured) (Uncertain, error) {
+	f, err := wavenumberSpec.measured(lambdaUm)
+	return first(f).Output, err
+}
+
+// WavenumberPerCmPropagate propagates values [lambda_um] with an optional correlation matrix.
+func WavenumberPerCmPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := wavenumberSpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// WavelengthFromWavenumberUmU propagates a measured wavenumber in 1/cm.
+func WavelengthFromWavenumberUmU(wavenumberPerCm Measured) (Uncertain, error) {
+	f, err := fromWavenumSpec.measured(wavenumberPerCm)
+	return first(f).Output, err
+}
+
+// WavelengthFromWavenumberUmPropagate propagates values [wavenumber_per_cm] with an optional correlation matrix.
+func WavelengthFromWavenumberUmPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := fromWavenumSpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// FrequencyThzU propagates a measured wavelength in um.
+func FrequencyThzU(lambdaUm Measured) (Uncertain, error) {
+	f, err := frequencySpec.measured(lambdaUm)
+	return first(f).Output, err
+}
+
+// FrequencyThzPropagate propagates values [lambda_um] with an optional correlation matrix.
+func FrequencyThzPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := frequencySpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// WavelengthFromFrequencyUmU propagates a measured frequency in THz.
+func WavelengthFromFrequencyUmU(frequencyThz Measured) (Uncertain, error) {
+	f, err := fromFrequencySpec.measured(frequencyThz)
+	return first(f).Output, err
+}
+
+// WavelengthFromFrequencyUmPropagate propagates values [frequency_thz] with an optional correlation matrix.
+func WavelengthFromFrequencyUmPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
+	f, err := fromFrequencySpec.run(values, stdDev, correlation, true)
+	return first(f), err
+}
+
+// PermittivityFromNkU propagates measured n and k into the real and imaginary parts.
+func PermittivityFromNkU(n, k Measured) (ComplexU, error) {
+	f, err := permittivitySpec.measured(n, k)
+	if err != nil {
+		return ComplexU{}, err
+	}
+	return ComplexU{f[0].Field(), f[1].Field()}, nil
+}
+
+// PermittivityFromNkPropagate propagates values [n, k] with an optional correlation matrix.
+func PermittivityFromNkPropagate(values, stdDev []float64, correlation [][]float64) (ComplexPropagated, error) {
+	f, err := permittivitySpec.run(values, stdDev, correlation, true)
+	if err != nil {
+		return ComplexPropagated{}, err
+	}
+	return ComplexPropagated{f[0], f[1]}, nil
+}
