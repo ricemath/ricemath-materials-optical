@@ -50,15 +50,20 @@ final class Native {
             }
         }
         // Packaged resources are separated by OS and architecture to avoid loading a wrong ABI.
-        String resource = "/native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                .replace(' ', '-') + "/" + System.getProperty("os.arch") + "/" + filename;
+        String platform = platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String resource = "/native/" + platform + "/" + filename;
+        Path folder = null;
         try (InputStream input = Native.class.getResourceAsStream(resource)) {
             if (input != null) {
-                Path extracted = Files.createTempFile("ricemath-materials-optical-", "-" + filename);
-                extracted.toFile().deleteOnExit();
-                Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                folder = Files.createTempDirectory("ricemath-materials-optical-");
+                Path extracted = folder.resolve(filename);
+                Files.copy(input, extracted);
+                removeAtExit(folder, extracted);
                 return SymbolLookup.libraryLookup(extracted, Arena.global());
             }
+            failure = new UnsatisfiedLinkError(failure.getMessage() + "; the jar holds no library for platform "
+                    + platform + " (resource " + resource + "); use -Dricemath.materials-optical.lib=/path/"
+                    + filename + " to name a file");
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
             failure.addSuppressed(error);
         }
@@ -70,6 +75,40 @@ final class Native {
             }
         }
         throw failure;
+    }
+
+    /** Names a platform as the jar folder does: linux, macos or windows, then x86_64 or aarch64. */
+    static String platform(String osName, String osArch) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT);
+        if (os.startsWith("linux")) {
+            os = "linux";
+        } else if (os.startsWith("mac") || os.startsWith("darwin")) {
+            os = "macos";
+        } else if (os.startsWith("windows")) {
+            os = "windows";
+        } else {
+            os = os.replace(' ', '-');
+        }
+        String arch = osArch.toLowerCase(java.util.Locale.ROOT);
+        if (arch.equals("amd64") || arch.equals("x86_64") || arch.equals("x64")) {
+            arch = "x86_64";
+        } else if (arch.equals("arm64") || arch.equals("aarch64")) {
+            arch = "aarch64";
+        }
+        return os + "-" + arch;
+    }
+
+    // The library stays mapped until exit, so the hook removes the private folder last.
+    private static void removeAtExit(Path folder, Path file) {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(folder);
+            } catch (IOException | RuntimeException error) {
+                file.toFile().deleteOnExit();
+                folder.toFile().deleteOnExit();
+            }
+        }));
     }
 
     // Native addresses are bounded by the C ABI and copied before their arena closes.
