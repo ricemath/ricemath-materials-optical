@@ -1517,3 +1517,6 @@ mod tests {
         assert_eq!(offset_of!(O, present), 72);
     }
 }
+
+/// Correlated uncertainty propagation exports.
+pub mod propagate;
