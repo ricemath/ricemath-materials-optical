@@ -12,6 +12,8 @@ GEN = ROOT / "fortran" / "tools" / "gen_binding.py"
 def load() -> ModuleType:
     """Load the generator module from its path."""
     spec = importlib.util.spec_from_file_location("gen_binding", GEN)
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["gen_binding"] = module
     spec.loader.exec_module(module)
