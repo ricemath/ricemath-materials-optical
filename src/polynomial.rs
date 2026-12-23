@@ -56,6 +56,9 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the refractive index when the material is given as a power series. Use it for
+/// formula 3 of the database.
+///
 /// The refractive index of formula 3: `n^2 = a + sum c_i lambda^p_i`,
 /// over the rows `[c_i, p_i]` of `terms`.
 ///
@@ -81,6 +84,12 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 ///
 /// Use for formula 3 coefficients. `lambda` is in the unit of the coefficients.
 ///
+/// # How it fits
+///
+/// [`formula4`] is the longer form of the same idea.
+/// [`evaluate`](crate::formula::evaluate) calls this function for formula 3. Background: [power
+/// series](https://en.wikipedia.org/wiki/Power_series).
+///
 /// # See also
 ///
 /// - [`formula4`]: formula 4.
@@ -98,6 +107,9 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
     index_from_square(s)
 }
 
+/// Tells you the refractive index for formula 4 of the database. Use it when a material lists 17
+/// numbers for that formula.
+///
 /// The refractive index of formula 4:
 ///
 /// ```text
@@ -133,6 +145,13 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// let n = formula4(1.0, &c).unwrap();
 /// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// [`polynomial`] is the short form (formula 3).
+/// [`evaluate`](crate::formula::evaluate) calls this function for formula 4 and fills missing
+/// coefficients with 0. Background: [rational
+/// function](https://en.wikipedia.org/wiki/Rational_function).
 ///
 /// # See also
 ///
@@ -194,6 +213,9 @@ fn from_sums<T: Float>(sums: [T; 3]) -> Result<[T; 3], Error> {
     Ok([n, dn, d2n])
 }
 
+/// Gives the index of formula 3 and its first two slopes in one call. Use it when you need the
+/// derivatives of a polynomial model.
+///
 /// The refractive index of formula 3 and its first two derivatives with respect to the
 /// wavelength: `[n, dn/dlambda, d2n/dlambda2]`.
 ///
@@ -223,6 +245,12 @@ fn from_sums<T: Float>(sums: [T; 3]) -> Result<[T; 3], Error> {
 /// assert!((d2n - (4.0 - 2.0 * dn * dn) / 6.0).abs() <= 8.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`polynomial`] when you need the index alone. The
+/// derivatives feed [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
+///
 /// # See also
 ///
 /// - [`polynomial`]: the index alone.
@@ -245,6 +273,9 @@ pub fn polynomial_derivatives<T: Float>(
     from_sums(sums)
 }
 
+/// Gives the index of formula 4 and its first two slopes in one call. Use it when you need the
+/// derivatives of the general formula.
+///
 /// The refractive index of formula 4 and its first two derivatives with respect to the
 /// wavelength: `[n, dn/dlambda, d2n/dlambda2]`.
 ///
@@ -277,6 +308,12 @@ pub fn polynomial_derivatives<T: Float>(
 /// assert_eq!(n.to_bits(), formula4(1.0, &c).unwrap().to_bits());
 /// assert!(dn > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`formula4`] when you need the index alone. The derivatives
+/// feed [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
 ///
 /// # See also
 ///

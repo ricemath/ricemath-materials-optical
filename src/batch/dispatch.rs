@@ -1,4 +1,6 @@
 //! Run-time dispatch metadata and the scalar comparison hook.
+/// Tells you which implementation runs the batch functions.
+///
 /// Return the active batch kernel name: `"scalar"`, `"avx2"` or `"neon"`. With the feature `simd`,
 /// ARM64 gives `"neon"`; x86-64 gives `"avx2"` on a processor that runs AVX2 with `std`.
 /// # Usage
@@ -7,6 +9,13 @@
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_materials_optical::batch_kernel()));
 /// ```
+///
+/// # How it fits
+///
+/// Use it to see which code runs
+/// [`absorption_coefficient_batch`](crate::batch::absorption_coefficient_batch) and
+/// [`photon_energy_ev_batch`](crate::batch::photon_energy_ev_batch).
+///
 /// # See also
 /// [`super::absorption_coefficient_batch`], [`super::photon_energy_ev_batch`].
 #[cfg(feature = "simd")]
@@ -20,6 +29,8 @@ pub fn batch_kernel() -> &'static str {
         "avx2"
     }
 }
+/// Tells you which implementation runs the batch functions.
+///
 /// Return the active batch kernel name: `"scalar"`.
 /// # Usage
 /// Use to identify the implementation. This call allocates nothing.
@@ -27,6 +38,13 @@ pub fn batch_kernel() -> &'static str {
 /// ```
 /// assert_eq!(ricemath_materials_optical::batch_kernel(), "scalar");
 /// ```
+///
+/// # How it fits
+///
+/// Use it to see which code runs
+/// [`absorption_coefficient_batch`](crate::batch::absorption_coefficient_batch) and
+/// [`photon_energy_ev_batch`](crate::batch::photon_energy_ev_batch).
+///
 /// # See also
 /// [`super::absorption_coefficient_batch`], [`super::photon_energy_ev_batch`].
 #[cfg(not(feature = "simd"))]

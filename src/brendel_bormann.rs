@@ -53,6 +53,9 @@ use crate::complex::Complex;
 use crate::error::{Error, Rule, check, check_rows, finite};
 use crate::float::Float;
 
+/// Tells you how a metal answers light of one frequency, when its absorption bands are wide and
+/// smooth. Use it when narrow Lorentz bands fit badly.
+///
 /// Gaussian-broadened Lorentz oscillators plus the free-electron Drude term.
 ///
 /// Returns `1 - f0 omega_p² / (omega (omega + i gamma0)) + sum chi`, where
@@ -84,6 +87,13 @@ use crate::float::Float;
 ///
 /// Use for the permittivity of a metal or dielectric with broadened (Gaussian-distributed)
 /// oscillators. `omega` is finite and positive; all frequencies use one unit.
+///
+/// # How it fits
+///
+/// [`drude_lorentz`](crate::oscillator::drude_lorentz) has the same inputs without the width. Use
+/// this function when narrow bands fit the data badly. Turn the result into `n` and `k` with
+/// [`nk_from_permittivity`](crate::optical::nk_from_permittivity). Background: [Faddeeva
+/// function](https://en.wikipedia.org/wiki/Faddeeva_function).
 ///
 /// # See also
 ///

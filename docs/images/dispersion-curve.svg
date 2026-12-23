@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" width="520" height="320" role="img">
+  <title>Refractive index falls as the wavelength grows</title>
+  <desc>A graph. The horizontal axis is the wavelength of light, from blue on the left to red on the right. The vertical axis is the refractive index. A smooth curve starts high on the left and falls to the right, with a straight tangent line that has a negative slope. This is an illustration, not to scale.</desc>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M70 30 V260 H480"/>
+    <path d="M62 38 L70 28 L78 38"/>
+    <path d="M472 252 L482 260 L472 268"/>
+  </g>
+  <path d="M90 70 C150 120 210 170 300 200 C370 222 420 232 460 236" fill="none" stroke="#3b82c4" stroke-width="4"/>
+  <path d="M170 128 L330 212" fill="none" stroke="#d9822b" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <circle cx="250" cy="170" r="6" fill="#d9822b"/>
+  <g fill="currentColor" font-family="sans-serif" font-size="14">
+    <text x="12" y="150" transform="rotate(-90 22 150)">refractive index n</text>
+    <text x="200" y="296">wavelength (lambda)</text>
+    <text x="76" y="282" font-size="13">blue</text>
+    <text x="440" y="282" font-size="13">red</text>
+    <text x="262" y="156">slope = dn/dlambda (below 0)</text>
+    <text x="270" y="130" font-size="13">n(lambda)</text>
+    <text x="320" y="30" font-size="13">illustration, not to scale</text>
+  </g>
+</svg>

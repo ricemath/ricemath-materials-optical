@@ -41,6 +41,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
             actual,
         })
 }
+/// Computes the absorption for each pair of extinction coefficient and wavelength.
+///
 /// Compute `4 pi k / lambda` for each lane, with the scalar operation order.
 /// # Usage
 /// Supply equal lengths, finite nonnegative `k`, and finite positive `lambda`.
@@ -50,6 +52,12 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 /// ```
 /// ricemath_materials_optical::absorption_coefficient_batch(&[0.0], &[1.0], &mut [Ok(0.0_f64)]).unwrap();
 /// ```
+///
+/// # How it fits
+///
+/// It does the work of [`absorption_coefficient`] for
+/// many values. [`batch_kernel`] tells which code runs it.
+///
 /// # See also
 /// [`crate::absorption_coefficient`].
 pub fn absorption_coefficient_batch<T: Float>(
@@ -69,6 +77,8 @@ pub fn absorption_coefficient_batch<T: Float>(
     kernel::run(lanes, out);
     Ok(())
 }
+/// Converts each vacuum wavelength in micrometres to photon energy in eV.
+///
 /// Compute photon energy in eV from each vacuum wavelength in um: `hc / (e lambda)`.
 /// # Usage
 /// Supply equal lengths and finite positive wavelengths (`f32` or `f64`).
@@ -78,6 +88,12 @@ pub fn absorption_coefficient_batch<T: Float>(
 /// ```
 /// ricemath_materials_optical::photon_energy_ev_batch(&[1.0, -1.0], &mut [Ok(0.0_f32); 2]).unwrap();
 /// ```
+///
+/// # How it fits
+///
+/// It does the work of [`photon_energy_ev`] for many values.
+/// [`batch_kernel`] tells which code runs it.
+///
 /// # See also
 /// [`crate::photon_energy_ev`].
 pub fn photon_energy_ev_batch<T: Float>(

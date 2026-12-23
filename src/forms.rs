@@ -59,6 +59,9 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the refractive index of a gas at one wavelength. Use it for formula 6 of the
+/// database.
+///
 /// The gas refractive index (formula 6):
 /// `n = 1 + a + sum b_i / (c_i - lambda^-2)` for terms `[b_i, c_i]`.
 ///
@@ -81,6 +84,12 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for formula 6 (gas) coefficients. `lambda` is in the unit of the coefficients.
+///
+/// # How it fits
+///
+/// [`retro`] and [`exotic`] are the two other special
+/// forms. [`refractive_index`](crate::materials::refractive_index) uses this formula for the two
+/// air records.
 ///
 /// # See also
 ///
@@ -107,6 +116,9 @@ pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     }
 }
 
+/// Tells you the refractive index for formula 8 of the database. Use it when a material lists
+/// four numbers for that formula.
+///
 /// The Lorentz-Lorenz refractive index (formula 8):
 /// `(n^2 - 1) / (n^2 + 2) = C1 + C2 lambda^2 / (lambda^2 - C3) + C4 lambda^2`.
 ///
@@ -131,6 +143,12 @@ pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 /// assert_eq!(retro(1.0_f64, &[0.0; 4]).unwrap(), 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gas`] and [`exotic`] are the other special forms.
+/// [`evaluate`](crate::formula::evaluate) calls this function for formula 8. Background:
+/// [Lorentz-Lorenz equation](https://en.wikipedia.org/wiki/Lorentz%E2%80%93Lorenz_equation).
+///
 /// # See also
 ///
 /// - [`gas`]: formula 6.
@@ -152,6 +170,9 @@ pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error> {
     index_from_square(s)
 }
 
+/// Tells you the refractive index for formula 9 of the database. Use it when a material lists six
+/// numbers for that formula.
+///
 /// The exotic refractive index (formula 9):
 /// `n^2 = C1 + C2 / (lambda^2 - C3) + C4 (lambda - C5) / ((lambda - C5)^2 + C6)`.
 ///
@@ -176,6 +197,11 @@ pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error> {
 /// assert!((n - 1.5).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gas`] and [`retro`] are the other special forms.
+/// [`evaluate`](crate::formula::evaluate) calls this function for formula 9.
+///
 /// # See also
 ///
 /// - [`gas`]: formula 6.
@@ -197,6 +223,9 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     index_from_square(s)
 }
 
+/// Gives the index of formula 6 (gases) and its first two slopes in one call. Use it when you
+/// need the derivatives for a gas.
+///
 /// Gas index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// With `u = lambda^-2`, each term contributes `b u'/d^2` and
 /// `b (u'' + 2 u'^2/d)/d^2`, where `d = c-u`.
@@ -210,6 +239,13 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
 /// use ricemath_materials_optical::forms::gas_derivatives;
 /// assert_eq!(gas_derivatives(1.0_f64, 0.25, &[]).unwrap(), [1.25, 0.0, 0.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`gas`] when you need the index alone. The derivatives feed
+/// [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
+///
 /// # See also
 /// [`gas`], [`retro_derivatives`], [`exotic_derivatives`].
 pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
@@ -230,6 +266,9 @@ pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T
     Ok([n, finite(dn)?, finite(d2n)?])
 }
 
+/// Gives the index of formula 8 and its first two slopes in one call. Use it when you need the
+/// derivatives of the Lorentz-Lorenz form.
+///
 /// Retro index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// Differentiate `r`, then `s=(1+2r)/(1-r)`: `s'=3r'/(1-r)^2`,
 /// `s''=3(r''+2r'^2/(1-r))/(1-r)^2`, and finally `n=sqrt(s)`.
@@ -243,6 +282,13 @@ pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T
 /// use ricemath_materials_optical::forms::retro_derivatives;
 /// assert_eq!(retro_derivatives(1.0_f64, &[0.0; 4]).unwrap(), [1.0, 0.0, 0.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`retro`] when you need the index alone. The derivatives feed
+/// [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
+///
 /// # See also
 /// [`retro`], [`gas_derivatives`], [`exotic_derivatives`].
 pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Error> {
@@ -262,6 +308,9 @@ pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Erro
     Ok([n, finite(dn)?, finite(d2n)?])
 }
 
+/// Gives the index of formula 9 and its first two slopes in one call. Use it when you need the
+/// derivatives of the exotic form.
+///
 /// Exotic index and wavelength derivatives `[n, dn/dlambda, d2n/dlambda2]`.
 /// Differentiate `s=n^2` using `d=lambda^2-C3`, `e=lambda-C5`, `g=e^2+C6`.
 /// Then `dn=s'/(2n)` and `d2n=(s''-2dn^2)/(2n)`.
@@ -276,6 +325,13 @@ pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Erro
 /// let y = exotic_derivatives(1.0_f64, &[2.25, 0.0, 0.0, 0.0, 0.0, 1.0]).unwrap();
 /// assert_eq!(y, [1.5, 0.0, 0.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`exotic`] when you need the index alone. The derivatives feed
+/// [`group_index`](crate::derived::group_index) and
+/// [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion).
+///
 /// # See also
 /// [`exotic`], [`gas_derivatives`], [`retro_derivatives`].
 pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {

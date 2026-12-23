@@ -68,6 +68,9 @@ fn factors<T: Float>(lambda: T, c: T) -> Result<(T, T), Error> {
     }
 }
 
+/// Tells you the refractive index of a glass or crystal at one wavelength, when you have its
+/// Sellmeier numbers. Use it for materials that publish Sellmeier fits.
+///
 /// The refractive index `n` of the Sellmeier model, refractiveindex.info formula 1:
 /// `n^2 = 1 + a + sum b_i lambda^2 / (lambda^2 - c_i^2)` over the terms `[b_i, c_i]`.
 ///
@@ -98,6 +101,13 @@ fn factors<T: Float>(lambda: T, c: T) -> Result<(T, T), Error> {
 /// assert!((n - (1.0_f64 + 5.0 / 3.0).sqrt()).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`sellmeier2`] when the database lists formula 2, which has
+/// squared resonances. Use [`sellmeier_derivatives`]
+/// when you also need the slope. [`evaluate`](crate::formula::evaluate) calls this function for
+/// formula 1. Background: [Sellmeier equation](https://en.wikipedia.org/wiki/Sellmeier_equation).
+///
 /// # See also
 ///
 /// - [`sellmeier2`]: formula 2, with squared resonance coefficients.
@@ -112,6 +122,9 @@ pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error
     index_from_square(s)
 }
 
+/// Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when
+/// the database lists formula 2 for the material.
+///
 /// The refractive index `n` of the Sellmeier model, refractiveindex.info formula 2:
 /// `n^2 = 1 + a + sum b_i lambda^2 / (lambda^2 - c_i)` over the terms `[b_i, c_i]`.
 ///
@@ -143,6 +156,12 @@ pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error
 /// assert!((n - (1.0_f64 + 5.0 / 3.0).sqrt()).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`sellmeier`] when `c` is the resonance wavelength itself.
+/// [`evaluate`](crate::formula::evaluate) picks this function for formula 2. Background:
+/// [Sellmeier equation](https://en.wikipedia.org/wiki/Sellmeier_equation).
+///
 /// # See also
 ///
 /// - [`sellmeier`]: formula 1, with resonance wavelengths instead of squares.
@@ -163,6 +182,9 @@ pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
     index_from_square(s)
 }
 
+/// Tells you the refractive index and how fast it changes with the wavelength, in one call. Use
+/// it when you need the index and its slope, for example for the group index.
+///
 /// The refractive index of formula 1 and its first two derivatives with respect to the
 /// wavelength: `[n, dn/dlambda, d2n/dlambda2]` (the derivatives in the units of `1 /
 /// lambda` and `1 / lambda^2`).
@@ -203,6 +225,13 @@ pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// assert!(dn < 0.0); // normal dispersion between the resonances
 /// assert!(d2n.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Pass `n` and `dn/dlambda` to [`group_index`](crate::derived::group_index). Pass `d2n/dlambda2`
+/// to [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion) or
+/// [`dispersion_parameter`](crate::derived::dispersion_parameter). Background:
+/// [derivative](https://en.wikipedia.org/wiki/Derivative).
 ///
 /// # See also
 ///

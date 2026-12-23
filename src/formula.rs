@@ -43,6 +43,9 @@
 use crate::error::{Error, invalid};
 use crate::float::Float;
 
+/// Tells you the refractive index for any of the nine database formulas, when you know the
+/// formula number. Use it when you read the formula type from a data file.
+///
 /// Evaluate refractiveindex.info formula 1 through 9 using `C1, C2, ...` in order.
 ///
 /// Formula 1 is Sellmeier, 2 is Sellmeier with squared resonances, 3 is a polynomial
@@ -74,6 +77,14 @@ use crate::float::Float;
 /// # Usage
 ///
 /// Use when the formula number comes from data, such as a parsed refractiveindex.info file.
+///
+/// # How it fits
+///
+/// Get the formula number and the coefficients from
+/// [`parse_formula`](crate::loader::parse_formula) or from a
+/// [`material`](crate::materials::material) record.
+/// [`refractive_index`](crate::materials::refractive_index) calls this function for a built-in
+/// record.
 ///
 /// # See also
 ///

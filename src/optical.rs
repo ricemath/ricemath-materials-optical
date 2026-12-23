@@ -54,6 +54,9 @@ use crate::float::Float;
 const C_UM_THZ: f64 = 299.792_458;
 const HC: f64 = 1.239_841_984_332_002_5;
 
+/// Turns a relative permittivity into the refractive index `n` and the absorption number `k`. Use
+/// it after a model of light and electrons.
+///
 /// The root `n + i k = sqrt(eps)` with nonnegative `n` and `k`.
 ///
 /// Rules: `eps.re` finite, then `eps.im` finite and nonnegative (both named `eps`).
@@ -78,6 +81,15 @@ const HC: f64 = 1.239_841_984_332_002_5;
 ///
 /// Use to turn a model permittivity into the complex index `n + i k`.
 ///
+/// # How it fits
+///
+/// The inverse is [`permittivity_from_nk`]. Call it after
+/// [`drude`](crate::oscillator::drude), [`lorentz`](crate::oscillator::lorentz),
+/// [`drude_lorentz`](crate::oscillator::drude_lorentz) or
+/// [`brendel_bormann`](crate::brendel_bormann::brendel_bormann). Pass `k` to
+/// [`absorption_coefficient`]. Background:
+/// [permittivity](https://en.wikipedia.org/wiki/Permittivity).
+///
 /// # See also
 ///
 /// - [`permittivity_from_nk`]: the inverse conversion.
@@ -99,6 +111,9 @@ pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Err
     Ok(Complex::new(finite(n)?, finite(k)?))
 }
 
+/// Turns a refractive index `n` and an absorption number `k` into a relative permittivity. Use it
+/// to go from measured data to a model.
+///
 /// The permittivity `eps = (n + i k)^2`, with real part `(n - k) * (n + k)`
 /// and imaginary part `(2 * n) * k`.
 ///
@@ -122,6 +137,13 @@ pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Err
 /// assert_eq!((eps.re, eps.im), (4.0, 0.0));
 /// ```
 ///
+/// # How it fits
+///
+/// The inverse is [`nk_from_permittivity`]. Use this
+/// function to compare measured `n` and `k` with a model such as
+/// [`lorentz`](crate::oscillator::lorentz). Background:
+/// [permittivity](https://en.wikipedia.org/wiki/Permittivity).
+///
 /// # See also
 ///
 /// - [`nk_from_permittivity`]: the inverse conversion.
@@ -134,6 +156,9 @@ pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
     Ok(Complex::new(re, im))
 }
 
+/// Tells you how fast light fades inside a material, per unit of length. Use it when you know `k`
+/// and the wavelength.
+///
 /// The absorption coefficient `alpha = 4 pi k / lambda`, in the inverse unit of `lambda`.
 ///
 /// Rules: `k` finite and nonnegative, then `lambda` finite and greater than zero.
@@ -156,6 +181,13 @@ pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
 /// assert_eq!(absorption_coefficient(0.0_f64, 1.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get `k` from [`nk_from_permittivity`] or
+/// [`interpolate_nk`](crate::tabulated::interpolate_nk). For many values at once, use
+/// [`absorption_coefficient_batch`](crate::batch::absorption_coefficient_batch). Background:
+/// [Beer-Lambert law](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law).
+///
 /// # See also
 ///
 /// - [`nk_from_permittivity`]: get `k` from a permittivity.
@@ -166,6 +198,9 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
     finite(T::from_f64(4.0) * T::PI * k / lambda)
 }
 
+/// Tells you the energy of one light particle (photon) in electron volts (eV), when you know the
+/// wavelength.
+///
 /// The photon energy in eV, `E = HC / lambda_um`, where `HC` is `h c / e` in eV um.
 ///
 /// Rule: `lambda_um` must be finite and greater than zero.
@@ -188,6 +223,12 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 /// assert!((lambda - 1.0).abs() <= 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// The inverse is [`wavelength_um`]. For many values at once, use
+/// [`photon_energy_ev_batch`](crate::batch::photon_energy_ev_batch). Background:
+/// [photon](https://en.wikipedia.org/wiki/Photon).
+///
 /// # See also
 ///
 /// - [`wavelength_um`]: the inverse conversion.
@@ -197,6 +238,8 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
     finite(T::from_f64(HC) / lambda_um)
 }
 
+/// Tells you the wavelength of light in micrometres (um), when you know the photon energy.
+///
 /// The wavelength in um, `lambda = HC / energy_ev`, where `HC` is `h c / e` in eV um.
 ///
 /// Rule: `energy_ev` must be finite and greater than zero.
@@ -219,6 +262,13 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// assert!((energy - 2.0).abs() <= 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// The inverse is [`photon_energy_ev`]. Use the result as the
+/// wavelength for [`refractive_index`](crate::materials::refractive_index) or
+/// [`sellmeier`](crate::sellmeier::sellmeier). Background:
+/// [photon](https://en.wikipedia.org/wiki/Photon).
+///
 /// # See also
 ///
 /// - [`photon_energy_ev`]: the inverse conversion.
@@ -228,6 +278,9 @@ pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
     finite(T::from_f64(HC) / energy_ev)
 }
 
+/// Turns an absorption coefficient into the extinction coefficient `k`. Use it when you measured
+/// absorption per length and need `k`.
+///
 /// The extinction coefficient `k = alpha lambda / (4 pi)`.
 /// Rules: `alpha` finite and nonnegative, then `lambda` finite and positive.
 /// # Errors
@@ -239,6 +292,11 @@ pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
 /// use ricemath_materials_optical::optical::extinction_coefficient;
 /// assert_eq!(extinction_coefficient(0.0_f64, 1.0).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This is the inverse of [`absorption_coefficient`].
+///
 /// # See also
 /// [`absorption_coefficient`]: the inverse conversion.
 pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error> {
@@ -247,6 +305,9 @@ pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error>
     finite((alpha * lambda) / (T::from_f64(4.0) * T::PI))
 }
 
+/// Turns a vacuum wavelength in micrometres into a wavenumber in 1/cm. Spectroscopists use this
+/// unit.
+///
 /// Convert vacuum wavelength in um to wavenumber per cm: `1e4 / lambda_um`.
 /// # Errors
 /// [`Error::InvalidInput`] unless `lambda_um` is finite and positive; [`Error::NoValue`] for nonfinite output.
@@ -257,6 +318,13 @@ pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error>
 /// use ricemath_materials_optical::optical::wavenumber_per_cm;
 /// assert!(wavenumber_per_cm(1.0_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// The inverse is
+/// [`wavelength_from_wavenumber_um`]. See
+/// [wavenumber](https://en.wikipedia.org/wiki/Wavenumber).
+///
 /// # See also
 /// [`wavelength_from_wavenumber_um`]: the inverse conversion.
 pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
@@ -264,6 +332,9 @@ pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
     finite(T::from_f64(10_000.0) / value)
 }
 
+/// Turns a wavenumber in 1/cm into a vacuum wavelength in micrometres. Use it for data in
+/// spectroscopy units.
+///
 /// Convert wavenumber per cm to vacuum wavelength in um: `1e4 / wavenumber_per_cm`.
 /// # Errors
 /// [`Error::InvalidInput`] unless `wavenumber_per_cm` is finite and positive; [`Error::NoValue`] for nonfinite output.
@@ -274,6 +345,12 @@ pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// use ricemath_materials_optical::optical::wavelength_from_wavenumber_um;
 /// assert!(wavelength_from_wavenumber_um(1.0_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// The inverse is [`wavenumber_per_cm`]. See
+/// [wavenumber](https://en.wikipedia.org/wiki/Wavenumber).
+///
 /// # See also
 /// [`wavenumber_per_cm`]: the inverse conversion.
 pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T, Error> {
@@ -281,6 +358,8 @@ pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T
     finite(T::from_f64(10_000.0) / value)
 }
 
+/// Turns a vacuum wavelength in micrometres into a frequency in terahertz.
+///
 /// Convert vacuum wavelength in um to frequency in THz: `299.792458 / lambda_um`.
 /// # Errors
 /// [`Error::InvalidInput`] unless `lambda_um` is finite and positive; [`Error::NoValue`] for nonfinite output.
@@ -291,6 +370,12 @@ pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T
 /// use ricemath_materials_optical::optical::frequency_thz;
 /// assert!(frequency_thz(1.0_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// The inverse is [`wavelength_from_frequency_um`].
+/// See [terahertz radiation](https://en.wikipedia.org/wiki/Terahertz_radiation).
+///
 /// # See also
 /// [`wavelength_from_frequency_um`]: the inverse conversion.
 pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
@@ -298,6 +383,8 @@ pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
     finite(T::from_f64(C_UM_THZ) / value)
 }
 
+/// Turns a frequency in terahertz into a vacuum wavelength in micrometres.
+///
 /// Convert frequency in THz to vacuum wavelength in um: `299.792458 / frequency_thz`.
 /// # Errors
 /// [`Error::InvalidInput`] unless `frequency_thz` is finite and positive; [`Error::NoValue`] for nonfinite output.
@@ -308,6 +395,12 @@ pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// use ricemath_materials_optical::optical::wavelength_from_frequency_um;
 /// assert!(wavelength_from_frequency_um(1.0_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// The inverse is [`frequency_thz`]. See [terahertz
+/// radiation](https://en.wikipedia.org/wiki/Terahertz_radiation).
+///
 /// # See also
 /// [`frequency_thz`]: the inverse conversion.
 pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Error> {

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img">
+  <title>The complex index n + i k and the permittivity</title>
+  <desc>Two drawings side by side. On the left, an arrow in the complex plane ends at the point n plus i k. Its horizontal part is n and its vertical part is k. On the right, the square of that number is the permittivity, with real part n squared minus k squared and imaginary part 2 n k. Arrows between them name the functions permittivity_from_nk and nk_from_permittivity. This is an illustration, not to scale.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M30 230 H250 M30 230 V30"/>
+    <path d="M30 230 L190 90" stroke="#3b82c4" stroke-width="4" marker-end="url(#a)"/>
+    <path d="M190 90 V230 M30 90 H190" stroke-dasharray="6 5" stroke-width="1.5"/>
+    <path d="M390 230 H610 M390 230 V30"/>
+    <path d="M390 230 L550 60" stroke="#d9822b" stroke-width="4" marker-end="url(#a)"/>
+    <path d="M550 60 V230 M390 60 H550" stroke-dasharray="6 5" stroke-width="1.5"/>
+    <path d="M262 110 H378" marker-end="url(#a)"/>
+    <path d="M378 170 H262" marker-end="url(#a)"/>
+  </g>
+  <g fill="currentColor" font-family="sans-serif" font-size="14">
+    <text x="196" y="82">n + i k</text>
+    <text x="100" y="250">n</text>
+    <text x="198" y="165">k</text>
+    <text x="210" y="248" font-size="13">real axis</text>
+    <text x="38" y="22" font-size="13">imaginary axis</text>
+    <text x="440" y="22">eps = (n + i k)^2</text>
+    <text x="440" y="250" font-size="13">real part n^2 - k^2</text>
+    <text x="396" y="46" font-size="13">imag. part 2 n k</text>
+    <text x="268" y="100" font-size="13">permittivity_from_nk</text>
+    <text x="262" y="190" font-size="13">nk_from_permittivity</text>
+    <text x="30" y="282" font-size="13">illustration, not to scale</text>
+  </g>
+</svg>
