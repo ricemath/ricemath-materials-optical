@@ -1374,7 +1374,17 @@ fn given_each_test_file_when_expected_values_traced_then_none_comes_from_the_cod
         }
     }
     recorded.sort();
-    assert_eq!(recorded, repo_files("tests", ".rs"), "one record per file");
+    // Compatibility snapshots intentionally capture existing crate bits, rather than
+    // supply an independent numerical oracle. Their own tests check capture coverage
+    // and reject changed/missing values; keep that one file outside the oracle report.
+    let independent_tests: Vec<_> = repo_files("tests", ".rs")
+        .into_iter()
+        .filter(|file| file != "tests/plain_api_unchanged.rs")
+        .collect();
+    assert_eq!(
+        recorded, independent_tests,
+        "one record per independent test file"
+    );
 }
 
 type Check = fn() -> Vec<String>;
