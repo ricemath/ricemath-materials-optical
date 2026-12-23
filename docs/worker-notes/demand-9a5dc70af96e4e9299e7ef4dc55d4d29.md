@@ -21,3 +21,4 @@ Gate reached Go linting after Rust, no_std, SIMD and documentation checks, then 
 The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
 The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
 The cache-adjusted full gate is continuing through the remaining checks; implementation and focused tests are complete.
+The cache-adjusted gate reported a failure; command output identifies the remaining check before handoff.
