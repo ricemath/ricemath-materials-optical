@@ -80,3 +80,40 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
     }
     Ok(())
 }
+
+#[test]
+fn every_existing_scalar_function_has_three_points_in_both_precisions()
+-> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let pinned = fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
+    let mut points = std::collections::BTreeMap::<(&str, &str), BTreeSet<&str>>::new();
+    for line in pinned.lines().filter(|line| line.starts_with("bits\t")) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 5, "bad result pin {line}");
+        let [_, precision, name, point, _] = fields.as_slice() else {
+            continue;
+        };
+        points.entry((precision, name)).or_default().insert(point);
+    }
+    for line in pinned.lines().filter(|line| line.starts_with("rust\t")) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [_, name, signature] = fields.as_slice() else {
+            continue;
+        };
+        let numeric = signature.contains("-> Result<T, Error>")
+            || signature.contains("-> Result<[T; 3], Error>")
+            || signature.contains("-> Result<Complex<T>, Error>")
+            || ((name.starts_with("Float::") || name.starts_with("Complex::"))
+                && !name.ends_with("::is_finite"));
+        if numeric {
+            for precision in ["f64", "f32"] {
+                assert_eq!(
+                    points.get(&(precision, name)).map(BTreeSet::len),
+                    Some(3),
+                    "{precision} {name}: three distinct normal points required"
+                );
+            }
+        }
+    }
+    Ok(())
+}

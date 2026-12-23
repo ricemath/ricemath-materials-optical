@@ -365,10 +365,40 @@ fn models<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     Ok(())
 }
 
+fn helpers<T: Float>(x: T, out: &mut Values<T>) {
+    let z = Complex::new(x, T::HALF);
+    for (name, value) in [
+        ("Complex::new", z),
+        ("Complex::real", Complex::real(x)),
+        ("Complex::conj", z.conj()),
+        ("Complex::scale", z.scale(T::TWO)),
+    ] {
+        out.push((name.to_owned(), vec![value.re, value.im]));
+    }
+    for (name, value) in [
+        ("Complex::norm_sqr", z.norm_sqr()),
+        ("Complex::abs", z.abs()),
+        ("Float::from_f64", T::from_f64(x.to_f64())),
+        ("Float::abs", Float::abs(-x)),
+        ("Float::sqrt", Float::sqrt(x)),
+        ("Float::powf", Float::powf(x, T::HALF)),
+        ("Float::exp", Float::exp(x)),
+        ("Float::ln", Float::ln(x)),
+        ("Float::hypot", Float::hypot(x, T::HALF)),
+        ("Float::sin", Float::sin(x)),
+        ("Float::cos", Float::cos(x)),
+        ("Float::atan2", Float::atan2(x, T::HALF)),
+        ("Float::fma", Float::fma(x, T::HALF, T::ONE)),
+    ] {
+        out.push((name.to_owned(), vec![value]));
+    }
+}
+
 fn cases<T: Float>() -> Result<Values<T>, Error> {
     let mut all = Vec::new();
     for x in [0.75, 1.0, 1.5] {
         let mut values = Vec::new();
+        helpers(T::from_f64(x), &mut values);
         dispersion(T::from_f64(x), &mut values)?;
         conversions(T::from_f64(x), &mut values)?;
         models(T::from_f64(x), &mut values)?;
@@ -399,6 +429,20 @@ pub(crate) fn snapshot(root: &Path) -> Result<String, Box<dyn core::error::Error
             .collect::<Vec<_>>()
             .join(",");
         writeln!(text, "bits\tf32\t{name}\t{bits}")?;
+    }
+    for x in [0.75_f32, 1.0, 1.5] {
+        let wide = Float::to_f64(x);
+        writeln!(
+            text,
+            "bits\tf32\tFloat::to_f64\t{x}\t{:016x}",
+            wide.to_bits()
+        )?;
+        let double = Float::to_f64(f64::from(x));
+        writeln!(
+            text,
+            "bits\tf64\tFloat::to_f64\t{x}\t{:016x}",
+            double.to_bits()
+        )?;
     }
     Ok(text)
 }
