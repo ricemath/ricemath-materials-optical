@@ -25,8 +25,7 @@ fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::
     let changed = missing(&pinned, &current);
     assert!(
         changed.is_empty(),
-        "Changed or missing plain API:\n{}",
-        changed.join("\n")
+        "Changed or missing plain API: {changed:#?}"
     );
     Ok(())
 }
@@ -43,13 +42,8 @@ fn changed_signature_bits_and_missing_function_name_the_function() {
         assert_ne!(errors.len(), 0);
         assert!(errors.iter().all(|s| s.contains("photon_energy_ev")));
     }
-    assert_eq!(
-        missing(
-            baseline,
-            &format!("{baseline}rust\tnew_function\tnew signature\n")
-        ),
-        Vec::<String>::new()
-    );
+    let added = format!("{baseline}rust\tnew_function\tnew signature\n");
+    assert_eq!(missing(baseline, &added), Vec::<String>::new());
 }
 
 #[test]
@@ -68,12 +62,7 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
             .collect();
         assert_eq!(rows.len(), 1, "scope table must name {name} exactly once");
         for row in rows {
-            let fields: Vec<_> = row.split('|').collect();
-            assert_eq!(
-                fields.len(),
-                7,
-                "{name}: expected function, scope, limits, seams, source"
-            );
+            assert_eq!(row.split('|').count(), 7, "{name}: invalid table columns");
             assert!(
                 row.contains("| In scope |") || row.contains("| Out: "),
                 "{name}: missing decision"
