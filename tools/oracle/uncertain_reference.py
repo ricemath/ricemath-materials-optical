@@ -139,44 +139,45 @@ def main() -> None:
         "function\tmaterial\targs\tstd_dev\tcomponent\tvalue\tgradient\tsigma\ttolerance",
     ]
     with mp.workdps(50):
-        rows = cases()
-    for name, raw in rows:
-        x = [mp.mpf(v) for v in raw]
-        u = [mp.mpf("0.0001") for _ in x]
-        output = evaluate(name, x)
-        for component, value in enumerate(output):
-            gradient = []
-            for i, nominal in enumerate(x):
-                gradient.append(
-                    mp.diff(
-                        lambda t, i=i, x=x, name=name, component=component: evaluate(
-                            name, [t if k == i else v for k, v in enumerate(x)]
-                        )[component],
-                        nominal,
-                    )
-                )
-            for suffix, rho in (("u", mp.mpf(0)), ("propagate", mp.mpf("0.25"))):
-                variance = sum(
-                    g * h * s * t * (1 if i == j else rho)
-                    for i, (g, s) in enumerate(zip(gradient, u, strict=True))
-                    for j, (h, t) in enumerate(zip(gradient, u, strict=True))
-                )
-                base, _, index = name.partition(":")
-                lines.append(
-                    "\t".join(
-                        (
-                            f"{base}_{suffix}",
-                            index or "0",
-                            ",".join(map(str, raw)),
-                            ",".join(mp.nstr(v, 30) for v in u),
-                            str(component),
-                            mp.nstr(value, 30),
-                            ",".join(mp.nstr(v, 30) for v in gradient),
-                            mp.nstr(mp.sqrt(variance), 30),
-                            "1e-9",
+        for name, raw in cases():
+            x = [mp.mpf(v) for v in raw]
+            u = [mp.mpf("0.0001") for _ in x]
+            output = evaluate(name, x)
+            for component, value in enumerate(output):
+                gradient = []
+                for i, nominal in enumerate(x):
+                    gradient.append(
+                        mp.diff(
+                            lambda t, i=i, x=x, name=name, component=component: (
+                                evaluate(
+                                    name, [t if k == i else v for k, v in enumerate(x)]
+                                )[component]
+                            ),
+                            nominal,
                         )
                     )
-                )
+                for suffix, rho in (("u", mp.mpf(0)), ("propagate", mp.mpf("0.25"))):
+                    variance = sum(
+                        g * h * s * t * (1 if i == j else rho)
+                        for i, (g, s) in enumerate(zip(gradient, u, strict=True))
+                        for j, (h, t) in enumerate(zip(gradient, u, strict=True))
+                    )
+                    base, _, index = name.partition(":")
+                    lines.append(
+                        "\t".join(
+                            (
+                                f"{base}_{suffix}",
+                                index or "0",
+                                ",".join(map(str, raw)),
+                                ",".join(mp.nstr(v, 30) for v in u),
+                                str(component),
+                                mp.nstr(value, 30),
+                                ",".join(mp.nstr(v, 30) for v in gradient),
+                                mp.nstr(mp.sqrt(variance), 30),
+                                "1e-9",
+                            )
+                        )
+                    )
     target = ROOT / "tests/data/uncertain_reference.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
