@@ -31,6 +31,13 @@ public final class LoaderTest {
         if (process.exitValue() != 0) throw new AssertionError(output);
     }
 
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch");
+        return (os.startsWith("linux") ? "linux" : os.startsWith("mac") ? "macos" : "windows")
+                + "-" + (arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch);
+    }
+
     /** Runs a loader probe or all cases.
      * @param args probe mode, or empty
      * @throws Exception if loading fails unexpectedly
@@ -44,7 +51,9 @@ public final class LoaderTest {
                     MaterialsOptical.version();
                     throw new AssertionError("Missing library accepted");
                 } catch (UnsatisfiedLinkError error) {
-                    if (!error.getMessage().contains("ricemath.materials-optical.lib")
+                    String platform = System.getProperty("os.name").equals("Plan9") ? "plan9-riscv" : "";
+                    if (!error.getMessage().contains(platform)
+                            || !error.getMessage().contains("ricemath.materials-optical.lib")
                             || !error.getMessage().contains(System.mapLibraryName("ricemath_materials_optical_capi"))) {
                         throw new AssertionError(error);
                     }
@@ -61,14 +70,15 @@ public final class LoaderTest {
         run(List.of("-cp", classes, "-Djava.library.path=" + missing, "-Dricemath.materials-optical.lib=" + missing), null, false);
         Path jar = Files.createTempFile("optical-loader-test-", ".jar");
         try {
-            String resource = "native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).replace(' ', '-')
-                    + "/" + System.getProperty("os.arch") + "/" + Path.of(library).getFileName();
+            String resource = "native/" + platform() + "/" + Path.of(library).getFileName();
             try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(jar))) {
                 output.putNextEntry(new JarEntry(resource));
                 Files.copy(Path.of(library), output);
                 output.closeEntry();
             }
             run(List.of("-cp", classes + java.io.File.pathSeparator + jar, "-Djava.library.path=" + missing), null, true);
+            run(List.of("-cp", classes + java.io.File.pathSeparator + jar, "-Dos.name=Plan9", "-Dos.arch=riscv",
+                    "-Djava.library.path=" + missing), null, false);
         } finally {
             Files.deleteIfExists(jar);
         }
