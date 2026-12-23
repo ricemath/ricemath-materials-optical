@@ -456,11 +456,11 @@ fn conrady_derivatives_uncertain<T: Float>(v: [T;4], u: [T;4], r: Option<[[T;4];
     let value = conrady_derivatives(v[0], v[1], v[2], v[3])?;
     let x = v.map(Float::to_f64);
     let warning = limits(x,u.map(Float::to_f64),["lambda", "a", "b", "c"],[true, false, false, false]);
-    let l = x[0];
+    let wave = x[0];
     let gradients = [
-        [-x[2]/(l*l)-3.5*x[3]/libm::pow(l,4.5),1.0,1.0/l,1.0/libm::pow(l,3.5)],
-        [2.0*x[2]/libm::pow(l,3.0)+15.75*x[3]/libm::pow(l,5.5),0.0,-1.0/(l*l),-3.5/libm::pow(l,4.5)],
-        [-6.0*x[2]/libm::pow(l,4.0)-86.625*x[3]/libm::pow(l,6.5),0.0,2.0/libm::pow(l,3.0),15.75/libm::pow(l,5.5)]];
+        [-x[2]/(wave*wave)-3.5*x[3]/libm::pow(wave,4.5),1.0,1.0/wave,1.0/libm::pow(wave,3.5)],
+        [2.0*x[2]/libm::pow(wave,3.0)+15.75*x[3]/libm::pow(wave,5.5),0.0,-1.0/(wave*wave),-3.5/libm::pow(wave,4.5)],
+        [-6.0*x[2]/libm::pow(wave,4.0)-86.625*x[3]/libm::pow(wave,6.5),0.0,2.0/libm::pow(wave,3.0),15.75/libm::pow(wave,5.5)]];
     let result = DerivativeFields { n: finish(value[0],gradients[0],u,&l,warning,full), dn: finish(value[1],gradients[1],u,&l,warning,full), d2n: finish(value[2],gradients[2],u,&l,warning,full) };
     if result.n.is_err() && result.dn.is_err() && result.d2n.is_err() { return Err(crate::uncertain::unavailable("all output slopes are unavailable").into()); }
     Ok(result)

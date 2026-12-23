@@ -342,7 +342,7 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
     logs - v * i2 - u * (e * e + h * T::HALF) * i1 + (T::ONE - v * (e * e + h)) * i0
 }
 
-use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
+use crate::uncertain::{Measured, UncertainError, Propagated, inputs, finish, limits};
 
 /// Propagate independent measured inputs through [`drude`].
 ///

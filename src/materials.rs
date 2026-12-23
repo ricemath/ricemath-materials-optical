@@ -381,3 +381,76 @@ pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T
 }
 
 use crate::uncertain::{Measured, Uncertain, UncertainError, Propagated, inputs, finish, limits};
+
+/// Propagate wavelength uncertainty through [`refractive_index`].
+/// # Usage
+/// Material coefficients are fixed metadata. Wavelength and its deviation are in um.
+/// # Errors
+/// Returns plain errors, invalid deviations, or an unavailable wavelength slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{materials::{MATERIALS, refractive_index_u}, uncertain::Measured};
+/// let result = refractive_index_u(&MATERIALS[0], Measured::exact(0.55_f64)).unwrap();
+/// assert_eq!(result.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`refractive_index`], [`refractive_index_propagate`].
+pub fn refractive_index_u<T: Float>(material: &Material, lambda_um: Measured<T>) -> Result<Uncertain<T>,UncertainError> {
+    Ok(material_uncertain(material,[lambda_um.value()],[lambda_um.std_dev()],None,false)?.output)
+}
+/// Propagate wavelength covariance and return the full wavelength derivative.
+/// # Usage
+/// A one-input correlation matrix must contain only 1. Wavelength is in um.
+/// # Errors
+/// Returns plain errors, invalid deviations or correlations, or an unavailable slope.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::materials::{MATERIALS, refractive_index_propagate};
+/// let result = refractive_index_propagate(&MATERIALS[0], [0.55_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`refractive_index`], [`refractive_index_u`].
+pub fn refractive_index_propagate<T: Float>(material: &Material, values: [T;1], std_dev: [T;1], correlation: Option<[[T;1];1]>) -> Result<Propagated<T,1>,UncertainError> {
+    material_uncertain(material,values,std_dev,correlation,true)
+}
+fn material_uncertain<T: Float>(m: &Material,v: [T;1],u: [T;1],r: Option<[[T;1];1]>,full: bool) -> Result<Propagated<T,1>,UncertainError> {
+    let l = inputs(u,["lambda_um"],r)?;
+    let value = refractive_index(m,v[0])?;
+    let x = v[0].to_f64();
+    let sigma = u[0].to_f64();
+    let warning = if sigma > 0.0 && (x-2.0*sigma < m.range_um[0] || x+2.0*sigma > m.range_um[1]) { crate::uncertain::near("lambda_um") } else { None };
+    let slope = material_slope(m,x,value.to_f64())?;
+    Ok(finish(value,[slope],u,&l,warning,full)?)
+}
+fn material_slope(m: &Material,x: f64,n: f64) -> Result<f64, Error> {
+    let mut c = [0.0;17];
+    for (slot,v) in c.iter_mut().zip(m.coefficients) { *slot = *v; }
+    let [a,tail @ ..] = c;
+    let mut terms = [[0.0;2];8];
+    let mut count = 0;
+    for (slot,pair) in terms.iter_mut().zip(tail.chunks_exact(2)) {
+        if let &[b,r] = pair { *slot = [b,r]; count+=1; }
+    }
+    let (terms,_) = terms.split_at(count);
+    Ok(match m.formula {
+        1 | 2 => {
+            let mut derivative = 0.0;
+            for &[b,r] in terms {
+                if b.abs() > 0.0 {
+                    let resonance = if m.formula == 1 { r*r } else { r };
+                    let den = if m.formula == 1 { (x-r)*(x+r) } else { x.fma(x,-r) };
+                    derivative -= 2.0*b*x*resonance/(den*den);
+                }
+            }
+            derivative/(2.0*n)
+        }
+        3 => crate::polynomial::polynomial_derivatives(x,a,terms)?[1],
+        4 => crate::polynomial::formula4_derivatives(x,&c)?[1],
+        5 => crate::cauchy::cauchy_derivatives(x,a,terms)?[1],
+        6 => crate::forms::gas_derivatives(x,a,terms)?[1],
+        7 => crate::cauchy::herzberger_derivatives(x,&[c[0],c[1],c[2],c[3],c[4],c[5]])?[1],
+        8 => crate::forms::retro_derivatives(x,&[c[0],c[1],c[2],c[3]])?[1],
+        _ => crate::forms::exotic_derivatives(x,&[c[0],c[1],c[2],c[3],c[4],c[5]])?[1],
+    })
+}
