@@ -92,24 +92,49 @@ c	int32_t rm_materialsoptical_wavelength_um(double energy_ev, double *out, RmMat
 c	int32_t rm_materialsoptical_wavelength_um_f32(float energy_ev, float *out, RmMaterialsopticalErrorDetail *detail);
 c	int32_t rm_materialsoptical_wavenumber_per_cm(double lambda_um, double *out, RmMaterialsopticalErrorDetail *detail);
 c	int32_t rm_materialsoptical_wavenumber_per_cm_f32(float lambda_um, float *out, RmMaterialsopticalErrorDetail *detail);
-export	batch	pub use dispatch::batch_force_scalar;
-export	batch	pub use dispatch::batch_kernel;
-export	lib	pub use batch::{BatchError, absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch};
-export	lib	pub use brendel_bormann::brendel_bormann;
-export	lib	pub use cauchy::{cauchy, conrady, herzberger};
-export	lib	pub use complex::Complex;
-export	lib	pub use derived::{abbe_number, dispersion_parameter, group_index, group_velocity_dispersion};
-export	lib	pub use error::Error;
-export	lib	pub use float::Float;
-export	lib	pub use forms::{exotic, gas, retro};
-export	lib	pub use formula::evaluate;
-export	lib	pub use loader::{FormulaEntry, parse_formula, parse_tabulated};
-export	lib	pub use materials::{MATERIALS, Material, find, material, refractive_index};
-export	lib	pub use optical::{ absorption_coefficient, nk_from_permittivity, permittivity_from_nk, photon_energy_ev, wavelength_um, };
-export	lib	pub use oscillator::{drude, drude_lorentz, lorentz};
-export	lib	pub use polynomial::{formula4, polynomial};
-export	lib	pub use sellmeier::{sellmeier, sellmeier_derivatives, sellmeier2};
-export	lib	pub use tabulated::interpolate_nk;
+export	batch	dispatch::batch_force_scalar
+export	batch	dispatch::batch_kernel
+export	lib	batch::BatchError
+export	lib	batch::absorption_coefficient_batch
+export	lib	batch::batch_kernel
+export	lib	batch::photon_energy_ev_batch
+export	lib	brendel_bormann::brendel_bormann
+export	lib	cauchy::cauchy
+export	lib	cauchy::conrady
+export	lib	cauchy::herzberger
+export	lib	complex::Complex
+export	lib	derived::abbe_number
+export	lib	derived::dispersion_parameter
+export	lib	derived::group_index
+export	lib	derived::group_velocity_dispersion
+export	lib	error::Error
+export	lib	float::Float
+export	lib	forms::exotic
+export	lib	forms::gas
+export	lib	forms::retro
+export	lib	formula::evaluate
+export	lib	loader::FormulaEntry
+export	lib	loader::parse_formula
+export	lib	loader::parse_tabulated
+export	lib	materials::MATERIALS
+export	lib	materials::Material
+export	lib	materials::find
+export	lib	materials::material
+export	lib	materials::refractive_index
+export	lib	optical::absorption_coefficient
+export	lib	optical::nk_from_permittivity
+export	lib	optical::permittivity_from_nk
+export	lib	optical::photon_energy_ev
+export	lib	optical::wavelength_um
+export	lib	oscillator::drude
+export	lib	oscillator::drude_lorentz
+export	lib	oscillator::lorentz
+export	lib	polynomial::formula4
+export	lib	polynomial::polynomial
+export	lib	sellmeier::sellmeier
+export	lib	sellmeier::sellmeier2
+export	lib	sellmeier::sellmeier_derivatives
+export	lib	tabulated::interpolate_nk
 rust	Complex::abs	pub fn abs(self) -> T
 rust	Complex::conj	pub fn conj(self) -> Self
 rust	Complex::is_finite	pub fn is_finite(self) -> bool
@@ -200,7 +225,7 @@ bits	f64	forms::retro	0.75	3ff2c1cae32256c4
 bits	f64	forms::retro_derivatives	0.75	3ff2c1cae32256c4,3f497ec883278d79,3f84d00f05974799
 bits	f64	forms::exotic	0.75	3ff7b42109609989
 bits	f64	forms::exotic_derivatives	0.75	3ff7b42109609989,bfc644187e136676,3fe657e405a9bcb1
-bits	f64	formula::evaluate	0.75	3ff872d77f090613
+bits	f64	formula::evaluate	0.75	3ff73239aca4e6c6
 bits	f64	optical::nk_from_permittivity	0.75	3febf430da4d6038,3fbd4e30351d5bbc
 bits	f64	optical::permittivity_from_nk	0.75	3fe1ae147ae147ae,3fc3333333333334
 bits	f64	optical::absorption_coefficient	0.75	3fd57254c2c98978
@@ -242,7 +267,7 @@ bits	f64	forms::retro	1	3ff2c39a2f7f0daf
 bits	f64	forms::retro_derivatives	1	3ff2c39a2f7f0daf,3f6500dff191861f,3f75ca4eed8ff3e3
 bits	f64	forms::exotic	1	3ff73f2015ffa5a3
 bits	f64	forms::exotic_derivatives	1	3ff73f2015ffa5a3,bfb2df84edc4c5d7,3fcbf37989b80e33
-bits	f64	formula::evaluate	1	3ff85df55dc76572
+bits	f64	formula::evaluate	1	3ff7311863d2bc9f
 bits	f64	optical::nk_from_permittivity	1	3ff0143aafa2dd91,3fb979646c630ca5
 bits	f64	optical::permittivity_from_nk	1	3fefae147ae147af,3fc999999999999a
 bits	f64	optical::absorption_coefficient	1	3fd015bf9217271a
@@ -284,7 +309,7 @@ bits	f64	forms::retro	1.5	3ff2cb2323abf507
 bits	f64	forms::retro_derivatives	1.5	3ff2cb2323abf507,3f731d51f4517c0e,3f6de46c0c2e5e03
 bits	f64	forms::exotic	1.5	3ff6ea794a5c7fe6
 bits	f64	forms::exotic_derivatives	1.5	3ff6ea794a5c7fe6,bf96ea0cda3e51c9,3fa651ec76c806bf
-bits	f64	formula::evaluate	1.5	3ff84f5fbef3d115
+bits	f64	formula::evaluate	1.5	3ff7304c7e13eb55
 bits	f64	optical::nk_from_permittivity	1.5	3ff3a3a43b70ba68,3fb4db3142fbd645
 bits	f64	optical::permittivity_from_nk	1.5	4001eb851eb851eb,3fd3333333333334
 bits	f64	optical::absorption_coefficient	1.5	3fc57254c2c98978
@@ -326,7 +351,7 @@ bits	f32	forms::retro	0.75	3f960e57
 bits	f32	forms::retro_derivatives	0.75	3f960e57,3a4bf64c,3c268076
 bits	f32	forms::exotic	0.75	3fbda109
 bits	f32	forms::exotic_derivatives	0.75	3fbda109,be3220c2,3f32bf1d
-bits	f32	formula::evaluate	0.75	3fc396bc
+bits	f32	formula::evaluate	0.75	3fb991cd
 bits	f32	optical::nk_from_permittivity	0.75	3f5fa187,3dea7182
 bits	f32	optical::permittivity_from_nk	0.75	3f0d70a4,3e19999a
 bits	f32	optical::absorption_coefficient	0.75	3eab92a7
@@ -368,7 +393,7 @@ bits	f32	forms::retro	1	3f961cd2
 bits	f32	forms::retro_derivatives	1	3f961cd2,3b280701,3bae5277
 bits	f32	forms::exotic	1	3fb9f901
 bits	f32	forms::exotic_derivatives	1	3fb9f901,bd96fc27,3e5f9bcb
-bits	f32	formula::evaluate	1	3fc2efab
+bits	f32	formula::evaluate	1	3fb988c3
 bits	f32	optical::nk_from_permittivity	1	3f80a1d6,3dcbcb23
 bits	f32	optical::permittivity_from_nk	1	3f7d70a4,3e4ccccd
 bits	f32	optical::absorption_coefficient	1	3e80adfd
@@ -410,7 +435,7 @@ bits	f32	forms::retro	1.5	3f965919
 bits	f32	forms::retro_derivatives	1.5	3f965919,3b98ea8f,3b6f2360
 bits	f32	forms::exotic	1.5	3fb753ca
 bits	f32	forms::exotic_derivatives	1.5	3fb753ca,bcb75067,3d328f64
-bits	f32	formula::evaluate	1.5	3fc27afe
+bits	f32	formula::evaluate	1.5	3fb98264
 bits	f32	optical::nk_from_permittivity	1.5	3f9d1d22,3da6d98a
 bits	f32	optical::permittivity_from_nk	1.5	400f5c29,3e99999a
 bits	f32	optical::absorption_coefficient	1.5	3e2b92a7

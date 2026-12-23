@@ -153,7 +153,148 @@ The f32 material path evaluates published f64 coefficients in f64 and rounds onc
 
 The plain API is unchanged. This table records limits and seams for later work.
 
-Generator environment: mpmath 1.3.0; precision 50 decimal digits.
+Generator environment: mpmath 1.3.0; Python 3.14.4; precision 50 decimal digits.
+
+## Function meanings
+
+The names above refer to these plain operations.
+
+### absorption_coefficient_batch
+
+**In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
+
+### batch_kernel
+
+**In plain words:** Tells you which implementation runs the batch functions.
+
+### photon_energy_ev_batch
+
+**In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
+
+### brendel_bormann
+
+**In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.
+
+### cauchy
+
+**In plain words:** Tells you the refractive index from a Cauchy power series. Use it for formula 5 of the database.
+
+### conrady
+
+**In plain words:** Tells you the refractive index from the three Conrady numbers of a glass.
+
+### herzberger
+
+**In plain words:** Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the database.
+
+### abbe_number
+
+**In plain words:** Tells you how strongly a glass spreads colours. A high number means little spread. Use it to sort glasses.
+
+### dispersion_parameter
+
+**In plain words:** Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D number).
+
+### group_index
+
+**In plain words:** Tells you how fast a pulse of light travels in a material, as an index. Use it for short pulses and fibre timing.
+
+### group_velocity_dispersion
+
+**In plain words:** Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design.
+
+### exotic
+
+**In plain words:** Tells you the refractive index for formula 9 of the database. Use it when a material lists six numbers for that formula.
+
+### gas
+
+**In plain words:** Tells you the refractive index of a gas at one wavelength. Use it for formula 6 of the database.
+
+### retro
+
+**In plain words:** Tells you the refractive index for formula 8 of the database. Use it when a material lists four numbers for that formula.
+
+### evaluate
+
+**In plain words:** Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file.
+
+### parse_formula
+
+**In plain words:** Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in.
+
+### parse_tabulated
+
+**In plain words:** Reads the text of a data file that holds a table of wavelength, `n` and `k`. Use it to load measured data for `interpolate_nk`.
+
+### find
+
+**In plain words:** Gives you a built-in material record by its name. Use it when you know the name.
+
+### material
+
+**In plain words:** Gives you one of the 13 built-in material records by its place in the list. Use it to step through all records.
+
+### refractive_index
+
+**In plain words:** Tells you the refractive index of a built-in material at one wavelength. Use it when you want a number for a known material and no setup.
+
+### absorption_coefficient
+
+**In plain words:** Tells you how fast light fades inside a material, per unit of length. Use it when you know `k` and the wavelength.
+
+### nk_from_permittivity
+
+**In plain words:** Turns a relative permittivity into the refractive index `n` and the absorption number `k`. Use it after a model of light and electrons.
+
+### permittivity_from_nk
+
+**In plain words:** Turns a refractive index `n` and an absorption number `k` into a relative permittivity. Use it to go from measured data to a model.
+
+### photon_energy_ev
+
+**In plain words:** Tells you the energy of one light particle (photon) in electron volts (eV), when you know the wavelength.
+
+### wavelength_um
+
+**In plain words:** Tells you the wavelength of light in micrometres (um), when you know the photon energy.
+
+### drude
+
+**In plain words:** Tells you how a metal answers light of one frequency, in the Drude model. Use it for metals.
+
+### drude_lorentz
+
+**In plain words:** Tells you how a metal answers light of one frequency, with free electrons and bound electrons together. Use it for metals with absorption bands.
+
+### lorentz
+
+**In plain words:** Tells you how a material with bound electrons answers light of one frequency. Use it for glasses and crystals that have absorption bands.
+
+### formula4
+
+**In plain words:** Tells you the refractive index for formula 4 of the database. Use it when a material lists 17 numbers for that formula.
+
+### polynomial
+
+**In plain words:** Tells you the refractive index when the material is given as a power series. Use it for formula 3 of the database.
+
+### sellmeier
+
+**In plain words:** Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits.
+
+### sellmeier_derivatives
+
+**In plain words:** Tells you the refractive index and how fast it changes with the wavelength, in one call. Use it when you need the index and its slope, for example for the group index.
+
+### sellmeier2
+
+**In plain words:** Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material.
+
+### interpolate_nk
+
+**In plain words:** Tells you the refractive index and the absorption of a material at one wavelength, when you have a table of measured values. Use it for measured data.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
