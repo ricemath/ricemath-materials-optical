@@ -1,0 +1,43 @@
+name: optical_uncertain
+module: optical
+status: implemented
+row: MATOPT-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [absorption_coefficient_u, absorption_coefficient_propagate, extinction_coefficient_u, extinction_coefficient_propagate, photon_energy_ev_u, photon_energy_ev_propagate, wavelength_um_u, wavelength_um_propagate, wavenumber_per_cm_u, wavenumber_per_cm_propagate, wavelength_from_wavenumber_um_u, wavelength_from_wavenumber_um_propagate, frequency_thz_u, frequency_thz_propagate, wavelength_from_frequency_um_u, wavelength_from_frequency_um_propagate, permittivity_from_nk_u, permittivity_from_nk_propagate]
+signatures: |
+  pub fn absorption_coefficient_u<T: Float>( k: Measured<T>, lambda: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn absorption_coefficient_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn extinction_coefficient_u<T: Float>( alpha: Measured<T>, lambda: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn extinction_coefficient_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn photon_energy_ev_u<T: Float>( lambda_um: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn photon_energy_ev_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn wavelength_um_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn wavenumber_per_cm_u<T: Float>( lambda_um: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn wavenumber_per_cm_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn wavelength_from_wavenumber_um_u<T: Float>( wavenumber_per_cm: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn wavelength_from_wavenumber_um_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn frequency_thz_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn wavelength_from_frequency_um_u<T: Float>( frequency_thz: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn wavelength_from_frequency_um_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn permittivity_from_nk_u<T: Float>( n: Measured<T>, k: Measured<T>, ) -> Result<ComplexFields<Field<T>>, UncertainError>
+  pub fn permittivity_from_nk_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError>
+summary: "Analytic first-order uncertainty propagation; nominal result bits retained"
+fixture: ../data/uncertain_reference.tsv absorption_coefficient_u
+formula: "variance = sum_i sum_j gradient_i gradient_j sigma_i sigma_j correlation_ij; identity for independent inputs"
+range_note: "Plain nominal domains; finite nonnegative deviations; symmetric PSD correlation with diagonal 1; warn when the two-sigma interval crosses an input limit or smooth seam; each component can be unavailable"
+citations:
+  - source: "Specification equations of the corresponding plain module and first-order covariance calculus"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.diff at 50 digits; replay all gradients and deviations with relative tolerance 1e-9 and zero floor 1e-13"
+    test: tests/uncertain.rs
+  - route: X
+    what: "Independent fixed-seed normal sampling through the plain functions, including linked inputs"
+    test: tests/uncertain.rs
+  - route: P
+    what: "Plain value bits, exact inputs, covariance rejection, f32 promotion and input-limit warnings"
+    test: tests/uncertain.rs
+types: [f32, f64]

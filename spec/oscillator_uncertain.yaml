@@ -1,0 +1,29 @@
+name: oscillator_uncertain
+module: oscillator
+status: implemented
+row: MATOPT-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [drude_u, drude_propagate, tauc_lorentz_u, tauc_lorentz_propagate]
+signatures: |
+  pub fn drude_u<T: Float>( omega: Measured<T>, eps_inf: Measured<T>, omega_p: Measured<T>, gamma: Measured<T>, ) -> Result<ComplexFields<Field<T>>, UncertainError>
+  pub fn drude_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<ComplexFields<Result<Propagated<T, 4>, Unavailable>>, UncertainError>
+  pub fn tauc_lorentz_u<T: Float>( energy: Measured<T>, eps_inf: Measured<T>, a: Measured<T>, e0: Measured<T>, c: Measured<T>, eg: Measured<T>, ) -> Result<ComplexFields<Field<T>>, UncertainError>
+  pub fn tauc_lorentz_propagate<T: Float>( values: [T; 6], std_dev: [T; 6], correlation: Option<[[T; 6]; 6]>, ) -> Result<ComplexFields<Result<Propagated<T, 6>, Unavailable>>, UncertainError>
+summary: "Analytic first-order uncertainty propagation; nominal result bits retained"
+fixture: ../data/uncertain_reference.tsv drude_u
+formula: "variance = sum_i sum_j gradient_i gradient_j sigma_i sigma_j correlation_ij; identity for independent inputs"
+range_note: "Plain nominal domains; finite nonnegative deviations; symmetric PSD correlation with diagonal 1; warn when the two-sigma interval crosses an input limit or smooth seam; each component can be unavailable"
+citations:
+  - source: "Specification equations of the corresponding plain module and first-order covariance calculus"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.diff at 50 digits; replay all gradients and deviations with relative tolerance 1e-9 and zero floor 1e-13"
+    test: tests/uncertain.rs
+  - route: X
+    what: "Independent fixed-seed normal sampling through the plain functions, including linked inputs"
+    test: tests/uncertain.rs
+  - route: P
+    what: "Plain value bits, exact inputs, covariance rejection, f32 promotion and input-limit warnings"
+    test: tests/uncertain.rs
+types: [f32, f64]

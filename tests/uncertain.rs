@@ -1,7 +1,7 @@
 //! Independent reference replay, API preservation, boundaries and sampling validation.
 use ricemath_materials_optical::{
     Float, cauchy, derived, materials, optical, oscillator,
-    uncertain::{Measured, Uncertain, UncertainError},
+    uncertain::{Measured, Propagated, Uncertain, UncertainError},
 };
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 struct Record<T> {
@@ -9,6 +9,31 @@ struct Record<T> {
     gradient: Vec<T>,
     plain: T,
     exact: T,
+}
+fn checked<T: Float, const N: usize>(
+    p: Propagated<T, N>,
+    measured: Uncertain<T>,
+    exact: Uncertain<T>,
+    plain: T,
+    linked: bool,
+) -> Record<T> {
+    assert_eq!(measured.value.to_f64().to_bits(), plain.to_f64().to_bits());
+    assert!(exact.std_dev.to_f64().abs() <= 0.0);
+    Record {
+        output: if linked { p.output } else { measured },
+        gradient: p.gradient.to_vec(),
+        plain,
+        exact: exact.std_dev,
+    }
+}
+macro_rules! invoke {
+    ($n:literal, $plain:path, $measured:path, $prop:path, $args:ident, $sigma:ident, $linked:ident, [$($i:tt),*], [$($extra:expr),*]) => {{
+        let v: [T;$n] = $args.try_into()?;
+        let u: [T;$n] = $sigma.try_into()?;
+        let r = if $linked { Some(core::array::from_fn(|i| core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 })))) } else { None };
+        ($prop($($extra,)*v,u,r)?, $measured($($extra,)*$(Measured::new(v[$i],u[$i])?),*)?,
+         $measured($($extra,)*$(Measured::exact(v[$i])),*)?, $plain($($extra,)*$(v[$i]),*)?)
+    }};
 }
 fn record<T: Float>(
     name: &str,
@@ -20,744 +45,269 @@ fn record<T: Float>(
     let linked = name.ends_with("_propagate");
     Ok(match base {
         "group_index" => {
-            let v: [T; 3] = args.try_into()?;
-            let u: [T; 3] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = derived::group_index_propagate(v, u, r)?;
-            let measured = derived::group_index_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-                Measured::new(v[2], u[2])?,
-            )?;
-            let exact = derived::group_index_u(
-                Measured::exact(v[0]),
-                Measured::exact(v[1]),
-                Measured::exact(v[2]),
-            )?;
-            let plain = derived::group_index(v[0], v[1], v[2])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                3,
+                derived::group_index,
+                derived::group_index_u,
+                derived::group_index_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1, 2],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "group_velocity_dispersion" => {
-            let v: [T; 2] = args.try_into()?;
-            let u: [T; 2] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = derived::group_velocity_dispersion_propagate(v, u, r)?;
-            let measured = derived::group_velocity_dispersion_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-            )?;
-            let exact =
-                derived::group_velocity_dispersion_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = derived::group_velocity_dispersion(v[0], v[1])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                2,
+                derived::group_velocity_dispersion,
+                derived::group_velocity_dispersion_u,
+                derived::group_velocity_dispersion_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "dispersion_parameter" => {
-            let v: [T; 2] = args.try_into()?;
-            let u: [T; 2] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = derived::dispersion_parameter_propagate(v, u, r)?;
-            let measured = derived::dispersion_parameter_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-            )?;
-            let exact =
-                derived::dispersion_parameter_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = derived::dispersion_parameter(v[0], v[1])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                2,
+                derived::dispersion_parameter,
+                derived::dispersion_parameter_u,
+                derived::dispersion_parameter_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "abbe_number" => {
-            let v: [T; 3] = args.try_into()?;
-            let u: [T; 3] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = derived::abbe_number_propagate(v, u, r)?;
-            let measured = derived::abbe_number_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-                Measured::new(v[2], u[2])?,
-            )?;
-            let exact = derived::abbe_number_u(
-                Measured::exact(v[0]),
-                Measured::exact(v[1]),
-                Measured::exact(v[2]),
-            )?;
-            let plain = derived::abbe_number(v[0], v[1], v[2])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                3,
+                derived::abbe_number,
+                derived::abbe_number_u,
+                derived::abbe_number_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1, 2],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "conrady" => {
-            let v: [T; 4] = args.try_into()?;
-            let u: [T; 4] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = cauchy::conrady_propagate(v, u, r)?;
-            let measured = cauchy::conrady_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-                Measured::new(v[2], u[2])?,
-                Measured::new(v[3], u[3])?,
-            )?;
-            let exact = cauchy::conrady_u(
-                Measured::exact(v[0]),
-                Measured::exact(v[1]),
-                Measured::exact(v[2]),
-                Measured::exact(v[3]),
-            )?;
-            let plain = cauchy::conrady(v[0], v[1], v[2], v[3])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                4,
+                cauchy::conrady,
+                cauchy::conrady_u,
+                cauchy::conrady_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1, 2, 3],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "absorption_coefficient" => {
-            let v: [T; 2] = args.try_into()?;
-            let u: [T; 2] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::absorption_coefficient_propagate(v, u, r)?;
-            let measured = optical::absorption_coefficient_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-            )?;
-            let exact =
-                optical::absorption_coefficient_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = optical::absorption_coefficient(v[0], v[1])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                2,
+                optical::absorption_coefficient,
+                optical::absorption_coefficient_u,
+                optical::absorption_coefficient_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "extinction_coefficient" => {
-            let v: [T; 2] = args.try_into()?;
-            let u: [T; 2] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::extinction_coefficient_propagate(v, u, r)?;
-            let measured = optical::extinction_coefficient_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-            )?;
-            let exact =
-                optical::extinction_coefficient_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = optical::extinction_coefficient(v[0], v[1])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                2,
+                optical::extinction_coefficient,
+                optical::extinction_coefficient_u,
+                optical::extinction_coefficient_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "photon_energy_ev" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::photon_energy_ev_propagate(v, u, r)?;
-            let measured = optical::photon_energy_ev_u(Measured::new(v[0], u[0])?)?;
-            let exact = optical::photon_energy_ev_u(Measured::exact(v[0]))?;
-            let plain = optical::photon_energy_ev(v[0])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                optical::photon_energy_ev,
+                optical::photon_energy_ev_u,
+                optical::photon_energy_ev_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "wavelength_um" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::wavelength_um_propagate(v, u, r)?;
-            let measured = optical::wavelength_um_u(Measured::new(v[0], u[0])?)?;
-            let exact = optical::wavelength_um_u(Measured::exact(v[0]))?;
-            let plain = optical::wavelength_um(v[0])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                optical::wavelength_um,
+                optical::wavelength_um_u,
+                optical::wavelength_um_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "wavenumber_per_cm" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::wavenumber_per_cm_propagate(v, u, r)?;
-            let measured = optical::wavenumber_per_cm_u(Measured::new(v[0], u[0])?)?;
-            let exact = optical::wavenumber_per_cm_u(Measured::exact(v[0]))?;
-            let plain = optical::wavenumber_per_cm(v[0])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                optical::wavenumber_per_cm,
+                optical::wavenumber_per_cm_u,
+                optical::wavenumber_per_cm_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "wavelength_from_wavenumber_um" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::wavelength_from_wavenumber_um_propagate(v, u, r)?;
-            let measured = optical::wavelength_from_wavenumber_um_u(Measured::new(v[0], u[0])?)?;
-            let exact = optical::wavelength_from_wavenumber_um_u(Measured::exact(v[0]))?;
-            let plain = optical::wavelength_from_wavenumber_um(v[0])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                optical::wavelength_from_wavenumber_um,
+                optical::wavelength_from_wavenumber_um_u,
+                optical::wavelength_from_wavenumber_um_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "frequency_thz" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::frequency_thz_propagate(v, u, r)?;
-            let measured = optical::frequency_thz_u(Measured::new(v[0], u[0])?)?;
-            let exact = optical::frequency_thz_u(Measured::exact(v[0]))?;
-            let plain = optical::frequency_thz(v[0])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                optical::frequency_thz,
+                optical::frequency_thz_u,
+                optical::frequency_thz_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "wavelength_from_frequency_um" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::wavelength_from_frequency_um_propagate(v, u, r)?;
-            let measured = optical::wavelength_from_frequency_um_u(Measured::new(v[0], u[0])?)?;
-            let exact = optical::wavelength_from_frequency_um_u(Measured::exact(v[0]))?;
-            let plain = optical::wavelength_from_frequency_um(v[0])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                optical::wavelength_from_frequency_um,
+                optical::wavelength_from_frequency_um_u,
+                optical::wavelength_from_frequency_um_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                []
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         "conrady_derivatives" => {
-            let v: [T; 4] = args.try_into()?;
-            let u: [T; 4] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = cauchy::conrady_derivatives_propagate(v, u, r)?;
-            let measured = cauchy::conrady_derivatives_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-                Measured::new(v[2], u[2])?,
-                Measured::new(v[3], u[3])?,
-            )?;
-            let exact = cauchy::conrady_derivatives_u(
-                Measured::exact(v[0]),
-                Measured::exact(v[1]),
-                Measured::exact(v[2]),
-                Measured::exact(v[3]),
-            )?;
-            let plain = cauchy::conrady_derivatives(v[0], v[1], v[2], v[3])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![
-                {
-                    let p = p.n?;
-                    let independent = measured.n?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain[0].to_f64().to_bits()
-                    );
-                    let exact = exact.n?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain[0],
-                        exact: exact.std_dev,
-                    }
-                },
-                {
-                    let p = p.dn?;
-                    let independent = measured.dn?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain[1].to_f64().to_bits()
-                    );
-                    let exact = exact.dn?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain[1],
-                        exact: exact.std_dev,
-                    }
-                },
-                {
-                    let p = p.d2n?;
-                    let independent = measured.d2n?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain[2].to_f64().to_bits()
-                    );
-                    let exact = exact.d2n?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain[2],
-                        exact: exact.std_dev,
-                    }
-                },
-            ])?
+            let (p, m, e, v) = invoke!(
+                4,
+                cauchy::conrady_derivatives,
+                cauchy::conrady_derivatives_u,
+                cauchy::conrady_derivatives_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1, 2, 3],
+                []
+            );
+            vec![
+                checked(p.n?, m.n?, e.n?, v[0], linked),
+                checked(p.dn?, m.dn?, e.dn?, v[1], linked),
+                checked(p.d2n?, m.d2n?, e.d2n?, v[2], linked),
+            ]
         }
         "permittivity_from_nk" => {
-            let v: [T; 2] = args.try_into()?;
-            let u: [T; 2] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = optical::permittivity_from_nk_propagate(v, u, r)?;
-            let measured = optical::permittivity_from_nk_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-            )?;
-            let exact =
-                optical::permittivity_from_nk_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = optical::permittivity_from_nk(v[0], v[1])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![
-                {
-                    let p = p.re?;
-                    let independent = measured.re?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain.re.to_f64().to_bits()
-                    );
-                    let exact = exact.re?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain.re,
-                        exact: exact.std_dev,
-                    }
-                },
-                {
-                    let p = p.im?;
-                    let independent = measured.im?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain.im.to_f64().to_bits()
-                    );
-                    let exact = exact.im?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain.im,
-                        exact: exact.std_dev,
-                    }
-                },
-            ])?
+            let (p, m, e, v) = invoke!(
+                2,
+                optical::permittivity_from_nk,
+                optical::permittivity_from_nk_u,
+                optical::permittivity_from_nk_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1],
+                []
+            );
+            vec![
+                checked(p.re?, m.re?, e.re?, v.re, linked),
+                checked(p.im?, m.im?, e.im?, v.im, linked),
+            ]
         }
         "drude" => {
-            let v: [T; 4] = args.try_into()?;
-            let u: [T; 4] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = oscillator::drude_propagate(v, u, r)?;
-            let measured = oscillator::drude_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-                Measured::new(v[2], u[2])?,
-                Measured::new(v[3], u[3])?,
-            )?;
-            let exact = oscillator::drude_u(
-                Measured::exact(v[0]),
-                Measured::exact(v[1]),
-                Measured::exact(v[2]),
-                Measured::exact(v[3]),
-            )?;
-            let plain = oscillator::drude(v[0], v[1], v[2], v[3])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![
-                {
-                    let p = p.re?;
-                    let independent = measured.re?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain.re.to_f64().to_bits()
-                    );
-                    let exact = exact.re?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain.re,
-                        exact: exact.std_dev,
-                    }
-                },
-                {
-                    let p = p.im?;
-                    let independent = measured.im?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain.im.to_f64().to_bits()
-                    );
-                    let exact = exact.im?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain.im,
-                        exact: exact.std_dev,
-                    }
-                },
-            ])?
+            let (p, m, e, v) = invoke!(
+                4,
+                oscillator::drude,
+                oscillator::drude_u,
+                oscillator::drude_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1, 2, 3],
+                []
+            );
+            vec![
+                checked(p.re?, m.re?, e.re?, v.re, linked),
+                checked(p.im?, m.im?, e.im?, v.im, linked),
+            ]
         }
         "tauc_lorentz" => {
-            let v: [T; 6] = args.try_into()?;
-            let u: [T; 6] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = oscillator::tauc_lorentz_propagate(v, u, r)?;
-            let measured = oscillator::tauc_lorentz_u(
-                Measured::new(v[0], u[0])?,
-                Measured::new(v[1], u[1])?,
-                Measured::new(v[2], u[2])?,
-                Measured::new(v[3], u[3])?,
-                Measured::new(v[4], u[4])?,
-                Measured::new(v[5], u[5])?,
-            )?;
-            let exact = oscillator::tauc_lorentz_u(
-                Measured::exact(v[0]),
-                Measured::exact(v[1]),
-                Measured::exact(v[2]),
-                Measured::exact(v[3]),
-                Measured::exact(v[4]),
-                Measured::exact(v[5]),
-            )?;
-            let plain = oscillator::tauc_lorentz(v[0], v[1], v[2], v[3], v[4], v[5])?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![
-                {
-                    let p = p.re?;
-                    let independent = measured.re?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain.re.to_f64().to_bits()
-                    );
-                    let exact = exact.re?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain.re,
-                        exact: exact.std_dev,
-                    }
-                },
-                {
-                    let p = p.im?;
-                    let independent = measured.im?;
-                    assert_eq!(
-                        independent.value.to_f64().to_bits(),
-                        plain.im.to_f64().to_bits()
-                    );
-                    let exact = exact.im?;
-                    assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                    Record {
-                        output: if linked { p.output } else { independent },
-                        gradient: p.gradient.to_vec(),
-                        plain: plain.im,
-                        exact: exact.std_dev,
-                    }
-                },
-            ])?
+            let (p, m, e, v) = invoke!(
+                6,
+                oscillator::tauc_lorentz,
+                oscillator::tauc_lorentz_u,
+                oscillator::tauc_lorentz_propagate,
+                args,
+                sigma,
+                linked,
+                [0, 1, 2, 3, 4, 5],
+                []
+            );
+            vec![
+                checked(p.re?, m.re?, e.re?, v.re, linked),
+                checked(p.im?, m.im?, e.im?, v.im, linked),
+            ]
         }
         "refractive_index" => {
-            let v: [T; 1] = args.try_into()?;
-            let u: [T; 1] = sigma.try_into()?;
-            let r = if linked {
-                Some(core::array::from_fn(|i| {
-                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-                }))
-            } else {
-                None
-            };
-            let p = materials::refractive_index_propagate(
-                materials::MATERIALS.get(material).ok_or("material index")?,
-                v,
-                u,
-                r,
-            )?;
-            let measured = materials::refractive_index_u(
-                materials::MATERIALS.get(material).ok_or("material index")?,
-                Measured::new(v[0], u[0])?,
-            )?;
-            let exact = materials::refractive_index_u(
-                materials::MATERIALS.get(material).ok_or("material index")?,
-                Measured::exact(v[0]),
-            )?;
-            let plain = materials::refractive_index(
-                materials::MATERIALS.get(material).ok_or("material index")?,
-                v[0],
-            )?;
-            Ok::<_, Box<dyn core::error::Error>>(vec![{
-                let p = p;
-                let independent = measured;
-                assert_eq!(
-                    independent.value.to_f64().to_bits(),
-                    plain.to_f64().to_bits()
-                );
-                let exact = exact;
-                assert!(exact.std_dev.to_f64().abs() <= 0.0);
-                Record {
-                    output: if linked { p.output } else { independent },
-                    gradient: p.gradient.to_vec(),
-                    plain: plain,
-                    exact: exact.std_dev,
-                }
-            }])?
+            let (p, m, e, v) = invoke!(
+                1,
+                materials::refractive_index,
+                materials::refractive_index_u,
+                materials::refractive_index_propagate,
+                args,
+                sigma,
+                linked,
+                [0],
+                [materials::MATERIALS.get(material).ok_or("material index")?]
+            );
+            vec![checked(p, m, e, v, linked)]
         }
         _ => return Err(format!("unknown reference {name}").into()),
     })
@@ -1168,7 +718,7 @@ fn corners_and_five_monte_carlo_functions_with_linked_inputs() -> TestResult {
             let mut seed = 0x73a9_14bc_ffa9_3331;
             let mut sum = 0.0;
             let mut square = 0.0;
-            for _ in 0..6000 {
+            for _ in 0..60000 {
                 let common = normal(&mut seed)?;
                 let mut point = Vec::new();
                 for (nominal, sd) in values.iter().zip(&sigma) {
@@ -1180,6 +730,8 @@ fn corners_and_five_monte_carlo_functions_with_linked_inputs() -> TestResult {
                     };
                     point.push(nominal + sd * noise);
                 }
+                let point: [f64; 6] =
+                    core::array::from_fn(|i| point.get(i).copied().unwrap_or(0.0));
                 let y = match name {
                     "group_index" => derived::group_index(point[0], point[1], point[2])?,
                     "conrady_derivatives" => {
@@ -1202,7 +754,7 @@ fn corners_and_five_monte_carlo_functions_with_linked_inputs() -> TestResult {
                 sum += y;
                 square += y * y;
             }
-            let observed = libm::sqrt((square - sum * sum / 6000.0) / 5999.0);
+            let observed = libm::sqrt((square - sum * sum / 60000.0) / 59999.0);
             assert!(
                 predicted.output.std_dev >= 0.99 * observed,
                 "{call} mode {mode}: {} < {observed}",
@@ -1231,13 +783,13 @@ fn no_fictitious_jumps_and_unavailable_fields_are_independent() -> TestResult {
         assert!(z.re.is_ok() && z.im.is_ok());
     }
     let exact = cauchy::conrady_u(
-        Measured::exact(1e-100),
+        Measured::exact(1e-80),
         Measured::exact(1.5),
         Measured::exact(0.0),
         Measured::exact(0.0),
     )?;
     assert!(exact.std_dev.abs() <= 0.0);
-    assert!(cauchy::conrady_propagate([1e-100, 1.5, 0.0, 0.0], [0.0; 4], None).is_err());
+    assert!(cauchy::conrady_propagate([1e-80, 1.5, 0.0, 0.0], [0.0; 4], None).is_err());
     let z = oscillator::drude_propagate([1.0, 1.5, 0.0, 0.0], [0.0; 4], None)?;
     assert!(z.re.is_ok() && z.im.is_ok());
     Ok(())
