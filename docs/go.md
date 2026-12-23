@@ -201,3 +201,42 @@ no value: true
 reason: n^2 is not greater than 0: no real refractive index
 error: no value: n^2 is not greater than 0: no real refractive index
 ```
+
+## Optional uncertainty
+
+The plain calls above are unchanged: same signatures, same results, same errors.
+Uncertainty is a separate, optional set of functions. A `U` call takes `Measured` values
+(a nominal value and a standard deviation in the same unit) and returns `Uncertain`
+(`Value`, `StdDev` and an optional `Warning`). A `Propagate` call takes slices and an optional
+correlation matrix and also returns the gradient. Multi-output calls return one `Field` per
+output, and an output with no finite slope carries an `*UnavailableError` in `Err`.
+
+Plain and `U` calls side by side (`ExamplePhotonEnergyEvU` in
+[`go/uncertain_example_test.go`](../go/uncertain_example_test.go) checks this body and output):
+
+```go
+plain, err := materialsoptical.PhotonEnergyEv(1.55)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+measured, err := materialsoptical.PhotonEnergyEvU(materialsoptical.Measured{Value: 1.55, StdDev: 0.01})
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("plain = %.10g\n", plain)
+fmt.Printf("U = %.10g +/- %.10g\n", measured.Value, measured.StdDev)
+```
+
+```text
+plain = 0.7998980544
+U = 0.7998980544 +/- 0.005160632609
+```
+
+The nominal value of a `U` call equals the plain result. Plain calls do not change.
+`errors.As` reaches `*BadStdDevError`, `*BadCorrelationError` and `*UnavailableError`;
+a nominal value outside the plain range returns the plain error unchanged.
+`Warning.String` gives `near_limit: input`.
+`go/uncertain_replay_test.go` replays `tests/data/uncertain_reference.tsv`; a byte-identical
+copy is in `go/testdata/`.
