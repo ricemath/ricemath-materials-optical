@@ -412,7 +412,7 @@ pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Err
 /// # Usage
 /// Measured arguments keep the units and order of [`absorption_coefficient`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`absorption_coefficient`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::absorption_coefficient_u, uncertain::Measured};
@@ -430,7 +430,7 @@ pub fn absorption_coefficient_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`absorption_coefficient`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`absorption_coefficient`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::absorption_coefficient_propagate, uncertain::Measured};
@@ -474,7 +474,7 @@ fn absorption_coefficient_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`extinction_coefficient`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`extinction_coefficient`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::extinction_coefficient_u, uncertain::Measured};
@@ -492,7 +492,7 @@ pub fn extinction_coefficient_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`extinction_coefficient`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`extinction_coefficient`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::extinction_coefficient_propagate, uncertain::Measured};
@@ -536,7 +536,7 @@ fn extinction_coefficient_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`photon_energy_ev`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`photon_energy_ev`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::photon_energy_ev_u, uncertain::Measured};
@@ -553,7 +553,7 @@ pub fn photon_energy_ev_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`photon_energy_ev`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`photon_energy_ev`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::photon_energy_ev_propagate, uncertain::Measured};
@@ -587,7 +587,7 @@ fn photon_energy_ev_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavelength_um`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavelength_um`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavelength_um_u, uncertain::Measured};
@@ -602,7 +602,7 @@ pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>,
 /// # Usage
 /// Measured arguments keep the units and order of [`wavelength_um`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavelength_um`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavelength_um_propagate, uncertain::Measured};
@@ -636,7 +636,7 @@ fn wavelength_um_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavenumber_per_cm`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavenumber_per_cm`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavenumber_per_cm_u, uncertain::Measured};
@@ -653,7 +653,7 @@ pub fn wavenumber_per_cm_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavenumber_per_cm`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavenumber_per_cm`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavenumber_per_cm_propagate, uncertain::Measured};
@@ -694,7 +694,7 @@ fn wavenumber_per_cm_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavelength_from_wavenumber_um`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavelength_from_wavenumber_um`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavelength_from_wavenumber_um_u, uncertain::Measured};
@@ -714,7 +714,7 @@ pub fn wavelength_from_wavenumber_um_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavelength_from_wavenumber_um`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavelength_from_wavenumber_um`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavelength_from_wavenumber_um_propagate, uncertain::Measured};
@@ -755,7 +755,7 @@ fn wavelength_from_wavenumber_um_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`frequency_thz`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`frequency_thz`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::frequency_thz_u, uncertain::Measured};
@@ -770,7 +770,7 @@ pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>,
 /// # Usage
 /// Measured arguments keep the units and order of [`frequency_thz`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`frequency_thz`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::frequency_thz_propagate, uncertain::Measured};
@@ -811,7 +811,7 @@ fn frequency_thz_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavelength_from_frequency_um`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavelength_from_frequency_um`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavelength_from_frequency_um_u, uncertain::Measured};
@@ -828,7 +828,7 @@ pub fn wavelength_from_frequency_um_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`wavelength_from_frequency_um`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`wavelength_from_frequency_um`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::wavelength_from_frequency_um_propagate, uncertain::Measured};
@@ -871,7 +871,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// # Usage
 /// Measured arguments keep the units and order of [`permittivity_from_nk`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`permittivity_from_nk`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::permittivity_from_nk_u, uncertain::Measured};
@@ -893,7 +893,7 @@ pub fn permittivity_from_nk_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`permittivity_from_nk`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`permittivity_from_nk`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{optical::permittivity_from_nk_propagate, uncertain::Measured};

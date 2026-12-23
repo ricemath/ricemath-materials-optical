@@ -348,7 +348,7 @@ use crate::uncertain::{Measured, Propagated, UncertainError, finish, inputs, lim
 /// # Usage
 /// Measured arguments keep the units and order of [`drude`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`drude`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{oscillator::drude_u, uncertain::Measured};
@@ -372,7 +372,7 @@ pub fn drude_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`drude`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`drude`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{oscillator::drude_propagate, uncertain::Measured};
@@ -435,7 +435,7 @@ fn drude_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`tauc_lorentz`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`tauc_lorentz`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{oscillator::tauc_lorentz_u, uncertain::Measured};
@@ -462,7 +462,7 @@ pub fn tauc_lorentz_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`tauc_lorentz`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`tauc_lorentz`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{oscillator::tauc_lorentz_propagate, uncertain::Measured};

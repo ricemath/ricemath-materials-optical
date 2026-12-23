@@ -386,7 +386,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// # Usage
 /// Material coefficients are fixed metadata. Wavelength and its deviation are in um.
 /// # Errors
-/// Returns plain errors, invalid deviations, or an unavailable wavelength slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`refractive_index`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{materials::{MATERIALS, refractive_index_u}, uncertain::Measured};
@@ -412,7 +412,7 @@ pub fn refractive_index_u<T: Float>(
 /// # Usage
 /// A one-input correlation matrix must contain only 1. Wavelength is in um.
 /// # Errors
-/// Returns plain errors, invalid deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`refractive_index`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::materials::{MATERIALS, refractive_index_propagate};

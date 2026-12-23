@@ -234,7 +234,7 @@ pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
 /// # Usage
 /// Measured arguments keep the units and order of [`group_index`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`group_index`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::group_index_u, uncertain::Measured};
@@ -253,7 +253,7 @@ pub fn group_index_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`group_index`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`group_index`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::group_index_propagate, uncertain::Measured};
@@ -292,7 +292,7 @@ fn group_index_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`group_velocity_dispersion`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`group_velocity_dispersion`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::group_velocity_dispersion_u, uncertain::Measured};
@@ -313,7 +313,7 @@ pub fn group_velocity_dispersion_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`group_velocity_dispersion`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`group_velocity_dispersion`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::group_velocity_dispersion_propagate, uncertain::Measured};
@@ -359,7 +359,7 @@ fn group_velocity_dispersion_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`dispersion_parameter`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`dispersion_parameter`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::dispersion_parameter_u, uncertain::Measured};
@@ -377,7 +377,7 @@ pub fn dispersion_parameter_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`dispersion_parameter`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`dispersion_parameter`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::dispersion_parameter_propagate, uncertain::Measured};
@@ -423,7 +423,7 @@ fn dispersion_parameter_uncertain<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`abbe_number`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`abbe_number`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::abbe_number_u, uncertain::Measured};
@@ -442,7 +442,7 @@ pub fn abbe_number_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`abbe_number`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`abbe_number`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{derived::abbe_number_propagate, uncertain::Measured};

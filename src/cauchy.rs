@@ -356,7 +356,7 @@ pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3],
 /// # Usage
 /// Measured arguments keep the units and order of [`conrady`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`conrady`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{cauchy::conrady_u, uncertain::Measured};
@@ -376,7 +376,7 @@ pub fn conrady_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`conrady`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`conrady`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{cauchy::conrady_propagate, uncertain::Measured};
@@ -429,7 +429,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// # Usage
 /// Measured arguments keep the units and order of [`conrady_derivatives`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`conrady`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{cauchy::conrady_derivatives_u, uncertain::Measured};
@@ -454,7 +454,7 @@ pub fn conrady_derivatives_u<T: Float>(
 /// # Usage
 /// Measured arguments keep the units and order of [`conrady_derivatives`].
 /// # Errors
-/// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope; see the errors of [`conrady`].
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{cauchy::conrady_derivatives_propagate, uncertain::Measured};
