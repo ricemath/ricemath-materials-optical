@@ -5,11 +5,12 @@
 //! The error detail comes last. Outputs are written only after the whole call succeeded.
 use super::{
     Fault, RM_MATERIALSOPTICAL_INVALID_INPUT, RM_MATERIALSOPTICAL_NO_VALUE,
-    RM_MATERIALSOPTICAL_NULL_POINTER, RM_MATERIALSOPTICAL_PANIC,
-    RM_MATERIALSOPTICAL_UNKNOWN_ERROR, RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial,
-    finish, material_value, positioned,
+    RM_MATERIALSOPTICAL_NULL_POINTER, RM_MATERIALSOPTICAL_PANIC, RM_MATERIALSOPTICAL_UNKNOWN_ERROR,
+    RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial, finish, material_value, positioned,
 };
-use optical::uncertain::{ComplexFields, DerivativeFields, Propagated, Unavailable, UncertainError};
+use optical::uncertain::{
+    ComplexFields, DerivativeFields, Propagated, Unavailable, UncertainError,
+};
 use ricemath_materials_optical::{self as optical, Error};
 
 /// One output slot: a full propagated result, or an unavailable output.
@@ -91,12 +92,9 @@ unsafe fn propagate<const N: usize, const K: usize>(
         ("out_std_dev", p.out_std_dev.is_null(), 4),
         ("out_note", p.out_note.is_null(), 5),
     ];
-    let null = lead_null.map(|n| (n, 0)).or_else(|| {
-        checks
-            .iter()
-            .find(|c| c.1)
-            .map(|c| (c.0, first + c.2))
-    });
+    let null = lead_null
+        .map(|n| (n, 0))
+        .or_else(|| checks.iter().find(|c| c.1).map(|c| (c.0, first + c.2)));
     if let Some((field, at)) = null {
         let fault = Fault {
             code: positioned(RM_MATERIALSOPTICAL_NULL_POINTER, Some(at)),
@@ -140,9 +138,9 @@ unsafe fn propagate<const N: usize, const K: usize>(
             Ok(s) => (
                 s.output.value,
                 s.output.std_dev,
-                s.output.warning.map_or(0, |w| {
-                    positioned(1, Some(input_position(&names, w.input)))
-                }),
+                s.output
+                    .warning
+                    .map_or(0, |w| positioned(1, Some(input_position(&names, w.input)))),
                 s.gradient,
             ),
             Err(un) => (
@@ -194,30 +192,175 @@ macro_rules! propagate_export {
             out_grad: *mut f64,
             detail: *mut RmMaterialsopticalErrorDetail,
         ) -> i32 {
-            let p = Pointers { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail };
+            let p = Pointers {
+                value,
+                std_dev,
+                corr,
+                out_value,
+                out_std_dev,
+                out_note,
+                out_grad,
+                detail,
+            };
             // SAFETY: the caller guarantees the pointer rules above; nulls are checked inside.
             unsafe { propagate::<$n, $k>(0, None, $names, &p, |v, u, r| $shape($call(v, u, r))) }
         }
     };
 }
 
-propagate_export!("Propagated uncertainty of `absorption_coefficient(k, lambda)`.", rm_materials_optical_absorption_coefficient_propagate, 2, 1, ["k", "lambda"], optical::optical::absorption_coefficient_propagate, one);
-propagate_export!("Propagated uncertainty of `extinction_coefficient(alpha, lambda)`.", rm_materials_optical_extinction_coefficient_propagate, 2, 1, ["alpha", "lambda"], optical::optical::extinction_coefficient_propagate, one);
-propagate_export!("Propagated uncertainty of `photon_energy_ev(lambda_um)`.", rm_materials_optical_photon_energy_ev_propagate, 1, 1, ["lambda_um"], optical::optical::photon_energy_ev_propagate, one);
-propagate_export!("Propagated uncertainty of `wavelength_um(energy_ev)`.", rm_materials_optical_wavelength_um_propagate, 1, 1, ["energy_ev"], optical::optical::wavelength_um_propagate, one);
-propagate_export!("Propagated uncertainty of `wavenumber_per_cm(lambda_um)`.", rm_materials_optical_wavenumber_per_cm_propagate, 1, 1, ["lambda_um"], optical::optical::wavenumber_per_cm_propagate, one);
-propagate_export!("Propagated uncertainty of `wavelength_from_wavenumber_um(wavenumber_per_cm)`.", rm_materials_optical_wavelength_from_wavenumber_um_propagate, 1, 1, ["wavenumber_per_cm"], optical::optical::wavelength_from_wavenumber_um_propagate, one);
-propagate_export!("Propagated uncertainty of `frequency_thz(lambda_um)`.", rm_materials_optical_frequency_thz_propagate, 1, 1, ["lambda_um"], optical::optical::frequency_thz_propagate, one);
-propagate_export!("Propagated uncertainty of `wavelength_from_frequency_um(frequency_thz)`.", rm_materials_optical_wavelength_from_frequency_um_propagate, 1, 1, ["frequency_thz"], optical::optical::wavelength_from_frequency_um_propagate, one);
-propagate_export!("Propagated uncertainty of `permittivity_from_nk(n, k)`; outputs are re, im.", rm_materials_optical_permittivity_from_nk_propagate, 2, 2, ["n", "k"], optical::optical::permittivity_from_nk_propagate, two);
-propagate_export!("Propagated uncertainty of `drude`; inputs omega, eps_inf, omega_p, gamma; outputs re, im.", rm_materials_optical_drude_propagate, 4, 2, ["omega", "eps_inf", "omega_p", "gamma"], optical::oscillator::drude_propagate, two);
-propagate_export!("Propagated uncertainty of `tauc_lorentz`; inputs energy, eps_inf, a, e0, c, eg; outputs re, im.", rm_materials_optical_tauc_lorentz_propagate, 6, 2, ["energy", "eps_inf", "a", "e0", "c", "eg"], optical::oscillator::tauc_lorentz_propagate, two);
-propagate_export!("Propagated uncertainty of `conrady(lambda, a, b, c)`.", rm_materials_optical_conrady_propagate, 4, 1, ["lambda", "a", "b", "c"], optical::cauchy::conrady_propagate, one);
-propagate_export!("Propagated uncertainty of `conrady_derivatives`; outputs n, dn, d2n.", rm_materials_optical_conrady_derivatives_propagate, 4, 3, ["lambda", "a", "b", "c"], optical::cauchy::conrady_derivatives_propagate, three);
-propagate_export!("Propagated uncertainty of `group_index(lambda, n, dn_dlambda)`.", rm_materials_optical_group_index_propagate, 3, 1, ["lambda", "n", "dn_dlambda"], optical::derived::group_index_propagate, one);
-propagate_export!("Propagated uncertainty of `group_velocity_dispersion(lambda, d2n_dlambda2)`.", rm_materials_optical_group_velocity_dispersion_propagate, 2, 1, ["lambda", "d2n_dlambda2"], optical::derived::group_velocity_dispersion_propagate, one);
-propagate_export!("Propagated uncertainty of `dispersion_parameter(lambda, d2n_dlambda2)`.", rm_materials_optical_dispersion_parameter_propagate, 2, 1, ["lambda", "d2n_dlambda2"], optical::derived::dispersion_parameter_propagate, one);
-propagate_export!("Propagated uncertainty of `abbe_number(n_d, n_f, n_c)`.", rm_materials_optical_abbe_number_propagate, 3, 1, ["n_d", "n_f", "n_c"], optical::derived::abbe_number_propagate, one);
+propagate_export!(
+    "Propagated uncertainty of `absorption_coefficient(k, lambda)`.",
+    rm_materials_optical_absorption_coefficient_propagate,
+    2,
+    1,
+    ["k", "lambda"],
+    optical::optical::absorption_coefficient_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `extinction_coefficient(alpha, lambda)`.",
+    rm_materials_optical_extinction_coefficient_propagate,
+    2,
+    1,
+    ["alpha", "lambda"],
+    optical::optical::extinction_coefficient_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `photon_energy_ev(lambda_um)`.",
+    rm_materials_optical_photon_energy_ev_propagate,
+    1,
+    1,
+    ["lambda_um"],
+    optical::optical::photon_energy_ev_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `wavelength_um(energy_ev)`.",
+    rm_materials_optical_wavelength_um_propagate,
+    1,
+    1,
+    ["energy_ev"],
+    optical::optical::wavelength_um_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `wavenumber_per_cm(lambda_um)`.",
+    rm_materials_optical_wavenumber_per_cm_propagate,
+    1,
+    1,
+    ["lambda_um"],
+    optical::optical::wavenumber_per_cm_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `wavelength_from_wavenumber_um(wavenumber_per_cm)`.",
+    rm_materials_optical_wavelength_from_wavenumber_um_propagate,
+    1,
+    1,
+    ["wavenumber_per_cm"],
+    optical::optical::wavelength_from_wavenumber_um_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `frequency_thz(lambda_um)`.",
+    rm_materials_optical_frequency_thz_propagate,
+    1,
+    1,
+    ["lambda_um"],
+    optical::optical::frequency_thz_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `wavelength_from_frequency_um(frequency_thz)`.",
+    rm_materials_optical_wavelength_from_frequency_um_propagate,
+    1,
+    1,
+    ["frequency_thz"],
+    optical::optical::wavelength_from_frequency_um_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `permittivity_from_nk(n, k)`; outputs are re, im.",
+    rm_materials_optical_permittivity_from_nk_propagate,
+    2,
+    2,
+    ["n", "k"],
+    optical::optical::permittivity_from_nk_propagate,
+    two
+);
+propagate_export!(
+    "Propagated uncertainty of `drude`; inputs omega, eps_inf, omega_p, gamma; outputs re, im.",
+    rm_materials_optical_drude_propagate,
+    4,
+    2,
+    ["omega", "eps_inf", "omega_p", "gamma"],
+    optical::oscillator::drude_propagate,
+    two
+);
+propagate_export!(
+    "Propagated uncertainty of `tauc_lorentz`; inputs energy, eps_inf, a, e0, c, eg; outputs re, im.",
+    rm_materials_optical_tauc_lorentz_propagate,
+    6,
+    2,
+    ["energy", "eps_inf", "a", "e0", "c", "eg"],
+    optical::oscillator::tauc_lorentz_propagate,
+    two
+);
+propagate_export!(
+    "Propagated uncertainty of `conrady(lambda, a, b, c)`.",
+    rm_materials_optical_conrady_propagate,
+    4,
+    1,
+    ["lambda", "a", "b", "c"],
+    optical::cauchy::conrady_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `conrady_derivatives`; outputs n, dn, d2n.",
+    rm_materials_optical_conrady_derivatives_propagate,
+    4,
+    3,
+    ["lambda", "a", "b", "c"],
+    optical::cauchy::conrady_derivatives_propagate,
+    three
+);
+propagate_export!(
+    "Propagated uncertainty of `group_index(lambda, n, dn_dlambda)`.",
+    rm_materials_optical_group_index_propagate,
+    3,
+    1,
+    ["lambda", "n", "dn_dlambda"],
+    optical::derived::group_index_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `group_velocity_dispersion(lambda, d2n_dlambda2)`.",
+    rm_materials_optical_group_velocity_dispersion_propagate,
+    2,
+    1,
+    ["lambda", "d2n_dlambda2"],
+    optical::derived::group_velocity_dispersion_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `dispersion_parameter(lambda, d2n_dlambda2)`.",
+    rm_materials_optical_dispersion_parameter_propagate,
+    2,
+    1,
+    ["lambda", "d2n_dlambda2"],
+    optical::derived::dispersion_parameter_propagate,
+    one
+);
+propagate_export!(
+    "Propagated uncertainty of `abbe_number(n_d, n_f, n_c)`.",
+    rm_materials_optical_abbe_number_propagate,
+    3,
+    1,
+    ["n_d", "n_f", "n_c"],
+    optical::derived::abbe_number_propagate,
+    one
+);
 
 /// Propagated uncertainty of `refractive_index(material, lambda_um)`; the material comes first.
 ///
@@ -237,7 +380,16 @@ pub unsafe extern "C" fn rm_materials_optical_refractive_index_propagate(
     out_grad: *mut f64,
     detail: *mut RmMaterialsopticalErrorDetail,
 ) -> i32 {
-    let p = Pointers { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail };
+    let p = Pointers {
+        value,
+        std_dev,
+        corr,
+        out_value,
+        out_std_dev,
+        out_note,
+        out_grad,
+        detail,
+    };
     let lead = material.is_null().then_some("material");
     // SAFETY: the caller guarantees the pointer rules above; nulls are checked inside.
     unsafe {
