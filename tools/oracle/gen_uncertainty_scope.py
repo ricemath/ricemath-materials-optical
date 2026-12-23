@@ -1,22 +1,39 @@
 """Generate the uncertainty inventory and seam calculations from repository sources."""
-import re
+
 import platform
+import re
+import sys
 from importlib import import_module
 from pathlib import Path
+from typing import Any, TypeAlias
 
 mp = import_module("mpmath")
 ROOT = Path(__file__).resolve().parents[2]
+# mpmath has no type stubs in the oracle environment.
+Mpf: TypeAlias = Any
 
 # Input rules and branches read directly from the named Rust implementation files.
 LIMITS = {
-    "cauchy::conrady": ("lambda P; a,b,c F; computed n > 0", "Smooth on valid domain; n=0 rejected; lambda=0 excluded"),
-    "cauchy::conrady_derivatives": ("conrady limits; all three outputs finite", "Same as conrady; no additional seam"),
+    "cauchy::conrady": (
+        "lambda P; a,b,c F; computed n > 0",
+        "Smooth on valid domain; n=0 rejected; lambda=0 excluded",
+    ),
+    "cauchy::conrady_derivatives": (
+        "conrady limits; all three outputs finite",
+        "Same as conrady; no additional seam",
+    ),
     "derived::group_index": ("lambda,n P; dn_dlambda F", "None inside domain"),
     "derived::group_velocity_dispersion": ("lambda P; d2n_dlambda2 F", "None inside domain"),
     "derived::dispersion_parameter": ("lambda P; d2n_dlambda2 F", "None inside domain"),
     "derived::abbe_number": ("n_d,n_f,n_c P; n_f != n_c", "n_f=n_c: excluded pole; see B"),
-    "optical::nk_from_permittivity": ("eps.re F; eps.im N", "eps.re=0: A; eps=(0,0): singular boundary A0"),
-    "optical::permittivity_from_nk": ("n,k N", "None inside domain; n=k is smooth (factored difference)"),
+    "optical::nk_from_permittivity": (
+        "eps.re F; eps.im N",
+        "eps.re=0: A; eps=(0,0): singular boundary A0",
+    ),
+    "optical::permittivity_from_nk": (
+        "n,k N",
+        "None inside domain; n=k is smooth (factored difference)",
+    ),
     "optical::absorption_coefficient": ("k N; lambda P", "None inside domain"),
     "optical::extinction_coefficient": ("alpha N; lambda P", "None inside domain"),
     "optical::photon_energy_ev": ("lambda_um P", "None inside domain"),
@@ -25,9 +42,18 @@ LIMITS = {
     "optical::wavelength_from_wavenumber_um": ("wavenumber_per_cm P", "None inside domain"),
     "optical::frequency_thz": ("lambda_um P", "None inside domain"),
     "optical::wavelength_from_frequency_um": ("frequency_thz P", "None inside domain"),
-    "oscillator::drude": ("omega P; eps_inf F; omega_p,gamma N", "Smith division at omega=gamma: C; omega=0 excluded"),
-    "oscillator::tauc_lorentz": ("energy,e0,c P; eps_inf F; a,eg N; c < 2 e0", "energy=eg: D; a=0: D0; domain ends at c=2 e0"),
-    "materials::refractive_index": ("lambda_um F within inclusive material.range_um; <=17 coefficients; formula 1..9; model rules", "Range ends: E; fixed record selects one formula; no table-row switching"),
+    "oscillator::drude": (
+        "omega P; eps_inf F; omega_p,gamma N",
+        "Smith division at omega=gamma: C; omega=0 excluded",
+    ),
+    "oscillator::tauc_lorentz": (
+        "energy,e0,c P; eps_inf F; a,eg N; c < 2 e0",
+        "energy=eg: D; a=0: D0; domain ends at c=2 e0",
+    ),
+    "materials::refractive_index": (
+        "lambda_um F within inclusive material.range_um; <=17 coefficients; formula 1..9; model rules",
+        "Range ends: E; fixed record selects one formula; no table-row switching",
+    ),
 }
 
 INTRO = """# Functions and uncertain inputs
@@ -115,10 +141,23 @@ The plain API is unchanged. This table records limits and seams for later work.
 """
 
 
-def inventory():
+def exclusion(module: str, name: str) -> str:
+    """Name why a non-scalar entry is outside this pilot."""
+    if module in ("Float", "Complex"):
+        return "numeric helper"
+    if module == "batch":
+        return "batch/SIMD helper" if "batch_" in name else "batch arrays"
+    if module == "loader":
+        return "text parser / caller buffer"
+    if module == "materials":
+        return "exact integer lookup" if name == "material" else "exact name lookup"
+    return "array or slice input"
+
+
+def inventory() -> str:
     """Read public free/inherent functions, Float methods, and exported batch metadata."""
     rows = {}
-    paths = sorted((ROOT / "src").glob("*.rs")) + [ROOT / "src/batch/dispatch.rs"]
+    paths = [*sorted((ROOT / "src").glob("*.rs")), ROOT / "src/batch/dispatch.rs"]
     for path in paths:
         module = path.stem
         source = path.read_text(encoding="utf-8")
@@ -132,7 +171,7 @@ def inventory():
             module = "batch"
         for match in re.finditer(pattern, source, re.MULTILINE):
             key = f"{module}::{match[1]}"
-            line = source[:match.start()].count("\n") + 1
+            line = source[: match.start()].count("\n") + 1
             # Whitespace in the expression may include the preceding newline.
             line += match[0].count("\n")
             if key in rows:
@@ -141,78 +180,97 @@ def inventory():
                 limits, seams = LIMITS[key]
                 scope = "In scope"
             else:
-                reason = "array or slice input"
-                if module in ("Float", "Complex"):
-                    reason = "numeric helper"
-                elif module == "batch":
-                    reason = "batch/SIMD helper" if "batch_" in match[1] else "batch arrays"
-                elif module == "loader":
-                    reason = "text parser / caller buffer"
-                elif module == "materials":
-                    reason = "exact integer lookup" if match[1] == "material" else "exact name lookup"
+                reason = exclusion(module, match[1])
                 scope, limits, seams = f"Out: {reason}", "—", "—"
-            rows[key] = f"| `{key}` | {scope} | {limits} | {seams} | [{path.name}:{line}](../{path.relative_to(ROOT)}#L{line}) |"
+            rows[key] = (
+                f"| `{key}` | {scope} | {limits} | {seams} | "
+                f"[{path.name}:{line}](../{path.relative_to(ROOT)}#L{line}) |"
+            )
     return "\n".join(rows[key] for key in sorted(rows)) + "\n"
 
 
-def display(value):
+def display(value: Mpf) -> str:
     """Format an arbitrary-precision scalar or complex value without binary conversion."""
     if isinstance(value, mp.mpc):
         return f"({mp.nstr(value.real, 12)}, {mp.nstr(value.imag, 12)})"
     return mp.nstr(value, 12)
 
 
-def tauc(energy, amplitude):
+def tauc(energy: Mpf, amplitude: Mpf) -> Mpf:
     """Evaluate the existing closed-form oracle at fixed test-number parameters."""
-    import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     oracle = import_module("gen_tauc_lorentz")
-    return mp.mpc(*oracle.closed([energy, mp.mpf("1.5"), amplitude,
-                                 mp.mpf(3), mp.mpf("0.5"), mp.mpf(1)])[0])
+    return mp.mpc(
+        *oracle.closed([energy, mp.mpf("1.5"), amplitude, mp.mpf(3), mp.mpf("0.5"), mp.mpf(1)])[0]
+    )
 
 
-def measurements():
+def measurements() -> str:
     """Compute the finite seam values and both slopes independently of the Rust crate."""
     mp.mp.dps = 50
     h = mp.mpf("1e-20")
+
     # The two stable branches used by nk_from_permittivity, at eps.im = 2.
-    def root_right(x):
+    def root_right(x: Mpf) -> Mpf:
         n = mp.sqrt((mp.hypot(x, 2) + x) / 2)
         return mp.mpc(n, 1 / n)
-    def root_left(x):
+
+    def root_left(x: Mpf) -> Mpf:
         k = mp.sqrt((mp.hypot(x, 2) - x) / 2)
         return mp.mpc(1 / k, k)
-    def drude_left(x):
+
+    def drude_left(x: Mpf) -> Mpf:
         r = x / 1
         return mp.mpc("1.5") - (4 / x) * mp.mpc(r, -1) / (x * r + 1)
-    def drude_right(x):
+
+    def drude_right(x: Mpf) -> Mpf:
         r = 1 / x
         return mp.mpc("1.5") - (4 / x) * mp.mpc(1, -r) / (x + r)
+
     rows = []
     for name, left, right, at in [
         ("A: eps.re=0, eps.im=2", root_left, root_right, mp.mpf(0)),
         ("C: omega=gamma=1, eps_inf=1.5, omega_p=2", drude_left, drude_right, mp.mpf(1)),
     ]:
         lv, rv = left(at), right(at)
-        rows.append(f"| {name} | {display(lv)} | {display(rv)} | {display(rv-lv)} | {display(mp.diff(left, at))} | {display(mp.diff(right, at))} | corner (smooth) |")
+        rows.append(
+            f"| {name} | {display(lv)} | {display(rv)} | {display(rv - lv)} | "
+            f"{display(mp.diff(left, at))} | {display(mp.diff(right, at))} | corner (smooth) |"
+        )
     left, right = 1 - h, 1 + h
     lv, rv = tauc(left, mp.mpf(2)), tauc(right, mp.mpf(2))
-    rows.append(f"| D: energy=eg=1; eps_inf=1.5, a=2, e0=3, c=0.5 | {display(lv)} | {display(rv)} | limit (0,0); sample {display(rv-lv)} | {display(mp.diff(lambda e: tauc(e, mp.mpf(2)), left))} | {display(mp.diff(lambda e: tauc(e, mp.mpf(2)), right))} | corner (C1; second derivative singular) |")
+    dl = display(mp.diff(lambda e: tauc(e, mp.mpf(2)), left))
+    dr = display(mp.diff(lambda e: tauc(e, mp.mpf(2)), right))
+    rows.append(
+        "| D: energy=eg=1; eps_inf=1.5, a=2, e0=3, c=0.5 | "
+        f"{display(lv)} | {display(rv)} | limit (0,0); sample {display(rv - lv)} | "
+        f"{dl} | {dr} | corner (C1; second derivative singular) |"
+    )
     slope = tauc(mp.mpf(2), mp.mpf(1)) - mp.mpc("1.5")
-    rows.append(f"| D0: a=0, energy=2 | (1.5,0) endpoint | (1.5,0) limit | (0,0) | outside domain | {display(slope)} | one-sided corner |")
+    rows.append(
+        "| D0: a=0, energy=2 | (1.5,0) endpoint | (1.5,0) limit | (0,0) | "
+        f"outside domain | {display(slope)} | one-sided corner |"
+    )
     return "\n".join(rows) + "\n"
 
 
 if __name__ == "__main__":
     text = INTRO + inventory() + METHOD + measurements() + AFTER
-    text += f"\nGenerator environment: mpmath {mp.__version__}; Python {platform.python_version()}; precision 50 decimal digits.\n"
+    text += (
+        f"\nGenerator environment: mpmath {mp.__version__}; "
+        f"Python {platform.python_version()}; precision 50 decimal digits.\n"
+    )
     # Reuse the repository's exact page frame without duplicating it in the generator.
     sys_module = import_module("sys")
     sys_module.path.insert(0, str(ROOT / "tools"))
     pages = import_module("check_pages")
     text = text.replace("\n\nThis inventory", "\n\n" + pages.LANGUAGES + "\n\nThis inventory", 1)
-    reference = pages.parse_functions((ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"))
+    reference = pages.parse_functions(
+        (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    )
     text += "\n## Function meanings\n\nThe names above refer to these plain operations.\n\n"
     for name in pages.crate_functions(ROOT):
         text += f"### {name}\n\n**In plain words:** {reference[name]}\n\n"
-    (ROOT / "docs/uncertainty-scope.md").write_text(text + "\n" + pages.FOOTER + "\n", encoding="utf-8")
+    (ROOT / "docs/uncertainty-scope.md").write_text(
+        text + "\n" + pages.FOOTER + "\n", encoding="utf-8"
+    )

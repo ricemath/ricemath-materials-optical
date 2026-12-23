@@ -1,4 +1,4 @@
-//! Deliberate baseline writer. Run the command in tests/plain_api_unchanged.rs.
+//! Deliberate baseline writer. Run the command in `tests/plain_api_unchanged.rs`.
 #[path = "../../tests/plain_api/support.rs"]
 mod support;
 fn main() -> Result<(), Box<dyn core::error::Error>> {
