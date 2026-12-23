@@ -6,20 +6,34 @@ import test from 'node:test';
 const read = path => readFileSync(path, 'utf8');
 const gate = read('ada/gate.sh');
 
-test('Given no gprbuild when Ada gate runs then all five steps skip and end green', () => {
+test('Given no gprbuild when Ada gate runs then the step fails and names gprbuild', () => {
   const script = `set -euo pipefail
 step() { :; }
-fail() { exit 1; }
+fail() { echo "gate: ERROR: $*"; exit 1; }
 command() { return 1; }
 node() { :; }
 ${gate}
 printf 'GATE GREEN\\n'`;
   const result = spawnSync('/bin/bash', ['-c', script], { encoding: 'utf8', timeout: 1000 });
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trim().split('\n'), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: AUnit', 'GATE GREEN',
-  ]);
+  assert.equal(result.status, 1);
+  assert.ok(result.stdout.includes('gprbuild'), result.stdout);
+  assert.ok(!result.stdout.includes('SKIPPED'), result.stdout);
+  assert.ok(!result.stdout.includes('GATE GREEN'), result.stdout);
+});
+
+test('Given gprbuild but no AUnit project when Ada gate runs then the step fails and names AUnit', () => {
+  const script = `set -euo pipefail
+step() { :; }
+fail() { echo "gate: ERROR: $*"; exit 1; }
+command() { [ "$2" = gprls ] && return 1; return 0; }
+nice() { return 0; }
+node() { :; }
+${gate}
+printf 'GATE GREEN\\n'`;
+  const result = spawnSync('/bin/bash', ['-c', script], { encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.status, 1);
+  assert.ok(result.stdout.includes('AUnit'), result.stdout);
+  assert.ok(!result.stdout.includes('GATE GREEN'), result.stdout);
 });
 
 test('Given Alire manifests when versions and dependencies are read then library has no dependency', () => {
