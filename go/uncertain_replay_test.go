@@ -297,7 +297,6 @@ func TestUncertainDisplayAndPlainErrors(t *testing.T) {
 }
 
 func TestUncertainCorrelationAndUnavailable(t *testing.T) {
-	var bs *BadStdDevError
 	v, u := []float64{1, 2, 0.5}, []float64{0.1, 0.1, 0.1}
 	ones := [][]float64{{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}
 	if p, err := GroupIndexPropagate(v, u, ones); err != nil || !within(p.Output.StdDev, 0.05, 1e-14) {
@@ -315,9 +314,13 @@ func TestUncertainCorrelationAndUnavailable(t *testing.T) {
 			t.Errorf("matrix %v: %v", bad, err)
 		}
 	}
+	var bs *BadStdDevError
 	if _, err := GroupIndexPropagate(v, []float64{-1, 0.1, 0.1}, nil); !errors.As(err, &bs) || bs.Input != "lambda" {
 		t.Errorf("negative std_dev: %v", err)
 	}
+}
+
+func TestUncertainUnavailableOutputs(t *testing.T) {
 	d, err := ConradyDerivativesPropagate([]float64{1e-80, 1.5, 0, 0}, make([]float64, 4), nil)
 	var un *UnavailableError
 	if err != nil || d.N.Err != nil || !errors.As(d.Dn.Err, &un) || !errors.As(d.D2n.Err, &un) {
