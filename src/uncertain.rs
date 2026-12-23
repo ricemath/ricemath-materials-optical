@@ -382,3 +382,6 @@ impl<const N: usize> core::ops::Neg for Jet<N> {
         }
     }
 }
+
+impl core::error::Error for UncertainError {}
+impl core::error::Error for Unavailable {}
