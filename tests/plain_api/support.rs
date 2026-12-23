@@ -58,23 +58,15 @@ pub(crate) fn signatures(root: &Path) -> std::io::Result<String> {
             .and_then(|s| s.to_str())
             .unwrap_or_default();
         let source = fs::read_to_string(&path)?;
-        if module == "float" {
-            rust_signatures(
+        let (module, source) = match module {
+            "float" => (
                 "Float",
                 source.split("macro_rules!").next().unwrap_or_default(),
-                &mut out,
-            );
-        } else {
-            rust_signatures(
-                if module == "complex" {
-                    "Complex"
-                } else {
-                    module
-                },
-                &source,
-                &mut out,
-            );
-        }
+            ),
+            "complex" => ("Complex", source.as_str()),
+            _ => (module, source.as_str()),
+        };
+        rust_signatures(module, source, &mut out);
         if module == "lib" || module == "batch" {
             for declaration in source.lines().filter(|line| line.starts_with("pub mod ")) {
                 out.push(format!("module\t{module}\t{}", normalized(declaration)));
@@ -170,12 +162,6 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     }
     scalar!(out, polynomial::formula4(x, &c4));
     triple!(out, polynomial::formula4_derivatives(x, &c4));
-    special_forms(x, out)?;
-    Ok(())
-}
-
-fn special_forms<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
-    let f = T::from_f64;
     let mut c4 = [T::ZERO; 17];
     for (slot, val) in c4.iter_mut().zip([2.0, 0.1, 2.0, 0.1, 2.0]) {
         *slot = f(val);
@@ -321,18 +307,13 @@ pub(crate) fn snapshot(root: &Path) -> Result<String, Box<dyn core::error::Error
         writeln!(text, "bits\tf32\t{name}\t{bits}")?;
     }
     for x in [0.75_f32, 1.0, 1.5] {
-        let wide = Float::to_f64(x);
-        writeln!(
-            text,
-            "bits\tf32\tFloat::to_f64\t{x}\t{:016x}",
-            wide.to_bits()
-        )?;
-        let double = Float::to_f64(f64::from(x));
-        writeln!(
-            text,
-            "bits\tf64\tFloat::to_f64\t{x}\t{:016x}",
-            double.to_bits()
-        )?;
+        for (precision, value) in [
+            ("f32", Float::to_f64(x)),
+            ("f64", Float::to_f64(f64::from(x))),
+        ] {
+            let bits = value.to_bits();
+            writeln!(text, "bits\t{precision}\tFloat::to_f64\t{x}\t{bits:016x}")?;
+        }
     }
     Ok(text)
 }
