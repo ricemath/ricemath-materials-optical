@@ -105,22 +105,22 @@ pub(crate) fn signatures(root: &Path) -> std::io::Result<String> {
     Ok(out.join("\n") + "\n")
 }
 
-type Values<T> = Vec<(String, Vec<T>)>;
+type Values<T> = Vec<(&'static str, Vec<T>)>;
 
 macro_rules! scalar {
     ($out:expr, $module:ident::$function:ident($($argument:expr),* $(,)?)) => {
-        $out.push((concat!(stringify!($module), "::", stringify!($function)).to_owned(), vec![$module::$function($($argument),*)?]));
+        $out.push((concat!(stringify!($module), "::", stringify!($function)), vec![$module::$function($($argument),*)?]));
     };
 }
 macro_rules! triple {
     ($out:expr, $module:ident::$function:ident($($argument:expr),* $(,)?)) => {
-        $out.push((concat!(stringify!($module), "::", stringify!($function)).to_owned(), $module::$function($($argument),*)?.to_vec()));
+        $out.push((concat!(stringify!($module), "::", stringify!($function)), $module::$function($($argument),*)?.to_vec()));
     };
 }
 macro_rules! complex {
     ($out:expr, $module:ident::$function:ident($($argument:expr),* $(,)?)) => {{
         let value = $module::$function($($argument),*)?;
-        $out.push((concat!(stringify!($module), "::", stringify!($function)).to_owned(), vec![value.re, value.im]));
+        $out.push((concat!(stringify!($module), "::", stringify!($function)), vec![value.re, value.im]));
     }};
 }
 
@@ -143,19 +143,16 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     triple!(out, cauchy::herzberger_derivatives(x, &c));
     scalar!(out, polynomial::polynomial(x, f(2.0), &powers));
     triple!(out, polynomial::polynomial_derivatives(x, f(2.0), &powers));
-    let mut c4 = [T::ZERO; 17];
-    for (slot, val) in c4
-        .iter_mut()
-        .zip([2.0, 0.1, 2.0, 0.1, 2.0, 0.2, 2.0, 0.2, 2.0, 0.01, -2.0])
-    {
-        *slot = f(val);
-    }
+    let c4 = [
+        2.0, 0.1, 2.0, 0.1, 2.0, 0.2, 2.0, 0.2, 2.0, 0.01, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ]
+    .map(f);
     scalar!(out, polynomial::formula4(x, &c4));
     triple!(out, polynomial::formula4_derivatives(x, &c4));
-    let mut c4 = [T::ZERO; 17];
-    for (slot, val) in c4.iter_mut().zip([2.0, 0.1, 2.0, 0.1, 2.0]) {
-        *slot = f(val);
-    }
+    let c4 = [
+        2.0, 0.1, 2.0, 0.1, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    ]
+    .map(f);
     let gas = [[f(0.01), f(10.0)], [f(0.02), f(20.0)]];
     scalar!(out, forms::gas(x, f(0.01), &gas));
     triple!(out, forms::gas_derivatives(x, f(0.01), &gas));
@@ -239,7 +236,7 @@ fn helpers<T: Float>(x: T, out: &mut Values<T>) {
         ("Complex::conj", z.conj()),
         ("Complex::scale", z.scale(T::TWO)),
     ] {
-        out.push((name.to_owned(), vec![value.re, value.im]));
+        out.push((name, vec![value.re, value.im]));
     }
     for (name, value) in [
         ("Complex::norm_sqr", z.norm_sqr()),
@@ -256,23 +253,8 @@ fn helpers<T: Float>(x: T, out: &mut Values<T>) {
         ("Float::atan2", Float::atan2(x, T::HALF)),
         ("Float::fma", Float::fma(x, T::HALF, T::ONE)),
     ] {
-        out.push((name.to_owned(), vec![value]));
+        out.push((name, vec![value]));
     }
-}
-
-fn cases<T: Float>() -> Result<Values<T>, Error> {
-    let mut all = Vec::new();
-    for x in [0.75, 1.0, 1.5] {
-        let mut values = Vec::new();
-        helpers(T::from_f64(x), &mut values);
-        dispersion(T::from_f64(x), &mut values)?;
-        conversions(T::from_f64(x), &mut values)?;
-        models(T::from_f64(x), &mut values)?;
-        for (name, value) in values {
-            all.push((format!("{name}\t{x}"), value));
-        }
-    }
-    Ok(all)
 }
 
 pub(crate) fn snapshot(root: &Path) -> Result<String, Box<dyn core::error::Error>> {
@@ -282,13 +264,21 @@ pub(crate) fn snapshot(root: &Path) -> Result<String, Box<dyn core::error::Error
     text.push_str(&signatures(root)?);
     macro_rules! bits {
         ($float:ty, $width:literal) => {
-            for (name, values) in cases::<$float>()? {
-                let bits = values
-                    .iter()
-                    .map(|v| format!(concat!("{:0", $width, "x}"), v.to_bits()))
-                    .collect::<Vec<_>>()
-                    .join(",");
-                writeln!(text, "bits\t{}\t{name}\t{bits}", stringify!($float))?;
+            for x in [0.75, 1.0, 1.5] {
+                let x = <$float as Float>::from_f64(x);
+                let mut values = Vec::new();
+                helpers(x, &mut values);
+                dispersion(x, &mut values)?;
+                conversions(x, &mut values)?;
+                models(x, &mut values)?;
+                for (name, value) in values {
+                    let bits = value
+                        .iter()
+                        .map(|v| format!(concat!("{:0", $width, "x}"), v.to_bits()))
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    writeln!(text, "bits\t{}\t{name}\t{x}\t{bits}", stringify!($float))?;
+                }
             }
         };
     }
