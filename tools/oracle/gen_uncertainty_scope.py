@@ -216,7 +216,7 @@ def conrady_seams() -> str:
     """Measure the zero-coefficient skip branches of the returned derivative record."""
     lam, a = mp.mpf(1), mp.mpf("1.5")
     rows = []
-    for coefficient, b, c in [("b", mp.mpf(0), mp.mpf("0.001")), ("c", mp.mpf("0.01"), mp.mpf(0))]:
+    for coefficient, b, c in (("b", mp.mpf(0), mp.mpf("0.001")), ("c", mp.mpf("0.01"), mp.mpf(0))):
         value = (
             a + b / lam + c / lam ** mp.mpf("3.5"),
             -b / lam**2 - mp.mpf("3.5") * c / lam ** mp.mpf("4.5"),
@@ -235,7 +235,6 @@ def conrady_seams() -> str:
 
 def measurements() -> str:
     """Compute the finite seam values and both slopes independently of the Rust crate."""
-    mp.mp.dps = 50
     h = mp.mpf("1e-20")
 
     # The two stable branches used by nk_from_permittivity, at eps.im = 2.
@@ -256,10 +255,10 @@ def measurements() -> str:
         return mp.mpc("1.5") - (4 / x) * mp.mpc(1, -r) / (x + r)
 
     rows = []
-    for name, left, right, at in [
+    for name, left, right, at in (
         ("A: eps.re=0, eps.im=2", root_left, root_right, mp.mpf(0)),
         ("C: omega=gamma=1, eps_inf=1.5, omega_p=2", drude_left, drude_right, mp.mpf(1)),
-    ]:
+    ):
         lv, rv = left(at), right(at)
         rows.append(
             f"| {name} | {display(lv)} | {display(rv)} | {display(rv - lv)} | "
@@ -283,7 +282,8 @@ def measurements() -> str:
 
 
 if __name__ == "__main__":
-    text = INTRO + inventory() + METHOD + measurements() + AFTER
+    with mp.workdps(50):
+        text = INTRO + inventory() + METHOD + measurements() + AFTER
     text += (
         f"\nGenerator environment: mpmath {mp.__version__}; "
         f"Python {platform.python_version()}; precision 50 decimal digits.\n"

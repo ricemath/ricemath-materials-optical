@@ -2,7 +2,8 @@
 use core::fmt::Write;
 use ricemath_materials_optical::{Complex, Error, Float};
 use ricemath_materials_optical::{
-    cauchy, derived, forms, optical, oscillator, polynomial, sellmeier,
+    brendel_bormann, cauchy, derived, forms, formula, materials, optical, oscillator, polynomial,
+    sellmeier, tabulated,
 };
 use std::fs;
 use std::path::Path;
@@ -125,70 +126,41 @@ pub(crate) fn signatures(root: &Path) -> std::io::Result<String> {
 type Values<T> = Vec<(String, Vec<T>)>;
 
 macro_rules! scalar {
-    ($out:expr, $name:expr, $value:expr) => {
-        $out.push(($name.to_owned(), vec![$value?]));
+    ($out:expr, $module:ident::$function:ident($($argument:expr),* $(,)?)) => {
+        $out.push((concat!(stringify!($module), "::", stringify!($function)).to_owned(), vec![$module::$function($($argument),*)?]));
     };
 }
 macro_rules! triple {
-    ($out:expr, $name:expr, $value:expr) => {
-        $out.push(($name.to_owned(), $value?.to_vec()));
+    ($out:expr, $module:ident::$function:ident($($argument:expr),* $(,)?)) => {
+        $out.push((concat!(stringify!($module), "::", stringify!($function)).to_owned(), $module::$function($($argument),*)?.to_vec()));
     };
 }
 macro_rules! complex {
-    ($out:expr, $name:expr, $value:expr) => {{
-        let value = $value?;
-        $out.push(($name.to_owned(), vec![value.re, value.im]));
+    ($out:expr, $module:ident::$function:ident($($argument:expr),* $(,)?)) => {{
+        let value = $module::$function($($argument),*)?;
+        $out.push((concat!(stringify!($module), "::", stringify!($function)).to_owned(), vec![value.re, value.im]));
     }};
 }
 
 fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     let f = T::from_f64;
     let terms = [[f(0.3), f(0.1)], [f(0.2), f(0.2)]];
-    scalar!(out, "sellmeier::sellmeier", sellmeier(x, f(0.2), &terms));
-    scalar!(
-        out,
-        "sellmeier::sellmeier2",
-        sellmeier::sellmeier2(x, f(0.2), &terms)
-    );
-    triple!(
-        out,
-        "sellmeier::sellmeier_derivatives",
-        sellmeier::sellmeier_derivatives(x, f(0.2), &terms)
-    );
+    scalar!(out, sellmeier::sellmeier(x, f(0.2), &terms));
+    scalar!(out, sellmeier::sellmeier2(x, f(0.2), &terms));
+    triple!(out, sellmeier::sellmeier_derivatives(x, f(0.2), &terms));
     let powers = [[f(0.01), f(-2.0)], [f(0.001), f(-4.0)]];
-    scalar!(out, "cauchy::cauchy", cauchy(x, f(1.5), &powers));
+    scalar!(out, cauchy::cauchy(x, f(1.5), &powers));
+    triple!(out, cauchy::cauchy_derivatives(x, f(1.5), &powers));
+    scalar!(out, cauchy::conrady(x, f(1.5), f(0.01), f(0.001)));
     triple!(
         out,
-        "cauchy::cauchy_derivatives",
-        cauchy::cauchy_derivatives(x, f(1.5), &powers)
-    );
-    scalar!(
-        out,
-        "cauchy::conrady",
-        cauchy::conrady(x, f(1.5), f(0.01), f(0.001))
-    );
-    triple!(
-        out,
-        "cauchy::conrady_derivatives",
         cauchy::conrady_derivatives(x, f(1.5), f(0.01), f(0.001))
     );
     let c = [f(1.5), f(0.01), f(0.001), f(0.002), f(0.003), f(0.004)];
-    scalar!(out, "cauchy::herzberger", cauchy::herzberger(x, &c));
-    triple!(
-        out,
-        "cauchy::herzberger_derivatives",
-        cauchy::herzberger_derivatives(x, &c)
-    );
-    scalar!(
-        out,
-        "polynomial::polynomial",
-        polynomial(x, f(2.0), &powers)
-    );
-    triple!(
-        out,
-        "polynomial::polynomial_derivatives",
-        polynomial::polynomial_derivatives(x, f(2.0), &powers)
-    );
+    scalar!(out, cauchy::herzberger(x, &c));
+    triple!(out, cauchy::herzberger_derivatives(x, &c));
+    scalar!(out, polynomial::polynomial(x, f(2.0), &powers));
+    triple!(out, polynomial::polynomial_derivatives(x, f(2.0), &powers));
     let mut c4 = [T::ZERO; 17];
     for (slot, val) in c4
         .iter_mut()
@@ -196,12 +168,8 @@ fn dispersion<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     {
         *slot = f(val);
     }
-    scalar!(out, "polynomial::formula4", polynomial::formula4(x, &c4));
-    triple!(
-        out,
-        "polynomial::formula4_derivatives",
-        polynomial::formula4_derivatives(x, &c4)
-    );
+    scalar!(out, polynomial::formula4(x, &c4));
+    triple!(out, polynomial::formula4_derivatives(x, &c4));
     special_forms(x, out)?;
     Ok(())
 }
@@ -213,127 +181,55 @@ fn special_forms<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
         *slot = f(val);
     }
     let gas = [[f(0.01), f(10.0)], [f(0.02), f(20.0)]];
-    scalar!(out, "forms::gas", forms::gas(x, f(0.01), &gas));
-    triple!(
-        out,
-        "forms::gas_derivatives",
-        forms::gas_derivatives(x, f(0.01), &gas)
-    );
+    scalar!(out, forms::gas(x, f(0.01), &gas));
+    triple!(out, forms::gas_derivatives(x, f(0.01), &gas));
     let retro = [f(0.1), f(0.01), f(0.02), f(0.001)];
-    scalar!(out, "forms::retro", forms::retro(x, &retro));
-    triple!(
-        out,
-        "forms::retro_derivatives",
-        forms::retro_derivatives(x, &retro)
-    );
+    scalar!(out, forms::retro(x, &retro));
+    triple!(out, forms::retro_derivatives(x, &retro));
     let exotic = [f(2.0), f(0.1), f(0.02), f(0.01), f(0.1), f(0.2)];
-    scalar!(out, "forms::exotic", forms::exotic(x, &exotic));
-    triple!(
-        out,
-        "forms::exotic_derivatives",
-        forms::exotic_derivatives(x, &exotic)
-    );
-    scalar!(
-        out,
-        "formula::evaluate",
-        ricemath_materials_optical::evaluate(4, &c4, x)
-    );
+    scalar!(out, forms::exotic(x, &exotic));
+    triple!(out, forms::exotic_derivatives(x, &exotic));
+    scalar!(out, formula::evaluate(4, &c4, x));
     Ok(())
 }
 
 fn conversions<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     let f = T::from_f64;
-    complex!(
-        out,
-        "optical::nk_from_permittivity",
-        optical::nk_from_permittivity(Complex::new(x, f(0.2)))
-    );
-    complex!(
-        out,
-        "optical::permittivity_from_nk",
-        optical::permittivity_from_nk(x, f(0.1))
-    );
-    scalar!(
-        out,
-        "optical::absorption_coefficient",
-        optical::absorption_coefficient(f(0.02), x)
-    );
-    scalar!(
-        out,
-        "optical::extinction_coefficient",
-        optical::extinction_coefficient(f(0.02), x)
-    );
-    scalar!(
-        out,
-        "optical::photon_energy_ev",
-        optical::photon_energy_ev(x)
-    );
-    scalar!(out, "optical::wavelength_um", optical::wavelength_um(x));
-    scalar!(
-        out,
-        "optical::wavenumber_per_cm",
-        optical::wavenumber_per_cm(x)
-    );
-    scalar!(
-        out,
-        "optical::wavelength_from_wavenumber_um",
-        optical::wavelength_from_wavenumber_um(x)
-    );
-    scalar!(out, "optical::frequency_thz", optical::frequency_thz(x));
-    scalar!(
-        out,
-        "optical::wavelength_from_frequency_um",
-        optical::wavelength_from_frequency_um(x)
-    );
-    scalar!(
-        out,
-        "derived::group_index",
-        derived::group_index(x, f(1.5), f(-0.01))
-    );
-    scalar!(
-        out,
-        "derived::group_velocity_dispersion",
-        derived::group_velocity_dispersion(x, f(0.01))
-    );
-    scalar!(
-        out,
-        "derived::dispersion_parameter",
-        derived::dispersion_parameter(x, f(0.01))
-    );
-    scalar!(
-        out,
-        "derived::abbe_number",
-        derived::abbe_number(x + T::ONE, f(1.6), f(1.5))
-    );
+    complex!(out, optical::nk_from_permittivity(Complex::new(x, f(0.2))));
+    complex!(out, optical::permittivity_from_nk(x, f(0.1)));
+    scalar!(out, optical::absorption_coefficient(f(0.02), x));
+    scalar!(out, optical::extinction_coefficient(f(0.02), x));
+    scalar!(out, optical::photon_energy_ev(x));
+    scalar!(out, optical::wavelength_um(x));
+    scalar!(out, optical::wavenumber_per_cm(x));
+    scalar!(out, optical::wavelength_from_wavenumber_um(x));
+    scalar!(out, optical::frequency_thz(x));
+    scalar!(out, optical::wavelength_from_frequency_um(x));
+    scalar!(out, derived::group_index(x, f(1.5), f(-0.01)));
+    scalar!(out, derived::group_velocity_dispersion(x, f(0.01)));
+    scalar!(out, derived::dispersion_parameter(x, f(0.01)));
+    scalar!(out, derived::abbe_number(x + T::ONE, f(1.6), f(1.5)));
     Ok(())
 }
 
 fn models<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     let f = T::from_f64;
+    complex!(out, oscillator::drude(x, f(1.5), f(2.0), f(0.1)));
     complex!(
         out,
-        "oscillator::drude",
-        oscillator::drude(x, f(1.5), f(2.0), f(0.1))
-    );
-    complex!(
-        out,
-        "oscillator::lorentz",
         oscillator::lorentz(x, f(1.5), &[[f(0.3), f(3.0), f(0.2)]])
     );
     complex!(
         out,
-        "oscillator::drude_lorentz",
         oscillator::drude_lorentz(x, f(2.0), f(0.3), f(0.1), &[[f(0.2), f(3.0), f(0.2)]])
     );
     complex!(
         out,
-        "oscillator::tauc_lorentz",
         oscillator::tauc_lorentz(x, f(1.5), f(2.0), f(3.0), f(0.5), f(0.4))
     );
     complex!(
         out,
-        "brendel_bormann::brendel_bormann",
-        ricemath_materials_optical::brendel_bormann(
+        brendel_bormann::brendel_bormann(
             x,
             f(2.0),
             f(0.3),
@@ -343,27 +239,18 @@ fn models<T: Float>(x: T, out: &mut Values<T>) -> Result<(), Error> {
     );
     complex!(
         out,
-        "tabulated::interpolate_nk",
-        ricemath_materials_optical::interpolate_nk(
-            x,
-            &[[f(0.5), f(1.5), f(0.1)], [f(2.0), f(1.6), f(0.2)]]
-        )
+        tabulated::interpolate_nk(x, &[[f(0.5), f(1.5), f(0.1)], [f(2.0), f(1.6), f(0.2)]])
     );
     scalar!(
         out,
-        "tabulated::kk_eps1",
-        ricemath_materials_optical::tabulated::kk_eps1(
+        tabulated::kk_eps1(
             x,
             f(1.5),
             &[[f(0.25), T::ZERO], [f(2.0), f(0.2)], [f(4.0), T::ZERO]]
         )
     );
     if let Some(material) = ricemath_materials_optical::material(0) {
-        scalar!(
-            out,
-            "materials::refractive_index",
-            ricemath_materials_optical::refractive_index(material, x)
-        );
+        scalar!(out, materials::refractive_index(material, x));
     }
     Ok(())
 }
