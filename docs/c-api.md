@@ -1271,6 +1271,12 @@ The examples in the sections below are the body of `main`. They follow the lines
 - **Method:** It draws a straight line between the two rows that surround the wavelength.
 
 
+## Uncertainty propagation
+
+The optional header `ricemath_materials_optical_uncertain.h` declares one `_propagate` function for each scalar-input function that `docs/uncertainty-scope.md` marks in scope. Each takes `value`, `std_dev` and an optional row-major `corr` (NULL means no correlation). It returns `out_value`, `out_std_dev`, `out_note` and an optional row-major `out_grad`, then the error detail last. A failed call writes no output. Check the note of every output before you use its deviation.
+
+`nk_from_permittivity` has no `_propagate` function yet: the core crate has no uncertain call for it. It is an uncertain call for the next rows.
+
 ## Errors
 
 A successful call returns `RM_MATERIALSOPTICAL_OK` (0). Failure returns
