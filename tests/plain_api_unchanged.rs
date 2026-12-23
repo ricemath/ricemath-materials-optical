@@ -8,8 +8,6 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-const ROOT: &Path = Path::new(env!("CARGO_MANIFEST_DIR"));
-
 fn missing(pinned: &str, current: &str) -> Vec<String> {
     let current: BTreeSet<_> = current.lines().collect();
     pinned
@@ -21,7 +19,7 @@ fn missing(pinned: &str, current: &str) -> Vec<String> {
 
 #[test]
 fn plain_signatures_and_bits_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
-    let root = ROOT;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let pinned = fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
     let current = support::snapshot(root)?;
     let changed = missing(&pinned, &current);
@@ -56,7 +54,7 @@ fn changed_signature_bits_and_missing_function_name_the_function() {
 
 #[test]
 fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error::Error>> {
-    let root = ROOT;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let table = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
     for line in support::signatures(root)?
         .lines()
@@ -88,7 +86,7 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
 #[test]
 fn every_existing_scalar_function_has_three_points_in_both_precisions()
 -> Result<(), Box<dyn core::error::Error>> {
-    let root = ROOT;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let pinned = fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
     let mut points = std::collections::BTreeMap::<(&str, &str), BTreeSet<&str>>::new();
     for line in pinned.lines().filter(|line| line.starts_with("bits\t")) {
