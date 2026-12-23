@@ -231,11 +231,8 @@ pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
 }
 
 /// Propagate independent measured inputs through [`group_index`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`group_index`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`group_index`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -250,20 +247,11 @@ pub fn group_index_u<T: Float>(
     n: Measured<T>,
     dn_dlambda: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(group_index_uncertain(
-        [lambda.value(), n.value(), dn_dlambda.value()],
-        [lambda.std_dev(), n.std_dev(), dn_dlambda.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(group_index_uncertain, lambda, n, dn_dlambda)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`group_index`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`group_index`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`group_index`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -297,22 +285,12 @@ fn group_index_uncertain<T: Float>(
         [true, true, false],
     );
 
-    Ok(finish(
-        value,
-        ([-x[2], 1.0, -x[0]], ["lambda", "n", "dn_dlambda"]),
-        u,
-        &l,
-        warning,
-        full,
-    )?)
+    Ok(finish(value, [-x[2], 1.0, -x[0]], u, &l, warning, full)?)
 }
 
 /// Propagate independent measured inputs through [`group_velocity_dispersion`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`group_velocity_dispersion`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`group_velocity_dispersion`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -326,20 +304,14 @@ pub fn group_velocity_dispersion_u<T: Float>(
     lambda: Measured<T>,
     d2n_dlambda2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(group_velocity_dispersion_uncertain(
-        [lambda.value(), d2n_dlambda2.value()],
-        [lambda.std_dev(), d2n_dlambda2.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(
+        crate::uncertain::measured!(group_velocity_dispersion_uncertain, lambda, d2n_dlambda2)?
+            .output,
+    )
 }
 /// Propagate a covariance matrix and return every partial derivative of [`group_velocity_dispersion`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`group_velocity_dispersion`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`group_velocity_dispersion`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -375,10 +347,7 @@ fn group_velocity_dispersion_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        (
-            [3.0 * x[0] * x[0] * x[1] * K_GVD, x[0] * x[0] * x[0] * K_GVD],
-            ["lambda", "d2n_dlambda2"],
-        ),
+        [3.0 * x[0] * x[0] * x[1] * K_GVD, x[0] * x[0] * x[0] * K_GVD],
         u,
         &l,
         warning,
@@ -387,11 +356,8 @@ fn group_velocity_dispersion_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`dispersion_parameter`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`dispersion_parameter`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`dispersion_parameter`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -405,20 +371,11 @@ pub fn dispersion_parameter_u<T: Float>(
     lambda: Measured<T>,
     d2n_dlambda2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(dispersion_parameter_uncertain(
-        [lambda.value(), d2n_dlambda2.value()],
-        [lambda.std_dev(), d2n_dlambda2.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(dispersion_parameter_uncertain, lambda, d2n_dlambda2)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`dispersion_parameter`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`dispersion_parameter`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`dispersion_parameter`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -454,7 +411,7 @@ fn dispersion_parameter_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        ([-x[1] * K_D, -x[0] * K_D], ["lambda", "d2n_dlambda2"]),
+        [-x[1] * K_D, -x[0] * K_D],
         u,
         &l,
         warning,
@@ -463,11 +420,8 @@ fn dispersion_parameter_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`abbe_number`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`abbe_number`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`abbe_number`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -482,20 +436,11 @@ pub fn abbe_number_u<T: Float>(
     n_f: Measured<T>,
     n_c: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(abbe_number_uncertain(
-        [n_d.value(), n_f.value(), n_c.value()],
-        [n_d.std_dev(), n_f.std_dev(), n_c.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(abbe_number_uncertain, n_d, n_f, n_c)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`abbe_number`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`abbe_number`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`abbe_number`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -531,7 +476,7 @@ fn abbe_number_uncertain<T: Float>(
 
     let spread = finish(
         0.0_f64,
-        ([0.0, 1.0, -1.0], ["n_d", "n_f", "n_c"]),
+        [0.0, 1.0, -1.0],
         u.map(Float::to_f64),
         &l,
         None,
@@ -545,10 +490,7 @@ fn abbe_number_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        (
-            [1.0 / d, -(x[0] - 1.0) / (d * d), (x[0] - 1.0) / (d * d)],
-            ["n_d", "n_f", "n_c"],
-        ),
+        [1.0 / d, -(x[0] - 1.0) / (d * d), (x[0] - 1.0) / (d * d)],
         u,
         &l,
         warning,

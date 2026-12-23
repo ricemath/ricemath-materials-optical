@@ -409,11 +409,8 @@ pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Err
 }
 
 /// Propagate independent measured inputs through [`absorption_coefficient`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`absorption_coefficient`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`absorption_coefficient`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -427,20 +424,11 @@ pub fn absorption_coefficient_u<T: Float>(
     k: Measured<T>,
     lambda: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(absorption_coefficient_uncertain(
-        [k.value(), lambda.value()],
-        [k.std_dev(), lambda.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(absorption_coefficient_uncertain, k, lambda)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`absorption_coefficient`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`absorption_coefficient`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`absorption_coefficient`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -471,13 +459,10 @@ fn absorption_coefficient_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        (
-            [
-                4.0 * core::f64::consts::PI / x[1],
-                -4.0 * core::f64::consts::PI * x[0] / (x[1] * x[1]),
-            ],
-            ["k", "lambda"],
-        ),
+        [
+            4.0 * core::f64::consts::PI / x[1],
+            -4.0 * core::f64::consts::PI * x[0] / (x[1] * x[1]),
+        ],
         u,
         &l,
         warning,
@@ -486,11 +471,8 @@ fn absorption_coefficient_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`extinction_coefficient`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`extinction_coefficient`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`extinction_coefficient`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -504,20 +486,11 @@ pub fn extinction_coefficient_u<T: Float>(
     alpha: Measured<T>,
     lambda: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(extinction_coefficient_uncertain(
-        [alpha.value(), lambda.value()],
-        [alpha.std_dev(), lambda.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(extinction_coefficient_uncertain, alpha, lambda)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`extinction_coefficient`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`extinction_coefficient`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`extinction_coefficient`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -548,13 +521,10 @@ fn extinction_coefficient_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        (
-            [
-                x[1] / (4.0 * core::f64::consts::PI),
-                x[0] / (4.0 * core::f64::consts::PI),
-            ],
-            ["alpha", "lambda"],
-        ),
+        [
+            x[1] / (4.0 * core::f64::consts::PI),
+            x[0] / (4.0 * core::f64::consts::PI),
+        ],
         u,
         &l,
         warning,
@@ -563,11 +533,8 @@ fn extinction_coefficient_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`photon_energy_ev`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`photon_energy_ev`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`photon_energy_ev`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -580,14 +547,11 @@ fn extinction_coefficient_uncertain<T: Float>(
 pub fn photon_energy_ev_u<T: Float>(
     lambda_um: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(photon_energy_ev_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
+    Ok(crate::uncertain::measured!(photon_energy_ev_uncertain, lambda_um)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`photon_energy_ev`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`photon_energy_ev`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`photon_energy_ev`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -616,22 +580,12 @@ fn photon_energy_ev_uncertain<T: Float>(
 
     let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
 
-    Ok(finish(
-        value,
-        ([-HC / x[0] / x[0]], ["lambda_um"]),
-        u,
-        &l,
-        warning,
-        full,
-    )?)
+    Ok(finish(value, [-HC / x[0] / x[0]], u, &l, warning, full)?)
 }
 
 /// Propagate independent measured inputs through [`wavelength_um`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavelength_um`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavelength_um`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -642,14 +596,11 @@ fn photon_energy_ev_uncertain<T: Float>(
 /// # See also
 /// [`wavelength_um`], [`crate::uncertain::Measured`].
 pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(wavelength_um_uncertain([energy_ev.value()], [energy_ev.std_dev()], None, false)?.output)
+    Ok(crate::uncertain::measured!(wavelength_um_uncertain, energy_ev)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavelength_um`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavelength_um`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavelength_um`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -678,22 +629,12 @@ fn wavelength_um_uncertain<T: Float>(
 
     let warning = limits(x, u.map(Float::to_f64), ["energy_ev"], [true]);
 
-    Ok(finish(
-        value,
-        ([-HC / x[0] / x[0]], ["energy_ev"]),
-        u,
-        &l,
-        warning,
-        full,
-    )?)
+    Ok(finish(value, [-HC / x[0] / x[0]], u, &l, warning, full)?)
 }
 
 /// Propagate independent measured inputs through [`wavenumber_per_cm`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavenumber_per_cm`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavenumber_per_cm`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -706,17 +647,11 @@ fn wavelength_um_uncertain<T: Float>(
 pub fn wavenumber_per_cm_u<T: Float>(
     lambda_um: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(
-        wavenumber_per_cm_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?
-            .output,
-    )
+    Ok(crate::uncertain::measured!(wavenumber_per_cm_uncertain, lambda_um)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavenumber_per_cm`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavenumber_per_cm`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavenumber_per_cm`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -747,7 +682,7 @@ fn wavenumber_per_cm_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        ([-10_000.0 / x[0] / x[0]], ["lambda_um"]),
+        [-10_000.0 / x[0] / x[0]],
         u,
         &l,
         warning,
@@ -756,11 +691,8 @@ fn wavenumber_per_cm_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`wavelength_from_wavenumber_um`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavelength_from_wavenumber_um`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavelength_from_wavenumber_um`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -773,20 +705,14 @@ fn wavenumber_per_cm_uncertain<T: Float>(
 pub fn wavelength_from_wavenumber_um_u<T: Float>(
     wavenumber_per_cm: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(wavelength_from_wavenumber_um_uncertain(
-        [wavenumber_per_cm.value()],
-        [wavenumber_per_cm.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(
+        crate::uncertain::measured!(wavelength_from_wavenumber_um_uncertain, wavenumber_per_cm)?
+            .output,
+    )
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavelength_from_wavenumber_um`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavelength_from_wavenumber_um`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavelength_from_wavenumber_um`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -817,7 +743,7 @@ fn wavelength_from_wavenumber_um_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        ([-10_000.0 / x[0] / x[0]], ["wavenumber_per_cm"]),
+        [-10_000.0 / x[0] / x[0]],
         u,
         &l,
         warning,
@@ -826,11 +752,8 @@ fn wavelength_from_wavenumber_um_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`frequency_thz`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`frequency_thz`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`frequency_thz`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -841,14 +764,11 @@ fn wavelength_from_wavenumber_um_uncertain<T: Float>(
 /// # See also
 /// [`frequency_thz`], [`crate::uncertain::Measured`].
 pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(frequency_thz_uncertain([lambda_um.value()], [lambda_um.std_dev()], None, false)?.output)
+    Ok(crate::uncertain::measured!(frequency_thz_uncertain, lambda_um)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`frequency_thz`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`frequency_thz`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`frequency_thz`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -879,7 +799,7 @@ fn frequency_thz_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        ([-C_UM_THZ / x[0] / x[0]], ["lambda_um"]),
+        [-C_UM_THZ / x[0] / x[0]],
         u,
         &l,
         warning,
@@ -888,11 +808,8 @@ fn frequency_thz_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`wavelength_from_frequency_um`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavelength_from_frequency_um`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavelength_from_frequency_um`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -905,20 +822,11 @@ fn frequency_thz_uncertain<T: Float>(
 pub fn wavelength_from_frequency_um_u<T: Float>(
     frequency_thz: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(wavelength_from_frequency_um_uncertain(
-        [frequency_thz.value()],
-        [frequency_thz.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(wavelength_from_frequency_um_uncertain, frequency_thz)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`wavelength_from_frequency_um`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`wavelength_from_frequency_um`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`wavelength_from_frequency_um`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -949,7 +857,7 @@ fn wavelength_from_frequency_um_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        ([-C_UM_THZ / x[0] / x[0]], ["frequency_thz"]),
+        [-C_UM_THZ / x[0] / x[0]],
         u,
         &l,
         warning,
@@ -960,11 +868,8 @@ fn wavelength_from_frequency_um_uncertain<T: Float>(
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
 
 /// Propagate independent measured inputs through [`permittivity_from_nk`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`permittivity_from_nk`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`permittivity_from_nk`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -978,23 +883,15 @@ pub fn permittivity_from_nk_u<T: Float>(
     n: Measured<T>,
     k: Measured<T>,
 ) -> Result<ComplexFields<Field<T>>, UncertainError> {
-    let result = permittivity_from_nk_uncertain(
-        [n.value(), k.value()],
-        [n.std_dev(), k.std_dev()],
-        None,
-        false,
-    )?;
+    let result = crate::uncertain::measured!(permittivity_from_nk_uncertain, n, k)?;
     Ok(ComplexFields {
         re: result.re.map(|p| p.output),
         im: result.im.map(|p| p.output),
     })
 }
 /// Propagate a covariance matrix and return every partial derivative of [`permittivity_from_nk`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`permittivity_from_nk`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`permittivity_from_nk`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -1023,8 +920,8 @@ fn permittivity_from_nk_uncertain<T: Float>(
     let warning = limits(x, u.map(Float::to_f64), ["n", "k"], [true, true]);
     let gradients = [[2.0 * x[0], -2.0 * x[1]], [2.0 * x[1], 2.0 * x[0]]];
     let result = ComplexFields {
-        re: finish(value.re, (gradients[0], ["n", "k"]), u, &l, warning, full),
-        im: finish(value.im, (gradients[1], ["n", "k"]), u, &l, warning, full),
+        re: finish(value.re, gradients[0], u, &l, warning, full),
+        im: finish(value.im, gradients[1], u, &l, warning, full),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());

@@ -345,11 +345,8 @@ fn tauc_integral<T: Float>(e: T, g: T, c: T, den: T) -> T {
 use crate::uncertain::{Measured, Propagated, UncertainError, finish, inputs, limits};
 
 /// Propagate independent measured inputs through [`drude`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`drude`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`drude`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -365,33 +362,15 @@ pub fn drude_u<T: Float>(
     omega_p: Measured<T>,
     gamma: Measured<T>,
 ) -> Result<ComplexFields<Field<T>>, UncertainError> {
-    let result = drude_uncertain(
-        [
-            omega.value(),
-            eps_inf.value(),
-            omega_p.value(),
-            gamma.value(),
-        ],
-        [
-            omega.std_dev(),
-            eps_inf.std_dev(),
-            omega_p.std_dev(),
-            gamma.std_dev(),
-        ],
-        None,
-        false,
-    )?;
+    let result = crate::uncertain::measured!(drude_uncertain, omega, eps_inf, omega_p, gamma)?;
     Ok(ComplexFields {
         re: result.re.map(|p| p.output),
         im: result.im.map(|p| p.output),
     })
 }
 /// Propagate a covariance matrix and return every partial derivative of [`drude`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`drude`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`drude`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -431,10 +410,7 @@ fn drude_uncertain<T: Float>(
     let gradients = [re.g, im.g];
     let distance = finish(
         0.0_f64,
-        (
-            [1.0, 0.0, 0.0, -1.0],
-            ["omega", "eps_inf", "omega_p", "gamma"],
-        ),
+        [1.0, 0.0, 0.0, -1.0],
         u.map(Float::to_f64),
         &l,
         None,
@@ -446,22 +422,8 @@ fn drude_uncertain<T: Float>(
         warning = Some(crate::uncertain::near("omega - gamma"));
     }
     let result = ComplexFields {
-        re: finish(
-            value.re,
-            (gradients[0], ["omega", "eps_inf", "omega_p", "gamma"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
-        im: finish(
-            value.im,
-            (gradients[1], ["omega", "eps_inf", "omega_p", "gamma"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
+        re: finish(value.re, gradients[0], u, &l, warning, full),
+        im: finish(value.im, gradients[1], u, &l, warning, full),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
@@ -470,11 +432,8 @@ fn drude_uncertain<T: Float>(
 }
 
 /// Propagate independent measured inputs through [`tauc_lorentz`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`tauc_lorentz`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`tauc_lorentz`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -492,37 +451,16 @@ pub fn tauc_lorentz_u<T: Float>(
     c: Measured<T>,
     eg: Measured<T>,
 ) -> Result<ComplexFields<Field<T>>, UncertainError> {
-    let result = tauc_lorentz_uncertain(
-        [
-            energy.value(),
-            eps_inf.value(),
-            a.value(),
-            e0.value(),
-            c.value(),
-            eg.value(),
-        ],
-        [
-            energy.std_dev(),
-            eps_inf.std_dev(),
-            a.std_dev(),
-            e0.std_dev(),
-            c.std_dev(),
-            eg.std_dev(),
-        ],
-        None,
-        false,
-    )?;
+    let result =
+        crate::uncertain::measured!(tauc_lorentz_uncertain, energy, eps_inf, a, e0, c, eg)?;
     Ok(ComplexFields {
         re: result.re.map(|p| p.output),
         im: result.im.map(|p| p.output),
     })
 }
 /// Propagate a covariance matrix and return every partial derivative of [`tauc_lorentz`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`tauc_lorentz`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`tauc_lorentz`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -560,10 +498,7 @@ fn tauc_lorentz_uncertain<T: Float>(
     let gradients = [re.g, im.g];
     let gap_sd = finish(
         0.0_f64,
-        (
-            [1.0, 0.0, 0.0, 0.0, 0.0, -1.0],
-            ["energy", "eps_inf", "a", "e0", "c", "eg"],
-        ),
+        [1.0, 0.0, 0.0, 0.0, 0.0, -1.0],
         u.map(Float::to_f64),
         &l,
         None,
@@ -576,10 +511,7 @@ fn tauc_lorentz_uncertain<T: Float>(
     }
     let domain_sd = finish(
         0.0_f64,
-        (
-            [0.0, 0.0, 0.0, -2.0, 1.0, 0.0],
-            ["energy", "eps_inf", "a", "e0", "c", "eg"],
-        ),
+        [0.0, 0.0, 0.0, -2.0, 1.0, 0.0],
         u.map(Float::to_f64),
         &l,
         None,
@@ -591,22 +523,8 @@ fn tauc_lorentz_uncertain<T: Float>(
         warning = Some(crate::uncertain::near("c - 2 e0"));
     }
     let result = ComplexFields {
-        re: finish(
-            value.re,
-            (gradients[0], ["energy", "eps_inf", "a", "e0", "c", "eg"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
-        im: finish(
-            value.im,
-            (gradients[1], ["energy", "eps_inf", "a", "e0", "c", "eg"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
+        re: finish(value.re, gradients[0], u, &l, warning, full),
+        im: finish(value.im, gradients[1], u, &l, warning, full),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());

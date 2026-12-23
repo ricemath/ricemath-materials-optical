@@ -447,14 +447,7 @@ fn material_uncertain<T: Float>(
             None
         };
     let slope = material_slope(m, x, refractive_index(m, x)?).unwrap_or(f64::NAN);
-    Ok(finish(
-        value,
-        ([slope], ["lambda_um"]),
-        u,
-        &l,
-        warning,
-        full,
-    )?)
+    Ok(finish(value, [slope], u, &l, warning, full)?)
 }
 fn material_slope(m: &Material, x: f64, n: f64) -> Result<f64, Error> {
     let mut c = [0.0; 17];

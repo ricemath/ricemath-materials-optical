@@ -35,6 +35,16 @@ macro_rules! invoke {
          $measured($($extra,)*$(Measured::exact(v[$i])),*)?, $plain($($extra,)*$(v[$i]),*)?)
     }};
 }
+macro_rules! case {
+    ($module:ident,$plain:ident,$measured:ident,$prop:ident,$n:literal,$args:ident,$sigma:ident,$linked:ident,[$($i:tt),*], scalar) => {{
+        let (p,m,e,v) = invoke!($n,$module::$plain,$module::$measured,$module::$prop,$args,$sigma,$linked,[$($i),*],[]);
+        vec![checked(p,m,e,v,$linked)]
+    }};
+    ($module:ident,$plain:ident,$measured:ident,$prop:ident,$n:literal,$args:ident,$sigma:ident,$linked:ident,[$($i:tt),*], complex) => {{
+        let (p,m,e,v) = invoke!($n,$module::$plain,$module::$measured,$module::$prop,$args,$sigma,$linked,[$($i),*],[]);
+        vec![checked(p.re?,m.re?,e.re?,v.re,$linked),checked(p.im?,m.im?,e.im?,v.im,$linked)]
+    }};
+}
 fn record<T: Float>(
     name: &str,
     material: usize,
@@ -43,189 +53,25 @@ fn record<T: Float>(
 ) -> Result<Vec<Record<T>>, Box<dyn core::error::Error>> {
     let base = name.trim_end_matches("_propagate").trim_end_matches("_u");
     let linked = name.ends_with("_propagate");
+    if let Some(result) = record_derived(base, args, sigma, linked)? {
+        return Ok(result);
+    }
+    if let Some(result) = record_optical(base, args, sigma, linked)? {
+        return Ok(result);
+    }
     Ok(match base {
-        "group_index" => {
-            let (p, m, e, v) = invoke!(
-                3,
-                derived::group_index,
-                derived::group_index_u,
-                derived::group_index_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1, 2],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "group_velocity_dispersion" => {
-            let (p, m, e, v) = invoke!(
-                2,
-                derived::group_velocity_dispersion,
-                derived::group_velocity_dispersion_u,
-                derived::group_velocity_dispersion_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "dispersion_parameter" => {
-            let (p, m, e, v) = invoke!(
-                2,
-                derived::dispersion_parameter,
-                derived::dispersion_parameter_u,
-                derived::dispersion_parameter_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "abbe_number" => {
-            let (p, m, e, v) = invoke!(
-                3,
-                derived::abbe_number,
-                derived::abbe_number_u,
-                derived::abbe_number_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1, 2],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "conrady" => {
-            let (p, m, e, v) = invoke!(
-                4,
-                cauchy::conrady,
-                cauchy::conrady_u,
-                cauchy::conrady_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1, 2, 3],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "absorption_coefficient" => {
-            let (p, m, e, v) = invoke!(
-                2,
-                optical::absorption_coefficient,
-                optical::absorption_coefficient_u,
-                optical::absorption_coefficient_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "extinction_coefficient" => {
-            let (p, m, e, v) = invoke!(
-                2,
-                optical::extinction_coefficient,
-                optical::extinction_coefficient_u,
-                optical::extinction_coefficient_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "photon_energy_ev" => {
-            let (p, m, e, v) = invoke!(
-                1,
-                optical::photon_energy_ev,
-                optical::photon_energy_ev_u,
-                optical::photon_energy_ev_propagate,
-                args,
-                sigma,
-                linked,
-                [0],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "wavelength_um" => {
-            let (p, m, e, v) = invoke!(
-                1,
-                optical::wavelength_um,
-                optical::wavelength_um_u,
-                optical::wavelength_um_propagate,
-                args,
-                sigma,
-                linked,
-                [0],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "wavenumber_per_cm" => {
-            let (p, m, e, v) = invoke!(
-                1,
-                optical::wavenumber_per_cm,
-                optical::wavenumber_per_cm_u,
-                optical::wavenumber_per_cm_propagate,
-                args,
-                sigma,
-                linked,
-                [0],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "wavelength_from_wavenumber_um" => {
-            let (p, m, e, v) = invoke!(
-                1,
-                optical::wavelength_from_wavenumber_um,
-                optical::wavelength_from_wavenumber_um_u,
-                optical::wavelength_from_wavenumber_um_propagate,
-                args,
-                sigma,
-                linked,
-                [0],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "frequency_thz" => {
-            let (p, m, e, v) = invoke!(
-                1,
-                optical::frequency_thz,
-                optical::frequency_thz_u,
-                optical::frequency_thz_propagate,
-                args,
-                sigma,
-                linked,
-                [0],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
-        "wavelength_from_frequency_um" => {
-            let (p, m, e, v) = invoke!(
-                1,
-                optical::wavelength_from_frequency_um,
-                optical::wavelength_from_frequency_um_u,
-                optical::wavelength_from_frequency_um_propagate,
-                args,
-                sigma,
-                linked,
-                [0],
-                []
-            );
-            vec![checked(p, m, e, v, linked)]
-        }
+        "conrady" => case!(
+            cauchy,
+            conrady,
+            conrady_u,
+            conrady_propagate,
+            4,
+            args,
+            sigma,
+            linked,
+            [0, 1, 2, 3],
+            scalar
+        ),
         "conrady_derivatives" => {
             let (p, m, e, v) = invoke!(
                 4,
@@ -244,58 +90,32 @@ fn record<T: Float>(
                 checked(p.d2n?, m.d2n?, e.d2n?, v[2], linked),
             ]
         }
-        "permittivity_from_nk" => {
-            let (p, m, e, v) = invoke!(
-                2,
-                optical::permittivity_from_nk,
-                optical::permittivity_from_nk_u,
-                optical::permittivity_from_nk_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1],
-                []
-            );
-            vec![
-                checked(p.re?, m.re?, e.re?, v.re, linked),
-                checked(p.im?, m.im?, e.im?, v.im, linked),
-            ]
-        }
-        "drude" => {
-            let (p, m, e, v) = invoke!(
-                4,
-                oscillator::drude,
-                oscillator::drude_u,
-                oscillator::drude_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1, 2, 3],
-                []
-            );
-            vec![
-                checked(p.re?, m.re?, e.re?, v.re, linked),
-                checked(p.im?, m.im?, e.im?, v.im, linked),
-            ]
-        }
-        "tauc_lorentz" => {
-            let (p, m, e, v) = invoke!(
-                6,
-                oscillator::tauc_lorentz,
-                oscillator::tauc_lorentz_u,
-                oscillator::tauc_lorentz_propagate,
-                args,
-                sigma,
-                linked,
-                [0, 1, 2, 3, 4, 5],
-                []
-            );
-            vec![
-                checked(p.re?, m.re?, e.re?, v.re, linked),
-                checked(p.im?, m.im?, e.im?, v.im, linked),
-            ]
-        }
+        "drude" => case!(
+            oscillator,
+            drude,
+            drude_u,
+            drude_propagate,
+            4,
+            args,
+            sigma,
+            linked,
+            [0, 1, 2, 3],
+            complex
+        ),
+        "tauc_lorentz" => case!(
+            oscillator,
+            tauc_lorentz,
+            tauc_lorentz_u,
+            tauc_lorentz_propagate,
+            6,
+            args,
+            sigma,
+            linked,
+            [0, 1, 2, 3, 4, 5],
+            complex
+        ),
         "refractive_index" => {
+            let m = materials::MATERIALS.get(material).ok_or("material index")?;
             let (p, m, e, v) = invoke!(
                 1,
                 materials::refractive_index,
@@ -305,13 +125,191 @@ fn record<T: Float>(
                 sigma,
                 linked,
                 [0],
-                [materials::MATERIALS.get(material).ok_or("material index")?]
+                [m]
             );
             vec![checked(p, m, e, v, linked)]
         }
         _ => return Err(format!("unknown reference {name}").into()),
     })
 }
+fn record_derived<T: Float>(
+    base: &str,
+    args: &[T],
+    sigma: &[T],
+    linked: bool,
+) -> Result<Option<Vec<Record<T>>>, Box<dyn core::error::Error>> {
+    Ok(Some(match base {
+        "group_index" => case!(
+            derived,
+            group_index,
+            group_index_u,
+            group_index_propagate,
+            3,
+            args,
+            sigma,
+            linked,
+            [0, 1, 2],
+            scalar
+        ),
+        "group_velocity_dispersion" => case!(
+            derived,
+            group_velocity_dispersion,
+            group_velocity_dispersion_u,
+            group_velocity_dispersion_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            scalar
+        ),
+        "dispersion_parameter" => case!(
+            derived,
+            dispersion_parameter,
+            dispersion_parameter_u,
+            dispersion_parameter_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            scalar
+        ),
+        "abbe_number" => case!(
+            derived,
+            abbe_number,
+            abbe_number_u,
+            abbe_number_propagate,
+            3,
+            args,
+            sigma,
+            linked,
+            [0, 1, 2],
+            scalar
+        ),
+        _ => return Ok(None),
+    }))
+}
+
+fn record_optical<T: Float>(
+    base: &str,
+    args: &[T],
+    sigma: &[T],
+    linked: bool,
+) -> Result<Option<Vec<Record<T>>>, Box<dyn core::error::Error>> {
+    Ok(Some(match base {
+        "absorption_coefficient" => case!(
+            optical,
+            absorption_coefficient,
+            absorption_coefficient_u,
+            absorption_coefficient_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            scalar
+        ),
+        "extinction_coefficient" => case!(
+            optical,
+            extinction_coefficient,
+            extinction_coefficient_u,
+            extinction_coefficient_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            scalar
+        ),
+        "photon_energy_ev" => case!(
+            optical,
+            photon_energy_ev,
+            photon_energy_ev_u,
+            photon_energy_ev_propagate,
+            1,
+            args,
+            sigma,
+            linked,
+            [0],
+            scalar
+        ),
+        "wavelength_um" => case!(
+            optical,
+            wavelength_um,
+            wavelength_um_u,
+            wavelength_um_propagate,
+            1,
+            args,
+            sigma,
+            linked,
+            [0],
+            scalar
+        ),
+        "wavenumber_per_cm" => case!(
+            optical,
+            wavenumber_per_cm,
+            wavenumber_per_cm_u,
+            wavenumber_per_cm_propagate,
+            1,
+            args,
+            sigma,
+            linked,
+            [0],
+            scalar
+        ),
+        "wavelength_from_wavenumber_um" => case!(
+            optical,
+            wavelength_from_wavenumber_um,
+            wavelength_from_wavenumber_um_u,
+            wavelength_from_wavenumber_um_propagate,
+            1,
+            args,
+            sigma,
+            linked,
+            [0],
+            scalar
+        ),
+        "frequency_thz" => case!(
+            optical,
+            frequency_thz,
+            frequency_thz_u,
+            frequency_thz_propagate,
+            1,
+            args,
+            sigma,
+            linked,
+            [0],
+            scalar
+        ),
+        "wavelength_from_frequency_um" => case!(
+            optical,
+            wavelength_from_frequency_um,
+            wavelength_from_frequency_um_u,
+            wavelength_from_frequency_um_propagate,
+            1,
+            args,
+            sigma,
+            linked,
+            [0],
+            scalar
+        ),
+        "permittivity_from_nk" => case!(
+            optical,
+            permittivity_from_nk,
+            permittivity_from_nk_u,
+            permittivity_from_nk_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            complex
+        ),
+        _ => return Ok(None),
+    }))
+}
+
 fn csv(text: &str) -> Result<Vec<f64>, Box<dyn core::error::Error>> {
     Ok(text.split(',').map(str::parse).collect::<Result<_, _>>()?)
 }
@@ -404,263 +402,160 @@ fn covariance_validation_and_rank_deficiency() -> TestResult {
 }
 #[test]
 fn every_input_limit_names_the_input() -> TestResult {
-    for row in record("group_index_u", 0, &[0.001, 1.5, -0.25], &[0.001, 0.0, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "group_index: lambda"
-        );
-    }
-    for row in record("group_index_u", 0, &[2.0, 0.001, -0.25], &[0.0, 0.001, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("n"),
-            "group_index: n"
-        );
-    }
-    for row in record(
-        "group_velocity_dispersion_u",
-        0,
-        &[0.001, 0.01],
-        &[0.001, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "group_velocity_dispersion: lambda"
-        );
-    }
-    for row in record("dispersion_parameter_u", 0, &[0.001, 0.01], &[0.001, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "dispersion_parameter: lambda"
-        );
-    }
-    for row in record("abbe_number_u", 0, &[0.001, 1.6, 1.4], &[0.001, 0.0, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("n_d"),
-            "abbe_number: n_d"
-        );
-    }
-    for row in record("abbe_number_u", 0, &[1.5, 0.001, 1.4], &[0.0, 0.001, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("n_f"),
-            "abbe_number: n_f"
-        );
-    }
-    for row in record("abbe_number_u", 0, &[1.5, 1.6, 0.001], &[0.0, 0.0, 0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("n_c"),
-            "abbe_number: n_c"
-        );
-    }
-    for row in record(
-        "conrady_u",
-        0,
-        &[0.001, 1.5, 0.01, 0.001],
-        &[0.001, 0.0, 0.0, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "conrady: lambda"
-        );
-    }
-    for row in record("absorption_coefficient_u", 0, &[0.001, 1.0], &[0.001, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("k"),
-            "absorption_coefficient: k"
-        );
-    }
-    for row in record("absorption_coefficient_u", 0, &[0.1, 0.001], &[0.0, 0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "absorption_coefficient: lambda"
-        );
-    }
-    for row in record("extinction_coefficient_u", 0, &[0.001, 1.0], &[0.001, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("alpha"),
-            "extinction_coefficient: alpha"
-        );
-    }
-    for row in record("extinction_coefficient_u", 0, &[0.1, 0.001], &[0.0, 0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "extinction_coefficient: lambda"
-        );
-    }
-    for row in record("photon_energy_ev_u", 0, &[0.001], &[0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda_um"),
-            "photon_energy_ev: lambda_um"
-        );
-    }
-    for row in record("wavelength_um_u", 0, &[0.001], &[0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("energy_ev"),
-            "wavelength_um: energy_ev"
-        );
-    }
-    for row in record("wavenumber_per_cm_u", 0, &[0.001], &[0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda_um"),
-            "wavenumber_per_cm: lambda_um"
-        );
-    }
-    for row in record("wavelength_from_wavenumber_um_u", 0, &[0.001], &[0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("wavenumber_per_cm"),
-            "wavelength_from_wavenumber_um: wavenumber_per_cm"
-        );
-    }
-    for row in record("frequency_thz_u", 0, &[0.001], &[0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda_um"),
-            "frequency_thz: lambda_um"
-        );
-    }
-    for row in record("wavelength_from_frequency_um_u", 0, &[0.001], &[0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("frequency_thz"),
-            "wavelength_from_frequency_um: frequency_thz"
-        );
-    }
-    for row in record(
-        "conrady_derivatives_u",
-        0,
-        &[0.001, 1.5, 0.01, 0.001],
-        &[0.001, 0.0, 0.0, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("lambda"),
-            "conrady_derivatives: lambda"
-        );
-    }
-    for row in record("permittivity_from_nk_u", 0, &[0.001, 0.1], &[0.001, 0.0])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("n"),
-            "permittivity_from_nk: n"
-        );
-    }
-    for row in record("permittivity_from_nk_u", 0, &[1.5, 0.001], &[0.0, 0.001])? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("k"),
-            "permittivity_from_nk: k"
-        );
-    }
-    for row in record(
-        "drude_u",
-        0,
-        &[0.001, 1.5, 2.0, 0.5],
-        &[0.001, 0.0, 0.0, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("omega"),
-            "drude: omega"
-        );
-    }
-    for row in record(
-        "drude_u",
-        0,
-        &[1.0, 1.5, 0.001, 0.5],
-        &[0.0, 0.0, 0.001, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("omega_p"),
-            "drude: omega_p"
-        );
-    }
-    for row in record(
-        "drude_u",
-        0,
-        &[1.0, 1.5, 2.0, 0.001],
-        &[0.0, 0.0, 0.0, 0.001],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("gamma"),
-            "drude: gamma"
-        );
-    }
-    for row in record(
-        "tauc_lorentz_u",
-        0,
-        &[0.001, 1.5, 2.0, 3.0, 0.5, 0.0001],
-        &[0.001, 0.0, 0.0, 0.0, 0.0, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("energy"),
-            "tauc_lorentz: energy"
-        );
-    }
-    for row in record(
-        "tauc_lorentz_u",
-        0,
-        &[2.0, 1.5, 0.001, 3.0, 0.5, 1.0],
-        &[0.0, 0.0, 0.001, 0.0, 0.0, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("a"),
-            "tauc_lorentz: a"
-        );
-    }
-    for row in record(
-        "tauc_lorentz_u",
-        0,
-        &[2.0, 1.5, 2.0, 0.001, 0.0005, 1.0],
-        &[0.0, 0.0, 0.0, 0.001, 0.0, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("e0"),
-            "tauc_lorentz: e0"
-        );
-    }
-    for row in record(
-        "tauc_lorentz_u",
-        0,
-        &[2.0, 1.5, 2.0, 3.0, 0.001, 1.0],
-        &[0.0, 0.0, 0.0, 0.0, 0.001, 0.0],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("c"),
-            "tauc_lorentz: c"
-        );
-    }
-    for row in record(
-        "tauc_lorentz_u",
-        0,
-        &[2.0, 1.5, 2.0, 3.0, 0.5, 0.001],
-        &[0.0, 0.0, 0.0, 0.0, 0.0, 0.001],
-    )? {
-        assert_eq!(
-            row.output.warning.map(|w| w.input),
-            Some("eg"),
-            "tauc_lorentz: eg"
-        );
+    let cases: &[(&str, &[f64], &[f64], &str)] = &[
+        (
+            "group_index_u",
+            &[0.001, 1.5, -0.25],
+            &[0.001, 0.0, 0.0],
+            "lambda",
+        ),
+        (
+            "group_index_u",
+            &[2.0, 0.001, -0.25],
+            &[0.0, 0.001, 0.0],
+            "n",
+        ),
+        (
+            "group_velocity_dispersion_u",
+            &[0.001, 0.01],
+            &[0.001, 0.0],
+            "lambda",
+        ),
+        (
+            "dispersion_parameter_u",
+            &[0.001, 0.01],
+            &[0.001, 0.0],
+            "lambda",
+        ),
+        (
+            "abbe_number_u",
+            &[0.001, 1.6, 1.4],
+            &[0.001, 0.0, 0.0],
+            "n_d",
+        ),
+        (
+            "abbe_number_u",
+            &[1.5, 0.001, 1.4],
+            &[0.0, 0.001, 0.0],
+            "n_f",
+        ),
+        (
+            "abbe_number_u",
+            &[1.5, 1.6, 0.001],
+            &[0.0, 0.0, 0.001],
+            "n_c",
+        ),
+        (
+            "conrady_u",
+            &[0.001, 1.5, 0.01, 0.001],
+            &[0.001, 0.0, 0.0, 0.0],
+            "lambda",
+        ),
+        (
+            "absorption_coefficient_u",
+            &[0.001, 1.0],
+            &[0.001, 0.0],
+            "k",
+        ),
+        (
+            "absorption_coefficient_u",
+            &[0.1, 0.001],
+            &[0.0, 0.001],
+            "lambda",
+        ),
+        (
+            "extinction_coefficient_u",
+            &[0.001, 1.0],
+            &[0.001, 0.0],
+            "alpha",
+        ),
+        (
+            "extinction_coefficient_u",
+            &[0.1, 0.001],
+            &[0.0, 0.001],
+            "lambda",
+        ),
+        ("photon_energy_ev_u", &[0.001], &[0.001], "lambda_um"),
+        ("wavelength_um_u", &[0.001], &[0.001], "energy_ev"),
+        ("wavenumber_per_cm_u", &[0.001], &[0.001], "lambda_um"),
+        (
+            "wavelength_from_wavenumber_um_u",
+            &[0.001],
+            &[0.001],
+            "wavenumber_per_cm",
+        ),
+        ("frequency_thz_u", &[0.001], &[0.001], "lambda_um"),
+        (
+            "wavelength_from_frequency_um_u",
+            &[0.001],
+            &[0.001],
+            "frequency_thz",
+        ),
+        (
+            "conrady_derivatives_u",
+            &[0.001, 1.5, 0.01, 0.001],
+            &[0.001, 0.0, 0.0, 0.0],
+            "lambda",
+        ),
+        ("permittivity_from_nk_u", &[0.001, 0.1], &[0.001, 0.0], "n"),
+        ("permittivity_from_nk_u", &[1.5, 0.001], &[0.0, 0.001], "k"),
+        (
+            "drude_u",
+            &[0.001, 1.5, 2.0, 0.5],
+            &[0.001, 0.0, 0.0, 0.0],
+            "omega",
+        ),
+        (
+            "drude_u",
+            &[1.0, 1.5, 0.001, 0.5],
+            &[0.0, 0.0, 0.001, 0.0],
+            "omega_p",
+        ),
+        (
+            "drude_u",
+            &[1.0, 1.5, 2.0, 0.001],
+            &[0.0, 0.0, 0.0, 0.001],
+            "gamma",
+        ),
+        (
+            "tauc_lorentz_u",
+            &[0.001, 1.5, 2.0, 3.0, 0.5, 0.0001],
+            &[0.001, 0.0, 0.0, 0.0, 0.0, 0.0],
+            "energy",
+        ),
+        (
+            "tauc_lorentz_u",
+            &[2.0, 1.5, 0.001, 3.0, 0.5, 1.0],
+            &[0.0, 0.0, 0.001, 0.0, 0.0, 0.0],
+            "a",
+        ),
+        (
+            "tauc_lorentz_u",
+            &[2.0, 1.5, 2.0, 0.001, 0.0005, 1.0],
+            &[0.0, 0.0, 0.0, 0.001, 0.0, 0.0],
+            "e0",
+        ),
+        (
+            "tauc_lorentz_u",
+            &[2.0, 1.5, 2.0, 3.0, 0.001, 1.0],
+            &[0.0, 0.0, 0.0, 0.0, 0.001, 0.0],
+            "c",
+        ),
+        (
+            "tauc_lorentz_u",
+            &[2.0, 1.5, 2.0, 3.0, 0.5, 0.001],
+            &[0.0, 0.0, 0.0, 0.0, 0.0, 0.001],
+            "eg",
+        ),
+    ];
+    for &(name, values, sigma, input) in cases {
+        for row in record(name, 0, values, sigma)? {
+            assert_eq!(
+                row.output.warning.map(|w| w.input),
+                Some(input),
+                "{name}: {input}"
+            );
+        }
     }
     for m in &materials::MATERIALS {
         for wave in m.range_um {
@@ -684,25 +579,7 @@ fn normal(seed: &mut u64) -> Result<f64, Box<dyn core::error::Error>> {
 #[test]
 fn corners_and_five_monte_carlo_functions_with_linked_inputs() -> TestResult {
     // Cases include both sides of the Drude and Tauc-Lorentz seams and a zero Conrady coefficient.
-    for (name, values, component, seam) in [
-        ("group_index", vec![1.0, 1.5, -0.1], 0, false),
-        ("conrady_derivatives", vec![1.0, 1.5, 0.0, 0.001], 1, false),
-        ("absorption_coefficient", vec![0.1, 1.0], 0, false),
-        ("drude", vec![0.9999, 1.5, 2.0, 1.0], 0, true),
-        ("drude", vec![1.0001, 1.5, 2.0, 1.0], 1, true),
-        (
-            "tauc_lorentz",
-            vec![0.9999, 1.5, 2.0, 3.0, 0.5, 1.0],
-            0,
-            true,
-        ),
-        (
-            "tauc_lorentz",
-            vec![1.0001, 1.5, 2.0, 3.0, 0.5, 1.0],
-            0,
-            true,
-        ),
-    ] {
+    for (name, values, component, seam) in sampling_cases() {
         for mode in 0..3 {
             let sigma: Vec<_> = values
                 .iter()
@@ -837,4 +714,26 @@ fn display_contract_and_plain_errors() -> TestResult {
             .to_string()
     );
     Ok(())
+}
+
+fn sampling_cases() -> [(&'static str, Vec<f64>, usize, bool); 7] {
+    [
+        ("group_index", vec![1.0, 1.5, -0.1], 0, false),
+        ("conrady_derivatives", vec![1.0, 1.5, 0.0, 0.001], 1, false),
+        ("absorption_coefficient", vec![0.1, 1.0], 0, false),
+        ("drude", vec![0.9999, 1.5, 2.0, 1.0], 0, true),
+        ("drude", vec![1.0001, 1.5, 2.0, 1.0], 1, true),
+        (
+            "tauc_lorentz",
+            vec![0.9999, 1.5, 2.0, 3.0, 0.5, 1.0],
+            0,
+            true,
+        ),
+        (
+            "tauc_lorentz",
+            vec![1.0001, 1.5, 2.0, 3.0, 0.5, 1.0],
+            0,
+            true,
+        ),
+    ]
 }

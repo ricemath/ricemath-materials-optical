@@ -353,11 +353,8 @@ pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3],
 }
 
 /// Propagate independent measured inputs through [`conrady`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`conrady`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`conrady`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -373,20 +370,11 @@ pub fn conrady_u<T: Float>(
     b: Measured<T>,
     c: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(conrady_uncertain(
-        [lambda.value(), a.value(), b.value(), c.value()],
-        [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()],
-        None,
-        false,
-    )?
-    .output)
+    Ok(crate::uncertain::measured!(conrady_uncertain, lambda, a, b, c)?.output)
 }
 /// Propagate a covariance matrix and return every partial derivative of [`conrady`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`conrady`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`conrady`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -422,15 +410,12 @@ fn conrady_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        (
-            [
-                coefficient_power(-x[2], x[0], 2.0) + coefficient_power(-3.5 * x[3], x[0], 4.5),
-                1.0,
-                1.0 / x[0],
-                1.0 / libm::pow(x[0], 3.5),
-            ],
-            ["lambda", "a", "b", "c"],
-        ),
+        [
+            coefficient_power(-x[2], x[0], 2.0) + coefficient_power(-3.5 * x[3], x[0], 4.5),
+            1.0,
+            1.0 / x[0],
+            1.0 / libm::pow(x[0], 3.5),
+        ],
         u,
         &l,
         warning,
@@ -441,11 +426,8 @@ fn conrady_uncertain<T: Float>(
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
 
 /// Propagate independent measured inputs through [`conrady_derivatives`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`conrady_derivatives`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`conrady_derivatives`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -461,12 +443,7 @@ pub fn conrady_derivatives_u<T: Float>(
     b: Measured<T>,
     c: Measured<T>,
 ) -> Result<DerivativeFields<Field<T>>, UncertainError> {
-    let result = conrady_derivatives_uncertain(
-        [lambda.value(), a.value(), b.value(), c.value()],
-        [lambda.std_dev(), a.std_dev(), b.std_dev(), c.std_dev()],
-        None,
-        false,
-    )?;
+    let result = crate::uncertain::measured!(conrady_derivatives_uncertain, lambda, a, b, c)?;
     Ok(DerivativeFields {
         n: result.n.map(|p| p.output),
         dn: result.dn.map(|p| p.output),
@@ -474,11 +451,8 @@ pub fn conrady_derivatives_u<T: Float>(
     })
 }
 /// Propagate a covariance matrix and return every partial derivative of [`conrady_derivatives`].
-///
-/// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
 /// # Usage
-/// Inputs have the units and order of [`conrady_derivatives`]. Standard deviations use the same units.
-/// A two-standard-deviation interval that reaches a limit produces a warning.
+/// Measured arguments keep the units and order of [`conrady_derivatives`].
 /// # Errors
 /// Returns plain nominal errors, invalid standard deviations or correlations, or an unavailable slope.
 /// # Examples
@@ -533,30 +507,9 @@ fn conrady_derivatives_uncertain<T: Float>(
         ],
     ];
     let result = DerivativeFields {
-        n: finish(
-            value[0],
-            (gradients[0], ["lambda", "a", "b", "c"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
-        dn: finish(
-            value[1],
-            (gradients[1], ["lambda", "a", "b", "c"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
-        d2n: finish(
-            value[2],
-            (gradients[2], ["lambda", "a", "b", "c"]),
-            u,
-            &l,
-            warning,
-            full,
-        ),
+        n: finish(value[0], gradients[0], u, &l, warning, full),
+        dn: finish(value[1], gradients[1], u, &l, warning, full),
+        d2n: finish(value[2], gradients[2], u, &l, warning, full),
     };
     if result.n.is_err() && result.dn.is_err() && result.d2n.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());

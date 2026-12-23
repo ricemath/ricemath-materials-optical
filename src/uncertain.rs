@@ -212,12 +212,16 @@ fn bad_matrix() -> UncertainError {
 fn at<const N: usize>(row: &[f64; N], i: usize) -> f64 {
     *row.get(i).unwrap_or(&0.0)
 }
+pub(crate) struct Covariance<const N: usize> {
+    l: [[f64; N]; N],
+    pub(crate) names: [&'static str; N],
+}
 /// Cholesky factor, including rank-deficient positive semidefinite matrices.
 pub(crate) fn inputs<T: Float, const N: usize>(
     u: [T; N],
     names: [&'static str; N],
     r: Option<[[T; N]; N]>,
-) -> Result<[[f64; N]; N], UncertainError> {
+) -> Result<Covariance<N>, UncertainError> {
     for (sigma, name) in u.iter().zip(names) {
         if !sigma.is_finite() || *sigma < T::ZERO {
             return Err(UncertainError::BadStdDev { input: name });
@@ -273,18 +277,18 @@ pub(crate) fn inputs<T: Float, const N: usize>(
             }
         }
     }
-    Ok(l)
+    Ok(Covariance { l, names })
 }
 pub(crate) fn finish<T: Float, const N: usize>(
     value: T,
-    g: ([f64; N], [&'static str; N]),
+    g: [f64; N],
     u: [T; N],
-    l: &[[f64; N]; N],
+    l: &Covariance<N>,
     warning: Option<Warning>,
     full: bool,
 ) -> Result<Propagated<T, N>, Unavailable> {
     let mut weighted = [0.0; N];
-    let (g, names) = g;
+    let names = l.names;
     for (((slot, slope), sigma), name) in weighted.iter_mut().zip(g).zip(u).zip(names) {
         if (full || sigma > T::ZERO) && (!slope.is_finite() || !T::from_f64(slope).is_finite()) {
             return Err(unavailable(name));
@@ -298,7 +302,7 @@ pub(crate) fn finish<T: Float, const N: usize>(
     let mut sd = 0.0;
     for j in 0..N {
         let mut term = 0.0;
-        for (row, w) in l.iter().zip(weighted) {
+        for (row, w) in l.l.iter().zip(weighted) {
             term += at(row, j) * w;
         }
         sd = libm::hypot(sd, term);
@@ -422,3 +426,10 @@ impl<const N: usize> core::ops::Neg for Jet<N> {
 
 impl core::error::Error for UncertainError {}
 impl core::error::Error for Unavailable {}
+
+macro_rules! measured {
+    ($call:ident, $($arg:ident),+) => {
+        $call([$($arg.value()),+], [$($arg.std_dev()),+], None, false)
+    };
+}
+pub(crate) use measured;
