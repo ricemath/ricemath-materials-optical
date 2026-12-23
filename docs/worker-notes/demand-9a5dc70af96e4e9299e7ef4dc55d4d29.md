@@ -8,3 +8,4 @@ Full gate reached Go linting, then failed because the default staticcheck cache 
 Final review confirms no library-source or generated-data changes. Shared capture uses static names and one bit-encoding path for both precisions; all original regression scenarios remain.
 Final focused tests: four passed in 0.02 seconds. Vulture, Refurb, Ruff, Clippy and page validation pass; the full gate is continuing with writable caches.
 Full gate passed standard and no_std Rust tests and is running SIMD and binding checks; no further code changes are needed.
+- 2026-12-23T10:20:16Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-9a5dc70af96e4e9299e7ef4dc55d4d29.md, tests/data/plain_api.txt, tests/plain_api/support.rs, tests/plain_api_unchanged.rs, tests/sverif.rs, tools/gate.sh, tools/oracle/gen_plain_api.rs, tools/oracle/gen_uncertainty_scope.py.
