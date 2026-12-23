@@ -109,6 +109,8 @@ The C status code never reaches your code as a number. A slice with a wrong leng
 - Functions that cannot be called this way: none. The C header has no function that takes a callback,
   so the library has no delegate. Every function of the header has a method.
 
+Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+
 ## Functions
 
 ### BrendelBormann
