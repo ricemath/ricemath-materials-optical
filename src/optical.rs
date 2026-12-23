@@ -471,10 +471,13 @@ fn absorption_coefficient_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [
-            4.0 * core::f64::consts::PI / x[1],
-            -4.0 * core::f64::consts::PI * x[0] / (x[1] * x[1]),
-        ],
+        (
+            [
+                4.0 * core::f64::consts::PI / x[1],
+                -4.0 * core::f64::consts::PI * x[0] / (x[1] * x[1]),
+            ],
+            ["k", "lambda"],
+        ),
         u,
         &l,
         warning,
@@ -545,10 +548,13 @@ fn extinction_coefficient_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [
-            x[1] / (4.0 * core::f64::consts::PI),
-            x[0] / (4.0 * core::f64::consts::PI),
-        ],
+        (
+            [
+                x[1] / (4.0 * core::f64::consts::PI),
+                x[0] / (4.0 * core::f64::consts::PI),
+            ],
+            ["alpha", "lambda"],
+        ),
         u,
         &l,
         warning,
@@ -610,7 +616,14 @@ fn photon_energy_ev_uncertain<T: Float>(
 
     let warning = limits(x, u.map(Float::to_f64), ["lambda_um"], [true]);
 
-    Ok(finish(value, [-HC / x[0] / x[0]], u, &l, warning, full)?)
+    Ok(finish(
+        value,
+        ([-HC / x[0] / x[0]], ["lambda_um"]),
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`wavelength_um`].
@@ -665,7 +678,14 @@ fn wavelength_um_uncertain<T: Float>(
 
     let warning = limits(x, u.map(Float::to_f64), ["energy_ev"], [true]);
 
-    Ok(finish(value, [-HC / x[0] / x[0]], u, &l, warning, full)?)
+    Ok(finish(
+        value,
+        ([-HC / x[0] / x[0]], ["energy_ev"]),
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`wavenumber_per_cm`].
@@ -727,7 +747,7 @@ fn wavenumber_per_cm_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [-10_000.0 / x[0] / x[0]],
+        ([-10_000.0 / x[0] / x[0]], ["lambda_um"]),
         u,
         &l,
         warning,
@@ -797,7 +817,7 @@ fn wavelength_from_wavenumber_um_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [-10_000.0 / x[0] / x[0]],
+        ([-10_000.0 / x[0] / x[0]], ["wavenumber_per_cm"]),
         u,
         &l,
         warning,
@@ -859,7 +879,7 @@ fn frequency_thz_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [-C_UM_THZ / x[0] / x[0]],
+        ([-C_UM_THZ / x[0] / x[0]], ["lambda_um"]),
         u,
         &l,
         warning,
@@ -929,7 +949,7 @@ fn wavelength_from_frequency_um_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [-C_UM_THZ / x[0] / x[0]],
+        ([-C_UM_THZ / x[0] / x[0]], ["frequency_thz"]),
         u,
         &l,
         warning,
@@ -1003,8 +1023,8 @@ fn permittivity_from_nk_uncertain<T: Float>(
     let warning = limits(x, u.map(Float::to_f64), ["n", "k"], [true, true]);
     let gradients = [[2.0 * x[0], -2.0 * x[1]], [2.0 * x[1], 2.0 * x[0]]];
     let result = ComplexFields {
-        re: finish(value.re, gradients[0], u, &l, warning, full),
-        im: finish(value.im, gradients[1], u, &l, warning, full),
+        re: finish(value.re, (gradients[0], ["n", "k"]), u, &l, warning, full),
+        im: finish(value.im, (gradients[1], ["n", "k"]), u, &l, warning, full),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());

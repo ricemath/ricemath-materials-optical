@@ -297,7 +297,14 @@ fn group_index_uncertain<T: Float>(
         [true, true, false],
     );
 
-    Ok(finish(value, [-x[2], 1.0, -x[0]], u, &l, warning, full)?)
+    Ok(finish(
+        value,
+        ([-x[2], 1.0, -x[0]], ["lambda", "n", "dn_dlambda"]),
+        u,
+        &l,
+        warning,
+        full,
+    )?)
 }
 
 /// Propagate independent measured inputs through [`group_velocity_dispersion`].
@@ -368,7 +375,10 @@ fn group_velocity_dispersion_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [3.0 * x[0] * x[0] * x[1] * K_GVD, x[0] * x[0] * x[0] * K_GVD],
+        (
+            [3.0 * x[0] * x[0] * x[1] * K_GVD, x[0] * x[0] * x[0] * K_GVD],
+            ["lambda", "d2n_dlambda2"],
+        ),
         u,
         &l,
         warning,
@@ -444,7 +454,7 @@ fn dispersion_parameter_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [-x[1] * K_D, -x[0] * K_D],
+        ([-x[1] * K_D, -x[0] * K_D], ["lambda", "d2n_dlambda2"]),
         u,
         &l,
         warning,
@@ -521,7 +531,7 @@ fn abbe_number_uncertain<T: Float>(
 
     let spread = finish(
         0.0_f64,
-        [0.0, 1.0, -1.0],
+        ([0.0, 1.0, -1.0], ["n_d", "n_f", "n_c"]),
         u.map(Float::to_f64),
         &l,
         None,
@@ -535,7 +545,10 @@ fn abbe_number_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [1.0 / d, -(x[0] - 1.0) / (d * d), (x[0] - 1.0) / (d * d)],
+        (
+            [1.0 / d, -(x[0] - 1.0) / (d * d), (x[0] - 1.0) / (d * d)],
+            ["n_d", "n_f", "n_c"],
+        ),
         u,
         &l,
         warning,

@@ -789,7 +789,15 @@ fn no_fictitious_jumps_and_unavailable_fields_are_independent() -> TestResult {
         Measured::exact(0.0),
     )?;
     assert!(exact.std_dev.abs() <= 0.0);
-    assert!(cauchy::conrady_propagate([1e-80, 1.5, 0.0, 0.0], [0.0; 4], None).is_err());
+    let partial = cauchy::conrady_derivatives_propagate([1e-80, 1.5, 0.0, 0.0], [0.0; 4], None)?;
+    assert!(partial.n.is_ok() && partial.dn.is_err() && partial.d2n.is_err());
+    let uncertain = cauchy::conrady_derivatives_u(
+        Measured::exact(1e-80),
+        Measured::new(1.5, 0.1)?,
+        Measured::exact(0.0),
+        Measured::exact(0.0),
+    )?;
+    assert!(uncertain.n.is_ok() && uncertain.dn.is_ok() && uncertain.d2n.is_ok());
     let z = oscillator::drude_propagate([1.0, 1.5, 0.0, 0.0], [0.0; 4], None)?;
     assert!(z.re.is_ok() && z.im.is_ok());
     Ok(())

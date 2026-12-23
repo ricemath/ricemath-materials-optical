@@ -431,7 +431,10 @@ fn drude_uncertain<T: Float>(
     let gradients = [re.g, im.g];
     let distance = finish(
         0.0_f64,
-        [1.0, 0.0, 0.0, -1.0],
+        (
+            [1.0, 0.0, 0.0, -1.0],
+            ["omega", "eps_inf", "omega_p", "gamma"],
+        ),
         u.map(Float::to_f64),
         &l,
         None,
@@ -443,8 +446,22 @@ fn drude_uncertain<T: Float>(
         warning = Some(crate::uncertain::near("omega - gamma"));
     }
     let result = ComplexFields {
-        re: finish(value.re, gradients[0], u, &l, warning, full),
-        im: finish(value.im, gradients[1], u, &l, warning, full),
+        re: finish(
+            value.re,
+            (gradients[0], ["omega", "eps_inf", "omega_p", "gamma"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
+        im: finish(
+            value.im,
+            (gradients[1], ["omega", "eps_inf", "omega_p", "gamma"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
@@ -543,7 +560,10 @@ fn tauc_lorentz_uncertain<T: Float>(
     let gradients = [re.g, im.g];
     let gap_sd = finish(
         0.0_f64,
-        [1.0, 0.0, 0.0, 0.0, 0.0, -1.0],
+        (
+            [1.0, 0.0, 0.0, 0.0, 0.0, -1.0],
+            ["energy", "eps_inf", "a", "e0", "c", "eg"],
+        ),
         u.map(Float::to_f64),
         &l,
         None,
@@ -556,7 +576,10 @@ fn tauc_lorentz_uncertain<T: Float>(
     }
     let domain_sd = finish(
         0.0_f64,
-        [0.0, 0.0, 0.0, -2.0, 1.0, 0.0],
+        (
+            [0.0, 0.0, 0.0, -2.0, 1.0, 0.0],
+            ["energy", "eps_inf", "a", "e0", "c", "eg"],
+        ),
         u.map(Float::to_f64),
         &l,
         None,
@@ -568,8 +591,22 @@ fn tauc_lorentz_uncertain<T: Float>(
         warning = Some(crate::uncertain::near("c - 2 e0"));
     }
     let result = ComplexFields {
-        re: finish(value.re, gradients[0], u, &l, warning, full),
-        im: finish(value.im, gradients[1], u, &l, warning, full),
+        re: finish(
+            value.re,
+            (gradients[0], ["energy", "eps_inf", "a", "e0", "c", "eg"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
+        im: finish(
+            value.im,
+            (gradients[1], ["energy", "eps_inf", "a", "e0", "c", "eg"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
     };
     if result.re.is_err() && result.im.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());

@@ -352,20 +352,6 @@ pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3],
     Ok([n, finite(dn)?, finite(d2n)?])
 }
 
-#[cfg(test)]
-mod tests {
-    use super::positive_index;
-    use crate::Error;
-
-    #[test]
-    fn only_a_finite_positive_value_is_an_index() {
-        assert_eq!(positive_index(1.5_f64), Ok(1.5));
-        for v in [0.0_f32, -1.0, f32::INFINITY, f32::NAN] {
-            assert!(matches!(positive_index(v), Err(Error::NoValue { .. })));
-        }
-    }
-}
-
 /// Propagate independent measured inputs through [`conrady`].
 ///
 /// Uses analytic first derivatives in f64; the nominal result retains the plain result bits.
@@ -436,12 +422,15 @@ fn conrady_uncertain<T: Float>(
 
     Ok(finish(
         value,
-        [
-            -x[2] / (x[0] * x[0]) - 3.5 * x[3] / libm::pow(x[0], 4.5),
-            1.0,
-            1.0 / x[0],
-            1.0 / libm::pow(x[0], 3.5),
-        ],
+        (
+            [
+                coefficient_power(-x[2], x[0], 2.0) + coefficient_power(-3.5 * x[3], x[0], 4.5),
+                1.0,
+                1.0 / x[0],
+                1.0 / libm::pow(x[0], 3.5),
+            ],
+            ["lambda", "a", "b", "c"],
+        ),
         u,
         &l,
         warning,
@@ -524,28 +513,50 @@ fn conrady_derivatives_uncertain<T: Float>(
     let wave = x[0];
     let gradients = [
         [
-            -x[2] / (wave * wave) - 3.5 * x[3] / libm::pow(wave, 4.5),
+            coefficient_power(-x[2], wave, 2.0) + coefficient_power(-3.5 * x[3], wave, 4.5),
             1.0,
             1.0 / wave,
             1.0 / libm::pow(wave, 3.5),
         ],
         [
-            2.0 * x[2] / libm::pow(wave, 3.0) + 15.75 * x[3] / libm::pow(wave, 5.5),
+            coefficient_power(2.0 * x[2], wave, 3.0) + coefficient_power(15.75 * x[3], wave, 5.5),
             0.0,
             -1.0 / (wave * wave),
             -3.5 / libm::pow(wave, 4.5),
         ],
         [
-            -6.0 * x[2] / libm::pow(wave, 4.0) - 86.625 * x[3] / libm::pow(wave, 6.5),
+            coefficient_power(-6.0 * x[2], wave, 4.0)
+                + coefficient_power(-86.625 * x[3], wave, 6.5),
             0.0,
             2.0 / libm::pow(wave, 3.0),
             15.75 / libm::pow(wave, 5.5),
         ],
     ];
     let result = DerivativeFields {
-        n: finish(value[0], gradients[0], u, &l, warning, full),
-        dn: finish(value[1], gradients[1], u, &l, warning, full),
-        d2n: finish(value[2], gradients[2], u, &l, warning, full),
+        n: finish(
+            value[0],
+            (gradients[0], ["lambda", "a", "b", "c"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
+        dn: finish(
+            value[1],
+            (gradients[1], ["lambda", "a", "b", "c"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
+        d2n: finish(
+            value[2],
+            (gradients[2], ["lambda", "a", "b", "c"]),
+            u,
+            &l,
+            warning,
+            full,
+        ),
     };
     if result.n.is_err() && result.dn.is_err() && result.d2n.is_err() {
         return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
@@ -554,3 +565,25 @@ fn conrady_derivatives_uncertain<T: Float>(
 }
 
 use crate::uncertain::{DerivativeFields, Field, Unavailable};
+
+fn coefficient_power(c: f64, x: f64, p: f64) -> f64 {
+    if c.abs() <= 0.0 {
+        0.0
+    } else {
+        c / libm::pow(x, p)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::positive_index;
+    use crate::Error;
+
+    #[test]
+    fn only_a_finite_positive_value_is_an_index() {
+        assert_eq!(positive_index(1.5_f64), Ok(1.5));
+        for v in [0.0_f32, -1.0, f32::INFINITY, f32::NAN] {
+            assert!(matches!(positive_index(v), Err(Error::NoValue { .. })));
+        }
+    }
+}

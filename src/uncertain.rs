@@ -277,16 +277,17 @@ pub(crate) fn inputs<T: Float, const N: usize>(
 }
 pub(crate) fn finish<T: Float, const N: usize>(
     value: T,
-    g: [f64; N],
+    g: ([f64; N], [&'static str; N]),
     u: [T; N],
     l: &[[f64; N]; N],
     warning: Option<Warning>,
     full: bool,
 ) -> Result<Propagated<T, N>, Unavailable> {
     let mut weighted = [0.0; N];
-    for ((slot, slope), sigma) in weighted.iter_mut().zip(g).zip(u) {
+    let (g, names) = g;
+    for (((slot, slope), sigma), name) in weighted.iter_mut().zip(g).zip(u).zip(names) {
         if (full || sigma > T::ZERO) && (!slope.is_finite() || !T::from_f64(slope).is_finite()) {
-            return Err(unavailable("input has no finite single derivative"));
+            return Err(unavailable(name));
         }
         *slot = if sigma > T::ZERO {
             slope * sigma.to_f64()
