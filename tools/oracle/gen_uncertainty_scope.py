@@ -148,6 +148,8 @@ The plain API is unchanged. This table records limits and seams for later work.
 
 def exclusion(module: str, name: str) -> str:
     """Name why a non-scalar entry is outside this pilot."""
+    if name.endswith(("_u", "_propagate")) or module == "uncertain":
+        return "uncertainty API (does not add a plain function)"
     if module in ("Float", "Complex"):
         return "numeric helper"
     if module == "batch":

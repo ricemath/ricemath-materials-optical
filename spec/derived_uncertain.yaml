@@ -1,0 +1,33 @@
+name: derived_uncertain
+module: derived
+status: implemented
+row: MATOPT-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [group_index_u, group_index_propagate, group_velocity_dispersion_u, group_velocity_dispersion_propagate, dispersion_parameter_u, dispersion_parameter_propagate, abbe_number_u, abbe_number_propagate]
+signatures: |
+  pub fn group_index_u<T: Float>( lambda: Measured<T>, n: Measured<T>, dn_dlambda: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn group_index_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
+  pub fn group_velocity_dispersion_u<T: Float>( lambda: Measured<T>, d2n_dlambda2: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn group_velocity_dispersion_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn dispersion_parameter_u<T: Float>( lambda: Measured<T>, d2n_dlambda2: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn dispersion_parameter_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn abbe_number_u<T: Float>( n_d: Measured<T>, n_f: Measured<T>, n_c: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn abbe_number_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
+summary: "Analytic first-order uncertainty propagation; nominal result bits retained"
+fixture: ../data/uncertain_reference.tsv group_index_u
+formula: "variance = sum_i sum_j gradient_i gradient_j sigma_i sigma_j correlation_ij; identity for independent inputs"
+range_note: "Arguments values and std_dev hold one entry per measured input. Plain nominal domains; finite nonnegative deviations; symmetric PSD correlation with diagonal 1; warn when the two-sigma interval crosses an input limit or smooth seam; each component can be unavailable"
+citations:
+  - source: "optical equations of the corresponding plain module and first-order covariance calculus"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.diff at 50 digits; replay all gradients and deviations with relative tolerance 1e-9 and zero floor 1e-13"
+    test: tests/uncertain.rs
+  - route: X
+    what: "Independent fixed-seed normal sampling through the plain functions, including linked inputs"
+    test: tests/uncertain.rs
+  - route: P
+    what: "Plain value bits, exact inputs, covariance rejection, f32 promotion and input-limit warnings"
+    test: tests/uncertain.rs
+types: [f32, f64]
