@@ -89,6 +89,7 @@ package body Tabulated_Tests is
              [Long_Float (R.Value)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
           else (1, [0.0], Err (R.Kind, R.Failure.Name)));
+      function Compute_Interpolate (Args : String) return Replay.Outcome;
       function Compute_Interpolate (Args : String) return Replay.Outcome is
          A    : constant Field_Vectors.Vector := Split (Args, ',');
          Rows : Tab.Table3 (1 .. (Natural (A.Length) - 1) / 3);
@@ -100,6 +101,7 @@ package body Tabulated_Tests is
          end loop;
          return Pack (Tab.Interpolate_Nk (Real (To_Long_Float (A (1))), Rows));
       end Compute_Interpolate;
+      function Compute_Index (Args : String) return Replay.Outcome;
       function Compute_Index (Args : String) return Replay.Outcome is
          A : constant Field_Vectors.Vector := Split (Args, ',');
       begin
