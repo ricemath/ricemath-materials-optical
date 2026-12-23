@@ -8,14 +8,14 @@
 use core::error::Error;
 use core::ptr::null_mut;
 use ricemath_materials_optical::materials::MATERIALS;
-use ricemath_materials_optical::{self as optical, Complex};
+use ricemath_materials_optical::{self as optical, Complex, Float};
 use ricemath_materials_optical_capi::measured::*;
 use ricemath_materials_optical_capi::{
     RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial, rm_materialsoptical_photon_energy_ev,
 };
 
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
-/// Status, error detail and the flattened (value, std_dev, note) of every output field.
+/// Status, error detail and the flattened `(value, std_dev, note)` of every output field.
 struct Ran {
     code: i32,
     detail: RmMaterialsopticalErrorDetail,
@@ -24,6 +24,10 @@ struct Ran {
 }
 
 /// Conversion of a test number to the precision of the call.
+fn at(v: &[f64], i: usize) -> f64 {
+    v.get(i).copied().unwrap_or(f64::NAN)
+}
+
 trait Narrow {
     fn narrow(x: f64) -> Self;
 }
@@ -34,7 +38,7 @@ impl Narrow for f64 {
 }
 impl Narrow for f32 {
     fn narrow(x: f64) -> Self {
-        x as f32
+        <f32 as Float>::from_f64(x)
     }
 }
 
@@ -146,7 +150,7 @@ macro_rules! call_one {
         let mut detail = sentinel_detail();
         // SAFETY: `out` and `detail` are writable, aligned and disjoint.
         let code = unsafe {
-            $f($(RmMeasuredOf { value: Narrow::narrow(v[$i]), std_dev: Narrow::narrow(u[$i]) }),+, &raw mut out, &raw mut detail)
+            $f($(RmMeasuredOf { value: Narrow::narrow(at(v, $i)), std_dev: Narrow::narrow(at(u, $i)) }),+, &raw mut out, &raw mut detail)
         };
         Ran { code, detail, fields: out.flat(), unchanged: same_fields::<$t, _>(&out) }
     }};
@@ -169,13 +173,13 @@ macro_rules! define {
         }
         fn plain64(name: &str, v: &[f64]) -> Option<Vec<f64>> {
             match name {
-                $($name => $plain($(v[$i]),+).ok().map(PlainFlat::flat),)+
+                $($name => $plain($(at(v, $i)),+).ok().map(PlainFlat::flat),)+
                 _ => None,
             }
         }
         fn plain32(name: &str, v: &[f64]) -> Option<Vec<f64>> {
             match name {
-                $($name => $plain($(v[$i] as f32),+).ok().map(PlainFlat::flat),)+
+                $($name => $plain($(<f32 as Float>::from_f64(at(v, $i))),+).ok().map(PlainFlat::flat),)+
                 _ => None,
             }
         }
@@ -205,10 +209,15 @@ define! {
 
 /// `refractive_index` has a material first; `which` selects the precision.
 fn material_call(index: usize, wide: bool, value: f64, sd: f64) -> Ran {
-    let record = MATERIALS
-        .get(index)
-        .map(RmMaterialsopticalMaterial::from)
-        .expect("material index");
+    let Some(first) = MATERIALS.get(index) else {
+        return Ran {
+            code: -1,
+            detail: sentinel_detail(),
+            fields: Vec::new(),
+            unchanged: false,
+        };
+    };
+    let record = RmMaterialsopticalMaterial::from(first);
     let mut detail = sentinel_detail();
     if wide {
         let mut out: RmMeasuredOutOf<f64> = Shape::<f64>::sentinel();
@@ -234,8 +243,8 @@ fn material_call(index: usize, wide: bool, value: f64, sd: f64) -> Ran {
             rm_materials_optical_refractive_index_f32_u(
                 &raw const record,
                 RmMeasuredOf {
-                    value: value as f32,
-                    std_dev: sd as f32,
+                    value: Narrow::narrow(value),
+                    std_dev: Narrow::narrow(sd),
                 },
                 &raw mut out,
                 &raw mut detail,
@@ -254,7 +263,7 @@ fn plain_index(index: usize, value: f64, wide: bool) -> Option<f64> {
     if wide {
         optical::materials::refractive_index(m, value).ok()
     } else {
-        optical::materials::refractive_index(m, value as f32)
+        optical::materials::refractive_index(m, <f32 as Float>::from_f64(value))
             .ok()
             .map(f64::from)
     }
@@ -271,7 +280,7 @@ fn close(actual: f64, expected: f64, tolerance: f64) {
 }
 fn run(name: &str, material: usize, wide: bool, v: &[f64], u: &[f64]) -> Ran {
     if name == "refractive_index" {
-        material_call(material, wide, v[0], u[0])
+        material_call(material, wide, at(v, 0), at(u, 0))
     } else if wide {
         measured64(name, v, u)
     } else {
@@ -280,7 +289,7 @@ fn run(name: &str, material: usize, wide: bool, v: &[f64], u: &[f64]) -> Ran {
 }
 fn plain(name: &str, material: usize, wide: bool, v: &[f64]) -> Option<Vec<f64>> {
     if name == "refractive_index" {
-        plain_index(material, v[0], wide).map(|x| vec![x])
+        plain_index(material, at(v, 0), wide).map(|x| vec![x])
     } else if wide {
         plain64(name, v)
     } else {
@@ -387,15 +396,15 @@ fn warnings_and_unavailable_outputs() {
     assert!(value.is_nan() && sd.is_nan());
     assert_eq!(note, 2 + 256, "the note names lambda, the first input");
     // A jump that leaves no output is an error and the output memory is unchanged.
-    let none = run(
+    let jump = run(
         "conrady_derivatives",
         0,
         true,
         &[1e-100, 1.5, 0.01, 0.0],
         &[1e-103, 0.0, 0.0, 0.0],
     );
-    assert_eq!(none.code & 255, 2);
-    assert!(none.unchanged);
+    assert_eq!(jump.code & 255, 2);
+    assert!(jump.unchanged);
 }
 
 #[test]
