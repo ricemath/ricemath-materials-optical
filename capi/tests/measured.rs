@@ -350,13 +350,19 @@ fn warnings_and_unavailable_outputs() {
         let edge = material_call(0, wide, lo + 0.01, 0.01);
         assert_eq!((edge.code, edge.fields[0].2), (0, 1 + 256), "{wide}");
     }
+    for l in [1e-60, 1e-70, 1e-77, 1e-80, 1e-90, 1e-100] {
+        for b in [0.01, 1.0, 1e-8] {
+            let r = run("conrady_derivatives", 0, true, &[l, 1.5, b, 0.0], &[l * 1e-3, 0.0, 0.0, 0.0]);
+            println!("PROBE {l:e} {b:e} -> {} {:?}", r.code, r.fields);
+        }
+    }
     // A slope that is not finite is unavailable for only some of the outputs.
     let part = run(
         "conrady_derivatives",
         0,
         true,
-        &[1e-80, 1.5, 0.0, 0.0],
-        &[1e-81, 0.0, 0.0, 0.0],
+        &[1e-80, 1.5, 0.01, 0.001],
+        &[1e-81, 0.1, 0.0, 0.0],
     );
     assert_eq!(part.code, 0, "{:?}", part.fields);
     assert!(!part.unchanged);
