@@ -1,1 +1,2 @@
 - Plan: add C _propagate exports in capi/src/lib.rs wrapping existing Rust *_propagate fns (macro), header decls, Rust tests in capi/tests + tests/. Offline, gate must stay green.
+- 2026-12-23T20:29:50Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-f59e4c968f5e4f8a83f3a2a1ea59abda.md.
