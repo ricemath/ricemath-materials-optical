@@ -11,3 +11,4 @@ Full gate passed standard and no_std Rust tests and is running SIMD and binding 
 - 2026-12-23T10:20:16Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-9a5dc70af96e4e9299e7ef4dc55d4d29.md, tests/data/plain_api.txt, tests/plain_api/support.rs, tests/plain_api_unchanged.rs, tests/sverif.rs, tools/gate.sh, tools/oracle/gen_plain_api.rs, tools/oracle/gen_uncertainty_scope.py.
 Writable cache retry passed Go lint, race tests and cross builds, plus ARM64 SIMD tests. Remaining gate stages are binding and packaging checks.
 Gate passed Java, WebAssembly and independent cross-binding checks; Python binding checks are running without failures.
+Gate passed 144 Python tests, installed-wheel replay and 923 Perl checks; MATLAB/Octave checks are continuing.
