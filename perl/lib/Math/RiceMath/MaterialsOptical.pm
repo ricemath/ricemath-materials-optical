@@ -313,6 +313,9 @@ sub _install_measured {
         no warnings 'redefine';
         my $plain = \&{$full};
         *{$full} = sub {
+
+            # The plain call takes one { re, im } permittivity; two arguments are measured parts.
+            goto &{$plain} if $name eq 'nk_from_permittivity' && @_ != 2;
             for my $i (@pos) {
                 return _measured( $name, $first, @_ ) if ref $_[$i];
             }
