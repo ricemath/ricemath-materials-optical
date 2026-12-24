@@ -311,6 +311,14 @@ measured_pair!(
     two
 );
 measured_pair!(
+    "Measured `nk_from_permittivity(eps)`; inputs are eps.re and eps.im.",
+    rm_materials_optical_nk_from_permittivity_u,
+    rm_materials_optical_nk_from_permittivity_f32_u,
+    [eps_re, eps_im],
+    optical::optical::nk_from_permittivity_u,
+    two
+);
+measured_pair!(
     "Measured `drude(omega, eps_inf, omega_p, gamma)`.",
     rm_materials_optical_drude_u,
     rm_materials_optical_drude_f32_u,

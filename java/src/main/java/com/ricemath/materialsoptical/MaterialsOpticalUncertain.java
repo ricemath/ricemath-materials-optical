@@ -246,6 +246,31 @@ public final class MaterialsOpticalUncertain {
     }
 
     /**
+     * Propagates uncertainty through nk_from_permittivity (2 inputs, 2 outputs).
+     *
+     * @param value the nominal inputs, eps.re and eps.im
+     * @param stdDev the standard deviations of the inputs
+     * @param corr the row-major correlation matrix, or null for independent inputs
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult nkFromPermittivityPropagate(double[] value, double[] stdDev, double[] corr) {
+        return run("nk_from_permittivity", new String[] {"eps_re", "eps_im"}, 2, null, value, stdDev, corr);
+    }
+
+    /**
+     * Propagates uncertainty through nk_from_permittivity with independent inputs.
+     *
+     * @param value the nominal inputs, eps.re and eps.im
+     * @param stdDev the standard deviations of the inputs
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult nkFromPermittivityPropagate(double[] value, double[] stdDev) {
+        return nkFromPermittivityPropagate(value, stdDev, null);
+    }
+
+    /**
      * Propagates uncertainty through drude (4 inputs, 2 outputs).
      *
      * @param value the nominal inputs

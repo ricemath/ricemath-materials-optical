@@ -330,6 +330,15 @@ propagate_export!(
     two
 );
 propagate_export!(
+    "Propagated uncertainty of `nk_from_permittivity(eps)`; inputs are eps.re and eps.im, outputs are n, k.",
+    rm_materials_optical_nk_from_permittivity_propagate,
+    2,
+    2,
+    ["eps_re", "eps_im"],
+    optical::optical::nk_from_permittivity_propagate,
+    two
+);
+propagate_export!(
     "Propagated uncertainty of `drude`; outputs `re` and `im`.",
     rm_materials_optical_drude_propagate,
     4,

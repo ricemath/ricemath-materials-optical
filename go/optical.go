@@ -137,7 +137,19 @@ var (
 	fromWavenumSpec   = unary("wavenumber_per_cm", WavelengthFromWavenumberUm[float64], func(x float64) float64 { return -10000 / x / x })
 	frequencySpec     = unary("lambda_um", FrequencyThz[float64], func(x float64) float64 { return -cUmThz / x / x })
 	fromFrequencySpec = unary("frequency_thz", WavelengthFromFrequencyUm[float64], func(x float64) float64 { return -cUmThz / x / x })
-	permittivitySpec  = &uspec{
+	nkSpec            = &uspec{
+		names: []string{"eps.re", "eps.im"}, bounded: []bool{false, true},
+		plain: func(x []float64) ([]float64, error) {
+			v, e := NkFromPermittivity(Complex[float64]{Re: x[0], Im: x[1]})
+			return []float64{v.Re, v.Im}, e
+		},
+		grad: func(x []float64) [][]float64 {
+			v, _ := NkFromPermittivity(Complex[float64]{Re: x[0], Im: x[1]})
+			s := 0.5 / math.Hypot(x[0], x[1])
+			return [][]float64{{v.Re * s, v.Im * s}, {-v.Im * s, v.Re * s}}
+		},
+	}
+	permittivitySpec = &uspec{
 		names: []string{"n", "k"}, bounded: []bool{true, true},
 		plain: func(x []float64) ([]float64, error) {
 			v, e := PermittivityFromNk(x[0], x[1])
@@ -242,6 +254,24 @@ func WavelengthFromFrequencyUmU(frequencyThz Measured) (Uncertain, error) {
 func WavelengthFromFrequencyUmPropagate(values, stdDev []float64, correlation [][]float64) (Propagated, error) {
 	f, err := fromFrequencySpec.run(values, stdDev, correlation, true)
 	return first(f), err
+}
+
+// NkFromPermittivityU propagates measured eps.re and eps.im into n and k.
+func NkFromPermittivityU(epsRe, epsIm Measured) (ComplexU, error) {
+	f, err := nkSpec.measured(epsRe, epsIm)
+	if err != nil {
+		return ComplexU{}, err
+	}
+	return ComplexU{f[0].Field(), f[1].Field()}, nil
+}
+
+// NkFromPermittivityPropagate propagates values [eps.re, eps.im] with an optional correlation matrix.
+func NkFromPermittivityPropagate(values, stdDev []float64, correlation [][]float64) (ComplexPropagated, error) {
+	f, err := nkSpec.run(values, stdDev, correlation, true)
+	if err != nil {
+		return ComplexPropagated{}, err
+	}
+	return ComplexPropagated{f[0], f[1]}, nil
 }
 
 // PermittivityFromNkU propagates measured n and k into the real and imaginary parts.
