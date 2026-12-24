@@ -108,7 +108,7 @@ def render_proc(names):
         label = "RM-" + name.upper().replace("_", "-") + "-U"
         lead = "by reference RM-OPTIONAL-MATERIAL " if name == "refractive_index" else ""
         out.append(f"    when {label}")
-        out.append(f"        call \"rm_materials_optical_{name}_propagate\" using {lead}")
+        out.append(f"        call \"rm_materials_optical_{name}_propagate\" using{(" " + lead.strip()) if lead else ""}")
         out.append(f"            {tail} returning RM-U-STATUS")
     out.append("    end-evaluate.")
     out.append("")

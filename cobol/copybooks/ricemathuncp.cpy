@@ -15,58 +15,58 @@ RM-CALL-U.
     move -1 to RM-U-STATUS
     evaluate RM-U-SYM
     when RM-ABSORPTION-COEFFICIENT-U
-        call "rm_materials_optical_absorption_coefficient_propagate" using 
+        call "rm_materials_optical_absorption_coefficient_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-EXTINCTION-COEFFICIENT-U
-        call "rm_materials_optical_extinction_coefficient_propagate" using 
+        call "rm_materials_optical_extinction_coefficient_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-PHOTON-ENERGY-EV-U
-        call "rm_materials_optical_photon_energy_ev_propagate" using 
+        call "rm_materials_optical_photon_energy_ev_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-WAVELENGTH-UM-U
-        call "rm_materials_optical_wavelength_um_propagate" using 
+        call "rm_materials_optical_wavelength_um_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-WAVENUMBER-PER-CM-U
-        call "rm_materials_optical_wavenumber_per_cm_propagate" using 
+        call "rm_materials_optical_wavenumber_per_cm_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-WAVELENGTH-FROM-WAVENUMBER-UM-U
-        call "rm_materials_optical_wavelength_from_wavenumber_um_propagate" using 
+        call "rm_materials_optical_wavelength_from_wavenumber_um_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-FREQUENCY-THZ-U
-        call "rm_materials_optical_frequency_thz_propagate" using 
+        call "rm_materials_optical_frequency_thz_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-WAVELENGTH-FROM-FREQUENCY-UM-U
-        call "rm_materials_optical_wavelength_from_frequency_um_propagate" using 
+        call "rm_materials_optical_wavelength_from_frequency_um_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-PERMITTIVITY-FROM-NK-U
-        call "rm_materials_optical_permittivity_from_nk_propagate" using 
+        call "rm_materials_optical_permittivity_from_nk_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-NK-FROM-PERMITTIVITY-U
-        call "rm_materials_optical_nk_from_permittivity_propagate" using 
+        call "rm_materials_optical_nk_from_permittivity_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-DRUDE-U
-        call "rm_materials_optical_drude_propagate" using 
+        call "rm_materials_optical_drude_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-TAUC-LORENTZ-U
-        call "rm_materials_optical_tauc_lorentz_propagate" using 
+        call "rm_materials_optical_tauc_lorentz_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-CONRADY-U
-        call "rm_materials_optical_conrady_propagate" using 
+        call "rm_materials_optical_conrady_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-CONRADY-DERIVATIVES-U
-        call "rm_materials_optical_conrady_derivatives_propagate" using 
+        call "rm_materials_optical_conrady_derivatives_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-GROUP-INDEX-U
-        call "rm_materials_optical_group_index_propagate" using 
+        call "rm_materials_optical_group_index_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-GROUP-VELOCITY-DISPERSION-U
-        call "rm_materials_optical_group_velocity_dispersion_propagate" using 
+        call "rm_materials_optical_group_velocity_dispersion_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-DISPERSION-PARAMETER-U
-        call "rm_materials_optical_dispersion_parameter_propagate" using 
+        call "rm_materials_optical_dispersion_parameter_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-ABBE-NUMBER-U
-        call "rm_materials_optical_abbe_number_propagate" using 
+        call "rm_materials_optical_abbe_number_propagate" using
             by reference RM-U-VALUE(1) RM-U-STD-DEV(1) by value RM-U-CORR-PTR by reference RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1) RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-DETAIL returning RM-U-STATUS
     when RM-REFRACTIVE-INDEX-U
         call "rm_materials_optical_refractive_index_propagate" using by reference RM-OPTIONAL-MATERIAL
