@@ -94,7 +94,7 @@ final class Native {
     @SuppressWarnings("restricted")
     static Object call(String name, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
-                LIBRARY.find("rm_materialsoptical_" + key).orElseThrow(),
+                LIBRARY.find(key.startsWith("rm_") ? key : "rm_materialsoptical_" + key).orElseThrow(),
                 FunctionDescriptor.of(result, parameters)));
         try {
             return handle.invokeWithArguments(args);
