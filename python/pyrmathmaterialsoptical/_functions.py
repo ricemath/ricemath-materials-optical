@@ -6,6 +6,7 @@ import inspect
 from collections.abc import Callable
 from dataclasses import dataclass, make_dataclass
 
+from . import _uncertain
 from ._errors import check
 from ._native import (
     _KIND_NAMES,
@@ -139,16 +140,28 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     result_kind = _KIND_NAMES[codes[-1]]
     result_type = _result_type(result_kind, real, suffix)
 
+    scoped = name in _uncertain.SCOPED and not suffix
+
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         converted, keep = [], []
         buffer = None
-        for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
-            if kind == "buffer":
-                buffer = ((real * 3) * len(value))()
-                converted.extend((buffer, len(value)))
-            else:
-                converted.extend(_convert(kind, value, real, suffix, keep))
+        try:
+            for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
+                if kind == "buffer":
+                    buffer = ((real * 3) * len(value))()
+                    converted.extend((buffer, len(value)))
+                else:
+                    converted.extend(_convert(kind, value, real, suffix, keep))
+        except (TypeError, ct.ArgumentError) as error:
+            # Only now, after the plain numeric path rejected an argument, look for measured values.
+            if not _uncertain.contains_measured(list(bound.arguments.values())):
+                raise
+            if not scoped:
+                message = f"{name}{suffix}: uncertain numbers are not accepted here (batch arrays and _f32 forms)"
+                raise TypeError(message) from error
+            material = _raw(bound.arguments["material"], keep) if name == "refractive_index" else None
+            return _uncertain.propagate(name, parameters, bound.arguments, material)
         result, detail = result_type(), ErrorDetail()
         code = getattr(LIB, PREFIX + name + suffix)(*converted, ct.byref(result), ct.byref(detail))
         check(code, detail)
