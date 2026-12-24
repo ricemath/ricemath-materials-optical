@@ -318,7 +318,7 @@ function checkReleaseWorkflow(t, workflow) {
   assert.match(check, /if: startsWith\(github\.ref, 'refs\/tags\/'\)/);
   assert.match(publish, /^publish-crate:\n {4}needs: check\n {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n {4}runs-on: ubuntu-24\.04\n {4}environment: crates-io\n {4}permissions:\n {6}contents: read\n {6}id-token: write\n/m);
   for (const line of workflow.match(/^\s*(?:- )?uses: .*$/gm)) {
-    assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
+    assert.match(line, /@[0-9a-f]{40} # (v\S+|stable)$/, line);
   }
   assert.match(publish, /id: exists[\s\S]*curl -sf "https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}"/);
   const publishSteps = publish.split(/^ {6}- /m).slice(1);
