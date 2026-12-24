@@ -195,6 +195,7 @@ contains
     end do
     code = RM_INVALID_INPUT
   end function rm_bad_corr
+
 @@MEASURED_PROCEDURES@@
   ! Copy of `length` bytes of C text.
   function rm_string(text, length) result(out)
@@ -341,7 +342,7 @@ def measured_procedure(f: dict) -> str:
     fills = "".join(
         f"    call rm_fill_out({o}, rm_v({i + 1}), rm_s({i + 1}), rm_n({i + 1}), "
         f"rm_g({i * n + 1}:{(i + 1) * n}))\n" for o, i in parts)
-    lines = [wrap_list(f"  integer(c_int32_t) function {proc}", dummies, " result(code)"),
+    lines = [wrap_list(f"  integer(c_int32_t) function {proc}", dummies, " result(code)") + "\n",
              "    type(rm_material), intent(in) :: material\n" if f["material"] else "",
              f"    type(rm_measured), intent(in) :: {', '.join(f['args'])}\n",
              f"    type(rm_error_detail), intent(inout) :: detail\n",

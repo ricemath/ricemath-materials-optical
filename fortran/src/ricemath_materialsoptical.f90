@@ -1319,8 +1319,10 @@ contains
     end do
     code = RM_INVALID_INPUT
   end function rm_bad_corr
+
   integer(c_int32_t) function rm_materialsoptical_absorption_coefficient_measured(k, lambda, out, &
-        detail, corr) result(code)    type(rm_measured), intent(in) :: k, lambda
+        detail, corr) result(code)
+    type(rm_measured), intent(in) :: k, lambda
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1346,7 +1348,8 @@ contains
   end function rm_materialsoptical_absorption_coefficient_measured
 
   integer(c_int32_t) function rm_materialsoptical_extinction_coefficient_measured(alpha, lambda, &
-        out, detail, corr) result(code)    type(rm_measured), intent(in) :: alpha, lambda
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: alpha, lambda
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1372,7 +1375,8 @@ contains
   end function rm_materialsoptical_extinction_coefficient_measured
 
   integer(c_int32_t) function rm_materialsoptical_photon_energy_ev_measured(lambda_um, out, detail, &
-        corr) result(code)    type(rm_measured), intent(in) :: lambda_um
+        corr) result(code)
+    type(rm_measured), intent(in) :: lambda_um
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1398,7 +1402,8 @@ contains
   end function rm_materialsoptical_photon_energy_ev_measured
 
   integer(c_int32_t) function rm_materialsoptical_wavelength_um_measured(energy_ev, out, detail, &
-        corr) result(code)    type(rm_measured), intent(in) :: energy_ev
+        corr) result(code)
+    type(rm_measured), intent(in) :: energy_ev
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1424,7 +1429,8 @@ contains
   end function rm_materialsoptical_wavelength_um_measured
 
   integer(c_int32_t) function rm_materialsoptical_wavenumber_per_cm_measured(lambda_um, out, &
-        detail, corr) result(code)    type(rm_measured), intent(in) :: lambda_um
+        detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda_um
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1450,7 +1456,8 @@ contains
   end function rm_materialsoptical_wavenumber_per_cm_measured
 
   integer(c_int32_t) function rm_materialsoptical_wavelength_from_wavenumber_um_measured(&
-        wavenumber_per_cm, out, detail, corr) result(code)    type(rm_measured), intent(in) :: wavenumber_per_cm
+        wavenumber_per_cm, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: wavenumber_per_cm
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1476,7 +1483,8 @@ contains
   end function rm_materialsoptical_wavelength_from_wavenumber_um_measured
 
   integer(c_int32_t) function rm_materialsoptical_frequency_thz_measured(lambda_um, out, detail, &
-        corr) result(code)    type(rm_measured), intent(in) :: lambda_um
+        corr) result(code)
+    type(rm_measured), intent(in) :: lambda_um
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1502,7 +1510,8 @@ contains
   end function rm_materialsoptical_frequency_thz_measured
 
   integer(c_int32_t) function rm_materialsoptical_wavelength_from_frequency_um_measured(&
-        frequency_thz, out, detail, corr) result(code)    type(rm_measured), intent(in) :: frequency_thz
+        frequency_thz, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: frequency_thz
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1528,7 +1537,8 @@ contains
   end function rm_materialsoptical_wavelength_from_frequency_um_measured
 
   integer(c_int32_t) function rm_materialsoptical_permittivity_from_nk_measured(n, k, out, detail, &
-        corr) result(code)    type(rm_measured), intent(in) :: n, k
+        corr) result(code)
+    type(rm_measured), intent(in) :: n, k
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_complex_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1555,7 +1565,8 @@ contains
   end function rm_materialsoptical_permittivity_from_nk_measured
 
   integer(c_int32_t) function rm_materialsoptical_drude_measured(omega, eps_inf, omega_p, gamma, &
-        out, detail, corr) result(code)    type(rm_measured), intent(in) :: omega, eps_inf, omega_p, gamma
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: omega, eps_inf, omega_p, gamma
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_complex_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1582,7 +1593,8 @@ contains
   end function rm_materialsoptical_drude_measured
 
   integer(c_int32_t) function rm_materialsoptical_tauc_lorentz_measured(energy, eps_inf, a, e0, c, &
-        eg, out, detail, corr) result(code)    type(rm_measured), intent(in) :: energy, eps_inf, a, e0, c, eg
+        eg, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: energy, eps_inf, a, e0, c, eg
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_complex_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1609,7 +1621,8 @@ contains
   end function rm_materialsoptical_tauc_lorentz_measured
 
   integer(c_int32_t) function rm_materialsoptical_conrady_measured(lambda, a, b, c, out, detail, &
-        corr) result(code)    type(rm_measured), intent(in) :: lambda, a, b, c
+        corr) result(code)
+    type(rm_measured), intent(in) :: lambda, a, b, c
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1635,7 +1648,8 @@ contains
   end function rm_materialsoptical_conrady_measured
 
   integer(c_int32_t) function rm_materialsoptical_conrady_derivatives_measured(lambda, a, b, c, &
-        out, detail, corr) result(code)    type(rm_measured), intent(in) :: lambda, a, b, c
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, a, b, c
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_derivatives_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1663,7 +1677,8 @@ contains
   end function rm_materialsoptical_conrady_derivatives_measured
 
   integer(c_int32_t) function rm_materialsoptical_group_index_measured(lambda, n, dn_dlambda, out, &
-        detail, corr) result(code)    type(rm_measured), intent(in) :: lambda, n, dn_dlambda
+        detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, n, dn_dlambda
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1689,7 +1704,8 @@ contains
   end function rm_materialsoptical_group_index_measured
 
   integer(c_int32_t) function rm_materialsoptical_group_velocity_dispersion_measured(lambda, &
-        d2n_dlambda2, out, detail, corr) result(code)    type(rm_measured), intent(in) :: lambda, d2n_dlambda2
+        d2n_dlambda2, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, d2n_dlambda2
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1715,7 +1731,8 @@ contains
   end function rm_materialsoptical_group_velocity_dispersion_measured
 
   integer(c_int32_t) function rm_materialsoptical_dispersion_parameter_measured(lambda, &
-        d2n_dlambda2, out, detail, corr) result(code)    type(rm_measured), intent(in) :: lambda, d2n_dlambda2
+        d2n_dlambda2, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, d2n_dlambda2
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1741,7 +1758,8 @@ contains
   end function rm_materialsoptical_dispersion_parameter_measured
 
   integer(c_int32_t) function rm_materialsoptical_abbe_number_measured(n_d, n_f, n_c, out, detail, &
-        corr) result(code)    type(rm_measured), intent(in) :: n_d, n_f, n_c
+        corr) result(code)
+    type(rm_measured), intent(in) :: n_d, n_f, n_c
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:,:)
@@ -1767,7 +1785,8 @@ contains
   end function rm_materialsoptical_abbe_number_measured
 
   integer(c_int32_t) function rm_materialsoptical_refractive_index_measured(material, lambda_um, &
-        out, detail, corr) result(code)    type(rm_material), intent(in) :: material
+        out, detail, corr) result(code)
+    type(rm_material), intent(in) :: material
     type(rm_measured), intent(in) :: lambda_um
     type(rm_error_detail), intent(inout) :: detail
     type(rm_measured_out), intent(inout) :: out
