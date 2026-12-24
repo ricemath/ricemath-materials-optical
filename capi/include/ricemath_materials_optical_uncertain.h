@@ -78,6 +78,8 @@ int32_t rm_materials_optical_frequency_thz_propagate(const double *value, const 
 int32_t rm_materials_optical_wavelength_from_frequency_um_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
 /* Propagated uncertainty of `permittivity_from_nk(n, k)`; outputs are re, im. */
 int32_t rm_materials_optical_permittivity_from_nk_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
+/* Propagated uncertainty of `nk_from_permittivity(eps)`; inputs are eps.re and eps.im, outputs are n, k. */
+int32_t rm_materials_optical_nk_from_permittivity_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
 /* Propagated uncertainty of `drude`; outputs `re` and `im`. */
 int32_t rm_materials_optical_drude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmMaterialsopticalErrorDetail *detail);
 /* Propagated uncertainty of `tauc_lorentz`; outputs `re` and `im`. */
@@ -141,6 +143,10 @@ int32_t rm_materials_optical_wavelength_from_frequency_um_f32_u(RmMeasured_f32 f
 int32_t rm_materials_optical_permittivity_from_nk_u(RmMeasured n, RmMeasured k, RmMeasuredComplexOut *out, RmMaterialsopticalErrorDetail *detail);
 /* Measured `permittivity_from_nk(n, k)`. */
 int32_t rm_materials_optical_permittivity_from_nk_f32_u(RmMeasured_f32 n, RmMeasured_f32 k, RmMeasuredComplexOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `nk_from_permittivity(eps)`; inputs are eps.re and eps.im. */
+int32_t rm_materials_optical_nk_from_permittivity_u(RmMeasured eps_re, RmMeasured eps_im, RmMeasuredComplexOut *out, RmMaterialsopticalErrorDetail *detail);
+/* Measured `nk_from_permittivity(eps)`; inputs are eps.re and eps.im. */
+int32_t rm_materials_optical_nk_from_permittivity_f32_u(RmMeasured_f32 eps_re, RmMeasured_f32 eps_im, RmMeasuredComplexOut_f32 *out, RmMaterialsopticalErrorDetail *detail);
 /* Measured `drude(omega, eps_inf, omega_p, gamma)`. */
 int32_t rm_materials_optical_drude_u(RmMeasured omega, RmMeasured eps_inf, RmMeasured omega_p, RmMeasured gamma, RmMeasuredComplexOut *out, RmMaterialsopticalErrorDetail *detail);
 /* Measured `drude(omega, eps_inf, omega_p, gamma)`. */

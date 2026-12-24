@@ -237,6 +237,31 @@ fn record_optical<T: Float>(
             [0, 1],
             complex
         ),
+        "nk_from_permittivity" => {
+            // The plain function takes one complex argument, so the macro form does not fit.
+            let v: [T; 2] = args.try_into()?;
+            let u: [T; 2] = sigma.try_into()?;
+            let r = if linked {
+                Some(core::array::from_fn(|i| {
+                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
+                }))
+            } else {
+                None
+            };
+            let p = optical::nk_from_permittivity_propagate(v, u, r)?;
+            let m = optical::nk_from_permittivity_u(
+                Measured::new(v[0], u[0])?,
+                Measured::new(v[1], u[1])?,
+            )?;
+            let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
+            let plain = optical::nk_from_permittivity(ricemath_materials_optical::Complex::new(
+                v[0], v[1],
+            ))?;
+            vec![
+                checked(p.re?, m.re?, e.re?, plain.re, linked),
+                checked(p.im?, m.im?, e.im?, plain.im, linked),
+            ]
+        }
         _ => return Ok(None),
     }))
 }
@@ -689,4 +714,72 @@ fn limits_name(name: &str, index: usize) -> Result<&'static str, Box<dyn core::e
         _ => &["lambda_um"],
     };
     Ok(*names.get(index).ok_or("input name")?)
+}
+
+#[test]
+fn nk_from_permittivity_propagation_matches_closed_forms() -> TestResult {
+    use ricemath_materials_optical::Complex;
+    for (re, im) in [(-4.0_f64, 0.5), (0.0, 2.0), (2.0, 0.5), (3.0, 0.0)] {
+        let plain = optical::nk_from_permittivity(Complex::new(re, im))?;
+        let u = [0.01, 0.02];
+        let r = [[1.0, 0.25], [0.25, 1.0]];
+        let out = optical::nk_from_permittivity_propagate([re, im], u, Some(r))?;
+        let m = re.hypot(im);
+        // d sqrt(eps) / d eps = 1 / (2 sqrt(eps)); the components follow from (n - i k) / (2 m).
+        let expected = [
+            [plain.re / (2.0 * m), plain.im / (2.0 * m)],
+            [-plain.im / (2.0 * m), plain.re / (2.0 * m)],
+        ];
+        for (field, value, slopes) in [
+            (out.re, plain.re, expected[0]),
+            (out.im, plain.im, expected[1]),
+        ] {
+            let p = field?;
+            assert_eq!(p.output.value.to_bits(), value.to_bits());
+            let mut variance = 0.0;
+            for i in 0..2 {
+                close(p.gradient[i], slopes[i], 1e-14);
+                for j in 0..2 {
+                    variance += slopes[i] * slopes[j] * u[i] * u[j] * r[i][j];
+                }
+            }
+            close(p.output.std_dev, variance.sqrt(), 1e-14);
+        }
+        let exact = optical::nk_from_permittivity_u(Measured::exact(re), Measured::exact(im))?;
+        assert_eq!(exact.re?.std_dev, 0.0);
+        assert_eq!(exact.im?.std_dev, 0.0);
+    }
+    // The seam eps.re = 0 is smooth for eps.im > 0: both slopes have size 1 / (2 sqrt(2 im)).
+    let seam = optical::nk_from_permittivity_propagate([0.0, 2.0], [0.0; 2], None)?;
+    close(seam.re?.gradient[0], 0.25, 1e-14);
+    close(seam.im?.gradient[0], -0.25, 1e-14);
+    Ok(())
+}
+
+#[test]
+fn nk_from_permittivity_errors_and_warnings() -> TestResult {
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([1.0, 1.0], [f64::NAN, 0.0], None),
+        Err(UncertainError::BadStdDev { input: "eps.re" })
+    ));
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([1.0, 1.0], [0.0, -1.0], None),
+        Err(UncertainError::BadStdDev { input: "eps.im" })
+    ));
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([1.0, -0.5], [0.0; 2], None),
+        Err(UncertainError::Plain(_))
+    ));
+    // The singular origin has no finite slope: every output is unavailable.
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([0.0, 0.0], [0.1; 2], None),
+        Err(UncertainError::Unavailable(_))
+    ));
+    // eps.im within two standard deviations of its limit gives near_limit; eps.re has no limit.
+    let near = optical::nk_from_permittivity_propagate([1.0, 0.1], [0.5, 0.06], None)?;
+    let warning = near.re?.output.warning.ok_or("warning")?;
+    assert_eq!(warning.input, "eps.im");
+    let far = optical::nk_from_permittivity_propagate([1.0, 1.0], [0.5, 0.1], None)?;
+    assert!(far.re?.output.warning.is_none());
+    Ok(())
 }
