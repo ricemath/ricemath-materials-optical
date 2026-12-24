@@ -195,8 +195,7 @@ def propagate(name: str, parameters: str, bound: dict, material: object) -> obje
         check(code, detail)
     except MaterialsOpticalError as error:
         if error.position is not None and 0 <= error.position < count:
-            error.input_name = labels[error.position]
-            error.args = (f"{error.args[0]} (input {error.input_name})",)
+            error.args = (f"{error.args[0]} (input {labels[error.position]})",)
         raise
     return _build(name, outputs, (labels, values, reads), out, grad)
 
