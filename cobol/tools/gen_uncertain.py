@@ -6,6 +6,7 @@ the input and output counts come from the reference table tests/data/uncertain_r
 """
 import re
 import sys
+from pathlib import Path
 
 HEADER = "capi/include/ricemath_materials_optical_uncertain.h"
 TABLE = "tests/data/uncertain_reference.tsv"
@@ -33,8 +34,7 @@ def counts():
 
 
 def render():
-    with open(HEADER, encoding="utf-8") as f:
-        text = f.read()
+    text = Path(HEADER).read_text(encoding="utf-8")
     names = re.findall(r"rm_materials_optical_(\w+)_propagate\(", text)
     table = counts()
     lines = [
@@ -122,8 +122,7 @@ def main():
     proc = render_proc(names)
     if "--check" in sys.argv:
         for path, want in ((OUT, text), (OUT_PROC, proc)):
-            with open(path, encoding="utf-8") as f:
-                current = f.read()
+            current = Path(path).read_text(encoding="utf-8")
             if current != want:
                 sys.exit(path + " is not current")
         return
