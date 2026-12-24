@@ -1998,4 +1998,227 @@ public final class MaterialsOptical {
         MemorySegment text = (MemorySegment) Native.call("version", ValueLayout.ADDRESS, new MemoryLayout[0]);
         return text.reinterpret(64).getString(0);
     }
+
+    /**
+     * Propagates uncertainty through absorptionCoefficient with independent measured inputs.
+     *
+     * @param k the measured input
+     * @param lambda the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult absorptionCoefficient(Measured k, Measured lambda) {
+        return MaterialsOpticalUncertain.absorptionCoefficientPropagate(new double[] {k.value(), lambda.value()}, new double[] {k.stdDev(), lambda.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through extinctionCoefficient with independent measured inputs.
+     *
+     * @param alpha the measured input
+     * @param lambda the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult extinctionCoefficient(Measured alpha, Measured lambda) {
+        return MaterialsOpticalUncertain.extinctionCoefficientPropagate(new double[] {alpha.value(), lambda.value()}, new double[] {alpha.stdDev(), lambda.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through photonEnergyEv with independent measured inputs.
+     *
+     * @param lambdaUm the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult photonEnergyEv(Measured lambdaUm) {
+        return MaterialsOpticalUncertain.photonEnergyEvPropagate(new double[] {lambdaUm.value()}, new double[] {lambdaUm.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through wavelengthUm with independent measured inputs.
+     *
+     * @param energyEv the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult wavelengthUm(Measured energyEv) {
+        return MaterialsOpticalUncertain.wavelengthUmPropagate(new double[] {energyEv.value()}, new double[] {energyEv.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through wavenumberPerCm with independent measured inputs.
+     *
+     * @param lambdaUm the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult wavenumberPerCm(Measured lambdaUm) {
+        return MaterialsOpticalUncertain.wavenumberPerCmPropagate(new double[] {lambdaUm.value()}, new double[] {lambdaUm.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through wavelengthFromWavenumberUm with independent measured inputs.
+     *
+     * @param wavenumberPerCm the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult wavelengthFromWavenumberUm(Measured wavenumberPerCm) {
+        return MaterialsOpticalUncertain.wavelengthFromWavenumberUmPropagate(new double[] {wavenumberPerCm.value()}, new double[] {wavenumberPerCm.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through frequencyThz with independent measured inputs.
+     *
+     * @param lambdaUm the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult frequencyThz(Measured lambdaUm) {
+        return MaterialsOpticalUncertain.frequencyThzPropagate(new double[] {lambdaUm.value()}, new double[] {lambdaUm.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through wavelengthFromFrequencyUm with independent measured inputs.
+     *
+     * @param frequencyThz the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult wavelengthFromFrequencyUm(Measured frequencyThz) {
+        return MaterialsOpticalUncertain.wavelengthFromFrequencyUmPropagate(new double[] {frequencyThz.value()}, new double[] {frequencyThz.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through permittivityFromNk with independent measured inputs.
+     *
+     * @param n the measured input
+     * @param k the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult permittivityFromNk(Measured n, Measured k) {
+        return MaterialsOpticalUncertain.permittivityFromNkPropagate(new double[] {n.value(), k.value()}, new double[] {n.stdDev(), k.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through drude with independent measured inputs.
+     *
+     * @param omega the measured input
+     * @param epsInf the measured input
+     * @param omegaP the measured input
+     * @param gamma the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult drude(Measured omega, Measured epsInf, Measured omegaP, Measured gamma) {
+        return MaterialsOpticalUncertain.drudePropagate(new double[] {omega.value(), epsInf.value(), omegaP.value(), gamma.value()}, new double[] {omega.stdDev(), epsInf.stdDev(), omegaP.stdDev(), gamma.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through taucLorentz with independent measured inputs.
+     *
+     * @param energy the measured input
+     * @param epsInf the measured input
+     * @param a the measured input
+     * @param e0 the measured input
+     * @param c the measured input
+     * @param eg the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult taucLorentz(Measured energy, Measured epsInf, Measured a, Measured e0, Measured c, Measured eg) {
+        return MaterialsOpticalUncertain.taucLorentzPropagate(new double[] {energy.value(), epsInf.value(), a.value(), e0.value(), c.value(), eg.value()}, new double[] {energy.stdDev(), epsInf.stdDev(), a.stdDev(), e0.stdDev(), c.stdDev(), eg.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through conrady with independent measured inputs.
+     *
+     * @param lambda the measured input
+     * @param a the measured input
+     * @param b the measured input
+     * @param c the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult conrady(Measured lambda, Measured a, Measured b, Measured c) {
+        return MaterialsOpticalUncertain.conradyPropagate(new double[] {lambda.value(), a.value(), b.value(), c.value()}, new double[] {lambda.stdDev(), a.stdDev(), b.stdDev(), c.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through conradyDerivatives with independent measured inputs.
+     *
+     * @param lambda the measured input
+     * @param a the measured input
+     * @param b the measured input
+     * @param c the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult conradyDerivatives(Measured lambda, Measured a, Measured b, Measured c) {
+        return MaterialsOpticalUncertain.conradyDerivativesPropagate(new double[] {lambda.value(), a.value(), b.value(), c.value()}, new double[] {lambda.stdDev(), a.stdDev(), b.stdDev(), c.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through groupIndex with independent measured inputs.
+     *
+     * @param lambda the measured input
+     * @param n the measured input
+     * @param dnDlambda the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult groupIndex(Measured lambda, Measured n, Measured dnDlambda) {
+        return MaterialsOpticalUncertain.groupIndexPropagate(new double[] {lambda.value(), n.value(), dnDlambda.value()}, new double[] {lambda.stdDev(), n.stdDev(), dnDlambda.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through groupVelocityDispersion with independent measured inputs.
+     *
+     * @param lambda the measured input
+     * @param d2nDlambda2 the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult groupVelocityDispersion(Measured lambda, Measured d2nDlambda2) {
+        return MaterialsOpticalUncertain.groupVelocityDispersionPropagate(new double[] {lambda.value(), d2nDlambda2.value()}, new double[] {lambda.stdDev(), d2nDlambda2.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through dispersionParameter with independent measured inputs.
+     *
+     * @param lambda the measured input
+     * @param d2nDlambda2 the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult dispersionParameter(Measured lambda, Measured d2nDlambda2) {
+        return MaterialsOpticalUncertain.dispersionParameterPropagate(new double[] {lambda.value(), d2nDlambda2.value()}, new double[] {lambda.stdDev(), d2nDlambda2.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through abbeNumber with independent measured inputs.
+     *
+     * @param nD the measured input
+     * @param nF the measured input
+     * @param nC the measured input
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult abbeNumber(Measured nD, Measured nF, Measured nC) {
+        return MaterialsOpticalUncertain.abbeNumberPropagate(new double[] {nD.value(), nF.value(), nC.value()}, new double[] {nD.stdDev(), nF.stdDev(), nC.stdDev()});
+    }
+
+    /**
+     * Propagates uncertainty through refractiveIndex with a measured wavelength.
+     *
+     * @param material the material record
+     * @param lambdaUm the measured wavelength in um
+     * @return the output, gradient and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult refractiveIndex(Material material, Measured lambdaUm) {
+        return MaterialsOpticalUncertain.refractiveIndexPropagate(material, new double[] {lambdaUm.value()},
+                new double[] {lambdaUm.stdDev()});
+    }
 }
