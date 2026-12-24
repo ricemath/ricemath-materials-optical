@@ -105,6 +105,11 @@ final class Native {
         }
     }
 
+    // Calls a C function by its full symbol name; the uncertainty interface uses another prefix.
+    static Object callSymbol(String symbol, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
+        return call("\u0000" + symbol, result, parameters, args);
+    }
+
     // Status-returning functions end with caller-owned output and error detail pointers.
     static MemorySegment result(Arena arena, long size, String name, MemoryLayout[] parameters, Object... args) {
         MemorySegment out = arena.allocate(size, 8);
