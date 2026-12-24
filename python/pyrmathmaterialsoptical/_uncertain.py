@@ -13,7 +13,7 @@ import warnings
 from dataclasses import field, make_dataclass
 
 from ._errors import MaterialsOpticalError, check
-from ._native import LIB, PREFIX, ErrorDetail, Material
+from ._native import LIB, ErrorDetail, Material
 
 
 class NearLimitWarning(UserWarning):
@@ -24,11 +24,17 @@ class UnavailableError(ArithmeticError):
     """No output of the call has a usable uncertainty."""
 
 
-UncertainComplex = make_dataclass(
-    "UncertainComplex",
-    [("re", object), ("im", object), ("unavailable", dict, field(default_factory=dict))],
-    frozen=True,
-)
+_COMPLEX: list = []
+
+
+def _complex_class() -> type:
+    """Build UncertainComplex, a subclass of Complex, on first use (Complex lives in _functions)."""
+    if not _COMPLEX:
+        from ._functions import Complex  # late: _functions imports this module
+
+        fields = [("unavailable", dict, field(default_factory=dict))]
+        _COMPLEX.append(make_dataclass("UncertainComplex", fields, bases=(Complex,), frozen=True))
+    return _COMPLEX[0]
 
 
 class UncertainTriple(tuple):
@@ -81,7 +87,7 @@ def _labels(name: str, parameters: str) -> list[str]:
 
 
 def _function(name: str) -> object:
-    function = getattr(LIB, PREFIX + name + "_propagate")
+    function = getattr(LIB, "rm_materials_optical_" + name + "_propagate")
     if name not in _ready:
         dp, ip = ct.POINTER(ct.c_double), ct.POINTER(ct.c_int32)
         args = [dp, dp, dp, dp, dp, ip, dp, ct.POINTER(ErrorDetail)]
@@ -181,4 +187,4 @@ def _build(name: str, outputs: tuple, labels: list, values: list, reads: list, o
         triple = UncertainTriple(results)
         triple.unavailable = unavailable
         return triple
-    return UncertainComplex(results[0], results[1], unavailable)
+    return _complex_class()(results[0], results[1], unavailable)

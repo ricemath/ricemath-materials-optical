@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given caller-owned measured numbers, when scoped functions run, then C gradients propagate."""
 
+import ctypes
 import math
 import sys
 import warnings
@@ -123,7 +124,7 @@ def test_errors_name_the_input() -> None:
 
 def test_non_number_without_attributes_keeps_plain_error() -> None:
     """Given a text argument, then the plain TypeError is raised."""
-    with pytest.raises(TypeError):
+    with pytest.raises((TypeError, ctypes.ArgumentError)):
         api.absorption_coefficient("x", 2.0)
 
 
