@@ -103,16 +103,11 @@ package body Ricemath_Materials_Optical.Optical is
    package Output_Errors is new Check.Errors (Output_Results);
    function Make_Note (Name : String; Hit : Boolean) return Note;
    function Output_Of
-     (Value : Real;
-      G     : Pair;
-      A, B  : Measured;
-      C     : Correlation;
-      Notes : Note) return Output_Result;
+     (Value : Real; G : Pair; A, B : Measured; C : Correlation; Notes : Note)
+      return Output_Result;
    function One_Input
-     (Name  : String;
-      Plain : Real_Result;
-      X     : Measured;
-      Grad  : Real) return Output_Result;
+     (Name : String; Plain : Real_Result; X : Measured; Grad : Real)
+      return Output_Result;
    function Two_Input
      (Plain  : Real_Result;
       Na, Nb : String;
@@ -146,14 +141,14 @@ package body Ricemath_Materials_Optical.Optical is
    --  Shared propagation. Gradient G (1 .. 2) belongs to inputs A and B;
    --  Count is the number of inputs. Strict means the range is open at 0.
    function Output_Of
-     (Value  : Real;
-      G      : Pair;
-      A, B   : Measured;
-      C      : Correlation;
-      Notes  : Note) return Output_Result
+     (Value : Real; G : Pair; A, B : Measured; C : Correlation; Notes : Note)
+      return Output_Result
    is
       Var : constant Real :=
-        G (1) * G (1) * A.Std_Dev * A.Std_Dev
+        G (1)
+        * G (1)
+        * A.Std_Dev
+        * A.Std_Dev
         + G (2) * G (2) * B.Std_Dev * B.Std_Dev
         + Two * G (1) * G (2) * C (1, 2) * A.Std_Dev * B.Std_Dev;
       Sd  : constant Real := Math.Sqrt (if Var > 0.0 then Var else 0.0);
@@ -174,8 +169,7 @@ package body Ricemath_Materials_Optical.Optical is
    is (not Std_Dev_Ok (A)
        or else (Two_Inputs and then not Std_Dev_Ok (B))
        or else (Two_Inputs and then not Corr_Ok (C)));
-   function Reject
-     (A, B : Measured; Two_Inputs : Boolean) return Output_Result
+   function Reject (A, B : Measured; Two_Inputs : Boolean) return Output_Result
    is (if not Std_Dev_Ok (A) or else (Two_Inputs and then not Std_Dev_Ok (B))
        then
          Output_Errors.Invalid ("std_dev", "must be finite and not negative")
@@ -183,10 +177,8 @@ package body Ricemath_Materials_Optical.Optical is
    function Lift (R : Real_Result) return Output_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
    function One_Input
-     (Name  : String;
-      Plain : Real_Result;
-      X     : Measured;
-      Grad  : Real) return Output_Result is
+     (Name : String; Plain : Real_Result; X : Measured; Grad : Real)
+      return Output_Result is
    begin
       if not Std_Dev_Ok (X) then
          return Reject (X, X, False);

@@ -86,7 +86,7 @@ package Ricemath_Materials_Optical with SPARK_Mode => Off is
    function Exact (Value : Real) return Measured
    is ((Value => Value, Std_Dev => 0.0));
    type Correlation is array (1 .. 2, 1 .. 2) of Real;
-   Identity : constant Correlation := [[1.0, 0.0], [0.0, 1.0]];
+   Identity         : constant Correlation := [[1.0, 0.0], [0.0, 1.0]];
    type Note_Kind is (No_Note, Near_Limit, Unavailable);
    type Note is record
       Kind   : Note_Kind := No_Note;

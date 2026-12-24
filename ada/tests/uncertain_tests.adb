@@ -135,11 +135,9 @@ package body Uncertain_Tests is
                Assert
                  (Close (Got.Value, To_Long_Float (Row (6))), Fn & " value");
                Assert
-                 (Close (Got.Std_Dev, To_Long_Float (Row (8))),
-                  Fn & " sigma");
+                 (Close (Got.Std_Dev, To_Long_Float (Row (8))), Fn & " sigma");
                Assert
-                 (Close (Got.Gradient (1), To_Long_Float (G (1))),
-                  Fn & " g1");
+                 (Close (Got.Gradient (1), To_Long_Float (G (1))), Fn & " g1");
                if Two then
                   Assert
                     (Close (Got.Gradient (2), To_Long_Float (G (2))),
@@ -173,7 +171,7 @@ package body Uncertain_Tests is
         (Close (Part.Value.Std_Dev, abs (G2) * 0.02),
          "exact input contributes zero");
       Assert
-        (Close (Both.Value.Std_Dev ** 2, (G1 * 0.01) ** 2 + (G2 * 0.02) ** 2),
+        (Close (Both.Value.Std_Dev**2, (G1 * 0.01)**2 + (G2 * 0.02)**2),
          "independent variance");
       Assert
         (Close (Cor.Value.Std_Dev, abs (G1 * 0.01 + G2 * 0.02)),
@@ -192,8 +190,7 @@ package body Uncertain_Tests is
       procedure Named (R : Lib.Output_Result; Name : String) is
       begin
          Assert
-           (not R.Is_Ok and then R.Kind = Lib.Invalid_Input,
-            "error " & Name);
+           (not R.Is_Ok and then R.Kind = Lib.Invalid_Input, "error " & Name);
          Assert (R.Failure.Name = Name, "names " & Name);
       end Named;
    begin
@@ -219,8 +216,9 @@ package body Uncertain_Tests is
       Assert (R.Is_Ok, "succeeds near the limit");
       Assert
         (Ada.Strings.Fixed.Index (Lib.Image (R.Value.Note), "near_limit") > 0
-         and then
-           Ada.Strings.Fixed.Index (Lib.Image (R.Value.Note), "lambda_um") > 0,
+         and then Ada.Strings.Fixed.Index
+                    (Lib.Image (R.Value.Note), "lambda_um")
+                  > 0,
          "note names near_limit and input");
       Assert (Lib.Image (Q.Value.Note) = "", "no note far from limit");
    end Limit;
