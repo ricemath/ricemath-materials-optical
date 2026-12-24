@@ -1,5 +1,9 @@
 # Release notes
 
+- Java: add `Measured`, `UncertainOutput`, `PropagationResult`, `Warning`, `UncertaintyException` and
+  `MaterialsOpticalUncertain` with a `...Propagate` method for each C `_propagate` function. Unavailable
+  outputs throw with their reason; warnings appear in `warnings()`, `toString()` and one WARNING log.
+
 - Add the NuGet package `RiceMath.MaterialsOptical` with the C library for linux-x64, linux-arm64,
   osx-x64, osx-arm64 and win-x64. A `v*` tag publishes it through the workflow `nuget.yml`.
 
