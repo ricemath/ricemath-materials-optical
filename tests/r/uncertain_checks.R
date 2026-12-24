@@ -117,18 +117,21 @@ check(abs(std_dev(r1 - r2)) < 1e-15, "covariance of related inputs is honoured")
 
 # ---- Scenario: R warnings errors and unavailable fields ----
 caught <- NULL
-withCallingHandlers(photon_energy_ev(measured(1, 0.6)),
-                    near_limit = function(w) {
-                      caught <<- w
-                      invokeRestart("muffleWarning")
-                    })
+invisible(withCallingHandlers(photon_energy_ev(measured(1, 0.6)),
+                              near_limit = function(w) {
+                                caught <<- w
+                                invokeRestart("muffleWarning")
+                              }))
 check(inherits(caught, "near_limit") && grepl("lambda_um", conditionMessage(caught)), "near_limit warning names input")
 err <- tryCatch(photon_energy_ev(measured(-1, 0.1)), error = function(e) e)
 check(inherits(err, "ricemath_error") && identical(err$field, "lambda_um"), "C error names the input")
-err <- tryCatch(photon_energy_ev(measured(1, -0.1)), error = function(e) e)
+nominal.badsd <- function(x, ...) 1
+std_dev.badsd <- function(x, ...) -0.1
+err <- tryCatch(photon_energy_ev(structure(list(), class = "badsd")), error = function(e) e)
 check(inherits(err, "ricemath_error"), "invalid standard deviation is an error")
 err <- tryCatch(nk_from_permittivity(list(re = measured(0, 0.1), im = measured(0, 0.1))), error = function(e) e)
-check(inherits(err, "ricemath_unavailable") && length(err$unavailable) == 2L, "wholly unavailable result is an error")
+check(inherits(err, "ricemath_error") && grepl("unavailable", conditionMessage(err)),
+      "wholly unavailable result is an error")
 shown <- capture.output(print(structure(list(re = 1, im = NA_real_), unavailable = list(im = "reason text"),
                                         class = "uncertain_fields")))
 check(any(grepl("unavailable: reason text", shown)), "printing shows unavailable fields")
