@@ -10,8 +10,9 @@ A caller type may add a method ``covariance(other)`` to pass correlations to C.
 import ctypes as ct
 import math
 import warnings
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import field, make_dataclass
-from typing import Any
+from importlib import import_module
 
 from ._errors import MaterialsOpticalError, check
 from ._native import LIB, ErrorDetail, Material

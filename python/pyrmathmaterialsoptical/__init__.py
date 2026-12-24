@@ -7,9 +7,9 @@ package never mixes the result and error classes of two layers.
 """
 
 import os
+from collections.abc import Callable
 from functools import wraps
 from importlib import import_module
-from typing import Any
 
 from . import _errors, _functions, _native, _uncertain
 
@@ -21,7 +21,7 @@ try:
 except ImportError:
     _pyo3 = None
 
-_EXPORTS = _functions.exports.copy() + ["NearLimitWarning", "UnavailableError"]
+_EXPORTS = [*_functions.exports, "NearLimitWarning", "UnavailableError"]
 _FORMS = [n + s for n, _p, _c in _native.PROTOTYPES for s in ("", "_f32")]
 if _pyo3 is not None and all(hasattr(_pyo3, n) for n in _FORMS):
     _LAYERS = [_pyo3, _errors, _functions, _native, _uncertain]
@@ -37,11 +37,11 @@ for _name in _EXPORTS:
 globals()["__all__"] = _EXPORTS
 
 
-def _with_uncertainty(plain: Any, fallback: Any) -> Any:
+def _with_uncertainty(plain: Callable[..., object], fallback: Callable[..., object]) -> Callable[..., object]:
     """Wrap a pyo3 function: only after it rejects an argument, hand measured values to ctypes."""
 
     @wraps(plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except TypeError:
