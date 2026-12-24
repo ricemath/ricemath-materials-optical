@@ -12,7 +12,14 @@ assert.deepEqual(names(source), Object.keys(api).sort());
 assert.deepEqual(names(types), Object.keys(api).sort());
 const body = types.match(/export interface Functions\s*\{([^}]+)\}/s);
 assert.ok(body, 'Functions interface is missing');
-const members = [...body[1].matchAll(/^\s*(\w+)\(/gm)].map(m => m[1]).sort();
+const listed = [...body[1].matchAll(/^\s*(\w+)\(/gm)].map(m => m[1]);
+const members = [...new Set(listed)].sort();
+// A plain overload comes first; the measured overload of a function follows it.
+for (const name of members) {
+  const lines = body[1].split('\n').filter(l => l.trim().startsWith(`${name}(`));
+  assert.ok(lines.length <= 2, name);
+  if (lines.length === 2) assert.ok(!lines[0].includes('Measured') && lines[1].includes('Measured'), `${name}: plain overload first`);
+}
 const m = await api.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath_materials_optical_wasm.wasm'));
 assert.deepEqual(['call', ...members].sort(), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
