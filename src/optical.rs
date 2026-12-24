@@ -886,7 +886,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 ///
 /// ```
 /// use ricemath_materials_optical::{Complex, optical::nk_from_permittivity_u, uncertain::Measured};
-/// let eps = Complex::new(Measured::exact(-4.0_f64), Measured::exact(0.0_f64));
+/// let eps = Complex { re: Measured::exact(-4.0_f64), im: Measured::exact(0.0_f64) };
 /// let result = nk_from_permittivity_u(eps).unwrap();
 /// assert_eq!(result.im.unwrap().value, 2.0);
 /// ```
@@ -950,15 +950,17 @@ fn nk_from_permittivity_uncertain<T: Float>(
     // n + i k = sqrt(eps) with n^2 - k^2 = eps.re and 2 n k = eps.im. Implicit differentiation
     // gives the Jacobian [[n, -k], [k, n]] / (2 m) with m = |eps|, which holds on both branches.
     // At eps = 0 the Jacobian is unbounded, so both slopes are marked infinite (unavailable).
-    let m = v[0].hypot(v[1]);
-    let (gn, gk) = if m <= T::ZERO {
+    // The slopes are computed in f64 from the nominal inputs and rounded once in `finish`, so
+    // the f32 and f64 paths agree to the last bit.
+    let m = <f64 as Float>::hypot(x[0], x[1]);
+    let (gn, gk) = if m <= 0.0 {
         ([f64::INFINITY; 2], [f64::INFINITY; 2])
     } else {
-        let d = T::TWO * m;
-        let (n, k) = (value.re, value.im);
+        let root = nk_from_permittivity(Complex::new(x[0], x[1]))?;
+        let d = 2.0 * m;
         (
-            [(n / d).to_f64(), (k / d).to_f64()],
-            [(T::ZERO - k / d).to_f64(), (n / d).to_f64()],
+            [root.re / d, root.im / d],
+            [-root.im / d, root.re / d],
         )
     };
     let result = ComplexFields {
