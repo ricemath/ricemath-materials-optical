@@ -958,10 +958,7 @@ fn nk_from_permittivity_uncertain<T: Float>(
     } else {
         let root = nk_from_permittivity(Complex::new(x[0], x[1]))?;
         let d = 2.0 * m;
-        (
-            [root.re / d, root.im / d],
-            [-root.im / d, root.re / d],
-        )
+        ([root.re / d, root.im / d], [-root.im / d, root.re / d])
     };
     let result = ComplexFields {
         re: finish(value.re, gn, u, &l, warning, full),
