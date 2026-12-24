@@ -116,7 +116,10 @@ fn matrix_has_ten_entries_with_levels_and_no_fma() -> Checked {
     assert!(build.contains("RICEMATH_MATERIALS_OPTICAL_LIB"));
     assert!(build.contains("built and not run"));
     assert!(build.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
-    let release = text.split("\n  release:\n").nth(1).ok_or("no release job")?;
+    let release = text
+        .split("\n  release:\n")
+        .nth(1)
+        .ok_or("no release job")?;
     assert!(release.contains("-eq 10"));
     assert!(!release.contains("-eq 5"));
     Ok(())
