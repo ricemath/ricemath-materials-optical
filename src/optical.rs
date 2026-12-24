@@ -867,6 +867,109 @@ fn wavelength_from_frequency_um_uncertain<T: Float>(
 
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
 
+/// Propagate a measured complex permittivity through [`nk_from_permittivity`].
+///
+/// The real and imaginary parts of `eps` are two measured inputs, in that order. The outputs are
+/// `n` (real field) and `k` (imaginary field), each with its own standard deviation and gradient.
+///
+/// # Usage
+///
+/// Measured arguments keep the units of [`nk_from_permittivity`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does (wrapped in
+/// [`UncertainError`]), an invalid standard deviation, or an unavailable slope at `eps = 0`, where
+/// the square root has no finite derivative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::{Complex, optical::nk_from_permittivity_u, uncertain::Measured};
+/// let eps = Complex::new(Measured::exact(-4.0_f64), Measured::exact(0.0_f64));
+/// let result = nk_from_permittivity_u(eps).unwrap();
+/// assert_eq!(result.im.unwrap().value, 2.0);
+/// ```
+///
+/// # See also
+///
+/// [`nk_from_permittivity`], [`nk_from_permittivity_propagate`], [`crate::uncertain::Measured`].
+pub fn nk_from_permittivity_u<T: Float>(
+    eps: Complex<Measured<T>>,
+) -> Result<ComplexFields<Field<T>>, UncertainError> {
+    let result = nk_from_permittivity_uncertain(
+        [eps.re.value(), eps.im.value()],
+        [eps.re.std_dev(), eps.im.std_dev()],
+        None,
+        false,
+    )?;
+    Ok(ComplexFields {
+        re: result.re.map(|p| p.output),
+        im: result.im.map(|p| p.output),
+    })
+}
+/// Propagate a covariance matrix and return every partial derivative of [`nk_from_permittivity`].
+///
+/// The order of `values` and `std_dev` is `[eps.re, eps.im]`.
+///
+/// # Usage
+///
+/// Measured arguments keep the units of [`nk_from_permittivity`].
+///
+/// # Errors
+///
+/// Returns the errors of [`nk_from_permittivity_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_materials_optical::optical::nk_from_permittivity_propagate;
+/// let result = nk_from_permittivity_propagate([-4.0_f64, 0.5], [0.0; 2], None).unwrap();
+/// ```
+///
+/// # See also
+///
+/// [`nk_from_permittivity`], [`nk_from_permittivity_u`].
+pub fn nk_from_permittivity_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError> {
+    nk_from_permittivity_uncertain(values, std_dev, correlation, true)
+}
+fn nk_from_permittivity_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError> {
+    let l = inputs(u, ["eps.re", "eps.im"], r)?;
+    let value = nk_from_permittivity(Complex::new(v[0], v[1]))?;
+    let x = v.map(Float::to_f64);
+    let warning = limits(x, u.map(Float::to_f64), ["eps.re", "eps.im"], [false, true]);
+    // n + i k = sqrt(eps) with n^2 - k^2 = eps.re and 2 n k = eps.im. Implicit differentiation
+    // gives the Jacobian [[n, -k], [k, n]] / (2 m) with m = |eps|, which holds on both branches.
+    // At eps = 0 the Jacobian is unbounded, so both slopes are marked infinite (unavailable).
+    let m = v[0].hypot(v[1]);
+    let (gn, gk) = if m <= T::ZERO {
+        ([f64::INFINITY; 2], [f64::INFINITY; 2])
+    } else {
+        let d = T::TWO * m;
+        let (n, k) = (value.re, value.im);
+        (
+            [(n / d).to_f64(), (k / d).to_f64()],
+            [(T::ZERO - k / d).to_f64(), (n / d).to_f64()],
+        )
+    };
+    let result = ComplexFields {
+        re: finish(value.re, gn, u, &l, warning, full),
+        im: finish(value.im, gk, u, &l, warning, full),
+    };
+    if result.re.is_err() && result.im.is_err() {
+        return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
+    }
+    Ok(result)
+}
 /// Propagate independent measured inputs through [`permittivity_from_nk`].
 /// # Usage
 /// Measured arguments keep the units and order of [`permittivity_from_nk`].
