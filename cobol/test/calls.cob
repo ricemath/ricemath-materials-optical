@@ -161,36 +161,56 @@ process-row.
 
 dispatch.
     evaluate function trim(f-fn)
-    when "wavenumber_per_cm" when "wavelength_from_wavenumber_um" when "frequency_thz"
+    when "wavenumber_per_cm"
+        move 1 to nout
+        call "rm_materialsoptical_wavenumber_per_cm" using by value a(1) by reference out-d(1) by value nullp returning st
+    when "wavelength_from_wavenumber_um"
+        move 1 to nout
+        call "rm_materialsoptical_wavelength_from_wavenumber_um" using by value a(1) by reference out-d(1) by value nullp returning st
+    when "frequency_thz"
+        move 1 to nout
+        call "rm_materialsoptical_frequency_thz" using by value a(1) by reference out-d(1) by value nullp returning st
     when "wavelength_from_frequency_um"
         move 1 to nout
-        call sym using by value a(1) by reference out-d(1) by value nullp returning st
+        call "rm_materialsoptical_wavelength_from_frequency_um" using by value a(1) by reference out-d(1) by value nullp returning st
     when "extinction_coefficient"
         move 1 to nout
-        call sym using by value a(1) a(2) by reference out-d(1) by value nullp returning st
+        call "rm_materialsoptical_extinction_coefficient" using by value a(1) a(2) by reference out-d(1) by value nullp returning st
     when "cauchy_derivatives" when "gas_derivatives" when "polynomial_derivatives"
-        move 3 to nout
         compute len-u = (na - 2) / 2
-        call sym using by value a(1) a(2) by reference a(3) by value len-u
-            by reference out-d(1) by value nullp returning st
+        move 3 to nout
+        evaluate function trim(f-fn)
+        when "cauchy_derivatives"
+            call "rm_materialsoptical_cauchy_derivatives" using by value a(1) a(2) by reference a(3) by value len-u by reference out-d(1) by value nullp returning st
+        when "gas_derivatives"
+            call "rm_materialsoptical_gas_derivatives" using by value a(1) a(2) by reference a(3) by value len-u by reference out-d(1) by value nullp returning st
+        when "polynomial_derivatives"
+            call "rm_materialsoptical_polynomial_derivatives" using by value a(1) a(2) by reference a(3) by value len-u by reference out-d(1) by value nullp returning st
+        end-evaluate
     when "conrady_derivatives"
         move 3 to nout
-        call sym using by value a(1) a(2) a(3) a(4) by reference out-d(1) by value nullp returning st
-    when "herzberger_derivatives" when "retro_derivatives" when "exotic_derivatives"
+        call "rm_materialsoptical_conrady_derivatives" using by value a(1) a(2) a(3) a(4) by reference out-d(1) by value nullp returning st
+    when "herzberger_derivatives"
+        move 3 to nout
+        call "rm_materialsoptical_herzberger_derivatives" using by value a(1) by reference a(2) out-d(1) by value nullp returning st
+    when "retro_derivatives"
+        move 3 to nout
+        call "rm_materialsoptical_retro_derivatives" using by value a(1) by reference a(2) out-d(1) by value nullp returning st
+    when "exotic_derivatives"
+        move 3 to nout
+        call "rm_materialsoptical_exotic_derivatives" using by value a(1) by reference a(2) out-d(1) by value nullp returning st
     when "formula4_derivatives"
         move 3 to nout
-        call sym using by value a(1) by reference a(2) out-d(1) by value nullp returning st
+        call "rm_materialsoptical_formula4_derivatives" using by value a(1) by reference a(2) out-d(1) by value nullp returning st
     when "tauc_lorentz"
         move 2 to nout
-        call sym using by value a(1) a(2) a(3) a(4) a(5) a(6) by reference rm-complex
-            by value nullp returning st
+        call "rm_materialsoptical_tauc_lorentz" using by value a(1) a(2) a(3) a(4) a(5) a(6) by reference rm-complex by value nullp returning st
         move rm-re to out-d(1)
         move rm-im to out-d(2)
     when "kk_eps1"
         move 1 to nout
         compute len-u = (na - 2) / 2
-        call sym using by value a(1) a(2) by reference a(3) by value len-u
-            by reference out-d(1) by value nullp returning st
+        call "rm_materialsoptical_kk_eps1" using by value a(1) a(2) by reference a(3) by value len-u by reference out-d(1) by value nullp returning st
     when other
         move -1 to nout
     end-evaluate
@@ -250,7 +270,8 @@ call-text.
         unstring f-args delimited by "," into cap-x with pointer tpos
         compute cap = function numval(cap-x)
     end-if
-    perform until tpos > 12000 or f-args(tpos:1) = space
+    compute tlen = function length(function trim(f-args trailing))
+    perform until tpos > tlen
         if f-args(tpos:1) = "\"
             add 1 to tpos
             evaluate f-args(tpos:1)
@@ -271,10 +292,10 @@ call-text.
     add 1 to rows
     move 0 to written
     if f-fn(1:14) = "parse_tabulate"
-        call sym using by reference tbuf by value len-u
+        call "rm_materialsoptical_parse_tabulated" using by reference tbuf by value len-u
             by reference tab(1) by value cap by reference written by value nullp returning st
     else
-        call sym using by reference tbuf by value len-u
+        call "rm_materialsoptical_parse_formula" using by reference tbuf by value len-u
             by reference rm-formula-entry by value nullp returning st
     end-if
     compute kind = function mod(st, 256)
