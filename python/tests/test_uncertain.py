@@ -111,14 +111,14 @@ def test_complex_and_derivative_shapes() -> None:
     """Given measured inputs, then structured results hold measured fields."""
     out = loose.drude(Affine(1.0, {"a": 0.01}), 1.0, 2.0, 0.1)
     assert isinstance(out, api.Complex)
-    assert out.re.nominal == api.drude(1.0, 1.0, 2.0, 0.1).re
-    assert out.unavailable == {}
+    assert cast("Any", out.re).nominal == api.drude(1.0, 1.0, 2.0, 0.1).re
+    assert cast("Any", out).unavailable == {}
     triple = loose.conrady_derivatives(Affine(1.0, {"a": 0.01}), 1.5, 0.01, 0.02)
     assert len(triple) == 3
     assert triple.unavailable == {}
     eps = loose.permittivity_from_nk(Affine(1.5, {"a": 0.01}), 0.1)
     assert eps.re.nominal == api.permittivity_from_nk(1.5, 0.1).re
-    nk = loose.nk_from_permittivity(api.Complex(Affine(2.0, {"a": 0.01}), 0.5))
+    nk = loose.nk_from_permittivity(loose.Complex(Affine(2.0, {"a": 0.01}), 0.5))
     assert nk.re.nominal == api.nk_from_permittivity(api.Complex(2.0, 0.5)).re
 
 
