@@ -23,7 +23,13 @@ ROOT = Path(__file__).resolve().parents[2]
 WHEEL = "RICEMATH_MATERIALS_OPTICAL_WHEEL"
 PYO3_FOLDER = "RICEMATH_MATERIALS_OPTICAL_PYO3"
 # The loader and materials functions: the pyo3 module does not have them yet (continuation row).
-PYO3_PENDING = {"parse_formula", "parse_tabulated", "material", "find", "refractive_index"}
+PYO3_PENDING = {
+    "parse_formula",
+    "parse_tabulated",
+    "material",
+    "find",
+    "refractive_index",
+}
 
 
 def native() -> object:

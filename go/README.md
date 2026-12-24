@@ -10,7 +10,7 @@ This page is for the Go package `materialsoptical` (module `ricemath.com/materia
 
 ## Install
 
-Go is not released yet, so `go get` does not work yet. Build the package from a checkout of the repository.
+Install the module with `go get ricemath.com/materials-optical@v0.1.2`. Or build the package from a checkout of the repository.
 
 - **Go version:** Go 1.24 or newer (the `go` line of `go.mod`).
 - **Platforms:** any platform that Go supports. The package is pure Go. It needs no cgo, no C compiler and no other module. The tests build it for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
@@ -1807,7 +1807,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
 
-- **Unreleased:** Go is in this repository. It is in no package registry yet, and `go get` does not work yet. Build it from a checkout, as the Install section shows.
+- **Released:** Go module `ricemath.com/materials-optical` v0.1.2 is on proxy.golang.org. Install it with `go get ricemath.com/materials-optical@v0.1.2`, or build it from a checkout, as the Install section shows.
 - **0.1.2 (planned tag `go/v0.1.2`):** the first Go release. It has all 46 functions of this page: dispersion formulas and their derivatives, permittivity models, optical conversions, interpolation, the Kramers-Kronig function, the loader and the 13 built-in materials. The Go version is the version of the Rust crate.
 - Version v0 makes no promise of a stable interface.
 

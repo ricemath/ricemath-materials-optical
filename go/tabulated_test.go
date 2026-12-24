@@ -110,6 +110,8 @@ var pendingGo = map[string]bool{
 	"group_index_u":                           true,
 	"group_velocity_dispersion_propagate":     true,
 	"group_velocity_dispersion_u":             true,
+	"nk_from_permittivity_propagate":          true,
+	"nk_from_permittivity_u":                  true,
 	"permittivity_from_nk_propagate":          true,
 	"permittivity_from_nk_u":                  true,
 	"photon_energy_ev_propagate":              true,

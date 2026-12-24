@@ -10,7 +10,13 @@ PREFIX = "rm_materialsoptical_"
 
 LibraryNotFoundError = type("LibraryNotFoundError", (OSError,), {"__doc__": "Library missing."})
 
-_BASE = {"i": ct.c_int32, "u": ct.c_uint32, "l": ct.c_size_t, "d": ct.c_double, "q": ct.c_uint64}
+_BASE = {
+    "i": ct.c_int32,
+    "u": ct.c_uint32,
+    "l": ct.c_size_t,
+    "d": ct.c_double,
+    "q": ct.c_uint64,
+}
 _BASE.update({"f": ct.c_char * 32, "p": ct.POINTER(ct.c_uint8), "r": ct.c_char * 128})
 
 
@@ -64,7 +70,13 @@ KINDS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
     args = {"r": real, "l": ct.c_size_t, "u": ct.c_uint8, "t": ct.c_char_p}
     args["z"] = STRUCTS["complex" + suffix]
-    targets = {"w": ct.c_size_t, "o": real, "v": real, "m": Material, "M": OptionalMaterial}
+    targets = {
+        "w": ct.c_size_t,
+        "o": real,
+        "v": real,
+        "m": Material,
+        "M": OptionalMaterial,
+    }
     targets.update({c: STRUCTS[n + suffix] for c, n in (("c", "complex"), ("f", "formula"))})
     dims = zip("234ABCDb", (2, 3, 4, 4, 6, 17, 3, 3), strict=True)
     targets.update({c: real * z for c, z in dims})
