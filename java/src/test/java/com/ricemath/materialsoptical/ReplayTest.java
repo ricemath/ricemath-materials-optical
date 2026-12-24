@@ -26,6 +26,7 @@ public final class ReplayTest {
             case "absorption_coefficient_u" -> MaterialsOptical.absorptionCoefficient(m[0], m[1]);
             case "extinction_coefficient_u" -> MaterialsOptical.extinctionCoefficient(m[0], m[1]);
             case "permittivity_from_nk_u" -> MaterialsOptical.permittivityFromNk(m[0], m[1]);
+            case "nk_from_permittivity_u" -> MaterialsOptical.nkFromPermittivity(m[0], m[1]);
             case "group_index_u" -> MaterialsOptical.groupIndex(m[0], m[1], m[2]);
             case "abbe_number_u" -> MaterialsOptical.abbeNumber(m[0], m[1], m[2]);
             default -> null;
