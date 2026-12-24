@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "ricemath_materialsoptical_mex_table.h"
+#include "ricemath_materialsoptical_mex_uncertain.h"
 
 #define RM_MAX_DIMS 16U
 #define RM_MAX_VEC 32U
@@ -342,6 +343,159 @@ cleanup:
     if (failed != 0) { mxDestroyArray(out); }
     return failed;
 }
+#define RM_MAX_UNC 16U
+#define RM_MAX_OUT 3U
+
+static const RmUncEntry *rm_unc_find(const char *name)
+{
+    for (size_t i = 0; i < RM_UNC_LEN; i++) {
+        if (strcmp(rm_unc_table[i].name, name) == 0) { return &rm_unc_table[i]; }
+    }
+    return NULL;
+}
+/* Copy the idx-th comma separated word of list into buf; an unknown index gives "". */
+static void rm_word(const char *list, size_t idx, char *buf, size_t cap)
+{
+    size_t at = 0;
+    buf[0] = '\0';
+    while (at < idx && list != NULL) {
+        list = strchr(list, ',');
+        if (list != NULL) { list++; }
+        at++;
+    }
+    if (list == NULL) { return; }
+    size_t n = strcspn(list, ",");
+    if (n >= cap) { n = cap - 1U; }
+    (void)memcpy(buf, list, n);
+    buf[n] = '\0';
+}
+static int rm_real_scalar(const mxArray *a)
+{
+    return a != NULL && (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a) && !mxIsSparse(a) &&
+           mxGetNumberOfElements(a) == 1U;
+}
+/* A measured argument: a real scalar (exact, std_dev 0) or a scalar struct with value, std_dev. */
+static int rm_measured(const mxArray *arg, double *value, double *sd)
+{
+    if (mxIsStruct(arg)) {
+        if (mxGetNumberOfElements(arg) != 1U) {
+            return rm_fail("invalid_input", "struct arrays are not supported: use a scalar struct");
+        }
+        const mxArray *v = mxGetField(arg, 0, "value");
+        const mxArray *s = mxGetField(arg, 0, "std_dev");
+        if (v == NULL || s == NULL) {
+            return rm_fail("invalid_input", "a measured struct needs the fields value and std_dev");
+        }
+        if (!rm_real_scalar(v)) { return rm_fail("invalid_input", "value must be a real scalar"); }
+        if (!rm_real_scalar(s)) { return rm_fail("invalid_input", "std_dev must be a real scalar"); }
+        *value = mxGetScalar(v);
+        *sd = mxGetScalar(s);
+        return 0;
+    }
+    if (!rm_real_scalar(arg)) {
+        return rm_fail("invalid_input", "uncertain calls take real scalars or measured structs");
+    }
+    *value = mxGetScalar(arg);
+    *sd = 0.0;
+    return 0;
+}
+static mxArray *rm_names_cell(const char *outs, size_t k)
+{
+    mxArray *c = mxCreateCellMatrix(1, (mwSize)k);
+    char word[16];
+    for (size_t j = 0; j < k; j++) {
+        rm_word(outs, j, word, sizeof word);
+        mxSetCell(c, (mwIndex)j, mxCreateString(word));
+    }
+    return c;
+}
+/* Notes: warn for near_limit, collect unavailable outputs; an error when nothing is left. */
+static int rm_notes(const RmUncEntry *u, const int32_t *note, const double *ov,
+                    const double *os, const double *og, mxArray *plhs[])
+{
+    const size_t k = u->nout;
+    const size_t n = u->nin + (size_t)u->mat;
+    const char *fields[RM_MAX_OUT];
+    const char *reasons[RM_MAX_OUT];
+    char names[RM_MAX_OUT][16];
+    char reason[RM_MAX_OUT][160];
+    size_t bad = 0;
+    for (size_t j = 0; j < k; j++) {
+        char in[32];
+        const int32_t kind = note[j] & 255;
+        const int32_t pos = note[j] >> 8;
+        rm_word(u->outs, j, names[j], sizeof names[j]);
+        rm_word(u->ins, pos > 0 ? (size_t)(pos - 1) : 0U, in, sizeof in);
+        if (kind == RM_MATERIALS_OPTICAL_NOTE_NEAR_LIMIT) {
+            mexWarnMsgIdAndTxt("ricemath:materialsoptical:near_limit",
+                               "near_limit: output %s, input %s: %s", names[j], in,
+                               rm_materials_optical_note_text(note[j]));
+        } else if (kind == RM_MATERIALS_OPTICAL_NOTE_UNAVAILABLE) {
+            (void)snprintf(reason[bad], sizeof reason[bad], "input %s: %s", in,
+                           rm_materials_optical_note_text(note[j]));
+            fields[bad] = names[j];
+            reasons[bad] = reason[bad];
+            bad++;
+        }
+    }
+    if (bad == k) {
+        char text[200];
+        (void)snprintf(text, sizeof text, "%s: %s", k == 1U ? "no value" : "no outputs left",
+                       reasons[0]);
+        return rm_fail("no_value", text);
+    }
+    const char *top[] = {"value", "std_dev", "gradient", "outputs", "unavailable"};
+    mxArray *r = mxCreateStructMatrix(1, 1, 5, top);
+    mxArray *grad = mxCreateDoubleMatrix((mwSize)k, (mwSize)n, mxREAL);
+    mxArray *un = mxCreateStructMatrix(1, 1, (int)bad, fields);
+    for (size_t j = 0; j < k; j++) {
+        for (size_t i = 0; i < n; i++) {
+            mxGetPr(grad)[j + i * k] = og[j * n + i];
+        }
+    }
+    for (size_t j = 0; j < bad; j++) {
+        mxSetField(un, 0, fields[j], mxCreateString(reasons[j]));
+    }
+    mxSetField(r, 0, "value", rm_row(ov, k));
+    mxSetField(r, 0, "std_dev", rm_row(os, k));
+    mxSetField(r, 0, "gradient", grad);
+    mxSetField(r, 0, "outputs", rm_names_cell(u->outs, k));
+    mxSetField(r, 0, "unavailable", un);
+    plhs[0] = r;
+    return 0;
+}
+static int rm_uncertain(const RmEntry *e, const RmUncEntry *u, int nargs, const mxArray *args[],
+                        mxArray *plhs[])
+{
+    double v[RM_MAX_UNC] = {0};
+    double sd[RM_MAX_UNC] = {0};
+    double ov[RM_MAX_OUT] = {0};
+    double os[RM_MAX_OUT] = {0};
+    double og[RM_MAX_OUT * RM_MAX_UNC] = {0};
+    int32_t note[RM_MAX_OUT] = {0};
+    RmMaterialsopticalMaterial mat;
+    RmMaterialsopticalErrorDetail d;
+    size_t at = 0;
+    (void)memset(&d, 0, sizeof d);
+    if (nargs < 0 || (size_t)nargs != strlen(e->kinds) || u->nin > RM_MAX_UNC) {
+        return rm_fail("invalid_input", "wrong number of arguments");
+    }
+    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
+        if (e->kinds[i] == 'm') { continue; }
+        if (rm_measured(args[i], &v[at], &sd[at]) != 0) { return 1; }
+        at++;
+    }
+    if (u->mat != 0 && rm_bind(e, args, &mat) != 0) { return 1; }
+    if (rm_status(u->fn(&mat, v, sd, ov, os, note, og, &d), &d) != 0) { return 1; }
+    return rm_notes(u, note, ov, os, og, plhs);
+}
+static int rm_has_struct(const RmEntry *e, int nargs, const mxArray *args[])
+{
+    for (int i = 0; i < nargs && e->kinds[i] != '\0'; i++) {
+        if (e->kinds[i] != 'm' && mxIsStruct(args[i])) { return 1; }
+    }
+    return 0;
+}
 static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *plhs[])
 {
     const mxArray *shape = NULL;
@@ -350,6 +504,8 @@ static int rm_run(const RmEntry *e, int nargs, const mxArray *args[], mxArray *p
     void *slice;
     int rc;
     const int capacity = e->form == 1 && nargs == 2;
+    const RmUncEntry *unc = rm_unc_find(e->name);
+    if (unc != NULL && rm_has_struct(e, nargs, args)) { return rm_uncertain(e, unc, nargs, args, plhs); }
     if (rm_scan(e, capacity != 0 ? 1 : nargs, args, &count, &shape) != 0) { return 1; }
     if (capacity != 0 && (!mxIsDouble(args[1]) || mxIsComplex(args[1]) ||
         mxIsSparse(args[1]) || mxGetNumberOfElements(args[1]) != 1U ||
