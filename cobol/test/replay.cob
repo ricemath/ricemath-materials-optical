@@ -71,6 +71,7 @@ copy "ricemathrec.cpy".
 01 rx redefines bx comp-2.
 01 bq binary-double unsigned.
 01 ry redefines bq comp-2.
+01 n-exp binary-long.
 01 dlo pic s9(8)v9(30).
 01 dhi pic s9(8)v9(30).
 01 diff comp-2.
@@ -138,7 +139,13 @@ parse-list.
 decimal-to-double.
     compute rx = function abs(function numval-f(tok))
     if rx >= 1.0E-9 and rx < 1.0E+8
-        compute dec-abs = function abs(function numval-f(tok))
+        move 0 to n-exp
+        inspect tok tallying n-exp for all "e" all "E"
+        if n-exp = 0
+            compute dec-abs = function abs(function numval(tok))
+        else
+            compute dec-abs = rx
+        end-if
         move bx to bq
         add 1 to bq
         compute dlo = dec-abs - rx
