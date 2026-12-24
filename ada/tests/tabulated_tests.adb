@@ -52,9 +52,12 @@ package body Tabulated_Tests is
             return Lift (Forms64.Gas (Lambda, C (C'First), Terms));
          end if;
          for T of Terms loop
-            --  Formula 1 gives the resonance as a wavelength: C is squared.
+            --  Formula 1 squares its resonance, formula 2 has the square.
             D :=
-              (if Formula = 1 then L2 - T (2) * T (2) else 0.0);
+              (case Formula is
+                 when 1      => (Lambda - T (2)) * (Lambda + T (2)),
+                 when 2      => L2 - T (2),
+                 when others => 0.0);
             if abs D <= 0.0 then
                return
                  (False, Lib.No_Value, 0, 4, (Lib.No_Value, 0, 4, "pole"));
@@ -90,7 +93,7 @@ package body Tabulated_Tests is
             (1,
              [Long_Float (R.Value)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
-          else (1, [0.0], Err_Of (R.Kind, R.Is_Ok, R.Failure)));
+          else (1, [0.0], Err (R.Kind, R.Failure.Name)));
       function Compute_Interpolate (Args : String) return Replay.Outcome;
       function Compute_Interpolate (Args : String) return Replay.Outcome is
          A    : constant Field_Vectors.Vector := Split (Args, ',');

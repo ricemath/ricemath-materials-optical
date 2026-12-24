@@ -46,6 +46,8 @@ if ! ada_aunit_on_path; then
   GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
   export GPR_PROJECT_PATH
 fi
+# gprls does not make the output folders of the project; in a clean checkout they are absent.
+mkdir -p "$ADA_BUILD_ROOT/tests" "$ADA_BUILD_ROOT/bin"
 gprls -P ada/tests/tests.gpr -s >/dev/null 2>&1 || fail "Ada AUnit tests need the AUnit project (aunit.gpr), which is not on GPR_PROJECT_PATH"
 aunit_root="$PWD/target/ada-aunit"
 rm -rf "$aunit_root"
