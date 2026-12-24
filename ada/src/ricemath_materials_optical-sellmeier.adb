@@ -94,7 +94,6 @@ is
       S              : Real := One + A;
       S1, S2         : Real := 0.0;
       Below, Q, W, T : Real;
-      N, N1, N2      : Real_Result (True, No_Value, 0, 0);
    begin
       if not Ok.Is_Ok then
          return Failure (Ok);
@@ -111,20 +110,22 @@ is
          S1 := S1 - Two * T * Q / Lambda;
          S2 := S2 + Two * T * (3.0 * Q + W) * Q / (Lambda * Lambda);
       end loop;
-      N := Index (S);
-      if not N.Is_Ok then
-         return Failure (N);
-      end if;
-      N1 := Check.Finish (S1 / (Two * N.Value));
-      if not N1.Is_Ok then
-         return Failure (N1);
-      end if;
-      N2 :=
-        Check.Finish ((S2 - Two * N1.Value * N1.Value) / (Two * N.Value));
-      if not N2.Is_Ok then
-         return Failure (N2);
-      end if;
-      return (True, No_Value, 0, 0, [N.Value, N1.Value, N2.Value]);
+      declare
+         N  : constant Real_Result := Index (S);
+         N1 : constant Real_Result :=
+           (if N.Is_Ok then Check.Finish (S1 / (Two * N.Value)) else N);
+         N2 : constant Real_Result :=
+           (if N.Is_Ok and then N1.Is_Ok
+            then
+              Check.Finish
+                ((S2 - Two * N1.Value * N1.Value) / (Two * N.Value))
+            else N1);
+      begin
+         if not N2.Is_Ok then
+            return Failure (N2);
+         end if;
+         return (True, No_Value, 0, 0, [N.Value, N1.Value, N2.Value]);
+      end;
    exception
       when Constraint_Error =>
          return Failure (Check.Fail);
