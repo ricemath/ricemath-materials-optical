@@ -63,4 +63,85 @@ is
       when Constraint_Error =>
          return Check.Fail;
    end Abbe_Number;
+   package Output_Errors is new Check.Errors (Output_Results);
+   function Propagate
+     (Plain : Real_Result; L, D : Measured; Corr : Correlation; G : Pair)
+      return Output_Result;
+   function Propagate
+     (Plain : Real_Result; L, D : Measured; Corr : Correlation; G : Pair)
+      return Output_Result
+   is
+      function Ok (X : Measured) return Boolean
+      is (Check.Math.Is_Finite (X.Std_Dev) and then X.Std_Dev >= 0.0);
+      Var  : Real;
+      Sd   : Real;
+      Note : Ricemath_Materials_Optical.Note;
+   begin
+      if not Ok (L) or else not Ok (D) then
+         return
+           Output_Errors.Invalid
+             ("std_dev", "must be finite and not negative");
+      elsif Corr (1, 1) /= 1.0
+        or else Corr (2, 2) /= 1.0
+        or else Corr (1, 2) /= Corr (2, 1)
+        or else not Check.Math.Is_Finite (Corr (1, 2))
+        or else abs Corr (1, 2) > 1.0
+      then
+         return Output_Errors.Invalid ("corr", "must be a valid correlation");
+      elsif not Plain.Is_Ok then
+         return
+           (False,
+            Plain.Kind,
+            Plain.Name_Length,
+            Plain.Reason_Length,
+            Plain.Failure);
+      end if;
+      Var :=
+        G (1)
+        * G (1)
+        * L.Std_Dev
+        * L.Std_Dev
+        + G (2) * G (2) * D.Std_Dev * D.Std_Dev
+        + Two * G (1) * G (2) * Corr (1, 2) * L.Std_Dev * D.Std_Dev;
+      Sd := Check.Math.Sqrt (if Var > 0.0 then Var else 0.0);
+      if not Check.Math.Is_Finite (Sd) then
+         return Output_Errors.Fail;
+      end if;
+      if L.Value - Two * L.Std_Dev <= 0.0 then
+         declare
+            Text : constant String := "near_limit: lambda";
+         begin
+            Note.Kind := Near_Limit;
+            Note.Length := Text'Length;
+            Note.Text (1 .. Text'Length) := Text;
+         end;
+      end if;
+      return (True, No_Value, 0, 0, (Plain.Value, Sd, G, Note));
+   exception
+      when Constraint_Error =>
+         return Output_Errors.Fail;
+   end Propagate;
+   function Group_Velocity_Dispersion
+     (Lambda, D2n_Dlambda2 : Measured; Corr : Correlation := Identity)
+      return Output_Result
+   is (Propagate
+         (Group_Velocity_Dispersion (Lambda.Value, D2n_Dlambda2.Value),
+          Lambda,
+          D2n_Dlambda2,
+          Corr,
+          [3.0
+           * Real (K_Gvd)
+           * Lambda.Value
+           * Lambda.Value
+           * D2n_Dlambda2.Value,
+           Real (K_Gvd) * Lambda.Value * Lambda.Value * Lambda.Value]));
+   function Dispersion_Parameter
+     (Lambda, D2n_Dlambda2 : Measured; Corr : Correlation := Identity)
+      return Output_Result
+   is (Propagate
+         (Dispersion_Parameter (Lambda.Value, D2n_Dlambda2.Value),
+          Lambda,
+          D2n_Dlambda2,
+          Corr,
+          [-Real (K_D) * D2n_Dlambda2.Value, -Real (K_D) * Lambda.Value]));
 end Ricemath_Materials_Optical.Derived;
