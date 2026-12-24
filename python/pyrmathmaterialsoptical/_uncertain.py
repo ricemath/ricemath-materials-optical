@@ -195,7 +195,7 @@ def propagate(name: str, parameters: str, bound: dict, material: object) -> obje
     grad, detail = (ct.c_double * (size * count))(), ErrorDetail()
     arguments = [nominal, sds, corr, *out, grad, ct.byref(detail)]
     if name == "refractive_index":
-        arguments.insert(0, ct.byref(cast(Material, material)))
+        arguments.insert(0, ct.byref(cast(Any, material)))
     code = _function(name)(*arguments)
     try:
         check(code, detail)

@@ -77,7 +77,7 @@ def test_plain_unchanged_and_no_inspection() -> None:
 def test_mixed_inputs_match_plain_nominal_and_gradient() -> None:
     """Given a measured k and plain lambda, then nominal bits match and sd follows the gradient."""
     k = Affine(0.5, {"a": 0.01})
-    result = api.absorption_coefficient(k, 2.0)
+    result = loose.absorption_coefficient(k, 2.0)
     plain = api.absorption_coefficient(0.5, 2.0)
     assert result.nominal == plain
     expected = api.absorption_coefficient(0.51, 2.0) - plain
@@ -87,7 +87,7 @@ def test_mixed_inputs_match_plain_nominal_and_gradient() -> None:
 def test_each_position_and_lambda() -> None:
     """Given the measured number at the second position, then the call works."""
     lam = Affine(2.0, {"a": 0.02})
-    result = api.absorption_coefficient(0.5, lam)
+    result = loose.absorption_coefficient(0.5, lam)
     assert result.nominal == api.absorption_coefficient(0.5, 2.0)
     assert result.std_dev > 0.0
 
@@ -106,10 +106,10 @@ def test_covariance_is_passed_to_c() -> None:
     x = Affine(1.5, {"a": 0.01})
     y = Affine(2.0, {"a": 0.01})
     z = Affine(2.0, {"b": 0.01})
-    correlated = api.group_index(2.0, x, 0.0)
+    correlated = loose.group_index(2.0, x, 0.0)
     assert correlated.nominal == api.group_index(2.0, 1.5, 0.0)
-    both = api.abbe_number(x, y, 1.4)
-    independent = api.abbe_number(x, z, 1.4)
+    both = loose.abbe_number(x, y, 1.4)
+    independent = loose.abbe_number(x, z, 1.4)
     assert both.std_dev != independent.std_dev
 
 
@@ -142,9 +142,6 @@ def test_errors_name_the_input() -> None:
         api.absorption_coefficient(Affine(1.0, {"a": 0.1}), -2.0)
 
 
-loose: Any = api
-
-
 def test_non_number_without_attributes_keeps_plain_error() -> None:
     """Given a text argument, then the plain TypeError is raised."""
     with pytest.raises((TypeError, ctypes.ArgumentError)):
@@ -167,5 +164,5 @@ def test_warning_class_and_unavailable_error() -> None:
     if material is not None:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            result = api.refractive_index(material, Affine(0.6, {"a": 0.001}))
+            result = loose.refractive_index(material, Affine(0.6, {"a": 0.001}))
         assert result.nominal == api.refractive_index(material, 0.6)
