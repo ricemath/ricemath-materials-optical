@@ -2,6 +2,7 @@
 """Given caller-owned measured numbers, when scoped functions run, then C gradients propagate."""
 
 import ctypes
+import inspect
 import math
 import sys
 import warnings
@@ -16,13 +17,16 @@ class Affine:
     """A small correlated test class: nominal plus coefficients on independent unit sources."""
 
     def __init__(self, nominal: float, terms: dict) -> None:
+        """Keep the nominal value and the coefficients."""
         self.nominal, self.terms = nominal, terms
 
     @property
     def std_dev(self) -> float:
+        """Return the standard deviation of independent unit sources."""
         return math.sqrt(sum(c * c for c in self.terms.values()))
 
     def covariance(self, other: "Affine") -> float:
+        """Return the covariance with another value."""
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
     def _combine(self, other: "Affine | float", sign: float) -> "Affine":
@@ -33,17 +37,21 @@ class Affine:
         return Affine(self.nominal + sign * other.nominal, terms)
 
     def __add__(self, other: "Affine | float") -> "Affine":
+        """Add a value."""
         return self._combine(other, 1.0)
 
     __radd__ = __add__
 
     def __sub__(self, other: "Affine | float") -> "Affine":
+        """Subtract a value."""
         return self._combine(other, -1.0)
 
     def __rsub__(self, other: float) -> "Affine":
+        """Subtract this value from a number."""
         return Affine(float(other), {}) - self
 
     def __mul__(self, factor: float) -> "Affine":
+        """Scale by a number."""
         return Affine(self.nominal * factor, {k: c * factor for k, c in self.terms.items()})
 
     __rmul__ = __mul__
@@ -53,7 +61,8 @@ def test_plain_unchanged_and_no_inspection() -> None:
     """Given plain numbers, when called, then attributes are not read and no package is imported."""
     assert api.absorption_coefficient(2.0, 3.0) == api.absorption_coefficient(k=2.0, lambda_=3.0)
     assert "pyrmathuncertain" not in sys.modules
-    assert list(__import__("inspect").signature(api.absorption_coefficient).parameters) == ["k", "lambda_"]
+    parameters = inspect.signature(api.absorption_coefficient).parameters
+    assert list(parameters) == ["k", "lambda_"]
 
 
 def test_mixed_inputs_match_plain_nominal_and_gradient() -> None:
@@ -102,7 +111,8 @@ def test_complex_and_derivative_shapes() -> None:
     assert out.re.nominal == api.drude(1.0, 1.0, 2.0, 0.1).re
     assert out.unavailable == {}
     triple = api.conrady_derivatives(Affine(1.0, {"a": 0.01}), 1.5, 0.01, 0.02)
-    assert len(triple) == 3 and triple.unavailable == {}
+    assert len(triple) == 3
+    assert triple.unavailable == {}
     eps = api.permittivity_from_nk(Affine(1.5, {"a": 0.01}), 0.1)
     assert eps.re.nominal == api.permittivity_from_nk(1.5, 0.1).re
     nk = api.nk_from_permittivity(api.Complex(Affine(2.0, {"a": 0.01}), 0.5))

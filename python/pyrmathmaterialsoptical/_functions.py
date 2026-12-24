@@ -154,15 +154,20 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
                 else:
                     converted.extend(_convert(kind, value, real, suffix, keep))
             result, detail = result_type(), ErrorDetail()
-            code = getattr(LIB, PREFIX + name + suffix)(*converted, ct.byref(result), ct.byref(detail))
+            function = getattr(LIB, PREFIX + name + suffix)
+            code = function(*converted, ct.byref(result), ct.byref(detail))
         except (TypeError, ct.ArgumentError) as error:
             # Only now, after the plain numeric path rejected an argument, look for measured values.
             if not _uncertain.contains_measured(list(bound.arguments.values())):
                 raise
             if not scoped:
-                message = f"{name}{suffix}: uncertain numbers are not accepted here (batch arrays and _f32 forms)"
+                message = (
+                    f"{name}{suffix}: uncertain numbers are not accepted here "
+                    "(batch arrays and _f32 forms)"
+                )
                 raise TypeError(message) from error
-            material = _raw(bound.arguments["material"], keep) if name == "refractive_index" else None
+            is_index = name == "refractive_index"
+            material = _raw(bound.arguments["material"], keep) if is_index else None
             return _uncertain.propagate(name, parameters, bound.arguments, material)
         check(code, detail)
         if buffer is not None:

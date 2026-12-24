@@ -13,6 +13,7 @@ import warnings
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import field, make_dataclass
 from importlib import import_module
+from typing import Protocol, SupportsFloat, TypeGuard
 
 from ._errors import MaterialsOpticalError, check
 from ._native import LIB, ErrorDetail, Material
@@ -85,7 +86,14 @@ _OUTPUTS = {
 _ready: set[str] = set()
 
 
-def is_measured(value: object) -> bool:
+class _Measured(Protocol):
+    """A caller-owned uncertain number: nominal and std_dev, with its own arithmetic."""
+
+    nominal: float
+    std_dev: float
+
+
+def is_measured(value: object) -> TypeGuard[_Measured]:
     """Return True when value exposes nominal and std_dev."""
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
@@ -121,16 +129,16 @@ def _function(name: str) -> Callable[..., int]:
     return function
 
 
-def _read(label: str, value: object) -> tuple[float, float, bool]:
+def _read(label: str, value: SupportsFloat | _Measured) -> tuple[float, float, bool]:
     """Return nominal, standard deviation and the measured flag of one input."""
     if is_measured(value):
         try:
-            return float(value.nominal), float(value.std_dev), True  # type: ignore[attr-defined]
+            return float(value.nominal), float(value.std_dev), True
         except (TypeError, ValueError) as error:
             message = f"input {label}: nominal and std_dev must be numbers"
             raise TypeError(message) from error
     try:
-        return float(value), 0.0, False  # type: ignore[arg-type]
+        return float(value), 0.0, False
     except (TypeError, ValueError) as error:
         message = f"input {label}: expected a number or a measured value"
         raise TypeError(message) from error
