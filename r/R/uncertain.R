@@ -19,7 +19,7 @@ covariance <- function(x, y, ...) UseMethod("covariance")
 
 .rm_has_method <- function(generic, x) {
   for (cls in class(x)) {
-    if (!is.null(utils::getS3method(generic, cls, optional = TRUE))) {
+    if (!is.null(getS3method(generic, cls, optional = TRUE))) {
       return(TRUE)
     }
   }
