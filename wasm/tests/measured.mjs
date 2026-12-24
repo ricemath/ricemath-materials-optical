@@ -90,7 +90,7 @@ test('near a limit: full result, warning in warnings and console.warn', () => {
   } finally {
     console.warn = warn;
   }
-  assert.deepEqual(r.warnings, ['near_limit: lambda_um'.replace('lambda_um', 'lambdaUm')]);
+  assert.deepEqual(r.warnings, ['near_limit: lambdaUm']);
   assert.deepEqual(seen, r.warnings);
   assert.ok(Number.isFinite(r.stdDev) && r.gradient.length === 1);
 });
@@ -100,5 +100,5 @@ test('unknown material index is an error', () => {
 });
 
 test('functions without a measured call keep the plain path', () => {
-  assert.equal(typeof f64.cauchy(0.55, 1.5, 0.004), 'number');
+  assert.equal(typeof f64.cauchy(0.55, 1.5, [0.004, 2]), 'number');
 });
