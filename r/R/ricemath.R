@@ -19,6 +19,7 @@
 
 # Rows of `cols` values from a matrix (one row per line) or a plain vector.
 .rows <- function(x, cols, what) {
+  .rm_no_measured(x, what)
   if (is.matrix(x)) {
     if (ncol(x) != cols) {
       stop(sprintf("%s must have %d columns", what, cols), call. = FALSE)
@@ -55,7 +56,10 @@ sellmeier2 <- function(lambda, a, terms) .rm_run("sellmeier2", c(lambda, a, .row
 #' @export
 cauchy <- function(lambda, a, terms) .rm_run("cauchy", c(lambda, a, .rows(terms, 2L, "terms")))
 #' @export
-conrady <- function(lambda, a, b, c) .rm_run("conrady", c(lambda, a, b, c))
+conrady <- function(lambda, a, b, c) {
+  if (is.object(lambda) || is.object(a) || is.object(b) || is.object(c)) return(.rm_u("conrady", list(lambda = lambda, a = a, b = b, c = c)))
+  .rm_run("conrady", c(lambda, a, b, c))
+}
 #' @export
 herzberger <- function(lambda, coefficients) .rm_run("herzberger", c(lambda, coefficients))
 #' @export
@@ -77,7 +81,10 @@ sellmeier_derivatives <- function(lambda, a, terms) .d3(.rm_run("sellmeier_deriv
 #' @export
 cauchy_derivatives <- function(lambda, a, terms) .d3(.rm_run("cauchy_derivatives", c(lambda, a, .rows(terms, 2L, "terms"))))
 #' @export
-conrady_derivatives <- function(lambda, a, b, c) .d3(.rm_run("conrady_derivatives", c(lambda, a, b, c)))
+conrady_derivatives <- function(lambda, a, b, c) {
+  if (is.object(lambda) || is.object(a) || is.object(b) || is.object(c)) return(.rm_u("conrady_derivatives", list(lambda = lambda, a = a, b = b, c = c)))
+  .d3(.rm_run("conrady_derivatives", c(lambda, a, b, c)))
+}
 #' @export
 herzberger_derivatives <- function(lambda, coefficients) .d3(.rm_run("herzberger_derivatives", c(lambda, coefficients)))
 #' @export
@@ -93,44 +100,92 @@ formula4_derivatives <- function(lambda, coefficients) .d3(.rm_run("formula4_der
 
 # ---- Derived optical quantities ----
 #' @export
-group_index <- function(lambda, n, dn_dlambda) .rm_run("group_index", c(lambda, n, dn_dlambda))
+group_index <- function(lambda, n, dn_dlambda) {
+  if (is.object(lambda) || is.object(n) || is.object(dn_dlambda)) return(.rm_u("group_index", list(lambda = lambda, n = n, dn_dlambda = dn_dlambda)))
+  .rm_run("group_index", c(lambda, n, dn_dlambda))
+}
 #' @export
-group_velocity_dispersion <- function(lambda, d2n_dlambda2) .rm_run("group_velocity_dispersion", c(lambda, d2n_dlambda2))
+group_velocity_dispersion <- function(lambda, d2n_dlambda2) {
+  if (is.object(lambda) || is.object(d2n_dlambda2)) return(.rm_u("group_velocity_dispersion", list(lambda = lambda, d2n_dlambda2 = d2n_dlambda2)))
+  .rm_run("group_velocity_dispersion", c(lambda, d2n_dlambda2))
+}
 #' @export
-dispersion_parameter <- function(lambda, d2n_dlambda2) .rm_run("dispersion_parameter", c(lambda, d2n_dlambda2))
+dispersion_parameter <- function(lambda, d2n_dlambda2) {
+  if (is.object(lambda) || is.object(d2n_dlambda2)) return(.rm_u("dispersion_parameter", list(lambda = lambda, d2n_dlambda2 = d2n_dlambda2)))
+  .rm_run("dispersion_parameter", c(lambda, d2n_dlambda2))
+}
 #' @export
-abbe_number <- function(n_d, n_f, n_c) .rm_run("abbe_number", c(n_d, n_f, n_c))
+abbe_number <- function(n_d, n_f, n_c) {
+  if (is.object(n_d) || is.object(n_f) || is.object(n_c)) return(.rm_u("abbe_number", list(n_d = n_d, n_f = n_f, n_c = n_c)))
+  .rm_run("abbe_number", c(n_d, n_f, n_c))
+}
 
 # ---- Conversions ----
 #' @export
 nk_from_permittivity <- function(eps) {
+  if (is.list(eps) || is.object(eps)) {
+    return(.rm_u("nk_from_permittivity", list(eps.re = eps$re, eps.im = eps$im)))
+  }
   eps <- as.complex(eps)
   .cplx(.rm_run("nk_from_permittivity", c(Re(eps), Im(eps))))
 }
 #' @export
-permittivity_from_nk <- function(n, k) .cplx(.rm_run("permittivity_from_nk", c(n, k)))
+permittivity_from_nk <- function(n, k) {
+  if (is.object(n) || is.object(k)) return(.rm_u("permittivity_from_nk", list(n = n, k = k)))
+  .cplx(.rm_run("permittivity_from_nk", c(n, k)))
+}
 #' @export
-absorption_coefficient <- function(k, lambda) .rm_run("absorption_coefficient", c(k, lambda))
+absorption_coefficient <- function(k, lambda) {
+  if (is.object(k) || is.object(lambda)) return(.rm_u("absorption_coefficient", list(k = k, lambda = lambda)))
+  .rm_run("absorption_coefficient", c(k, lambda))
+}
 #' @export
-extinction_coefficient <- function(alpha, lambda) .rm_run("extinction_coefficient", c(alpha, lambda))
+extinction_coefficient <- function(alpha, lambda) {
+  if (is.object(alpha) || is.object(lambda)) return(.rm_u("extinction_coefficient", list(alpha = alpha, lambda = lambda)))
+  .rm_run("extinction_coefficient", c(alpha, lambda))
+}
 #' @export
-photon_energy_ev <- function(lambda_um) .rm_run("photon_energy_ev", lambda_um)
+photon_energy_ev <- function(lambda_um) {
+  if (is.object(lambda_um)) return(.rm_u("photon_energy_ev", list(lambda_um = lambda_um)))
+  .rm_run("photon_energy_ev", lambda_um)
+}
 #' @export
-wavelength_um <- function(energy_ev) .rm_run("wavelength_um", energy_ev)
+wavelength_um <- function(energy_ev) {
+  if (is.object(energy_ev)) return(.rm_u("wavelength_um", list(energy_ev = energy_ev)))
+  .rm_run("wavelength_um", energy_ev)
+}
 #' @export
-wavenumber_per_cm <- function(lambda_um) .rm_run("wavenumber_per_cm", lambda_um)
+wavenumber_per_cm <- function(lambda_um) {
+  if (is.object(lambda_um)) return(.rm_u("wavenumber_per_cm", list(lambda_um = lambda_um)))
+  .rm_run("wavenumber_per_cm", lambda_um)
+}
 #' @export
-wavelength_from_wavenumber_um <- function(wavenumber_per_cm) .rm_run("wavelength_from_wavenumber_um", wavenumber_per_cm)
+wavelength_from_wavenumber_um <- function(wavenumber_per_cm) {
+  if (is.object(wavenumber_per_cm)) return(.rm_u("wavelength_from_wavenumber_um", list(wavenumber_per_cm = wavenumber_per_cm)))
+  .rm_run("wavelength_from_wavenumber_um", wavenumber_per_cm)
+}
 #' @export
-frequency_thz <- function(lambda_um) .rm_run("frequency_thz", lambda_um)
+frequency_thz <- function(lambda_um) {
+  if (is.object(lambda_um)) return(.rm_u("frequency_thz", list(lambda_um = lambda_um)))
+  .rm_run("frequency_thz", lambda_um)
+}
 #' @export
-wavelength_from_frequency_um <- function(frequency_thz) .rm_run("wavelength_from_frequency_um", frequency_thz)
+wavelength_from_frequency_um <- function(frequency_thz) {
+  if (is.object(frequency_thz)) return(.rm_u("wavelength_from_frequency_um", list(frequency_thz = frequency_thz)))
+  .rm_run("wavelength_from_frequency_um", frequency_thz)
+}
 
 # ---- Permittivity models (complex result) ----
 #' @export
-drude <- function(omega, eps_inf, omega_p, gamma) .cplx(.rm_run("drude", c(omega, eps_inf, omega_p, gamma)))
+drude <- function(omega, eps_inf, omega_p, gamma) {
+  if (is.object(omega) || is.object(eps_inf) || is.object(omega_p) || is.object(gamma)) return(.rm_u("drude", list(omega = omega, eps_inf = eps_inf, omega_p = omega_p, gamma = gamma)))
+  .cplx(.rm_run("drude", c(omega, eps_inf, omega_p, gamma)))
+}
 #' @export
-tauc_lorentz <- function(energy, eps_inf, a, e0, c, eg) .cplx(.rm_run("tauc_lorentz", c(energy, eps_inf, a, e0, c, eg)))
+tauc_lorentz <- function(energy, eps_inf, a, e0, c, eg) {
+  if (is.object(energy) || is.object(eps_inf) || is.object(a) || is.object(e0) || is.object(c) || is.object(eg)) return(.rm_u("tauc_lorentz", list(energy = energy, eps_inf = eps_inf, a = a, e0 = e0, c = c, eg = eg)))
+  .cplx(.rm_run("tauc_lorentz", c(energy, eps_inf, a, e0, c, eg)))
+}
 #' @export
 lorentz <- function(omega, eps_inf, oscillators) .cplx(.rm_run("lorentz", c(omega, eps_inf, .rows(oscillators, 3L, "oscillators"))))
 #' @export
@@ -172,4 +227,7 @@ material <- function(index) .material_list(.rm_run("material", index))
 #' @export
 find_material <- function(name) .material_list(.rm_run("find", .bytes(name)))
 #' @export
-refractive_index <- function(index, lambda_um) .rm_run("refractive_index", c(index, lambda_um))
+refractive_index <- function(index, lambda_um) {
+  if (is.object(lambda_um)) return(.rm_u("refractive_index", list(lambda_um = lambda_um), index))
+  .rm_run("refractive_index", c(index, lambda_um))
+}

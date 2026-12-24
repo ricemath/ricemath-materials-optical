@@ -97,6 +97,8 @@ Photon energies use eV, named frequency conversions use THz and wavenumber
 conversions use inverse centimetres. Oscillator frequencies share one unit per
 call. See [the C API](c-api.md) for input rules, units and status encoding.
 
+| `NearLimitWarning` | (none: Python only) | `UserWarning` subclass |
+| `UnavailableError` | (none: Python only) | `ArithmeticError` subclass |
 | Python function | C function | Result |
 |---|---|---|
 | `brendel_bormann`(omega, omega_p, f0, gamma0, oscillators) | `rm_materialsoptical_brendel_bormann` | `Complex` |
@@ -246,6 +248,19 @@ statuses and names. The gate creates that file by running the Rust
 `fixture_results` example over the generated fixtures. The thread test uses
 those same arguments with fresh buffers. These checks cover fixture inputs;
 they do not claim that f32 results equal f64 results.
+
+## Uncertain values
+
+Plain calls are as described above and do not change. A caller class with `nominal`
+and `std_dev` attributes is read by `_uncertain.py` after the plain path rejects an
+argument. The R package does the same in `r/R/uncertain.R`.
+
+| Plain call | Call with a measured input |
+|---|---|
+| `group_index(0.8, 1.5, -0.1)` | `group_index(wavelength, 1.5, -0.1)` |
+
+The plain call does not change. The second form gives `value + sum(g * (x - x.nominal))`
+in the caller's own types, where `g` are the slopes from C.
 
 ## Example
 
