@@ -15,7 +15,7 @@ cobc -x -free -I cobol/copybooks -o target/cobol/replay cobol/test/replay.cob $C
 target/cobol/replay
 
 step "COBOL: every other function and rejected input"
-cobc -x -free -I cobol/copybooks -o target/cobol/calls cobol/test/calls.cob $COBOL_LINK
+cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/calls cobol/test/calls.cob $COBOL_LINK
 target/cobol/calls
 
 step "COBOL: the example of cobol/README.md, output as on the page"

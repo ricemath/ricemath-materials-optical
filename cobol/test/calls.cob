@@ -65,13 +65,13 @@ copy "ricemathrec.cpy".
 01 want-n binary-double unsigned.
 01 want-f binary-double unsigned.
 01 tab comp-2 occurs 192.
-01 dec-abs pic s9(30)v9(30).
+01 dec-abs pic s9(8)v9(30).
 01 bx binary-double unsigned.
 01 rx redefines bx comp-2.
-01 by binary-double unsigned.
-01 ry redefines by comp-2.
+01 bq binary-double unsigned.
+01 ry redefines bq comp-2.
 01 half comp-2.
-01 rem comp-2.
+01 resid comp-2.
 01 nan-bits binary-double unsigned value 9221120237041090560.
 01 nan-val redefines nan-bits comp-2.
 01 inf-bits binary-double unsigned value 9218868437227405312.
@@ -145,14 +145,14 @@ parse-list.
 *> GnuCOBOL truncates a decimal when it makes a double. Step to the next double up in size
 *> when the decimal is closer to it, so each argument is the nearest double, as in the reference.
 decimal-to-double.
-    compute dec-abs = function abs(function numval-f(tok))
-    compute rx = dec-abs
-    if rx > 0
-        move bx to by
-        add 1 to by
+    compute rx = function abs(function numval-f(tok))
+    if rx >= 1.0E-9 and rx < 1.0E+8
+        compute dec-abs = function abs(function numval-f(tok))
+        move bx to bq
+        add 1 to bq
         compute half = (ry - rx) / 2
-        compute rem = dec-abs - rx
-        if rem > half
+        compute resid = dec-abs - rx
+        if resid > half
             move ry to rx
         end-if
     end-if
