@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write cobol/copybooks/ricemathunc.cpy: the -U entries of the COBOL binding.
 
 Run as `python3 -I cobol/tools/gen_uncertain.py` from the repository root; `--check` compares
@@ -20,7 +19,7 @@ def counts():
     found = {}
     with open(TABLE, encoding="utf-8") as f:
         for line in f:
-            if line.startswith("#") or line.startswith("function"):
+            if line.startswith(("#", "function")):
                 continue
             cols = line.rstrip("\n").split("\t")
             if not cols[0].endswith("_propagate"):
@@ -34,7 +33,8 @@ def counts():
 
 
 def render():
-    text = open(HEADER, encoding="utf-8").read()
+    with open(HEADER, encoding="utf-8") as f:
+        text = f.read()
     names = re.findall(r"rm_materials_optical_(\w+)_propagate\(", text)
     table = counts()
     lines = [
@@ -112,7 +112,8 @@ def render_proc(names):
         out.append(f"            {tail} returning RM-U-STATUS")
     out.append("    end-evaluate.")
     out.append("")
-    out.append(open(PROC_TAIL, encoding="utf-8").read().rstrip("\n"))
+    with open(PROC_TAIL, encoding="utf-8") as f:
+        out.append(f.read().rstrip("\n"))
     return "\n".join(out) + "\n"
 
 
@@ -121,7 +122,9 @@ def main():
     proc = render_proc(names)
     if "--check" in sys.argv:
         for path, want in ((OUT, text), (OUT_PROC, proc)):
-            if open(path, encoding="utf-8").read() != want:
+            with open(path, encoding="utf-8") as f:
+                current = f.read()
+            if current != want:
                 sys.exit(path + " is not current")
         return
     for path, want in ((OUT, text), (OUT_PROC, proc)):
