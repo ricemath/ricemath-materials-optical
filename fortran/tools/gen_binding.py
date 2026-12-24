@@ -10,7 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_materialsoptical.h"
 OUTPUT = ROOT / "fortran" / "src" / "ricemath_materialsoptical.f90"
+UNCERTAIN = ROOT / "capi" / "include" / "ricemath_materials_optical_uncertain.h"
 PREFIX = "rm_materialsoptical_"
+CPREFIX = "rm_materials_optical_"
+OUT_TYPES = {"RmMeasuredOut": ("rm_measured_out", 1),
+             "RmMeasuredComplexOut": ("rm_measured_complex_out", 2),
+             "RmMeasuredDerivativesOut": ("rm_measured_derivatives_out", 3)}
 KINDS = {
     "double": "real(c_double)", "float": "real(c_float)", "size_t": "integer(c_size_t)",
     "uint8_t": "integer(c_int8_t)", "int32_t": "integer(c_int32_t)",
@@ -81,7 +86,30 @@ module ricemath_materialsoptical
     integer(c_int32_t) :: present
   end type rm_optional_material
 
-  interface
+  integer(c_int32_t), parameter :: RM_NOTE_NONE = 0, RM_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter :: RM_NOTE_UNAVAILABLE = 2
+
+  ! A measured input: a nominal value and its standard deviation (zero means exact).
+  type :: rm_measured
+    real(c_double) :: value = 0, std_dev = 0
+  end type rm_measured
+
+  ! A measured output: value, std_dev, the note and the gradient (one entry per input).
+  type :: rm_measured_out
+    real(c_double) :: value = 0, std_dev = 0
+    integer(c_int32_t) :: note = 0
+    real(c_double), allocatable :: gradient(:)
+  end type rm_measured_out
+
+  type :: rm_measured_complex_out
+    type(rm_measured_out) :: re, im
+  end type rm_measured_complex_out
+
+  type :: rm_measured_derivatives_out
+    type(rm_measured_out) :: n, dn, d2n
+  end type rm_measured_derivatives_out
+
+@@MEASURED_INTERFACES@@  interface
 """
 
 BOTTOM = """
@@ -103,10 +131,71 @@ BOTTOM = """
       import
       type(c_ptr), value :: text
     end function
-  end interface
+
+    type(c_ptr) function rm_materials_optical_note_text(note) bind(c)
+      import
+      integer(c_int32_t), value :: note
+    end function
+@@PROPAGATE_INTERFACES@@  end interface
 
 contains
 
+  ! Text of a note of a measured output, with the position of the input when there is one.
+  function rm_note_text(note) result(out)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: out
+    character(len=20) :: word
+    type(c_ptr) :: text
+    text = rm_materials_optical_note_text(note)
+    out = rm_string(text, rm_strlen(text))
+    if (note > 0 .and. note / 256 > 0) then
+      write (word, "(i0)") note / 256
+      out = out // " (input " // trim(word) // ")"
+    end if
+  end function rm_note_text
+
+  ! Kind of a note: RM_NOTE_NONE, RM_NOTE_NEAR_LIMIT or RM_NOTE_UNAVAILABLE.
+  function rm_note_kind(note) result(kind)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: kind
+    kind = 0
+    if (note > 0) kind = mod(note, 256_c_int32_t)
+  end function rm_note_kind
+
+  ! Position (from 1) of the input that a note names, or 0.
+  function rm_note_input(note) result(position)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: position
+    position = 0
+    if (note > 0) position = note / 256_c_int32_t
+  end function rm_note_input
+
+  subroutine rm_fill_out(o, v, s, n, g)
+    type(rm_measured_out), intent(inout) :: o
+    real(c_double), intent(in) :: v, s, g(:)
+    integer(c_int32_t), intent(in) :: n
+    o%value = v
+    o%std_dev = s
+    o%note = n
+    o%gradient = g
+  end subroutine rm_fill_out
+
+  function rm_bad_corr(detail) result(code)
+    type(rm_error_detail), intent(inout) :: detail
+    integer(c_int32_t) :: code
+    character(len=*), parameter :: reason = "the correlation matrix has the wrong shape"
+    integer :: i
+    detail%code = RM_INVALID_INPUT
+    detail%set = 1
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    detail%field(1:4) = ["c", "o", "r", "r"]
+    do i = 1, len(reason)
+      detail%reason(i) = reason(i:i)
+    end do
+    code = RM_INVALID_INPUT
+  end function rm_bad_corr
+@@MEASURED_PROCEDURES@@
   ! Copy of `length` bytes of C text.
   function rm_string(text, length) result(out)
     type(c_ptr), intent(in) :: text
@@ -190,9 +279,100 @@ def declare(param: str) -> tuple[str, str]:
     return name, f"{KINDS[ctype]}, intent({intent}) :: {name}{shape}"
 
 
+def measured_functions() -> list[dict]:
+    """Read the measured declarations of the uncertain header for the plain functions."""
+    plain = set(re.findall(rf"^int32_t {PREFIX}(\w+)\(", HEADER.read_text(encoding="utf-8"),
+                           re.MULTILINE))
+    text = UNCERTAIN.read_text(encoding="utf-8")
+    found = []
+    for name, params in re.findall(rf"^int32_t {CPREFIX}(\w+)_u\((.*)\);$", text, re.MULTILINE):
+        if name not in plain:
+            continue
+        parts = [p.strip() for p in params.split(",")]
+        args = [p.split()[-1] for p in parts if p.startswith("RmMeasured ")]
+        out = next(p.split()[0] for p in parts if p.endswith("*out"))
+        type_name, count = OUT_TYPES[out]
+        found.append({"name": name, "args": args, "material": any("material" in p for p in parts),
+                      "out": type_name, "k": count})
+    return found
+
+
+def wrap_list(head: str, args: list[str], tail: str) -> str:
+    """Break a statement `head(args)tail` into lines below the Fortran limit."""
+    lines, line = [], head + "("
+    for i, arg in enumerate(args):
+        piece = arg + (", " if i + 1 < len(args) else ")" + tail)
+        if len(line) + len(piece) > 100:
+            lines.append(line + "&")
+            line = "        "
+        line += piece
+    return "\n".join([*lines, line])
+
+
+def propagate_interface(f: dict) -> str:
+    """Write the C interface of one _propagate export."""
+    names = (["material"] if f["material"] else []) + \
+        ["rm_x", "rm_u", "corr", "rm_v", "rm_s", "rm_n", "rm_g", "detail"]
+    head = f"    integer(c_int32_t) function {CPREFIX}{f['name']}_propagate"
+    material = "      type(rm_material), intent(in) :: material\n" if f["material"] else ""
+    return (wrap_list(head, names, " bind(c)") + "\n      import\n" + material +
+            "      real(c_double), intent(in) :: rm_x(*), rm_u(*)\n"
+            "      type(c_ptr), value :: corr\n"
+            "      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)\n"
+            "      integer(c_int32_t), intent(inout) :: rm_n(*)\n"
+            "      type(rm_error_detail), intent(inout) :: detail\n"
+            "    end function\n\n")
+
+
+def measured_procedure(f: dict) -> str:
+    """Write the module procedure that calls the _propagate export of one function."""
+    n, k, name = len(f["args"]), f["k"], f["name"]
+    proc = f"{PREFIX}{name}_measured"
+    dummies = (["material"] if f["material"] else []) + [*f["args"], "out", "detail", "corr"]
+    call_head = f"{CPREFIX}{name}_propagate"
+    lead = ["material"] if f["material"] else []
+
+    def call(corr: str) -> str:
+        actual = [*lead, "rm_x", "rm_u", corr, "rm_v", "rm_s", "rm_n", "rm_g", "detail"]
+        return wrap_list(f"        code = {call_head}", actual, "")
+
+    parts = {1: [("out", 0)], 2: [("out%re", 0), ("out%im", 1)],
+             3: [("out%n", 0), ("out%dn", 1), ("out%d2n", 2)]}[k]
+    fills = "".join(
+        f"    call rm_fill_out({o}, rm_v({i + 1}), rm_s({i + 1}), rm_n({i + 1}), "
+        f"rm_g({i * n + 1}:{(i + 1) * n}))\n" for o, i in parts)
+    lines = [wrap_list(f"  integer(c_int32_t) function {proc}", dummies, " result(code)"),
+             "    type(rm_material), intent(in) :: material\n" if f["material"] else "",
+             f"    type(rm_measured), intent(in) :: {', '.join(f['args'])}\n",
+             f"    type(rm_error_detail), intent(inout) :: detail\n",
+             f"    type({f['out']}), intent(inout) :: out\n",
+             "    real(c_double), intent(in), optional :: corr(:,:)\n",
+             f"    real(c_double), target :: rm_flat({n * n})\n",
+             f"    real(c_double) :: rm_x({n}), rm_u({n}), rm_v({k}), rm_s({k}), rm_g({k * n})\n",
+             f"    integer(c_int32_t) :: rm_n({k})\n",
+             f"    rm_x = [{', '.join(a + '%value' for a in f['args'])}]\n",
+             f"    rm_u = [{', '.join(a + '%std_dev' for a in f['args'])}]\n",
+             "    if (present(corr)) then\n",
+             f"      if (size(corr, 1) /= {n} .or. size(corr, 2) /= {n}) then\n",
+             "        code = rm_bad_corr(detail)\n        return\n      end if\n",
+             f"      rm_flat = reshape(transpose(corr), [{n * n}])\n",
+             call("c_loc(rm_flat)"), "\n    else\n", call("c_null_ptr"), "\n    end if\n",
+             "    if (code /= RM_OK) return\n", fills,
+             f"  end function {proc}\n\n"]
+    return "".join(lines)
+
+
+def measured_interface(f: dict, specific: str) -> str:
+    """Write the generic interface of one function: the plain C binding and the measured one."""
+    name = PREFIX + f["name"]
+    return (f"  interface {name}\n{specific}    module procedure {name}_measured\n"
+            f"  end interface {name}\n\n")
+
+
 def generate() -> str:
     """Build the module text from the header."""
-    out = [TOP]
+    measured = {f["name"]: f for f in measured_functions()}
+    out, generic = [], []
     pattern = rf"^int32_t ({PREFIX}\w+)\((.*)\);$"
     for name, params in re.findall(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
         if name == PREFIX + "error_kind":
@@ -202,11 +382,19 @@ def generate() -> str:
         rows = "parse_tabulated" in name
         decls = [d if rows or not d.endswith("out(3,*)") else d.replace("(3,*)", "(3)")
                  for _, d in pairs]
-        out.append(wrap(f"    integer(c_int32_t) function {name}", [n for n, _ in pairs]) + "\n")
-        out.append("      import\n" + "".join(f"      {d}\n" for d in decls))
-        out.append("    end function\n\n")
-    out.append(BOTTOM.lstrip("\n"))
-    return "".join(out)
+        text = wrap(f"    integer(c_int32_t) function {name}", [n for n, _ in pairs]) + "\n"
+        text += "      import\n" + "".join(f"      {d}\n" for d in decls)
+        text += "    end function\n\n"
+        if name.removeprefix(PREFIX) in measured:
+            generic.append(measured_interface(measured[name.removeprefix(PREFIX)], text))
+        else:
+            out.append(text)
+    top = TOP.replace("@@MEASURED_INTERFACES@@", "".join(generic))
+    bottom = BOTTOM.replace("@@PROPAGATE_INTERFACES@@",
+                            "\n".join(propagate_interface(f) for f in measured.values()))
+    bottom = bottom.replace("@@MEASURED_PROCEDURES@@",
+                            "".join(measured_procedure(f) for f in measured.values()))
+    return top + "".join(out) + bottom.lstrip("\n")
 
 
 EXACT = ("parse_formula", "parse_tabulated", "material", "find")
