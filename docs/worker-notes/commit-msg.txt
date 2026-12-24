@@ -1,6 +1,3 @@
-Fix pyright findings in uncertain Python support
-
-Cast the material pointer through Any and call uncertain overloads via the
-loosely typed module handle in the tests.
+Make the Python gate green: ruff format, TC006, stub test, error attributes
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
