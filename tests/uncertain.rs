@@ -59,9 +59,6 @@ fn record<T: Float>(
     if let Some(result) = record_optical(base, args, sigma, linked)? {
         return Ok(result);
     }
-    if base == "nk_from_permittivity" {
-        return record_nk(args, sigma, linked);
-    }
     Ok(match base {
         "conrady" => case!(
             cauchy,
@@ -154,10 +151,10 @@ fn record_nk<T: Float>(
         optical::nk_from_permittivity_u(Measured::new(v[0], u[0])?, Measured::new(v[1], u[1])?)?;
     let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
     let plain = optical::nk_from_permittivity(Complex::new(v[0], v[1]))?;
-    vec![
+    Ok(vec![
         checked(p.re?, m.re?, e.re?, plain.re, linked),
         checked(p.im?, m.im?, e.im?, plain.im, linked),
-    ]
+    ])
 }
 fn record_derived<T: Float>(
     base: &str,
@@ -226,6 +223,9 @@ fn record_optical<T: Float>(
 ) -> Result<Option<Vec<Record<T>>>, Box<dyn core::error::Error>> {
     if let Some(result) = record_conversions(base, args, sigma, linked)? {
         return Ok(Some(result));
+    }
+    if base == "nk_from_permittivity" {
+        return record_nk(args, sigma, linked).map(Some);
     }
     Ok(Some(match base {
         "absorption_coefficient" => case!(
