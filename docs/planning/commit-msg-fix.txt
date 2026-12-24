@@ -1,6 +1,0 @@
-Move root file .git-msg.txt into docs/planning
-
-The launcher does not save new files in the repository root. Nothing
-refers to the file by path, so no other path changes.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
