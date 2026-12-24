@@ -109,12 +109,61 @@ static void *worker(void *arg)
     return NULL;
 }
 
-int main(void)
+static int exports_present(void)
+{
+    int i;
+    for (i = 0; i < (int)(sizeof exports / sizeof exports[0]); i++) {
+        if (exports[i] == NULL) {
+            printf("export %d is null\n", i);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int serial_ok(void)
+{
+    int i;
+    int which;
+    for (i = 0; i < CALLERS; i++) {
+        for (which = 0; which < 3; which++) {
+            serial[i][which] = run_case(which, (double)(i + 1));
+        }
+        if (serial[i][0].code != 0 || serial[i][0].note != 0 ||
+            serial[i][1].code != 0 || serial[i][1].note != RM_MATERIALS_OPTICAL_NOTE_NEAR_LIMIT + 256 * 2 ||
+            (serial[i][1].text[0] == '\0') || serial[i][2].code == 0 ||
+            strcmp(serial[i][2].field, "std_dev") != 0) {
+            printf("serial case %d is wrong\n", i);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int threads_ok(void)
 {
     pthread_t threads[CALLERS];
     int ids[CALLERS];
     int i;
-    int which;
+    for (i = 0; i < CALLERS; i++) {
+        ids[i] = i;
+        if (pthread_create(&threads[i], NULL, worker, &ids[i]) != 0) {
+            printf("thread start failed\n");
+            return 0;
+        }
+    }
+    for (i = 0; i < CALLERS; i++) {
+        (void)pthread_join(threads[i], NULL);
+        if (failures[i] != 0) {
+            printf("caller %d saw %d differences\n", i, failures[i]);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int main(void)
+{
     RmMeasuredOut_f32 single;
     RmMeasuredComplexOut_f32 pair;
     RmMeasuredDerivativesOut threes;
@@ -124,11 +173,8 @@ int main(void)
     RmMeasured b;
     RmMeasured c;
     RmMeasured d;
-    for (i = 0; i < (int)(sizeof exports / sizeof exports[0]); i++) {
-        if (exports[i] == NULL) {
-            printf("export %d is null\n", i);
-            return 1;
-        }
+    if (!exports_present()) {
+        return 1;
     }
     /* Both precisions, one single and one structured output. */
     one.value = 1.0f;
@@ -157,31 +203,8 @@ int main(void)
         printf("conrady_derivatives_u failed\n");
         return 1;
     }
-    for (i = 0; i < CALLERS; i++) {
-        for (which = 0; which < 3; which++) {
-            serial[i][which] = run_case(which, (double)(i + 1));
-        }
-        if (serial[i][0].code != 0 || serial[i][0].note != 0 ||
-            serial[i][1].code != 0 || serial[i][1].note != RM_MATERIALS_OPTICAL_NOTE_NEAR_LIMIT + 256 * 2 ||
-            (serial[i][1].text[0] == '\0') || serial[i][2].code == 0 ||
-            strcmp(serial[i][2].field, "std_dev") != 0) {
-            printf("serial case %d is wrong\n", i);
-            return 1;
-        }
-    }
-    for (i = 0; i < CALLERS; i++) {
-        ids[i] = i;
-        if (pthread_create(&threads[i], NULL, worker, &ids[i]) != 0) {
-            printf("thread start failed\n");
-            return 1;
-        }
-    }
-    for (i = 0; i < CALLERS; i++) {
-        (void)pthread_join(threads[i], NULL);
-        if (failures[i] != 0) {
-            printf("caller %d saw %d differences\n", i, failures[i]);
-            return 1;
-        }
+    if (!serial_ok() || !threads_ok()) {
+        return 1;
     }
     return 0;
 }
