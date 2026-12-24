@@ -31,7 +31,12 @@ MINIMUM = 2
 NAMES = [name for name, _parameters, _codes in _functions.PROTOTYPES]
 same = unittest.TestCase().assertEqual
 # Function number -> (leading scalars, row width) for calls that end in a flat list of rows.
-SHAPES = dict.fromkeys(range(33, 38), (2, 2)) | {31: (2, 3), 32: (4, 3), 44: (1, 3), 45: (2, 2)}
+SHAPES = dict.fromkeys(range(33, 38), (2, 2)) | {
+    31: (2, 3),
+    32: (4, 3),
+    44: (1, 3),
+    45: (2, 2),
+}
 # Function number -> the Python arguments from the decoded values and the precision suffix.
 SPECIAL = {
     19: lambda r, _s: (api.Complex(*r),),
@@ -72,7 +77,12 @@ def flatten(index: int, result: object) -> tuple:
         return (0.0,)
     if index in LOOKUP:
         name, refs = result.name.encode(), result.references.encode()
-        head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
+        head = (
+            1.0,
+            float(result.formula),
+            *result.range_um,
+            float(len(result.coefficients)),
+        )
         return (*head, *result.coefficients, float(len(name)), *name, *refs)
     return result if isinstance(result, tuple) else (result,)
 

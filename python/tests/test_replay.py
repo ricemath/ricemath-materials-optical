@@ -17,7 +17,13 @@ VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
 PYO3_FOLDER = "RICEMATH_MATERIALS_OPTICAL_PYO3"
 WHEEL = "RICEMATH_MATERIALS_OPTICAL_WHEEL"
 # The loader and materials functions: the pyo3 module does not have them yet (continuation row).
-PYO3_PENDING = {"parse_formula", "parse_tabulated", "material", "find", "refractive_index"}
+PYO3_PENDING = {
+    "parse_formula",
+    "parse_tabulated",
+    "material",
+    "find",
+    "refractive_index",
+}
 REPORTED = 10
 same = unittest.TestCase().assertEqual
 # The expected bits are not typed here: they come from the fixture_results example, which runs
@@ -75,7 +81,12 @@ TABLE = {
     "interpolate_nk": ((1, 3), ()),
     "kk_eps1": ((2, 2), ()),
 }
-COMPLEX_RESULTS = {"nk_from_permittivity", "permittivity_from_nk", "lorentz", "drude_lorentz"}
+COMPLEX_RESULTS = {
+    "nk_from_permittivity",
+    "permittivity_from_nk",
+    "lorentz",
+    "drude_lorentz",
+}
 COMPLEX_RESULTS |= {"drude", "tauc_lorentz", "brendel_bormann", "interpolate_nk"}
 LOOKUPS = ("material", "find")
 
@@ -148,7 +159,12 @@ def _formula(result: object) -> list[float]:
     """Return a parsed formula in the order of the Rust core line."""
     if not isinstance(result, api.FormulaEntry):
         raise TypeError
-    head = (float(result.formula), *result.range_um, *result.coefficients, float(result.count))
+    head = (
+        float(result.formula),
+        *result.range_um,
+        *result.coefficients,
+        float(result.count),
+    )
     return [*head, *_text_bytes(result.references)]
 
 
@@ -170,7 +186,12 @@ def _record(result: object) -> list[float]:
         raise TypeError
     text = _text_bytes(result.name)
     refs = _text_bytes(result.references)
-    head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
+    head = (
+        1.0,
+        float(result.formula),
+        *result.range_um,
+        float(len(result.coefficients)),
+    )
     return [*head, *result.coefficients, float(len(text)), *text, *refs]
 
 
