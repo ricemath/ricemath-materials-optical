@@ -52,8 +52,7 @@ fn tool(name: &str) -> bool {
     Command::new(name)
         .arg("--version")
         .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+        .is_ok_and(|o| o.status.success())
 }
 
 fn copy_dir(from: &Path, to: &Path) {
