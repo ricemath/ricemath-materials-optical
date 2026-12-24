@@ -5,6 +5,7 @@ with Fixture_Reader;
 with Fixture_Tests;
 with Optical_Tests;
 with Replay;
+with Ricemath_Materials_Optical.Catalog;
 with Ricemath_Materials_Optical.Forms;
 with Ricemath_Materials_Optical.Tabulated;
 
@@ -33,6 +34,9 @@ package body Tabulated_Tests is
           else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure));
       function Eval
         (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
+         return F64.Result;
+      function Eval
+        (Formula : Natural; C : Lib.Coefficient_Vector; Lambda : Long_Float)
          return F64.Result
       is
          Count : constant Natural := (C'Length - 1) / 2;
@@ -48,7 +52,12 @@ package body Tabulated_Tests is
             return Lift (Forms64.Gas (Lambda, C (C'First), Terms));
          end if;
          for T of Terms loop
-            D := (if Formula = 1 then L2 - T (2) else 0.0);
+            --  Formula 1 squares its resonance, formula 2 has the square.
+            D :=
+              (case Formula is
+                 when 1      => (Lambda - T (2)) * (Lambda + T (2)),
+                 when 2      => L2 - T (2),
+                 when others => 0.0);
             if abs D <= 0.0 then
                return
                  (False, Lib.No_Value, 0, 4, (Lib.No_Value, 0, 4, "pole"));
@@ -85,6 +94,7 @@ package body Tabulated_Tests is
              [Long_Float (R.Value)],
              Ada.Strings.Unbounded.Null_Unbounded_String)
           else (1, [0.0], Err (R.Kind, R.Failure.Name)));
+      function Compute_Interpolate (Args : String) return Replay.Outcome;
       function Compute_Interpolate (Args : String) return Replay.Outcome is
          A    : constant Field_Vectors.Vector := Split (Args, ',');
          Rows : Tab.Table3 (1 .. (Natural (A.Length) - 1) / 3);
@@ -96,6 +106,7 @@ package body Tabulated_Tests is
          end loop;
          return Pack (Tab.Interpolate_Nk (Real (To_Long_Float (A (1))), Rows));
       end Compute_Interpolate;
+      function Compute_Index (Args : String) return Replay.Outcome;
       function Compute_Index (Args : String) return Replay.Outcome is
          A : constant Field_Vectors.Vector := Split (Args, ',');
       begin
