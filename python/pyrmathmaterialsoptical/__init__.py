@@ -37,7 +37,9 @@ for _name in _EXPORTS:
 globals()["__all__"] = _EXPORTS
 
 
-def _with_uncertainty(plain: Callable[..., object], fallback: Callable[..., object]) -> Callable[..., object]:
+def _with_uncertainty(
+    plain: Callable[..., object], fallback: Callable[..., object]
+) -> Callable[..., object]:
     """Wrap a pyo3 function: only after it rejects an argument, hand measured values to ctypes."""
 
     @wraps(plain)

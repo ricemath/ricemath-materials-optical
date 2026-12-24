@@ -37,6 +37,7 @@ NoValueError = _errors.NoValueError
 NullPointerError = _errors.NullPointerError
 PanicError = _errors.PanicError
 UnknownError = _errors.UnknownError
+
 class Complex:
     re: float
     im: float
