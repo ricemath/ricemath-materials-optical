@@ -48,6 +48,7 @@ RM-NOTE-TEXT.
     compute RM-U-NOTE-INPUT = RM-U-NOTE-IN / 256
     if RM-U-NOTE-IN > 255 and RM-U-NOTE-KIND > 0 and RM-U-NOTE-KIND < 3 and RM-U-NOTE-INPUT < 10
         move RM-U-NOTE-INPUT to RM-U-NOTE-DIGIT
+        add 1 to RM-U-NOTE-POS
         string " (input " RM-U-NOTE-DIGIT ")" delimited by size
             into RM-U-NOTE-TEXT with pointer RM-U-NOTE-POS
         end-string
