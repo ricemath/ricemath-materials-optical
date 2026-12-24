@@ -105,6 +105,11 @@ export interface MeasuredValue { readonly value: number; readonly stdDev: number
 /** Result of a measured call with one output; `warnings` names the inputs near a limit. */
 export interface MeasuredResult extends MeasuredValue { readonly warnings: readonly string[] }
 /** Complex result; an unavailable part is null, with its reason in `unavailable`. */
-export interface MeasuredComplex { readonly re: MeasuredValue | null; readonly im: MeasuredValue | null; readonly warnings: readonly string[]; readonly unavailable: Readonly<Record<string, string>> }
+export interface MeasuredComplex {
+  readonly re: MeasuredValue | null; readonly im: MeasuredValue | null; readonly warnings: readonly string[]; readonly unavailable: Readonly<Record<string, string>>
+}
 /** Index and derivatives; an unavailable part is null, with its reason in `unavailable`. */
-export interface MeasuredDerivatives { readonly n: MeasuredValue | null; readonly dn: MeasuredValue | null; readonly d2n: MeasuredValue | null; readonly warnings: readonly string[]; readonly unavailable: Readonly<Record<string, string>> }
+export interface MeasuredDerivatives {
+  readonly n: MeasuredValue | null; readonly dn: MeasuredValue | null;
+  readonly d2n: MeasuredValue | null; readonly warnings: readonly string[]; readonly unavailable: Readonly<Record<string, string>>
+}
