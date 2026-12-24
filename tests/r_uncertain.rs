@@ -118,6 +118,9 @@ fn r_uncertain_scenarios_pass_offline() {
         "wholly unavailable result is an error",
         "batch array rejects measured numbers",
     ] {
-        assert!(out.contains(&format!("PASS {scenario}")), "{scenario}\n{out}");
+        assert!(
+            out.contains(&format!("PASS {scenario}")),
+            "{scenario}\n{out}"
+        );
     }
 }
