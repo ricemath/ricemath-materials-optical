@@ -1,5 +1,9 @@
 # Release notes
 
+- COBOL: add the `-U` entries (`cobol/copybooks/ricemathunc.cpy`, `ricemathuncp.cpy`) that call each C
+  `_propagate` function with arrays by reference, with `value`, `std_dev`, `gradient`, a note per output and
+  `RM-NOTE-TEXT`. Plain calls are unchanged.
+
 - Fortran: add the type `rm_measured` and a measured form of each in-scope function under the same
   generic name. The plain call is unchanged. Results carry `value`, `std_dev`, `note` and `gradient`;
   `rm_note_text`, `rm_note_kind` and `rm_note_input` read a note. An optional `corr` matrix is accepted.
