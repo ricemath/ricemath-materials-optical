@@ -25,7 +25,10 @@ def test_example_output() -> None:
     """Given the example, when run, then stdout equals the Python and C document blocks."""
     document = (ROOT / "docs/python.md").read_text()
     expected = output_block(document, "python/examples/example.py")
-    same(expected, output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c"))
+    same(
+        expected,
+        output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c"),
+    )
     child = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
