@@ -59,11 +59,7 @@ def rows(index: int, precision: str) -> list[list[str]]:
 
 def arguments(index: int, bits: str, suffix: str) -> tuple | None:
     """Decode the hex inputs of the Rust core run; None when the call has no Python form."""
-    raw = (
-        [struct.unpack(">d", bytes.fromhex(b))[0] for b in bits.split(",")]
-        if bits != "-"
-        else []
-    )
+    raw = [struct.unpack(">d", bytes.fromhex(b))[0] for b in bits.split(",")] if bits != "-" else []
     if index in SHAPES:
         head, width = SHAPES[index]
         return (*raw[:head], [raw[i : i + width] for i in range(head, len(raw), width)])
@@ -136,9 +132,7 @@ def test_replay(index: int, precision: str) -> None:
 @pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_module_error(module: str, precision: str) -> None:
     """Given an error input of a module, when called, then the C code and detail are raised."""
-    same(
-        sum(replay(index, precision)[1] for index in MODULES[module]) >= 1, second=True
-    )
+    same(sum(replay(index, precision)[1] for index in MODULES[module]) >= 1, second=True)
 
 
 def test_material_round_trip() -> None:

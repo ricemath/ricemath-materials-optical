@@ -18,9 +18,7 @@ class MaterialsOpticalError(Exception):
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
         self.input_name: str | None = None
-        for bit, name in enumerate(
-            ("expected", "found", "index", "expected_value", "found_value")
-        ):
+        for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
@@ -30,12 +28,8 @@ _CLASSES = [MaterialsOpticalError]
 _NAMES = "InvalidInput NoValue NullPointer Panic Unknown"
 for _stem in _NAMES.split():
     _name = _stem + "Error"
-    _base = {"InvalidInput": ValueError, "NoValue": ArithmeticError}.get(
-        _stem, Exception
-    )
-    _class = type(
-        _name, (MaterialsOpticalError, _base), {"__doc__": f"C {_name} failure."}
-    )
+    _base = {"InvalidInput": ValueError, "NoValue": ArithmeticError}.get(_stem, Exception)
+    _class = type(_name, (MaterialsOpticalError, _base), {"__doc__": f"C {_name} failure."})
     globals()[_name] = _class
     _CLASSES.append(_class)
 

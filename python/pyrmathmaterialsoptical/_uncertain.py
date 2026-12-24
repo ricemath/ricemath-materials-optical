@@ -37,9 +37,7 @@ def _complex_class() -> type:
         complex_base = import_module("._functions", __package__).Complex
         fields = [("unavailable", dict, field(default_factory=dict))]
         _COMPLEX.append(
-            make_dataclass(
-                "UncertainComplex", fields, bases=(complex_base,), frozen=True
-            )
+            make_dataclass("UncertainComplex", fields, bases=(complex_base,), frozen=True)
         )
     return _COMPLEX[0]
 
@@ -59,7 +57,7 @@ class UncertainTriple(Sequence):
         return len(self._values)
 
     @overload
-    def __getitem__(self, index: int) -> Any: ...
+    def __getitem__(self, index: int) -> object: ...
 
     @overload
     def __getitem__(self, index: slice) -> Sequence: ...
@@ -146,7 +144,7 @@ def _read(label: str, value: SupportsFloat | _Measured) -> tuple[float, float, b
             message = f"input {label}: nominal and std_dev must be numbers"
             raise TypeError(message) from error
     try:
-        return float(cast(SupportsFloat, value)), 0.0, False
+        return float(cast("SupportsFloat", value)), 0.0, False
     except (TypeError, ValueError) as error:
         message = f"input {label}: expected a number or a measured value"
         raise TypeError(message) from error
@@ -170,11 +168,7 @@ def _correlations(
                 value = float(items[i].covariance(items[j])) / (sds[i] * sds[j])
                 matrix[i][j] = matrix[j][i] = value
                 found = value != 0.0 or found
-    return (
-        (ct.c_double * (count * count))(*(v for row in matrix for v in row))
-        if found
-        else None
-    )
+    return (ct.c_double * (count * count))(*(v for row in matrix for v in row)) if found else None
 
 
 def propagate(name: str, parameters: str, bound: dict, material: object) -> object:
@@ -195,7 +189,7 @@ def propagate(name: str, parameters: str, bound: dict, material: object) -> obje
     grad, detail = (ct.c_double * (size * count))(), ErrorDetail()
     arguments = [nominal, sds, corr, *out, grad, ct.byref(detail)]
     if name == "refractive_index":
-        arguments.insert(0, ct.byref(cast(Any, material)))
+        arguments.insert(0, ct.byref(cast("Any", material)))
     code = _function(name)(*arguments)
     try:
         check(code, detail)
@@ -223,20 +217,14 @@ def _build(
         kind, position = note & 255, (note >> 8) - 1
         subject = labels[position] if 0 <= position < count else "an input"
         if kind == 1:
-            message = (
-                f"{name}: output {output}: input {subject} is near a limit or seam"
-            )
+            message = f"{name}: output {output}: input {subject} is near a limit or seam"
             warnings.warn(message, NearLimitWarning, stacklevel=4)
         row = grad[k * count : (k + 1) * count]
         if kind == 2 or math.isnan(out[0][k]) or any(math.isnan(g) for g in row):
             unavailable[output] = text(note).decode() + f" (input {subject})"
             results.append(None)
             continue
-        terms = [
-            g * (x - x.nominal)
-            for g, x, r in zip(row, values, reads, strict=True)
-            if r[2]
-        ]
+        terms = [g * (x - x.nominal) for g, x, r in zip(row, values, reads, strict=True) if r[2]]
         results.append(out[0][k] + sum(terms))
     if all(r is None for r in results):
         message = f"{name}: no usable uncertainty: {unavailable}"

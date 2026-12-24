@@ -8,9 +8,7 @@ from pathlib import Path
 
 PREFIX = "rm_materialsoptical_"
 
-LibraryNotFoundError = type(
-    "LibraryNotFoundError", (OSError,), {"__doc__": "Library missing."}
-)
+LibraryNotFoundError = type("LibraryNotFoundError", (OSError,), {"__doc__": "Library missing."})
 
 _BASE = {
     "i": ct.c_int32,
@@ -33,9 +31,7 @@ ErrorDetail = _layout("ErrorDetail", _spec, _BASE)
 
 STRUCTS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
-    types = _BASE | dict(
-        zip("vacb", (real, real * 2, real * 17, ct.c_uint8), strict=True)
-    )
+    types = _BASE | dict(zip("vacb", (real, real * 2, real * 17, ct.c_uint8), strict=True))
     STRUCTS["complex" + suffix] = _layout("Complex" + suffix, "re:v im:v", types)
     _spec = "formula:b range_um:a coefficients:c count:l references:p references_len:l"
     STRUCTS["formula" + suffix] = _layout("FormulaEntry" + suffix, _spec, types)
@@ -43,12 +39,8 @@ _spec = "name:p name_len:l formula:b coefficients:c coefficients_len:l "
 _spec += "range_um:a references:p references_len:l"
 _types = types | {"a": ct.c_double * 2, "c": ct.POINTER(ct.c_double)}
 Material = _layout("Material", _spec, _types)
-OptionalMaterial = _layout(
-    "OptionalMaterial", "value:v present:i", _BASE | {"v": Material}
-)
-_KIND_NAMES = (
-    "real len rows2 rows4 arr4 arr6 out out3 complex value_complex text formula "
-)
+OptionalMaterial = _layout("OptionalMaterial", "value:v present:i", _BASE | {"v": Material})
+_KIND_NAMES = "real len rows2 rows4 arr4 arr6 out out3 complex value_complex text formula "
 _KIND_NAMES += "buffer written rows3 arr17 byte values material optional_material"
 _KIND_NAMES = dict(zip("rl24ABoDcztfbw3CuvmM", _KIND_NAMES.split(), strict=True))
 _ROWS = """
@@ -85,9 +77,7 @@ for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
         "m": Material,
         "M": OptionalMaterial,
     }
-    targets.update(
-        {c: STRUCTS[n + suffix] for c, n in (("c", "complex"), ("f", "formula"))}
-    )
+    targets.update({c: STRUCTS[n + suffix] for c, n in (("c", "complex"), ("f", "formula"))})
     dims = zip("234ABCDb", (2, 3, 4, 4, 6, 17, 3, 3), strict=True)
     targets.update({c: real * z for c, z in dims})
     KINDS[suffix] = args | {c: ct.POINTER(t) for c, t in targets.items()}

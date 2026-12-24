@@ -46,9 +46,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the package, when imported, then _native_pyo3 is a compiled extension module."""
     module = native()
     origin = Path(inspect.getfile(module))  # type: ignore[arg-type]
-    assert any(
-        origin.name.endswith(s) for s in importlib.machinery.EXTENSION_SUFFIXES
-    ), origin
+    assert any(origin.name.endswith(s) for s in importlib.machinery.EXTENSION_SUFFIXES), origin
     assert module.__name__ == "pyrmathmaterialsoptical._native_pyo3"  # type: ignore[attr-defined]
     if os.environ.get(WHEEL):
         package = Path(api.__file__).resolve().parent
@@ -68,9 +66,7 @@ def test_installed_wheel_parity() -> None:
         got = inspect.signature(getattr(module, name))
         assert list(got.parameters) == list(want.parameters), name
     classes = [
-        n
-        for n in dir(_errors)
-        if n.endswith("Error") and isinstance(getattr(_errors, n), type)
+        n for n in dir(_errors) if n.endswith("Error") and isinstance(getattr(_errors, n), type)
     ]
     assert classes
     for name in classes:
@@ -88,21 +84,15 @@ def test_maturin_build_configuration() -> None:
     assert tool["python-source"] == "."
     package = ROOT / "python" / tool["python-source"] / "pyrmathmaterialsoptical"
     assert (package / "_native.py").is_file()
-    assert {"path": "pyrmathmaterialsoptical/_lib/*", "format": "wheel"} in tool[
-        "include"
-    ]
+    assert {"path": "pyrmathmaterialsoptical/_lib/*", "format": "wheel"} in tool["include"]
 
 
 def test_wheels_workflow_publishes_by_trusted_publishing() -> None:
     """Given wheels.yml, when read, then the platforms are built and publish uses OIDC only."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     assert "cibuildwheel" not in text
-    oses = set(re.findall(r"\bos: (\S+?),? ", text)) | set(
-        re.findall(r"\bos: (\S+)\n", text)
-    )
-    assert {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15"} <= oses, (
-        oses
-    )
+    oses = set(re.findall(r"\bos: (\S+?),? ", text)) | set(re.findall(r"\bos: (\S+)\n", text))
+    assert {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15"} <= oses, oses
     assert any(o.startswith("windows-") for o in oses), oses
     lowered = text.lower()
     for word in ("secrets.", "twine", "maturin upload", "command: upload", "password:"):

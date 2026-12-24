@@ -76,9 +76,7 @@ def test_python_blocks_run() -> None:
     """Given the install guide and the notes, when each python block runs, then it succeeds."""
     ran = 0
     for path in RUN:
-        for block in re.findall(
-            r"^```python\n(.*?)^```", text(path), re.MULTILINE | re.DOTALL
-        ):
+        for block in re.findall(r"^```python\n(.*?)^```", text(path), re.MULTILINE | re.DOTALL):
             if block.startswith("# not run"):
                 continue
             child = subprocess.run(

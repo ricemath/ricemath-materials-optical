@@ -57,9 +57,7 @@ def native() -> ModuleType:
     """Return the built module; RICEMATH_MATERIALS_OPTICAL_PYO3 names its folder."""
     folder = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
     if not folder:
-        pytest.skip(
-            "RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)"
-        )
+        pytest.skip("RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)")
     package = importlib.import_module("pyrmathmaterialsoptical")
     if folder not in package.__path__:
         package.__path__.append(folder)
@@ -123,9 +121,7 @@ def test_buffer_protocol_input(native: ModuleType) -> None:
         c = array.array(code, COEFFICIENTS)
         flat = array.array(code, [v for row in TERMS for v in row])
         calls = [("herzberger", (0.5, c)), ("exotic_derivatives", (0.5, memoryview(c)))]
-        calls += [
-            ("evaluate", (2, memoryview(array.array(code, [0.0, 1.03, 0.006])), 0.5))
-        ]
+        calls += [("evaluate", (2, memoryview(array.array(code, [0.0, 1.03, 0.006])), 0.5))]
         for name, args in calls:
             theirs = getattr(_functions, name + suffix)(*args)
             assert key(theirs) == key(getattr(native, name + suffix)(*args))
@@ -150,20 +146,14 @@ def test_errors_match_per_function(native: ModuleType) -> None:
 def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario 'import fallback': pyo3 serves only when it has every ctypes function."""
     folder = os.environ["RICEMATH_MATERIALS_OPTICAL_PYO3"]
-    complete = all(
-        hasattr(native, n + s) for n, _p, _c in PROTOTYPES for s in ("", "_f32")
-    )
-    expected = (
-        ("pyo3", native.__name__) if complete else ("ctypes", _functions.__name__)
-    )
+    complete = all(hasattr(native, n + s) for n, _p, _c in PROTOTYPES for s in ("", "_f32"))
+    expected = ("pyo3", native.__name__) if complete else ("ctypes", _functions.__name__)
     for value, backend, module in (
         (folder, *expected),
         (None, "ctypes", _functions.__name__),
     ):
         with monkeypatch.context() as patch:
-            for name in [
-                n for n in sys.modules if n.startswith("pyrmathmaterialsoptical")
-            ]:
+            for name in [n for n in sys.modules if n.startswith("pyrmathmaterialsoptical")]:
                 patch.delitem(sys.modules, name)
             if value is None:
                 patch.delenv("RICEMATH_MATERIALS_OPTICAL_PYO3")
@@ -177,25 +167,15 @@ def test_no_unsafe_and_no_numpy() -> None:
     """Scenario 'no unsafe and no numpy'."""
     for source in (ROOT / "python/pyo3/src").glob("*.rs"):
         assert "unsafe" not in source.read_text(encoding="utf-8"), source
-    manifest = tomllib.loads(
-        (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
-    )
+    manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
     assert "numpy" not in manifest["dependencies"]
 
 
 def test_stubs_match_the_module(native: ModuleType) -> None:
     """Scenario 'stubs match the module'."""
-    text = (ROOT / "python/pyrmathmaterialsoptical/__init__.pyi").read_text(
-        encoding="utf-8"
-    )
+    text = (ROOT / "python/pyrmathmaterialsoptical/__init__.pyi").read_text(encoding="utf-8")
     tree = ast.parse(text).body
-    stubs = {
-        n.name: [a.arg for a in n.args.args]
-        for n in tree
-        if isinstance(n, ast.FunctionDef)
-    }
+    stubs = {n.name: [a.arg for a in n.args.args] for n in tree if isinstance(n, ast.FunctionDef)}
     for name in FORMS:
-        assert stubs[name] == list(
-            inspect.signature(getattr(native, name)).parameters
-        ), name
+        assert stubs[name] == list(inspect.signature(getattr(native, name)).parameters), name
     assert "BACKEND" in text

@@ -95,9 +95,7 @@ def results_path() -> Path:
     """Return the results file; fail (never skip) when the variable is unset."""
     value = os.environ.get(VARIABLE)
     if not value:
-        pytest.fail(
-            f"{VARIABLE} is not set: it must name the fixture_results.tsv of the Rust core"
-        )
+        pytest.fail(f"{VARIABLE} is not set: it must name the fixture_results.tsv of the Rust core")
     return Path(value)
 
 
@@ -129,9 +127,7 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
         head, width = shape
         return (*raw[:head], [raw[i : i + width] for i in range(head, len(raw), width)])
     skip = int(shape == "table")
-    text = (
-        bytes(int(v) for v in raw[skip:]).decode() if shape in ("text", "table") else ""
-    )
+    text = bytes(int(v) for v in raw[skip:]).decode() if shape in ("text", "table") else ""
     shapes = {
         "text": lambda: (text,),
         "table": lambda: (text, [()] * int(raw[0])),
@@ -174,11 +170,7 @@ def _formula(result: object) -> list[float]:
 
 def _rows(count: object, rows: object) -> list[float]:
     """Return a tabulated count and its filled rows as floats."""
-    if (
-        isinstance(count, bool)
-        or not isinstance(count, int)
-        or not isinstance(rows, list)
-    ):
+    if isinstance(count, bool) or not isinstance(count, int) or not isinstance(rows, list):
         raise TypeError
     values = [float(count)]
     for row in rows[:count]:
@@ -263,10 +255,7 @@ def test_fixture_rows_replay() -> None:
     same(bool(rows), second=True)
     differences = [d for d in map(compare, rows) if d]
     if differences:
-        pytest.fail(
-            f"{len(differences)} differences; first: "
-            + "; ".join(differences[:REPORTED])
-        )
+        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
 
 
 def pyo3_module() -> ModuleType:
@@ -291,13 +280,8 @@ def test_fixture_rows_replay_pyo3() -> None:
     same({r[1] for r in present}, {"f64", "f32"})
     differences = [d for d in (compare(r, native) for r in present) if d]
     if differences:
-        pytest.fail(
-            f"{len(differences)} differences; first: "
-            + "; ".join(differences[:REPORTED])
-        )
-    missing = sorted(
-        {NAMES[int(r[2])] for r in rows} - {NAMES[int(r[2])] for r in present}
-    )
+        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
+    missing = sorted({NAMES[int(r[2])] for r in rows} - {NAMES[int(r[2])] for r in present})
     same(missing, sorted(PYO3_PENDING))
 
 
