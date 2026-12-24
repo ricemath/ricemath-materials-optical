@@ -1405,6 +1405,73 @@ Regenerate it with `python3 -I tools/gen_capi.py`; check it without writing with
 
 The library has no formulas of its own. It is a thin C boundary around the Rust crate. The gate checks the exported symbols against the header, compiles the header as C99 and as C++11, runs the example with the static and the shared library, and runs a test that compares each page example with its printed result.
 
+## Numbers with an uncertainty
+
+The functions above take plain numbers. When an input has a known standard deviation (its
+uncertainty), include `ricemath_materials_optical_uncertain.h` and call the `_u` form. It has the
+same name as the plain function with `_u` added (`_f32_u` for `float`), the same parameter order,
+and every real input is a pair `RmMeasured` (`value`, `std_dev`). The result is `RmMeasuredOut`
+(`value`, `std_dev`, `note`), or a struct of such fields for a complex or derivative result. The
+error detail stays last. The plain header and the plain functions do not change.
+
+Side by side, with an absorption coefficient of `k = 0.1` at `lambda = 0.8 um`:
+
+| Plain | With an uncertainty |
+|---|---|
+| `rm_materialsoptical_absorption_coefficient(0.1, 0.8, &alpha, &detail)` | `rm_materials_optical_absorption_coefficient_u(k, lambda, &alpha, &detail)` |
+| `double alpha;` | `RmMeasuredOut alpha;` with `k = {0.1, 0.001}` and `lambda = {0.8, 0.002}` |
+| `float` form `..._f32` | `float` form `..._f32_u`, with `RmMeasured_f32` and `RmMeasuredOut_f32` |
+
+```c
+#include <stdio.h>
+#include "ricemath_materials_optical_uncertain.h"
+
+int main(void)
+{
+    RmMeasured k = {0.1, 0.001};
+    RmMeasured lambda = {0.8, 0.002};
+    RmMeasuredOut alpha;
+    RmMaterialsopticalErrorDetail detail;
+    if (rm_materials_optical_absorption_coefficient_u(k, lambda, &alpha, &detail) != 0) {
+        printf("error: %s\n", detail.reason);
+        return 1;
+    }
+    printf("alpha=%.6g +/- %.3g\n", alpha.value, alpha.std_dev);
+    if (alpha.note != RM_MATERIALS_OPTICAL_NOTE_NONE) {
+        printf("note: %s\n", rm_materials_optical_note_text(alpha.note));
+    }
+    return 0;
+}
+```
+
+### Read the note first
+
+A caller must read `note` of every output before it uses `std_dev`. `note` is 0 when there is no
+warning. Otherwise it is `kind + 256 * (zero-based input position + 1)`: kind 1 (`near_limit`)
+means the two-standard-deviation interval of that input crosses a limit or seam, so the
+`std_dev` is only a rough guide; kind 2 (`unavailable`) means this one output has no finite single
+linear uncertainty, and its `value` and `std_dev` are NaN while the other outputs stay valid.
+`rm_materials_optical_note_text(note)` returns static text; do not free it. If the only output
+is unavailable, the call returns an error and the output memory is not changed. A failed call
+never changes its output.
+
+### Units and temperature differences
+
+`std_dev` has the unit of its input: micrometres for a wavelength, electronvolts for an energy,
+and so on, as in the plain function. It is a standard deviation, not a range, and it must be finite
+and not negative; `0` means an exact input. A bad `std_dev` returns an `invalid_input` status and the
+detail field is `std_dev`. A temperature difference is the same kind of number: give the
+uncertainty of a difference in the unit of the temperature (a difference of kelvin is a difference
+of degrees Celsius), not the temperature itself. Nominal values that the plain function rejects
+return the same status and message as the plain function.
+
+### Lower-level form
+
+For correlated inputs or the gradient, call the `_propagate` form described in
+[Uncertainty propagation](#uncertainty-propagation). It takes `value[]`, `std_dev[]` and an optional
+correlation matrix and gives `out_value[]`, `out_std_dev[]`, `out_note[]` and optional `out_grad[]`.
+It is the lower-level form of the `_u` calls and is in double precision only.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
