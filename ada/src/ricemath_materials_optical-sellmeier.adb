@@ -39,7 +39,8 @@ is
        elsif S > 0.0
        then Check.Success (Math.Sqrt (S))
        else Check.Fail (Not_Positive));
-   function Sellmeier (Lambda, A : Real; Terms : Term_Array) return Real_Result
+   function Sellmeier
+     (Lambda, A : Real; Terms : Term_Array) return Real_Result
    is
       Ok    : constant Real_Result := Check_Inputs (Lambda, A, Terms, False);
       S     : Real := One + A;

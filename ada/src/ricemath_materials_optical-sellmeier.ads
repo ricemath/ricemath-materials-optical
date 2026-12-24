@@ -11,7 +11,8 @@ is
    --  a finite; each term [b, c] with b finite; an error of a term names
    --  "terms"). No_Value: a term at its pole, or n^2 not finite or not
    --  greater than 0.
-   function Sellmeier (Lambda, A : Real; Terms : Term_Array) return Real_Result;
+   function Sellmeier
+     (Lambda, A : Real; Terms : Term_Array) return Real_Result;
    --  Formula 1: n^2 = 1 + a + sum b lambda^2 / (lambda^2 - c^2); c not
    --  negative, in the unit of lambda (um for refractiveindex.info).
    function Sellmeier2

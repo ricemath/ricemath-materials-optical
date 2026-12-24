@@ -8,6 +8,10 @@ is
    package Math renames Check.Math;
    function Bad (R : Real_Result) return Complex_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
+   function "+" (A, B : Complex) return Complex
+   is (A.Re + B.Re, A.Im + B.Im);
+   function "-" (A, B : Complex) return Complex
+   is (A.Re - B.Re, A.Im - B.Im);
    --  Smith's algorithm: divide by the larger part of Q first.
    function Divide (P, Q : Complex) return Complex;
    function Divide (P, Q : Complex) return Complex is
@@ -29,20 +33,25 @@ is
       Gamma0      : Real;
       Oscillators : Oscillator_Array) return Complex_Result
    is
-      Checks : constant array (1 .. 4) of Real_Result :=
-        [Check.Validate ("omega", Omega, Check.P),
-         Check.Validate ("omega_p", Omega_P, Check.N),
-         Check.Validate ("f0", F0, Check.N),
-         Check.Validate ("gamma0", Gamma0, Check.N)];
+      R1     : constant Real_Result := Check.Validate ("omega", Omega, Check.P);
+      R2     : constant Real_Result :=
+        Check.Validate ("omega_p", Omega_P, Check.N);
+      R3     : constant Real_Result := Check.Validate ("f0", F0, Check.N);
+      R4     : constant Real_Result :=
+        Check.Validate ("gamma0", Gamma0, Check.N);
       Eps    : Complex;
       P2     : constant Real := Omega_P * Omega_P;
       Q      : Complex;
    begin
-      for R of Checks loop
-         if not R.Is_Ok then
-            return Bad (R);
-         end if;
-      end loop;
+      if not R1.Is_Ok then
+         return Bad (R1);
+      elsif not R2.Is_Ok then
+         return Bad (R2);
+      elsif not R3.Is_Ok then
+         return Bad (R3);
+      elsif not R4.Is_Ok then
+         return Bad (R4);
+      end if;
       if not (for all O of Oscillators =>
                 Math.Is_Finite (O (1))
                 and then Math.Is_Finite (O (2))
@@ -108,19 +117,27 @@ is
    function Tauc_Lorentz
      (Energy, Eps_Inf, A, E0, C, Eg : Real) return Complex_Result
    is
-      Checks : constant array (1 .. 6) of Real_Result :=
-        [Check.Validate ("energy", Energy, Check.P),
-         Check.Validate ("eps_inf", Eps_Inf, Check.F),
-         Check.Validate ("a", A, Check.N),
-         Check.Validate ("e0", E0, Check.P),
-         Check.Validate ("c", C, Check.P),
-         Check.Validate ("eg", Eg, Check.N)];
+      R1 : constant Real_Result := Check.Validate ("energy", Energy, Check.P);
+      R2 : constant Real_Result :=
+        Check.Validate ("eps_inf", Eps_Inf, Check.F);
+      R3 : constant Real_Result := Check.Validate ("a", A, Check.N);
+      R4 : constant Real_Result := Check.Validate ("e0", E0, Check.P);
+      R5 : constant Real_Result := Check.Validate ("c", C, Check.P);
+      R6 : constant Real_Result := Check.Validate ("eg", Eg, Check.N);
    begin
-      for R of Checks loop
-         if not R.Is_Ok then
-            return Bad (R);
-         end if;
-      end loop;
+      if not R1.Is_Ok then
+         return Bad (R1);
+      elsif not R2.Is_Ok then
+         return Bad (R2);
+      elsif not R3.Is_Ok then
+         return Bad (R3);
+      elsif not R4.Is_Ok then
+         return Bad (R4);
+      elsif not R5.Is_Ok then
+         return Bad (R5);
+      elsif not R6.Is_Ok then
+         return Bad (R6);
+      end if;
       if C * Half >= E0 then
          return
            Bad
