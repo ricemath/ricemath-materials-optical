@@ -9,6 +9,7 @@ package never mixes the result and error classes of two layers.
 import os
 from functools import wraps
 from importlib import import_module
+from typing import Any
 
 from . import _errors, _functions, _native, _uncertain
 
@@ -36,11 +37,11 @@ for _name in _EXPORTS:
 globals()["__all__"] = _EXPORTS
 
 
-def _with_uncertainty(plain: object, fallback: object) -> object:
+def _with_uncertainty(plain: Any, fallback: Any) -> Any:
     """Wrap a pyo3 function: only after it rejects an argument, hand measured values to ctypes."""
 
     @wraps(plain)
-    def call(*args: object, **kwargs: object) -> object:
+    def call(*args: Any, **kwargs: Any) -> Any:
         try:
             return plain(*args, **kwargs)
         except TypeError:

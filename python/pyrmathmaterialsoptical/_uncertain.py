@@ -10,6 +10,7 @@ A caller type may add a method ``covariance(other)`` to pass correlations to C.
 import ctypes as ct
 import math
 import warnings
+from typing import Any
 from dataclasses import field, make_dataclass
 
 from ._errors import MaterialsOpticalError, check
@@ -63,12 +64,12 @@ _OUTPUTS = {
 _ready: set[str] = set()
 
 
-def is_measured(value: object) -> bool:
+def is_measured(value: Any) -> bool:
     """Return True when value exposes nominal and std_dev."""
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def contains_measured(value: object, depth: int = 4) -> bool:
+def contains_measured(value: Any, depth: int = 4) -> bool:
     """Return True when value, or an item of a nested sequence, is measured."""
     if is_measured(value):
         return True
@@ -86,7 +87,7 @@ def _labels(name: str, parameters: str) -> list[str]:
     return names[1:] if name == "refractive_index" else names
 
 
-def _function(name: str) -> object:
+def _function(name: str) -> Any:
     function = getattr(LIB, "rm_materials_optical_" + name + "_propagate")
     if name not in _ready:
         dp, ip = ct.POINTER(ct.c_double), ct.POINTER(ct.c_int32)
@@ -99,7 +100,7 @@ def _function(name: str) -> object:
     return function
 
 
-def _read(label: str, value: object) -> tuple[float, float, bool]:
+def _read(label: str, value: Any) -> tuple[float, float, bool]:
     """Return nominal, standard deviation and the measured flag of one input."""
     if is_measured(value):
         try:
@@ -112,7 +113,7 @@ def _read(label: str, value: object) -> tuple[float, float, bool]:
         raise TypeError(f"input {label}: expected a number or a measured value") from error
 
 
-def _correlations(items: list, sds: list[float], flags: list[bool]) -> object:
+def _correlations(items: list, sds: list[float], flags: list[bool]) -> Any:
     """Return a row-major correlation array when correlated inputs expose covariance, else None."""
     count = len(items)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
@@ -131,7 +132,7 @@ def _correlations(items: list, sds: list[float], flags: list[bool]) -> object:
     return (ct.c_double * (count * count))(*(v for row in matrix for v in row)) if found else None
 
 
-def propagate(name: str, parameters: str, bound: dict, material: object) -> object:
+def propagate(name: str, parameters: str, bound: dict, material: Any) -> Any:
     """Call the C propagation of ``name`` and build the result with the caller's arithmetic."""
     labels = _labels(name, parameters)
     values = list(bound.values())
@@ -161,7 +162,7 @@ def propagate(name: str, parameters: str, bound: dict, material: object) -> obje
     return _build(name, outputs, labels, values, reads, out, grad)
 
 
-def _build(name: str, outputs: tuple, labels: list, values: list, reads: list, out: list, grad: object) -> object:
+def _build(name: str, outputs: tuple, labels: list, values: list, reads: list, out: list, grad: Any) -> Any:
     count, results, unavailable = len(reads), [], {}
     text = LIB.rm_materials_optical_note_text
     text.restype = ct.c_char_p

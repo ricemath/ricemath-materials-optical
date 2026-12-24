@@ -9,8 +9,10 @@ F: TypeAlias = float
 class _Measured(Protocol):
     """A caller-owned uncertain number: nominal and std_dev, with its own arithmetic."""
 
-    nominal: float
-    std_dev: float
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
 
 Measured: TypeAlias = float | _Measured
 MeasuredComplex: TypeAlias = Any
