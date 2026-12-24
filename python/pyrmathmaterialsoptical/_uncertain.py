@@ -62,7 +62,7 @@ def is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def contains_measured(value: object, depth: int = 2) -> bool:
+def contains_measured(value: object, depth: int = 4) -> bool:
     """Return True when value, or an item of a nested sequence, is measured."""
     if is_measured(value):
         return True
