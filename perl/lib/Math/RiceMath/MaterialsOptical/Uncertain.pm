@@ -134,11 +134,12 @@ sub call {
     my $code   = _function( $name, defined $material )
         ->call( ( defined $material ? $material : () ), @args, $detail );
     throw_detail( $code, $detail ) if $code;
-    return _collect( $name, $spec, @{$keep}[ -4 .. -1 ] );
+    return _collect( $name, $spec, [ @{$keep}[ -4 .. -1 ] ] );
 }
 
 sub _collect {
-    my ( $name, $spec, $val, $sd, $note, $grad ) = @_;
+    my ( $name, $spec, $raw ) = @_;
+    my ( $val, $sd, $note, $grad ) = @{$raw};
     my @val   = unpack 'd*', $val;
     my @sd    = unpack 'd*', $sd;
     my @note  = unpack 'l*', $note;

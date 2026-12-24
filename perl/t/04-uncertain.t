@@ -11,11 +11,13 @@ use Math::RiceMath::MaterialsOptical qw(conrady drude material refractive_index)
 my $root      = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2 );
 my $reference = File::Spec->catfile( $root, 'tests', 'data', 'uncertain_reference.tsv' );
 plan skip_all => 'repository checkout required' if !-e $reference;
+my %PARTS = map { $_ => 1 } qw(conrady_derivatives permittivity_from_nk drude tauc_lorentz);
 my @OUT = ( [], ['value'], [ 're', 'im' ], [ 'n', 'dn', 'd2n' ] );
 
 sub _rows {
     open my $fh, '<', $reference or croak "$reference: $!";
-    my @rows = map { chomp; [ split /\t/smx ] } grep { !/\A(?:[#]|function\t)/smx } <$fh>;
+    my @lines = grep { !/\A(?:[#]|function\t)/smx } <$fh>;
+    my @rows  = map { [ split /\t/smx, s/\n\z//smxr ] } @lines;
     close $fh or croak "$reference: $!";
     return @rows;
 }
@@ -36,7 +38,7 @@ for my $row ( _rows() ) {
     my $call = Math::RiceMath::MaterialsOptical->can($function);
     my $got  = $function eq 'refractive_index' ? $call->( material($index), @in ) : $call->(@in);
     my $name = ( $function =~ /conrady_derivatives/smx ? [ 'n', 'dn', 'd2n' ] : [ 're', 'im' ] )->[$part];
-    $got = $got->{$name} if $function =~ /\A(?:conrady_derivatives|permittivity_from_nk|drude|tauc_lorentz)\z/smx;
+    $got = $got->{$name} if $PARTS{$function};
     ok( _close( $got->{value}, $value + 0, $tol ), "$function value" );
     ok( _close( $got->{std_dev}, $sd + 0, $tol ), "$function std_dev" );
     my @grad = split /,/smx, $gradient;
@@ -73,3 +75,4 @@ ok( defined $eps->{re}{std_dev}, 're std_dev' );
 my $n = refractive_index( material(0), { value => 1, std_dev => 0.001 } );
 ok( defined $n->{value}, 'refractive_index with a material record' );
 done_testing;
+1;
