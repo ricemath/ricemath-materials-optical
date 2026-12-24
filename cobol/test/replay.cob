@@ -71,8 +71,8 @@ copy "ricemathrec.cpy".
 01 rx redefines bx comp-2.
 01 bq binary-double unsigned.
 01 ry redefines bq comp-2.
-01 half comp-2.
-01 resid comp-2.
+01 dlo pic s9(8)v9(30).
+01 dhi pic s9(8)v9(30).
 01 diff comp-2.
 01 tol comp-2.
 01 rel comp-2.
@@ -141,9 +141,9 @@ decimal-to-double.
         compute dec-abs = function abs(function numval-f(tok))
         move bx to bq
         add 1 to bq
-        compute half = (ry - rx) / 2
-        compute resid = dec-abs - rx
-        if resid > half
+        compute dlo = dec-abs - rx
+        compute dhi = ry - dec-abs
+        if dhi < dlo
             move ry to rx
         end-if
     end-if
