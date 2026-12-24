@@ -21,6 +21,11 @@ source-dir = "test"
 main = "replay.f90"
 
 [[test]]
+name = "uncertain"
+source-dir = "test"
+main = "uncertain.f90"
+
+[[test]]
 name = "rejects"
 source-dir = "test"
 main = "rejects.f90"
