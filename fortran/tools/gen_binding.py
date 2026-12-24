@@ -286,7 +286,7 @@ def measured_functions() -> list[dict]:
     text = UNCERTAIN.read_text(encoding="utf-8")
     found = []
     for name, params in re.findall(rf"^int32_t {CPREFIX}(\w+)_u\((.*)\);$", text, re.MULTILINE):
-        if name not in plain:
+        if name not in plain or name.endswith("_f32"):
             continue
         parts = [p.strip() for p in params.split(",")]
         args = [p.split()[-1] for p in parts if p.startswith("RmMeasured ")]
