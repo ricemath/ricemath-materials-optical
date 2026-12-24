@@ -341,7 +341,7 @@ limit-warning.
     move "note text" to tok
     if RM-U-NOTE-TEXT(1:10) not = "near_limit" perform fail-check end-if
     move "note names the input" to tok
-    if RM-U-NOTE-TEXT(function length(function trim(RM-U-NOTE-TEXT)) - 9:10) not = "(input 1)"
+    if RM-U-NOTE-TEXT(function length(function trim(RM-U-NOTE-TEXT)) - 8:9) not = "(input 1)"
         perform fail-check
     end-if
     move "full result" to tok
