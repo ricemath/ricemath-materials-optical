@@ -40,7 +40,7 @@ copy "ricemathunc.cpy".
 01 sds comp-2 occurs 8.
 01 grad comp-2 occurs 8.
 01 na binary-long.
-01 comp binary-long.
+01 cmp binary-long.
 01 tol comp-2.
 01 want comp-2.
 01 sigma comp-2.
@@ -50,6 +50,8 @@ copy "ricemathunc.cpy".
 01 got-bits binary-double unsigned.
 01 got-d redefines got-bits comp-2.
 01 pst binary-long.
+01 pk comp-2.
+01 plam comp-2.
 01 pout comp-2.
 01 pout-bits redefines pout binary-double unsigned.
 01 bad-bits binary-double unsigned.
@@ -124,7 +126,7 @@ reference-row.
     perform varying i from 1 by 1 until i > na
         move w(i) to RM-U-STD-DEV(i)
     end-perform
-    compute comp = function numval(f-comp)
+    compute cmp = function numval(f-comp)
     move f-grad to txt
     perform parse-list
     perform varying i from 1 by 1 until i > na
@@ -149,8 +151,7 @@ reference-row.
         compute base-len = tlen - 2
     end-if
     move spaces to RM-U-SYM
-    string "RM-" f-fn(1:base-len) delimited by size into RM-U-SYM
-    perform name-to-entry
+    perform entry-name
     if f-fn(1:base-len) = "refractive_index"
         compute midx = function numval(f-mat)
         call "rm_materialsoptical_material" using by value midx by reference RM-OPTIONAL-MATERIAL
@@ -160,21 +161,22 @@ reference-row.
     add 1 to seen
     move f-fn to tok
     if RM-U-STATUS not = 0
+        display "status " RM-U-STATUS " " function trim(RM-DETAIL-FIELD) " " function trim(RM-DETAIL-REASON)
         perform fail-check
         exit paragraph
     end-if
     move f-val to tok
     compute want = function numval-f(f-val)
-    move RM-U-OUT-VALUE(comp + 1) to d1
+    move RM-U-OUT-VALUE(cmp + 1) to d1
     move "value " to tok(1:6)
     perform close-check
     compute want = function numval-f(f-sigma)
-    move RM-U-OUT-STD-DEV(comp + 1) to d1
+    move RM-U-OUT-STD-DEV(cmp + 1) to d1
     move "std_dev" to tok(1:7)
     perform close-check
     perform varying i from 1 by 1 until i > na
         move grad(i) to want
-        move RM-U-OUT-GRAD(comp * na + i) to d1
+        move RM-U-OUT-GRAD(cmp * na + i) to d1
         move "gradient" to tok(1:8)
         perform close-check
     end-perform.
@@ -187,15 +189,181 @@ close-check.
         add 1 to fails
     end-if.
 
-*> RM-U-SYM holds "RM-<name>"; turn it into the value of the -U constant.
-name-to-entry.
-    inspect RM-U-SYM converting "abcdefghijklmnopqrstuvwxyz_" to "ABCDEFGHIJKLMNOPQRSTUVWXYZ-"
-    move function trim(RM-U-SYM) to tok
-    move spaces to RM-U-SYM
-    string function trim(tok) "-U" delimited by size into RM-U-SYM
-    perform entry-name.
-
-*> The constants are not data items: map the label to the symbol with the same evaluate
-*> the library uses (a label that is not a -U entry leaves the symbol unchanged and fails).
+*> Table name to the -U entry constant of ricemathunc.cpy.
 entry-name.
-    evaluate function trim(RM-U-SYM)
+    evaluate f-fn(1:base-len)
+    when "absorption_coefficient" move RM-ABSORPTION-COEFFICIENT-U to RM-U-SYM
+    when "extinction_coefficient" move RM-EXTINCTION-COEFFICIENT-U to RM-U-SYM
+    when "photon_energy_ev" move RM-PHOTON-ENERGY-EV-U to RM-U-SYM
+    when "wavelength_um" move RM-WAVELENGTH-UM-U to RM-U-SYM
+    when "wavenumber_per_cm" move RM-WAVENUMBER-PER-CM-U to RM-U-SYM
+    when "wavelength_from_wavenumber_um" move RM-WAVELENGTH-FROM-WAVENUMBER-UM-U to RM-U-SYM
+    when "frequency_thz" move RM-FREQUENCY-THZ-U to RM-U-SYM
+    when "wavelength_from_frequency_um" move RM-WAVELENGTH-FROM-FREQUENCY-UM-U to RM-U-SYM
+    when "permittivity_from_nk" move RM-PERMITTIVITY-FROM-NK-U to RM-U-SYM
+    when "nk_from_permittivity" move RM-NK-FROM-PERMITTIVITY-U to RM-U-SYM
+    when "drude" move RM-DRUDE-U to RM-U-SYM
+    when "tauc_lorentz" move RM-TAUC-LORENTZ-U to RM-U-SYM
+    when "conrady" move RM-CONRADY-U to RM-U-SYM
+    when "conrady_derivatives" move RM-CONRADY-DERIVATIVES-U to RM-U-SYM
+    when "group_index" move RM-GROUP-INDEX-U to RM-U-SYM
+    when "group_velocity_dispersion" move RM-GROUP-VELOCITY-DISPERSION-U to RM-U-SYM
+    when "dispersion_parameter" move RM-DISPERSION-PARAMETER-U to RM-U-SYM
+    when "abbe_number" move RM-ABBE-NUMBER-U to RM-U-SYM
+    when "refractive_index" move RM-REFRACTIVE-INDEX-U to RM-U-SYM
+    end-evaluate.
+
+set-photon.
+    move RM-PHOTON-ENERGY-EV-U to RM-U-SYM
+    move "N" to RM-U-USE-CORR.
+
+set-absorption.
+    move RM-ABSORPTION-COEFFICIENT-U to RM-U-SYM
+    move 0.01 to RM-U-VALUE(1)
+    move 0.001 to RM-U-STD-DEV(1)
+    move 0.8 to RM-U-VALUE(2)
+    move 0.02 to RM-U-STD-DEV(2).
+
+covariance-and-exact.
+    perform set-absorption
+    move 1.0 to RM-U-CORR(1)
+    move 0.5 to RM-U-CORR(2)
+    move 0.5 to RM-U-CORR(3)
+    move 1.0 to RM-U-CORR(4)
+    move "Y" to RM-U-USE-CORR
+    perform RM-CALL-U
+    move "correlated call" to tok
+    if RM-U-STATUS not = 0 perform fail-check end-if
+    compute var = RM-U-OUT-GRAD(1) ** 2 * RM-U-STD-DEV(1) ** 2
+        + RM-U-OUT-GRAD(2) ** 2 * RM-U-STD-DEV(2) ** 2
+        + 2 * 0.5 * RM-U-OUT-GRAD(1) * RM-U-OUT-GRAD(2) * RM-U-STD-DEV(1) * RM-U-STD-DEV(2)
+    move 0.000000000001 to tol
+    move var to want
+    compute d1 = RM-U-OUT-STD-DEV(1) ** 2
+    move "full covariance sum" to f-fn
+    move "std_dev" to tok
+    perform close-check
+*> The omitted correlation is the identity.
+    move "N" to RM-U-USE-CORR
+    perform RM-CALL-U
+    move RM-U-OUT-STD-DEV(1) to d1
+    move 1.0 to RM-U-CORR(2)
+    move 0.0 to RM-U-CORR(2)
+    move 0.0 to RM-U-CORR(3)
+    move "Y" to RM-U-USE-CORR
+    perform RM-CALL-U
+    move "identity correlation" to tok
+    if RM-U-OUT-STD-DEV(1) not = d1 perform fail-check end-if
+*> One exact input adds no variance.
+    move 0.0 to RM-U-STD-DEV(1)
+    move "N" to RM-U-USE-CORR
+    perform RM-CALL-U
+    compute want = function abs(RM-U-OUT-GRAD(2)) * RM-U-STD-DEV(2)
+    move RM-U-OUT-STD-DEV(1) to d1
+    move "exact input" to f-fn
+    move "std_dev" to tok
+    perform close-check
+*> Wholly exact inputs.
+    move 0.0 to RM-U-STD-DEV(2)
+    perform RM-CALL-U
+    move "wholly exact" to tok
+    if RM-U-STATUS not = 0 or RM-U-OUT-STD-DEV(1) not = 0 or RM-U-OUT-NOTE(1) not = 0
+        perform fail-check
+    end-if
+*> Plain call and measured nominal value have the same bits.
+    move 0.01 to pk
+    move 0.8 to plam
+    call "rm_materialsoptical_absorption_coefficient" using by value pk plam
+        by reference pout by value nullp returning pst
+    move "plain bits" to tok
+    move RM-U-OUT-VALUE(1) to got-d
+    if pst not = 0 or got-bits not = pout-bits perform fail-check end-if.
+
+invalid-inputs.
+    perform set-photon
+    move 1.0 to RM-U-VALUE(1)
+    move 0.0 to RM-U-OUT-VALUE(1)
+    move 17.0 to RM-U-OUT-VALUE(1)
+    perform varying i from 1 by 1 until i > 3
+        evaluate i
+        when 1 move -1.0 to RM-U-STD-DEV(1)
+        when 2 move 9218868437227405312 to bad-bits
+               move bad-d to RM-U-STD-DEV(1)
+        when 3 move 9221120237041090560 to bad-bits
+               move bad-d to RM-U-STD-DEV(1)
+        end-evaluate
+        move spaces to RM-DETAIL-FIELD
+        perform RM-CALL-U
+        move "bad std_dev kind" to tok
+        compute kind = function mod(RM-U-STATUS, 256)
+        if kind not = RM-INVALID-INPUT perform fail-check end-if
+        move "bad std_dev names std_dev" to tok
+        if RM-DETAIL-FIELD(1:7) not = "std_dev" perform fail-check end-if
+    end-perform
+    move "output unchanged on failure" to tok
+    if RM-U-OUT-VALUE(1) not = 17.0 perform fail-check end-if
+    move -1.0 to RM-U-VALUE(1)
+    move 0.1 to RM-U-STD-DEV(1)
+    move spaces to RM-DETAIL-FIELD
+    perform RM-CALL-U
+    move "bad nominal names the input" to tok
+    if RM-U-STATUS = 0 or RM-DETAIL-FIELD(1:9) not = "lambda_um" perform fail-check end-if.
+
+limit-warning.
+    move 0 to midx
+    call "rm_materialsoptical_material" using by value midx by reference RM-OPTIONAL-MATERIAL
+        by value nullp returning RM-U-STATUS
+    move RM-REFRACTIVE-INDEX-U to RM-U-SYM
+    move "N" to RM-U-USE-CORR
+    compute RM-U-VALUE(1) = RM-MAT-RANGE-UM(1) + 0.001
+    move 0.01 to RM-U-STD-DEV(1)
+    perform RM-CALL-U
+    move RM-U-OUT-NOTE(1) to RM-U-NOTE-IN
+    perform RM-NOTE-TEXT
+    move "near_limit succeeds" to tok
+    if RM-U-STATUS not = 0 perform fail-check end-if
+    move "near_limit kind" to tok
+    if function mod(RM-U-OUT-NOTE(1), 256) not = RM-NOTE-NEAR-LIMIT perform fail-check end-if
+    move "note text" to tok
+    if RM-U-NOTE-TEXT(1:10) not = "near_limit" perform fail-check end-if
+    move "note names the input" to tok
+    if RM-U-NOTE-TEXT(function length(function trim(RM-U-NOTE-TEXT)) - 9:10) not = "(input 1)"
+        perform fail-check
+    end-if
+    move "full result" to tok
+    if RM-U-OUT-STD-DEV(1) <= 0 perform fail-check end-if.
+
+*> Tauc-Lorentz has a seam at energy = eg: a corner, so a near_limit note and a full result.
+corner-and-seam.
+    move RM-TAUC-LORENTZ-U to RM-U-SYM
+    move "N" to RM-U-USE-CORR
+    move 2.0 to RM-U-VALUE(1)
+    move 0.01 to RM-U-STD-DEV(1)
+    move 1.0 to RM-U-VALUE(2)
+    move 100.0 to RM-U-VALUE(3)
+    move 3.0 to RM-U-VALUE(4)
+    move 1.0 to RM-U-VALUE(5)
+    move 2.0 to RM-U-VALUE(6)
+    move 0.01 to RM-U-STD-DEV(6)
+    perform varying i from 2 by 1 until i > 5
+        move 0.0 to RM-U-STD-DEV(i)
+    end-perform
+    perform RM-CALL-U
+    move "seam call succeeds" to tok
+    if RM-U-STATUS not = 0 perform fail-check end-if
+    move "seam reports near_limit" to tok
+    if function mod(RM-U-OUT-NOTE(1), 256) not = RM-NOTE-NEAR-LIMIT perform fail-check end-if
+    move "seam keeps its gradient" to tok
+    if RM-U-OUT-STD-DEV(1) <= 0 perform fail-check end-if.
+
+*> The origin has no finite slope: every output is unavailable, so the call fails.
+unavailable-output.
+    move RM-NK-FROM-PERMITTIVITY-U to RM-U-SYM
+    move "N" to RM-U-USE-CORR
+    move 0.0 to RM-U-VALUE(1) RM-U-VALUE(2)
+    move 0.01 to RM-U-STD-DEV(1) RM-U-STD-DEV(2)
+    perform RM-CALL-U
+    move "no output remains: the call fails" to tok
+    if RM-U-STATUS = 0 perform fail-check end-if.
+
+copy "ricemathuncp.cpy".
