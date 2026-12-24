@@ -43,6 +43,7 @@ package body Uncertain_Tests is
       Plain : out Long_Float;
       Found : out Boolean)
    is
+      procedure Take (R : Lib.Output_Result; P : Lib.Real_Result);
       procedure Take (R : Lib.Output_Result; P : Lib.Real_Result) is
       begin
          Assert (R.Is_Ok and then P.Is_Ok, Base & " fails");
@@ -131,9 +132,14 @@ package body Uncertain_Tests is
             if Found then
                Seen := Seen + 1;
                Assert (Got.Value = Plain, Fn & " nominal bits");
-               Assert (Close (Got.Value, To_Long_Float (Row (6))), Fn & " value");
-               Assert (Close (Got.Std_Dev, To_Long_Float (Row (8))), Fn & " sigma");
-               Assert (Close (Got.Gradient (1), To_Long_Float (G (1))), Fn & " g1");
+               Assert
+                 (Close (Got.Value, To_Long_Float (Row (6))), Fn & " value");
+               Assert
+                 (Close (Got.Std_Dev, To_Long_Float (Row (8))),
+                  Fn & " sigma");
+               Assert
+                 (Close (Got.Gradient (1), To_Long_Float (G (1))),
+                  Fn & " g1");
                if Two then
                   Assert
                     (Close (Got.Gradient (2), To_Long_Float (G (2))),
@@ -178,8 +184,9 @@ package body Uncertain_Tests is
    procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Zero : constant Long_Float := 0.0;
-      Inf  : constant Long_Float := 1.0 / Zero;
+      Huge : Long_Float := Long_Float'Last;
+      Zero : Long_Float := 0.0;
+      Inf  : constant Long_Float := Huge * 2.0;
       NaN  : constant Long_Float := Zero * Inf;
       procedure Named (R : Lib.Output_Result; Name : String);
       procedure Named (R : Lib.Output_Result; Name : String) is
@@ -204,7 +211,8 @@ package body Uncertain_Tests is
    procedure Limit (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      R : constant Lib.Output_Result := O.Photon_Energy_Ev (Measure (0.8, 0.5));
+      R : constant Lib.Output_Result :=
+        O.Photon_Energy_Ev (Measure (0.8, 0.5));
       Q : constant Lib.Output_Result :=
         O.Photon_Energy_Ev (Measure (0.8, 0.01));
    begin
