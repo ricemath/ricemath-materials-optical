@@ -2,7 +2,7 @@
 
 ## Status
 
-Every public Rust function has a pure Go port. It is not published.
+Every public Rust function has a pure Go port. It is published: install it with `go get ricemath.com/materials-optical@v0.1.2`, or build it from a checkout.
 Material data shares the Rust crate's [release checks](release-checklist-0.1.md).
 
 | Go row | Status |
