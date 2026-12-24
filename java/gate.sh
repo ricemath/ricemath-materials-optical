@@ -10,6 +10,9 @@ java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
   -cp target/java com.ricemath.materialsoptical.BindingTest
 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -cp target/java \
   com.ricemath.materialsoptical.LoaderTest
+java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
+  -Dricemath.materials-optical.lib="$PWD/target/release/libricemath_materials_optical_capi.so" \
+  -cp target/java com.ricemath.materialsoptical.UncertainTest
 javadoc -J-XX:-UsePerfData --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc \
   java/src/main/java/com/ricemath/materialsoptical/*.java
 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \

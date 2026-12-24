@@ -96,9 +96,9 @@ def cases() -> list[tuple[str, list[float]]]:
         ("dispersion_parameter", [0.8, 0.01]),
         ("abbe_number", [1.5, 1.6, 1.4]),
         ("permittivity_from_nk", [1.5, 0.1]),
-        ("nk_from_permittivity", [1.5, 0.1]),
-        ("nk_from_permittivity", [-1.5, 0.1]),
+        ("nk_from_permittivity", [-4.0, 0.5]),
         ("nk_from_permittivity", [0.0, 2.0]),
+        ("nk_from_permittivity", [2.0, 0.5]),
         ("absorption_coefficient", [0.1, 0.8]),
         ("extinction_coefficient", [0.1, 0.8]),
     ]

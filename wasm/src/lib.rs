@@ -7,6 +7,9 @@ use core::ffi::{CStr, c_char};
 use ricemath_materials_optical::{self as optical, Error, Float};
 use ricemath_materials_optical_capi as capi;
 
+mod uncertain;
+pub use uncertain::call_u;
+
 /// Status of a call with a wrong argument count, an unknown function number or a list that is too long.
 pub const RM_MATERIALSOPTICAL_WASM_BAD_CALL: i32 = 100;
 /// Largest number of values in the argument list.
@@ -492,11 +495,18 @@ fn detail_of(fault: &Fault) -> capi::RmMaterialsopticalErrorDetail {
 }
 
 fn invoke<T: Float>(function: u32) -> i32 {
+    invoke_with(function, call::<T>)
+}
+
+/// A call by number: the argument list, and the list that receives the results.
+type Runner = fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>;
+
+fn invoke_with(function: u32, run: Runner) -> i32 {
     STATE.with(|cell| {
         let mut guard = cell.borrow_mut();
         let state = &mut *guard;
         state.result.clear();
-        match call::<T>(function, &state.args, &mut state.result) {
+        match run(function, &state.args, &mut state.result) {
             Ok(()) => {
                 state.detail = capi::RmMaterialsopticalErrorDetail::default();
                 0
@@ -540,6 +550,19 @@ pub extern "C" fn rm_materialsoptical_wasm_call(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_materialsoptical_wasm_call_f32(function: u32) -> i32 {
     invoke::<f32>(function)
+}
+
+/// Measured call in `f64`: arguments are the nominal values, then the standard deviations.
+/// The result list holds `value, std_dev, note, gradient...` for each output.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_materialsoptical_wasm_call_u(function: u32) -> i32 {
+    invoke_with(function, call_u::<f64>)
+}
+
+/// Measured call with each float argument rounded to `f32`; the status is as in the `f64` call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_materialsoptical_wasm_call_f32_u(function: u32) -> i32 {
+    invoke_with(function, call_u::<f32>)
 }
 
 /// Address of the result list of the last call.

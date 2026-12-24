@@ -56,7 +56,12 @@ def test_replay(index: int, precision: str) -> None:
             continue
         result = getattr(api, name)(*args)
         if index == FORMULA:
-            numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
+            numbers = (
+                result.formula,
+                *result.range_um,
+                *result.coefficients,
+                result.count,
+            )
             result = (*numbers, *result.references.encode())
         elif index == TABLE:
             result = (result, *chain.from_iterable(args[1][:result]))
@@ -78,10 +83,14 @@ def test_interface() -> None:
     tree = ast.parse((ROOT / "python/pyrmathmaterialsoptical/__init__.pyi").read_text())
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     aliases = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)}
+    aliases |= {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
     actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
     same((actual, set(api.__all__) - functions.keys() - aliases), (expected, set()))
-    same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
+    same(
+        api.__version__,
+        (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0],
+    )
 
     child = subprocess.run(
         [sys.executable, "-c", "import pyrmathmaterialsoptical"],

@@ -165,6 +165,99 @@ function flatten(spec, args) {
   return values;
 }
 
+/** Functions with a measured call, with the number of leading exact arguments (a material index). */
+const MEASURED = new Map([
+  ['conrady', 0], ['conrady_derivatives', 0], ['group_index', 0], ['group_velocity_dispersion', 0],
+  ['dispersion_parameter', 0], ['abbe_number', 0], ['permittivity_from_nk', 0],
+  ['absorption_coefficient', 0], ['photon_energy_ev', 0], ['wavelength_um', 0],
+  ['extinction_coefficient', 0], ['wavenumber_per_cm', 0], ['wavelength_from_wavenumber_um', 0],
+  ['frequency_thz', 0], ['wavelength_from_frequency_um', 0], ['drude', 0], ['tauc_lorentz', 0],
+  ['refractive_index', 1],
+]);
+
+/**
+ * True for a value that may be a measured record or an Uncertain object.
+ * @param {any} v
+ * @returns {boolean}
+ */
+function isObject(v) {
+  return typeof v === 'object' && v !== null;
+}
+
+/**
+ * Split the arguments of a measured call into nominal values and standard deviations.
+ * Numbers are exact. A record is `{ value, stdDev }`; its inputs are independent.
+ * @param {readonly any[]} args
+ * @param {number} lead
+ * @returns {{values: number[], spreads: number[]}}
+ */
+function splitMeasured(args, lead) {
+  const values = [];
+  const spreads = [];
+  for (const [i, a] of args.entries()) {
+    if (i < lead || !isObject(a)) {
+      values.push(a);
+      spreads.push(0);
+    } else if (a.constructor?.name === 'Uncertain' || 'covariance' in a || 'correlation' in a) {
+      throw new MaterialsOpticalError(
+        STATUS.INVALID_INPUT, 'invalid_input', 'value',
+        'a RiceMath Uncertain object carries correlations that this call would lose; pass { value, stdDev } records (independent inputs) and use the gradient with your own covariance',
+      );
+    } else if (typeof a.value !== 'number' || typeof a.stdDev !== 'number') {
+      throw new MaterialsOpticalError(
+        STATUS.INVALID_INPUT, 'invalid_input', 'std_dev',
+        'a measured record is { value, stdDev } with numbers; std_dev is missing or not a number',
+      );
+    } else {
+      values.push(a.value);
+      spreads.push(a.stdDev);
+    }
+  }
+  return { values, spreads };
+}
+
+/**
+ * Read the result list of a measured call.
+ * @param {string} shape
+ * @param {readonly number[]} r
+ * @param {readonly string[]} inputs
+ * @returns {any}
+ */
+function readMeasured(shape, r, inputs) {
+  const fields = shape === 'n' ? ['value'] : SHAPES[/** @type {'complex'} */ (shape)];
+  const size = inputs.length + 3;
+  /** @type {string[]} */
+  const warnings = [];
+  /** @type {Record<string, string>} */
+  const unavailable = {};
+  /** @type {Record<string, any>} */
+  const outputs = {};
+  fields.forEach((field, k) => {
+    const at = k * size;
+    const note = r[at + 2];
+    const kind = note % 256;
+    const input = inputs[Math.floor(note / 256) - 1] ?? '';
+    if (kind === 2) {
+      outputs[field] = null;
+      unavailable[field] = `unavailable: a jump seam of ${input} lies within the input uncertainty`;
+      return;
+    }
+    if (kind === 1) warnings.push(`near_limit: ${input}`);
+    outputs[field] = Object.freeze({
+      value: r[at], stdDev: r[at + 1], gradient: Object.freeze(r.slice(at + 3, at + size)),
+    });
+  });
+  for (const w of new Set(warnings)) console.warn(w);
+  if (shape === 'n') {
+    return Object.freeze({ ...outputs.value, warnings: Object.freeze([...new Set(warnings)]) });
+  }
+  return Object.freeze({
+    ...outputs,
+    warnings: Object.freeze([...new Set(warnings)]),
+    unavailable: Object.freeze(unavailable),
+  });
+}
+
 /**
  * Build the precision object of one call export.
  * @param {WebAssembly.Exports} ex
@@ -195,6 +288,25 @@ function precision(ex, names, callName) {
   }
 
   /**
+   * Measured call: records `{ value, stdDev }` mixed with numbers, in plain argument order.
+   * @param {string[]} row
+   * @param {number} lead
+   * @param {number} index
+   * @param {readonly any[]} args
+   * @returns {any}
+   */
+  function measured(row, lead, index, args) {
+    const { values, spreads } = splitMeasured(args, lead);
+    const list = [...values, ...spreads.slice(lead)];
+    const ptr = raw(list.length);
+    new Float64Array(memory.buffer, ptr, list.length).set(list);
+    const status = /** @type {(n: number) => number} */ (ex[`${callName}_u`])(index);
+    if (status !== 0) throw fail(status);
+    const result = Array.from(new Float64Array(memory.buffer, u32('result_ptr'), u32('result_len')));
+    return readMeasured(row[3], result, row[2].split(' ').slice(lead));
+  }
+
+  /**
    * @param {string} name
    * @param {readonly any[]} [args]
    * @returns {any}
@@ -205,6 +317,8 @@ function precision(ex, names, callName) {
     if (index < 0 || row === undefined) {
       throw new MaterialsOpticalError(STATUS.BAD_CALL, 'bad_call', '', `unknown function ${name}`);
     }
+    const lead = MEASURED.get(name);
+    if (lead !== undefined && args.some(isObject)) return measured(row, lead, index, args);
     const values = flatten(row[2], args);
     const ptr = raw(values.length);
     if (ptr === 0 && values.length > 0) {

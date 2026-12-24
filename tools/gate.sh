@@ -390,6 +390,7 @@ source ada/gate.sh
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_measured_header.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/capi
@@ -437,6 +438,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/measured.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '

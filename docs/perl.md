@@ -1405,7 +1405,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The Perl module is in this repository and in no package registry. Build it from a checkout, as the Install section shows. The C interface that the module calls has 95 documented functions. This page and the other pages have plain-language text for every function.
+- **Released:** The Perl distribution is on CPAN. Install it with `cpanm Math::RiceMath::MaterialsOptical`, or build it from a checkout, as the Install section shows. The C interface that the module calls has 95 documented functions. This page and the other pages have plain-language text for every function.
 
 ## Help
 

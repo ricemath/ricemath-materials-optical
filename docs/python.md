@@ -97,6 +97,8 @@ Photon energies use eV, named frequency conversions use THz and wavenumber
 conversions use inverse centimetres. Oscillator frequencies share one unit per
 call. See [the C API](c-api.md) for input rules, units and status encoding.
 
+| `NearLimitWarning` | (none: Python only) | `UserWarning` subclass |
+| `UnavailableError` | (none: Python only) | `ArithmeticError` subclass |
 | Python function | C function | Result |
 |---|---|---|
 | `brendel_bormann`(omega, omega_p, f0, gamma0, oscillators) | `rm_materialsoptical_brendel_bormann` | `Complex` |

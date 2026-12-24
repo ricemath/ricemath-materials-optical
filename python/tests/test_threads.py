@@ -39,5 +39,9 @@ def test_threads_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         for repetition in range(4):
             for index, actual in enumerate(pool.map(snapshot, rows)):
-                same(actual, serial[index], f"repeat {repetition}, row {rows[index][1:4]}")
+                same(
+                    actual,
+                    serial[index],
+                    f"repeat {repetition}, row {rows[index][1:4]}",
+                )
     same(monotonic() - started < TIME_LIMIT, second=True)

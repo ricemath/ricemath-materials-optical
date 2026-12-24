@@ -790,6 +790,7 @@ nonlinear variation may need direct sampling.
 | `derived::dispersion_parameter` | `dispersion_parameter_u` | `dispersion_parameter_propagate` | Positive lambda; second derivative finite. |
 | `derived::abbe_number` | `abbe_number_u` | `abbe_number_propagate` | Positive indices; warning if the correlated interval of n_f - n_c reaches its excluded pole. |
 | `optical::permittivity_from_nk` | `permittivity_from_nk_u` | `permittivity_from_nk_propagate` | Nonnegative n and k; n=k is smooth. |
+| `optical::nk_from_permittivity` | `nk_from_permittivity_u` | `nk_from_permittivity_propagate` | Inputs are eps.re and eps.im, with eps.im nonnegative; the seam eps.re=0 is smooth; the origin has no finite slope and is unavailable. |
 | `optical::absorption_coefficient` | `absorption_coefficient_u` | `absorption_coefficient_propagate` | Nonnegative k and positive lambda. |
 | `optical::photon_energy_ev` | `photon_energy_ev_u` | `photon_energy_ev_propagate` | Positive inputs as in the plain call. |
 | `optical::wavelength_um` | `wavelength_um_u` | `wavelength_um_propagate` | Positive inputs as in the plain call. |

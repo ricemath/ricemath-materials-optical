@@ -6,6 +6,7 @@ import inspect
 from collections.abc import Callable
 from dataclasses import dataclass, make_dataclass
 
+from . import _uncertain
 from ._errors import check
 from ._native import (
     _KIND_NAMES,
@@ -117,7 +118,12 @@ def _result_type(kind: str, real: type, suffix: str) -> type:
 def _unpack(kind: str, result: object) -> object:
     """Turn a C result slot into a Python value."""
     if kind == "formula":
-        numbers = (result.formula, tuple(result.range_um), tuple(result.coefficients), result.count)
+        numbers = (
+            result.formula,
+            tuple(result.range_um),
+            tuple(result.coefficients),
+            result.count,
+        )
         refs = ct.string_at(result.references, result.references_len).decode("utf-8")
         return FormulaEntry(*numbers, refs)
     simple = {
@@ -139,18 +145,35 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     result_kind = _KIND_NAMES[codes[-1]]
     result_type = _result_type(result_kind, real, suffix)
 
+    scoped = name in _uncertain.SCOPED and not suffix
+
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         converted, keep = [], []
         buffer = None
-        for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
-            if kind == "buffer":
-                buffer = ((real * 3) * len(value))()
-                converted.extend((buffer, len(value)))
-            else:
-                converted.extend(_convert(kind, value, real, suffix, keep))
-        result, detail = result_type(), ErrorDetail()
-        code = getattr(LIB, PREFIX + name + suffix)(*converted, ct.byref(result), ct.byref(detail))
+        try:
+            for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
+                if kind == "buffer":
+                    buffer = ((real * 3) * len(value))()
+                    converted.extend((buffer, len(value)))
+                else:
+                    converted.extend(_convert(kind, value, real, suffix, keep))
+            result, detail = result_type(), ErrorDetail()
+            function = getattr(LIB, PREFIX + name + suffix)
+            code = function(*converted, ct.byref(result), ct.byref(detail))
+        except (TypeError, ct.ArgumentError) as error:
+            # Only now, after the plain numeric path rejected an argument, look for measured values.
+            if not _uncertain.contains_measured(list(bound.arguments.values())):
+                raise
+            if not scoped:
+                message = (
+                    f"{name}{suffix}: uncertain numbers are not accepted here "
+                    "(batch arrays and _f32 forms)"
+                )
+                raise TypeError(message) from error
+            is_index = name == "refractive_index"
+            material = _raw(bound.arguments["material"], keep) if is_index else None
+            return _uncertain.propagate(name, parameters, bound.arguments, material)
         check(code, detail)
         if buffer is not None:
             out = bound.arguments["out"]
