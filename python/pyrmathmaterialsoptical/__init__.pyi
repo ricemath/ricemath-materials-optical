@@ -15,7 +15,14 @@ class _Measured(Protocol):
     def std_dev(self) -> float: ...
 
 Measured: TypeAlias = float | _Measured
-MeasuredComplex: TypeAlias = Any
+class MeasuredComplex(Protocol):
+    """A complex value whose parts are measured numbers."""
+
+    @property
+    def re(self) -> _Measured: ...
+    @property
+    def im(self) -> _Measured: ...
+
 Triple: TypeAlias = tuple[float, float, float]
 R: TypeAlias = Sequence[Sequence[float]]
 __version__: str

@@ -5,6 +5,7 @@ import ctypes
 import math
 import sys
 import warnings
+from typing import Any
 
 import pyrmathmaterialsoptical as api
 import pytest
@@ -24,22 +25,22 @@ class Affine:
     def covariance(self, other: "Affine") -> float:
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
-    def _combine(self, other: object, sign: float) -> "Affine":
+    def _combine(self, other: "Affine | float", sign: float) -> "Affine":
         if not isinstance(other, Affine):
             other = Affine(float(other), {})
         keys = self.terms.keys() | other.terms.keys()
         terms = {k: self.terms.get(k, 0.0) + sign * other.terms.get(k, 0.0) for k in keys}
         return Affine(self.nominal + sign * other.nominal, terms)
 
-    def __add__(self, other: object) -> "Affine":
+    def __add__(self, other: "Affine | float") -> "Affine":
         return self._combine(other, 1.0)
 
     __radd__ = __add__
 
-    def __sub__(self, other: object) -> "Affine":
+    def __sub__(self, other: "Affine | float") -> "Affine":
         return self._combine(other, -1.0)
 
-    def __rsub__(self, other: object) -> "Affine":
+    def __rsub__(self, other: float) -> "Affine":
         return Affine(float(other), {}) - self
 
     def __mul__(self, factor: float) -> "Affine":
@@ -122,18 +123,21 @@ def test_errors_name_the_input() -> None:
         api.absorption_coefficient(Affine(1.0, {"a": 0.1}), -2.0)
 
 
+loose: Any = api
+
+
 def test_non_number_without_attributes_keeps_plain_error() -> None:
     """Given a text argument, then the plain TypeError is raised."""
     with pytest.raises((TypeError, ctypes.ArgumentError)):
-        api.absorption_coefficient("x", 2.0)
+        loose.absorption_coefficient("x", 2.0)
 
 
 def test_batch_and_f32_reject_measured() -> None:
     """Given measured numbers in a batch or an _f32 call, then a clear TypeError."""
     with pytest.raises(TypeError, match="uncertain numbers are not accepted"):
-        api.cauchy(1.0, 1.5, [[Affine(1.0, {"a": 0.1}), 2.0]])
+        loose.cauchy(1.0, 1.5, [[Affine(1.0, {"a": 0.1}), 2.0]])
     with pytest.raises(TypeError, match="uncertain numbers are not accepted"):
-        api.absorption_coefficient_f32(Affine(1.0, {"a": 0.1}), 2.0)
+        loose.absorption_coefficient_f32(Affine(1.0, {"a": 0.1}), 2.0)
 
 
 def test_warning_class_and_unavailable_error() -> None:
