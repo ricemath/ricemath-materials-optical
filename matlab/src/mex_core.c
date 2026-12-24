@@ -415,8 +415,8 @@ static int rm_notes(const RmUncEntry *u, const int32_t *note, const double *ov,
 {
     const size_t k = u->nout;
     const size_t n = u->nin + (size_t)u->mat;
-    const char *fields[RM_MAX_OUT];
-    const char *reasons[RM_MAX_OUT];
+    const char *fields[RM_MAX_OUT] = {NULL};
+    const char *reasons[RM_MAX_OUT] = {NULL};
     char names[RM_MAX_OUT][16];
     char reason[RM_MAX_OUT][160];
     size_t bad = 0;
@@ -476,6 +476,7 @@ static int rm_uncertain(const RmEntry *e, const RmUncEntry *u, int nargs, const 
     RmMaterialsopticalMaterial mat;
     RmMaterialsopticalErrorDetail d;
     size_t at = 0;
+    (void)memset(&mat, 0, sizeof mat);
     (void)memset(&d, 0, sizeof d);
     if (nargs < 0 || (size_t)nargs != strlen(e->kinds) || u->nin > RM_MAX_UNC) {
         return rm_fail("invalid_input", "wrong number of arguments");
