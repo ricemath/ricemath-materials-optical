@@ -149,7 +149,7 @@ var (
 			return [][]float64{{v.Re * s, v.Im * s}, {-v.Im * s, v.Re * s}}
 		},
 	}
-	permittivitySpec  = &uspec{
+	permittivitySpec = &uspec{
 		names: []string{"n", "k"}, bounded: []bool{true, true},
 		plain: func(x []float64) ([]float64, error) {
 			v, e := PermittivityFromNk(x[0], x[1])
