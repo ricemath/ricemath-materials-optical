@@ -79,7 +79,8 @@ is
    begin
       if not Ok (L) or else not Ok (D) then
          return
-           Output_Errors.Invalid ("std_dev", "must be finite and not negative");
+           Output_Errors.Invalid
+             ("std_dev", "must be finite and not negative");
       elsif Corr (1, 1) /= 1.0
         or else Corr (2, 2) /= 1.0
         or else Corr (1, 2) /= Corr (2, 1)
