@@ -50,6 +50,7 @@ copy "ricemathunc.cpy".
 01 got-bits binary-double unsigned.
 01 got-d redefines got-bits comp-2.
 01 pst binary-long.
+01 one comp-2.
 01 pk comp-2.
 01 plam comp-2.
 01 pout comp-2.
@@ -85,6 +86,12 @@ fail-check.
     add 1 to fails
     display "FAIL " function trim(tok).
 
+*> tok -> one: the exact double of the decimal text (the C library reads it; NUMVAL-F is not
+*> exact and a nominal at a range limit needs the exact bits).
+parse-one.
+    move low-value to tok(128:1)
+    call "sscanf" using by reference tok z"%lf" by reference one returning pst.
+
 *> txt -> w(1..n)
 parse-list.
     move 0 to n
@@ -94,7 +101,8 @@ parse-list.
         move spaces to tok
         unstring txt(1:tlen) delimited by "," into tok with pointer ptr
         add 1 to n
-        compute w(n) = function numval-f(tok)
+        perform parse-one
+        move one to w(n)
     end-perform.
 
 reference-table.
@@ -132,7 +140,9 @@ reference-row.
     perform varying i from 1 by 1 until i > na
         move w(i) to grad(i)
     end-perform
-    compute tol = function numval-f(f-tol)
+    move f-tol to tok
+    perform parse-one
+    move one to tol
     compute tlen = function length(function trim(f-fn trailing))
     move "N" to RM-U-USE-CORR
     if f-fn(tlen - 9:10) = "_propagate"
@@ -161,16 +171,20 @@ reference-row.
     add 1 to seen
     move f-fn to tok
     if RM-U-STATUS not = 0
-        display "status " RM-U-STATUS " " function trim(RM-DETAIL-FIELD) " " function trim(RM-DETAIL-REASON)
+        display "status " RM-U-STATUS " mat " f-mat " args " RM-U-VALUE(1) " " function trim(RM-DETAIL-FIELD) " " function trim(RM-DETAIL-REASON)
         perform fail-check
         exit paragraph
     end-if
     move f-val to tok
-    compute want = function numval-f(f-val)
+    move f-val to tok
+    perform parse-one
+    move one to want
     move RM-U-OUT-VALUE(cmp + 1) to d1
     move "value " to tok(1:6)
     perform close-check
-    compute want = function numval-f(f-sigma)
+    move f-sigma to tok
+    perform parse-one
+    move one to want
     move RM-U-OUT-STD-DEV(cmp + 1) to d1
     move "std_dev" to tok(1:7)
     perform close-check
