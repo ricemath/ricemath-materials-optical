@@ -33,7 +33,7 @@ for my $row ( _rows() ) {
     my @v = split /,/smx, $args;
     my @s = split /,/smx, $sigma;
     my @in = map { { value => $v[$_] + 0, std_dev => $s[$_] + 0 } } 0 .. $#v;
-    my $call = \&{ 'Math::RiceMath::MaterialsOptical::' . $function };
+    my $call = Math::RiceMath::MaterialsOptical->can($function);
     my $got  = $function eq 'refractive_index' ? $call->( material($index), @in ) : $call->(@in);
     my $name = ( $function =~ /conrady_derivatives/smx ? [ 'n', 'dn', 'd2n' ] : [ 're', 'im' ] )->[$part];
     $got = $got->{$name} if $function =~ /\A(?:conrady_derivatives|permittivity_from_nk|drude|tauc_lorentz)\z/smx;
