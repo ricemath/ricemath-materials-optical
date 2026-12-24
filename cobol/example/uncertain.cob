@@ -9,6 +9,7 @@ copy "ricemathrec.cpy".
 copy "ricemathunc.cpy".
 01 shown pic -9.9999999999.
 01 idx binary-double unsigned.
+01 nullp usage pointer.
 procedure division.
 main.
 *> Absorption coefficient of k = 0.01 +- 0.001 at 0.8 um +- 0.02 um, correlation 0.5.
@@ -36,13 +37,13 @@ main.
     perform RM-NOTE-TEXT
     display "absorption note: " function trim(RM-U-NOTE-TEXT)
 *> Refractive index of the first material 0.001 um above its range limit: near_limit.
+    set nullp to null
     move 0 to idx
     call "rm_materialsoptical_material" using by value idx by reference RM-OPTIONAL-MATERIAL
-        by value RM-U-NULL returning RM-U-STATUS
+ by value nullp returning RM-U-STATUS
     compute RM-U-VALUE(1) = RM-MAT-RANGE-UM(1) + 0.001
     move 0.01 to RM-U-STD-DEV(1)
     move "N" to RM-U-USE-CORR
-    move "Y" to RM-U-USE-MATERIAL
     move RM-REFRACTIVE-INDEX-U to RM-U-SYM
     perform RM-CALL-U
     move RM-U-OUT-NOTE(1) to RM-U-NOTE-IN

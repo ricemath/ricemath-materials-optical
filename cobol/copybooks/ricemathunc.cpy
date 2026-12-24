@@ -69,7 +69,7 @@
        01 RM-U-N                 BINARY-LONG.
        01 RM-U-K                 BINARY-LONG.
        01 RM-U-USE-CORR          PIC X VALUE 'N'.
-       01 RM-U-USE-MATERIAL      PIC X VALUE 'N'.
+       01 RM-U-CORR-PTR          USAGE POINTER.
        01 RM-U-VALUE             COMP-2 OCCURS 8.
        01 RM-U-STD-DEV           COMP-2 OCCURS 8.
        01 RM-U-CORR              COMP-2 OCCURS 64.
