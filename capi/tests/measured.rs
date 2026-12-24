@@ -354,7 +354,7 @@ fn complete_measured_call_coverage_and_reference_replay() -> Checked {
         }
         seen.insert(base.to_owned());
     }
-    assert_eq!(seen.len(), 18, "{seen:?}");
+    assert_eq!(seen.len(), 19, "{seen:?}");
     for name in NAMES.iter().chain(&["refractive_index"]) {
         assert!(seen.contains(*name), "{name} has no reference row");
     }
