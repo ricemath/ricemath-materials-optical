@@ -1,8 +1,8 @@
 package Math::RiceMath::MaterialsOptical::Uncertain;
 use strict;
 use warnings;
-use Carp qw(carp croak);
-use Scalar::Util qw(blessed looks_like_number);
+use Carp                                  qw(carp croak);
+use Scalar::Util                          qw(blessed looks_like_number);
 use FFI::Platypus::Buffer                 qw(scalar_to_buffer);
 use Math::RiceMath::MaterialsOptical::FFI qw(ffi record_type throw_detail);
 use Math::RiceMath::MaterialsOptical::Error;
@@ -31,11 +31,13 @@ my @SPEC = (
     [ 'abbe_number',                   'n_d n_f n_c',                 'value' ],
     [ 'refractive_index',              'lambda_um',                   'value' ],
 );
-my %SPEC = map {
-    $_->[0] => { inputs => [ split q{ }, $_->[1] ], outputs => [ split q{ }, $_->[2] ] }
-} @SPEC;
+my %SPEC
+    = map { $_->[0] => { inputs => [ split q{ }, $_->[1] ], outputs => [ split q{ }, $_->[2] ] } }
+    @SPEC;
 
-sub names { return map { $_->[0] } @SPEC; }
+sub names {
+    return map { $_->[0] } @SPEC;
+}
 
 # Positions of the real inputs in the plain argument list (refractive_index has the material first).
 sub positions {
@@ -111,7 +113,8 @@ sub _note {
     my $input = $spec->{inputs}[ ( $note >> 8 ) - 1 ] // 'an input';
     return ( undef, "no finite single linear uncertainty (input $input)" ) if $kind == 2;
     return ( {},    undef )                                                if !$kind;
-    carp "near_limit: $name output $out: two standard deviations of input $input cross a limit or seam";
+    carp
+        "near_limit: $name output $out: two standard deviations of input $input cross a limit or seam";
     return ( { kind => 'near_limit', input => $input, output => $out }, undef );
 }
 
@@ -121,10 +124,11 @@ sub call {
     my ( $name, $keep, $material, @in ) = @_;
     my $spec = $SPEC{$name} or croak "$name: no measured call";
     my ( $value, $sigma ) = _inputs( $name, $spec, @in );
-    my ( $n, $k ) = ( scalar @{$value}, scalar @{ $spec->{outputs} } );
+    my ( $n, $k )         = ( scalar @{$value}, scalar @{ $spec->{outputs} } );
     my @args = (
         _buf( $keep, pack 'd*', @{$value} ),
-        _buf( $keep, pack 'd*', @{$sigma} ), undef,
+        _buf( $keep, pack 'd*', @{$sigma} ),
+        undef,
         _buf( $keep, "\0" x ( 8 * $k ) ),
         _buf( $keep, "\0" x ( 8 * $k ) ),
         _buf( $keep, "\0" x ( 4 * $k ) ),
@@ -146,6 +150,7 @@ sub _collect {
     my @grad  = unpack 'd*', $grad;
     my $width = @grad / @val;
     my ( %result, %gone, @warn );
+
     for my $i ( 0 .. $#val ) {
         my $out = $spec->{outputs}[$i];
         my ( $flag, $reason ) = _note( $name, $spec, $note[$i], $out );
@@ -154,7 +159,7 @@ sub _collect {
         my @row = @grad[ $i * $width .. ( $i + 1 ) * $width - 1 ];
         $result{$out} = { value => $val[$i], std_dev => $sd[$i], gradient => \@row };
     }
-    my $why = join q{; }, map { "$_: $gone{$_}" } sort keys %gone;
+    my $why = join q{; }, map {"$_: $gone{$_}"} sort keys %gone;
     _fail( 2, q{}, "$name: no output has a usable uncertainty ($why)" ) if keys %gone == @val;
     return { %{ $result{value} }, warnings => \@warn, unavailable => \%gone } if @val == 1;
     return { %result, warnings => \@warn, unavailable => \%gone };
