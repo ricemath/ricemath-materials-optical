@@ -1351,7 +1351,21 @@ The library was compared with reference values that were computed with 200-bit a
 
 Prebuilt archives are on the release page: <https://github.com/ricemath/ricemath-materials-optical/releases>.
 
-The name of an archive is `ricemath-materials-optical-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+The name of a normal archive is `ricemath-materials-optical-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`. An archive for a fixed processor level has the level before the extension: `ricemath-materials-optical-capi-<version>-<target>-<level>`.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-materials-optical-capi-<version>-<target>` (normal, recommended) | Linux, macOS and Windows on x86-64 and ARM64 | baseline | Runs on every processor of its target. |
+| `ricemath-materials-optical-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86-64 | `x86-64-v3` | Needs AVX2, BMI2, FMA and related features. |
+| `ricemath-materials-optical-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86-64 | `x86-64-v4` | Also needs AVX-512 (F, BW, CD, DQ, VL). |
+| `ricemath-materials-optical-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 | `x86-64-v3` | As for Linux. |
+| `ricemath-materials-optical-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 | `x86-64-v4` | As for Linux. |
+
+The level builds use no fused multiply-add, so the results have the same bits as the normal archive. A release text lists a level build that was built and not run, because the build machine had no such processor.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+
+A program stops on a processor below the level of its archive. Use the normal archive when you do not know the processor.
 
 These targets are supported:
 
@@ -1360,6 +1374,7 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each archive has the C99 header in `include/`, the shared and static libraries in `lib/`, and the license files.
 
