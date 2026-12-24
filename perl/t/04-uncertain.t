@@ -70,7 +70,7 @@ like( dies { conrady( { value => 0.8 }, 1.5, 0.01, 0.001 ) }, qr/std_dev/smx, 'm
 # Given an Uncertain object, when called, then the correlation loss is named.
 like(
     dies { conrady( bless( {}, 'Math::RiceMath::Uncertain' ), 1.5, 0.01, 0.001 ) },
-    qr/correlations would be lost/smx,
+    qr/correlations\swould\sbe\slost/smx,
     'Uncertain object refused'
 );
 
