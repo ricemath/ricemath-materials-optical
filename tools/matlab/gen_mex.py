@@ -302,7 +302,8 @@ def uncertain_table(bound: list[Entry]) -> str:
         mat = e["kinds"].startswith("m")
         rest = e["kinds"][int(mat) :]
         if rest != "r" * len(rest):
-            raise SystemExit(f"{name}: unsupported argument kinds for an uncertain call")
+            message = f"{name}: unsupported argument kinds for an uncertain call"
+            raise SystemExit(message)
         out += [
             f"static int32_t rm_unc_{name}(const RmMaterialsopticalMaterial *m, const double *v,",
             "    const double *sd, double *ov, double *os, int32_t *on, double *og,",
@@ -313,7 +314,10 @@ def uncertain_table(bound: list[Entry]) -> str:
             out.append("    (void)m;")
         lead = "m, " if mat else ""
         out += [
-            f"    return rm_materials_optical_{name}_propagate({lead}v, sd, NULL, ov, os, on, og, d);",
+            (
+                f"    return rm_materials_optical_{name}_propagate("
+                f"{lead}v, sd, NULL, ov, os, on, og, d);"
+            ),
             "}",
         ]
         outs = _output_names(e)
