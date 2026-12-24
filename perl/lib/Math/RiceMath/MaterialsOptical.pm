@@ -314,7 +314,7 @@ sub _install_measured {
         my $plain = \&{$full};
         *{$full} = sub {
             return _measured( $name, $first, @_ ) if $name eq q{nk_from_permittivity} && @_ == 2;
-            goto &{$plain} if $name eq q{nk_from_permittivity};
+            goto &{$plain}                        if $name eq q{nk_from_permittivity};
             for my $i (@pos) {
                 return _measured( $name, $first, @_ ) if ref $_[$i];
             }
