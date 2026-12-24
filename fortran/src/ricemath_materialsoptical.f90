@@ -56,6 +56,274 @@ module ricemath_materialsoptical
     integer(c_int32_t) :: present
   end type rm_optional_material
 
+  integer(c_int32_t), parameter :: RM_NOTE_NONE = 0, RM_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter :: RM_NOTE_UNAVAILABLE = 2
+
+  ! A measured input: a nominal value and its standard deviation (zero means exact).
+  type :: rm_measured
+    real(c_double) :: value = 0, std_dev = 0
+  end type rm_measured
+
+  ! A measured output: value, std_dev, the note and the gradient (one entry per input).
+  type :: rm_measured_out
+    real(c_double) :: value = 0, std_dev = 0
+    integer(c_int32_t) :: note = 0
+    real(c_double), allocatable :: gradient(:)
+  end type rm_measured_out
+
+  type :: rm_measured_complex_out
+    type(rm_measured_out) :: re, im
+  end type rm_measured_complex_out
+
+  type :: rm_measured_derivatives_out
+    type(rm_measured_out) :: n, dn, d2n
+  end type rm_measured_derivatives_out
+
+  interface rm_materialsoptical_conrady
+    integer(c_int32_t) function rm_materialsoptical_conrady(lambda, a, b, c, out, detail) bind(c)
+      import
+      real(c_double), value :: lambda
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: c
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_conrady_measured
+  end interface rm_materialsoptical_conrady
+
+  interface rm_materialsoptical_conrady_derivatives
+    integer(c_int32_t) function rm_materialsoptical_conrady_derivatives(lambda, a, b, c, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: lambda
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: c
+      real(c_double), intent(inout) :: out(3)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_conrady_derivatives_measured
+  end interface rm_materialsoptical_conrady_derivatives
+
+  interface rm_materialsoptical_group_index
+    integer(c_int32_t) function rm_materialsoptical_group_index(lambda, n, dn_dlambda, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: lambda
+      real(c_double), value :: n
+      real(c_double), value :: dn_dlambda
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_group_index_measured
+  end interface rm_materialsoptical_group_index
+
+  interface rm_materialsoptical_group_velocity_dispersion
+    integer(c_int32_t) function rm_materialsoptical_group_velocity_dispersion(lambda, d2n_dlambda2, &
+        out, detail) bind(c)
+      import
+      real(c_double), value :: lambda
+      real(c_double), value :: d2n_dlambda2
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_group_velocity_dispersion_measured
+  end interface rm_materialsoptical_group_velocity_dispersion
+
+  interface rm_materialsoptical_dispersion_parameter
+    integer(c_int32_t) function rm_materialsoptical_dispersion_parameter(lambda, d2n_dlambda2, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: lambda
+      real(c_double), value :: d2n_dlambda2
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_dispersion_parameter_measured
+  end interface rm_materialsoptical_dispersion_parameter
+
+  interface rm_materialsoptical_abbe_number
+    integer(c_int32_t) function rm_materialsoptical_abbe_number(n_d, n_f, n_c, out, detail) bind(c)
+      import
+      real(c_double), value :: n_d
+      real(c_double), value :: n_f
+      real(c_double), value :: n_c
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_abbe_number_measured
+  end interface rm_materialsoptical_abbe_number
+
+  interface rm_materialsoptical_nk_from_permittivity
+    integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity(eps, out, detail) bind(c)
+      import
+      type(rm_complex), value :: eps
+      type(rm_complex), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_nk_from_permittivity_measured
+  end interface rm_materialsoptical_nk_from_permittivity
+
+  interface rm_materialsoptical_permittivity_from_nk
+    integer(c_int32_t) function rm_materialsoptical_permittivity_from_nk(n, k, out, detail) bind(c)
+      import
+      real(c_double), value :: n
+      real(c_double), value :: k
+      type(rm_complex), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_permittivity_from_nk_measured
+  end interface rm_materialsoptical_permittivity_from_nk
+
+  interface rm_materialsoptical_absorption_coefficient
+    integer(c_int32_t) function rm_materialsoptical_absorption_coefficient(k, lambda, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: k
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_absorption_coefficient_measured
+  end interface rm_materialsoptical_absorption_coefficient
+
+  interface rm_materialsoptical_photon_energy_ev
+    integer(c_int32_t) function rm_materialsoptical_photon_energy_ev(lambda_um, out, detail) bind(c)
+      import
+      real(c_double), value :: lambda_um
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_photon_energy_ev_measured
+  end interface rm_materialsoptical_photon_energy_ev
+
+  interface rm_materialsoptical_wavelength_um
+    integer(c_int32_t) function rm_materialsoptical_wavelength_um(energy_ev, out, detail) bind(c)
+      import
+      real(c_double), value :: energy_ev
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_wavelength_um_measured
+  end interface rm_materialsoptical_wavelength_um
+
+  interface rm_materialsoptical_extinction_coefficient
+    integer(c_int32_t) function rm_materialsoptical_extinction_coefficient(alpha, lambda, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: alpha
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_extinction_coefficient_measured
+  end interface rm_materialsoptical_extinction_coefficient
+
+  interface rm_materialsoptical_wavenumber_per_cm
+    integer(c_int32_t) function rm_materialsoptical_wavenumber_per_cm(lambda_um, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: lambda_um
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_wavenumber_per_cm_measured
+  end interface rm_materialsoptical_wavenumber_per_cm
+
+  interface rm_materialsoptical_wavelength_from_wavenumber_um
+    integer(c_int32_t) function rm_materialsoptical_wavelength_from_wavenumber_um(&
+        wavenumber_per_cm, out, detail) bind(c)
+      import
+      real(c_double), value :: wavenumber_per_cm
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_wavelength_from_wavenumber_um_measured
+  end interface rm_materialsoptical_wavelength_from_wavenumber_um
+
+  interface rm_materialsoptical_frequency_thz
+    integer(c_int32_t) function rm_materialsoptical_frequency_thz(lambda_um, out, detail) bind(c)
+      import
+      real(c_double), value :: lambda_um
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_frequency_thz_measured
+  end interface rm_materialsoptical_frequency_thz
+
+  interface rm_materialsoptical_wavelength_from_frequency_um
+    integer(c_int32_t) function rm_materialsoptical_wavelength_from_frequency_um(frequency_thz, &
+        out, detail) bind(c)
+      import
+      real(c_double), value :: frequency_thz
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_wavelength_from_frequency_um_measured
+  end interface rm_materialsoptical_wavelength_from_frequency_um
+
+  interface rm_materialsoptical_drude
+    integer(c_int32_t) function rm_materialsoptical_drude(omega, eps_inf, omega_p, gamma, out, &
+        detail) bind(c)
+      import
+      real(c_double), value :: omega
+      real(c_double), value :: eps_inf
+      real(c_double), value :: omega_p
+      real(c_double), value :: gamma
+      type(rm_complex), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_drude_measured
+  end interface rm_materialsoptical_drude
+
+  interface rm_materialsoptical_tauc_lorentz
+    integer(c_int32_t) function rm_materialsoptical_tauc_lorentz(energy, eps_inf, a, e0, c, eg, &
+        out, detail) bind(c)
+      import
+      real(c_double), value :: energy
+      real(c_double), value :: eps_inf
+      real(c_double), value :: a
+      real(c_double), value :: e0
+      real(c_double), value :: c
+      real(c_double), value :: eg
+      type(rm_complex), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_tauc_lorentz_measured
+  end interface rm_materialsoptical_tauc_lorentz
+
+  interface rm_materialsoptical_refractive_index
+    integer(c_int32_t) function rm_materialsoptical_refractive_index(material, lambda_um, out, &
+        detail) bind(c)
+      import
+      type(rm_material), intent(in) :: material
+      real(c_double), value :: lambda_um
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_refractive_index_measured
+  end interface rm_materialsoptical_refractive_index
+
   interface
     integer(c_int32_t) function rm_materialsoptical_brendel_bormann(omega, omega_p, f0, gamma0, &
         oscillators, oscillators_len, out, detail) bind(c)
@@ -102,16 +370,6 @@ module ricemath_materialsoptical
       real(c_float), intent(in) :: terms(2,*)
       integer(c_size_t), value :: terms_len
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_conrady(lambda, a, b, c, out, detail) bind(c)
-      import
-      real(c_double), value :: lambda
-      real(c_double), value :: a
-      real(c_double), value :: b
-      real(c_double), value :: c
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -164,17 +422,6 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_conrady_derivatives(lambda, a, b, c, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: lambda
-      real(c_double), value :: a
-      real(c_double), value :: b
-      real(c_double), value :: c
-      real(c_double), intent(inout) :: out(3)
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_conrady_derivatives_f32(lambda, a, b, c, out, &
         detail) bind(c)
       import
@@ -204,16 +451,6 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_group_index(lambda, n, dn_dlambda, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: lambda
-      real(c_double), value :: n
-      real(c_double), value :: dn_dlambda
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_group_index_f32(lambda, n, dn_dlambda, out, &
         detail) bind(c)
       import
@@ -221,15 +458,6 @@ module ricemath_materialsoptical
       real(c_float), value :: n
       real(c_float), value :: dn_dlambda
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_group_velocity_dispersion(lambda, d2n_dlambda2, &
-        out, detail) bind(c)
-      import
-      real(c_double), value :: lambda
-      real(c_double), value :: d2n_dlambda2
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -242,30 +470,12 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_dispersion_parameter(lambda, d2n_dlambda2, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: lambda
-      real(c_double), value :: d2n_dlambda2
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_dispersion_parameter_f32(lambda, d2n_dlambda2, &
         out, detail) bind(c)
       import
       real(c_float), value :: lambda
       real(c_float), value :: d2n_dlambda2
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_abbe_number(n_d, n_f, n_c, out, detail) bind(c)
-      import
-      real(c_double), value :: n_d
-      real(c_double), value :: n_f
-      real(c_double), value :: n_c
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -431,26 +641,11 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity(eps, out, detail) bind(c)
-      import
-      type(rm_complex), value :: eps
-      type(rm_complex), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity_f32(eps, out, &
         detail) bind(c)
       import
       type(rm_complex_f32), value :: eps
       type(rm_complex_f32), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_permittivity_from_nk(n, k, out, detail) bind(c)
-      import
-      real(c_double), value :: n
-      real(c_double), value :: k
-      type(rm_complex), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -463,28 +658,12 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_absorption_coefficient(k, lambda, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: k
-      real(c_double), value :: lambda
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_absorption_coefficient_f32(k, lambda, out, &
         detail) bind(c)
       import
       real(c_float), value :: k
       real(c_float), value :: lambda
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_photon_energy_ev(lambda_um, out, detail) bind(c)
-      import
-      real(c_double), value :: lambda_um
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -496,27 +675,11 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_wavelength_um(energy_ev, out, detail) bind(c)
-      import
-      real(c_double), value :: energy_ev
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_wavelength_um_f32(energy_ev, out, &
         detail) bind(c)
       import
       real(c_float), value :: energy_ev
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_extinction_coefficient(alpha, lambda, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: alpha
-      real(c_double), value :: lambda
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -529,27 +692,11 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_wavenumber_per_cm(lambda_um, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: lambda_um
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_wavenumber_per_cm_f32(lambda_um, out, &
         detail) bind(c)
       import
       real(c_float), value :: lambda_um
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_wavelength_from_wavenumber_um(&
-        wavenumber_per_cm, out, detail) bind(c)
-      import
-      real(c_double), value :: wavenumber_per_cm
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -561,26 +708,11 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_frequency_thz(lambda_um, out, detail) bind(c)
-      import
-      real(c_double), value :: lambda_um
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_frequency_thz_f32(lambda_um, out, &
         detail) bind(c)
       import
       real(c_float), value :: lambda_um
       real(c_float), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_wavelength_from_frequency_um(frequency_thz, &
-        out, detail) bind(c)
-      import
-      real(c_double), value :: frequency_thz
-      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -592,17 +724,6 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_drude(omega, eps_inf, omega_p, gamma, out, &
-        detail) bind(c)
-      import
-      real(c_double), value :: omega
-      real(c_double), value :: eps_inf
-      real(c_double), value :: omega_p
-      real(c_double), value :: gamma
-      type(rm_complex), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_drude_f32(omega, eps_inf, omega_p, gamma, out, &
         detail) bind(c)
       import
@@ -611,19 +732,6 @@ module ricemath_materialsoptical
       real(c_float), value :: omega_p
       real(c_float), value :: gamma
       type(rm_complex_f32), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_tauc_lorentz(energy, eps_inf, a, e0, c, eg, &
-        out, detail) bind(c)
-      import
-      real(c_double), value :: energy
-      real(c_double), value :: eps_inf
-      real(c_double), value :: a
-      real(c_double), value :: e0
-      real(c_double), value :: c
-      real(c_double), value :: eg
-      type(rm_complex), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -884,15 +992,6 @@ module ricemath_materialsoptical
       type(rm_error_detail), intent(inout) :: detail
     end function
 
-    integer(c_int32_t) function rm_materialsoptical_refractive_index(material, lambda_um, out, &
-        detail) bind(c)
-      import
-      type(rm_material), intent(in) :: material
-      real(c_double), value :: lambda_um
-      real(c_double), intent(inout) :: out
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
     integer(c_int32_t) function rm_materialsoptical_refractive_index_f32(material, lambda_um, out, &
         detail) bind(c)
       import
@@ -962,9 +1061,800 @@ module ricemath_materialsoptical
       import
       type(c_ptr), value :: text
     end function
+
+    type(c_ptr) function rm_materials_optical_note_text(note) bind(c)
+      import
+      integer(c_int32_t), value :: note
+    end function
+    integer(c_int32_t) function rm_materials_optical_absorption_coefficient_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_extinction_coefficient_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_photon_energy_ev_propagate(rm_x, rm_u, corr, &
+        rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_wavelength_um_propagate(rm_x, rm_u, corr, &
+        rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_wavenumber_per_cm_propagate(rm_x, rm_u, corr, &
+        rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_wavelength_from_wavenumber_um_propagate(rm_x, &
+        rm_u, corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_frequency_thz_propagate(rm_x, rm_u, corr, &
+        rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_wavelength_from_frequency_um_propagate(rm_x, &
+        rm_u, corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_permittivity_from_nk_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_nk_from_permittivity_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_drude_propagate(rm_x, rm_u, corr, rm_v, rm_s, &
+        rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_tauc_lorentz_propagate(rm_x, rm_u, corr, rm_v, &
+        rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_conrady_propagate(rm_x, rm_u, corr, rm_v, &
+        rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_conrady_derivatives_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_group_index_propagate(rm_x, rm_u, corr, rm_v, &
+        rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_group_velocity_dispersion_propagate(rm_x, &
+        rm_u, corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_dispersion_parameter_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_abbe_number_propagate(rm_x, rm_u, corr, rm_v, &
+        rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
+    integer(c_int32_t) function rm_materials_optical_refractive_index_propagate(material, rm_x, &
+        rm_u, corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      type(rm_material), intent(in) :: material
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
   end interface
 
 contains
+
+  ! Text of a note of a measured output, with the position of the input when there is one.
+  function rm_note_text(note) result(out)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: out
+    character(len=20) :: word
+    type(c_ptr) :: text
+    text = rm_materials_optical_note_text(note)
+    out = rm_string(text, rm_strlen(text))
+    if (note > 0 .and. note / 256 > 0) then
+      write (word, "(i0)") note / 256
+      out = out // " (input " // trim(word) // ")"
+    end if
+  end function rm_note_text
+
+  ! Kind of a note: RM_NOTE_NONE, RM_NOTE_NEAR_LIMIT or RM_NOTE_UNAVAILABLE.
+  function rm_note_kind(note) result(kind)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: kind
+    kind = 0
+    if (note > 0) kind = mod(note, 256_c_int32_t)
+  end function rm_note_kind
+
+  ! Position (from 1) of the input that a note names, or 0.
+  function rm_note_input(note) result(position)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: position
+    position = 0
+    if (note > 0) position = note / 256_c_int32_t
+  end function rm_note_input
+
+  subroutine rm_fill_out(o, v, s, n, g)
+    type(rm_measured_out), intent(inout) :: o
+    real(c_double), intent(in) :: v, s, g(:)
+    integer(c_int32_t), intent(in) :: n
+    o%value = v
+    o%std_dev = s
+    o%note = n
+    o%gradient = g
+  end subroutine rm_fill_out
+
+  function rm_bad_corr(detail) result(code)
+    type(rm_error_detail), intent(inout) :: detail
+    integer(c_int32_t) :: code
+    character(len=*), parameter :: reason = "the correlation matrix has the wrong shape"
+    integer :: i
+    detail%code = RM_INVALID_INPUT
+    detail%set = 1
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    detail%field(1:4) = ["c", "o", "r", "r"]
+    do i = 1, len(reason)
+      detail%reason(i) = reason(i:i)
+    end do
+    code = RM_INVALID_INPUT
+  end function rm_bad_corr
+
+  integer(c_int32_t) function rm_materialsoptical_absorption_coefficient_measured(k, lambda, out, &
+        detail, corr) result(code)
+    type(rm_measured), intent(in) :: k, lambda
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(1), rm_s(1), rm_g(2)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [k%value, lambda%value]
+    rm_u = [k%std_dev, lambda%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_absorption_coefficient_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_absorption_coefficient_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+  end function rm_materialsoptical_absorption_coefficient_measured
+
+  integer(c_int32_t) function rm_materialsoptical_extinction_coefficient_measured(alpha, lambda, &
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: alpha, lambda
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(1), rm_s(1), rm_g(2)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [alpha%value, lambda%value]
+    rm_u = [alpha%std_dev, lambda%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_extinction_coefficient_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_extinction_coefficient_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+  end function rm_materialsoptical_extinction_coefficient_measured
+
+  integer(c_int32_t) function rm_materialsoptical_photon_energy_ev_measured(lambda_um, out, detail, &
+        corr) result(code)
+    type(rm_measured), intent(in) :: lambda_um
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda_um%value]
+    rm_u = [lambda_um%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_photon_energy_ev_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_photon_energy_ev_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_photon_energy_ev_measured
+
+  integer(c_int32_t) function rm_materialsoptical_wavelength_um_measured(energy_ev, out, detail, &
+        corr) result(code)
+    type(rm_measured), intent(in) :: energy_ev
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [energy_ev%value]
+    rm_u = [energy_ev%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_wavelength_um_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_wavelength_um_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_wavelength_um_measured
+
+  integer(c_int32_t) function rm_materialsoptical_wavenumber_per_cm_measured(lambda_um, out, &
+        detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda_um
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda_um%value]
+    rm_u = [lambda_um%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_wavenumber_per_cm_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_wavenumber_per_cm_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_wavenumber_per_cm_measured
+
+  integer(c_int32_t) function rm_materialsoptical_wavelength_from_wavenumber_um_measured(&
+        wavenumber_per_cm, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: wavenumber_per_cm
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [wavenumber_per_cm%value]
+    rm_u = [wavenumber_per_cm%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_wavelength_from_wavenumber_um_propagate(rm_x, rm_u, &
+        c_loc(rm_flat), rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_wavelength_from_wavenumber_um_propagate(rm_x, rm_u, c_null_ptr, &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_wavelength_from_wavenumber_um_measured
+
+  integer(c_int32_t) function rm_materialsoptical_frequency_thz_measured(lambda_um, out, detail, &
+        corr) result(code)
+    type(rm_measured), intent(in) :: lambda_um
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda_um%value]
+    rm_u = [lambda_um%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_frequency_thz_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_frequency_thz_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_frequency_thz_measured
+
+  integer(c_int32_t) function rm_materialsoptical_wavelength_from_frequency_um_measured(&
+        frequency_thz, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: frequency_thz
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [frequency_thz%value]
+    rm_u = [frequency_thz%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_wavelength_from_frequency_um_propagate(rm_x, rm_u, &
+        c_loc(rm_flat), rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_wavelength_from_frequency_um_propagate(rm_x, rm_u, c_null_ptr, &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_wavelength_from_frequency_um_measured
+
+  integer(c_int32_t) function rm_materialsoptical_permittivity_from_nk_measured(n, k, out, detail, &
+        corr) result(code)
+    type(rm_measured), intent(in) :: n, k
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_complex_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(2), rm_s(2), rm_g(4)
+    integer(c_int32_t) :: rm_n(2)
+    rm_x = [n%value, k%value]
+    rm_u = [n%std_dev, k%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_permittivity_from_nk_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_permittivity_from_nk_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out%re, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+    call rm_fill_out(out%im, rm_v(2), rm_s(2), rm_n(2), rm_g(3:4))
+  end function rm_materialsoptical_permittivity_from_nk_measured
+
+  integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity_measured(eps_re, eps_im, &
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: eps_re, eps_im
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_complex_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(2), rm_s(2), rm_g(4)
+    integer(c_int32_t) :: rm_n(2)
+    rm_x = [eps_re%value, eps_im%value]
+    rm_u = [eps_re%std_dev, eps_im%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_nk_from_permittivity_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_nk_from_permittivity_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out%re, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+    call rm_fill_out(out%im, rm_v(2), rm_s(2), rm_n(2), rm_g(3:4))
+  end function rm_materialsoptical_nk_from_permittivity_measured
+
+  integer(c_int32_t) function rm_materialsoptical_drude_measured(omega, eps_inf, omega_p, gamma, &
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: omega, eps_inf, omega_p, gamma
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_complex_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(16)
+    real(c_double) :: rm_x(4), rm_u(4), rm_v(2), rm_s(2), rm_g(8)
+    integer(c_int32_t) :: rm_n(2)
+    rm_x = [omega%value, eps_inf%value, omega_p%value, gamma%value]
+    rm_u = [omega%std_dev, eps_inf%std_dev, omega_p%std_dev, gamma%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [16])
+        code = rm_materials_optical_drude_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, rm_n, &
+        rm_g, detail)
+    else
+        code = rm_materials_optical_drude_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, rm_n, rm_g, &
+        detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out%re, rm_v(1), rm_s(1), rm_n(1), rm_g(1:4))
+    call rm_fill_out(out%im, rm_v(2), rm_s(2), rm_n(2), rm_g(5:8))
+  end function rm_materialsoptical_drude_measured
+
+  integer(c_int32_t) function rm_materialsoptical_tauc_lorentz_measured(energy, eps_inf, a, e0, c, &
+        eg, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: energy, eps_inf, a, e0, c, eg
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_complex_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(36)
+    real(c_double) :: rm_x(6), rm_u(6), rm_v(2), rm_s(2), rm_g(12)
+    integer(c_int32_t) :: rm_n(2)
+    rm_x = [energy%value, eps_inf%value, a%value, e0%value, c%value, eg%value]
+    rm_u = [energy%std_dev, eps_inf%std_dev, a%std_dev, e0%std_dev, c%std_dev, eg%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 6 .or. size(corr, 2) /= 6) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [36])
+        code = rm_materials_optical_tauc_lorentz_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_tauc_lorentz_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out%re, rm_v(1), rm_s(1), rm_n(1), rm_g(1:6))
+    call rm_fill_out(out%im, rm_v(2), rm_s(2), rm_n(2), rm_g(7:12))
+  end function rm_materialsoptical_tauc_lorentz_measured
+
+  integer(c_int32_t) function rm_materialsoptical_conrady_measured(lambda, a, b, c, out, detail, &
+        corr) result(code)
+    type(rm_measured), intent(in) :: lambda, a, b, c
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(16)
+    real(c_double) :: rm_x(4), rm_u(4), rm_v(1), rm_s(1), rm_g(4)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda%value, a%value, b%value, c%value]
+    rm_u = [lambda%std_dev, a%std_dev, b%std_dev, c%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [16])
+        code = rm_materials_optical_conrady_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, rm_n, &
+        rm_g, detail)
+    else
+        code = rm_materials_optical_conrady_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, rm_n, &
+        rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:4))
+  end function rm_materialsoptical_conrady_measured
+
+  integer(c_int32_t) function rm_materialsoptical_conrady_derivatives_measured(lambda, a, b, c, &
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, a, b, c
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_derivatives_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(16)
+    real(c_double) :: rm_x(4), rm_u(4), rm_v(3), rm_s(3), rm_g(12)
+    integer(c_int32_t) :: rm_n(3)
+    rm_x = [lambda%value, a%value, b%value, c%value]
+    rm_u = [lambda%std_dev, a%std_dev, b%std_dev, c%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [16])
+        code = rm_materials_optical_conrady_derivatives_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_conrady_derivatives_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out%n, rm_v(1), rm_s(1), rm_n(1), rm_g(1:4))
+    call rm_fill_out(out%dn, rm_v(2), rm_s(2), rm_n(2), rm_g(5:8))
+    call rm_fill_out(out%d2n, rm_v(3), rm_s(3), rm_n(3), rm_g(9:12))
+  end function rm_materialsoptical_conrady_derivatives_measured
+
+  integer(c_int32_t) function rm_materialsoptical_group_index_measured(lambda, n, dn_dlambda, out, &
+        detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, n, dn_dlambda
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(9)
+    real(c_double) :: rm_x(3), rm_u(3), rm_v(1), rm_s(1), rm_g(3)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda%value, n%value, dn_dlambda%value]
+    rm_u = [lambda%std_dev, n%std_dev, dn_dlambda%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [9])
+        code = rm_materials_optical_group_index_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_group_index_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, rm_n, &
+        rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:3))
+  end function rm_materialsoptical_group_index_measured
+
+  integer(c_int32_t) function rm_materialsoptical_group_velocity_dispersion_measured(lambda, &
+        d2n_dlambda2, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, d2n_dlambda2
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(1), rm_s(1), rm_g(2)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda%value, d2n_dlambda2%value]
+    rm_u = [lambda%std_dev, d2n_dlambda2%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_group_velocity_dispersion_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_group_velocity_dispersion_propagate(rm_x, rm_u, c_null_ptr, &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+  end function rm_materialsoptical_group_velocity_dispersion_measured
+
+  integer(c_int32_t) function rm_materialsoptical_dispersion_parameter_measured(lambda, &
+        d2n_dlambda2, out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: lambda, d2n_dlambda2
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(1), rm_s(1), rm_g(2)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda%value, d2n_dlambda2%value]
+    rm_u = [lambda%std_dev, d2n_dlambda2%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_dispersion_parameter_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_dispersion_parameter_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+  end function rm_materialsoptical_dispersion_parameter_measured
+
+  integer(c_int32_t) function rm_materialsoptical_abbe_number_measured(n_d, n_f, n_c, out, detail, &
+        corr) result(code)
+    type(rm_measured), intent(in) :: n_d, n_f, n_c
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(9)
+    real(c_double) :: rm_x(3), rm_u(3), rm_v(1), rm_s(1), rm_g(3)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [n_d%value, n_f%value, n_c%value]
+    rm_u = [n_d%std_dev, n_f%std_dev, n_c%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [9])
+        code = rm_materials_optical_abbe_number_propagate(rm_x, rm_u, c_loc(rm_flat), rm_v, rm_s, &
+        rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_abbe_number_propagate(rm_x, rm_u, c_null_ptr, rm_v, rm_s, rm_n, &
+        rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:3))
+  end function rm_materialsoptical_abbe_number_measured
+
+  integer(c_int32_t) function rm_materialsoptical_refractive_index_measured(material, lambda_um, &
+        out, detail, corr) result(code)
+    type(rm_material), intent(in) :: material
+    type(rm_measured), intent(in) :: lambda_um
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(1)
+    real(c_double) :: rm_x(1), rm_u(1), rm_v(1), rm_s(1), rm_g(1)
+    integer(c_int32_t) :: rm_n(1)
+    rm_x = [lambda_um%value]
+    rm_u = [lambda_um%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [1])
+        code = rm_materials_optical_refractive_index_propagate(material, rm_x, rm_u, &
+        c_loc(rm_flat), rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_refractive_index_propagate(material, rm_x, rm_u, c_null_ptr, &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out, rm_v(1), rm_s(1), rm_n(1), rm_g(1:1))
+  end function rm_materialsoptical_refractive_index_measured
+
 
   ! Copy of `length` bytes of C text.
   function rm_string(text, length) result(out)
