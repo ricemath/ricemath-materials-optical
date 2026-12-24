@@ -33,7 +33,8 @@ is
       Gamma0      : Real;
       Oscillators : Oscillator_Array) return Complex_Result
    is
-      R1     : constant Real_Result := Check.Validate ("omega", Omega, Check.P);
+      R1     : constant Real_Result :=
+        Check.Validate ("omega", Omega, Check.P);
       R2     : constant Real_Result :=
         Check.Validate ("omega_p", Omega_P, Check.N);
       R3     : constant Real_Result := Check.Validate ("f0", F0, Check.N);
