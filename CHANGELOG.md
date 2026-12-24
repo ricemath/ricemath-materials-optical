@@ -1,5 +1,7 @@
 # Release notes
 
+- Gate: a new step installs the R package from `r/` into a temporary library and runs its testthat tests; a missing Rscript, R or testthat stops the gate.
+
 - Fortran: add the type `rm_measured` and a measured form of each in-scope function under the same
   generic name. The plain call is unchanged. Results carry `value`, `std_dev`, `note` and `gradient`;
   `rm_note_text`, `rm_note_kind` and `rm_note_input` read a note. An optional `corr` matrix is accepted.
