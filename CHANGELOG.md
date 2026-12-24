@@ -1,5 +1,7 @@
 # Release notes
 
+- COBOL: add `cobol/README.md` (user page), `cobol/test/calls.cob` (the 18 functions that were missing: units, derivatives, Tauc-Lorentz, Kramers-Kronig, text readers and `find`, against the reference data) and `cobol/example/quickstart.cob`; the gate runs all COBOL tests. `replay.cob` looks up C names with `dlsym` and rounds decimals to the nearest double.
+
 - C release: add archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows x86-64); each archive is replayed against the baseline results before it is packed.
 
 - COBOL: add the `-U` entries (`cobol/copybooks/ricemathunc.cpy`, `ricemathuncp.cpy`) that call each C

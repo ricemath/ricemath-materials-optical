@@ -19,7 +19,7 @@ cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/calls cobol/test/
 target/cobol/calls
 
 step "COBOL: the example of cobol/README.md, output as on the page"
-cobc -x -free -I cobol/copybooks -o target/cobol/quickstart cobol/example/quickstart.cob $COBOL_LINK
+cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/quickstart cobol/example/quickstart.cob $COBOL_LINK
 LC_ALL=C target/cobol/quickstart > target/cobol/example-actual.txt
 awk '
   $0 == "<!-- expected output of cobol/example/quickstart.cob -->" { marker = 1; next }
