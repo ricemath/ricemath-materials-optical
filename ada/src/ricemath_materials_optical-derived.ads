@@ -16,4 +16,14 @@ is
    --  Lambda is in um, d2n in 1/um^2; c=299.792458 um/ps.
    function Abbe_Number (N_D, N_F, N_C : Real) return Real_Result;
    --  V = (n_d-1)/(n_f-n_c), dimensionless. No_Value also for n_f=n_c.
+   --  Measured overloads in plain argument order, with an optional
+   --  correlation (default identity). Value has the plain result bits. An
+   --  invalid Std_Dev or Corr gives Invalid_Input naming std_dev or corr. A
+   --  lambda whose 2-sigma interval reaches 0 gives a Near_Limit note.
+   function Group_Velocity_Dispersion
+     (Lambda, D2n_Dlambda2 : Measured; Corr : Correlation := Identity)
+      return Output_Result;
+   function Dispersion_Parameter
+     (Lambda, D2n_Dlambda2 : Measured; Corr : Correlation := Identity)
+      return Output_Result;
 end Ricemath_Materials_Optical.Derived;
