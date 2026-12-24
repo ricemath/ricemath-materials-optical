@@ -39,7 +39,7 @@ fn every_propagate_function_has_a_measured_overload() {
         assert!(!line.contains("double "), "{name}");
         count += 1;
     }
-    assert_eq!(count, 18);
+    assert_eq!(count, 19);
 }
 
 #[test]
