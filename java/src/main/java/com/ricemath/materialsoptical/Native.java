@@ -94,7 +94,7 @@ final class Native {
     @SuppressWarnings("restricted")
     static Object call(String name, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
-                LIBRARY.find("rm_materialsoptical_" + key).orElseThrow(),
+                LIBRARY.find(key.startsWith("rm_") ? key : "rm_materialsoptical_" + key).orElseThrow(),
                 FunctionDescriptor.of(result, parameters)));
         try {
             return handle.invokeWithArguments(args);
@@ -103,6 +103,11 @@ final class Native {
         } catch (Throwable error) {
             throw new IllegalStateException("Native invocation failed: " + name, error);
         }
+    }
+
+    // Calls a C function by its full symbol name; the uncertainty interface uses another prefix.
+    static Object callSymbol(String symbol, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
+        return call(symbol, result, parameters, args);
     }
 
     // Status-returning functions end with caller-owned output and error detail pointers.
