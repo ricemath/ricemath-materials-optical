@@ -32,20 +32,40 @@ _COMPLEX: list = []
 def _complex_class() -> type:
     """Build UncertainComplex, a subclass of Complex, on first use (Complex lives in _functions)."""
     if not _COMPLEX:
-        from ._functions import Complex  # late: _functions imports this module
-
+        # Late: _functions imports this module, so it cannot be imported at the top.
+        complex_base = import_module("._functions", __package__).Complex
         fields = [("unavailable", dict, field(default_factory=dict))]
-        _COMPLEX.append(make_dataclass("UncertainComplex", fields, bases=(Complex,), frozen=True))
+        _COMPLEX.append(
+            make_dataclass("UncertainComplex", fields, bases=(complex_base,), frozen=True)
+        )
     return _COMPLEX[0]
 
 
-class UncertainTriple(tuple):
+class UncertainTriple(Sequence):
     """The values n, dn and d2n; ``unavailable`` maps a field name to the reason."""
 
-    unavailable: dict
+    __slots__ = ("_values", "unavailable")
+
+    def __init__(self, values: Sequence, unavailable: dict) -> None:
+        """Keep the three values and the reasons for the unavailable fields."""
+        self._values = tuple(values)
+        self.unavailable = unavailable
+
+    def __len__(self) -> int:
+        """Return the number of values."""
+        return len(self._values)
+
+    def __getitem__(self, index: int) -> object:
+        """Return one value."""
+        return self._values[index]
+
+    def __iter__(self) -> Iterator:
+        """Iterate over the values."""
+        return iter(self._values)
 
     def __repr__(self) -> str:
-        return f"UncertainTriple({tuple(self)!r}, unavailable={self.unavailable!r})"
+        """Return the values and the reasons."""
+        return f"UncertainTriple({self._values!r}, unavailable={self.unavailable!r})"
 
 
 _NAMES = (
@@ -65,12 +85,12 @@ _OUTPUTS = {
 _ready: set[str] = set()
 
 
-def is_measured(value: Any) -> bool:
+def is_measured(value: object) -> bool:
     """Return True when value exposes nominal and std_dev."""
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def contains_measured(value: Any, depth: int = 4) -> bool:
+def contains_measured(value: object, depth: int = 4) -> bool:
     """Return True when value, or an item of a nested sequence, is measured."""
     if is_measured(value):
         return True
@@ -88,7 +108,7 @@ def _labels(name: str, parameters: str) -> list[str]:
     return names[1:] if name == "refractive_index" else names
 
 
-def _function(name: str) -> Any:
+def _function(name: str) -> Callable[..., int]:
     function = getattr(LIB, "rm_materials_optical_" + name + "_propagate")
     if name not in _ready:
         dp, ip = ct.POINTER(ct.c_double), ct.POINTER(ct.c_int32)
@@ -101,20 +121,24 @@ def _function(name: str) -> Any:
     return function
 
 
-def _read(label: str, value: Any) -> tuple[float, float, bool]:
+def _read(label: str, value: object) -> tuple[float, float, bool]:
     """Return nominal, standard deviation and the measured flag of one input."""
     if is_measured(value):
         try:
-            return float(value.nominal), float(value.std_dev), True
+            return float(value.nominal), float(value.std_dev), True  # type: ignore[attr-defined]
         except (TypeError, ValueError) as error:
-            raise TypeError(f"input {label}: nominal and std_dev must be numbers") from error
+            message = f"input {label}: nominal and std_dev must be numbers"
+            raise TypeError(message) from error
     try:
-        return float(value), 0.0, False
+        return float(value), 0.0, False  # type: ignore[arg-type]
     except (TypeError, ValueError) as error:
-        raise TypeError(f"input {label}: expected a number or a measured value") from error
+        message = f"input {label}: expected a number or a measured value"
+        raise TypeError(message) from error
 
 
-def _correlations(items: list, sds: list[float], flags: list[bool]) -> Any:
+def _correlations(
+    items: list, sds: list[float], flags: list[bool]
+) -> "ct.Array[ct.c_double] | None":
     """Return a row-major correlation array when correlated inputs expose covariance, else None."""
     count = len(items)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
@@ -133,7 +157,7 @@ def _correlations(items: list, sds: list[float], flags: list[bool]) -> Any:
     return (ct.c_double * (count * count))(*(v for row in matrix for v in row)) if found else None
 
 
-def propagate(name: str, parameters: str, bound: dict, material: Any) -> Any:
+def propagate(name: str, parameters: str, bound: dict, material: object) -> object:
     """Call the C propagation of ``name`` and build the result with the caller's arithmetic."""
     labels = _labels(name, parameters)
     values = list(bound.values())
@@ -160,10 +184,17 @@ def propagate(name: str, parameters: str, bound: dict, material: Any) -> Any:
             error.input_name = labels[error.position]
             error.args = (f"{error.args[0]} (input {error.input_name})",)
         raise
-    return _build(name, outputs, labels, values, reads, out, grad)
+    return _build(name, outputs, (labels, values, reads), out, grad)
 
 
-def _build(name: str, outputs: tuple, labels: list, values: list, reads: list, out: list, grad: Any) -> Any:
+def _build(
+    name: str,
+    outputs: tuple,
+    inputs: tuple[list, list, list],
+    out: list,
+    grad: "ct.Array[ct.c_double]",
+) -> object:
+    labels, values, reads = inputs
     count, results, unavailable = len(reads), [], {}
     text = LIB.rm_materials_optical_note_text
     text.restype = ct.c_char_p
@@ -182,11 +213,10 @@ def _build(name: str, outputs: tuple, labels: list, values: list, reads: list, o
         terms = [g * (x - x.nominal) for g, x, r in zip(row, values, reads, strict=True) if r[2]]
         results.append(out[0][k] + sum(terms))
     if all(r is None for r in results):
-        raise UnavailableError(f"{name}: no usable uncertainty: {unavailable}")
+        message = f"{name}: no usable uncertainty: {unavailable}"
+        raise UnavailableError(message)
     if len(outputs) == 1:
         return results[0]
     if name == "conrady_derivatives":
-        triple = UncertainTriple(results)
-        triple.unavailable = unavailable
-        return triple
+        return UncertainTriple(results, unavailable)
     return _complex_class()(results[0], results[1], unavailable)
