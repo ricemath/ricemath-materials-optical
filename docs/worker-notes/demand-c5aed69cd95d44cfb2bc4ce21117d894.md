@@ -6,3 +6,4 @@ R tests pass (tests/r_uncertain.rs). Next: docs r/README.md, python/README.md, d
 docs + tests/uncertainty_docs.rs pass; running gate
 clippy fixed; rerunning gate
 - 2026-12-24T09:10:39Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: CHANGELOG.md, docs/python.md, docs/worker-notes/demand-c5aed69cd95d44cfb2bc4ce21117d894.md, python/README.md, r/NAMESPACE, r/R/ricemath.R, r/R/uncertain.R, r/README.md, r/src/ricemath.c, tests/r/uncertain_checks.R, tests/r_uncertain.rs, tests/uncertainty_docs.rs.
+- 2026-12-24T09:12:10Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: CHANGELOG.md, docs/python.md, docs/sverif/report.md, docs/worker-notes/demand-c5aed69cd95d44cfb2bc4ce21117d894.md, python/README.md, r/NAMESPACE, r/R/ricemath.R, r/R/uncertain.R, r/README.md, r/src/ricemath.c, tests/r/uncertain_checks.R, tests/r_uncertain.rs.
