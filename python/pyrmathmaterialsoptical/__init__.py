@@ -56,4 +56,6 @@ def _with_uncertainty(
 
 if BACKEND == "pyo3":
     for _name in _FORMS:
-        globals()[_name] = _with_uncertainty(globals()[_name], getattr(_functions, _name))
+        globals()[_name] = _with_uncertainty(
+            globals()[_name], getattr(_functions, _name)
+        )

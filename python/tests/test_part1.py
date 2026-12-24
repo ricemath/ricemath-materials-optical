@@ -42,7 +42,10 @@ def test_replay(index: int, precision: str) -> None:
     successes = 0
     path = Path(os.environ.get("RICEMATH_MATERIALS_OPTICAL_RESULTS", RESULTS))
     for row in (line.split("\t") for line in path.read_text().splitlines()[:-1]):
-        if row[1] != ("f64" if index in (FORMULA, TABLE) else precision) or int(row[2]) != index:
+        if (
+            row[1] != ("f64" if index in (FORMULA, TABLE) else precision)
+            or int(row[2]) != index
+        ):
             continue
         args, status = arguments(index, row[4]), int(row[6])
         if status:
@@ -52,11 +55,18 @@ def test_replay(index: int, precision: str) -> None:
             actual = e.status, e.name, e.position, type(e), bool(e.reason)
             position = (status >> 8) - 1 if status >> 8 else None
             kind = api.InvalidInputError if status & 255 == 1 else api.NoValueError
-            same(actual, (status, "" if row[7] == "-" else row[7], position, kind, True))
+            same(
+                actual, (status, "" if row[7] == "-" else row[7], position, kind, True)
+            )
             continue
         result = getattr(api, name)(*args)
         if index == FORMULA:
-            numbers = (result.formula, *result.range_um, *result.coefficients, result.count)
+            numbers = (
+                result.formula,
+                *result.range_um,
+                *result.coefficients,
+                result.count,
+            )
             result = (*numbers, *result.references.encode())
         elif index == TABLE:
             result = (result, *chain.from_iterable(args[1][:result]))
@@ -81,11 +91,15 @@ def test_interface() -> None:
     expected = {n: [a.arg for a in node.args.args] for n, node in functions.items()}
     actual = {n: list(inspect.signature(getattr(api, n)).parameters) for n in functions}
     same((actual, set(api.__all__) - functions.keys() - aliases), (expected, set()))
-    same(api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0])
+    same(
+        api.__version__,
+        (ROOT / "Cargo.toml").read_text().split('version = "')[1].split('"')[0],
+    )
 
     child = subprocess.run(
         [sys.executable, "-c", "import pyrmathmaterialsoptical"],
-        env=os.environ | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")},
+        env=os.environ
+        | {"RICEMATH_MATERIALS_OPTICAL_LIB": str(ROOT / "target/missing-library")},
         capture_output=True,
         text=True,
         check=False,

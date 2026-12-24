@@ -118,7 +118,12 @@ def _result_type(kind: str, real: type, suffix: str) -> type:
 def _unpack(kind: str, result: object) -> object:
     """Turn a C result slot into a Python value."""
     if kind == "formula":
-        numbers = (result.formula, tuple(result.range_um), tuple(result.coefficients), result.count)
+        numbers = (
+            result.formula,
+            tuple(result.range_um),
+            tuple(result.coefficients),
+            result.count,
+        )
         refs = ct.string_at(result.references, result.references_len).decode("utf-8")
         return FormulaEntry(*numbers, refs)
     simple = {

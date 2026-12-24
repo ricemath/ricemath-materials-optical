@@ -6,11 +6,14 @@ import inspect
 import math
 import sys
 import warnings
-from typing import Any
+from typing import Any, cast
 
 import pyrmathmaterialsoptical as api
 import pytest
 from pyrmathmaterialsoptical import _uncertain
+
+# The result type of an uncertain call is the caller's own; the tests read it loosely.
+loose: Any = cast(Any, api)
 
 
 class Affine:
@@ -33,7 +36,9 @@ class Affine:
         if not isinstance(other, Affine):
             other = Affine(float(other), {})
         keys = self.terms.keys() | other.terms.keys()
-        terms = {k: self.terms.get(k, 0.0) + sign * other.terms.get(k, 0.0) for k in keys}
+        terms = {
+            k: self.terms.get(k, 0.0) + sign * other.terms.get(k, 0.0) for k in keys
+        }
         return Affine(self.nominal + sign * other.nominal, terms)
 
     def __add__(self, other: "Affine | float") -> "Affine":
@@ -52,14 +57,18 @@ class Affine:
 
     def __mul__(self, factor: float) -> "Affine":
         """Scale by a number."""
-        return Affine(self.nominal * factor, {k: c * factor for k, c in self.terms.items()})
+        return Affine(
+            self.nominal * factor, {k: c * factor for k, c in self.terms.items()}
+        )
 
     __rmul__ = __mul__
 
 
 def test_plain_unchanged_and_no_inspection() -> None:
     """Given plain numbers, when called, then attributes are not read and no package is imported."""
-    assert api.absorption_coefficient(2.0, 3.0) == api.absorption_coefficient(k=2.0, lambda_=3.0)
+    assert api.absorption_coefficient(2.0, 3.0) == api.absorption_coefficient(
+        k=2.0, lambda_=3.0
+    )
     assert "pyrmathuncertain" not in sys.modules
     parameters = inspect.signature(api.absorption_coefficient).parameters
     assert list(parameters) == ["k", "lambda_"]
@@ -86,8 +95,8 @@ def test_each_position_and_lambda() -> None:
 def test_correlation_survives_composition() -> None:
     """Given one input reused in two calls, when subtracted, then correlations cancel."""
     lam = Affine(2.0, {"a": 0.02})
-    a = api.wavenumber_per_cm(lam)
-    b = api.wavenumber_per_cm(lam)
+    a = loose.wavenumber_per_cm(lam)
+    b = loose.wavenumber_per_cm(lam)
     assert (a - b).std_dev == pytest.approx(0.0, abs=1e-9)
     assert (a + b).std_dev == pytest.approx(2.0 * a.std_dev, rel=1e-12)
 
@@ -106,16 +115,16 @@ def test_covariance_is_passed_to_c() -> None:
 
 def test_complex_and_derivative_shapes() -> None:
     """Given measured inputs, then structured results hold measured fields."""
-    out = api.drude(Affine(1.0, {"a": 0.01}), 1.0, 2.0, 0.1)
+    out = loose.drude(Affine(1.0, {"a": 0.01}), 1.0, 2.0, 0.1)
     assert isinstance(out, api.Complex)
     assert out.re.nominal == api.drude(1.0, 1.0, 2.0, 0.1).re
     assert out.unavailable == {}
-    triple = api.conrady_derivatives(Affine(1.0, {"a": 0.01}), 1.5, 0.01, 0.02)
+    triple = loose.conrady_derivatives(Affine(1.0, {"a": 0.01}), 1.5, 0.01, 0.02)
     assert len(triple) == 3
     assert triple.unavailable == {}
-    eps = api.permittivity_from_nk(Affine(1.5, {"a": 0.01}), 0.1)
+    eps = loose.permittivity_from_nk(Affine(1.5, {"a": 0.01}), 0.1)
     assert eps.re.nominal == api.permittivity_from_nk(1.5, 0.1).re
-    nk = api.nk_from_permittivity(api.Complex(Affine(2.0, {"a": 0.01}), 0.5))
+    nk = loose.nk_from_permittivity(api.Complex(Affine(2.0, {"a": 0.01}), 0.5))
     assert nk.re.nominal == api.nk_from_permittivity(api.Complex(2.0, 0.5)).re
 
 

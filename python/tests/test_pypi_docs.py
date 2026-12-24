@@ -15,7 +15,10 @@ BASE = "https://github.com/ricemath/ricemath-materials-optical/blob/main/"
 DOCUMENTS = {
     "Install": ("docs/python-install.md", "# Install pyrmathmaterialsoptical"),
     "Wheels": ("docs/python-wheels.md", "# pyrmathmaterialsoptical wheels"),
-    "Python notes": ("docs/python-notes.md", "# pyrmathmaterialsoptical: notes for Python users"),
+    "Python notes": (
+        "docs/python-notes.md",
+        "# pyrmathmaterialsoptical: notes for Python users",
+    ),
 }
 RUN = ("docs/python-install.md", "docs/python-notes.md")
 
@@ -73,7 +76,9 @@ def test_python_blocks_run() -> None:
     """Given the install guide and the notes, when each python block runs, then it succeeds."""
     ran = 0
     for path in RUN:
-        for block in re.findall(r"^```python\n(.*?)^```", text(path), re.MULTILINE | re.DOTALL):
+        for block in re.findall(
+            r"^```python\n(.*?)^```", text(path), re.MULTILINE | re.DOTALL
+        ):
             if block.startswith("# not run"):
                 continue
             child = subprocess.run(

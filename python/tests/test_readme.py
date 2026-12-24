@@ -33,7 +33,10 @@ FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Me
 
 def examples() -> list[tuple[str, str]]:
     """Return each (code, printed output) pair of the page, in page order."""
-    return [(textwrap.dedent(code), textwrap.dedent(out)) for _, code, out in PAIR.findall(README)]
+    return [
+        (textwrap.dedent(code), textwrap.dedent(out))
+        for _, code, out in PAIR.findall(README)
+    ]
 
 
 def test_every_example_output() -> None:
@@ -78,14 +81,18 @@ def test_function_sections_complete() -> None:
 
 def test_links_absolute() -> None:
     """Given the README, when its links are read, then each is https:// or inside the page."""
-    links = re.findall(r"\]\(([^)]*)\)", README) + re.findall(r"<([a-z]+:[^>]*)>", README)
+    links = re.findall(r"\]\(([^)]*)\)", README) + re.findall(
+        r"<([a-z]+:[^>]*)>", README
+    )
     same(bool(links), second=True)
     same([link for link in links if not link.startswith(("https://", "#"))], [])
     anchors = {
         re.sub(r"[^a-z0-9_ -]", "", head.lower()).replace(" ", "-")
         for head in re.findall(r"^#+ (.+)$", README, re.MULTILINE)
     }
-    same([link for link in links if link.startswith("#") and link[1:] not in anchors], [])
+    same(
+        [link for link in links if link.startswith("#") and link[1:] not in anchors], []
+    )
 
 
 def test_no_repository_work_text() -> None:
@@ -103,7 +110,9 @@ def test_pyproject_metadata() -> None:
     same(len(project["description"]) <= 120, second=True)
     keys = {"Documentation", "Homepage", "Issues", "Repository", "Install", "Wheels"}
     same(keys | {"Python notes", "Changelog"}, set(project["urls"]))
-    same(all(url.startswith("https://") for url in project["urls"].values()), second=True)
+    same(
+        all(url.startswith("https://") for url in project["urls"].values()), second=True
+    )
 
 
 def test_python_document_install() -> None:

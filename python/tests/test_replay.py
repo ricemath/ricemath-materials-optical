@@ -17,7 +17,13 @@ VARIABLE = "RICEMATH_MATERIALS_OPTICAL_RESULTS"
 PYO3_FOLDER = "RICEMATH_MATERIALS_OPTICAL_PYO3"
 WHEEL = "RICEMATH_MATERIALS_OPTICAL_WHEEL"
 # The loader and materials functions: the pyo3 module does not have them yet (continuation row).
-PYO3_PENDING = {"parse_formula", "parse_tabulated", "material", "find", "refractive_index"}
+PYO3_PENDING = {
+    "parse_formula",
+    "parse_tabulated",
+    "material",
+    "find",
+    "refractive_index",
+}
 REPORTED = 10
 same = unittest.TestCase().assertEqual
 # The expected bits are not typed here: they come from the fixture_results example, which runs
@@ -75,7 +81,12 @@ TABLE = {
     "interpolate_nk": ((1, 3), ()),
     "kk_eps1": ((2, 2), ()),
 }
-COMPLEX_RESULTS = {"nk_from_permittivity", "permittivity_from_nk", "lorentz", "drude_lorentz"}
+COMPLEX_RESULTS = {
+    "nk_from_permittivity",
+    "permittivity_from_nk",
+    "lorentz",
+    "drude_lorentz",
+}
 COMPLEX_RESULTS |= {"drude", "tauc_lorentz", "brendel_bormann", "interpolate_nk"}
 LOOKUPS = ("material", "find")
 
@@ -84,7 +95,9 @@ def results_path() -> Path:
     """Return the results file; fail (never skip) when the variable is unset."""
     value = os.environ.get(VARIABLE)
     if not value:
-        pytest.fail(f"{VARIABLE} is not set: it must name the fixture_results.tsv of the Rust core")
+        pytest.fail(
+            f"{VARIABLE} is not set: it must name the fixture_results.tsv of the Rust core"
+        )
     return Path(value)
 
 
@@ -116,7 +129,9 @@ def arguments(name: str, bits: str, suffix: str) -> tuple | None:
         head, width = shape
         return (*raw[:head], [raw[i : i + width] for i in range(head, len(raw), width)])
     skip = int(shape == "table")
-    text = bytes(int(v) for v in raw[skip:]).decode() if shape in ("text", "table") else ""
+    text = (
+        bytes(int(v) for v in raw[skip:]).decode() if shape in ("text", "table") else ""
+    )
     shapes = {
         "text": lambda: (text,),
         "table": lambda: (text, [()] * int(raw[0])),
@@ -148,13 +163,22 @@ def _formula(result: object) -> list[float]:
     """Return a parsed formula in the order of the Rust core line."""
     if not isinstance(result, api.FormulaEntry):
         raise TypeError
-    head = (float(result.formula), *result.range_um, *result.coefficients, float(result.count))
+    head = (
+        float(result.formula),
+        *result.range_um,
+        *result.coefficients,
+        float(result.count),
+    )
     return [*head, *_text_bytes(result.references)]
 
 
 def _rows(count: object, rows: object) -> list[float]:
     """Return a tabulated count and its filled rows as floats."""
-    if isinstance(count, bool) or not isinstance(count, int) or not isinstance(rows, list):
+    if (
+        isinstance(count, bool)
+        or not isinstance(count, int)
+        or not isinstance(rows, list)
+    ):
         raise TypeError
     values = [float(count)]
     for row in rows[:count]:
@@ -170,7 +194,12 @@ def _record(result: object) -> list[float]:
         raise TypeError
     text = _text_bytes(result.name)
     refs = _text_bytes(result.references)
-    head = (1.0, float(result.formula), *result.range_um, float(len(result.coefficients)))
+    head = (
+        1.0,
+        float(result.formula),
+        *result.range_um,
+        float(len(result.coefficients)),
+    )
     return [*head, *result.coefficients, float(len(text)), *text, *refs]
 
 
@@ -234,7 +263,10 @@ def test_fixture_rows_replay() -> None:
     same(bool(rows), second=True)
     differences = [d for d in map(compare, rows) if d]
     if differences:
-        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
+        pytest.fail(
+            f"{len(differences)} differences; first: "
+            + "; ".join(differences[:REPORTED])
+        )
 
 
 def pyo3_module() -> ModuleType:
@@ -259,8 +291,13 @@ def test_fixture_rows_replay_pyo3() -> None:
     same({r[1] for r in present}, {"f64", "f32"})
     differences = [d for d in (compare(r, native) for r in present) if d]
     if differences:
-        pytest.fail(f"{len(differences)} differences; first: " + "; ".join(differences[:REPORTED]))
-    missing = sorted({NAMES[int(r[2])] for r in rows} - {NAMES[int(r[2])] for r in present})
+        pytest.fail(
+            f"{len(differences)} differences; first: "
+            + "; ".join(differences[:REPORTED])
+        )
+    missing = sorted(
+        {NAMES[int(r[2])] for r in rows} - {NAMES[int(r[2])] for r in present}
+    )
     same(missing, sorted(PYO3_PENDING))
 
 

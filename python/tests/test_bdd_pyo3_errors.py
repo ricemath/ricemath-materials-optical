@@ -35,7 +35,9 @@ def native() -> ModuleType:
     """Return the built module; RICEMATH_MATERIALS_OPTICAL_PYO3 names its folder."""
     folder = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
     if not folder:
-        pytest.skip("RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)")
+        pytest.skip(
+            "RICEMATH_MATERIALS_OPTICAL_PYO3 is not set (tools/gate.sh sets it)"
+        )
     if folder not in pyrmathmaterialsoptical.__path__:
         pyrmathmaterialsoptical.__path__.append(folder)
     return importlib.import_module("pyrmathmaterialsoptical._native_pyo3")
@@ -86,7 +88,9 @@ def test_error_classes_match_the_ctypes_layer(native: ModuleType) -> None:
     for status, name in enumerate(NAMES):
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__
-        assert [b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__]
+        assert [b.__name__ for b in ours.__mro__] == [
+            b.__name__ for b in theirs.__mro__
+        ]
         assert native_classes.index(ours) == CTYPES_CLASSES.index(theirs) == status
         code = max(status, 1) | (3 << 8)
         mine = ours(code, "lambda", "probe", **dict.fromkeys(DETAIL_FIELDS, 0))
@@ -102,7 +106,9 @@ def test_error_classes_match_the_ctypes_layer(native: ModuleType) -> None:
 def test_status_to_class_mapping_is_equal(native: ModuleType) -> None:
     """Scenario 'status to class mapping is equal'."""
     for status in range(1, len(CTYPES_CLASSES)):
-        assert native.class_for_status(status).__name__ == CTYPES_CLASSES[status].__name__
+        assert (
+            native.class_for_status(status).__name__ == CTYPES_CLASSES[status].__name__
+        )
     for kind, status in (("invalid_input", 1), ("no_value", 2)):
         with pytest.raises(native.MaterialsOpticalError) as raised:
             native.raise_core_error(kind)
