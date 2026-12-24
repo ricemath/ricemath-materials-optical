@@ -613,6 +613,26 @@ find_material(name)
 
 **It fails when:** It never fails. It gives nothing for an unknown name.
 
+## Uncertain values
+
+This section is for readers who measure their inputs. The calls above do not change. A plain number gives the same result, the same type and the same error as before. The package needs no extra package.
+
+You bring your own class for a number with an uncertainty. The class needs two S3 methods, `nominal()` and `std_dev()`. It also needs the operators `+`, `-` and `*` for your class. A method `covariance(x, y)` is optional. It tells the library that two inputs are correlated. The same object used in two inputs counts as fully correlated.
+
+A plain call and an uncertain call, side by side:
+
+```r
+library(ricemathmaterialsoptical)
+# A plain call.
+group_index(0.8, 1.5, -0.1)
+# The same call with a measured wavelength. `lambda` is your own S3 object.
+group_index(lambda, 1.5, -0.1)
+```
+
+The second call gives a result of your class. Its `nominal()` is the plain result. Its `std_dev()` follows from the slope of the function at the inputs. A function with more than one output (`drude`, `permittivity_from_nk`, `nk_from_permittivity`, `tauc_lorentz`, `conrady_derivatives`) gives a list of class `uncertain_fields`. A field with no usable uncertainty is `NA`. The list `unavailable(x)` gives the reason for each such field, and printing shows it.
+
+Subtract two results that use the same input, and the correlation stays: the standard deviation follows the combined slope. An input near a limit gives a warning of class `near_limit`. It names the input. An input that C rejects gives an error of class `ricemath_error` with the input name in `field`. A result with no usable uncertainty at all is an error. Arrays do not take measured numbers: call the function once for each value.
+
 ## Not in this package
 
 The batch functions are not in this package. Call the single functions in a loop or with `Vectorize`.

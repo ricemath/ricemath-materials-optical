@@ -1,5 +1,12 @@
 # Release notes
 
+- Python: the 19 functions with C propagation accept caller-owned uncertain numbers (`nominal` and
+  `std_dev`) under the same name; `NearLimitWarning` and `UnavailableError` are new.
+
+- R: the 19 functions with C propagation accept S3 numbers that have `nominal()` and `std_dev()`
+  methods under the same name; `unavailable()` and the `near_limit` condition are new. Plain calls and
+  the package Imports do not change. The Python and R pages have a section "Uncertain values".
+
 - Java: add `Measured`, `UncertainOutput`, `PropagationResult`, `Warning`, `UncertaintyException` and
   `MaterialsOpticalUncertain` with a `...Propagate` method for each C `_propagate` function. Unavailable
   outputs throw with their reason; warnings appear in `warnings()`, `toString()` and one WARNING log.

@@ -25,6 +25,7 @@ SECTIONS = [
     "Errors",
     "Number types",
     "Accuracy",
+    "Uncertain values",
     "Release notes",
     "Help",
 ]

@@ -94,6 +94,8 @@ func replayCalls(material int) map[string]replayCall {
 		"refractive_index": scalarCall(
 			func(m []Measured) (Uncertain, error) { return RefractiveIndexU(mat, m[0]) },
 			func(v, s []float64, r [][]float64) (Propagated, error) { return RefractiveIndexPropagate(mat, v, s, r) }),
+		"nk_from_permittivity": complexCall(
+			func(m []Measured) (ComplexU, error) { return NkFromPermittivityU(m[0], m[1]) }, NkFromPermittivityPropagate),
 		"permittivity_from_nk": complexCall(
 			func(m []Measured) (ComplexU, error) { return PermittivityFromNkU(m[0], m[1]) }, PermittivityFromNkPropagate),
 		"drude": complexCall(

@@ -12,7 +12,8 @@ const reference = (await readFile(new URL('../../tests/data/uncertain_reference.
   .split('\n')
   .filter(l => l && !l.startsWith('#') && !l.startsWith('function\t'))
   .map(l => l.split('\t'))
-  .filter(c => c[0].endsWith('_u'));
+  // nk_from_permittivity has measured forms in Rust, C and Go only; wasm keeps the plain call.
+  .filter(c => c[0].endsWith('_u') && c[0] !== 'nk_from_permittivity_u');
 const camel = name => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 const close = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(Math.abs(b), 1e-13);
 const OUTPUTS = { complex: ['re', 'im'], deriv: ['n', 'dn', 'd2n'] };
