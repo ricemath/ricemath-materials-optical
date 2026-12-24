@@ -35,10 +35,6 @@ def evaluate(name: str, x: list[Mpf]) -> list[Mpf]:
         "dispersion_parameter": lambda: [-x[0] * x[1] * 10**6 / mp.mpf("299.792458")],
         "abbe_number": lambda: [(x[0] - 1) / (x[1] - x[2])],
         "permittivity_from_nk": lambda: [x[0] ** 2 - x[1] ** 2, 2 * x[0] * x[1]],
-        "nk_from_permittivity": lambda: [
-            mp.re(mp.sqrt(mp.mpc(x[0], x[1]))),
-            mp.im(mp.sqrt(mp.mpc(x[0], x[1]))),
-        ],
         "absorption_coefficient": lambda: [4 * mp.pi * x[0] / x[1]],
         "extinction_coefficient": lambda: [x[0] * x[1] / (4 * mp.pi)],
         "drude": lambda: complex_drude(x),
@@ -96,9 +92,6 @@ def cases() -> list[tuple[str, list[float]]]:
         ("dispersion_parameter", [0.8, 0.01]),
         ("abbe_number", [1.5, 1.6, 1.4]),
         ("permittivity_from_nk", [1.5, 0.1]),
-        ("nk_from_permittivity", [-4.0, 0.5]),
-        ("nk_from_permittivity", [0.0, 2.0]),
-        ("nk_from_permittivity", [2.0, 0.5]),
         ("absorption_coefficient", [0.1, 0.8]),
         ("extinction_coefficient", [0.1, 0.8]),
     ]

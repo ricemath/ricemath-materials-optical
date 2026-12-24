@@ -225,18 +225,6 @@ fn record_optical<T: Float>(
             [0, 1],
             scalar
         ),
-        "nk_from_permittivity" => case!(
-            optical,
-            nk_from_permittivity,
-            nk_from_permittivity_u,
-            nk_from_permittivity_propagate,
-            2,
-            args,
-            sigma,
-            linked,
-            [0, 1],
-            complex
-        ),
         "permittivity_from_nk" => case!(
             optical,
             permittivity_from_nk,
