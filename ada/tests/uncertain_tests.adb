@@ -26,32 +26,71 @@ package body Uncertain_Tests is
    function Measure (V, S : Long_Float) return Lib.Measured
    is ((Value => V, Std_Dev => S));
 
-   procedure Check
-     (Fn    : String;
-      Got   : Lib.Uncertain_Output;
-      Plain : Long_Float;
-      Row   : Field_Vectors.Vector;
-      Cols  : Field_Vectors.Vector;
-      Two   : Boolean);
-   procedure Check
-     (Fn    : String;
-      Got   : Lib.Uncertain_Output;
-      Plain : Long_Float;
-      Row   : Field_Vectors.Vector;
-      Cols  : Field_Vectors.Vector;
-      Two   : Boolean)
+   procedure Run_Base
+     (Base  : String;
+      Comp  : Natural;
+      X, Y  : Lib.Measured;
+      C     : Lib.Correlation;
+      Got   : out Lib.Uncertain_Output;
+      Plain : out Long_Float;
+      Found : out Boolean);
+   procedure Run_Base
+     (Base  : String;
+      Comp  : Natural;
+      X, Y  : Lib.Measured;
+      C     : Lib.Correlation;
+      Got   : out Lib.Uncertain_Output;
+      Plain : out Long_Float;
+      Found : out Boolean)
    is
-      G : constant Field_Vectors.Vector := Split (Row (Positive (7)), ',');
+      procedure Take (R : Lib.Output_Result; P : Lib.Real_Result) is
+      begin
+         Assert (R.Is_Ok and then P.Is_Ok, Base & " fails");
+         Got := R.Value;
+         Plain := P.Value;
+      end Take;
    begin
-      Assert (Got.Value = Plain, Fn & " nominal bits");
-      Assert (Close (Got.Value, To_Long_Float (Row (6))), Fn & " value");
-      Assert (Close (Got.Std_Dev, To_Long_Float (Row (8))), Fn & " std_dev");
-      Assert (Close (Got.Gradient (1), To_Long_Float (G (1))), Fn & " g1");
-      if Two then
-         Assert (Close (Got.Gradient (2), To_Long_Float (G (2))), Fn & " g2");
+      Found := True;
+      Got := (0.0, 0.0, [0.0, 0.0], (others => <>));
+      Plain := 0.0;
+      if Base = "absorption_coefficient" then
+         Take
+           (O.Absorption_Coefficient (X, Y, C),
+            O.Absorption_Coefficient (X.Value, Y.Value));
+      elsif Base = "extinction_coefficient" then
+         Take
+           (O.Extinction_Coefficient (X, Y, C),
+            O.Extinction_Coefficient (X.Value, Y.Value));
+      elsif Base = "photon_energy_ev" then
+         Take (O.Photon_Energy_Ev (X), O.Photon_Energy_Ev (X.Value));
+      elsif Base = "wavelength_um" then
+         Take (O.Wavelength_Um (X), O.Wavelength_Um (X.Value));
+      elsif Base = "wavenumber_per_cm" then
+         Take (O.Wavenumber_Per_Cm (X), O.Wavenumber_Per_Cm (X.Value));
+      elsif Base = "wavelength_from_wavenumber_um" then
+         Take
+           (O.Wavelength_From_Wavenumber_Um (X),
+            O.Wavelength_From_Wavenumber_Um (X.Value));
+      elsif Base = "frequency_thz" then
+         Take (O.Frequency_Thz (X), O.Frequency_Thz (X.Value));
+      elsif Base = "wavelength_from_frequency_um" then
+         Take
+           (O.Wavelength_From_Frequency_Um (X),
+            O.Wavelength_From_Frequency_Um (X.Value));
+      elsif Base = "permittivity_from_nk" then
+         declare
+            P  : constant Lib.Pair_Result := O.Permittivity_From_Nk (X, Y, C);
+            PP : constant Lib.Complex_Result :=
+              O.Permittivity_From_Nk (X.Value, Y.Value);
+         begin
+            Assert (P.Is_Ok and then PP.Is_Ok, Base & " fails");
+            Got := P.Value (Comp + 1);
+            Plain := (if Comp = 0 then PP.Value.Re else PP.Value.Im);
+         end;
+      else
+         Found := False;
       end if;
-      pragma Unreferenced (Cols);
-   end Check;
+   end Run_Base;
 
    --  Given the reference table, when each overload runs, then value, sigma
    --  and gradient agree and the value has the plain bits.
@@ -70,25 +109,128 @@ package body Uncertain_Tests is
               Fn (Fn'First .. Fn'Last - (if Prop then 10 else 2));
             A     : constant Field_Vectors.Vector := Split (Row (3), ',');
             S     : constant Field_Vectors.Vector := Split (Row (4), ',');
+            G     : constant Field_Vectors.Vector := Split (Row (7), ',');
             Two   : constant Boolean := Natural (A.Length) > 1;
-            X     : constant Long_Float := To_Long_Float (A (1));
-            Y     : constant Long_Float :=
-              (if Two then To_Long_Float (A (2)) else 0.0);
-            MX    : constant Lib.Measured :=
-              Measure (X, To_Long_Float (S (1)));
-            MY    : constant Lib.Measured :=
-              (if Two
-               then Measure (Y, To_Long_Float (S (2)))
-               else Lib.Exact (0.0));
             C     : constant Lib.Correlation :=
               (if Prop then [[1.0, 0.25], [0.25, 1.0]] else Lib.Identity);
-            Comp  : constant Natural := Natural'Value (Row (5));
-            R     : Lib.Output_Result (True, Lib.No_Value, 0, 0);
-            Plain : Real_Holder;
+            Got   : Lib.Uncertain_Output;
+            Plain : Long_Float;
+            Found : Boolean;
          begin
-            null;
+            Run_Base
+              (Base,
+               Natural'Value (Row (5)),
+               Measure (To_Long_Float (A (1)), To_Long_Float (S (1))),
+               (if Two
+                then Measure (To_Long_Float (A (2)), To_Long_Float (S (2)))
+                else Lib.Exact (0.0)),
+               C,
+               Got,
+               Plain,
+               Found);
+            if Found then
+               Seen := Seen + 1;
+               Assert (Got.Value = Plain, Fn & " nominal bits");
+               Assert (Close (Got.Value, To_Long_Float (Row (6))), Fn & " value");
+               Assert (Close (Got.Std_Dev, To_Long_Float (Row (8))), Fn & " sigma");
+               Assert (Close (Got.Gradient (1), To_Long_Float (G (1))), Fn & " g1");
+               if Two then
+                  Assert
+                    (Close (Got.Gradient (2), To_Long_Float (G (2))),
+                     Fn & " g2");
+               end if;
+            end if;
          end;
       end loop;
       Assert (Seen = 22, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
+
+   --  Given independent, correlated and exact inputs, when propagated, then
+   --  the variance is the full covariance sum.
+   procedure Exact_Inputs (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Exact_Inputs (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      K    : constant Lib.Measured := Measure (0.1, 0.01);
+      L    : constant Lib.Measured := Measure (0.8, 0.02);
+      Both : constant Lib.Output_Result := O.Absorption_Coefficient (K, L);
+      Ex   : constant Lib.Output_Result :=
+        O.Absorption_Coefficient (Lib.Exact (0.1), Lib.Exact (0.8));
+      Part : constant Lib.Output_Result :=
+        O.Absorption_Coefficient (Lib.Exact (0.1), L);
+      Cor  : constant Lib.Output_Result :=
+        O.Absorption_Coefficient (K, L, [[1.0, 1.0], [1.0, 1.0]]);
+      G1   : constant Long_Float := Both.Value.Gradient (1);
+      G2   : constant Long_Float := Both.Value.Gradient (2);
+   begin
+      Assert (Ex.Value.Std_Dev = 0.0, "wholly exact gives zero");
+      Assert
+        (Close (Part.Value.Std_Dev, abs (G2) * 0.02),
+         "exact input contributes zero");
+      Assert
+        (Close (Both.Value.Std_Dev ** 2, (G1 * 0.01) ** 2 + (G2 * 0.02) ** 2),
+         "independent variance");
+      Assert
+        (Close (Cor.Value.Std_Dev, abs (G1 * 0.01 + G2 * 0.02)),
+         "full covariance sum");
+   end Exact_Inputs;
+
+   --  Given bad Std_Dev or nominal inputs, when run, then the error names it.
+   procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Zero : constant Long_Float := 0.0;
+      Inf  : constant Long_Float := 1.0 / Zero;
+      NaN  : constant Long_Float := Zero * Inf;
+      procedure Named (R : Lib.Output_Result; Name : String);
+      procedure Named (R : Lib.Output_Result; Name : String) is
+      begin
+         Assert
+           (not R.Is_Ok and then R.Kind = Lib.Invalid_Input,
+            "error " & Name);
+         Assert (R.Failure.Name = Name, "names " & Name);
+      end Named;
+   begin
+      Named (O.Photon_Energy_Ev (Measure (0.8, -1.0)), "std_dev");
+      Named (O.Photon_Energy_Ev (Measure (0.8, Inf)), "std_dev");
+      Named (O.Photon_Energy_Ev (Measure (0.8, NaN)), "std_dev");
+      Named (O.Photon_Energy_Ev (Measure (-0.8, 0.1)), "lambda_um");
+      Named
+        (O.Absorption_Coefficient (Measure (0.1, 0.0), Measure (0.0, 0.0)),
+         "lambda");
+   end Invalid;
+
+   --  Given an interval that leaves the range, when run, then it succeeds
+   --  with a near_limit note naming the input.
+   procedure Limit (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      R : constant Lib.Output_Result := O.Photon_Energy_Ev (Measure (0.8, 0.5));
+      Q : constant Lib.Output_Result :=
+        O.Photon_Energy_Ev (Measure (0.8, 0.01));
+   begin
+      Assert (R.Is_Ok, "succeeds near the limit");
+      Assert
+        (Ada.Strings.Fixed.Index (Lib.Image (R.Value.Note), "near_limit") > 0
+         and then
+           Ada.Strings.Fixed.Index (Lib.Image (R.Value.Note), "lambda_um") > 0,
+         "note names near_limit and input");
+      Assert (Lib.Image (Q.Value.Note) = "", "no note far from limit");
+   end Limit;
+
+   overriding
+   procedure Register_Tests (T : in out Test) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Reference'Access, "Ada reference agreement");
+      Register_Routine
+        (T, Exact_Inputs'Access, "Ada covariance and exact inputs");
+      Register_Routine (T, Invalid'Access, "Ada invalid inputs");
+      Register_Routine (T, Limit'Access, "Ada limit warning");
+   end Register_Tests;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+   begin
+      Suite_Object.Add_Test (Case_Object'Access);
+      return Suite_Object'Access;
+   end Suite;
 end Uncertain_Tests;
