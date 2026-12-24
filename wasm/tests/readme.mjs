@@ -16,7 +16,7 @@ const jsDir = join(root, 'wasm', 'js');
 const readme = readFileSync(join(jsDir, 'README.md'), 'utf8');
 const OLD_NAME = 'ricemath-materials-optical-rust';
 const SECTIONS = [
-  '# @ricemath/materials-optical, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '# @ricemath/materials-optical, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Uncertain inputs',
   '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 const PARTS = ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method', 'Single precision'];
