@@ -1,3 +1,0 @@
-- Cause: perl/t/04-uncertain.t calls nk_from_permittivity(re, im) as measured records; no measured spec existed, so the plain sub died with "expected 1 arguments".
-- Fix: added `nk_from_permittivity` ('re im' -> 're im') to the spec in Uncertain.pm; the wrapper in MaterialsOptical.pm sends one-argument calls to the plain sub and two-argument calls to the measured path.
-- Not run: prove needs env vars, which this session cannot set without a permission prompt. The gate must confirm.
