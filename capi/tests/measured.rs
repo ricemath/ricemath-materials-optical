@@ -516,7 +516,7 @@ fn header_matches_exports() -> Checked {
     let declared = names(&header, "");
     let exported = names(&source, "");
     assert_eq!(declared, exported);
-    assert_eq!(declared.len(), 36);
+    assert_eq!(declared.len(), 38);
     let plain_header =
         std::fs::read_to_string(root.join("capi/include/ricemath_materialsoptical.h"))?;
     assert!(!plain_header.contains("RmMeasured"));
