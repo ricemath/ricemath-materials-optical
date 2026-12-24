@@ -87,14 +87,15 @@ fn cobol_copybooks_are_generated_and_current() -> TestResult {
         .args(["-I", "cobol/tools/gen_uncertain.py", "--check"])
         .current_dir(root())
         .status()
-        .map(|s| s.success())
-        .unwrap_or(true);
+        .map_or(true, |s| s.success());
     assert!(ok, "cobol/copybooks/ricemathunc*.cpy are not current");
     let proc = std::fs::read_to_string(root().join("cobol/copybooks/ricemathuncp.cpy"))?;
     assert_eq!(proc.matches("_propagate\" using").count(), 19);
     let page = std::fs::read_to_string(root().join("cobol/README.md"))?;
     let plain = page.find("## Plain calls").ok_or("plain section")?;
-    let measured = page.find("## Uncertain inputs").ok_or("uncertain section")?;
+    let measured = page
+        .find("## Uncertain inputs")
+        .ok_or("uncertain section")?;
     assert!(plain < measured, "plain usage comes first");
     assert!(page.contains("Plain calls do not change"));
     Ok(())
