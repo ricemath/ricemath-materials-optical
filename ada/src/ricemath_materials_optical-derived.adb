@@ -89,11 +89,18 @@ is
       then
          return Output_Errors.Invalid ("corr", "must be a valid correlation");
       elsif not Plain.Is_Ok then
-         return (False, Plain.Kind, Plain.Name_Length, Plain.Reason_Length,
-                 Plain.Failure);
+         return
+           (False,
+            Plain.Kind,
+            Plain.Name_Length,
+            Plain.Reason_Length,
+            Plain.Failure);
       end if;
       Var :=
-        G (1) * G (1) * L.Std_Dev * L.Std_Dev
+        G (1)
+        * G (1)
+        * L.Std_Dev
+        * L.Std_Dev
         + G (2) * G (2) * D.Std_Dev * D.Std_Dev
         + Two * G (1) * G (2) * Corr (1, 2) * L.Std_Dev * D.Std_Dev;
       Sd := Check.Math.Sqrt (if Var > 0.0 then Var else 0.0);
@@ -122,7 +129,10 @@ is
           Lambda,
           D2n_Dlambda2,
           Corr,
-          [3.0 * Real (K_Gvd) * Lambda.Value * Lambda.Value
+          [3.0
+           * Real (K_Gvd)
+           * Lambda.Value
+           * Lambda.Value
            * D2n_Dlambda2.Value,
            Real (K_Gvd) * Lambda.Value * Lambda.Value * Lambda.Value]));
    function Dispersion_Parameter
