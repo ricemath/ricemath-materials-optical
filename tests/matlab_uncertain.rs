@@ -24,7 +24,10 @@ fn every_propagate_function_has_a_matlab_entry() {
     assert!(names.len() >= 18);
     let table = read("matlab/generated/ricemath_materialsoptical_mex_uncertain.h");
     for name in names {
-        assert!(table.contains(&format!("{{\"{name}\", rm_unc_{name},")), "{name}");
+        assert!(
+            table.contains(&format!("{{\"{name}\", rm_unc_{name},")),
+            "{name}"
+        );
     }
 }
 
