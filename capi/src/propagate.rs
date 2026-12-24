@@ -13,6 +13,13 @@ use optical::uncertain::{
 };
 use ricemath_materials_optical::{self as optical, Error};
 
+/// Fault of a failed uncertain call for hosts that are not C (the WebAssembly module).
+/// `first` is the position of the first measured input in the host argument list.
+#[must_use]
+pub fn host_fault(e: &UncertainError, names: &[&str], first: usize) -> Fault {
+    uncertain_fault(e, names, first)
+}
+
 /// One output slot: a full propagated result, or an unavailable output.
 type Slot<const N: usize> = Result<Propagated<f64, N>, Unavailable>;
 type Call<const N: usize, const K: usize> = Result<[Slot<N>; K], UncertainError>;
