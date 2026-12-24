@@ -2102,6 +2102,18 @@ public final class MaterialsOptical {
     }
 
     /**
+     * Propagates uncertainty through nkFromPermittivity with independent measured inputs.
+     *
+     * @param epsRe the measured real part of the permittivity
+     * @param epsIm the measured imaginary part of the permittivity
+     * @return the outputs, gradients and warnings
+     * @throws UncertaintyException when the library rejects the inputs
+     */
+    public static PropagationResult nkFromPermittivity(Measured epsRe, Measured epsIm) {
+        return MaterialsOpticalUncertain.nkFromPermittivityPropagate(new double[] {epsRe.value(), epsIm.value()}, new double[] {epsRe.stdDev(), epsIm.stdDev()});
+    }
+
+    /**
      * Propagates uncertainty through drude with independent measured inputs.
      *
      * @param omega the measured input
