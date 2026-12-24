@@ -1,5 +1,9 @@
 Revision history for Math::RiceMath::MaterialsOptical
 
+Unreleased
+    Add measured calls: pass { value => ..., std_dev => ... } records to 18 functions.
+    Plain calls do not change.
+
 v0.1.2  2026-12-14
     The version follows the Rust crate 0.1.2. No change to the functions.
 

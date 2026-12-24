@@ -30,7 +30,6 @@ test_that("functions return the values of the C library", {
   expect_named(d, c("n", "dn", "d2n"))
   expect_equal(d[["n"]], n)
   z <- permittivity_from_nk(1.5, 0.1)
-  expect_s3_class(NULL, NULL)
   expect_equal(Re(z), 1.5^2 - 0.1^2)
   expect_equal(Im(z), 2 * 1.5 * 0.1)
   back <- nk_from_permittivity(z)
@@ -50,9 +49,9 @@ test_that("the built-in materials can be listed and used", {
 })
 
 test_that("tables and text are parsed", {
-  t <- parse_tabulated("0.5 1.5 0.01\n0.6 1.4 0.02\n")
+  t <- parse_tabulated("DATA:\n- type: tabulated nk\n  data: |\n    0.5 1.5 0.01\n    0.6 1.4 0.02\n")
   expect_equal(dim(t), c(2L, 3L))
-  expect_equal(t[2, "n"], 1.4)
+  expect_equal(unname(t[2, "n"]), 1.4)
   z <- interpolate_nk(0.55, t)
   expect_equal(Re(z), 1.45, tolerance = 1e-9)
 })
