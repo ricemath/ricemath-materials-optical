@@ -1,3 +1,0 @@
-Ada: wrap over-long line in derived body (style gate)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
