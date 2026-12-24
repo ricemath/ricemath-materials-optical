@@ -378,10 +378,11 @@ def _shape(e: Entry) -> list[str]:
 def wrapper(e: Entry, notice: str) -> str:
     """Text of one wrapper function file."""
     ins, name = ", ".join(e["ins"]), e["name"]
-    if e["form"] == 1:
+    tail = e["form"] == 1 or e["kinds"] == "c"
+    if tail:
         ins += ", varargin"
     call = f"ricemath_materialsoptical_call('{name}'{', ' * bool(ins)}{ins})"
-    if e["form"] == 1:
+    if tail:
         call = call.replace("varargin)", "varargin{:})")
     lines = [
         f"function [out, err] = {name}({ins})",
@@ -398,6 +399,8 @@ def wrapper(e: Entry, notice: str) -> str:
         lines.append(f"%   {arg} - {_what(e, kind)}; unit: {unit}")
     if e["form"] == 1:
         lines.append("%   varargin - optional row capacity; default is the UTF-8 byte count.")
+    if e["kinds"] == "c":
+        lines.append("%   varargin - measured call only: eps_re and eps_im as numbers or structs.")
     lines += [
         "%",
         "% Outputs:",
