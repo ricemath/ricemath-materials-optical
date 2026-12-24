@@ -35,9 +35,9 @@ package body Model_Tests is
       package O is new Lib.Oscillator;
       use type Lib.Error_Kind;
       Nan : constant Real := Real (To_Long_Float ("NaN"));
-      function Fail_Text (Kind : Lib.Error_Kind; Name : String) return String
-      is (if Kind = Lib.Invalid_Input
-          then "InvalidInput:" & Name
+      function Fail_Text (E : Lib.Error) return String
+      is (if E.Kind = Lib.Invalid_Input
+          then "InvalidInput:" & E.Name
           else "NoValue");
       function Terms (Args : String) return S.Term_Array;
       function Terms (Args : String) return S.Term_Array is
@@ -50,6 +50,10 @@ package body Model_Tests is
       end Terms;
       function Arg (Args : String; I : Positive) return Real
       is (Real (To_Long_Float (Split (Args, ',') (I))));
+      function Out_Real (R : Lib.Real_Result) return Replay.Outcome;
+      function Out_Complex (R : Lib.Complex_Result) return Replay.Outcome;
+      function Derivatives (Args : String) return Replay.Outcome;
+      function Drude_Lorentz (Args : String) return Replay.Outcome;
       function Out_Real (R : Lib.Real_Result) return Replay.Outcome is
          Result : Replay.Outcome (1);
       begin
@@ -58,7 +62,7 @@ package body Model_Tests is
          else
             Result.Error :=
               Ada.Strings.Unbounded.To_Unbounded_String
-                (Fail_Text (R.Kind, R.Failure.Name));
+                (Fail_Text (R.Failure));
          end if;
          return Result;
       end Out_Real;
@@ -70,18 +74,20 @@ package body Model_Tests is
          else
             Result.Error :=
               Ada.Strings.Unbounded.To_Unbounded_String
-                (Fail_Text (R.Kind, R.Failure.Name));
+                (Fail_Text (R.Failure));
          end if;
          return Result;
       end Out_Complex;
       function Sellmeier (Args : String) return Replay.Outcome
-      is (Out_Real (S.Sellmeier (Arg (Args, 1), Arg (Args, 2), Terms (Args))));
+      is (Out_Real
+            (S.Sellmeier (Arg (Args, 1), Arg (Args, 2), Terms (Args))));
       function Sellmeier2 (Args : String) return Replay.Outcome
       is (Out_Real
             (S.Sellmeier2 (Arg (Args, 1), Arg (Args, 2), Terms (Args))));
       function Derivatives (Args : String) return Replay.Outcome is
          R      : constant S.Triple_Result :=
-           S.Sellmeier_Derivatives (Arg (Args, 1), Arg (Args, 2), Terms (Args));
+           S.Sellmeier_Derivatives
+             (Arg (Args, 1), Arg (Args, 2), Terms (Args));
          Result : Replay.Outcome (3);
       begin
          if R.Is_Ok then
@@ -92,7 +98,7 @@ package body Model_Tests is
          else
             Result.Error :=
               Ada.Strings.Unbounded.To_Unbounded_String
-                (Fail_Text (R.Kind, R.Failure.Name));
+                (Fail_Text (R.Failure));
          end if;
          return Result;
       end Derivatives;
@@ -143,7 +149,8 @@ package body Model_Tests is
          Run_Drude_Lorentz (Values, "drude_lorentz", DL_Counts);
          Run_Tauc_Lorentz (Tauc, "tauc_lorentz", Tauc_Counts);
       end Replay_Rows;
-      function Named (Kind : Lib.Error_Kind; Name, Want : String) return Boolean
+      function Named
+        (Kind : Lib.Error_Kind; Name, Want : String) return Boolean
       is (Kind = Lib.Invalid_Input and then Name = Want);
       procedure Invalid_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
