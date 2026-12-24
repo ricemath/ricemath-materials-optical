@@ -140,14 +140,11 @@ fn record<T: Float>(
                 None
             };
             let p = optical::nk_from_permittivity_propagate(v, u, r)?;
-            let m = optical::nk_from_permittivity_u(Complex {
-                re: Measured::new(v[0], u[0])?,
-                im: Measured::new(v[1], u[1])?,
-            })?;
-            let e = optical::nk_from_permittivity_u(Complex {
-                re: Measured::exact(v[0]),
-                im: Measured::exact(v[1]),
-            })?;
+            let m = optical::nk_from_permittivity_u(
+                Measured::new(v[0], u[0])?,
+                Measured::new(v[1], u[1])?,
+            )?;
+            let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
             let plain = optical::nk_from_permittivity(Complex::new(v[0], v[1]))?;
             vec![
                 checked(p.re?, m.re?, e.re?, plain.re, linked),
@@ -279,9 +276,7 @@ fn record_optical<T: Float>(
                 Measured::new(v[1], u[1])?,
             )?;
             let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = optical::nk_from_permittivity(ricemath_materials_optical::Complex::new(
-                v[0], v[1],
-            ))?;
+            let plain = optical::nk_from_permittivity(Complex::new(v[0], v[1]))?;
             vec![
                 checked(p.re?, m.re?, e.re?, plain.re, linked),
                 checked(p.im?, m.im?, e.im?, plain.im, linked),
