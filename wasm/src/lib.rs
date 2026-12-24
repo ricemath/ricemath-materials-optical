@@ -498,7 +498,10 @@ fn invoke<T: Float>(function: u32) -> i32 {
     invoke_with(function, call::<T>)
 }
 
-fn invoke_with(function: u32, run: fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
+/// A call by number: the argument list, and the list that receives the results.
+type Runner = fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>;
+
+fn invoke_with(function: u32, run: Runner) -> i32 {
     STATE.with(|cell| {
         let mut guard = cell.borrow_mut();
         let state = &mut *guard;

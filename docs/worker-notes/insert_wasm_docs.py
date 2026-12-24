@@ -5,7 +5,7 @@ Run: python3 -I tools/insert_wasm_docs.py <readme-section.md> <wasm-section.md>
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def insert(path: Path, before: str, section: str) -> None:

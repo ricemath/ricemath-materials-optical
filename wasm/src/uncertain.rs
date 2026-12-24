@@ -45,7 +45,11 @@ fn emit<T: Float, const N: usize, const K: usize>(
                 out.extend(p.gradient.iter().map(|g| g.to_f64()));
             }
             Err(un) => {
-                out.extend([f64::NAN, f64::NAN, note_value(2, position(&names, un.reason))]);
+                out.extend([
+                    f64::NAN,
+                    f64::NAN,
+                    note_value(2, position(&names, un.reason)),
+                ]);
                 out.extend(core::iter::repeat_n(f64::NAN, N));
             }
         }
@@ -95,24 +99,140 @@ macro_rules! run {
 /// for a core error, a bad standard deviation, or no remaining output.
 pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
-        2 => run!(args, out, ["lambda", "a", "b", "c"], one, optical::cauchy::conrady_propagate::<T>),
-        5 => run!(args, out, ["lambda", "a", "b", "c"], three, optical::cauchy::conrady_derivatives_propagate::<T>),
-        7 => run!(args, out, ["lambda", "n", "dn_dlambda"], one, optical::derived::group_index_propagate::<T>),
-        8 => run!(args, out, ["lambda", "d2n_dlambda2"], one, optical::derived::group_velocity_dispersion_propagate::<T>),
-        9 => run!(args, out, ["lambda", "d2n_dlambda2"], one, optical::derived::dispersion_parameter_propagate::<T>),
-        10 => run!(args, out, ["n_d", "n_f", "n_c"], one, optical::derived::abbe_number_propagate::<T>),
-        20 => run!(args, out, ["n", "k"], two, optical::optical::permittivity_from_nk_propagate::<T>),
-        21 => run!(args, out, ["k", "lambda"], one, optical::optical::absorption_coefficient_propagate::<T>),
-        22 => run!(args, out, ["lambda_um"], one, optical::optical::photon_energy_ev_propagate::<T>),
-        23 => run!(args, out, ["energy_ev"], one, optical::optical::wavelength_um_propagate::<T>),
-        24 => run!(args, out, ["alpha", "lambda"], one, optical::optical::extinction_coefficient_propagate::<T>),
-        25 => run!(args, out, ["lambda_um"], one, optical::optical::wavenumber_per_cm_propagate::<T>),
-        26 => run!(args, out, ["wavenumber_per_cm"], one, optical::optical::wavelength_from_wavenumber_um_propagate::<T>),
-        27 => run!(args, out, ["lambda_um"], one, optical::optical::frequency_thz_propagate::<T>),
-        28 => run!(args, out, ["frequency_thz"], one, optical::optical::wavelength_from_frequency_um_propagate::<T>),
-        29 => run!(args, out, ["omega", "eps_inf", "omega_p", "gamma"], two, optical::oscillator::drude_propagate::<T>),
-        30 => run!(args, out, ["energy", "eps_inf", "a", "e0", "c", "eg"], two, optical::oscillator::tauc_lorentz_propagate::<T>),
+        2 => run!(
+            args,
+            out,
+            ["lambda", "a", "b", "c"],
+            one,
+            optical::cauchy::conrady_propagate::<T>
+        ),
+        5 => run!(
+            args,
+            out,
+            ["lambda", "a", "b", "c"],
+            three,
+            optical::cauchy::conrady_derivatives_propagate::<T>
+        ),
+        7 => run!(
+            args,
+            out,
+            ["lambda", "n", "dn_dlambda"],
+            one,
+            optical::derived::group_index_propagate::<T>
+        ),
+        8 => run!(
+            args,
+            out,
+            ["lambda", "d2n_dlambda2"],
+            one,
+            optical::derived::group_velocity_dispersion_propagate::<T>
+        ),
+        9 => run!(
+            args,
+            out,
+            ["lambda", "d2n_dlambda2"],
+            one,
+            optical::derived::dispersion_parameter_propagate::<T>
+        ),
+        10 => run!(
+            args,
+            out,
+            ["n_d", "n_f", "n_c"],
+            one,
+            optical::derived::abbe_number_propagate::<T>
+        ),
+        20..=43 => call_optical::<T>(function, args, out),
+        _ => Err(Fault::BadCall("the function has no measured call")),
+    }
+}
+
+fn call_optical<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        20 => run!(
+            args,
+            out,
+            ["n", "k"],
+            two,
+            optical::optical::permittivity_from_nk_propagate::<T>
+        ),
+        21 => run!(
+            args,
+            out,
+            ["k", "lambda"],
+            one,
+            optical::optical::absorption_coefficient_propagate::<T>
+        ),
+        22..=28 => call_conversion::<T>(function, args, out),
+        29 => run!(
+            args,
+            out,
+            ["omega", "eps_inf", "omega_p", "gamma"],
+            two,
+            optical::oscillator::drude_propagate::<T>
+        ),
+        30 => run!(
+            args,
+            out,
+            ["energy", "eps_inf", "a", "e0", "c", "eg"],
+            two,
+            optical::oscillator::tauc_lorentz_propagate::<T>
+        ),
         43 => material_call::<T>(args, out),
+        _ => Err(Fault::BadCall("the function has no measured call")),
+    }
+}
+
+fn call_conversion<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        22 => run!(
+            args,
+            out,
+            ["lambda_um"],
+            one,
+            optical::optical::photon_energy_ev_propagate::<T>
+        ),
+        23 => run!(
+            args,
+            out,
+            ["energy_ev"],
+            one,
+            optical::optical::wavelength_um_propagate::<T>
+        ),
+        24 => run!(
+            args,
+            out,
+            ["alpha", "lambda"],
+            one,
+            optical::optical::extinction_coefficient_propagate::<T>
+        ),
+        25 => run!(
+            args,
+            out,
+            ["lambda_um"],
+            one,
+            optical::optical::wavenumber_per_cm_propagate::<T>
+        ),
+        26 => run!(
+            args,
+            out,
+            ["wavenumber_per_cm"],
+            one,
+            optical::optical::wavelength_from_wavenumber_um_propagate::<T>
+        ),
+        27 => run!(
+            args,
+            out,
+            ["lambda_um"],
+            one,
+            optical::optical::frequency_thz_propagate::<T>
+        ),
+        28 => run!(
+            args,
+            out,
+            ["frequency_thz"],
+            one,
+            optical::optical::wavelength_from_frequency_um_propagate::<T>
+        ),
         _ => Err(Fault::BadCall("the function has no measured call")),
     }
 }
