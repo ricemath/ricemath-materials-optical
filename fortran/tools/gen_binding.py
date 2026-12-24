@@ -570,6 +570,49 @@ are `type(rm_complex)` with the parts `re` and `im`. A text input is the text an
 a result points to, such as the name of a material.
 """
 
+UNCERTAIN_PAGE = """## Uncertain inputs
+
+Plain calls do not change. Everything above works as before. This section is for a caller who
+knows how well each input is measured. Each function that has a measured form keeps its name:
+the module offers one generic name for the plain call and the measured call. The compiler
+picks the form from the type of the first argument.
+
+A measured input is `type(rm_measured)` with `value` and `std_dev` (a standard deviation, zero for
+an exact input). Give the inputs in the same order as the plain call. A measured result is
+`type(rm_measured_out)` with `value`, `std_dev`, `note` and `gradient` (one entry for each
+input). A complex result has the parts `re` and `im`; `conrady_derivatives` has `n`, `dn` and
+`d2n`. The status is the return value, as for the plain call. The last argument `corr` is
+optional: a square matrix of correlations with ones on the diagonal. Leave it out for independent
+inputs.
+
+Plain call and measured call of `abbe_number`, side by side:
+
+```fortran
+type(rm_error_detail) :: detail
+type(rm_measured_out) :: measured
+real(c_double) :: plain
+integer(c_int32_t) :: code
+
+code = rm_materialsoptical_abbe_number(1.5168_c_double, 1.5224_c_double, 1.5143_c_double, plain, detail)
+code = rm_materialsoptical_abbe_number(rm_measured(1.5168_c_double, 0.0001_c_double), &
+  rm_measured(1.5224_c_double, 0.0001_c_double), rm_measured(1.5143_c_double, 0.0001_c_double), &
+  measured, detail)
+! measured%value is the same number as plain, bit for bit.
+```
+
+### How to read a note
+
+Check `note` of every output before you use `std_dev`. `rm_note_kind(note)` gives
+`RM_NOTE_NONE`, `RM_NOTE_NEAR_LIMIT` (the two-standard-deviation interval crosses a limit or a
+seam; the result stays valid) or `RM_NOTE_UNAVAILABLE` (the output has no usable `std_dev`).
+`rm_note_input(note)` gives the position of the input, counted from 1. `rm_note_text(note)` gives
+the text of the note with that position. If no output of a call is usable, the call returns an
+error and your output does not change. A bad `std_dev` (negative, infinite or not a number) is
+`RM_INVALID_INPUT` with the field name `std_dev`.
+
+"""
+
+
 END = """## Release notes
 
 ### 0.1.1
@@ -611,7 +654,7 @@ def readme() -> str:
     intro = INTRO.format(languages=LANGUAGES, example=example)
     omitted = ("Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, "
                "batch_kernel.\n\n")
-    return f"{intro}\n{body}{omitted}{END}{FOOTER}\n"
+    return f"{intro}\n{body}{omitted}{UNCERTAIN_PAGE}{END}{FOOTER}\n"
 
 
 def outputs() -> dict[Path, str]:
