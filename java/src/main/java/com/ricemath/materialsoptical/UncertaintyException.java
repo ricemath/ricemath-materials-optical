@@ -13,9 +13,9 @@ public final class UncertaintyException extends RuntimeException {
         /** The library reported another failure. */ LIBRARY
     }
 
-    private final Kind kind;
-    private final String reason;
-    private final String input;
+    /** Failure kind. */ private final Kind kind;
+    /** Failure reason. */ private final String reason;
+    /** Affected input or output name. */ private final String input;
 
     UncertaintyException(Kind kind, String input, String reason, Throwable cause) {
         super(kind + ": " + input + ": " + reason, cause);
