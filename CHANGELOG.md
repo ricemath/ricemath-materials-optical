@@ -1,5 +1,7 @@
 # Release notes
 
+- Gate: a new step installs the R package from `r/` into a temporary library and runs its testthat tests; a missing Rscript, R or testthat stops the gate.
+
 - Python: the 19 functions with C propagation accept caller-owned uncertain numbers (`nominal` and
   `std_dev`) under the same name; `NearLimitWarning` and `UnavailableError` are new.
 

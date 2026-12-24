@@ -17,6 +17,8 @@ R CMD INSTALL r
 
 If the C library is somewhere else, set `RICEMATH_CAPI_INCLUDE` to the folder of its header and `RICEMATH_CAPI_LIB` to the folder of its library before you run `R CMD INSTALL`.
 
+The gate (`tools/gate.sh`) installs the package into a temporary library and runs the testthat tests of `r/tests` with `Rscript`. It stops with an error when `Rscript`, `R` or `testthat` is missing.
+
 Then load it:
 
 ```r

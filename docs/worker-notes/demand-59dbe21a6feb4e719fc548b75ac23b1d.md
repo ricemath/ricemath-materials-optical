@@ -1,3 +1,6 @@
 # Worker notes: demand-59dbe21a6feb4e719fc548b75ac23b1d
 
 - 2026-12-24T19:33:57Z launcher: no commit for 67 s; 163 s elapsed. Files changed so far: tools/gate.sh.
+- Added gate step "R: install r/ into a temporary library, run testthat" to tools/gate.sh (requires Rscript, R, testthat).
+- Step found 2 faulty tests (stray expect_s3_class(NULL,NULL); parse_tabulated input without DATA header; named vs unnamed value); fixed in r/tests/testthat/test-functions.R. Binding unchanged.
+- Next: CHANGELOG line, docs note on R page, then the full gate.
