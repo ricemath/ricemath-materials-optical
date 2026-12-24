@@ -34,3 +34,12 @@ awk '
   block { print }
   $0 == "```cobol" { block = 1 }
 ' cobol/README.md | diff -u cobol/example/quickstart.cob -
+
+step "COBOL: -U entries are generated and current"
+python3 -I cobol/tools/gen_uncertain.py --check
+
+step "COBOL: uncertainty example and reference agreement"
+cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/uncertain-example cobol/example/uncertain.cob $COBOL_LINK
+target/cobol/uncertain-example
+cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/uncertain cobol/test/uncertain.cob $COBOL_LINK
+target/cobol/uncertain
