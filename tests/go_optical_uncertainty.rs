@@ -2,7 +2,7 @@
 //! that the Rust crate offers, each beside its plain counterpart.
 use std::fs;
 
-const FUNCTIONS: [(&str, &str); 18] = [
+const FUNCTIONS: [(&str, &str); 19] = [
     ("optical.go", "AbsorptionCoefficient"),
     ("optical.go", "ExtinctionCoefficient"),
     ("optical.go", "PhotonEnergyEv"),
@@ -11,6 +11,7 @@ const FUNCTIONS: [(&str, &str); 18] = [
     ("optical.go", "WavelengthFromWavenumberUm"),
     ("optical.go", "FrequencyThz"),
     ("optical.go", "WavelengthFromFrequencyUm"),
+    ("optical.go", "NkFromPermittivity"),
     ("optical.go", "PermittivityFromNk"),
     ("derived.go", "GroupIndex"),
     ("derived.go", "GroupVelocityDispersion"),
