@@ -1937,7 +1937,10 @@ try:
     optical.abbe_number(1.5, 1.4, 1.4)
 except optical.NoValueError as error:
     print(error.status, error.kind_name, error.reason)
-    print(isinstance(error, ArithmeticError), isinstance(error, optical.MaterialsOpticalError))
+    print(
+        isinstance(error, ArithmeticError),
+        isinstance(error, optical.MaterialsOpticalError),
+    )
 try:
     optical.sellmeier(-1.0, 1.0, [[1.0, 0.01]])
 except ValueError as error:

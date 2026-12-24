@@ -28,11 +28,19 @@ FORMS = [n + s for n, _p in FUNCTIONS for s in ("", "_f32")]
 COEFFICIENTS = [1.0, 0.5, 0.1, 0.2, 0.01, 0.3]
 TERMS = [(0.01, -2.0), (0.001, -4.0)]
 # Valid values per parameter name; 0.5 for any other real parameter.
-VALUES = {"terms": TERMS, "oscillators": [(0.5, 3.0, 0.1)], "eps": _functions.Complex(2.0, 0.1)}
+VALUES = {
+    "terms": TERMS,
+    "oscillators": [(0.5, 3.0, 0.1)],
+    "eps": _functions.Complex(2.0, 0.1),
+}
 VALUES |= {"formula": 2, "coefficients": [0.0, 1.03, 0.006, 0.23, 0.02]}
 VALUES |= {"table": [(0.5, 1.5, 0.0), (0.6, 1.4, 0.1)]}
 # The last argument of these functions (by name prefix).
-LAST = {"herzberger": COEFFICIENTS, "exotic": COEFFICIENTS, "retro": [1.0, 0.01, 0.1, 0.01]}
+LAST = {
+    "herzberger": COEFFICIENTS,
+    "exotic": COEFFICIENTS,
+    "retro": [1.0, 0.01, 0.1, 0.01],
+}
 LAST |= {"formula4": [1.0] + [0.0] * 16, "brendel_bormann": [(0.2, 2.0, 0.1, 0.3)]}
 LAST |= {"kk_eps1": [(0.5, 0.1), (1.5, 0.2), (2.5, 0.1)]}
 
@@ -68,7 +76,12 @@ def key(value: object) -> str:
 
 def outcome(native: ModuleType, name: str, args: tuple) -> list[str]:
     """Return the keys of the ctypes and pyo3 results; a raised error stands as the result."""
-    errors = (_errors.MaterialsOpticalError, native.MaterialsOpticalError, ValueError, TypeError)
+    errors = (
+        _errors.MaterialsOpticalError,
+        native.MaterialsOpticalError,
+        ValueError,
+        TypeError,
+    )
     results: list[str] = []
     for function in (getattr(_functions, name), getattr(native, name)):
         try:
@@ -90,7 +103,11 @@ def test_public_names_and_signatures_are_equal(native: ModuleType) -> None:
         assert hasattr(native, name)
     missing = {n for n in _functions.exports if not hasattr(native, n)}
     pending = {n + s for n in PENDING for s in ("", "_f32")}
-    assert missing == pending | {"FormulaEntry", "MaterialRecord", "LibraryNotFoundError"}
+    assert missing == pending | {
+        "FormulaEntry",
+        "MaterialRecord",
+        "LibraryNotFoundError",
+    }
 
 
 def test_f64_and_f32_forms_exist(native: ModuleType) -> None:
@@ -131,7 +148,10 @@ def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) ->
     folder = os.environ["RICEMATH_MATERIALS_OPTICAL_PYO3"]
     complete = all(hasattr(native, n + s) for n, _p, _c in PROTOTYPES for s in ("", "_f32"))
     expected = ("pyo3", native.__name__) if complete else ("ctypes", _functions.__name__)
-    for value, backend, module in ((folder, *expected), (None, "ctypes", _functions.__name__)):
+    for value, backend, module in (
+        (folder, *expected),
+        (None, "ctypes", _functions.__name__),
+    ):
         with monkeypatch.context() as patch:
             for name in [n for n in sys.modules if n.startswith("pyrmathmaterialsoptical")]:
                 patch.delitem(sys.modules, name)
