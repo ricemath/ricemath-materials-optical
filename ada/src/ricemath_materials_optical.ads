@@ -77,6 +77,37 @@ package Ricemath_Materials_Optical with SPARK_Mode => Off is
    subtype Real_Result is Real_Results.Result;
    package Complex_Results is new Results (Complex);
    subtype Complex_Result is Complex_Results.Result;
+
+   --  Measured inputs: a nominal value and a standard deviation in its unit.
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real;
+   end record;
+   function Exact (Value : Real) return Measured
+   is ((Value => Value, Std_Dev => 0.0));
+   type Correlation is array (1 .. 2, 1 .. 2) of Real;
+   Identity         : constant Correlation := [[1.0, 0.0], [0.0, 1.0]];
+   type Note_Kind is (No_Note, Near_Limit, Unavailable);
+   type Note is record
+      Kind   : Note_Kind := No_Note;
+      Length : Natural range 0 .. 64 := 0;
+      Text   : String (1 .. 64) := [others => ' '];
+   end record;
+   function Image (Item : Note) return String
+   is (Item.Text (1 .. Item.Length));
+   --  One output: Value has the plain result bits; Gradient is d output / d
+   --  input in plain argument order.
+   type Uncertain_Output is record
+      Value    : Real;
+      Std_Dev  : Real;
+      Gradient : Pair;
+      Note     : Ricemath_Materials_Optical.Note;
+   end record;
+   type Output_Pair is array (1 .. 2) of Uncertain_Output;
+   package Output_Results is new Results (Uncertain_Output);
+   subtype Output_Result is Output_Results.Result;
+   package Pair_Results is new Results (Output_Pair);
+   subtype Pair_Result is Pair_Results.Result;
    M0_Name          : aliased constant String := "fused_silica";
    M0_References    : aliased constant String :=
      "I. H. Malitson. Interspecimen comparison of the refract"

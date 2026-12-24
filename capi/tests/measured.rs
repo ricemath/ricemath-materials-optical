@@ -185,6 +185,10 @@ macro_rules! define {
         }
     };
 }
+/// Plain `nk_from_permittivity` with the two parts of eps as separate arguments.
+fn nk_from_eps<T: Float>(re: T, im: T) -> Result<Complex<T>, optical::Error> {
+    optical::optical::nk_from_permittivity(Complex::new(re, im))
+}
 use m::{RmMeasuredComplexOutOf as C, RmMeasuredDerivativesOutOf as D, RmMeasuredOutOf as O};
 use ricemath_materials_optical_capi::measured as m;
 define! {
@@ -197,6 +201,7 @@ define! {
     ("frequency_thz", rm_materials_optical_frequency_thz_u, rm_materials_optical_frequency_thz_f32_u, optical::optical::frequency_thz, O, [0]);
     ("wavelength_from_frequency_um", rm_materials_optical_wavelength_from_frequency_um_u, rm_materials_optical_wavelength_from_frequency_um_f32_u, optical::optical::wavelength_from_frequency_um, O, [0]);
     ("permittivity_from_nk", rm_materials_optical_permittivity_from_nk_u, rm_materials_optical_permittivity_from_nk_f32_u, optical::optical::permittivity_from_nk, C, [0, 1]);
+    ("nk_from_permittivity", rm_materials_optical_nk_from_permittivity_u, rm_materials_optical_nk_from_permittivity_f32_u, nk_from_eps, C, [0, 1]);
     ("drude", rm_materials_optical_drude_u, rm_materials_optical_drude_f32_u, optical::oscillator::drude, C, [0, 1, 2, 3]);
     ("tauc_lorentz", rm_materials_optical_tauc_lorentz_u, rm_materials_optical_tauc_lorentz_f32_u, optical::oscillator::tauc_lorentz, C, [0, 1, 2, 3, 4, 5]);
     ("conrady", rm_materials_optical_conrady_u, rm_materials_optical_conrady_f32_u, optical::cauchy::conrady, O, [0, 1, 2, 3]);
@@ -349,7 +354,7 @@ fn complete_measured_call_coverage_and_reference_replay() -> Checked {
         }
         seen.insert(base.to_owned());
     }
-    assert_eq!(seen.len(), 18, "{seen:?}");
+    assert_eq!(seen.len(), 19, "{seen:?}");
     for name in NAMES.iter().chain(&["refractive_index"]) {
         assert!(seen.contains(*name), "{name} has no reference row");
     }
@@ -516,7 +521,7 @@ fn header_matches_exports() -> Checked {
     let declared = names(&header, "");
     let exported = names(&source, "");
     assert_eq!(declared, exported);
-    assert_eq!(declared.len(), 36);
+    assert_eq!(declared.len(), 38);
     let plain_header =
         std::fs::read_to_string(root.join("capi/include/ricemath_materialsoptical.h"))?;
     assert!(!plain_header.contains("RmMeasured"));
