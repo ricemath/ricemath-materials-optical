@@ -69,6 +69,10 @@ fn java_overload_scenarios_pass() {
         .args(["-cp", classes, "com.ricemath.materialsoptical.OverloadTest"])
         .output()
         .unwrap();
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
     assert!(String::from_utf8_lossy(&run.stdout).contains("OverloadTest passed"));
 }
