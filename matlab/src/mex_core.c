@@ -428,7 +428,7 @@ static int rm_notes(const RmUncEntry *u, const int32_t *note, const double *ov,
         rm_word(u->ins, pos > 0 ? (size_t)(pos - 1) : 0U, in, sizeof in);
         if (kind == RM_MATERIALS_OPTICAL_NOTE_NEAR_LIMIT) {
             mexWarnMsgIdAndTxt("ricemath:materialsoptical:near_limit",
-                               "near_limit: output %s, input %s: %s", names[j], in,
+                               "output %s, input %s: %s", names[j], in,
                                rm_materials_optical_note_text(note[j]));
         } else if (kind == RM_MATERIALS_OPTICAL_NOTE_UNAVAILABLE) {
             (void)snprintf(reason[bad], sizeof reason[bad], "input %s: %s", in,

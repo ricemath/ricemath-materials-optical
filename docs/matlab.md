@@ -1450,6 +1450,42 @@ The results of the MATLAB calls have the same bits as the results of the Rust co
 
 The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+## Uncertain inputs
+
+Plain calls do not change. A call with numbers returns the same type and the same bits as before, and
+it needs no extra argument.
+
+A measured input is a scalar struct with the fields `value` and `std_dev`. The standard deviation is in
+the unit of the input. You can mix numbers and structs in the plain argument order. A number is exact:
+it has a standard deviation of 0. A struct array is an error, and so is a `std_dev` that is negative or
+not finite (the message names `std_dev`).
+
+Plain call and measured call, side by side:
+
+```matlab
+plain = ricemath.materialsoptical.absorption_coefficient(0.1, 0.8)
+r = ricemath.materialsoptical.absorption_coefficient(struct('value', 0.1, 'std_dev', 0.01), 0.8)
+```
+
+The first call gives `1.57079632679`. The second call gives a struct with `r.value` equal to the plain
+result (the same bits), `r.std_dev = 0.157079632679` and `r.gradient = [15.7079632679 -1.96349540849]`.
+The gradient has one row per output and one column per input, in the plain argument order.
+
+The inputs are independent: the calculation does not use any correlation between them. If two inputs
+are correlated, use `r.gradient` and your own covariance, `sqrt(g * C * g')`.
+
+Functions with more than one output (`permittivity_from_nk`, `drude`, `tauc_lorentz` and
+`conrady_derivatives`) give `r.value` and `r.std_dev` as rows and `r.gradient` as a matrix. `r.outputs`
+names the columns. An output with no usable uncertainty has NaN in `r.value`, `r.std_dev` and
+`r.gradient`, and `r.unavailable` has a field with its name and the reason. When a single output is
+unavailable, or no output is left, the call is an error.
+
+When the interval of two standard deviations crosses a limit or a seam, the call gives the full result
+and a warning with the identifier `ricemath:materialsoptical:near_limit`. The message names the input.
+
+Limitation: MATLAB cannot recognize a RiceMath Uncertain handle that is carried in a plain double.
+Pass a struct with `value` and `std_dev`.
+
 ## Release notes
 
 - Unreleased: the MATLAB and Octave functions are in this repository. They are in no package registry. Build them from a checkout, as this page shows.

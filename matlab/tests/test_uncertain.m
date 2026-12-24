@@ -88,3 +88,14 @@ end
 %! catch ex
 %!   assert(strncmp(ex.identifier, 'ricemath:materialsoptical:', 26));
 %! end
+
+%!test
+%! # Given an input at a range limit, when the call runs, then near_limit names the input.
+%! m = ricemath.materialsoptical.material(0);
+%! lastwarn('');
+%! r = ricemath.materialsoptical.refractive_index(m, struct('value', m.range_um(1), 'std_dev', 0.01));
+%! [msg, id] = lastwarn();
+%! assert(id, 'ricemath:materialsoptical:near_limit');
+%! assert(~isempty(strfind(msg, 'lambda_um')));
+%! assert(isfinite(r.value) && isfinite(r.std_dev));
+%! assert(isstruct(r.unavailable));
