@@ -36,7 +36,11 @@ NoValueError = _errors.NoValueError
 NullPointerError = _errors.NullPointerError
 PanicError = _errors.PanicError
 UnknownError = _errors.UnknownError
-Complex = _functions.Complex
+class Complex:
+    re: float
+    im: float
+    def __init__(self, re: float, im: float) -> None: ...
+
 FormulaEntry = _functions.FormulaEntry
 MaterialRecord = _functions.MaterialRecord
 LibraryNotFoundError = _native.LibraryNotFoundError
