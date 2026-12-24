@@ -13,6 +13,8 @@ OUTPUT = ROOT / "fortran" / "src" / "ricemath_materialsoptical.f90"
 UNCERTAIN = ROOT / "capi" / "include" / "ricemath_materials_optical_uncertain.h"
 PREFIX = "rm_materialsoptical_"
 CPREFIX = "rm_materials_optical_"
+# Functions whose plain C binding takes one complex input; the measured form takes re and im.
+COMPLEX_INPUT = ("nk_from_permittivity",)
 OUT_TYPES = {"RmMeasuredOut": ("rm_measured_out", 1),
              "RmMeasuredComplexOut": ("rm_measured_complex_out", 2),
              "RmMeasuredDerivativesOut": ("rm_measured_derivatives_out", 3)}
@@ -385,8 +387,10 @@ def measured_dispatch() -> str:
         outv = {1: "mo", 2: "mc", 3: "md"}[k]
         mine = [*measured, *(f"mx({i + 1})" for i in range(n)), outv, "detail", "corr"]
         lines.append(wrap_list(f"  code = {PREFIX}{f['name']}", mine, ""))
-        plain = [*lead, *(f"mx({i + 1})%value" for i in range(n)),
-                 {1: "py", 2: "pz", 3: "py3"}[k], "pdetail"]
+        values = [f"mx({i + 1})%value" for i in range(n)]
+        if f["name"] in COMPLEX_INPUT:
+            values = [f"rm_complex({', '.join(values)})"]
+        plain = [*lead, *values, {1: "py", 2: "pz", 3: "py3"}[k], "pdetail"]
         lines.append(wrap_list(f"  plain_code = {PREFIX}{f['name']}", plain, ""))
         if k == 1:
             lines.extend(["  o = mo", "  plain_value = py"])

@@ -161,6 +161,17 @@ module ricemath_materialsoptical
     module procedure rm_materialsoptical_abbe_number_measured
   end interface rm_materialsoptical_abbe_number
 
+  interface rm_materialsoptical_nk_from_permittivity
+    integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity(eps, out, detail) bind(c)
+      import
+      type(rm_complex), value :: eps
+      type(rm_complex), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+    module procedure rm_materialsoptical_nk_from_permittivity_measured
+  end interface rm_materialsoptical_nk_from_permittivity
+
   interface rm_materialsoptical_permittivity_from_nk
     integer(c_int32_t) function rm_materialsoptical_permittivity_from_nk(n, k, out, detail) bind(c)
       import
@@ -627,13 +638,6 @@ module ricemath_materialsoptical
       real(c_float), intent(inout) :: out(3,*)
       integer(c_size_t), value :: out_len
       integer(c_size_t), intent(inout) :: written
-      type(rm_error_detail), intent(inout) :: detail
-    end function
-
-    integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity(eps, out, detail) bind(c)
-      import
-      type(rm_complex), value :: eps
-      type(rm_complex), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 
@@ -1161,6 +1165,17 @@ module ricemath_materialsoptical
     end function
 
 
+    integer(c_int32_t) function rm_materials_optical_nk_from_permittivity_propagate(rm_x, rm_u, &
+        corr, rm_v, rm_s, rm_n, rm_g, detail) bind(c)
+      import
+      real(c_double), intent(in) :: rm_x(*), rm_u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: rm_v(*), rm_s(*), rm_g(*)
+      integer(c_int32_t), intent(inout) :: rm_n(*)
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+
+
     integer(c_int32_t) function rm_materials_optical_drude_propagate(rm_x, rm_u, corr, rm_v, rm_s, &
         rm_n, rm_g, detail) bind(c)
       import
@@ -1563,6 +1578,34 @@ contains
     call rm_fill_out(out%re, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
     call rm_fill_out(out%im, rm_v(2), rm_s(2), rm_n(2), rm_g(3:4))
   end function rm_materialsoptical_permittivity_from_nk_measured
+
+  integer(c_int32_t) function rm_materialsoptical_nk_from_permittivity_measured(eps_re, eps_im, &
+        out, detail, corr) result(code)
+    type(rm_measured), intent(in) :: eps_re, eps_im
+    type(rm_error_detail), intent(inout) :: detail
+    type(rm_measured_complex_out), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm_flat(4)
+    real(c_double) :: rm_x(2), rm_u(2), rm_v(2), rm_s(2), rm_g(4)
+    integer(c_int32_t) :: rm_n(2)
+    rm_x = [eps_re%value, eps_im%value]
+    rm_u = [eps_re%std_dev, eps_im%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        code = rm_bad_corr(detail)
+        return
+      end if
+      rm_flat = reshape(transpose(corr), [4])
+        code = rm_materials_optical_nk_from_permittivity_propagate(rm_x, rm_u, c_loc(rm_flat), &
+        rm_v, rm_s, rm_n, rm_g, detail)
+    else
+        code = rm_materials_optical_nk_from_permittivity_propagate(rm_x, rm_u, c_null_ptr, rm_v, &
+        rm_s, rm_n, rm_g, detail)
+    end if
+    if (code /= RM_OK) return
+    call rm_fill_out(out%re, rm_v(1), rm_s(1), rm_n(1), rm_g(1:2))
+    call rm_fill_out(out%im, rm_v(2), rm_s(2), rm_n(2), rm_g(3:4))
+  end function rm_materialsoptical_nk_from_permittivity_measured
 
   integer(c_int32_t) function rm_materialsoptical_drude_measured(omega, eps_inf, omega_p, gamma, &
         out, detail, corr) result(code)

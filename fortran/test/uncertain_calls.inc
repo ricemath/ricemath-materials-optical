@@ -62,8 +62,21 @@ case ("permittivity_from_nk")
     o = mc%im
     plain_value = pz%im
   end select
-case ("drude")
+case ("nk_from_permittivity")
   hit(10) = .true.
+  code = rm_materialsoptical_nk_from_permittivity(mx(1), mx(2), mc, detail, corr)
+  plain_code = rm_materialsoptical_nk_from_permittivity(rm_complex(mx(1)%value, mx(2)%value), pz, &
+        pdetail)
+  select case (component)
+  case (0)
+    o = mc%re
+    plain_value = pz%re
+  case default
+    o = mc%im
+    plain_value = pz%im
+  end select
+case ("drude")
+  hit(11) = .true.
   code = rm_materialsoptical_drude(mx(1), mx(2), mx(3), mx(4), mc, detail, corr)
   plain_code = rm_materialsoptical_drude(mx(1)%value, mx(2)%value, mx(3)%value, mx(4)%value, pz, &
         pdetail)
@@ -76,7 +89,7 @@ case ("drude")
     plain_value = pz%im
   end select
 case ("tauc_lorentz")
-  hit(11) = .true.
+  hit(12) = .true.
   code = rm_materialsoptical_tauc_lorentz(mx(1), mx(2), mx(3), mx(4), mx(5), mx(6), mc, detail, &
         corr)
   plain_code = rm_materialsoptical_tauc_lorentz(mx(1)%value, mx(2)%value, mx(3)%value, mx(4)%value, &
@@ -90,14 +103,14 @@ case ("tauc_lorentz")
     plain_value = pz%im
   end select
 case ("conrady")
-  hit(12) = .true.
+  hit(13) = .true.
   code = rm_materialsoptical_conrady(mx(1), mx(2), mx(3), mx(4), mo, detail, corr)
   plain_code = rm_materialsoptical_conrady(mx(1)%value, mx(2)%value, mx(3)%value, mx(4)%value, py, &
         pdetail)
   o = mo
   plain_value = py
 case ("conrady_derivatives")
-  hit(13) = .true.
+  hit(14) = .true.
   code = rm_materialsoptical_conrady_derivatives(mx(1), mx(2), mx(3), mx(4), md, detail, corr)
   plain_code = rm_materialsoptical_conrady_derivatives(mx(1)%value, mx(2)%value, mx(3)%value, &
         mx(4)%value, py3, pdetail)
@@ -113,31 +126,31 @@ case ("conrady_derivatives")
     plain_value = py3(3)
   end select
 case ("group_index")
-  hit(14) = .true.
+  hit(15) = .true.
   code = rm_materialsoptical_group_index(mx(1), mx(2), mx(3), mo, detail, corr)
   plain_code = rm_materialsoptical_group_index(mx(1)%value, mx(2)%value, mx(3)%value, py, pdetail)
   o = mo
   plain_value = py
 case ("group_velocity_dispersion")
-  hit(15) = .true.
+  hit(16) = .true.
   code = rm_materialsoptical_group_velocity_dispersion(mx(1), mx(2), mo, detail, corr)
   plain_code = rm_materialsoptical_group_velocity_dispersion(mx(1)%value, mx(2)%value, py, pdetail)
   o = mo
   plain_value = py
 case ("dispersion_parameter")
-  hit(16) = .true.
+  hit(17) = .true.
   code = rm_materialsoptical_dispersion_parameter(mx(1), mx(2), mo, detail, corr)
   plain_code = rm_materialsoptical_dispersion_parameter(mx(1)%value, mx(2)%value, py, pdetail)
   o = mo
   plain_value = py
 case ("abbe_number")
-  hit(17) = .true.
+  hit(18) = .true.
   code = rm_materialsoptical_abbe_number(mx(1), mx(2), mx(3), mo, detail, corr)
   plain_code = rm_materialsoptical_abbe_number(mx(1)%value, mx(2)%value, mx(3)%value, py, pdetail)
   o = mo
   plain_value = py
 case ("refractive_index")
-  hit(18) = .true.
+  hit(19) = .true.
   code = rm_materialsoptical_material(int(material, c_size_t), mat, detail)
   if (code /= RM_OK) call stop_row(line, rm_error_text(code, detail))
   code = rm_materialsoptical_refractive_index(mat%value, mx(1), mo, detail, corr)
