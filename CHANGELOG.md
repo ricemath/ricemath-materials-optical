@@ -1,5 +1,9 @@
 # Release notes
 
+- COBOL: add the `-U` entries (`cobol/copybooks/ricemathunc.cpy`, `ricemathuncp.cpy`) that call each C
+  `_propagate` function with arrays by reference, with `value`, `std_dev`, `gradient`, a note per output and
+  `RM-NOTE-TEXT`. Plain calls are unchanged.
+
 - Gate: a new step installs the R package from `r/` into a temporary library and runs its testthat tests; a missing Rscript, R or testthat stops the gate.
 
 - Fortran: add the type `rm_measured` and a measured form of each in-scope function under the same
