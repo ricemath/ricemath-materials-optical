@@ -1339,6 +1339,33 @@ n = 1.550000, k = 0.015000
 
 - **Single precision:** `interpolate_nk_f32` rounds the numbers that you give to f32, runs the same method and returns the f32 result as a Perl number.
 
+## Uncertain inputs
+
+Plain calls do not change. Every example above works as before, with the same arguments, errors, return values and bits. This section is only for readers who want an uncertainty with the result.
+
+Eighteen functions also accept a measured record `{ value => ..., std_dev => ... }` in place of a number, in the argument order of the plain call. You may mix numbers and records. A plain number counts as exact: its standard deviation is 0. The `_f32` forms and `nk_from_permittivity` take numbers only.
+
+Plain call and uncertain call, side by side:
+
+```perl
+use Math::RiceMath::MaterialsOptical qw(conrady);
+my $n = conrady( 0.8, 1.5, 0.01, 0.001 );    # a number
+my $r = conrady(
+    { value => 0.8, std_dev => 0.0001 },     # a record
+    1.5, 0.01, 0.001                         # exact numbers
+);
+# $r->{value} is the same number as $n, bit for bit.
+# $r->{std_dev} is the standard deviation, $r->{gradient} the partial derivatives.
+```
+
+The inputs are treated as independent. The `std_dev` of the result combines the inputs as if their errors had no link. If two inputs come from one measurement and move together, this number is wrong. In that case use `gradient`, one partial derivative per input in the plain argument order, and combine it with your own covariance: `sum_i sum_j gradient[i] * cov[i][j] * gradient[j]` is the variance of the result.
+
+A function with two or three results (`permittivity_from_nk`, `drude`, `tauc_lorentz`, `conrady_derivatives`) returns one record per result: `re` and `im`, or `n`, `dn` and `d2n`. Each has `value`, `std_dev` and `gradient`.
+
+- **Warnings:** `warnings` is an array reference. A `near_limit` entry (`kind`, `input`, `output`) means that two standard deviations of that input reach a limit or a seam of the formula; the call also warns once with `carp`. The result is still returned.
+- **Unavailable results:** `unavailable` is a hash reference from result name to the reason. That result is `undef`; the other results stay valid. If the only result, or every result, is unavailable, the call throws.
+- **Errors:** A `std_dev` that is missing, not a number, negative, infinite or NaN throws an error whose `field` is `std_dev`. A RiceMath Uncertain object throws, because its correlations would be lost: pass records instead.
+
 ## Errors
 
 When a call fails, the module throws an exception object. Its class derives from `Math::RiceMath::MaterialsOptical::Error`. These classes are in the same namespace:
