@@ -9,3 +9,4 @@ Plan: fix gate failure (capi measured test hits unreachable nk_from_permittivity
 - 2026-12-24T03:33:49Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: capi/tests/measured.rs, capi/tests/propagate.rs, docs/worker-notes/demand-5fe892c62d0e4fb48eda4db593deee80.md.
 - 2026-12-24T03:34:49Z launcher: no commit for 60 s; 663 s elapsed. Files changed so far: capi/tests/measured.rs, capi/tests/propagate.rs, docs/worker-notes/demand-5fe892c62d0e4fb48eda4db593deee80.md.
 - 2026-12-24T03:35:50Z launcher: no commit for 60 s; 724 s elapsed. Files changed so far: capi/tests/measured.rs, capi/tests/propagate.rs, docs/worker-notes/demand-5fe892c62d0e4fb48eda4db593deee80.md.
+- 2026-12-24T03:36:50Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: capi/tests/measured.rs, capi/tests/propagate.rs, docs/worker-notes/demand-5fe892c62d0e4fb48eda4db593deee80.md.
