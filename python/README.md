@@ -1975,6 +1975,25 @@ These checks compare the code with the formulas. They do not show the experiment
 
 The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+## Uncertain values
+
+This section is for readers who measure their inputs. The calls above do not change. A plain number gives the same result, the same type and the same error as before. The library does not import an uncertainty package.
+
+You bring your own class for a number with an uncertainty. An object with the attributes `nominal` and `std_dev` counts as measured. Your own `+`, `-` and `*` build the result. A method `covariance(other)` is optional. It tells the library that two inputs are correlated. The same object used in two inputs counts as fully correlated.
+
+A plain call and an uncertain call, side by side:
+
+```python
+import pyrmathmaterialsoptical as om
+
+# A plain call.
+om.group_index(0.8, 1.5, -0.1)
+# The same call with a measured wavelength. `wavelength` is your own object.
+om.group_index(wavelength, 1.5, -0.1)
+```
+
+The second call gives a value of your class. Its `nominal` is the plain result. Its `std_dev` follows from the slope of the function at the inputs. A function with more than one output gives a `Complex` or a triple that has an `unavailable` dict. A field with no usable uncertainty is `None`, and the dict gives the reason. Subtract two results that use the same input, and the correlation stays. An input near a limit gives a `NearLimitWarning` that names the input. An input that C rejects gives the usual error class with the input name. A result with no usable uncertainty at all raises `UnavailableError`. Arrays do not take measured numbers: call the function once for each value.
+
 ## Release notes
 
 Newest first. The [full list](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md) is in CHANGELOG.md.
