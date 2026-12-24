@@ -91,6 +91,8 @@ scalar input. Rounding boundaries of IEEE arithmetic are not formula seams.
 | `optical::frequency_thz_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:781](../src/optical.rs#L781) |
 | `optical::frequency_thz_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:766](../src/optical.rs#L766) |
 | `optical::nk_from_permittivity` | In scope | eps.re F; eps.im N | eps.re=0: A; eps=(0,0): singular boundary A0 | [optical.rs:97](../src/optical.rs#L97) |
+| `optical::nk_from_permittivity_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:968](../src/optical.rs#L968) |
+| `optical::nk_from_permittivity_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:946](../src/optical.rs#L946) |
 | `optical::permittivity_from_nk` | In scope | n,k N | None inside domain; n=k is smooth (factored difference) | [optical.rs:151](../src/optical.rs#L151) |
 | `optical::permittivity_from_nk_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:904](../src/optical.rs#L904) |
 | `optical::permittivity_from_nk_u` | Out: uncertainty API (does not add a plain function) | — | — | [optical.rs:882](../src/optical.rs#L882) |

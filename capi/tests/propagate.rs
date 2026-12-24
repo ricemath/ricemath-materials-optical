@@ -21,7 +21,7 @@ type Export = unsafe extern "C" fn(
 ) -> i32;
 
 /// Name, export, input count and output count of every plain-input function.
-const TABLE: [(&str, Export, usize, usize); 18] = [
+const TABLE: [(&str, Export, usize, usize); 19] = [
     (
         "absorption_coefficient",
         rm_materials_optical_absorption_coefficient_propagate,
@@ -73,6 +73,12 @@ const TABLE: [(&str, Export, usize, usize); 18] = [
     (
         "permittivity_from_nk",
         rm_materials_optical_permittivity_from_nk_propagate,
+        2,
+        2,
+    ),
+    (
+        "nk_from_permittivity",
+        rm_materials_optical_nk_from_permittivity_propagate,
         2,
         2,
     ),
@@ -168,7 +174,7 @@ fn call(
 ) -> Out {
     let k = match name {
         "conrady_derivatives" => 3,
-        "permittivity_from_nk" | "drude" | "tauc_lorentz" => 2,
+        "permittivity_from_nk" | "nk_from_permittivity" | "drude" | "tauc_lorentz" => 2,
         _ => 1,
     };
     let mut out = Out {
@@ -281,7 +287,7 @@ fn propagation_reference_replay() -> Checked {
         }
         seen.insert(base.to_owned());
     }
-    assert_eq!(seen.len(), 18, "{seen:?}");
+    assert_eq!(seen.len(), 19, "{seen:?}");
     Ok(())
 }
 
