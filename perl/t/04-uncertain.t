@@ -11,7 +11,7 @@ use Math::RiceMath::MaterialsOptical qw(conrady drude material refractive_index)
 my $root      = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2 );
 my $reference = File::Spec->catfile( $root, 'tests', 'data', 'uncertain_reference.tsv' );
 plan skip_all => 'repository checkout required' if !-e $reference;
-my %PARTS = map { $_ => 1 } qw(conrady_derivatives permittivity_from_nk drude tauc_lorentz);
+my %PARTS = map { $_ => 1 } qw(conrady_derivatives nk_from_permittivity permittivity_from_nk drude tauc_lorentz);
 my @OUT   = ( [], ['value'], [ 're', 'im' ], [ 'n', 'dn', 'd2n' ] );
 
 sub _rows {

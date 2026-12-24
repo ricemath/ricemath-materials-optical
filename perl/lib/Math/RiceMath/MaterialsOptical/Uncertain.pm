@@ -20,6 +20,7 @@ my @SPEC = (
     [ 'wavelength_from_wavenumber_um', 'wavenumber_per_cm',           'value' ],
     [ 'frequency_thz',                 'lambda_um',                   'value' ],
     [ 'wavelength_from_frequency_um',  'frequency_thz',               'value' ],
+    [ 'nk_from_permittivity',          'eps_re eps_im',               're im' ],
     [ 'permittivity_from_nk',          'n k',                         're im' ],
     [ 'drude',                         'omega eps_inf omega_p gamma', 're im' ],
     [ 'tauc_lorentz',                  'energy eps_inf a e0 c eg',    're im' ],
