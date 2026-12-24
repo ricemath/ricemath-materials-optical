@@ -654,7 +654,6 @@ fn boundary_cases() -> Vec<(&'static str, Vec<f64>, Vec<bool>)> {
         ("absorption_coefficient_u", vec![0.1, 1.0], vec![true; 2]),
         ("extinction_coefficient_u", vec![0.1, 1.0], vec![true; 2]),
         ("permittivity_from_nk_u", vec![1.5, 0.1], vec![true; 2]),
-        ("nk_from_permittivity_u", vec![1.0, 0.1], vec![false, true]),
         ("photon_energy_ev_u", vec![1.0], vec![true]),
         ("wavelength_um_u", vec![1.0], vec![true]),
         ("wavenumber_per_cm_u", vec![1.0], vec![true]),
@@ -682,7 +681,6 @@ fn limits_name(name: &str, index: usize) -> Result<&'static str, Box<dyn core::e
         "group_velocity_dispersion_u" | "dispersion_parameter_u" => &["lambda", "d2n_dlambda2"],
         "abbe_number_u" => &["n_d", "n_f", "n_c"],
         "permittivity_from_nk_u" => &["n", "k"],
-        "nk_from_permittivity_u" => &["eps.re", "eps.im"],
         "absorption_coefficient_u" => &["k", "lambda"],
         "extinction_coefficient_u" => &["alpha", "lambda"],
         "wavelength_um_u" => &["energy_ev"],
@@ -691,4 +689,72 @@ fn limits_name(name: &str, index: usize) -> Result<&'static str, Box<dyn core::e
         _ => &["lambda_um"],
     };
     Ok(*names.get(index).ok_or("input name")?)
+}
+
+#[test]
+fn nk_from_permittivity_propagation_matches_closed_forms() -> TestResult {
+    use ricemath_materials_optical::Complex;
+    for (re, im) in [(-4.0_f64, 0.5), (0.0, 2.0), (2.0, 0.5), (3.0, 0.0)] {
+        let plain = optical::nk_from_permittivity(Complex::new(re, im))?;
+        let u = [0.01, 0.02];
+        let r = [[1.0, 0.25], [0.25, 1.0]];
+        let out = optical::nk_from_permittivity_propagate([re, im], u, Some(r))?;
+        let m = re.hypot(im);
+        // d sqrt(eps) / d eps = 1 / (2 sqrt(eps)); the components follow from (n - i k) / (2 m).
+        let expected = [
+            [plain.re / (2.0 * m), plain.im / (2.0 * m)],
+            [-plain.im / (2.0 * m), plain.re / (2.0 * m)],
+        ];
+        for (field, value, slopes) in [
+            (out.re, plain.re, expected[0]),
+            (out.im, plain.im, expected[1]),
+        ] {
+            let p = field?;
+            assert_eq!(p.output.value.to_bits(), value.to_bits());
+            let mut variance = 0.0;
+            for i in 0..2 {
+                close(p.gradient[i], slopes[i], 1e-14);
+                for j in 0..2 {
+                    variance += slopes[i] * slopes[j] * u[i] * u[j] * r[i][j];
+                }
+            }
+            close(p.output.std_dev, variance.sqrt(), 1e-14);
+        }
+        let exact = optical::nk_from_permittivity_u(Measured::exact(re), Measured::exact(im))?;
+        assert_eq!(exact.re?.std_dev, 0.0);
+        assert_eq!(exact.im?.std_dev, 0.0);
+    }
+    // The seam eps.re = 0 is smooth for eps.im > 0: both slopes have size 1 / (2 sqrt(2 im)).
+    let seam = optical::nk_from_permittivity_propagate([0.0, 2.0], [0.0; 2], None)?;
+    close(seam.re?.gradient[0], 0.25, 1e-14);
+    close(seam.im?.gradient[0], -0.25, 1e-14);
+    Ok(())
+}
+
+#[test]
+fn nk_from_permittivity_errors_and_warnings() -> TestResult {
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([1.0, 1.0], [f64::NAN, 0.0], None),
+        Err(UncertainError::BadStdDev { input: "eps.re" })
+    ));
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([1.0, 1.0], [0.0, -1.0], None),
+        Err(UncertainError::BadStdDev { input: "eps.im" })
+    ));
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([1.0, -0.5], [0.0; 2], None),
+        Err(UncertainError::Plain(_))
+    ));
+    // The singular origin has no finite slope: every output is unavailable.
+    assert!(matches!(
+        optical::nk_from_permittivity_propagate([0.0, 0.0], [0.1; 2], None),
+        Err(UncertainError::Unavailable(_))
+    ));
+    // eps.im within two standard deviations of its limit gives near_limit; eps.re has no limit.
+    let near = optical::nk_from_permittivity_propagate([1.0, 0.1], [0.5, 0.06], None)?;
+    let warning = near.re?.output.warning.ok_or("warning")?;
+    assert_eq!(warning.input, "eps.im");
+    let far = optical::nk_from_permittivity_propagate([1.0, 1.0], [0.5, 0.1], None)?;
+    assert!(far.re?.output.warning.is_none());
+    Ok(())
 }
