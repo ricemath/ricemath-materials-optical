@@ -5,7 +5,7 @@ test "$(cobc --version | sed -n '1s/^cobc (GnuCOBOL) \([0-9]*\)\..*/\1/p')" -ge 
 step "COBOL: release build of the C library"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/cobol
-COBOL_LINK="-L$PWD/target/release -lricemath_materials_optical_capi -Q -Wl,-rpath,$PWD/target/release"
+COBOL_LINK="-L$PWD/target/release -Q -Wl,--no-as-needed -lricemath_materials_optical_capi -Q -Wl,-rpath,$PWD/target/release"
 
 step "COBOL: copybooks match the header"
 python3 -I cobol/tools/check_copybooks.py
