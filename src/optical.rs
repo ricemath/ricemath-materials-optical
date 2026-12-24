@@ -986,7 +986,11 @@ fn nk_from_permittivity_uncertain<T: Float>(
     // dz/d(eps) = 1/(2 z); the origin has no finite slope and gives infinite entries.
     let m = libm::hypot(x[0], x[1]);
     let (n, k) = (value.re.to_f64(), value.im.to_f64());
-    let s = if m > 0.0 { 1.0 / (2.0 * m) } else { f64::INFINITY };
+    let s = if m > 0.0 {
+        1.0 / (2.0 * m)
+    } else {
+        f64::INFINITY
+    };
     let gradients = [[n * s, k * s], [-k * s, n * s]];
     let result = ComplexFields {
         re: finish(value.re, gradients[0], u, &l, warning, full),
