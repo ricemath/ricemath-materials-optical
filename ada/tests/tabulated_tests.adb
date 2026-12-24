@@ -5,6 +5,7 @@ with Fixture_Reader;
 with Fixture_Tests;
 with Optical_Tests;
 with Replay;
+with Uncertain_Tests;
 with Ricemath_Materials_Optical.Catalog;
 with Ricemath_Materials_Optical.Forms;
 with Ricemath_Materials_Optical.Tabulated;
@@ -159,6 +160,7 @@ package body Tabulated_Tests is
         Optical_Tests.Suite;
    begin
       Result.Add_Test (Case_Object'Access);
+      Result.Add_Test (Uncertain_Tests.Suite);
       return Result;
    end Suite;
 end Tabulated_Tests;

@@ -34,7 +34,7 @@ fn every_c_propagate_function_has_both_java_forms() {
     let path = "java/src/main/java/com/ricemath/materialsoptical/MaterialsOpticalUncertain.java";
     let text = fs::read_to_string(path).unwrap();
     let names = header_functions();
-    assert_eq!(names.len(), 18, "{names:?}");
+    assert_eq!(names.len(), 19, "{names:?}");
     assert!(text.contains("\"rm_materials_optical_\" + function + \"_propagate\""));
     for name in names {
         let method = format!("PropagationResult {}Propagate(", camel(&name));
