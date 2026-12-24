@@ -1,5 +1,9 @@
 # Release notes
 
+- Fortran: add the type `rm_measured` and a measured form of each in-scope function under the same
+  generic name. The plain call is unchanged. Results carry `value`, `std_dev`, `note` and `gradient`;
+  `rm_note_text`, `rm_note_kind` and `rm_note_input` read a note. An optional `corr` matrix is accepted.
+
 - Python: the 19 functions with C propagation accept caller-owned uncertain numbers (`nominal` and
   `std_dev`) under the same name; `NearLimitWarning` and `UnavailableError` are new.
 
