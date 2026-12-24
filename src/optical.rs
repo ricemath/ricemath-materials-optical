@@ -985,7 +985,9 @@ fn nk_from_permittivity_uncertain<T: Float>(
     // The root is smooth for eps.im > 0, so the seam eps.re = 0 needs no side choice.
     // dz/d(eps) = 1/(2 z); the origin has no finite slope and gives infinite entries.
     let m = libm::hypot(x[0], x[1]);
-    let (n, k) = (value.re.to_f64(), value.im.to_f64());
+    // Slopes use the root in f64 at the same nominal inputs, so f32 rounds only once at the end.
+    let wide = nk_from_permittivity(Complex::new(x[0], x[1]))?;
+    let (n, k) = (wide.re, wide.im);
     let s = if m > 0.0 {
         1.0 / (2.0 * m)
     } else {

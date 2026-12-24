@@ -237,6 +237,31 @@ fn record_optical<T: Float>(
             [0, 1],
             complex
         ),
+        "nk_from_permittivity" => {
+            // The plain function takes one complex argument, so the macro form does not fit.
+            let v: [T; 2] = args.try_into()?;
+            let u: [T; 2] = sigma.try_into()?;
+            let r = if linked {
+                Some(core::array::from_fn(|i| {
+                    core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
+                }))
+            } else {
+                None
+            };
+            let p = optical::nk_from_permittivity_propagate(v, u, r)?;
+            let m = optical::nk_from_permittivity_u(
+                Measured::new(v[0], u[0])?,
+                Measured::new(v[1], u[1])?,
+            )?;
+            let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
+            let plain = optical::nk_from_permittivity(ricemath_materials_optical::Complex::new(
+                v[0], v[1],
+            ))?;
+            vec![
+                checked(p.re?, m.re?, e.re?, plain.re, linked),
+                checked(p.im?, m.im?, e.im?, plain.im, linked),
+            ]
+        }
         _ => return Ok(None),
     }))
 }
