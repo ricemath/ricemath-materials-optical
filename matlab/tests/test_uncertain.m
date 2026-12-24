@@ -10,7 +10,7 @@ end
 %!  for i = 1:numel(lines)
 %!    f = strsplit(lines{i}, "\t");
 %!    if numel(f) == 9 && ~strcmp(f{1}, 'function') && lines{i}(1) ~= '#' ...
-%!        && strcmp(f{2}, '0') && strcmp(f{1}(end-1:end), '_u')
+%!        && strcmp(f{1}(end-1:end), '_u')
 %!      rows{end + 1} = f; %#ok<AGROW>
 %!    end
 %!  end
@@ -41,7 +41,9 @@ end
 %!   f = rows{i};
 %!   name = f{1}(1:end-2);
 %!   args = measured_args(f);
-%!   printf("%s %d\n", name, numel(args));
+%!   if strcmp(name, 'refractive_index')
+%!     args = [{ricemath.materialsoptical.material(str2double(f{2}))}, args];
+%!   end
 %!   r = ricemath.materialsoptical.(name)(args{:});
 %!   c = str2double(f{5}) + 1;
 %!   tol = str2double(f{9});

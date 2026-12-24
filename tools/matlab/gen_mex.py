@@ -319,7 +319,7 @@ def uncertain_table(bound: list[Entry]) -> str:
         outs = _output_names(e)
         rows.append(
             f'    {{"{name}", rm_unc_{name}, {len(rest)}U, {outs.count(",") + 1}U, {int(mat)}, '
-            f'"{",".join(e["ins"])}", "{outs}"}},'
+            f'"{",".join(e["ins"][int(mat) :])}", "{outs}"}},'
         )
     out += ["static const RmUncEntry rm_unc_table[] = {", *rows, "};"]
     out += ["#define RM_UNC_LEN (sizeof(rm_unc_table) / sizeof(rm_unc_table[0]))", "#endif", ""]

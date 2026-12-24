@@ -150,7 +150,7 @@ static const RmUncEntry rm_unc_table[] = {
     {"group_velocity_dispersion", rm_unc_group_velocity_dispersion, 2U, 1U, 0, "lambda,d2n_dlambda2", "value"},
     {"dispersion_parameter", rm_unc_dispersion_parameter, 2U, 1U, 0, "lambda,d2n_dlambda2", "value"},
     {"abbe_number", rm_unc_abbe_number, 3U, 1U, 0, "n_d,n_f,n_c", "value"},
-    {"refractive_index", rm_unc_refractive_index, 1U, 1U, 1, "material,lambda_um", "value"},
+    {"refractive_index", rm_unc_refractive_index, 1U, 1U, 1, "lambda_um", "value"},
 };
 #define RM_UNC_LEN (sizeof(rm_unc_table) / sizeof(rm_unc_table[0]))
 #endif
