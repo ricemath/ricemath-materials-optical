@@ -153,9 +153,9 @@ sub _collect {
         my @row = @grad[ $i * $width .. ( $i + 1 ) * $width - 1 ];
         $result{$out} = { value => $val[$i], std_dev => $sd[$i], gradient => \@row };
     }
-    _fail( 2, q{}, "$name: no output has a usable uncertainty" ) if keys %gone == @val;
-    my $result = @val == 1 ? $result{value} : \%result;
-    return { %{$result}, warnings => \@warn, unavailable => \%gone } if @val == 1;
+    my $why = join q{; }, map { "$_: $gone{$_}" } sort keys %gone;
+    _fail( 2, q{}, "$name: no output has a usable uncertainty ($why)" ) if keys %gone == @val;
+    return { %{ $result{value} }, warnings => \@warn, unavailable => \%gone } if @val == 1;
     return { %result, warnings => \@warn, unavailable => \%gone };
 }
 1;
