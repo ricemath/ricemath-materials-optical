@@ -4,8 +4,7 @@ function test_uncertain()
 end
 
 %!function rows = reference_rows()
-%!  file = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', ...
-%!                  'uncertain_reference.tsv');
+%!  file = fullfile('tests', 'data', 'uncertain_reference.tsv');
 %!  lines = strsplit(fileread(file), "\n");
 %!  rows = {};
 %!  for i = 1:numel(lines)
@@ -15,7 +14,7 @@ end
 %!      rows{end + 1} = f; %#ok<AGROW>
 %!    end
 %!  end
-%!end
+%!endfunction
 
 %!function args = measured_args(f)
 %!  v = str2double(strsplit(f{3}, ','));
@@ -28,11 +27,11 @@ end
 %!      args{i} = struct('value', v(i), 'std_dev', s(i));
 %!    end
 %!  end
-%!end
+%!endfunction
 
 %!function assert_close(got, want, tol)
 %!  assert(abs(got - want) <= tol * abs(want) + 1e-13);
-%!end
+%!endfunction
 
 %!test
 %! # Given the shared reference rows, when the struct calls run, then value, std_dev and gradient agree.
@@ -41,7 +40,9 @@ end
 %! for i = 1:numel(rows)
 %!   f = rows{i};
 %!   name = f{1}(1:end-2);
-%!   r = ricemath.materialsoptical.(name)(measured_args(f){:});
+%!   args = measured_args(f);
+%!   printf("%s %d\n", name, numel(args));
+%!   r = ricemath.materialsoptical.(name)(args{:});
 %!   c = str2double(f{5}) + 1;
 %!   tol = str2double(f{9});
 %!   assert_close(r.value(c), str2double(f{6}), tol);
