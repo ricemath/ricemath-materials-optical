@@ -13,7 +13,7 @@ my $reference = File::Spec->catfile( $root, 'tests', 'data', 'uncertain_referenc
 plan skip_all => 'repository checkout required' if !-e $reference;
 my %PARTS = map { $_ => 1 }
     qw(conrady_derivatives nk_from_permittivity permittivity_from_nk drude tauc_lorentz);
-my @OUT   = ( [], ['value'], [ 're', 'im' ], [ 'n', 'dn', 'd2n' ] );
+my @OUT = ( [], ['value'], [ 're', 'im' ], [ 'n', 'dn', 'd2n' ] );
 
 sub _rows {
     open my $fh, '<', $reference or croak "$reference: $!";
