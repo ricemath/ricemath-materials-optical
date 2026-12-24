@@ -226,7 +226,6 @@ contains
     call check(index(rm_note_text(o%note), "near_limit") == 1, "note text")
     call check(index(rm_note_text(o%note), "(input 1)") > 0, "note text names the input")
     call check(o%std_dev > 0, "full result with the warning")
-    print "(a)", rm_note_text(o%note)
   end subroutine limit_warning
 
   subroutine corner_and_seam()
@@ -238,8 +237,10 @@ contains
       rm_measured(1.0_c_double, 0.0_c_double), rm_measured(100.0_c_double, 0.0_c_double), &
       rm_measured(3.0_c_double, 0.0_c_double), rm_measured(1.0_c_double, 0.0_c_double), &
       rm_measured(2.0_c_double, 0.01_c_double), z, detail)
-    print "(a,i0,2(1x,i0),1x,a)", "corner: code ", code, z%re%note, z%im%note, rm_note_text(z%im%note)
-    print *, z%re%value, z%re%std_dev, z%im%value, z%im%std_dev, z%im%gradient
+    call check(code == RM_OK, "seam call succeeds")
+    call check(rm_note_kind(z%re%note) == RM_NOTE_NEAR_LIMIT, "seam reports near_limit")
+    call check(rm_note_input(z%re%note) == 1, "seam note names the first input")
+    call check(size(z%re%gradient) == 6 .and. z%re%std_dev > 0, "seam result keeps its gradient")
   end subroutine corner_and_seam
 
 end program uncertain
