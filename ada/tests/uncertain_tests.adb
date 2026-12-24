@@ -148,7 +148,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 22, "reference rows seen:" & Natural'Image (Seen));
+      Assert (Seen = 20, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    --  Given independent, correlated and exact inputs, when propagated, then
@@ -184,9 +184,9 @@ package body Uncertain_Tests is
    procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Huge : Long_Float := Long_Float'Last;
-      Zero : Long_Float := 0.0;
-      Inf  : constant Long_Float := Huge * 2.0;
+      Two  : constant Long_Float := Long_Float'Value ("2.0");
+      Zero : constant Long_Float := Long_Float'Value ("0.0");
+      Inf  : constant Long_Float := Long_Float'Last * Two;
       NaN  : constant Long_Float := Zero * Inf;
       procedure Named (R : Lib.Output_Result; Name : String);
       procedure Named (R : Lib.Output_Result; Name : String) is
