@@ -76,6 +76,12 @@ const TABLE: [(&str, Export, usize, usize); 18] = [
         2,
         2,
     ),
+    (
+        "nk_from_permittivity",
+        rm_materials_optical_nk_from_permittivity_propagate,
+        2,
+        2,
+    ),
     ("drude", rm_materials_optical_drude_propagate, 4, 2),
     (
         "tauc_lorentz",
@@ -168,7 +174,7 @@ fn call(
 ) -> Out {
     let k = match name {
         "conrady_derivatives" => 3,
-        "permittivity_from_nk" | "drude" | "tauc_lorentz" => 2,
+        "permittivity_from_nk" | "nk_from_permittivity" | "drude" | "tauc_lorentz" => 2,
         _ => 1,
     };
     let mut out = Out {

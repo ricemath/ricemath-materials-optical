@@ -930,3 +930,70 @@ fn permittivity_from_nk_uncertain<T: Float>(
 }
 
 use crate::uncertain::{ComplexFields, Field, Unavailable};
+
+/// Propagate independent measured inputs through [`nk_from_permittivity`].
+/// # Usage
+/// Measured arguments are the real and imaginary parts of `eps`, in the order of [`nk_from_permittivity`].
+/// # Errors
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope at the singular origin; see the errors of [`nk_from_permittivity`].
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{optical::nk_from_permittivity_u, uncertain::Measured};
+/// let result = nk_from_permittivity_u(Measured::exact(0.0_f64), Measured::exact(2.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`nk_from_permittivity`], [`crate::uncertain::Measured`].
+pub fn nk_from_permittivity_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+) -> Result<ComplexFields<Field<T>>, UncertainError> {
+    let result = crate::uncertain::measured!(nk_from_permittivity_uncertain, re, im)?;
+    Ok(ComplexFields {
+        re: result.re.map(|p| p.output),
+        im: result.im.map(|p| p.output),
+    })
+}
+/// Propagate a covariance matrix and return every partial derivative of [`nk_from_permittivity`].
+/// # Usage
+/// Values and standard deviations are `[eps.re, eps.im]`. The output `re` is `n` and `im` is `k`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] or [`Error::NoValue`] as the plain call does, invalid standard deviations or correlations, or an unavailable slope at the singular origin; see the errors of [`nk_from_permittivity`].
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::optical::nk_from_permittivity_propagate;
+/// let result = nk_from_permittivity_propagate([0.0_f64, 2.0], [0.0; 2], None).unwrap();
+/// ```
+/// # See also
+/// [`nk_from_permittivity`], [`crate::uncertain::Measured`].
+pub fn nk_from_permittivity_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError> {
+    nk_from_permittivity_uncertain(values, std_dev, correlation, true)
+}
+fn nk_from_permittivity_uncertain<T: Float>(
+    v: [T; 2],
+    u: [T; 2],
+    r: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<ComplexFields<Result<Propagated<T, 2>, Unavailable>>, UncertainError> {
+    let l = inputs(u, ["eps.re", "eps.im"], r)?;
+    let value = nk_from_permittivity(Complex::new(v[0], v[1]))?;
+    let x = v.map(Float::to_f64);
+    let warning = limits(x, u.map(Float::to_f64), ["eps.re", "eps.im"], [false, true]);
+    // The root is smooth for eps.im > 0, so the seam eps.re = 0 needs no side choice.
+    // dz/d(eps) = 1/(2 z); the origin has no finite slope and gives infinite entries.
+    let m = libm::hypot(x[0], x[1]);
+    let (n, k) = (value.re.to_f64(), value.im.to_f64());
+    let s = if m > 0.0 { 1.0 / (2.0 * m) } else { f64::INFINITY };
+    let gradients = [[n * s, k * s], [-k * s, n * s]];
+    let result = ComplexFields {
+        re: finish(value.re, gradients[0], u, &l, warning, full),
+        im: finish(value.im, gradients[1], u, &l, warning, full),
+    };
+    if result.re.is_err() && result.im.is_err() {
+        return Err(crate::uncertain::unavailable("all output slopes are unavailable").into());
+    }
+    Ok(result)
+}

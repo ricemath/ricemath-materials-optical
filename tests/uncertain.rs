@@ -225,6 +225,18 @@ fn record_optical<T: Float>(
             [0, 1],
             scalar
         ),
+        "nk_from_permittivity" => case!(
+            optical,
+            nk_from_permittivity,
+            nk_from_permittivity_u,
+            nk_from_permittivity_propagate,
+            2,
+            args,
+            sigma,
+            linked,
+            [0, 1],
+            complex
+        ),
         "permittivity_from_nk" => case!(
             optical,
             permittivity_from_nk,
@@ -654,6 +666,7 @@ fn boundary_cases() -> Vec<(&'static str, Vec<f64>, Vec<bool>)> {
         ("absorption_coefficient_u", vec![0.1, 1.0], vec![true; 2]),
         ("extinction_coefficient_u", vec![0.1, 1.0], vec![true; 2]),
         ("permittivity_from_nk_u", vec![1.5, 0.1], vec![true; 2]),
+        ("nk_from_permittivity_u", vec![1.0, 0.1], vec![false, true]),
         ("photon_energy_ev_u", vec![1.0], vec![true]),
         ("wavelength_um_u", vec![1.0], vec![true]),
         ("wavenumber_per_cm_u", vec![1.0], vec![true]),
@@ -681,6 +694,7 @@ fn limits_name(name: &str, index: usize) -> Result<&'static str, Box<dyn core::e
         "group_velocity_dispersion_u" | "dispersion_parameter_u" => &["lambda", "d2n_dlambda2"],
         "abbe_number_u" => &["n_d", "n_f", "n_c"],
         "permittivity_from_nk_u" => &["n", "k"],
+        "nk_from_permittivity_u" => &["eps.re", "eps.im"],
         "absorption_coefficient_u" => &["k", "lambda"],
         "extinction_coefficient_u" => &["alpha", "lambda"],
         "wavelength_um_u" => &["energy_ev"],
