@@ -32,6 +32,7 @@ my $checked = 0;
 for my $row ( _rows() ) {
     my ( $function, $index, $args, $sigma, $part, $value, $gradient, $sd, $tol ) = @{$row};
     next if $function !~ s/_u\z//smx;
+    next if $function eq 'nk_from_permittivity';    # complex plain argument: no Perl record form
     my @v    = split /,/smx, $args;
     my @s    = split /,/smx, $sigma;
     my @in   = map { { value => $v[$_] + 0, std_dev => $s[$_] + 0 } } 0 .. $#v;
