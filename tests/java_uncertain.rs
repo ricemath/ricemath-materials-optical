@@ -20,10 +20,12 @@ fn camel(name: &str) -> String {
 
 fn header_functions() -> Vec<String> {
     let text = fs::read_to_string("capi/include/ricemath_materials_optical_uncertain.h").unwrap();
-    text.split("int32_t rm_materials_optical_")
-        .skip(1)
-        .filter_map(|rest| rest.split("_propagate(").next())
-        .map(str::to_string)
+    text.lines()
+        .filter_map(|line| line.strip_prefix("int32_t rm_materials_optical_"))
+        .filter_map(|rest| {
+            rest.split_once("_propagate(")
+                .map(|(name, _)| name.to_string())
+        })
         .collect()
 }
 
@@ -36,7 +38,11 @@ fn every_c_propagate_function_has_both_java_forms() {
     assert!(text.contains("\"rm_materials_optical_\" + function + \"_propagate\""));
     for name in names {
         let method = format!("PropagationResult {}Propagate(", camel(&name));
-        assert_eq!(text.matches(&method).count(), 2, "{method}: with and without correlation");
+        assert_eq!(
+            text.matches(&method).count(),
+            2,
+            "{method}: with and without correlation"
+        );
     }
 }
 
@@ -64,9 +70,17 @@ fn java_measured_and_propagation_scenarios_pass() {
     let run = Command::new("java")
         .args(["--enable-native-access=ALL-UNNAMED"])
         .arg(format!("-Dricemath.materials-optical.lib={library}"))
-        .args(["-cp", classes, "com.ricemath.materialsoptical.UncertainTest"])
+        .args([
+            "-cp",
+            classes,
+            "com.ricemath.materialsoptical.UncertainTest",
+        ])
         .output()
         .unwrap();
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
     assert!(String::from_utf8_lossy(&run.stdout).contains("UncertainTest passed"));
 }
