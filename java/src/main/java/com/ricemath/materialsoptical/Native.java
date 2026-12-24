@@ -107,7 +107,7 @@ final class Native {
 
     // Calls a C function by its full symbol name; the uncertainty interface uses another prefix.
     static Object callSymbol(String symbol, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
-        return call("\u0000" + symbol, result, parameters, args);
+        return call(symbol, result, parameters, args);
     }
 
     // Status-returning functions end with caller-owned output and error detail pointers.
