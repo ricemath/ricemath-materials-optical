@@ -1,7 +1,0 @@
-Python uncertain: make python/ pass the gate's ruff check and format
-
-Replace Any with object, Callable and a Protocol, drop docstrings from the stub,
-split long lines, make UncertainTriple a Sequence with __slots__, and replace
-the late import with import_module.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
