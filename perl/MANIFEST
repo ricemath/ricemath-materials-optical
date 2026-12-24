@@ -3,6 +3,8 @@
 lib/Math/RiceMath/MaterialsOptical.pm
 lib/Math/RiceMath/MaterialsOptical/Error.pm
 lib/Math/RiceMath/MaterialsOptical/FFI.pm
+lib/Math/RiceMath/MaterialsOptical/Uncertain.pm
+t/04-uncertain.t
 Makefile.PL
 MANIFEST
 t/00-dist.t

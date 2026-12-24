@@ -299,6 +299,39 @@ for my $row (@TABLE) {
         *{$full} = _make_sub( @{$row}, $f32 );
     }
 }
+
+# Measured records: a plain call takes the original sub unless a real input is a reference.
+sub _install_measured {
+    require Math::RiceMath::MaterialsOptical::Uncertain;
+    for my $name ( Math::RiceMath::MaterialsOptical::Uncertain::names() ) {
+        my @pos   = Math::RiceMath::MaterialsOptical::Uncertain::positions($name);
+        my $first = $pos[0];
+        my $full  = __PACKAGE__ . q{::} . $name;
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the plain subs are wrapped in place
+        no strict 'refs';
+        ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- the plain subs are redefined on purpose
+        no warnings 'redefine';
+        my $plain = \&{$full};
+        *{$full} = sub {
+            return _measured( $name, $first, @_ ) if $name eq q{nk_from_permittivity} && @_ == 2;
+            goto &{$plain}                        if $name eq q{nk_from_permittivity};
+            for my $i (@pos) {
+                return _measured( $name, $first, @_ ) if ref $_[$i];
+            }
+            goto &{$plain};
+        };
+    }
+    return;
+}
+
+sub _measured {
+    my ( $name, $first, @in ) = @_;
+    my $ctx = { bufs => [] };
+    my $material;
+    $material = _record_arg( $ctx, 0, 'material', shift @in ) if $first;
+    return Math::RiceMath::MaterialsOptical::Uncertain::call( $name, $ctx->{bufs}, $material, @in );
+}
+_install_measured();
 1;
 
 =head1 NAME
