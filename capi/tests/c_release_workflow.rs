@@ -97,3 +97,41 @@ fn docs_describe_the_archives() -> Checked {
     }
     Ok(())
 }
+
+#[test]
+fn matrix_has_ten_entries_with_levels_and_no_fma() -> Checked {
+    let text = read(".github/workflows/c-release.yml")?;
+    let build = text.split("\n  release:\n").next().ok_or("no build job")?;
+    let entries = build.matches("          - target: ").count();
+    assert_eq!(entries, 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(build.matches("level: x86-64-v4").count(), 2);
+    assert!(build.contains("target: aarch64-pc-windows-msvc"));
+    assert!(build.contains("os: windows-11-arm"));
+    assert!(build.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("RICEMATH_MATERIALS_OPTICAL_LIB"));
+    assert!(build.contains("built and not run"));
+    assert!(build.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+    let release = text
+        .split("\n  release:\n")
+        .nth(1)
+        .ok_or("no release job")?;
+    assert!(release.contains("-eq 10"));
+    assert!(!release.contains("-eq 5"));
+    Ok(())
+}
+
+#[test]
+fn docs_table_lists_normal_archive_first() -> Checked {
+    let doc = read("docs/c-api.md")?;
+    let normal = doc.find("(normal, recommended)").ok_or("no normal row")?;
+    let v3 = doc.find("-x86-64-v3`").ok_or("no v3 row")?;
+    assert!(normal < v3);
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(doc.contains("A program stops on a processor below the level"));
+    Ok(())
+}
