@@ -78,11 +78,12 @@ public final class UncertainTest {
         PropagationResult result = MaterialsOpticalUncertain.conradyDerivativesPropagate(
                 d(1e-80, 1.5, 0.01, 0.0), d(1e-83, 0.0, 0.0, 0.0));
         check(result.outputs().size() == 3, "three outputs");
-        check(result.output(0).isAvailable() && result.output(1).isAvailable(), "available outputs");
+        check(result.output(0).isAvailable() && !result.output(1).isAvailable(), "available outputs " + result);
         check(Double.isFinite(result.output(0).value()), "available output stays readable");
         UncertainOutput lost = result.output(2);
         check(!lost.isAvailable(), "unavailable output");
         UncertaintyException e = failure(lost::value);
+        check(failure(result.output(1)::value).input().equals("c"), "second unavailable names c");
         check(e.kind() == UncertaintyException.Kind.UNAVAILABLE && e.input().equals("lambda")
                 && e.reason().contains("no finite"), "unavailable error");
         check(failure(lost::stdDev).kind() == UncertaintyException.Kind.UNAVAILABLE, "std_dev access");
