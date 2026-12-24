@@ -65,7 +65,8 @@ case ("permittivity_from_nk")
 case ("nk_from_permittivity")
   hit(10) = .true.
   code = rm_materialsoptical_nk_from_permittivity(mx(1), mx(2), mc, detail, corr)
-  plain_code = rm_materialsoptical_nk_from_permittivity(mx(1)%value, mx(2)%value, pz, pdetail)
+  plain_code = rm_materialsoptical_nk_from_permittivity(rm_complex(mx(1)%value, mx(2)%value), pz, &
+        pdetail)
   select case (component)
   case (0)
     o = mc%re

@@ -126,7 +126,7 @@ fn fortran_generics_are_generated_and_current() -> TestResult {
         generated
             .matches("module procedure rm_materialsoptical_")
             .count(),
-        18
+        19
     );
     assert!(generated.contains("interface rm_materialsoptical_abbe_number"));
     assert!(generated.contains("rm_materials_optical_abbe_number_propagate"));
