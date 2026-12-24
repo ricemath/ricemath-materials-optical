@@ -345,7 +345,7 @@ def measured_procedure(f: dict) -> str:
     lines = [wrap_list(f"  integer(c_int32_t) function {proc}", dummies, " result(code)") + "\n",
              "    type(rm_material), intent(in) :: material\n" if f["material"] else "",
              f"    type(rm_measured), intent(in) :: {', '.join(f['args'])}\n",
-             f"    type(rm_error_detail), intent(inout) :: detail\n",
+             "    type(rm_error_detail), intent(inout) :: detail\n",
              f"    type({f['out']}), intent(inout) :: out\n",
              "    real(c_double), intent(in), optional :: corr(:,:)\n",
              f"    real(c_double), target :: rm_flat({n * n})\n",
@@ -378,11 +378,10 @@ def measured_dispatch() -> str:
         n, k = len(f["args"]), f["k"]
         lead = ["mat%value"] if f["material"] else []
         measured = ["mat%value"] if f["material"] else []
-        lines.append(f'case ("{f["name"]}")')
-        lines.append(f"  hit({number}) = .true.")
+        lines.extend((f'case ("{f["name"]}")', f"  hit({number}) = .true."))
         if f["material"]:
-            lines.append("  code = rm_materialsoptical_material(int(material, c_size_t), mat, detail)")
-            lines.append("  if (code /= RM_OK) call stop_row(line, rm_error_text(code, detail))")
+            lines.extend(("  code = rm_materialsoptical_material(int(material, c_size_t), mat, detail)",
+                          "  if (code /= RM_OK) call stop_row(line, rm_error_text(code, detail))"))
         outv = {1: "mo", 2: "mc", 3: "md"}[k]
         mine = [*measured, *(f"mx({i + 1})" for i in range(n)), outv, "detail", "corr"]
         lines.append(wrap_list(f"  code = {PREFIX}{f['name']}", mine, ""))
