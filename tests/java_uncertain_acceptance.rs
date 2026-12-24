@@ -11,7 +11,20 @@ fn run_java(class: &str, extra: &[&str]) -> Option<String> {
         .iter()
         .map(|p| format!("target/{p}/libricemath_materials_optical_capi.so"))
         .find(|p| Path::new(p).exists());
-    let javac = Command::new("javac").arg("-version").output();
+    let javac = Command::new("javac")
+        .arg("-version")
+        .output()
+        .ok()
+        .filter(|o| {
+            let text = String::from_utf8_lossy(&o.stdout).into_owned()
+                + &String::from_utf8_lossy(&o.stderr);
+            text.split_whitespace()
+                .nth(1)
+                .and_then(|v| v.split('.').next())
+                .and_then(|v| v.parse::<u32>().ok())
+                .is_some_and(|major| major >= 22)
+        })
+        .ok_or(());
     let (Some(library), Ok(_)) = (library, javac) else {
         eprintln!("skipped: no Java toolchain or C library; java/gate.sh runs the scenarios");
         return None;
