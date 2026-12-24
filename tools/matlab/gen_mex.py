@@ -301,6 +301,10 @@ def uncertain_table(bound: list[Entry]) -> str:
         e = by_name[name]
         mat = e["kinds"].startswith("m")
         rest = e["kinds"][int(mat) :]
+        ins = e["ins"][int(mat) :]
+        if rest == "c":
+            # A complex plain argument is two measured reals in the uncertain call.
+            rest, ins = "rr", [f"{ins[0]}_re", f"{ins[0]}_im"]
         if rest != "r" * len(rest):
             message = f"{name}: unsupported argument kinds for an uncertain call"
             raise SystemExit(message)
@@ -323,7 +327,7 @@ def uncertain_table(bound: list[Entry]) -> str:
         outs = _output_names(e)
         rows.append(
             f'    {{"{name}", rm_unc_{name}, {len(rest)}U, {outs.count(",") + 1}U, {int(mat)}, '
-            f'"{",".join(e["ins"][int(mat) :])}", "{outs}"}},'
+            f'"{",".join(ins)}", "{outs}"}},'
         )
     out += ["static const RmUncEntry rm_unc_table[] = {", *rows, "};"]
     out += ["#define RM_UNC_LEN (sizeof(rm_unc_table) / sizeof(rm_unc_table[0]))", "#endif", ""]

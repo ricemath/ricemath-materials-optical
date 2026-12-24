@@ -478,11 +478,10 @@ static int rm_uncertain(const RmEntry *e, const RmUncEntry *u, int nargs, const 
     size_t at = 0;
     (void)memset(&mat, 0, sizeof mat);
     (void)memset(&d, 0, sizeof d);
-    if (nargs < 0 || (size_t)nargs != strlen(e->kinds) || u->nin > RM_MAX_UNC) {
+    if (nargs < 0 || (size_t)nargs != u->nin + (size_t)u->mat || u->nin > RM_MAX_UNC) {
         return rm_fail("invalid_input", "wrong number of arguments");
     }
-    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
-        if (e->kinds[i] == 'm') { continue; }
+    for (size_t i = (size_t)u->mat; i < (size_t)nargs; i++) {
         if (rm_measured(args[i], &v[at], &sd[at]) != 0) { return 1; }
         at++;
     }
@@ -492,8 +491,8 @@ static int rm_uncertain(const RmEntry *e, const RmUncEntry *u, int nargs, const 
 }
 static int rm_has_struct(const RmEntry *e, int nargs, const mxArray *args[])
 {
-    for (int i = 0; i < nargs && e->kinds[i] != '\0'; i++) {
-        if (e->kinds[i] != 'm' && mxIsStruct(args[i])) { return 1; }
+    for (int i = 0; i < nargs; i++) {
+        if (!(i == 0 && e->kinds[0] == 'm') && mxIsStruct(args[i])) { return 1; }
     }
     return 0;
 }

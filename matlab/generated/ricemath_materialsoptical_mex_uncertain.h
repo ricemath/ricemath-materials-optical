@@ -70,6 +70,13 @@ static int32_t rm_unc_permittivity_from_nk(const RmMaterialsopticalMaterial *m, 
     (void)m;
     return rm_materials_optical_permittivity_from_nk_propagate(v, sd, NULL, ov, os, on, og, d);
 }
+static int32_t rm_unc_nk_from_permittivity(const RmMaterialsopticalMaterial *m, const double *v,
+    const double *sd, double *ov, double *os, int32_t *on, double *og,
+    RmMaterialsopticalErrorDetail *d)
+{
+    (void)m;
+    return rm_materials_optical_nk_from_permittivity_propagate(v, sd, NULL, ov, os, on, og, d);
+}
 static int32_t rm_unc_drude(const RmMaterialsopticalMaterial *m, const double *v,
     const double *sd, double *ov, double *os, int32_t *on, double *og,
     RmMaterialsopticalErrorDetail *d)
@@ -142,6 +149,7 @@ static const RmUncEntry rm_unc_table[] = {
     {"frequency_thz", rm_unc_frequency_thz, 1U, 1U, 0, "lambda_um", "value"},
     {"wavelength_from_frequency_um", rm_unc_wavelength_from_frequency_um, 1U, 1U, 0, "frequency_thz", "value"},
     {"permittivity_from_nk", rm_unc_permittivity_from_nk, 2U, 2U, 0, "n,k", "re,im"},
+    {"nk_from_permittivity", rm_unc_nk_from_permittivity, 2U, 2U, 0, "epsilon_re,epsilon_im", "re,im"},
     {"drude", rm_unc_drude, 4U, 2U, 0, "omega,eps_inf,omega_p,gamma", "re,im"},
     {"tauc_lorentz", rm_unc_tauc_lorentz, 6U, 2U, 0, "energy,eps_inf,a,e0,c,eg", "re,im"},
     {"conrady", rm_unc_conrady, 4U, 1U, 0, "lambda,a,b,c", "value"},
