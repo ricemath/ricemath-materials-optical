@@ -65,6 +65,12 @@ copy "ricemathrec.cpy".
 01 want-n binary-double unsigned.
 01 want-f binary-double unsigned.
 01 tab comp-2 occurs 192.
+01 nan-bits binary-double unsigned value 9221120237041090560.
+01 nan-val redefines nan-bits comp-2.
+01 inf-bits binary-double unsigned value 9218868437227405312.
+01 inf-val redefines inf-bits comp-2.
+01 ninf-bits binary-double unsigned value 18442240474082181120.
+01 ninf-val redefines ninf-bits comp-2.
 01 nm-buf pic x(256) based.
 01 nm-copy pic x(256).
 01 nm-len binary-double unsigned.
@@ -121,7 +127,12 @@ parse-list.
         move spaces to tok
         unstring txt(1:tlen) delimited by "," into tok with pointer ptr
         add 1 to n
-        compute w(n) = function numval-f(tok)
+        evaluate function trim(tok)
+        when "nan" move nan-val to w(n)
+        when "inf" move inf-val to w(n)
+        when "-inf" move ninf-val to w(n)
+        when other compute w(n) = function numval-f(tok)
+        end-evaluate
     end-perform.
 
 process-row.
@@ -253,7 +264,7 @@ check-row.
     end-if
     if ok-row = "N"
         add 1 to fails
-        display "FAIL " function trim(f-fn) " status=" st " got=" got(1) " want=" expv(1)
+        display "FAIL " function trim(f-fn) " status=" st " got=" got(1) " want=" expv(1) " args=" function trim(f-args)(1:100)
     end-if.
 
 *> Text rows of exact.tsv: args = text, or cap,text for parse_tabulated. The text has
