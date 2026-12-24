@@ -309,6 +309,7 @@ sub _install_measured {
         my $full  = __PACKAGE__ . q{::} . $name;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the plain subs are wrapped in place
         no strict 'refs';
+        no warnings 'redefine';
         my $plain = \&{$full};
         *{$full} = sub {
             for my $i (@pos) {
