@@ -72,6 +72,7 @@ copy "ricemathrec.cpy".
 01 bq binary-double unsigned.
 01 ry redefines bq comp-2.
 01 n-exp binary-long.
+01 tail-n binary-long.
 01 dlo pic s9(8)v9(30).
 01 dhi pic s9(8)v9(30).
 01 diff comp-2.
@@ -138,7 +139,7 @@ parse-list.
 *> when the decimal is closer to it, so each argument is the nearest double, as in the reference.
 decimal-to-double.
     compute rx = function abs(function numval-f(tok))
-    if rx >= 1.0E-9 and rx < 1.0E+8
+    if rx >= 0.000000001 and rx < 100000000
         move 0 to n-exp
         inspect tok tallying n-exp for all "e" all "E"
         if n-exp = 0
@@ -329,7 +330,18 @@ call-coefficients.
 
 call-oscillators.
     move 2 to nout
-    if single-flag = "Y"
+*> The C call takes a count of whole oscillators: a row with a cut-short oscillator
+*> (the fixture says InvalidInput:oscillators) has no count and is not replayed.
+    if function trim(f-fn) = "lorentz"
+        compute tail-n = function mod(na - 2, 3)
+    else
+        if function trim(f-fn) = "drude_lorentz"
+            compute tail-n = function mod(na - 4, 3)
+        else
+            compute tail-n = function mod(na - 4, 4)
+        end-if
+    end-if
+    if single-flag = "Y" or tail-n not = 0
         move -1 to nout
     else
         if function trim(f-fn) = "lorentz"

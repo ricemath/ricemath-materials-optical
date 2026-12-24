@@ -147,7 +147,7 @@ parse-list.
 *> when the decimal is closer to it, so each argument is the nearest double, as in the reference.
 decimal-to-double.
     compute rx = function abs(function numval-f(tok))
-    if rx >= 1.0E-9 and rx < 1.0E+8
+    if rx >= 0.000000001 and rx < 100000000
         move 0 to n-exp
         inspect tok tallying n-exp for all "e" all "E"
         if n-exp = 0
