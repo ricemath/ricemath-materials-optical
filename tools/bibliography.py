@@ -466,6 +466,7 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         for path, text in reg.outputs().items():
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
         faults = [e for e in reg.check() if "differs from" not in e]
     elif "--check" in argv:
