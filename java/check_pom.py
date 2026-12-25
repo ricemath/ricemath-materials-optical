@@ -31,7 +31,8 @@ def _identity_problem(root: ET.Element) -> str:
     for path in REQUIRED:
         if not _text(root, path):
             return f"pom.xml lacks {path}"
-    if _text(root, "m:groupId") != "com.ricemath" or _text(root, "m:artifactId") != "ricemath-materials-optical":
+    group, artifact = _text(root, "m:groupId"), _text(root, "m:artifactId")
+    if (group, artifact) != ("com.ricemath", "ricemath-materials-optical"):
         return "pom.xml coordinates must be com.ricemath:ricemath-materials-optical"
     if _text(root, "m:url") != "https://ricemath.com":
         return "pom.xml url must be https://ricemath.com"
@@ -41,7 +42,9 @@ def _identity_problem(root: ET.Element) -> str:
 def _build_problem(root: ET.Element) -> str:
     """Return the first problem with licences, dependencies or plugins, or an empty string."""
     names = [(node.text or "").strip() for node in root.findall("m:licenses/m:license/m:name", NS)]
-    if len(names) != 2 or not any("MIT" in n for n in names) or not any("Apache" in n for n in names):
+    has_mit = any("MIT" in n for n in names)
+    has_apache = any("Apache" in n for n in names)
+    if len(names) != 2 or not has_mit or not has_apache:
         return "pom.xml must name the MIT and Apache-2.0 licences"
     if root.find("m:dependencies", NS) is not None:
         return "pom.xml must have no dependency"
@@ -54,13 +57,14 @@ def _build_problem(root: ET.Element) -> str:
 def main(pom_path: str, cargo_path: str) -> str:
     """Return a one-line report, or raise SystemExit with the first problem."""
     try:
-        root = ET.parse(pom_path).getroot()
+        root = ET.ElementTree().parse(pom_path)
         crate = tomllib.loads(Path(cargo_path).read_text(encoding="utf-8"))["package"]["version"]
     except (OSError, KeyError, ET.ParseError, tomllib.TOMLDecodeError) as error:
         sys.exit(f"gate: ERROR: pom.xml: {error}")
     problem = _identity_problem(root) or _build_problem(root)
-    if not problem and (not re.fullmatch(r"\d+\.\d+\.\d+", crate) or _text(root, "m:version") != crate):
-        problem = f"pom.xml version {_text(root, 'm:version')} differs from Cargo.toml version {crate}"
+    pom_version = _text(root, "m:version")
+    if not problem and (not re.fullmatch(r"\d+\.\d+\.\d+", crate) or pom_version != crate):
+        problem = f"pom.xml version {pom_version} differs from Cargo.toml version {crate}"
     if problem:
         sys.exit(f"gate: ERROR: {problem}")
     return f"pom.xml is well formed, has the Maven Central fields and version {crate}"
