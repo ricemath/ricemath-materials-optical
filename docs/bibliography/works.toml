@@ -1,0 +1,68 @@
+# One table for each work. `checked` tells where the publication data were checked; it does not
+# tell that the work was read (that is the `read` key of each ref in functions.toml).
+
+[brendel1992]
+kind = "paper"
+authors = ["Brendel, R.", "Bormann, D."]
+title = "An infrared dielectric function model for amorphous solids"
+year = 1992
+container = "Journal of Applied Physics"
+volume = "71"
+issue = "1"
+pages = "1-6"
+doi = "10.1063/1.350737"
+checked = "Crossref register, 2026-12-25"
+
+[weideman1994]
+kind = "paper"
+authors = ["Weideman, J. A. C."]
+title = "Computation of the Complex Error Function"
+year = 1994
+container = "SIAM Journal on Numerical Analysis"
+volume = "31"
+issue = "5"
+pages = "1497-1518"
+doi = "10.1137/0731077"
+checked = "Crossref register, 2026-12-25"
+
+[polyanskiy2024]
+kind = "dataset"
+authors = ["Polyanskiy, M. N."]
+title = "Refractiveindex.info database of optical constants"
+year = 2024
+container = "Scientific Data"
+volume = "11"
+issue = "1"
+doi = "10.1038/s41597-023-02898-2"
+checked = "Crossref register, 2026-12-25"
+
+[rakic1998]
+kind = "paper"
+authors = ["Rakić, A. D.", "Djurišić, A. B.", "Elazar, J. M.", "Majewski, M. L."]
+title = "Optical properties of metallic films for vertical-cavity optoelectronic devices"
+year = 1998
+container = "Applied Optics"
+volume = "37"
+issue = "22"
+pages = "5271"
+doi = "10.1364/ao.37.005271"
+checked = "Crossref register, 2026-12-25"
+
+[jellison1996]
+kind = "paper"
+authors = ["Jellison, G. E.", "Modine, F. A."]
+title = "Parameterization of the optical functions of amorphous materials in the interband region"
+year = 1996
+container = "Applied Physics Letters"
+volume = "69"
+issue = "3"
+pages = "371-373"
+doi = "10.1063/1.118064"
+checked = "Crossref register, 2026-12-25"
+
+[riidocs]
+kind = "web"
+authors = ["Polyanskiy, M. N."]
+title = "refractiveindex.info database, documentation of the formulas 1 to 9 (database/doc)"
+url = "https://github.com/polyanskiy/refractiveindex.info-database"
+checked = "no"

@@ -295,7 +295,7 @@ class Register:
                 top = len(out)
                 while top > 0 and out[top - 1].lstrip().startswith("#["):
                     top -= 1
-                indent = re.match(r"\s*", line).group(0)
+                indent = line[: len(line) - len(line.lstrip())]
                 start = top
                 while start > 0 and out[start - 1].lstrip().startswith("///"):
                     start -= 1
