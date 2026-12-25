@@ -13,7 +13,6 @@ setEngine(await load(await readFile(wasmPath)));
 const table = await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
 const skipped = new Set(["nk_from_permittivity_u"]);
 const functions = u as unknown as Record<string, (...args: number[]) => (number | string)[][]>;
-const plain = f as unknown as Record<string, (...args: number[]) => unknown>;
 
 function close(got: number, want: number, tolerance: number): boolean {
   const diff = Math.abs(got - want);
@@ -53,8 +52,8 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given a zero standard deviation, when a _U function runs, then the value has the bits of the plain call", (): void => {
-  const plainValue = plain["photon_energy_ev"]?.(0.55);
-  const row = functions["photon_energy_ev_u"]?.(0.55, 0)[0];
+  const plainValue = f.photon_energy_ev(0.55);
+  const row = u.photon_energy_ev_u(0.55, 0)[0];
   assert.ok(row);
   assert.equal(bits(row[0] as number), bits(plainValue as number));
   assert.equal(row[1], 0);
@@ -62,5 +61,5 @@ await test("Given a zero standard deviation, when a _U function runs, then the v
 });
 
 await test("Given a negative standard deviation, when a _U function runs, then it is refused", (): void => {
-  assert.throws((): unknown => functions["photon_energy_ev_u"]?.(0.55, -1), /std_dev/);
+  assert.throws((): unknown => u.photon_energy_ev_u(0.55, -1), /std_dev/);
 });
