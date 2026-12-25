@@ -173,7 +173,7 @@ def self_test() -> None:
     assert any("no In plain words" in e for e in nowords)
     page = ("# P\n\n" + LANGUAGES + "\n\n### RafterLength\n\n" + plain +
             "Not in this language: slope\n\n## Release notes\n\nNone.\n\n" + FOOTER + "\n")
-    assert check_page("p.md", page, funcs, names) == []
+    assert not check_page("p.md", page, funcs, names)
     cases = {
         "the Languages line is missing": page.replace(LANGUAGES, "x"),
         "the footer is missing": page.replace("Kevin J. Rice, who", "K, who"),
@@ -191,7 +191,7 @@ def self_test() -> None:
     assert both == ["rafter_length", "slope"]
     strict = check_page("p.md", page.replace("Not in this language: slope", ""), funcs, both)
     assert any("function slope is not documented" in e for e in strict)
-    assert check_page("p.md", page, funcs, both) == []
+    assert not check_page("p.md", page, funcs, both)
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, "src").mkdir(parents=True)
         Path(tmp, "src", "lib.rs").write_text(
