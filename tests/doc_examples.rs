@@ -519,6 +519,20 @@ mod readme_examples {
         });
     }
 
+    // Given the uncertainty section, when its example runs, then it prints the block.
+    #[test]
+    fn uncertainty_section() {
+        run("\n## Numbers with an uncertainty\n", || {
+            use ricemath_materials_optical::{optical, uncertain::Measured};
+            let plain = optical::photon_energy_ev(0.55_f64).expect("valid wavelength");
+            let lambda = Measured::new(0.55_f64, 0.001).expect("valid std_dev");
+            let measured = optical::photon_energy_ev_u(lambda).expect("valid wavelength");
+            println!("{plain:.6}");
+            println!("{:.6} {:.6}", measured.value, measured.std_dev);
+            Ok(())
+        });
+    }
+
     // Given the second quick start program, when it runs, then it prints the error.
     #[test]
     fn quick_start_error() {

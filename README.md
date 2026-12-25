@@ -1478,6 +1478,26 @@ Thus the first argument gives 257, and the second gives 513. An error with no ar
 Decode the kind with `status & 255`. When the high part is not zero, decode the position with `(status / 256) - 1`.
 `NoValue` has kind and status 2. See [the C API guide](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md).
 
+## Numbers with an uncertainty
+
+This section is for readers who measured an input. Without it, nothing changes: the calls above keep the same arguments, types, errors and result bits.
+To add an uncertainty, give one measured number (a value and its standard deviation) for each input, in the same order. Add `_u` to the name.
+
+```rust
+use ricemath_materials_optical::{optical, uncertain::Measured};
+let plain = optical::photon_energy_ev(0.55_f64).expect("valid wavelength");
+let lambda = Measured::new(0.55_f64, 0.001).expect("valid std_dev");
+let measured = optical::photon_energy_ev_u(lambda).expect("valid wavelength");
+println!("{plain:.6}");
+println!("{:.6} {:.6}", measured.value, measured.std_dev);
+```
+
+```text
+PLACEHOLDER
+```
+
+The value of the measured call has the same bits as the plain call. Read [Numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, correlated inputs and the limits of the method.
+
 ## Number types
 
 Choose the type with a suffix, such as `2.0_f32` or `2.0_f64`. All numbers in one call use that type through the `Float` trait.
