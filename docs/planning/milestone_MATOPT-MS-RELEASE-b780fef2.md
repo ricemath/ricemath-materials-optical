@@ -1,0 +1,37 @@
+# Milestone MATOPT-MS-RELEASE-b780fef2: Release: the next version
+
+- MATOPT-CSHARP-1-BINDING-TESTS-AND-PAGE | matoptical: C# binding in csharp/ over the C library, with replay tests and the user page | a3280939c8772477d7492c4a7e2b36ec644bad6d
+  - MATOPT-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | matoptical: Java jar with the C library for each platform, and the Maven Central workflow | 55ac42e2c3e1d5927b86c96a32460baa0f68bf63
+    - MATOPT-JAVA-1-BINDING-TESTS-AND-PAGE | matoptical: Java binding in java/ over the C library, with replay tests and the user page | 18d5df287d938a2ab448722ccc78ee63fa92b63c
+    - MATOPT-PLATFORM-TEMPLATE | ricemath-materials-optical: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 195555cff1d5f18f402e2abf63cac385e0ca5821
+- MATOPT-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | matoptical: NuGet package with the C library for each platform, and its publish workflow | a8f0f37102011e1e1555c4b92c4413474359af4c
+- MATOPT-UNCERTAIN-04-PYTHON-AND-R | matoptical: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - MATOPT-UNCERTAIN-03-C-ABI | matoptical: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - MATOPT-UNCERTAIN-02-RUST-U-FUNCTIONS | matoptical: Rust functions with _u take and return numbers with an uncertainty | 23305198f88760af65d341f10671731f5be1e593
+      - MATOPT-UNCERTAIN-01-PLAIN-CALLS-PINNED | matoptical: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 7a91c3b44668fdd837bf8c2f0b33e9f77642f3fc
+    - MATOPT-UNCERTAIN-03-C-ABI-1 | matoptical: Define the optional C uncertainty types, notes and ABI | 0db126e17057651d5ef0c37997575e2d70d0763c
+    - MATOPT-UNCERTAIN-03-C-ABI-2 | matoptical: Export correlated uncertainty propagation for all in-scope C functions | f171dc5128df178e714b0cb2f6d8c3e7b9b36bf3
+    - MATOPT-UNCERTAIN-03-C-ABI-3 | matoptical: Add measured C calls in both precisions and document their use | 987e7fd57c0f65a0e9a526fa0096c827ecae1b68
+  - MATOPT-UNCERTAIN-04-PYTHON-AND-R-1 | matoptical: verify and complete C propagation for the scoped functions | bb1672a8dfcb9076e2c35e1f4f92aaa946b8c75d
+  - MATOPT-UNCERTAIN-04-PYTHON-AND-R-2 | matoptical: accept caller-owned uncertain numbers in Python | 28467ab08930e55a8d7e8163f5216027683b7952
+  - MATOPT-UNCERTAIN-04-PYTHON-AND-R-3 | matoptical: support R uncertain values and complete user documentation | fe18d5d6d796df8a1c4630b2f6dcf191330b113b
+- MATOPT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | matoptical: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - MATOPT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | matoptical: add shared uncertainty support and JavaScript record calls | 3a11397e39a7a1ad0627fb2e39581b72074a4ab9
+  - MATOPT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | matoptical: add Perl measured records using the shared uncertainty calculation | 558b30909c5004a0c47036a416f5e40481fe7010
+  - MATOPT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | matoptical: add MATLAB measured structs and verify the complete language contract | 7841cfe271d6292caa183469d5779b83956c1e05
+- MATOPT-UNCERTAIN-06-ADA-FORTRAN-COBOL | matoptical: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - MATOPT-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | matoptical: Add same-name measured overloads and uncertainty notes in Ada | e02c85c0b1133a7ebaa4bf5e0cbbb2a639b3e094
+    - MATOPT-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | 84803f82c1c9d3a3461312f5cd5bce12897ee93c
+  - MATOPT-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | matoptical: Add same-name measured generics and uncertainty notes in Fortran | 67b7d592e44e09d28ae2ccad39158d4438a0d893
+  - MATOPT-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | matoptical: Add COBOL -U calls and verify uncertainty across all existing bindings | 7ed91350a9e11b90984788334cf5858d8fce85d0
+- MATOPT-UNCERTAIN-08-EXCEL | matoptical: Excel functions with _U take values and standard deviations from cells | a698d46e2c75089c0d1f17a314dc0e8d0d40c291
+- MATOPT-UNCERTAIN-09-JAVA | matoptical: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - MATOPT-UNCERTAIN-09-JAVA-1 | matoptical: Add Java measured values and propagation binding support | dc21b50a285dbe84f7032e28348d07f291566d0b
+  - MATOPT-UNCERTAIN-09-JAVA-2 | matoptical: Add measured overloads for every in-scope Java method | 676e55384f3080ee9b2036f00981a7ded4b2e821
+  - MATOPT-UNCERTAIN-09-JAVA-3 | matoptical: Verify Java compatibility and references and document measured calls | d4548b745e111c6a3665359267f7a55f6d3773d1
+- MATOPT-UNCERTAIN-10-USER-DOCUMENTATION | matoptical: user pages explain numbers with an uncertainty and that plain calls do not change | 1d84febc205ba040fda37556a6ddf9ba2441b9d2
+  - MATOPT-UNCERTAIN-07-GO | matoptical: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - MATOPT-UNCERTAIN-07-GO-1 | matoptical: Add native Go measured values and uncertainty propagation | ad2e9ff842b60d85c67a29dd293af50522ecfe84
+    - MATOPT-UNCERTAIN-07-GO-2 | matoptical: Port every scoped optical function to Go U and Propagate forms | 2f60d250fe3a3d7f8aa4ef5c503d33cf3ddd944b
+    - MATOPT-UNCERTAIN-07-GO-3 | matoptical: Verify Go reference parity and document optional uncertainty | d445aafc67a0d74d3b24b7eafa212988e1f27023
+- MATOPT-UNCERTAIN-11-CSHARP | matoptical: C# methods accept uncertain numbers under the same name | 4d6d5b903ecd746a522dee33fa0a4e83be07fdf7
