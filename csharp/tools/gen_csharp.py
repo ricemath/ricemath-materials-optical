@@ -25,7 +25,7 @@ def camel(name):
 def parse_header():
     text = HEADER.read_text(encoding="utf-8")
     funcs = []
-    for m in re.finditer(r"^(?:int32_t |const char \*)(rm_materialsoptical_\w+)\((.*)\);$", text, re.M):
+    for m in re.finditer(r"^(?:int32_t |const char \*)(rm_materialsoptical_\w+)\((.*)\);$", text, re.MULTILINE):
         ret = "nint" if m.group(0).startswith("const char") else "int"
         args = [] if m.group(2) == "void" else [a.strip() for a in m.group(2).split(",")]
         funcs.append((m.group(1)[len(PREFIX):], ret, args))
@@ -98,7 +98,7 @@ def gen_native(funcs):
     for name, ret, args in funcs:
         ps = [parse_arg(a) for a in args]
         sig = ", ".join(f"{native_type(p)} {'result' if p['name'] == 'out' else p['name']}" for p in ps)
-        o.append(f"    [LibraryImport(Lib, EntryPoint = \"{PREFIX}{name}\")]")
+        o.append(f'    [LibraryImport(Lib, EntryPoint = "{PREFIX}{name}")]')
         o.append(f"    internal static partial {ret} {PREFIX}{name}({sig});\n")
     o.append("}")
     return "\n".join(o) + "\n"
@@ -125,9 +125,7 @@ def wrap_generic(base, T, funcs_by):
         if n == "detail":
             call.append("&detail")
         elif n == "out":
-            if outp["kind"] == "ptr":
-                call.append("&result")
-            elif outp["kind"] == "cplx_out":
+            if outp["kind"] == "ptr" or outp["kind"] == "cplx_out":
                 call.append("&result")
             else:
                 call.append("result")
@@ -203,7 +201,7 @@ def gen_dispatch(funcs, single):
     T = "float" if single else "double"
     out = []
     for name, ret, args in funcs:
-        base = name[:-4] if name.endswith("_f32") else name
+        base = name.removesuffix("_f32")
         if base in SPECIAL or name.endswith("_f32") != single:
             continue
         ps = [parse_arg(a) for a in args]
@@ -247,7 +245,7 @@ def main():
     by = {n: (n, r, a) for n, r, a in funcs}
     o = [BANNER, "namespace RiceMath.MaterialsOptical;\n", "public static unsafe partial class Optical\n{"]
     for name, ret, args in funcs:
-        base = name[:-4] if name.endswith("_f32") else name
+        base = name.removesuffix("_f32")
         if base in SPECIAL:
             continue
         o.append(wrap_generic(base, "float" if name.endswith("_f32") else "double", (base, ret, args)))
@@ -257,10 +255,10 @@ def main():
          "internal static partial class Dispatch\n{",
          "    internal static double[] CallDouble(string name, double[] v)\n    {\n        switch (name)\n        {",
          gen_dispatch(funcs, False),
-         '            default:\n                return CallSpecial(name, v, false);\n        }\n    }\n',
+         "            default:\n                return CallSpecial(name, v, false);\n        }\n    }\n",
          "    internal static double[] CallSingle(string name, double[] v)\n    {\n        switch (name)\n        {",
          gen_dispatch(funcs, True),
-         '            default:\n                return CallSpecial(name, v, true);\n        }\n    }\n}']
+         "            default:\n                return CallSpecial(name, v, true);\n        }\n    }\n}"]
     (ROOT / "csharp/tests/Dispatch.g.cs").write_text("\n".join(d) + "\n", encoding="utf-8")
 
 
