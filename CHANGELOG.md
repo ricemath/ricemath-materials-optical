@@ -1,5 +1,7 @@
 # Release notes
 
+- Tests: `cargo test` now passes on a computer that has only Rust. A test that starts `cc`, `c++`, `python3`, `cobc`, `gfortran`, `node` or `go` prints `SKIP: <program> is not installed` and returns when the program is missing. With `RICEMATH_REPO_TESTS=1` (the gate sets it) a missing program fails the test. Without those programs the workspace run passes 475 tests and prints 19 SKIP lines.
+
 - Docs: add the guide `docs/guide/numbers-with-an-uncertainty.md` (plain call first, then the uncertain call, warnings, unavailable outputs, correlated inputs), a README section, a table of the uncertain forms in `docs/pages/functions.md` and links from each language page. `tools/check_pages.py` checks the guide.
 
 - Ada: add the `Derived.Conrady` overload that takes `Measured` inputs and returns value, standard deviation, gradient and note. The coverage test in `ada/tests/gate.mjs` lists the functions still to write.
