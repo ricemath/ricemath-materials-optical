@@ -2,6 +2,7 @@
 """C ABI layouts and export order; environment or repository library discovery."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -83,8 +84,17 @@ for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
     KINDS[suffix] = args | {c: ct.POINTER(t) for c, t in targets.items()}
 
 
+def _module_file() -> str | None:
+    """The file of the pyo3 module, found without an import; it holds the C exports in a source install."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return spec.origin if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load the environment path, the library of the installed wheel or the repository build."""
+    """Load the environment path, the wheel library, the repository build or the pyo3 module file."""
     name = {"darwin": "libricemath_materials_optical_capi.dylib"}.get(sys.platform, "")
     if sys.platform == "win32":
         name = "ricemath_materials_optical_capi.dll"
@@ -93,10 +103,14 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / name
     default = here.parents[1] / "target/release" / name
     configured = os.environ.get("RICEMATH_MATERIALS_OPTICAL_LIB")
+    module = _module_file()
     path = Path(configured) if configured else bundled if bundled.is_file() else default
+    if not configured and not bundled.is_file() and not default.is_file() and module:
+        path = Path(module)
     if not path.is_file():
         message = f"RICEMATH_MATERIALS_OPTICAL_LIB={configured!r}; "
-        message += f"wheel library={bundled}; repository library={default}"
+        message += f"wheel library={bundled}; repository library={default}; "
+        message += f"pyo3 module file={module!r}"
         raise LibraryNotFoundError(message)
     lib = ct.CDLL(str(path.resolve()))
     for name, _params, codes in PROTOTYPES:
