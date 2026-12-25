@@ -1,7 +1,6 @@
 //! The gas, retro and exotic models: refractiveindex.info formulas 6, 8 and 9.
 //!
-//! Status: implemented. Row `GAS-RETRO-EXOTIC` provides this module and `tests/forms.rs`,
-//! with `status: implemented` in `spec/forms.yaml`.
+//! The specification is in `spec/forms.yaml` and the tests are in `tests/forms.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -12,7 +11,7 @@
 //! pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and

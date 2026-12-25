@@ -1,6 +1,6 @@
 //! Linear interpolation of a table of n and k over the wavelength.
 //!
-//! Status: implemented (row `TABULATED-NK`); tests in `tests/tabulated.rs`.
+//! The specification is in `spec/tabulated.yaml` and the tests are in `tests/tabulated.rs`.
 //!
 //! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!
@@ -8,7 +8,7 @@
 //! pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and

@@ -1,7 +1,6 @@
 //! The Drude, Lorentz and Drude-Lorentz permittivity models.
 //!
-//! Status: implemented. Row `DRUDE-LORENTZ` writes this module and its test file `tests/oscillator.rs`,
-//! and sets `status: implemented` in `spec/oscillator.yaml`.
+//! The specification is in `spec/oscillator.yaml` and the tests are in `tests/oscillator.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -18,7 +17,7 @@
 //! ) -> Result<Complex<T>, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and

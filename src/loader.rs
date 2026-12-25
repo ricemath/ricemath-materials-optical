@@ -1,8 +1,7 @@
 //! A reader for refractiveindex.info YAML files: the first formula entry and the first tabulated n
 //! or nk entry.
 //!
-//! Status: implemented. Row `RII-YAML-READER` writes this module and its test file `tests/loader.rs`,
-//! and sets `status: implemented` in `spec/loader.yaml`. The reader follows the grammar below.
+//! The specification is in `spec/loader.yaml` and the tests are in `tests/loader.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -19,7 +18,7 @@
 //! pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
