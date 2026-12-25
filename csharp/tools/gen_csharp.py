@@ -113,8 +113,8 @@ def gen_native(funcs: list) -> str:
         ps = [parse_arg(a) for a in args]
         sig = ", ".join(
             f"{native_type(p)} {'result' if p['name'] == 'out' else p['name']}" for p in ps)
-        o.append(f'    [LibraryImport(Lib, EntryPoint = "{PREFIX}{name}")]')
-        o.append(f"    internal static partial {ret} {PREFIX}{name}({sig});\n")
+        o.extend((f'    [LibraryImport(Lib, EntryPoint = "{PREFIX}{name}")]',
+                  f"    internal static partial {ret} {PREFIX}{name}({sig});\n"))
     o.append("}")
     return "\n".join(o) + "\n"
 
@@ -205,15 +205,13 @@ def wrap_generic(t: str, funcs_by: tuple) -> str:
     code = [f"    /// <summary>Calls {PREFIX}{name}{sfx}.</summary>",
             f"    public static {rt} {pascal(name)}({', '.join(sigs)})\n    {{"]
     code += ["        " + s for s in pre]
-    code.append("        NativeDetail detail = default;")
-    code.append(_result_decl(outp, t))
+    code.extend(("        NativeDetail detail = default;", _result_decl(outp, t)))
     if body:
         code.append(f"        {t} dummy = default;")
     code.append("        int code;")
     ind = "        "
     for cn, _ in body:
-        code.append(f"{ind}fixed ({t}* q_{cn} = {cn})")
-        code.append(f"{ind}{{")
+        code.extend((f"{ind}fixed ({t}* q_{cn} = {cn})", f"{ind}{{"))
         ind += "    "
         code.append(f"{ind}{t}* p_{cn} = q_{cn} == null ? &dummy : q_{cn};")
     code.append(f"{ind}code = Native.{PREFIX}{name}{sfx}({', '.join(call)});")

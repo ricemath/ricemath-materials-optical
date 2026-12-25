@@ -54,9 +54,11 @@ def render() -> tuple:
     for name in names:
         n_in, n_out = table[name]
         label = "RM-" + name.upper().replace("_", "-") + "-U"
-        lines.append(f'       78 {label:<44} VALUE "rm_materials_optical_{name}_propagate".')
-        lines.append(f"       78 {label[:-2] + '-N':<44} VALUE {n_in}.")
-        lines.append(f"       78 {label[:-2] + '-K':<44} VALUE {n_out}.")
+        lines.extend((
+            f'       78 {label:<44} VALUE "rm_materials_optical_{name}_propagate".',
+            f"       78 {label[:-2] + '-N':<44} VALUE {n_in}.",
+            f"       78 {label[:-2] + '-K':<44} VALUE {n_out}.",
+        ))
     lines += [
         "       01 RM-U-SYM               PIC X(64).",
         "       01 RM-U-N                 BINARY-LONG.",
@@ -118,10 +120,11 @@ def render_proc(names: list) -> str:
         lead = "by reference RM-OPTIONAL-MATERIAL " if name == "refractive_index" else ""
         out.append(f"    when {label}")
         extra = (" " + lead.strip()) if lead else ""
-        out.append(f'        call "rm_materials_optical_{name}_propagate" using{extra}')
-        out.append(f"            {tail} returning RM-U-STATUS")
-    out.append("    end-evaluate.")
-    out.append("")
+        out.extend((
+            f'        call "rm_materials_optical_{name}_propagate" using{extra}',
+            f"            {tail} returning RM-U-STATUS",
+        ))
+    out.extend(("    end-evaluate.", ""))
     with Path(PROC_TAIL).open(encoding="utf-8") as f:
         out.append(f.read().rstrip("\n"))
     return "\n".join(out) + "\n"
