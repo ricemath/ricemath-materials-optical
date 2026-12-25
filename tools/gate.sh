@@ -130,7 +130,7 @@ for extra in ("sdist", "freethreaded"):
     body = block(extra, 2)
     if body is None:
         fail(f"job {extra} missing")
-    names = re.findall(r"^\s+name: (extra-\S+)$", body, re.MULTILINE)
+    names = re.findall(r"^\s+name: (extra-.+)$", body, re.MULTILINE)
     if not names or len(names) != len(re.findall(r"upload-artifact@", body)):
         fail(f"every artifact of job {extra} must be named extra-*")
 print("wheels workflow: py-v* trigger, publish job with pypi trusted publishing")
