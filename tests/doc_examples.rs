@@ -2,6 +2,9 @@
 
 use ricemath_materials_optical::Error;
 
+mod tool_present;
+use tool_present::tool_present;
+
 /// The start of every absolute link of the README.
 const BASE: &str = "https://github.com/ricemath/ricemath-materials-optical/blob/main/";
 
@@ -873,6 +876,9 @@ fn readme_examples_print_the_documented_result() {
 // Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
 #[test]
 fn spec_checker_requires_explicit_scalar_rows() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let spawned = std::process::Command::new("python3")
         .args(["-I", "-c", r#"
 import pathlib, sys
@@ -890,9 +896,6 @@ for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
 "#])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output();
-    let Ok(result) = spawned else {
-        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
-        return;
-    };
+    let result = spawned.expect("python3 starts");
     assert!(result.status.success(), "{result:?}");
 }

@@ -1,5 +1,6 @@
 //! Release verification: independent fixture evidence, edge checks and documented regressions.
 mod common;
+mod tool_present;
 use core::fmt::Write as _;
 use ricemath_materials_optical::{Error, Float, MATERIALS, photon_energy_ev, refractive_index};
 
@@ -417,6 +418,15 @@ fn binding_rows<T: Float>(precision: &str) -> String {
 fn binding_process(program: &str, args: &[&str], input: &str, success: bool) {
     use std::io::Write;
     use std::process::{Command, Stdio};
+    // The `sh` programs run `go`, so the Go tool is the one to look for.
+    let present = if program == "sh" {
+        tool_present::tool_present("go", "version")
+    } else {
+        tool_present::tool_present(program, "--version")
+    };
+    if !present {
+        return;
+    }
     let mut child = Command::new(program)
         .args(args)
         .stdin(Stdio::piped())
