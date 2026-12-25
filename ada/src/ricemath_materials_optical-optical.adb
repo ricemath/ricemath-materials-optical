@@ -338,10 +338,8 @@ package body Ricemath_Materials_Optical.Optical is
       Hit   : constant Boolean :=
         Eps_Im.Std_Dev > 0.0 and then Near (Eps_Im, True);
       Notes : constant Note := Make_Note ("eps.im", Hit);
-      function Part
-        (Im : Boolean; G : Pair) return Output_Result;
-      function Part
-        (Im : Boolean; G : Pair) return Output_Result is
+      function Part (Im : Boolean; G : Pair) return Output_Result;
+      function Part (Im : Boolean; G : Pair) return Output_Result is
       begin
          if Bad_Input (Eps_Re, Eps_Im, Corr, True) then
             return Reject (Eps_Re, Eps_Im, True);

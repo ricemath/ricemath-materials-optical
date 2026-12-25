@@ -272,8 +272,8 @@ is
           "n_d n_f n_c",
           Corr,
           [1.0 / (N_F.Value - N_C.Value),
-           -(N_D.Value - 1.0) / ((N_F.Value - N_C.Value) ** 2),
-           (N_D.Value - 1.0) / ((N_F.Value - N_C.Value) ** 2),
+           -(N_D.Value - 1.0) / ((N_F.Value - N_C.Value)**2),
+           (N_D.Value - 1.0) / ((N_F.Value - N_C.Value)**2),
            0.0],
           [True, True, True, False]));
 end Ricemath_Materials_Optical.Derived;
