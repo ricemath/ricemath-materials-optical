@@ -51,10 +51,7 @@ def render() -> str:
         "#[rustfmt::skip]",
         f"static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [
-        f"    AtomicPtr::new({CRATE}::{module_prefix(n)}{n} as *mut ()),"
-        for n in names
-    ]
+    lines += [f"    AtomicPtr::new({CRATE}::{module_prefix(n)}{n} as *mut ())," for n in names]
     lines.append("];")
     return "\n".join(lines) + "\n"
 
