@@ -3,7 +3,7 @@ with Ada.Containers;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
-with Brendel_Bormann_Tests;
+with Model_Tests;
 with Fixture_Reader;
 with Fixture_Tests;
 with Replay;
@@ -215,7 +215,7 @@ package body Optical_Tests is
    Case_Object : aliased Test;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
-        Brendel_Bormann_Tests.Suite;
+        Model_Tests.Suite;
    begin
       Result.Add_Test (Case_Object'Access);
       return Result;
