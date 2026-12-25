@@ -1521,7 +1521,7 @@ The table gives the largest measured error of each function in units of `eps * s
 The largest error is 4.258 (`brendel_bormann`, `f64`). A dash means that the type has no separate row.
 These are scaled errors, not relative errors. They give no guarantee outside the tested inputs.
 Agreement with the reference checks the code against the formulas. It does not show the experimental accuracy of a material fit.
-[The validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) records the row counts and the worst error for each function and type.
+[The validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) records the row counts and the worst error for each function that has reference rows, for each type. A test checks that every documented function is in the report or has a written reason to be left out.
 
 | Function | Largest error `f64` | Largest error `f32` |
 |---|---|---|
