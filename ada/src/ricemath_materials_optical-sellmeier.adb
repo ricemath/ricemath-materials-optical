@@ -1,8 +1,7 @@
 with Ricemath_Materials_Optical.Checks;
 
 package body Ricemath_Materials_Optical.Sellmeier
-  with
-    SPARK_Mode => Off --  Models use floating arithmetic and square roots.
+  with SPARK_Mode => Off --  Models use floating arithmetic and square roots.
 is
    package Check is new Checks;
    package Math renames Check.Math;
@@ -12,8 +11,7 @@ is
      "n^2 is not greater than 0: no real refractive index";
    function Failure (R : Real_Result) return Triple_Result
    is (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-   function Terms_Valid
-     (Terms : Term_Array; Square : Boolean) return Boolean
+   function Terms_Valid (Terms : Term_Array; Square : Boolean) return Boolean
    is (for all Row of Terms =>
          Math.Is_Finite (Row (1))
          and then Math.Is_Finite (Row (2))
@@ -39,8 +37,7 @@ is
        elsif S > 0.0
        then Check.Success (Math.Sqrt (S))
        else Check.Fail (Not_Positive));
-   function Sellmeier
-     (Lambda, A : Real; Terms : Term_Array) return Real_Result
+   function Sellmeier (Lambda, A : Real; Terms : Term_Array) return Real_Result
    is
       Ok    : constant Real_Result := Check_Inputs (Lambda, A, Terms, False);
       S     : Real := One + A;
@@ -54,10 +51,7 @@ is
          if abs Below <= 0.0 then
             return Check.Fail (At_Pole);
          end if;
-         S :=
-           S
-           + Row (1)
-             * ((Lambda / Below) * (Lambda / (Lambda + Row (2))));
+         S := S + Row (1) * ((Lambda / Below) * (Lambda / (Lambda + Row (2))));
       end loop;
       return Index (S);
    exception
@@ -118,8 +112,7 @@ is
          N2 : constant Real_Result :=
            (if N.Is_Ok and then N1.Is_Ok
             then
-              Check.Finish
-                ((S2 - Two * N1.Value * N1.Value) / (Two * N.Value))
+              Check.Finish ((S2 - Two * N1.Value * N1.Value) / (Two * N.Value))
             else N1);
       begin
          if not N2.Is_Ok then

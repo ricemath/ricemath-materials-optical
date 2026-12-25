@@ -22,9 +22,9 @@ package body Model_Tests is
    generic
       type Real is digits <>;
       Values : String;
-      Tauc   : String;
-      Sell_Counts, Sell2_Counts, Deriv_Counts, DL_Counts,
-      Tauc_Counts : Replay.Values;
+      Tauc : String;
+      Sell_Counts, Sell2_Counts, Deriv_Counts, DL_Counts, Tauc_Counts :
+        Replay.Values;
    package Cases is
       procedure Replay_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Invalid_Input (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -79,8 +79,7 @@ package body Model_Tests is
          return Result;
       end Out_Complex;
       function Sellmeier (Args : String) return Replay.Outcome
-      is (Out_Real
-            (S.Sellmeier (Arg (Args, 1), Arg (Args, 2), Terms (Args))));
+      is (Out_Real (S.Sellmeier (Arg (Args, 1), Arg (Args, 2), Terms (Args))));
       function Sellmeier2 (Args : String) return Replay.Outcome
       is (Out_Real
             (S.Sellmeier2 (Arg (Args, 1), Arg (Args, 2), Terms (Args))));

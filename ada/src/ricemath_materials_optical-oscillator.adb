@@ -1,8 +1,7 @@
 with Ricemath_Materials_Optical.Checks;
 
 package body Ricemath_Materials_Optical.Oscillator
-  with
-    SPARK_Mode => Off --  Models use floating arithmetic and logarithms.
+  with SPARK_Mode => Off --  Models use floating arithmetic and logarithms.
 is
    package Check is new Checks;
    package Math renames Check.Math;
@@ -33,16 +32,14 @@ is
       Gamma0      : Real;
       Oscillators : Oscillator_Array) return Complex_Result
    is
-      R1     : constant Real_Result :=
-        Check.Validate ("omega", Omega, Check.P);
-      R2     : constant Real_Result :=
+      R1  : constant Real_Result := Check.Validate ("omega", Omega, Check.P);
+      R2  : constant Real_Result :=
         Check.Validate ("omega_p", Omega_P, Check.N);
-      R3     : constant Real_Result := Check.Validate ("f0", F0, Check.N);
-      R4     : constant Real_Result :=
-        Check.Validate ("gamma0", Gamma0, Check.N);
-      Eps    : Complex;
-      P2     : constant Real := Omega_P * Omega_P;
-      Q      : Complex;
+      R3  : constant Real_Result := Check.Validate ("f0", F0, Check.N);
+      R4  : constant Real_Result := Check.Validate ("gamma0", Gamma0, Check.N);
+      Eps : Complex;
+      P2  : constant Real := Omega_P * Omega_P;
+      Q   : Complex;
    begin
       if not R1.Is_Ok then
          return Bad (R1);
@@ -64,8 +61,7 @@ is
       end if;
       Eps :=
         (One, 0.0)
-        - Divide
-            (((F0 * (Omega_P / Omega)) * Omega_P, 0.0), (Omega, Gamma0));
+        - Divide (((F0 * (Omega_P / Omega)) * Omega_P, 0.0), (Omega, Gamma0));
       for O of Oscillators loop
          Q := ((O (2) - Omega) * (O (2) + Omega), -(Omega * O (3)));
          if abs Q.Re <= 0.0 and then abs Q.Im <= 0.0 then
@@ -106,7 +102,8 @@ is
          then 0.0
          else Minus * Minus * Math.Ln (abs Minus));
       Logs      : constant Real :=
-        (Plus * Plus * Math.Ln (Plus) - Edge) / (Two * E * Den)
+        (Plus * Plus * Math.Ln (Plus) - Edge)
+        / (Two * E * Den)
         - G / (Two * Den) * (Math.Ln (Qp) + Math.Ln (Qm));
    begin
       return
@@ -141,8 +138,7 @@ is
       end if;
       if C * Half >= E0 then
          return
-           Bad
-             (Check.Real_Errors.Invalid ("c", "must be less than twice e0"));
+           Bad (Check.Real_Errors.Invalid ("c", "must be less than twice e0"));
       elsif abs A <= 0.0 then
          return (True, No_Value, 0, 0, (Eps_Inf, 0.0));
       end if;
@@ -156,8 +152,7 @@ is
          Delta_E := ((E0 - Energy) / E0) * ((E0 + Energy) / E0);
          Den := Delta_E * Delta_E + Width * Width * E * E;
          Re :=
-           Eps_Inf
-           + Two / Pi * Strength * Tauc_Integral (E, G, Width, Den);
+           Eps_Inf + Two / Pi * Strength * Tauc_Integral (E, G, Width, Den);
          Im :=
            (if Energy > Eg
             then
