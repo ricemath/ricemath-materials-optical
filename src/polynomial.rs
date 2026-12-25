@@ -32,7 +32,7 @@
 //! skips its term, so 0 * lambda^e / 0 never makes a NaN.
 //! ```
 //!
-//! Derivatives (row `POLYNOMIAL-FORMULA-4-DERIVATIVES`; tests in `tests/polynomial_derivatives.rs`,
+//! Derivatives (tests in `tests/polynomial_derivatives.rs`,
 //! spec in `spec/polynomial_derivatives.yaml`): [`polynomial_derivatives`] and
 //! [`formula4_derivatives`] return `[n, dn/dlambda, d2n/dlambda2]`.
 //!

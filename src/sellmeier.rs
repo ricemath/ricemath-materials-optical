@@ -1,7 +1,8 @@
 //! The Sellmeier models: refractiveindex.info formulas 1 and 2, and the first two derivatives
 //! of formula 1.
 //!
-//! Status: implemented (seed). The model for the float rows: the input rules, the stable
+//! The specification is in spec/sellmeier.yaml and the tests are in tests/sellmeier.rs.
+//! This module is the model for the float rows: the input rules, the stable
 //! forms, the docs and the tests.
 //!
 //! - Formula 1: `n^2 = 1 + a + sum b_i lambda^2 / (lambda^2 - c_i^2)`, the terms `[b_i, c_i]`

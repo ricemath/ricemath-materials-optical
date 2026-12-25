@@ -96,7 +96,7 @@ pub struct Material {
 /// The 13 paper-coefficient records in the CC0 refractiveindex.info database layout.
 ///
 /// Values and references follow the table in the module documentation. Their check
-/// against the database files remains a release requirement described in `PLAN.md`.
+/// against the database files remains a release requirement described in spec/materials.yaml.
 pub const MATERIALS: [Material; 13] = [
     Material {
         name: "fused_silica",
