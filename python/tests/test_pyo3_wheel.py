@@ -80,7 +80,9 @@ def test_maturin_build_configuration() -> None:
     tool = data["tool"]["maturin"]
     assert tool["bindings"] == "pyo3"
     assert tool["module-name"] == "pyrmathmaterialsoptical._native_pyo3"
-    assert any(f.startswith("pyo3/abi3") for f in tool["features"])
+    cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text())
+    assert cargo["features"]["default"] == ["abi3"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
     assert tool["python-source"] == "."
     package = ROOT / "python" / tool["python-source"] / "pyrmathmaterialsoptical"
     assert (package / "_native.py").is_file()
