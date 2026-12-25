@@ -85,7 +85,7 @@ for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
 
 
 def _module_file() -> str | None:
-    """The file of the pyo3 module, found without an import; it holds the C exports in a source install."""
+    """Find the file of the pyo3 module without an import (a source install keeps the C there)."""
     try:
         spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
     except (ImportError, ValueError):
@@ -94,7 +94,7 @@ def _module_file() -> str | None:
 
 
 def load() -> ct.CDLL:
-    """Load the environment path, the wheel library, the repository build or the pyo3 module file."""
+    """Load the library: environment path, wheel, repository build, then the pyo3 module file."""
     name = {"darwin": "libricemath_materials_optical_capi.dylib"}.get(sys.platform, "")
     if sys.platform == "win32":
         name = "ricemath_materials_optical_capi.dll"
