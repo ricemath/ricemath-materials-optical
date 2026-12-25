@@ -88,6 +88,11 @@ const NO_SPREAD: &str = "n_f equals n_c: the Abbe number has no value";
 ///
 /// - [`group_velocity_dispersion`]: the second-derivative quantity in ps^2/km.
 /// - [`abbe_number`]: a dispersion measure from three indices.
+///
+/// # References
+///
+/// - Method: `docs/methods/derived.md#group_index`.
+/// - Sources: derived in this library, see the method section.
 pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let n = check("n", n, Rule::Positive)?;
@@ -133,6 +138,11 @@ pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
 ///
 /// - [`dispersion_parameter`]: the same derivative in ps/(nm km).
 /// - [`group_index`]: the first-derivative quantity.
+///
+/// # References
+///
+/// - Method: `docs/methods/derived.md#group_velocity_dispersion`.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -176,6 +186,11 @@ pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result
 ///
 /// - [`group_velocity_dispersion`]: the same derivative in ps^2/km.
 /// - [`abbe_number`]: a dispersion measure from three indices.
+///
+/// # References
+///
+/// - Method: `docs/methods/derived.md#dispersion_parameter`.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -219,6 +234,11 @@ pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, E
 ///
 /// - [`dispersion_parameter`]: dispersion from a second derivative.
 /// - [`group_index`]: the group index.
+///
+/// # References
+///
+/// - Method: `docs/methods/derived.md#abbe_number`.
+/// - Sources: definition in this library, see the method section.
 pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
     let n_d = check("n_d", n_d, Rule::Positive)?;
     let n_f = check("n_f", n_f, Rule::Positive)?;
@@ -242,6 +262,10 @@ pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`group_index`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `group_index`.
 pub fn group_index_u<T: Float>(
     lambda: Measured<T>,
     n: Measured<T>,
@@ -261,6 +285,10 @@ pub fn group_index_u<T: Float>(
 /// ```
 /// # See also
 /// [`group_index`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `group_index`.
 pub fn group_index_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -300,6 +328,10 @@ fn group_index_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`group_velocity_dispersion`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `group_velocity_dispersion`.
 pub fn group_velocity_dispersion_u<T: Float>(
     lambda: Measured<T>,
     d2n_dlambda2: Measured<T>,
@@ -321,6 +353,10 @@ pub fn group_velocity_dispersion_u<T: Float>(
 /// ```
 /// # See also
 /// [`group_velocity_dispersion`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `group_velocity_dispersion`.
 pub fn group_velocity_dispersion_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -367,6 +403,10 @@ fn group_velocity_dispersion_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`dispersion_parameter`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `dispersion_parameter`.
 pub fn dispersion_parameter_u<T: Float>(
     lambda: Measured<T>,
     d2n_dlambda2: Measured<T>,
@@ -385,6 +425,10 @@ pub fn dispersion_parameter_u<T: Float>(
 /// ```
 /// # See also
 /// [`dispersion_parameter`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `dispersion_parameter`.
 pub fn dispersion_parameter_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -431,6 +475,10 @@ fn dispersion_parameter_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`abbe_number`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `abbe_number`.
 pub fn abbe_number_u<T: Float>(
     n_d: Measured<T>,
     n_f: Measured<T>,
@@ -450,6 +498,10 @@ pub fn abbe_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`abbe_number`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `abbe_number`.
 pub fn abbe_number_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],

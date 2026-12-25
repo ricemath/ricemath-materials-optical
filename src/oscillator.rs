@@ -114,6 +114,11 @@ fn finite_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
 ///
 /// - [`lorentz`]: bound oscillators.
 /// - [`drude_lorentz`]: both together.
+///
+/// # References
+///
+/// - Method: `docs/methods/oscillator.md#drude`.
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Complex<T>, Error> {
     let omega = check("omega", omega, Rule::Positive)?;
     let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
@@ -163,6 +168,11 @@ pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Com
 ///
 /// - [`drude`]: free electrons.
 /// - [`drude_lorentz`]: both together.
+///
+/// # References
+///
+/// - Method: `docs/methods/oscillator.md#lorentz`.
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn lorentz<T: Float>(
     omega: T,
     eps_inf: T,
@@ -227,6 +237,11 @@ pub fn lorentz<T: Float>(
 ///
 /// - [`drude`]: free electrons only.
 /// - [`lorentz`]: bound oscillators only.
+///
+/// # References
+///
+/// - Method: `docs/methods/oscillator.md#drude_lorentz`.
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn drude_lorentz<T: Float>(
     omega: T,
     omega_p: T,
@@ -282,6 +297,11 @@ pub fn drude_lorentz<T: Float>(
 ///
 /// # See also
 /// - [`lorentz`]: oscillators without an absorption gap.
+///
+/// # References
+///
+/// - Method: `docs/methods/oscillator.md#tauc_lorentz`.
+/// - Sources: `jellison1996` (1996), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn tauc_lorentz<T: Float>(
     energy: T,
     eps_inf: T,
@@ -355,6 +375,10 @@ use crate::uncertain::{Measured, Propagated, UncertainError, finish, inputs, lim
 /// ```
 /// # See also
 /// [`drude`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `drude`.
 pub fn drude_u<T: Float>(
     omega: Measured<T>,
     eps_inf: Measured<T>,
@@ -379,6 +403,10 @@ pub fn drude_u<T: Float>(
 /// ```
 /// # See also
 /// [`drude`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `drude`.
 pub fn drude_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -442,6 +470,10 @@ fn drude_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`tauc_lorentz`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `tauc_lorentz`.
 pub fn tauc_lorentz_u<T: Float>(
     energy: Measured<T>,
     eps_inf: Measured<T>,
@@ -469,6 +501,10 @@ pub fn tauc_lorentz_u<T: Float>(
 /// ```
 /// # See also
 /// [`tauc_lorentz`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `tauc_lorentz`.
 pub fn tauc_lorentz_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],

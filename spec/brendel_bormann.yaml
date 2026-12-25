@@ -20,6 +20,7 @@ citations:
   - source: "A. D. Rakic, A. B. Djurisic, J. M. Elazar and M. L. Majewski, Appl. Opt. 37, 5271 (1998); R. Brendel and D. Bormann, J. Appl. Phys. 71, 1 (1992); J. A. C. Weideman, SIAM J. Numer. Anal. 31, 1497 (1994)"
     locator: "missing"
     read: none
+    work: rakic1998, brendel1992, weideman1994
 validation:
   - route: O
     what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: the Gaussian average of the Lorentz terms by mpmath.quad at 30 digits, agrees within 1e-20 of the scale), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"

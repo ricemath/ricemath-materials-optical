@@ -13,6 +13,7 @@ It also uses formulas 1 to 9 of the refractiveindex.info database.
 - `f32` and `f64`: each calculation accepts the two types through the sealed `Float` trait.
 - Same bits on every platform: all float math goes through `libm`, the only dependency.
 - 13 built-in material records. The loader reads other refractiveindex.info YAML data.
+- Sources: 41 of 99 public functions show a complete source and method; see [the bibliography](docs/pages/bibliography.md).
 
 ## Install
 

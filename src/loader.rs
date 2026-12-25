@@ -193,6 +193,11 @@ fn references(text: &str) -> &str {
 ///
 /// - [`parse_tabulated`]: the reader for tabulated n or nk data.
 /// - [`crate::formula::evaluate`]: evaluates the parsed entry.
+///
+/// # References
+///
+/// - Method: `docs/methods/loader.md#parse_formula`.
+/// - Sources: `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error> {
     let (kind, body) = item(text, true)?;
     let formula = match kind.strip_prefix("formula ").map(str::trim) {
@@ -288,6 +293,11 @@ fn table_row(line: &str, nk: bool) -> Result<[f64; 3], Error> {
 ///
 /// - [`parse_formula`]: the reader for formula entries.
 /// - [`crate::tabulated::interpolate_nk`]: interpolates the rows.
+///
+/// # References
+///
+/// - Method: `docs/methods/loader.md#parse_tabulated`.
+/// - Sources: `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error> {
     let (kind, body) = item(text, false)?;
     let nk = kind == "tabulated nk";

@@ -119,6 +119,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** Use [sellmeier2](#sellmeier2) when the database lists formula 2, which has squared resonances. Use [sellmeier_derivatives](#sellmeier_derivatives) when you also need the slope. [evaluate](#evaluate) calls this function for formula 1.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### sellmeier2
 
 **In plain words:** Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material.
@@ -138,6 +140,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 **More detail:** Formula 2 has the same shape as formula 1, but `c` is the square of the resonance wavelength: `n^2 = 1 + a + sum b lambda^2 / (lambda^2 - c)`. For refractiveindex.info data, `c` is in micrometres squared. A negative `c` is allowed. The code finds each denominator with a [fused multiply-add](https://en.wikipedia.org/wiki/Multiply–accumulate_operation), which rounds only once. A term with a zero denominator gives an error. The idea is the [Sellmeier equation](https://en.wikipedia.org/wiki/Sellmeier_equation) of the first form.
 
 **How it fits:** Use [sellmeier](#sellmeier) when `c` is the resonance wavelength itself. [evaluate](#evaluate) picks this function for formula 2.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### sellmeier_derivatives
 
@@ -159,6 +163,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** Pass `n` and `dn/dlambda` to [group_index](#group_index). Pass `d2n/dlambda2` to [group_velocity_dispersion](#group_velocity_dispersion) or [dispersion_parameter](#dispersion_parameter).
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### polynomial
 
 **In plain words:** Tells you the refractive index when the material is given as a power series. Use it for formula 3 of the database.
@@ -179,6 +185,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [formula4](#formula4) is the longer form of the same idea. [evaluate](#evaluate) calls this function for formula 3.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### formula4
 
 **In plain words:** Tells you the refractive index for formula 4 of the database. Use it when a material lists 17 numbers for that formula.
@@ -197,6 +205,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 **More detail:** Formula 4 is the general form of the database. It adds two [rational](https://en.wikipedia.org/wiki/Rational_function) terms and four power terms to `C1`, and the sum is `n^2`: `C1 + C2 lambda^C3 / (lambda^2 - C4^C5) + C6 lambda^C7 / (lambda^2 - C8^C9) + C10 lambda^C11 + C12 lambda^C13 + C14 lambda^C15 + C16 lambda^C17`. The array `c` holds `C1` to `C17` in order. A term with a zero coefficient is skipped, so a zero numerator never meets a zero denominator. Then the function takes the square root. Test numbers: when only `C1 = 2.25` is not zero, `n = 1.5`.
 
 **How it fits:** [polynomial](#polynomial) is the short form (formula 3). [evaluate](#evaluate) calls this function for formula 4 and fills missing coefficients with 0.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### cauchy
 
@@ -218,6 +228,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [conrady](#conrady) and [herzberger](#herzberger) are other fits for glass. [evaluate](#evaluate) calls this function for formula 5.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### conrady
 
 **In plain words:** Tells you the refractive index from the three Conrady numbers of a glass.
@@ -237,6 +249,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [cauchy](#cauchy) is the general power series. [herzberger](#herzberger) is another fit, with six numbers.
 
+**Sources:** no work in the register. Not complete: the Conrady source is named by title only in the spec and is not in the register; not read.
+
 ### herzberger
 
 **In plain words:** Tells you the refractive index from the six Herzberger numbers. Use it for formula 7 of the database.
@@ -255,6 +269,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 **More detail:** The <abbr title="A fit for the index of a glass with six numbers. It uses a helper L = 1 / (lambda^2 - 0.028) and powers of lambda^2.">Herzberger formula</abbr> uses a helper `L = 1 / (lambda^2 - 0.028)`, with `lambda` in micrometres. The index is `n = C1 + C2 L + C3 L^2 + C4 lambda^2 + C5 lambda^4 + C6 lambda^6`. The constant 0.028 is part of the formula. At `lambda^2 = 0.028` the helper has no value, so the function gives an error. Test numbers: when only `C1` is not zero, `n = C1`.
 
 **How it fits:** [cauchy](#cauchy) and [conrady](#conrady) are simpler fits. [evaluate](#evaluate) calls this function for formula 7.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### gas
 
@@ -276,6 +292,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [retro](#retro) and [exotic](#exotic) are the two other special forms. [refractive_index](#refractive_index) uses this formula for the two air records.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### retro
 
 **In plain words:** Tells you the refractive index for formula 8 of the database. Use it when a material lists four numbers for that formula.
@@ -294,6 +312,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 **More detail:** Formula 8 uses the form of the [Lorentz–Lorenz equation](https://en.wikipedia.org/wiki/Lorentz–Lorenz_equation): `(n^2 - 1) / (n^2 + 2) = r`, with `r = C1 + C2 lambda^2 / (lambda^2 - C3) + C4 lambda^2`. The function finds `r` first. Then it solves for `n^2 = (1 + 2 r) / (1 - r)` and takes the square root. When `r` is 1 or more, there is no real answer, so the function gives an error. Test numbers: with four zeros, `r = 0` and `n = 1`.
 
 **How it fits:** [gas](#gas) and [exotic](#exotic) are the other special forms. [evaluate](#evaluate) calls this function for formula 8.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### exotic
 
@@ -314,6 +334,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [gas](#gas) and [retro](#retro) are the other special forms. [evaluate](#evaluate) calls this function for formula 9.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### evaluate
 
 **In plain words:** Tells you the refractive index for any of the nine database formulas, when you know the formula number. Use it when you read the formula type from a data file.
@@ -333,6 +355,8 @@ A refractive index tells you how much a material slows down light. It changes wi
 **More detail:** The database names its nine fits with the numbers 1 to 9: 1 and 2 are Sellmeier, 3 is a polynomial, 4 is the general form, 5 is Cauchy, 6 is for gases, 7 is Herzberger, 8 is the Lorentz–Lorenz form and 9 is the exotic form. The function checks the number, fills the coefficients `C1`, `C2`, ... with zeros up to 17, and calls the matching function. For formulas 1, 2, 3, 5 and 6, `C1` is `a` and the next numbers form the pairs `[C2, C3]`, `[C4, C5]`, and so on; a pair whose first number is 0 is left out. Errors of the chosen function pass through unchanged. Test numbers: formula 1 with the one coefficient `3` at 1 um gives `n = sqrt(1 + 3) = 2`.
 
 **How it fits:** Get the formula number and the coefficients from [parse_formula](#parse_formula) or from a [material](#material) record. [refractive_index](#refractive_index) calls this function for a built-in record.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ## Built-in materials, data files and tables
 
@@ -356,6 +380,8 @@ These functions work with the 13 built-in material records, with text files that
 
 **How it fits:** Use [find](#find) to look up a record by name. Pass the record to [refractive_index](#refractive_index).
 
+**Sources:** definition in this library, see the method section.
+
 ### find
 
 **In plain words:** Gives you a built-in material record by its name. Use it when you know the name.
@@ -373,6 +399,8 @@ These functions work with the 13 built-in material records, with text files that
 **More detail:** The name must match exactly, for example `fused_silica` or `air_ciddor`. Capital letters and spaces count, so `Fused Silica` finds nothing. The function gives a reference to the record, which lives for the whole program, or nothing. It never changes the record.
 
 **How it fits:** Use [material](#material) to walk the records by place. Pass the record to [refractive_index](#refractive_index).
+
+**Sources:** definition in this library, see the method section.
 
 ### refractive_index
 
@@ -393,6 +421,8 @@ These functions work with the 13 built-in material records, with text files that
 
 **How it fits:** Get the record with [find](#find) or [material](#material). For your own coefficients, call [evaluate](#evaluate) or one formula function such as [sellmeier](#sellmeier).
 
+**Sources:** `polyanskiy2024` (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### interpolate_nk
 
 **In plain words:** Tells you the refractive index and the absorption of a material at one wavelength, when you have a table of measured values. Use it for measured data.
@@ -412,6 +442,8 @@ These functions work with the 13 built-in material records, with text files that
 
 **How it fits:** Load the rows with [parse_tabulated](#parse_tabulated). Pass `k` to [absorption_coefficient](#absorption_coefficient). For formula data, use [evaluate](#evaluate) instead.
 
+**Sources:** definition in this library, see the method section.
+
 ### parse_formula
 
 **In plain words:** Reads the text of a refractiveindex.info data file and gives you its formula number, wavelength range and numbers. Use it to load a material that is not built in.
@@ -429,6 +461,8 @@ These functions work with the 13 built-in material records, with text files that
 **More detail:** The function reads a file in the layout of the refractiveindex.info database, which uses a small part of [YAML](https://en.wikipedia.org/wiki/YAML). It looks for the line `DATA:` and takes the first item whose type starts with `formula `. The item needs a formula number from 1 to 9, a `wavelength_range` of two numbers (the first above 0 and below the second), and 1 to 17 `coefficients`. Missing coefficients are 0. The function allocates no memory: the reference text is a slice of your text. Test: the text `formula 5`, range `1 2` and coefficient `3` gives a count of 1 and `C1 = 3`.
 
 **How it fits:** Pass the formula number and the coefficients to [evaluate](#evaluate). For a file with a table, use [parse_tabulated](#parse_tabulated).
+
+**Sources:** `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### parse_tabulated
 
@@ -448,6 +482,8 @@ These functions work with the 13 built-in material records, with text files that
 **More detail:** The function reads the first item of type `tabulated nk` or `tabulated n` after the line `DATA:`. Each data line has 3 numbers (wavelength, `n`, `k`) or 2 numbers (wavelength, `n`; then `k` is 0). The wavelengths must rise. The function checks the whole text first and writes into `out` only after every row is good. A text error comes before the error for a too small `out`. Test: two rows of type `tabulated n` give a count of 2, and the second row has `n = 1.75`.
 
 **How it fits:** Pass the rows to [interpolate_nk](#interpolate_nk). For a file with a formula, use [parse_formula](#parse_formula).
+
+**Sources:** `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ## Models of light and electrons
 
@@ -474,6 +510,8 @@ These functions give the relative permittivity of a material. The relative permi
 
 **How it fits:** [lorentz](#lorentz) models bound electrons. [drude_lorentz](#drude_lorentz) combines free and bound electrons. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
+**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### lorentz
 
 **In plain words:** Tells you how a material with bound electrons answers light of one frequency. Use it for glasses and crystals that have absorption bands.
@@ -493,6 +531,8 @@ These functions give the relative permittivity of a material. The relative permi
 **More detail:** The [Lorentz oscillator model](https://en.wikipedia.org/wiki/Lorentz_oscillator_model) treats each bound electron as a small mass on a spring. It has a resonance frequency and a damping. The permittivity is `eps = eps_inf + sum A / (w^2 - omega^2 - i g omega)`, with one row `[A, w, g]` for each oscillator. Near `w` the imaginary part is large: this is an absorption band. With no damping, the denominator is 0 at `omega = w`, and the function gives an error. Test numbers: with no oscillators, `eps = eps_inf`.
 
 **How it fits:** [drude](#drude) models free electrons. [drude_lorentz](#drude_lorentz) combines both. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
+
+**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### drude_lorentz
 
@@ -516,6 +556,8 @@ These functions give the relative permittivity of a material. The relative permi
 
 **How it fits:** [drude](#drude) and [lorentz](#lorentz) have one kind of term each, and [brendel_bormann](#brendel_bormann) widens each band. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
+**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### brendel_bormann
 
 **In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.
@@ -537,6 +579,8 @@ These functions give the relative permittivity of a material. The relative permi
 **More detail:** Each oscillator has a centre frequency `wj`, a damping `g` and a width `s`. Instead of one sharp resonance, the model averages many resonances whose centres follow a [Gaussian](https://en.wikipedia.org/wiki/Gaussian_function) curve of width `s`. The average has a closed form that uses the [Faddeeva function](https://en.wikipedia.org/wiki/Faddeeva_function). The result is a wide, smooth absorption band. The free-electron term is the same as in [drude_lorentz](#drude_lorentz). Test numbers: with `omega_p = 0` and no rows, `eps = 1`.
 
 **How it fits:** [drude_lorentz](#drude_lorentz) has the same inputs without the width. Use this function when narrow bands fit the data badly. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
+
+**Sources:** `rakic1998` (1998), formula, locator missing, not read; `brendel1992` (1992), formula, locator missing, not read; `weideman1994` (1994), algorithm, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ## Conversions of optical numbers
 
@@ -560,6 +604,8 @@ These functions change one optical quantity into another.
 
 **How it fits:** The inverse is [permittivity_from_nk](#permittivity_from_nk). Call it after [drude](#drude), [lorentz](#lorentz), [drude_lorentz](#drude_lorentz) or [brendel_bormann](#brendel_bormann). Pass `k` to [absorption_coefficient](#absorption_coefficient).
 
+**Sources:** derived in this library, see the method section.
+
 ### permittivity_from_nk
 
 **In plain words:** Turns a refractive index `n` and an absorption number `k` into a relative permittivity. Use it to go from measured data to a model.
@@ -578,6 +624,8 @@ These functions change one optical quantity into another.
 **More detail:** The permittivity is the square of the complex index: `eps = (n + i k)^2`. The real part is `(n - k)(n + k)` and the imaginary part is `2 n k`. The function needs `n` and `k` not negative. Test numbers: `n = 2` and `k = 0` give `eps = 4`. See also [permittivity](https://en.wikipedia.org/wiki/Permittivity).
 
 **How it fits:** The inverse is [nk_from_permittivity](#nk_from_permittivity). Use this function to compare measured `n` and `k` with a model such as [lorentz](#lorentz).
+
+**Sources:** derived in this library, see the method section.
 
 ### absorption_coefficient
 
@@ -598,6 +646,8 @@ These functions change one optical quantity into another.
 
 **How it fits:** Get `k` from [nk_from_permittivity](#nk_from_permittivity) or [interpolate_nk](#interpolate_nk). For many values at once, use [absorption_coefficient_batch](#absorption_coefficient_batch).
 
+**Sources:** derived in this library, see the method section.
+
 ### photon_energy_ev
 
 **In plain words:** Tells you the energy of one light particle (photon) in electron volts (eV), when you know the wavelength.
@@ -616,6 +666,8 @@ These functions change one optical quantity into another.
 
 **How it fits:** The inverse is [wavelength_um](#wavelength_um). For many values at once, use [photon_energy_ev_batch](#photon_energy_ev_batch).
 
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+
 ### wavelength_um
 
 **In plain words:** Tells you the wavelength of light in micrometres (um), when you know the photon energy.
@@ -633,6 +685,8 @@ These functions change one optical quantity into another.
 **More detail:** This is the inverse of [photon_energy_ev](#photon_energy_ev): `lambda = HC / E`, with `HC = 1.2398419843320025` eV um. A photon of 1.2398 eV has a vacuum wavelength of about 1 um. See [photon energy](https://en.wikipedia.org/wiki/Photon_energy). Test: going to wavelength and back gives the same energy within 1e-12.
 
 **How it fits:** The inverse is [photon_energy_ev](#photon_energy_ev). Use the result as the wavelength for [refractive_index](#refractive_index) or [sellmeier](#sellmeier).
+
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
 
 ## Derived numbers
 
@@ -658,6 +712,8 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Get `n` and `dn_dlambda` from [sellmeier_derivatives](#sellmeier_derivatives). The next step is [group_velocity_dispersion](#group_velocity_dispersion).
 
+**Sources:** derived in this library, see the method section.
+
 ### group_velocity_dispersion
 
 **In plain words:** Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design.
@@ -677,6 +733,8 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Get `d2n_dlambda2` from [sellmeier_derivatives](#sellmeier_derivatives). [dispersion_parameter](#dispersion_parameter) gives the same effect in the units of telecom. [group_index](#group_index) uses the first derivative.
 
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+
 ### dispersion_parameter
 
 **In plain words:** Tells you how much pulses spread in a fibre, in the form that telecom engineers use (the D number).
@@ -695,6 +753,8 @@ These functions give numbers that describe how the index changes with the colour
 **More detail:** The result is `D = -(lambda / c) d2n`, in ps/(nm km), with `lambda` in um, the second derivative in 1/um^2 and `c = 299.792458` um/ps. Telecom engineers give the [chromatic dispersion](https://en.wikipedia.org/wiki/Chromatic_dispersion) of a fibre in these units. Test numbers: a zero second derivative gives zero.
 
 **How it fits:** Get `d2n_dlambda2` from [sellmeier_derivatives](#sellmeier_derivatives). [group_velocity_dispersion](#group_velocity_dispersion) gives the same effect in ps^2/km.
+
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
 
 ### abbe_number
 
@@ -716,6 +776,8 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Get the three indices from [refractive_index](#refractive_index) or [sellmeier](#sellmeier), one call for each colour. [group_index](#group_index) and [dispersion_parameter](#dispersion_parameter) are other measures of dispersion.
 
+**Sources:** definition in this library, see the method section.
+
 ## Batch functions (Rust only)
 
 ### absorption_coefficient_batch
@@ -726,6 +788,8 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** It does the work of [absorption_coefficient](#absorption_coefficient) for many values. [batch_kernel](#batch_kernel) tells which code runs it.
 
+**Sources:** Same method as `absorption_coefficient`.
+
 ### photon_energy_ev_batch
 
 **In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
@@ -734,6 +798,8 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** It does the work of [photon_energy_ev](#photon_energy_ev) for many values. [batch_kernel](#batch_kernel) tells which code runs it.
 
+**Sources:** Same method as `photon_energy_ev`.
+
 ### batch_kernel
 
 **In plain words:** Tells you which implementation runs the batch functions.
@@ -741,6 +807,8 @@ These functions give numbers that describe how the index changes with the colour
 **More detail:** The answer is one of `scalar`, `avx2` or `neon`. Without the cargo feature `simd`, it is always `scalar`. With the feature, it is `neon` on ARM64 and `avx2` on an x86-64 processor that runs AVX2. The call allocates nothing.
 
 **How it fits:** Use it to see which code runs [absorption_coefficient_batch](#absorption_coefficient_batch) and [photon_energy_ev_batch](#photon_energy_ev_batch).
+
+**Sources:** definition in this library, see the method section.
 
 
 ## More functions of the C library
@@ -759,6 +827,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** a number is not finite, or the answer overflows.
 
+**Sources:** derived in this library, see the method section.
+
 ### wavenumber_per_cm
 
 **In plain words:** Gives the wavenumber in 1/cm from a wavelength.
@@ -770,6 +840,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Example:** 0.1 gives 100000.
 
 **It fails when:** the wavelength is not finite or is too small.
+
+**Sources:** definition in this library, see the method section.
 
 ### wavelength_from_wavenumber_um
 
@@ -783,6 +855,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** the wavenumber is not finite or is too small.
 
+**Sources:** definition in this library, see the method section.
+
 ### frequency_thz
 
 **In plain words:** Gives the frequency in THz from a wavelength.
@@ -794,6 +868,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Example:** 0.1 gives 2997.92458.
 
 **It fails when:** the wavelength is not finite or is too small.
+
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
 
 ### wavelength_from_frequency_um
 
@@ -807,6 +883,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** the frequency is not finite or is too small.
 
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+
 ### cauchy_derivatives
 
 **In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
@@ -816,6 +894,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### conrady_derivatives
 
@@ -827,6 +907,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
+**Sources:** no work in the register. Not complete: derived from the Conrady formula, whose source is not in the register and was not read.
+
 ### herzberger_derivatives
 
 **In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
@@ -836,6 +918,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### gas_derivatives
 
@@ -847,6 +931,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### retro_derivatives
 
 **In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
@@ -856,6 +942,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### exotic_derivatives
 
@@ -867,6 +955,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### polynomial_derivatives
 
 **In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
@@ -876,6 +966,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### formula4_derivatives
 
@@ -887,6 +979,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### tauc_lorentz
 
 **In plain words:** Gives the permittivity of a Tauc-Lorentz material at a photon energy.
@@ -896,6 +990,8 @@ These functions are in the C library and in the language folders. Each has a sec
 **Result:** the real and imaginary parts, the real and imaginary parts of the permittivity.
 
 **It fails when:** an input is not finite, or the answer is not a number.
+
+**Sources:** `jellison1996` (1996), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### kk_eps1
 
@@ -909,6 +1005,8 @@ These functions are in the C library and in the language folders. Each has a sec
 
 
 Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch.
+
+**Sources:** no work in the register. Not complete: no source named; the full derivation from the Kramers-Kronig integral is not written.
 
 ### parse_formula, parse_tabulated and find
 

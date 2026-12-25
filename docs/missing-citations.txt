@@ -1,0 +1,58 @@
+brendel_bormann	the source was not read (read: none, locator: missing)
+cauchy	the source was not read (read: none, locator: missing)
+cauchy_derivatives	the source was not read (read: none, locator: missing)
+conrady	the Conrady source is named by title only in the spec and is not in the register; not read
+conrady_derivatives	derived from the Conrady formula, whose source is not in the register and was not read
+conrady_derivatives_propagate	same as `conrady_derivatives`, which is not complete
+conrady_derivatives_u	same as `conrady_derivatives`, which is not complete
+conrady_propagate	same as `conrady`, which is not complete
+conrady_u	same as `conrady`, which is not complete
+dispersion_parameter	constant from memory; the source of the constant was not read
+dispersion_parameter_propagate	same as `dispersion_parameter`, which is not complete
+dispersion_parameter_u	same as `dispersion_parameter`, which is not complete
+drude	the source was not read (read: none, locator: missing)
+drude_lorentz	the source was not read (read: none, locator: missing)
+drude_propagate	same as `drude`, which is not complete
+drude_u	same as `drude`, which is not complete
+evaluate	the source was not read (read: none, locator: missing)
+exotic	the source was not read (read: none, locator: missing)
+exotic_derivatives	the source was not read (read: none, locator: missing)
+formula4	the source was not read (read: none, locator: missing)
+formula4_derivatives	the source was not read (read: none, locator: missing)
+frequency_thz	constant from memory; the source of the constant was not read
+frequency_thz_propagate	same as `frequency_thz`, which is not complete
+frequency_thz_u	same as `frequency_thz`, which is not complete
+gas	the source was not read (read: none, locator: missing)
+gas_derivatives	the source was not read (read: none, locator: missing)
+group_velocity_dispersion	constant from memory; the source of the constant was not read
+group_velocity_dispersion_propagate	same as `group_velocity_dispersion`, which is not complete
+group_velocity_dispersion_u	same as `group_velocity_dispersion`, which is not complete
+herzberger	the source was not read (read: none, locator: missing)
+herzberger_derivatives	the source was not read (read: none, locator: missing)
+kk_eps1	no source named; the full derivation from the Kramers-Kronig integral is not written
+lorentz	the source was not read (read: none, locator: missing)
+parse_formula	the source was not read (read: none, locator: missing)
+parse_tabulated	the source was not read (read: none, locator: missing)
+photon_energy_ev	constant from memory; the source of the constant was not read
+photon_energy_ev_batch	same as `photon_energy_ev`, which is not complete
+photon_energy_ev_propagate	same as `photon_energy_ev`, which is not complete
+photon_energy_ev_u	same as `photon_energy_ev`, which is not complete
+polynomial	the source was not read (read: none, locator: missing)
+polynomial_derivatives	the source was not read (read: none, locator: missing)
+refractive_index	the source was not read (read: none, locator: missing)
+refractive_index_propagate	same as `refractive_index`, which is not complete
+refractive_index_u	same as `refractive_index`, which is not complete
+retro	the source was not read (read: none, locator: missing)
+retro_derivatives	the source was not read (read: none, locator: missing)
+sellmeier	the source was not read (read: none, locator: missing)
+sellmeier2	the source was not read (read: none, locator: missing)
+sellmeier_derivatives	the source was not read (read: none, locator: missing)
+tauc_lorentz	the source was not read (read: none, locator: missing)
+tauc_lorentz_propagate	same as `tauc_lorentz`, which is not complete
+tauc_lorentz_u	same as `tauc_lorentz`, which is not complete
+wavelength_from_frequency_um	constant from memory; the source of the constant was not read
+wavelength_from_frequency_um_propagate	same as `wavelength_from_frequency_um`, which is not complete
+wavelength_from_frequency_um_u	same as `wavelength_from_frequency_um`, which is not complete
+wavelength_um	constant from memory; the source of the constant was not read
+wavelength_um_propagate	same as `wavelength_um`, which is not complete
+wavelength_um_u	same as `wavelength_um`, which is not complete

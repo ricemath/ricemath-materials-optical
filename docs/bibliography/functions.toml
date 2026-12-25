@@ -1,0 +1,395 @@
+# One table for each public function; see docs/bibliography/README.md.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["batch_force_scalar"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_force_scalar"
+
+["Complex::*"]
+kind = "definition"
+method = "docs/methods/complex.md#complex"
+
+["nk_from_permittivity"]
+kind = "derived"
+method = "docs/methods/optical.md#nk_from_permittivity"
+
+["permittivity_from_nk"]
+kind = "derived"
+method = "docs/methods/optical.md#permittivity_from_nk"
+
+["absorption_coefficient"]
+kind = "derived"
+method = "docs/methods/optical.md#absorption_coefficient"
+
+["extinction_coefficient"]
+kind = "derived"
+method = "docs/methods/optical.md#extinction_coefficient"
+
+["wavenumber_per_cm"]
+kind = "definition"
+method = "docs/methods/optical.md#wavenumber_per_cm"
+
+["wavelength_from_wavenumber_um"]
+kind = "definition"
+method = "docs/methods/optical.md#wavelength_from_wavenumber_um"
+
+["photon_energy_ev"]
+kind = "constants"
+method = "docs/methods/optical.md#photon_energy_ev"
+
+["wavelength_um"]
+kind = "constants"
+method = "docs/methods/optical.md#wavelength_um"
+
+["frequency_thz"]
+kind = "constants"
+method = "docs/methods/optical.md#frequency_thz"
+
+["wavelength_from_frequency_um"]
+kind = "constants"
+method = "docs/methods/optical.md#wavelength_from_frequency_um"
+
+["group_index"]
+kind = "derived"
+method = "docs/methods/derived.md#group_index"
+
+["abbe_number"]
+kind = "definition"
+method = "docs/methods/derived.md#abbe_number"
+
+["group_velocity_dispersion"]
+kind = "constants"
+method = "docs/methods/derived.md#group_velocity_dispersion"
+
+["dispersion_parameter"]
+kind = "constants"
+method = "docs/methods/derived.md#dispersion_parameter"
+
+["interpolate_nk"]
+kind = "definition"
+method = "docs/methods/tabulated.md#interpolate_nk"
+
+["kk_eps1"]
+kind = "algorithm"
+method = "docs/methods/tabulated.md#kk_eps1"
+
+["material"]
+kind = "definition"
+method = "docs/methods/materials.md#material"
+
+["find"]
+kind = "definition"
+method = "docs/methods/materials.md#find"
+
+["refractive_index"]
+kind = "published"
+method = "docs/methods/materials.md#refractive_index"
+refs = [{ work = "polyanskiy2024", locator = "missing", read = "none", role = "constants" }]
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured_new"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured_exact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+
+["sellmeier"]
+kind = "published"
+method = "docs/methods/sellmeier.md#sellmeier"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["sellmeier2"]
+kind = "published"
+method = "docs/methods/sellmeier.md#sellmeier2"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["sellmeier_derivatives"]
+kind = "published"
+method = "docs/methods/sellmeier.md#sellmeier_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["polynomial"]
+kind = "published"
+method = "docs/methods/polynomial.md#polynomial"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["formula4"]
+kind = "published"
+method = "docs/methods/polynomial.md#formula4"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["polynomial_derivatives"]
+kind = "published"
+method = "docs/methods/polynomial.md#polynomial_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["formula4_derivatives"]
+kind = "published"
+method = "docs/methods/polynomial.md#formula4_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["cauchy"]
+kind = "published"
+method = "docs/methods/cauchy.md#cauchy"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["cauchy_derivatives"]
+kind = "published"
+method = "docs/methods/cauchy.md#cauchy_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["herzberger"]
+kind = "published"
+method = "docs/methods/cauchy.md#herzberger"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["herzberger_derivatives"]
+kind = "published"
+method = "docs/methods/cauchy.md#herzberger_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["conrady"]
+kind = "published"
+method = "docs/methods/cauchy.md#conrady"
+
+["conrady_derivatives"]
+kind = "published"
+method = "docs/methods/cauchy.md#conrady_derivatives"
+
+["gas"]
+kind = "published"
+method = "docs/methods/forms.md#gas"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["retro"]
+kind = "published"
+method = "docs/methods/forms.md#retro"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["exotic"]
+kind = "published"
+method = "docs/methods/forms.md#exotic"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["gas_derivatives"]
+kind = "published"
+method = "docs/methods/forms.md#gas_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["retro_derivatives"]
+kind = "published"
+method = "docs/methods/forms.md#retro_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["exotic_derivatives"]
+kind = "published"
+method = "docs/methods/forms.md#exotic_derivatives"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["evaluate"]
+kind = "published"
+method = "docs/methods/formula.md#evaluate"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+
+["parse_formula"]
+kind = "published"
+method = "docs/methods/loader.md#parse_formula"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+
+["parse_tabulated"]
+kind = "published"
+method = "docs/methods/loader.md#parse_tabulated"
+refs = [{ work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+
+["brendel_bormann"]
+kind = "published"
+method = "docs/methods/brendel_bormann.md#brendel_bormann"
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }, { work = "brendel1992", locator = "missing", read = "none", role = "formula" }, { work = "weideman1994", locator = "missing", read = "none", role = "algorithm" }]
+
+["drude"]
+kind = "published"
+method = "docs/methods/oscillator.md#drude"
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }]
+
+["lorentz"]
+kind = "published"
+method = "docs/methods/oscillator.md#lorentz"
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }]
+
+["drude_lorentz"]
+kind = "published"
+method = "docs/methods/oscillator.md#drude_lorentz"
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }]
+
+["tauc_lorentz"]
+kind = "published"
+method = "docs/methods/oscillator.md#tauc_lorentz"
+refs = [{ work = "jellison1996", locator = "missing", read = "none", role = "formula" }]
+
+["abbe_number_propagate"]
+kind = "same-as"
+of = "abbe_number"
+
+["abbe_number_u"]
+kind = "same-as"
+of = "abbe_number"
+
+["absorption_coefficient_batch"]
+kind = "same-as"
+of = "absorption_coefficient"
+
+["absorption_coefficient_propagate"]
+kind = "same-as"
+of = "absorption_coefficient"
+
+["absorption_coefficient_u"]
+kind = "same-as"
+of = "absorption_coefficient"
+
+["conrady_derivatives_propagate"]
+kind = "same-as"
+of = "conrady_derivatives"
+
+["conrady_derivatives_u"]
+kind = "same-as"
+of = "conrady_derivatives"
+
+["conrady_propagate"]
+kind = "same-as"
+of = "conrady"
+
+["conrady_u"]
+kind = "same-as"
+of = "conrady"
+
+["dispersion_parameter_propagate"]
+kind = "same-as"
+of = "dispersion_parameter"
+
+["dispersion_parameter_u"]
+kind = "same-as"
+of = "dispersion_parameter"
+
+["drude_propagate"]
+kind = "same-as"
+of = "drude"
+
+["drude_u"]
+kind = "same-as"
+of = "drude"
+
+["extinction_coefficient_propagate"]
+kind = "same-as"
+of = "extinction_coefficient"
+
+["extinction_coefficient_u"]
+kind = "same-as"
+of = "extinction_coefficient"
+
+["frequency_thz_propagate"]
+kind = "same-as"
+of = "frequency_thz"
+
+["frequency_thz_u"]
+kind = "same-as"
+of = "frequency_thz"
+
+["group_index_propagate"]
+kind = "same-as"
+of = "group_index"
+
+["group_index_u"]
+kind = "same-as"
+of = "group_index"
+
+["group_velocity_dispersion_propagate"]
+kind = "same-as"
+of = "group_velocity_dispersion"
+
+["group_velocity_dispersion_u"]
+kind = "same-as"
+of = "group_velocity_dispersion"
+
+["nk_from_permittivity_propagate"]
+kind = "same-as"
+of = "nk_from_permittivity"
+
+["nk_from_permittivity_u"]
+kind = "same-as"
+of = "nk_from_permittivity"
+
+["permittivity_from_nk_propagate"]
+kind = "same-as"
+of = "permittivity_from_nk"
+
+["permittivity_from_nk_u"]
+kind = "same-as"
+of = "permittivity_from_nk"
+
+["photon_energy_ev_batch"]
+kind = "same-as"
+of = "photon_energy_ev"
+
+["photon_energy_ev_propagate"]
+kind = "same-as"
+of = "photon_energy_ev"
+
+["photon_energy_ev_u"]
+kind = "same-as"
+of = "photon_energy_ev"
+
+["refractive_index_propagate"]
+kind = "same-as"
+of = "refractive_index"
+
+["refractive_index_u"]
+kind = "same-as"
+of = "refractive_index"
+
+["tauc_lorentz_propagate"]
+kind = "same-as"
+of = "tauc_lorentz"
+
+["tauc_lorentz_u"]
+kind = "same-as"
+of = "tauc_lorentz"
+
+["wavelength_from_frequency_um_propagate"]
+kind = "same-as"
+of = "wavelength_from_frequency_um"
+
+["wavelength_from_frequency_um_u"]
+kind = "same-as"
+of = "wavelength_from_frequency_um"
+
+["wavelength_from_wavenumber_um_propagate"]
+kind = "same-as"
+of = "wavelength_from_wavenumber_um"
+
+["wavelength_from_wavenumber_um_u"]
+kind = "same-as"
+of = "wavelength_from_wavenumber_um"
+
+["wavelength_um_propagate"]
+kind = "same-as"
+of = "wavelength_um"
+
+["wavelength_um_u"]
+kind = "same-as"
+of = "wavelength_um"
+
+["wavenumber_per_cm_propagate"]
+kind = "same-as"
+of = "wavenumber_per_cm"
+
+["wavenumber_per_cm_u"]
+kind = "same-as"
+of = "wavenumber_per_cm"

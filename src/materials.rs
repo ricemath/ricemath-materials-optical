@@ -283,6 +283,11 @@ pub const MATERIALS: [Material; 13] = [
 ///
 /// - [`find`]: look up a record by name.
 /// - [`refractive_index`]: evaluate a record.
+///
+/// # References
+///
+/// - Method: `docs/methods/materials.md#material`.
+/// - Sources: definition in this library, see the method section.
 pub fn material(index: usize) -> Option<&'static Material> {
     MATERIALS.get(index)
 }
@@ -314,6 +319,11 @@ pub fn material(index: usize) -> Option<&'static Material> {
 ///
 /// - [`material`]: look up a record by position.
 /// - [`refractive_index`]: evaluate a record.
+///
+/// # References
+///
+/// - Method: `docs/methods/materials.md#find`.
+/// - Sources: definition in this library, see the method section.
 pub fn find(name: &str) -> Option<&'static Material> {
     MATERIALS.iter().find(|record| record.name == name)
 }
@@ -360,6 +370,11 @@ pub fn find(name: &str) -> Option<&'static Material> {
 ///
 /// - [`find`]: look up a record by name.
 /// - [`crate::formula::evaluate`]: evaluate your own coefficients.
+///
+/// # References
+///
+/// - Method: `docs/methods/materials.md#refractive_index`.
+/// - Sources: `polyanskiy2024` (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Finite)?;
     let [lo, hi] = material.range_um;
@@ -395,6 +410,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// ```
 /// # See also
 /// [`refractive_index`], [`refractive_index_propagate`].
+///
+/// # References
+///
+/// - Sources: Same method as `refractive_index`.
 pub fn refractive_index_u<T: Float>(
     material: &Material,
     lambda_um: Measured<T>,
@@ -421,6 +440,10 @@ pub fn refractive_index_u<T: Float>(
 /// ```
 /// # See also
 /// [`refractive_index`], [`refractive_index_u`].
+///
+/// # References
+///
+/// - Sources: Same method as `refractive_index`.
 pub fn refractive_index_propagate<T: Float>(
     material: &Material,
     values: [T; 1],
