@@ -45,7 +45,7 @@ fn every_package_states_the_crate_version() -> Checked {
 fn lock_files_state_the_crate_version_for_own_packages() -> Checked {
     // Given every Cargo.lock, when own entries are read, then each states the root version.
     let version = crate_version()?;
-    for (path, own) in [("Cargo.lock", 3), ("python/pyo3/Cargo.lock", 2)] {
+    for (path, own) in [("Cargo.lock", 3), ("python/pyo3/Cargo.lock", 3)] {
         let text = read(path)?;
         let entries: Vec<&str> = text
             .split("[[package]]")
