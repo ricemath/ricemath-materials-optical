@@ -117,7 +117,9 @@ fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
     let links = include_str!("../README.md")
         .split(prefix.as_str())
         .skip(1)
-        .filter(|link| !link.starts_with("index.md)"));
+        .filter(|link| {
+            !link.starts_with("index.md)") && !link.starts_with("numbers-with-an-uncertainty.md)")
+        });
     assert_eq!(links.clone().count(), 6);
     for link in links {
         let path = link.split(')').next().unwrap_or_default();
@@ -286,6 +288,19 @@ fn documentation_links_resolve_and_rust_blocks_have_tests() {
             assert!(source.contains(&body), "untested block: {}", path.display());
         }
     }
+}
+
+// The example of the guide on numbers with an uncertainty; tests/guide_uncertainty.rs compares its output.
+#[test]
+fn guide_numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_materials_optical::{optical, uncertain::Measured};
+    let plain = optical::absorption_coefficient(0.1_f64, 1.0)?;
+    let k = Measured::new(0.1_f64, 0.002)?;
+    let lambda = Measured::new(1.0_f64, 0.01)?;
+    let measured = optical::absorption_coefficient_u(k, lambda)?;
+    println!("{plain}");
+    println!("{} {}", measured.value, measured.std_dev);
+    Ok(())
 }
 
 #[test]

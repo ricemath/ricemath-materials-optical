@@ -1493,7 +1493,8 @@ println!("{:.6} {:.6}", measured.value, measured.std_dev);
 ```
 
 ```text
-PLACEHOLDER
+2.254258
+2.254258 0.004099
 ```
 
 The value of the measured call has the same bits as the plain call. Read [Numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, correlated inputs and the limits of the method.
