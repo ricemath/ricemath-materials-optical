@@ -382,5 +382,20 @@ internal static class Example
         {
             Console.WriteLine($"error kind {e.Kind}, field {e.Field}: {e.Reason}");
         }
+
+        double plain = Optical.AbsorptionCoefficient(0.1, 1.0);
+        var measured = Optical.AbsorptionCoefficient(new Measured(0.1, 0.002), new Measured(1.0, 0.01));
+        Console.WriteLine($"plain: {plain.ToString("R", CultureInfo.InvariantCulture)}");
+        Console.WriteLine($"uncertain: {measured}");
+        Console.WriteLine($"gradient: {string.Join(", ", measured.Gradient.Select(g => g.ToString("R", CultureInfo.InvariantCulture)))}");
+        Console.WriteLine($"near a limit: {Optical.AbsorptionCoefficient(new Measured(0.003, 0.002), new Measured(1.0, 0.01))}");
+        try
+        {
+            _ = new Measured(1.0, -0.5);
+        }
+        catch (MaterialsOpticalException e)
+        {
+            Console.WriteLine($"error kind {e.Kind}, field {e.Field}: {e.Reason}");
+        }
     }
 }
