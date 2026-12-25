@@ -577,6 +577,8 @@ a result points to, such as the name of a material.
 
 UNCERTAIN_PAGE = ("""## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 Plain calls do not change. Everything above works as before. This section is for a caller who
 knows how well each input is measured. Each function that has a measured form keeps its name:
 the module offers one generic name for the plain call and the measured call. The compiler

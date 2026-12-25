@@ -116,6 +116,8 @@ Calls may run from several threads. No native result pointer escapes a method.
 
 ## Uncertainty of inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 The plain calls above do not change. They take `double` values and return `double` values, with
 the same bits and the same errors as before. This section is for inputs you measured with an
 error bar. Wrap each input in `Measured(value, stdDev)` and call the method of the same name. The

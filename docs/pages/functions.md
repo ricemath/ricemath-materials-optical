@@ -916,7 +916,9 @@ Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_
 
 ## Numbers with uncertainty
 
-Use the plain function when you only need a number. To include a standard
+Use the plain function when you only need a number. Read the
+[guide to numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) for the words and
+examples. To include a standard
 uncertainty, replace each real argument with `Measured::new(value, std_dev)`.
 The arguments stay in the same order and retain their units. Exact arguments use
 `Measured::exact(value)`. For example:
@@ -973,6 +975,41 @@ nonlinear variation may need direct sampling.
 | `oscillator::drude` | `drude_u` | `drude_propagate` | Positive omega, nonnegative omega_p and gamma; corner warning at omega=gamma using their correlated difference. |
 | `oscillator::tauc_lorentz` | `tauc_lorentz_u` | `tauc_lorentz_propagate` | Positive energy, e0, c; nonnegative a, eg; c < 2 e0. Corners at energy=eg and a=0. Warn on the correlated energy-eg and c-2 e0 intervals. |
 | `materials::refractive_index` | `refractive_index_u` | `refractive_index_propagate` | Inclusive material wavelength range; only wavelength is measured; fixed coefficients select the formula. |
+
+## Uncertain form of each function
+
+The plain call comes first and does not change. This table has one line for each function that has an
+uncertain form. Each line names the uncertain call, the limits and corners that give a warning, and the
+jumps where an output is unavailable. The [guide](../guide/numbers-with-an-uncertainty.md) explains the
+words.
+
+| Function | Uncertain form | Warning (limit or corner) | Output unavailable |
+|---|---|---|---|
+| `conrady` | `conrady_u` | Wavelength within 2 standard deviations of 0; n within 2 of 0 | None. It has one output: a failure is an error. |
+| `conrady_derivatives` | `conrady_derivatives_u` | The same limits as `conrady` | A field with a slope that is not finite. No jumps. |
+| `group_index` | `group_index_u` | `lambda` or `n` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `group_velocity_dispersion` | `group_velocity_dispersion_u` | `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `dispersion_parameter` | `dispersion_parameter_u` | `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `abbe_number` | `abbe_number_u` | An index near 0; the interval of `n_f - n_c` reaches 0 (the pole) | None. One output: a failure is an error. |
+| `permittivity_from_nk` | `permittivity_from_nk_u` | `n` or `k` within 2 standard deviations of 0; `n = k` is smooth | A field with a slope that is not finite |
+| `nk_from_permittivity` | `nk_from_permittivity_u` | `eps.im` near 0; the corner `eps.re = 0` is smooth | At `(0, 0)` the slope is not finite: the output is unavailable |
+| `absorption_coefficient` | `absorption_coefficient_u` | `k` or `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `photon_energy_ev` | `photon_energy_ev_u` | `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `wavelength_um` | `wavelength_um_u` | `energy_ev` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `extinction_coefficient` | `extinction_coefficient_u` | `alpha` or `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `wavenumber_per_cm` | `wavenumber_per_cm_u` | `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `wavelength_from_wavenumber_um` | `wavelength_from_wavenumber_um_u` | The wavenumber within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `frequency_thz` | `frequency_thz_u` | `lambda` within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `wavelength_from_frequency_um` | `wavelength_from_frequency_um_u` | The frequency within 2 standard deviations of 0 | None. One output: a failure is an error. |
+| `drude` | `drude_u` | `omega` near 0; the corner `omega = gamma` (the larger `+/-` is given) | A field with a slope that is not finite |
+| `tauc_lorentz` | `tauc_lorentz_u` | The corners `energy = eg` and `a = 0`; `c` near `2 e0` | A field with a slope that is not finite |
+| `refractive_index` | `refractive_index_u` | The wavelength within 2 standard deviations of an end of the range of the record | None. One output: a failure is an error. |
+
+These functions take plain numbers only: `sellmeier`, `sellmeier2`, `sellmeier_derivatives`, `polynomial`,
+`polynomial_derivatives`, `formula4`, `formula4_derivatives`, `cauchy`, `cauchy_derivatives`, `herzberger`,
+`herzberger_derivatives`, `gas`, `gas_derivatives`, `retro`, `retro_derivatives`, `exotic`,
+`exotic_derivatives`, `evaluate`, `lorentz`, `drude_lorentz`, `brendel_bormann`, `interpolate_nk`,
+`kk_eps1`, `parse_formula`, `parse_tabulated`, `find`, `material` and the batch functions.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -1341,6 +1341,8 @@ n = 1.550000, k = 0.015000
 
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 Plain calls do not change. Every example above works as before, with the same arguments, errors, return values and bits. This section is only for readers who want an uncertainty with the result.
 
 Eighteen functions also accept a measured record `{ value => ..., std_dev => ... }` in place of a number, in the argument order of the plain call. You may mix numbers and records. A plain number counts as exact: its standard deviation is 0. The `_f32` forms and `nk_from_permittivity` take numbers only.

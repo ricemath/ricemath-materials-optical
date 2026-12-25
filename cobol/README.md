@@ -1063,6 +1063,8 @@ Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_
 
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 Add `copy "ricemathunc.cpy"` to working storage and `copy "ricemathuncp.cpy"` at the end of the
 procedure division. Build with `cobc -x -free -fstatic-call`: the C names are longer than a dynamic
 CALL accepts. Each `-U` entry names a C `_propagate` function, for example

@@ -1452,6 +1452,8 @@ The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 Plain calls do not change. A call with numbers returns the same type and the same bits as before, and
 it needs no extra argument.
 

@@ -1426,6 +1426,8 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 ## Uncertain results
 
+The [guide to numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 A cell holds one number, so the plain function cannot also give a standard deviation. For this reason each function that takes measured inputs has a second function with `_U` at the end of the name. The plain functions do not change: existing formulas keep the same arguments, the same results and the same errors.
 
 Plain call and uncertain call side by side (the first with exact inputs, the second with a standard deviation of 0.001 for the wavelength):
