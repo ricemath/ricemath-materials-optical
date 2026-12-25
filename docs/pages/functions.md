@@ -716,6 +716,33 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Get the three indices from [refractive_index](#refractive_index) or [sellmeier](#sellmeier), one call for each colour. [group_index](#group_index) and [dispersion_parameter](#dispersion_parameter) are other measures of dispersion.
 
+## Batch functions (Rust only)
+
+### absorption_coefficient_batch
+
+**In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
+
+**More detail:** The function takes the slices `k` and `lambda` and an output slice `out`. All three have the same length, or the function gives a `BatchError` and writes nothing. Each place of `out` holds a result or an error, so one bad value does not stop the others. The arithmetic follows the order of [absorption_coefficient](#absorption_coefficient).
+
+**How it fits:** It does the work of [absorption_coefficient](#absorption_coefficient) for many values. [batch_kernel](#batch_kernel) tells which code runs it.
+
+### photon_energy_ev_batch
+
+**In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
+
+**More detail:** The function takes a slice of wavelengths in um and an output slice of the same length. Each place of `out` holds a result or an error, so one bad value does not stop the others. A different length gives a `BatchError` and nothing is written.
+
+**How it fits:** It does the work of [photon_energy_ev](#photon_energy_ev) for many values. [batch_kernel](#batch_kernel) tells which code runs it.
+
+### batch_kernel
+
+**In plain words:** Tells you which implementation runs the batch functions.
+
+**More detail:** The answer is one of `scalar`, `avx2` or `neon`. Without the cargo feature `simd`, it is always `scalar`. With the feature, it is `neon` on ARM64 and `avx2` on an x86-64 processor that runs AVX2. The call allocates nothing.
+
+**How it fits:** Use it to see which code runs [absorption_coefficient_batch](#absorption_coefficient_batch) and [photon_energy_ev_batch](#photon_energy_ev_batch).
+
+
 ## More functions of the C library
 
 These functions are in the C library and in the language folders. Each has a section on the page of its language. Units: wavelength in um, energy in eV, wavenumber in 1/cm, frequency in THz. A rejected input gives the error kind `InvalidInput`; an answer that does not exist gives `NoValue`.
@@ -886,33 +913,6 @@ Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_
 ### parse_formula, parse_tabulated and find
 
 **In plain words:** These are listed above with their own sections. In COBOL they take the text and its length by reference and by value. A text that is not a data file gives `InvalidInput`.
-
-## Batch functions (Rust only)
-
-### absorption_coefficient_batch
-
-**In plain words:** Computes the absorption for each pair of extinction coefficient and wavelength.
-
-**More detail:** The function takes the slices `k` and `lambda` and an output slice `out`. All three have the same length, or the function gives a `BatchError` and writes nothing. Each place of `out` holds a result or an error, so one bad value does not stop the others. The arithmetic follows the order of [absorption_coefficient](#absorption_coefficient).
-
-**How it fits:** It does the work of [absorption_coefficient](#absorption_coefficient) for many values. [batch_kernel](#batch_kernel) tells which code runs it.
-
-### photon_energy_ev_batch
-
-**In plain words:** Converts each vacuum wavelength in micrometres to photon energy in eV.
-
-**More detail:** The function takes a slice of wavelengths in um and an output slice of the same length. Each place of `out` holds a result or an error, so one bad value does not stop the others. A different length gives a `BatchError` and nothing is written.
-
-**How it fits:** It does the work of [photon_energy_ev](#photon_energy_ev) for many values. [batch_kernel](#batch_kernel) tells which code runs it.
-
-### batch_kernel
-
-**In plain words:** Tells you which implementation runs the batch functions.
-
-**More detail:** The answer is one of `scalar`, `avx2` or `neon`. Without the cargo feature `simd`, it is always `scalar`. With the feature, it is `neon` on ARM64 and `avx2` on an x86-64 processor that runs AVX2. The call allocates nothing.
-
-**How it fits:** Use it to see which code runs [absorption_coefficient_batch](#absorption_coefficient_batch) and [photon_energy_ev_batch](#photon_energy_ev_batch).
-
 
 ## Numbers with uncertainty
 
