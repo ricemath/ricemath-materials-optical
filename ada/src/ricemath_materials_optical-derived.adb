@@ -215,7 +215,9 @@ is
          First : Positive := 1;
       begin
          for I in 1 .. Count loop
-            if Open (I) and then X (I).Value - Two * X (I).Std_Dev <= 0.0
+            if Open (I)
+              and then X (I).Std_Dev > 0.0
+              and then X (I).Value - Two * X (I).Std_Dev <= 0.0
             then
                declare
                   Last : Natural := First;
