@@ -42,5 +42,4 @@ stated starting equations in its method section; or another kind with one ref th
 ```sh
 python3 -I tools/bibliography.py --write   # works.bib, docs/pages/bibliography.md, rustdoc, pages, README line
 python3 -I tools/bibliography.py --check   # the gate runs this
-python3 -I tools/bibliography.py --self-test
 ```
