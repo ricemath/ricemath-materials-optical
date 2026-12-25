@@ -382,8 +382,10 @@ def measured_dispatch() -> str:
         measured = ["mat%value"] if f["material"] else []
         lines.extend((f'case ("{f["name"]}")', f"  hit({number}) = .true."))
         if f["material"]:
-            lines.extend(("  code = rm_materialsoptical_material(int(material, c_size_t), mat, detail)",
-                          "  if (code /= RM_OK) call stop_row(line, rm_error_text(code, detail))"))
+            lines.extend((
+                "  code = rm_materialsoptical_material(int(material, c_size_t), mat, detail)",
+                "  if (code /= RM_OK) call stop_row(line, rm_error_text(code, detail))",
+            ))
         outv = {1: "mo", 2: "mc", 3: "md"}[k]
         mine = [*measured, *(f"mx({i + 1})" for i in range(n)), outv, "detail", "corr"]
         lines.append(wrap_list(f"  code = {PREFIX}{f['name']}", mine, ""))
@@ -573,7 +575,7 @@ are `type(rm_complex)` with the parts `re` and `im`. A text input is the text an
 a result points to, such as the name of a material.
 """
 
-UNCERTAIN_PAGE = """## Uncertain inputs
+UNCERTAIN_PAGE = ("""## Uncertain inputs
 
 Plain calls do not change. Everything above works as before. This section is for a caller who
 knows how well each input is measured. Each function that has a measured form keeps its name:
@@ -596,7 +598,8 @@ type(rm_measured_out) :: measured
 real(c_double) :: plain
 integer(c_int32_t) :: code
 
-code = rm_materialsoptical_abbe_number(1.5168_c_double, 1.5224_c_double, 1.5143_c_double, plain, detail)
+code = rm_materialsoptical_abbe_number(1.5168_c_double, 1.5224_c_double, """
+     """1.5143_c_double, plain, detail)
 code = rm_materialsoptical_abbe_number(rm_measured(1.5168_c_double, 0.0001_c_double), &
   rm_measured(1.5224_c_double, 0.0001_c_double), rm_measured(1.5143_c_double, 0.0001_c_double), &
   measured, detail)
@@ -613,7 +616,7 @@ the text of the note with that position. If no output of a call is usable, the c
 error and your output does not change. A bad `std_dev` (negative, infinite or not a number) is
 `RM_INVALID_INPUT` with the field name `std_dev`.
 
-"""
+""")
 
 
 END = """## Release notes
