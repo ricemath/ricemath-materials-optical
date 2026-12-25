@@ -1,5 +1,7 @@
 # Release notes
 
+- Ada: add `Sellmeier`, `Sellmeier2`, `Sellmeier_Derivatives`, `Drude_Lorentz` and `Tauc_Lorentz` (generic packages `Sellmeier` and `Oscillator`), replayed against the reference data.
+
 - C release: add archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows x86-64); each archive is replayed against the baseline results before it is packed.
 
 - COBOL: add the `-U` entries (`cobol/copybooks/ricemathunc.cpy`, `ricemathuncp.cpy`) that call each C
