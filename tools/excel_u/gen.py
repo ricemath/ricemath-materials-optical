@@ -123,7 +123,11 @@ def typescript(entries: list[dict]) -> str:
         params += [f"{n}_sd: number" for n in spreads]
         call_args = [n if n == "material" else f"measure({n}, {n}_sd)" for n in inputs]
         head = f" * Uncertain form of {e['id']}. {e['help']}"
-        out.extend(("/**", f"{head} Needs a standard deviation for each input.", f" * @customfunction {e['id']}_U"))
+        out.extend((
+            "/**",
+            f"{head} Needs a standard deviation for each input.",
+            f" * @customfunction {e['id']}_U",
+        ))
         out.extend(f" * @param {n} {text}" for n, text in zip(inputs, e["arg_help"], strict=True))
         out.extend(f" * @param {n}_sd {sd_help(n)}" for n in spreads)
         out.extend((

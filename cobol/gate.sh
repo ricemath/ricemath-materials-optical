@@ -5,7 +5,7 @@ test "$(cobc --version | sed -n '1s/^cobc (GnuCOBOL) \([0-9]*\)\..*/\1/p')" -ge 
 step "COBOL: release build of the C library"
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/cobol
-COBOL_LINK="-L$PWD/target/release -lricemath_materials_optical_capi -Q -Wl,-rpath,$PWD/target/release"
+COBOL_LINK="-L$PWD/target/release -Q -Wl,--no-as-needed -lricemath_materials_optical_capi -Q -Wl,-rpath,$PWD/target/release"
 
 step "COBOL: copybooks match the header"
 python3 -I cobol/tools/check_copybooks.py
@@ -15,11 +15,11 @@ cobc -x -free -I cobol/copybooks -o target/cobol/replay cobol/test/replay.cob $C
 target/cobol/replay
 
 step "COBOL: every other function and rejected input"
-cobc -x -free -I cobol/copybooks -o target/cobol/calls cobol/test/calls.cob $COBOL_LINK
+cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/calls cobol/test/calls.cob $COBOL_LINK
 target/cobol/calls
 
 step "COBOL: the example of cobol/README.md, output as on the page"
-cobc -x -free -I cobol/copybooks -o target/cobol/quickstart cobol/example/quickstart.cob $COBOL_LINK
+cobc -x -free -fstatic-call -I cobol/copybooks -o target/cobol/quickstart cobol/example/quickstart.cob $COBOL_LINK
 LC_ALL=C target/cobol/quickstart > target/cobol/example-actual.txt
 awk '
   $0 == "<!-- expected output of cobol/example/quickstart.cob -->" { marker = 1; next }

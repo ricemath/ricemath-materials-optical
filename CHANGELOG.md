@@ -1,6 +1,7 @@
 # Release notes
 
 - Excel and XLL: add a `_U` function beside each in-scope function (17 functions with one or more outputs, and `REFRACTIVE_INDEX_U`). The arguments are the inputs, then one standard deviation for each input; the result is one row [value, std_dev, note] for each output. The plain functions are unchanged. `NK_FROM_PERMITTIVITY` has no `_U` function because its input is one range.
+- COBOL: add `cobol/README.md` (user page), `cobol/test/calls.cob` (the 18 functions that were missing: units, derivatives, Tauc-Lorentz, Kramers-Kronig, text readers and `find`, against the reference data) and `cobol/example/quickstart.cob`; the gate runs all COBOL tests. `replay.cob` looks up C names with `dlsym` and rounds decimals to the nearest double.
 - Ada: add `Sellmeier`, `Sellmeier2`, `Sellmeier_Derivatives`, `Drude_Lorentz` and `Tauc_Lorentz` (generic packages `Sellmeier` and `Oscillator`), replayed against the reference data.
 
 - C release: add archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows x86-64); each archive is replayed against the baseline results before it is packed.
