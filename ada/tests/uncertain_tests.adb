@@ -123,14 +123,8 @@ package body Uncertain_Tests is
       Plain : out Long_Float;
       Found : out Boolean)
    is
-      X : constant Lib.Measured_4 :=
-        [Measure (To_Long_Float (A (1)), To_Long_Float (S (1))),
-         Measure (To_Long_Float (A (2)), To_Long_Float (S (2))),
-         Measure (To_Long_Float (A (3)), To_Long_Float (S (3))),
-         (if Natural (A.Length) > 3
-          then Measure (To_Long_Float (A (4)), To_Long_Float (S (4)))
-          else Lib.Exact (0.0))];
       N : constant Positive := Positive (A.Length);
+      X : Lib.Measured_4 := [others => Lib.Exact (0.0)];
       C : Lib.Correlation_4 := Lib.Identity_4;
    begin
       Found :=
@@ -142,6 +136,9 @@ package body Uncertain_Tests is
       if not Found then
          return;
       end if;
+      for I in 1 .. N loop
+         X (I) := Measure (To_Long_Float (A (I)), To_Long_Float (S (I)));
+      end loop;
       if Prop then
          for I in 1 .. N loop
             for J in 1 .. N loop
