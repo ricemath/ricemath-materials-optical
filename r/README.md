@@ -4,7 +4,7 @@
 
 This library calculates how light moves through glass, crystal, gas and metal. It answers one question: how much does a material bend, slow down and absorb light of a given colour? An optical engineer needs this answer to design a lens, a coating or a fibre. A materials scientist needs it to compare materials.
 
-This page is for the R package `ricemathmaterialsoptical`. It gives you 31 functions of the library. Each function takes numbers and gives back numbers.
+This page is for the R package `ricemathmaterialsoptical`. It gives you 46 functions of the library. Each function takes numbers and gives back numbers.
 
 ## Install
 
