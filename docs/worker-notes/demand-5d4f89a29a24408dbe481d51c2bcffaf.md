@@ -1,0 +1,2 @@
+- start: resolve CHANGELOG.md merge conflict only; keep both sides; no test gate needed (docs only)
+- resolved CHANGELOG.md: kept both bullets; committing

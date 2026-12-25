@@ -6,6 +6,9 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 fn root() -> PathBuf {
@@ -19,19 +22,12 @@ fn library_dir() -> Option<PathBuf> {
         .find(|d| d.join("libricemath_materials_optical_capi.so").exists())
 }
 
-fn has_cobc() -> bool {
-    Command::new("cobc")
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 /// Build one program and run it from the repository root; `None` when the tools are absent.
 fn run(source: &str, name: &str) -> Result<Option<String>, Box<dyn core::error::Error>> {
     let Some(lib) = library_dir() else {
         return Ok(None);
     };
-    if !has_cobc() {
+    if !tool_present("cobc", "--version") {
         return Ok(None);
     }
     let work = root().join("target").join("cobol-uncertain");
@@ -83,12 +79,14 @@ fn cobol_example_reads_note_text() -> TestResult {
 
 #[test]
 fn cobol_copybooks_are_generated_and_current() -> TestResult {
-    let ok = Command::new("python3")
-        .args(["-I", "cobol/tools/gen_uncertain.py", "--check"])
-        .current_dir(root())
-        .status()
-        .map_or(true, |s| s.success());
-    assert!(ok, "cobol/copybooks/ricemathunc*.cpy are not current");
+    if tool_present("python3", "--version") {
+        let ok = Command::new("python3")
+            .args(["-I", "cobol/tools/gen_uncertain.py", "--check"])
+            .current_dir(root())
+            .status()?
+            .success();
+        assert!(ok, "cobol/copybooks/ricemathunc*.cpy are not current");
+    }
     let proc = std::fs::read_to_string(root().join("cobol/copybooks/ricemathuncp.cpy"))?;
     assert_eq!(proc.matches("_propagate\" using").count(), 19);
     let page = std::fs::read_to_string(root().join("cobol/README.md"))?;

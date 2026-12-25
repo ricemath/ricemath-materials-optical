@@ -7,6 +7,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 
 const INCLUDES: &str = "#include \"ricemath_materialsoptical.h\"\n#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n";
@@ -131,6 +134,9 @@ fn run_block(block: &Block, lib: &Path, dir: &Path) -> Checked<String> {
 fn every_page_example_prints_the_text_after_it() -> Checked {
     let page = fs::read_to_string(root().join("docs").join("c-api.md"))?;
     let all = blocks(&page)?;
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let lib = library()?;
     let dir = std::env::temp_dir().join(format!("rm_page_examples_{}", std::process::id()));
     fs::create_dir_all(&dir)?;
