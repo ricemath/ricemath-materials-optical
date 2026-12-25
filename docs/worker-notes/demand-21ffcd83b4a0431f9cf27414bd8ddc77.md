@@ -6,3 +6,4 @@ Added uref.c harness; running build+wine.
 Harness+XLL build pass; now docs (excel-xll.md, excel.md), TS test vs reference, check_pages.
 docs + TS test written; building wasm to run node tests.
 node tests pass (34), check_pages ok; running xll harness again then gate.
+gen.py lint fixed; rerunning gate
