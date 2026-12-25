@@ -12,7 +12,7 @@ repository = "https://github.com/ricemath/ricemath-materials-optical"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/benches/**", "/tools/oracle/gen_plain_api.rs",
     "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
 ]
 
