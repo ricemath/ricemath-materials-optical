@@ -2,3 +2,4 @@ Start: inspect state of branch, review findings, run gate.
 Found: generated U ts + xll list exist; docs, tests, xll.c wiring to check. Next: wire/test/docs.
 Wrote XLL _U C wiring in xll.c (propagate-based). Next: compile, harness reference test, ts tests, docs.
 Added uref.c harness; running build+wine.
+- 2026-12-25T00:03:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-21ffcd83b4a0431f9cf27414bd8ddc77.md, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, excel-xll/tests/harness.h, excel-xll/tests/uref.c, tools/gate.sh.
