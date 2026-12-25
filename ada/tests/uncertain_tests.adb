@@ -14,36 +14,6 @@ package body Uncertain_Tests is
    package D is new Lib.Derived;
    use type Lib.Error_Kind;
    type Test is new AUnit.Test_Cases.Test_Case with null record;
-   --  Given a lambda interval that reaches 0 and an eps.im interval that
-   --  reaches 0, when run, then the note names the input; far away, no note.
-   procedure Limit_More (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Limit_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      G : constant Lib.Output_4_Result :=
-        D.Group_Index
-          (Measure (0.8, 0.5), Measure (1.5, 0.0), Measure (-0.1, 0.0));
-      Q : constant Lib.Output_4_Result :=
-        D.Abbe_Number
-          (Measure (1.5, 0.0001),
-           Measure (1.6, 0.0001),
-           Measure (1.4, 0.0001));
-      N : constant Lib.Pair_Result :=
-        O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.4));
-      F : constant Lib.Pair_Result :=
-        O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.01));
-   begin
-      Assert
-        (G.Is_Ok and then Lib.Image (G.Value.Note) = "near_limit: lambda",
-         "group_index near limit");
-      Assert (Q.Is_Ok and then Lib.Image (Q.Value.Note) = "", "abbe far");
-      Assert
-        (N.Is_Ok and then Lib.Image (N.Value (1).Note) = "near_limit: eps.im",
-         "nk_from_permittivity near limit");
-      Assert
-        (F.Is_Ok and then Lib.Image (F.Value (1).Note) = "",
-         "nk_from_permittivity far");
-   end Limit_More;
-
    overriding
    procedure Register_Tests (T : in out Test);
    overriding
@@ -157,8 +127,6 @@ package body Uncertain_Tests is
          Measure (To_Long_Float (A (3)), To_Long_Float (S (3))),
          Lib.Exact (0.0)];
       C : Lib.Correlation_4 := Lib.Identity_4;
-      R : Lib.Output_4_Result;
-      P : Lib.Real_Result;
    begin
       Found := Base = "group_index" or else Base = "abbe_number";
       Got := (0.0, 0.0, [others => 0.0], (others => <>));
@@ -175,16 +143,21 @@ package body Uncertain_Tests is
             end loop;
          end loop;
       end if;
-      if Base = "group_index" then
-         R := D.Group_Index (X (1), X (2), X (3), C);
-         P := D.Group_Index (X (1).Value, X (2).Value, X (3).Value);
-      else
-         R := D.Abbe_Number (X (1), X (2), X (3), C);
-         P := D.Abbe_Number (X (1).Value, X (2).Value, X (3).Value);
-      end if;
-      Assert (R.Is_Ok and then P.Is_Ok, Base & " fails");
-      Got := R.Value;
-      Plain := P.Value;
+      declare
+         G  : constant Boolean := Base = "group_index";
+         R  : constant Lib.Output_4_Result :=
+           (if G
+            then D.Group_Index (X (1), X (2), X (3), C)
+            else D.Abbe_Number (X (1), X (2), X (3), C));
+         PG : constant Lib.Real_Result :=
+           (if G
+            then D.Group_Index (X (1).Value, X (2).Value, X (3).Value)
+            else D.Abbe_Number (X (1).Value, X (2).Value, X (3).Value));
+      begin
+         Assert (R.Is_Ok and then PG.Is_Ok, Base & " fails");
+         Got := R.Value;
+         Plain := PG.Value;
+      end;
    end Run_Three;
 
    --  Given the reference table, when each overload runs, then value, sigma
@@ -339,6 +312,36 @@ package body Uncertain_Tests is
          "note names near_limit and input");
       Assert (Lib.Image (Q.Value.Note) = "", "no note far from limit");
    end Limit;
+
+   --  Given a lambda interval that reaches 0 and an eps.im interval that
+   --  reaches 0, when run, then the note names the input; far away, no note.
+   procedure Limit_More (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Limit_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      G : constant Lib.Output_4_Result :=
+        D.Group_Index
+          (Measure (0.8, 0.5), Measure (1.5, 0.0), Measure (-0.1, 0.0));
+      Q : constant Lib.Output_4_Result :=
+        D.Abbe_Number
+          (Measure (1.5, 0.0001),
+           Measure (1.6, 0.0001),
+           Measure (1.4, 0.0001));
+      N : constant Lib.Pair_Result :=
+        O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.4));
+      F : constant Lib.Pair_Result :=
+        O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.01));
+   begin
+      Assert
+        (G.Is_Ok and then Lib.Image (G.Value.Note) = "near_limit: lambda",
+         "group_index near limit");
+      Assert (Q.Is_Ok and then Lib.Image (Q.Value.Note) = "", "abbe far");
+      Assert
+        (N.Is_Ok and then Lib.Image (N.Value (1).Note) = "near_limit: eps.im",
+         "nk_from_permittivity near limit");
+      Assert
+        (F.Is_Ok and then Lib.Image (F.Value (1).Note) = "",
+         "nk_from_permittivity far");
+   end Limit_More;
 
    overriding
    procedure Register_Tests (T : in out Test) is
