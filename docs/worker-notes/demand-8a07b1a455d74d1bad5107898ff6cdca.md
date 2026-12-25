@@ -1,2 +1,3 @@
 Plan: fix gate failure: gnatformat --check flags 3 Ada files (oscillator.adb, sellmeier.adb, model_tests.adb).
 Run gnatformat on them, then run tools/gate.sh.
+- 2026-12-25T01:12:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/src/ricemath_materials_optical-oscillator.adb, ada/src/ricemath_materials_optical-sellmeier.adb, ada/tests/model_tests.adb, docs/sverif/report.md, docs/worker-notes/demand-8a07b1a455d74d1bad5107898ff6cdca.md, java/README.md, java/gate.sh, java/src/test/java/com/ricemath/materialsoptical/ReplayTest.java, tests/java_uncertain.rs, tests/java_uncertain_acceptance.rs, tests/java_uncertain_overloads.rs, tools/gate.sh.
