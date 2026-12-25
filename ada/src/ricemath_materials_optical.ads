@@ -87,6 +87,15 @@ package Ricemath_Materials_Optical with SPARK_Mode => Off is
    is ((Value => Value, Std_Dev => 0.0));
    type Correlation is array (1 .. 2, 1 .. 2) of Real;
    Identity         : constant Correlation := [[1.0, 0.0], [0.0, 1.0]];
+   --  Up to four inputs: only the first N rows and columns are used.
+   type Correlation_4 is array (1 .. 4, 1 .. 4) of Real;
+   Identity_4       : constant Correlation_4 :=
+     [[1.0, 0.0, 0.0, 0.0],
+      [0.0, 1.0, 0.0, 0.0],
+      [0.0, 0.0, 1.0, 0.0],
+      [0.0, 0.0, 0.0, 1.0]];
+   type Gradient_4 is array (1 .. 4) of Real;
+   type Measured_4 is array (1 .. 4) of Measured;
    type Note_Kind is (No_Note, Near_Limit, Unavailable);
    type Note is record
       Kind   : Note_Kind := No_Note;
@@ -103,6 +112,16 @@ package Ricemath_Materials_Optical with SPARK_Mode => Off is
       Gradient : Pair;
       Note     : Ricemath_Materials_Optical.Note;
    end record;
+   --  Output of a function with up to four inputs; unused gradient
+   --  entries are 0.0.
+   type Uncertain_Output_4 is record
+      Value    : Real;
+      Std_Dev  : Real;
+      Gradient : Gradient_4;
+      Note     : Ricemath_Materials_Optical.Note;
+   end record;
+   package Output_4_Results is new Results (Uncertain_Output_4);
+   subtype Output_4_Result is Output_4_Results.Result;
    type Output_Pair is array (1 .. 2) of Uncertain_Output;
    package Output_Results is new Results (Uncertain_Output);
    subtype Output_Result is Output_Results.Result;

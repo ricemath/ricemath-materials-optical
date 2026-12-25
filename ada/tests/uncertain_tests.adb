@@ -3,6 +3,8 @@ with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Fixture_Reader;
 with Ricemath_Materials_Optical;
+with Ricemath_Materials_Optical.Cauchy;
+with Ricemath_Materials_Optical.Derived;
 with Ricemath_Materials_Optical.Optical;
 
 package body Uncertain_Tests is
@@ -10,6 +12,8 @@ package body Uncertain_Tests is
    use Fixture_Reader;
    package Lib is new Ricemath_Materials_Optical (Long_Float);
    package O is new Lib.Optical;
+   package D is new Lib.Derived;
+   package Cy is new Lib.Cauchy;
    use type Lib.Error_Kind;
    type Test is new AUnit.Test_Cases.Test_Case with null record;
    overriding
@@ -88,10 +92,83 @@ package body Uncertain_Tests is
             Got := P.Value (Comp + 1);
             Plain := (if Comp = 0 then PP.Value.Re else PP.Value.Im);
          end;
+      elsif Base = "nk_from_permittivity" then
+         declare
+            P  : constant Lib.Pair_Result := O.Nk_From_Permittivity (X, Y, C);
+            PP : constant Lib.Complex_Result :=
+              O.Nk_From_Permittivity ((X.Value, Y.Value));
+         begin
+            Assert (P.Is_Ok and then PP.Is_Ok, Base & " fails");
+            Got := P.Value (Comp + 1);
+            Plain := (if Comp = 0 then PP.Value.Re else PP.Value.Im);
+         end;
       else
          Found := False;
       end if;
    end Run_Base;
+
+   --  Three-input forms, run for the reference rows of those functions.
+   procedure Run_Three
+     (Base  : String;
+      A, S  : Field_Vectors.Vector;
+      Prop  : Boolean;
+      Got   : out Lib.Uncertain_Output_4;
+      Plain : out Long_Float;
+      Found : out Boolean);
+   procedure Run_Three
+     (Base  : String;
+      A, S  : Field_Vectors.Vector;
+      Prop  : Boolean;
+      Got   : out Lib.Uncertain_Output_4;
+      Plain : out Long_Float;
+      Found : out Boolean)
+   is
+      N : constant Positive := Positive (A.Length);
+      X : Lib.Measured_4 := [others => Lib.Exact (0.0)];
+      C : Lib.Correlation_4 := Lib.Identity_4;
+   begin
+      Found :=
+        Base = "group_index"
+        or else Base = "abbe_number"
+        or else Base = "conrady";
+      Got := (0.0, 0.0, [others => 0.0], (others => <>));
+      Plain := 0.0;
+      if not Found then
+         return;
+      end if;
+      for I in 1 .. N loop
+         X (I) := Measure (To_Long_Float (A (I)), To_Long_Float (S (I)));
+      end loop;
+      if Prop then
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               if I /= J then
+                  C (I, J) := 0.25;
+               end if;
+            end loop;
+         end loop;
+      end if;
+      declare
+         G  : constant Boolean := Base = "group_index";
+         R  : constant Lib.Output_4_Result :=
+           (if G
+            then D.Group_Index (X (1), X (2), X (3), C)
+            elsif Base = "conrady"
+            then D.Conrady (X (1), X (2), X (3), X (4), C)
+            else D.Abbe_Number (X (1), X (2), X (3), C));
+         PG : constant Lib.Real_Result :=
+           (if G
+            then D.Group_Index (X (1).Value, X (2).Value, X (3).Value)
+            elsif Base = "conrady"
+            then
+              Cy.Conrady (X (1).Value, X (2).Value, X (3).Value, X (4).Value)
+            else D.Abbe_Number (X (1).Value, X (2).Value, X (3).Value));
+      begin
+         Assert (R.Is_Ok and then PG.Is_Ok, Base & " fails");
+         Got := R.Value;
+         Plain := PG.Value;
+      end;
+   end Run_Three;
 
    --  Given the reference table, when each overload runs, then value, sigma
    --  and gradient agree and the value has the plain bits.
@@ -129,6 +206,29 @@ package body Uncertain_Tests is
                Got,
                Plain,
                Found);
+            if not Found and then Natural (A.Length) >= 3 then
+               declare
+                  G3 : Lib.Uncertain_Output_4;
+               begin
+                  Run_Three (Base, A, S, Prop, G3, Plain, Found);
+                  if Found then
+                     Seen := Seen + 1;
+                     Assert (G3.Value = Plain, Fn & " nominal bits");
+                     Assert
+                       (Close (G3.Value, To_Long_Float (Row (6))),
+                        Fn & " value");
+                     Assert
+                       (Close (G3.Std_Dev, To_Long_Float (Row (8))),
+                        Fn & " sigma");
+                     for I in 1 .. Natural (A.Length) loop
+                        Assert
+                          (Close (G3.Gradient (I), To_Long_Float (G (I))),
+                           Fn & " gradient");
+                     end loop;
+                  end if;
+                  Found := False;
+               end;
+            end if;
             if Found then
                Seen := Seen + 1;
                Assert (Got.Value = Plain, Fn & " nominal bits");
@@ -146,7 +246,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 20, "reference rows seen:" & Natural'Image (Seen));
+      Assert (Seen = 38, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    --  Given independent, correlated and exact inputs, when propagated, then
@@ -223,6 +323,45 @@ package body Uncertain_Tests is
       Assert (Lib.Image (Q.Value.Note) = "", "no note far from limit");
    end Limit;
 
+   --  Given a lambda interval that reaches 0 and an eps.im interval that
+   --  reaches 0, when run, then the note names the input; far away, no note.
+   procedure Limit_More (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Limit_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      G : constant Lib.Output_4_Result :=
+        D.Group_Index
+          (Measure (0.8, 0.5), Measure (1.5, 0.0), Measure (-0.1, 0.0));
+      Q : constant Lib.Output_4_Result :=
+        D.Abbe_Number
+          (Measure (1.5, 0.0001),
+           Measure (1.6, 0.0001),
+           Measure (1.4, 0.0001));
+      N : constant Lib.Pair_Result :=
+        O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.4));
+      F : constant Lib.Pair_Result :=
+        O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.01));
+      Y : constant Lib.Output_4_Result :=
+        D.Conrady
+          (Measure (0.8, 0.5),
+           Measure (1.5, 0.0),
+           Measure (0.01, 0.0),
+           Measure (0.001, 0.0));
+   begin
+      Assert
+        (Y.Is_Ok and then Lib.Image (Y.Value.Note) = "near_limit: lambda",
+         "conrady near limit");
+      Assert
+        (G.Is_Ok and then Lib.Image (G.Value.Note) = "near_limit: lambda",
+         "group_index near limit");
+      Assert (Q.Is_Ok and then Lib.Image (Q.Value.Note) = "", "abbe far");
+      Assert
+        (N.Is_Ok and then Lib.Image (N.Value (1).Note) = "near_limit: eps.im",
+         "nk_from_permittivity near limit");
+      Assert
+        (F.Is_Ok and then Lib.Image (F.Value (1).Note) = "",
+         "nk_from_permittivity far");
+   end Limit_More;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -232,6 +371,7 @@ package body Uncertain_Tests is
         (T, Exact_Inputs'Access, "Ada covariance and exact inputs");
       Register_Routine (T, Invalid'Access, "Ada invalid inputs");
       Register_Routine (T, Limit'Access, "Ada limit warning");
+      Register_Routine (T, Limit_More'Access, "Ada limit warning, more forms");
    end Register_Tests;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
