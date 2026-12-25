@@ -1424,6 +1424,44 @@ For a range argument, give a range of cells or an array constant. A row of terms
 
 - **Method:** It integrates the table with the Kramers-Kronig relation. The loss is zero outside the table.
 
+## Uncertain results
+
+A cell holds one number, so the plain function cannot also give a standard deviation. For this reason each function that takes measured inputs has a second function with `_U` at the end of the name. The plain functions do not change: existing formulas keep the same arguments, the same results and the same errors.
+
+Plain call and uncertain call side by side (the first with exact inputs, the second with a standard deviation of 0.001 for the wavelength):
+
+```text
+=MATOPTICAL.PHOTON_ENERGY_EV(0.55)
+=MATOPTICAL.PHOTON_ENERGY_EV_U(0.55,0.001)
+```
+
+The arguments of a `_U` function are the inputs of the plain function in the same order, then one standard deviation for each input in the same order. A standard deviation has the unit of its input; for a temperature it is a difference. An empty standard deviation cell counts as 0, which is an exact input. A standard deviation that is negative, infinite or not a number gives the error that the add-in uses for bad input.
+
+The result is a row of three cells: value, std_dev and note. A function with more than one output gives one row for each output. The value has the same bits as the result of the plain function. The note cell is empty, or has text that starts with `near_limit` and names the input: the nominal value plus or minus 2 standard deviations leaves the range of that input. The result is complete in that case. An output that is not available has #N/A in the first two cells and the reason in the note cell; the other outputs are normal.
+
+| Excel name | Arguments | Rows of the result |
+| --- | --- | --- |
+| `MATOPTICAL.CONRADY_U` | `lambda`, `a`, `b`, `c`, `lambda_sd`, `a_sd`, `b_sd`, `c_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.CONRADY_DERIVATIVES_U` | `lambda`, `a`, `b`, `c`, `lambda_sd`, `a_sd`, `b_sd`, `c_sd` | 3 (one row for each output) |
+| `MATOPTICAL.GROUP_INDEX_U` | `lambda`, `n`, `dn_dlambda`, `lambda_sd`, `n_sd`, `dn_dlambda_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.GROUP_VELOCITY_DISPERSION_U` | `lambda`, `d2n_dlambda2`, `lambda_sd`, `d2n_dlambda2_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.DISPERSION_PARAMETER_U` | `lambda`, `d2n_dlambda2`, `lambda_sd`, `d2n_dlambda2_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.ABBE_NUMBER_U` | `n_d`, `n_f`, `n_c`, `n_d_sd`, `n_f_sd`, `n_c_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.PERMITTIVITY_FROM_NK_U` | `n`, `k`, `n_sd`, `k_sd` | 2 (one row for each output) |
+| `MATOPTICAL.ABSORPTION_COEFFICIENT_U` | `k`, `lambda`, `k_sd`, `lambda_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.PHOTON_ENERGY_EV_U` | `lambda_um`, `lambda_um_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.WAVELENGTH_UM_U` | `energy_ev`, `energy_ev_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.EXTINCTION_COEFFICIENT_U` | `alpha`, `lambda`, `alpha_sd`, `lambda_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.WAVENUMBER_PER_CM_U` | `lambda_um`, `lambda_um_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.WAVELENGTH_FROM_WAVENUMBER_UM_U` | `wavenumber_per_cm`, `wavenumber_per_cm_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.FREQUENCY_THZ_U` | `lambda_um`, `lambda_um_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.WAVELENGTH_FROM_FREQUENCY_UM_U` | `frequency_thz`, `frequency_thz_sd` | 1 (value, std_dev, note) |
+| `MATOPTICAL.DRUDE_U` | `omega`, `eps_inf`, `omega_p`, `gamma`, `omega_sd`, `eps_inf_sd`, `omega_p_sd`, `gamma_sd` | 2 (one row for each output) |
+| `MATOPTICAL.TAUC_LORENTZ_U` | `energy`, `eps_inf`, `a`, `e0`, `c`, `eg`, `energy_sd`, `eps_inf_sd`, `a_sd`, `e0_sd`, `c_sd`, `eg_sd` | 2 (one row for each output) |
+| `MATOPTICAL.REFRACTIVE_INDEX_U` | `material`, `lambda_um`, `lambda_um_sd` | 1 (value, std_dev, note) |
+
+Not in the `_U` list: `NK_FROM_PERMITTIVITY` takes its input as one range of two cells, which has no place for the standard deviations. The functions that Excel does not have today (the batch functions, the oscillator sums, the table readers and the other functions that take a range of terms) are not in scope.
+
 ## Errors
 
 | Cell | Cause | What to do |
@@ -1453,6 +1491,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 Newest first. These are the changes that you can see from Excel. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
 
 - **Unreleased:** Excel is in this repository, in no package registry. Build it from a checkout, as the Install section shows.
+- **Unreleased:** Each function that takes measured numbers has a `_U` function that also gives a standard deviation. The plain functions do not change.
 - **Unreleased:** There are plain-language pages for the library and for each function, including this page.
 
 ## Help

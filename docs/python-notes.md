@@ -129,3 +129,7 @@ print(optical.sellmeier_derivatives(0.5, 1.0, [(1.0, 0.01)]))
 print(optical.drude(1.0, 1.0, 2.0, 0.1))
 print(optical.find("fused_silica").range_um)
 ```
+
+## Source package and free-threaded Python
+
+The source package is built with `maturin sdist`; it holds the Rust sources and no built library, because the pyo3 module keeps the C functions of `capi/` in its own file and the ctypes layer loads them from there when no `_lib/` folder exists. Free-threaded Python (3.14t) cannot use the abi3 wheels, so CI builds a separate wheel with `--no-default-features --features free-threaded`, and the module then declares that it runs without the GIL. The source package and the 3.14t wheels are uploaded as `extra-` artifacts of the workflow `wheels.yml` and are not published to PyPI.

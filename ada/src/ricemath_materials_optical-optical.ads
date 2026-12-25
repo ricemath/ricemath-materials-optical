@@ -50,4 +50,9 @@ is
    function Permittivity_From_Nk
      (N, K : Measured; Corr : Correlation := Identity) return Pair_Result;
    --  Output (1) is eps.re, output (2) is eps.im.
+   function Nk_From_Permittivity
+     (Eps_Re, Eps_Im : Measured; Corr : Correlation := Identity)
+      return Pair_Result;
+   --  Output (1) is n, output (2) is k. Only eps.im is range limited. At the
+   --  origin the slope is infinite and the result is No_Value.
 end Ricemath_Materials_Optical.Optical;

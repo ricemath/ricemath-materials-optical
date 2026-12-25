@@ -210,6 +210,15 @@ error: invalid input lambda: must be finite and greater than 0
 - **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`). `No_Value` means that valid inputs give no finite value.
 - **Example:** `R : constant Lib.Real_Result := Derived.Group_Index (0.55, 1.5, -0.1);`
 
+### Conrady with uncertainty
+
+**In plain words:** The same Conrady index as `Conrady`, with a standard deviation for each input. Use it when the wavelength or the coefficients are measured.
+
+- **Ada call:** `Derived.Conrady`, with `function Conrady (Lambda, A, B, C : Measured; Corr : Correlation_4 := Identity_4) return Output_4_Result`
+- **Result:** `Value` has the same bits as the plain call. `Std_Dev` uses the full gradient and the correlation. `Gradient` has the four partial derivatives. `Note` is `near_limit: lambda` when the 2-sigma interval of lambda reaches 0.
+- **Plain example:** `R : constant Lib.Real_Result := Cy.Conrady (0.8, 1.5, 0.01, 0.001);`
+- **Uncertain example:** `U : constant Lib.Output_4_Result := D.Conrady (Measure (0.8, 1.0E-4), Measure (1.5, 1.0E-4), Measure (0.01, 1.0E-4), Measure (0.001, 1.0E-4));`
+
 ### Group_Velocity_Dispersion
 
 **In plain words:** Tells you how much a pulse of light spreads out as it travels in a material. Use it for fibre and waveguide design.

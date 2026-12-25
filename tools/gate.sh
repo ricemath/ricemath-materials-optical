@@ -126,6 +126,13 @@ for other in sorted(Path(".github/workflows").glob("*.yml")):
     for retired in ("macos-13", "macos-14"):
         if re.search(rf"{retired}(?![0-9])", other_text):
             fail(f"{other} names retired runner {retired}; use macos-15-intel or macos-15")
+for extra in ("sdist", "freethreaded"):
+    body = block(extra, 2)
+    if body is None:
+        fail(f"job {extra} missing")
+    names = re.findall(r"^\s+name: (extra-.+)$", body, re.MULTILINE)
+    if not names or len(names) != len(re.findall(r"upload-artifact@", body)):
+        fail(f"every artifact of job {extra} must be named extra-*")
 print("wheels workflow: py-v* trigger, publish job with pypi trusted publishing")
 PY
 
@@ -198,7 +205,7 @@ import tarfile
 import tempfile
 
 # Extra paths of the Cargo.toml include list beyond src/, tests/ and examples/.
-EXTRA = ()
+EXTRA = ("benches", "tools/oracle/gen_plain_api.rs")
 ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
@@ -503,6 +510,41 @@ fi
 mkdir -p target/wheel-run
 # Outside python/, with no library path, no PYTHONPATH and no pyo3 folder: the installed wheel loads its own modules.
 (cd target/wheel-run && env -u RICEMATH_MATERIALS_OPTICAL_LIB -u PYTHONPATH -u RICEMATH_MATERIALS_OPTICAL_PYO3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$OLDPWD/$wheel_dir/venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
+step "Python: keep.rs lists every exported C function (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+step "Python: free-threaded feature of python/pyo3 compiles with the normal Python"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
+step "Python: source package holds the Rust sources and no built library; install without _lib/ and replay"
+if command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' 2>/dev/null; then
+  sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
+  mkdir -p "$sdist_dir"
+  (cd python && maturin sdist --out "../$sdist_dir")
+  python3 -I - "$sdist_dir" <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: want one source package in {sys.argv[1]}, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.exit(f"gate: ERROR: the source package holds built files: {bad}")
+need = ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+        "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE")
+missing = [n for n in need if n not in names]
+if missing:
+    sys.exit(f"gate: ERROR: the source package lacks {missing}")
+if any(n.startswith("pyrmathmaterialsoptical/_lib") for n in names):
+    sys.exit("gate: ERROR: the source package holds _lib/")
+print(f"source package {archives[0].name}: {len(names)} files, no built library")
+PY
+  bash tools/python/sdist_install_check.sh "$sdist_dir" target/python/fixture_results.tsv
+else
+  echo "no maturin on this box: source package check skipped (the sdist job of wheels.yml runs it)"
+fi
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"
@@ -653,7 +695,7 @@ if xll_skip; then :; else
   NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-materials-optical-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^.*native-static-libs: //p' | tail -n 1)
   [ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
   # shellcheck disable=SC2086
-  $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_materialsoptical.xll && $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_materialsoptical.xll && $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c excel-xll/tests/uref.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
 if xll_skip; then :; else

@@ -325,4 +325,51 @@ package body Ricemath_Materials_Optical.Optical is
       end if;
       return (True, No_Value, 0, 0, [Re.Value, Im.Value]);
    end Permittivity_From_Nk;
+   function Nk_From_Permittivity
+     (Eps_Re, Eps_Im : Measured; Corr : Correlation := Identity)
+      return Pair_Result
+   is
+      Plain : constant Complex_Result :=
+        Nk_From_Permittivity ((Eps_Re.Value, Eps_Im.Value));
+      M     : constant Real := Math.Hypot (Eps_Re.Value, Eps_Im.Value);
+      Wide  : constant Complex := Root ((Eps_Re.Value, Eps_Im.Value));
+      S     : constant Real :=
+        (if M > 0.0 then 1.0 / (Two * M) else Real'Last * Two);
+      Hit   : constant Boolean :=
+        Eps_Im.Std_Dev > 0.0 and then Near (Eps_Im, True);
+      Notes : constant Note := Make_Note ("eps.im", Hit);
+      function Part (Im : Boolean; G : Pair) return Output_Result;
+      function Part (Im : Boolean; G : Pair) return Output_Result is
+      begin
+         if Bad_Input (Eps_Re, Eps_Im, Corr, True) then
+            return Reject (Eps_Re, Eps_Im, True);
+         elsif not Plain.Is_Ok then
+            return
+              (False,
+               Plain.Kind,
+               Plain.Name_Length,
+               Plain.Reason_Length,
+               Plain.Failure);
+         end if;
+         return
+           Output_Of
+             ((if Im then Plain.Value.Im else Plain.Value.Re),
+              G,
+              Eps_Re,
+              Eps_Im,
+              Corr,
+              Notes);
+      end Part;
+      Re    : constant Output_Result :=
+        Part (False, [Wide.Re * S, Wide.Im * S]);
+      Im    : constant Output_Result :=
+        Part (True, [-Wide.Im * S, Wide.Re * S]);
+   begin
+      if not Re.Is_Ok then
+         return (False, Re.Kind, Re.Name_Length, Re.Reason_Length, Re.Failure);
+      elsif not Im.Is_Ok then
+         return (False, Im.Kind, Im.Name_Length, Im.Reason_Length, Im.Failure);
+      end if;
+      return (True, No_Value, 0, 0, [Re.Value, Im.Value]);
+   end Nk_From_Permittivity;
 end Ricemath_Materials_Optical.Optical;

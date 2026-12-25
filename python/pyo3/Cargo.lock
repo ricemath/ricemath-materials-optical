@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-materials-optical",
+ "ricemath-materials-optical-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-materials-optical"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-materials-optical-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-materials-optical",
 ]
 
 [[package]]
