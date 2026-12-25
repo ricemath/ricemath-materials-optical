@@ -13,7 +13,7 @@ _LANGS = [
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
-    ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
+    ("Ada", BASE + "docs/ada.md"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", BASE + "fortran/README.md"), ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
