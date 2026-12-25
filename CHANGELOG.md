@@ -45,6 +45,8 @@ Each release has its own version number for each package.
 
 ## Unreleased
 
+- C#: add `Measured`, an overload of the same name for each in-scope function that takes `Measured` inputs and returns an `UncertainResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`), and the lower-level `<Name>Propagate` methods that call the C `_propagate` functions. New error kinds `StdDev` and `Unavailable`. Plain calls are unchanged.
+
 - Go, C, Perl, MATLAB and Octave, and Excel are in this repository. They are in no package registry. Build them from a checkout, as the page of each language shows.
 - The C interface has 95 documented functions in `capi/`, with a C99 example.
 - Plain-language pages for the library and for each function.

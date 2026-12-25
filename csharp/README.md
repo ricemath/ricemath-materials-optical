@@ -123,6 +123,57 @@ The C status code never reaches your code as a number. A slice with a wrong leng
 
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. They take `double` or `float` values and return the same type, with
+the same bits and the same errors as before. This section is for inputs that you measured with an error
+bar. The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md)
+explains warnings, correlated inputs and the limits of the method.
+
+Wrap each input in `Measured(value, stdDev)`, in the order of the plain function, and call the method of
+the same name. Use `Measured.Exact(x)` for an input without an error bar. The result is an
+`UncertainResult`. Each output has `Value` (the bits of the plain result), `StdDev` and `Gradient`.
+`Warnings` lists the `near_limit` warnings; `ToString()` shows them. An output that is unavailable has
+`IsAvailable` false, and reading it throws `MaterialsOpticalException` (kind `Unavailable`) with the reason.
+A `stdDev` that is negative, infinite or NaN throws the same exception class with kind `StdDev`.
+
+| Plain call | Call with measured inputs |
+| --- | --- |
+| `Optical.AbsorptionCoefficient(0.1, 1.0)` | `Optical.AbsorptionCoefficient(new Measured(0.1, 0.002), new Measured(1.0, 0.01))` |
+
+```csharp
+double plain = Optical.AbsorptionCoefficient(0.1, 1.0);
+var measured = Optical.AbsorptionCoefficient(new Measured(0.1, 0.002), new Measured(1.0, 0.01));
+Console.WriteLine($"plain: {plain.ToString("R", CultureInfo.InvariantCulture)}");
+Console.WriteLine($"uncertain: {measured}");
+Console.WriteLine($"gradient: {string.Join(", ", measured.Gradient.Select(g => g.ToString("R", CultureInfo.InvariantCulture)))}");
+Console.WriteLine($"near a limit: {Optical.AbsorptionCoefficient(new Measured(0.003, 0.002), new Measured(1.0, 0.01))}");
+try
+{
+    _ = new Measured(1.0, -0.5);
+}
+catch (MaterialsOpticalException e)
+{
+    Console.WriteLine($"error kind {e.Kind}, field {e.Field}: {e.Reason}");
+}
+```
+
+Output (a warning is part of the text):
+
+```text
+plain: 1.2566370614359172
+uncertain: 1.2566370614359172 +/- 0.028099258924162908
+gradient: 12.566370614359172, -1.2566370614359172
+near a limit: 0.03769911184307752 +/- 0.02513556850308134 (warning: near_limit: k)
+error kind StdDev, field std_dev: must be finite and not negative
+```
+
+The method `AbsorptionCoefficientPropagate(value, stdDev, corr)` (the name of each function, then
+`Propagate`) is the lower-level form. It takes `ReadOnlySpan<double>` for the values, the standard
+deviations and an optional row-major correlation matrix. It calls the C function that ends in `_propagate`.
+The same methods exist for each function of the in-scope list, and `RefractiveIndex` takes the material
+first.
+
 ## Functions
 
 ### BrendelBormann

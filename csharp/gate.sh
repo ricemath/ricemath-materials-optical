@@ -10,7 +10,7 @@ RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optica
   dotnet target/csharp/out/RiceMath.MaterialsOptical.Tests.dll
 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" \
   dotnet target/csharp/out/RiceMath.MaterialsOptical.Tests.dll --example > target/csharp/example-actual.txt
-awk '/^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' \
+awk '/^```text$/ { block = 1; next } block && /^```$/ { block = 0; next } block { print }' \
   csharp/README.md > target/csharp/example-expected.txt
 diff -u target/csharp/example-expected.txt target/csharp/example-actual.txt
 
