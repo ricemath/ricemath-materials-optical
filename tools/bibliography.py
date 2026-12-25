@@ -19,13 +19,11 @@ ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 BIB_TYPES = {"paper": "article", "book": "book", "report": "techreport"}
 FN_RE = re.compile(r"^(\s*)pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
-SUFFIXES = ("_propagate", "_batch", "_u")
 
 
 def slug(heading: str) -> str:
     """Return the anchor of a markdown heading."""
-    text = re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower()).replace(" ", "-")
 
 
 class Register:
@@ -119,7 +117,7 @@ class Register:
 
     def check(self) -> list[str]:
         """Return the list of faults."""
-        err = list(self.errors)
+        err = self.errors.copy()
         err.extend(
             f'{name}: public function has no entry; add ["{name}"] to '
             "docs/bibliography/functions.toml or a line to docs/missing-citations.txt"
@@ -450,11 +448,11 @@ class Register:
 
     def stale(self) -> list[str]:
         """List the derived files that differ from what `--write` gives."""
-        bad = []
-        for path, text in self.outputs().items():
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                bad.append(str(path.relative_to(self.root)))
-        return sorted(bad)
+        return sorted(
+            str(path.relative_to(self.root))
+            for path, text in self.outputs().items()
+            if not path.is_file() or path.read_text(encoding="utf-8") != text
+        )
 
 
 def main(argv: list[str]) -> int:
