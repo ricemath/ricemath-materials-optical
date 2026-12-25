@@ -17,6 +17,12 @@ pip install pyrmathmaterialsoptical
 - The wheel has no runtime dependency. It holds the compiled library, so you need no compiler.
 - Import line: `import pyrmathmaterialsoptical as optical`
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (Python 3.11 and later) | wheel `cp311-abi3` | on PyPI |
+| Any other system that has Rust | source package (`.tar.gz`) | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for 3.14t (no abi3) | built by CI, not on PyPI yet |
+
 For more information, read the [install guide](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/python-notes.md).
 
 ## Quick start

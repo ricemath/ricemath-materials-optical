@@ -61,8 +61,14 @@ def test_pyo3_package_manifest() -> None:
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    assert manifest["features"] == {
+        "default": ["abi3"],
+        "abi3": ["pyo3/abi3-py311"],
+        "free-threaded": [],
+    }
     assert manifest["dependencies"]["ricemath-materials-optical"] == {"path": "../.."}
+    assert manifest["dependencies"]["ricemath-materials-optical-capi"] == {"path": "../../capi"}
     assert manifest["lints"] == {"workspace": True}
     assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
     assert (ROOT / "python/pyo3/Cargo.lock").is_file()
