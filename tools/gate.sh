@@ -205,7 +205,7 @@ import tarfile
 import tempfile
 
 # Extra paths of the Cargo.toml include list beyond src/, tests/ and examples/.
-EXTRA = ()
+EXTRA = ("benches", "tools/oracle/gen_plain_api.rs")
 ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
