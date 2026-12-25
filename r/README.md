@@ -617,6 +617,8 @@ find_material(name)
 
 ## Uncertain values
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 This section is for readers who measure their inputs. The calls above do not change. A plain number gives the same result, the same type and the same error as before. The package needs no extra package.
 
 You bring your own class for a number with an uncertainty. The class needs two S3 methods, `nominal()` and `std_dev()`. It also needs the operators `+`, `-` and `*` for your class. A method `covariance(x, y)` is optional. It tells the library that two inputs are correlated. The same object used in two inputs counts as fully correlated.

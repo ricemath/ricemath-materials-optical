@@ -1380,6 +1380,8 @@ console.log(m.f64.abbeNumber(1.5168, 1.5224, 1.5143));
 
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 Some functions accept measured inputs. A measured input is a record `{ value, stdDev }`. A number and a record can be mixed, in the plain argument order. The result has the nominal `value`, the `stdDev` and the `gradient`: the partial derivative with respect to each input.
 
 The functions with a measured call are `conrady`, `conradyDerivatives`, `groupIndex`, `groupVelocityDispersion`, `dispersionParameter`, `abbeNumber`, `permittivityFromNk`, `absorptionCoefficient`, `photonEnergyEv`, `wavelengthUm`, `extinctionCoefficient`, `wavenumberPerCm`, `wavelengthFromWavenumberUm`, `frequencyThz`, `wavelengthFromFrequencyUm`, `drude`, `taucLorentz` and `refractiveIndex`.
