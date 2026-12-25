@@ -1,3 +1,4 @@
+with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Checks;
 
 package body Ricemath_Materials_Optical.Derived
@@ -5,6 +6,8 @@ package body Ricemath_Materials_Optical.Derived
 is
    package Check is new Checks;
    K_Gvd : constant Long_Float := 1_770.837_563_524_078;
+   Conrady_Power : constant Long_Float := 3.5;
+   package Cy is new Ricemath_Materials_Optical.Cauchy;
    K_D   : constant Long_Float := 3_335.640_951_981_520_6;
    function Group_Index (Lambda, N, Dn_Dlambda : Real) return Real_Result is
    begin
@@ -276,4 +279,27 @@ is
            (N_D.Value - 1.0) / ((N_F.Value - N_C.Value)**2),
            0.0],
           [True, True, True, False]));
+   function Conrady
+     (Lambda, A, B, C : Measured; Corr : Correlation_4 := Identity_4)
+      return Output_4_Result
+   is
+      L : constant Real := Lambda.Value;
+   begin
+      return
+        Propagate_4
+          (Cy.Conrady (L, A.Value, B.Value, C.Value),
+           4,
+           [Lambda, A, B, C],
+           "lambda a b c",
+           Corr,
+           [-B.Value / (L * L)
+            - Real (Conrady_Power) * C.Value / Check.Math.Powf (L, Real (Conrady_Power) + 1.0),
+            1.0,
+            1.0 / L,
+            1.0 / Check.Math.Powf (L, Real (Conrady_Power))],
+           [True, False, False, False]);
+   exception
+      when Constraint_Error =>
+         return Output_4_Errors.Fail;
+   end Conrady;
 end Ricemath_Materials_Optical.Derived;

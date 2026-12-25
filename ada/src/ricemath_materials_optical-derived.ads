@@ -35,4 +35,9 @@ is
    function Abbe_Number
      (N_D, N_F, N_C : Measured; Corr : Correlation_4 := Identity_4)
       return Output_4_Result;
+   function Conrady
+     (Lambda, A, B, C : Measured; Corr : Correlation_4 := Identity_4)
+      return Output_4_Result;
+   --  Conrady n=a+b/lambda+c/lambda^3.5 with four inputs; lambda in um. A
+   --  lambda whose 2-sigma interval reaches 0 gives a Near_Limit note.
 end Ricemath_Materials_Optical.Derived;

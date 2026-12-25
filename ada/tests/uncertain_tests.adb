@@ -12,6 +12,7 @@ package body Uncertain_Tests is
    package Lib is new Ricemath_Materials_Optical (Long_Float);
    package O is new Lib.Optical;
    package D is new Lib.Derived;
+   package Cy is new Lib.Cauchy;
    use type Lib.Error_Kind;
    type Test is new AUnit.Test_Cases.Test_Case with null record;
    overriding
@@ -125,18 +126,22 @@ package body Uncertain_Tests is
         [Measure (To_Long_Float (A (1)), To_Long_Float (S (1))),
          Measure (To_Long_Float (A (2)), To_Long_Float (S (2))),
          Measure (To_Long_Float (A (3)), To_Long_Float (S (3))),
-         Lib.Exact (0.0)];
+         (if Natural (A.Length) > 3
+          then Measure (To_Long_Float (A (4)), To_Long_Float (S (4)))
+          else Lib.Exact (0.0))];
+      N : constant Positive := Positive (A.Length);
       C : Lib.Correlation_4 := Lib.Identity_4;
    begin
-      Found := Base = "group_index" or else Base = "abbe_number";
+      Found :=
+        Base = "group_index" or else Base = "abbe_number" or else Base = "conrady";
       Got := (0.0, 0.0, [others => 0.0], (others => <>));
       Plain := 0.0;
       if not Found then
          return;
       end if;
       if Prop then
-         for I in 1 .. 3 loop
-            for J in 1 .. 3 loop
+         for I in 1 .. N loop
+            for J in 1 .. N loop
                if I /= J then
                   C (I, J) := 0.25;
                end if;
@@ -148,10 +153,15 @@ package body Uncertain_Tests is
          R  : constant Lib.Output_4_Result :=
            (if G
             then D.Group_Index (X (1), X (2), X (3), C)
+            elsif Base = "conrady"
+            then D.Conrady (X (1), X (2), X (3), X (4), C)
             else D.Abbe_Number (X (1), X (2), X (3), C));
          PG : constant Lib.Real_Result :=
            (if G
             then D.Group_Index (X (1).Value, X (2).Value, X (3).Value)
+            elsif Base = "conrady"
+            then
+              Cy.Conrady (X (1).Value, X (2).Value, X (3).Value, X (4).Value)
             else D.Abbe_Number (X (1).Value, X (2).Value, X (3).Value));
       begin
          Assert (R.Is_Ok and then PG.Is_Ok, Base & " fails");
@@ -196,7 +206,7 @@ package body Uncertain_Tests is
                Got,
                Plain,
                Found);
-            if not Found and then Natural (A.Length) = 3 then
+            if not Found and then Natural (A.Length) >= 3 then
                declare
                   G3 : Lib.Uncertain_Output_4;
                begin
@@ -210,7 +220,7 @@ package body Uncertain_Tests is
                      Assert
                        (Close (G3.Std_Dev, To_Long_Float (Row (8))),
                         Fn & " sigma");
-                     for I in 1 .. 3 loop
+                     for I in 1 .. Natural (A.Length) loop
                         Assert
                           (Close (G3.Gradient (I), To_Long_Float (G (I))),
                            Fn & " gradient");
@@ -236,7 +246,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 36, "reference rows seen:" & Natural'Image (Seen));
+      Assert (Seen = 38, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    --  Given independent, correlated and exact inputs, when propagated, then

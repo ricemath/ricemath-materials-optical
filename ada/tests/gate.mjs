@@ -64,7 +64,7 @@ const cannotHave = {};
 // Continuation list of the task MATOPT-UNCERTAIN-ALL-FUNCTIONS-ADA: functions
 // whose Ada form is still to write. The test fails when one of them is
 // written and left in this list, so the list can only shrink.
-const continuation = ['conrady', 'conrady_derivatives', 'drude', 'tauc_lorentz', 'refractive_index'];
+const continuation = ['conrady_derivatives', 'drude', 'tauc_lorentz', 'refractive_index'];
 
 test('Given the C uncertainty header when ada/src is read then every function has a Measured form or a reason', () => {
   assert.ok(cNames.size >= 19, `header names: ${[...cNames]}`);
