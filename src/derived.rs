@@ -1,6 +1,6 @@
 //! The group index, the group velocity dispersion, the dispersion parameter and the Abbe number.
 //!
-//! The specification is in spec/derived.yaml and the tests are in tests/derived.rs.
+//! The specification is in `spec/derived.yaml` and the tests are in `tests/derived.rs`.
 //!
 //! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!

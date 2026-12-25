@@ -1,6 +1,6 @@
 //! Linear interpolation of a table of n and k over the wavelength.
 //!
-//! The specification is in spec/tabulated.yaml and the tests are in tests/tabulated.rs.
+//! The specification is in `spec/tabulated.yaml` and the tests are in `tests/tabulated.rs`.
 //!
 //! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!

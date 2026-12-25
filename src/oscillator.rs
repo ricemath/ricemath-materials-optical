@@ -1,6 +1,6 @@
 //! The Drude, Lorentz and Drude-Lorentz permittivity models.
 //!
-//! The specification is in spec/oscillator.yaml and the tests are in tests/oscillator.rs.
+//! The specification is in `spec/oscillator.yaml` and the tests are in `tests/oscillator.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

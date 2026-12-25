@@ -1,6 +1,6 @@
 //! The gas, retro and exotic models: refractiveindex.info formulas 6, 8 and 9.
 //!
-//! The specification is in spec/forms.yaml and the tests are in tests/forms.rs.
+//! The specification is in `spec/forms.yaml` and the tests are in `tests/forms.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

@@ -1,7 +1,7 @@
 //! The Sellmeier models: refractiveindex.info formulas 1 and 2, and the first two derivatives
 //! of formula 1.
 //!
-//! The specification is in spec/sellmeier.yaml and the tests are in tests/sellmeier.rs.
+//! The specification is in `spec/sellmeier.yaml` and the tests are in `tests/sellmeier.rs`.
 //! This module is the model for the float rows: the input rules, the stable
 //! forms, the docs and the tests.
 //!

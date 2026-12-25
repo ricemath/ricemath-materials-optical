@@ -1,7 +1,7 @@
 //! The dispatch from a refractiveindex.info formula number and its coefficient list to the model
 //! functions.
 //!
-//! The specification is in spec/formula.yaml and the tests are in tests/formula.rs.
+//! The specification is in `spec/formula.yaml` and the tests are in `tests/formula.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

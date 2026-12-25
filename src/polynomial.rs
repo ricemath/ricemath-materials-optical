@@ -1,6 +1,6 @@
 //! The polynomial model and the general model of refractiveindex.info: formulas 3 and 4.
 //!
-//! The specification is in spec/polynomial.yaml and the tests are in tests/polynomial.rs.
+//! The specification is in `spec/polynomial.yaml` and the tests are in `tests/polynomial.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

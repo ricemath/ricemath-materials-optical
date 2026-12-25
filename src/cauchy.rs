@@ -1,7 +1,7 @@
 //! The Cauchy, Conrady and Herzberger models: refractiveindex.info formulas 5 and 7, and the
 //! Conrady formula.
 //!
-//! The specification is in spec/cauchy.yaml and the tests are in tests/cauchy.rs.
+//! The specification is in `spec/cauchy.yaml` and the tests are in `tests/cauchy.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

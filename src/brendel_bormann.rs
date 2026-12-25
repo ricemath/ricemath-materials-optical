@@ -1,6 +1,6 @@
 //! The Brendel-Bormann permittivity model, with a private Faddeeva function.
 //!
-//! The specification is in spec/brendel_bormann.yaml and the tests are in tests/brendel_bormann.rs.
+//! The specification is in `spec/brendel_bormann.yaml` and the tests are in `tests/brendel_bormann.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

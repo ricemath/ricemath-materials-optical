@@ -1,7 +1,7 @@
 //! Conversions: n and k from the permittivity and back, the absorption coefficient, photon energy
 //! and wavelength.
 //!
-//! The specification is in spec/optical.yaml and the tests are in tests/optical.rs.
+//! The specification is in `spec/optical.yaml` and the tests are in `tests/optical.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

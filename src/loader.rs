@@ -1,7 +1,7 @@
 //! A reader for refractiveindex.info YAML files: the first formula entry and the first tabulated n
 //! or nk entry.
 //!
-//! The specification is in spec/loader.yaml and the tests are in tests/loader.rs.
+//! The specification is in `spec/loader.yaml` and the tests are in `tests/loader.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):

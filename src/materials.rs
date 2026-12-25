@@ -1,7 +1,7 @@
 //! The built-in material coefficients (13 records from papers, CC0 database layout) and their
 //! refractive index.
 //!
-//! The specification is in spec/materials.yaml and the tests are in tests/materials.rs.
+//! The specification is in `spec/materials.yaml` and the tests are in `tests/materials.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
