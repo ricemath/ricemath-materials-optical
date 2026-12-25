@@ -75,6 +75,11 @@ static void check_registration(void) {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, "MATOPTICAL." id, types},
 #include "udf_list.h"
 #undef XLL_UDF
+#define XLL_UDFU(shape, outs, name, id, types, args, help, ah) {"xll_" #name "_u", "MATOPTICAL." id, types},
+#define XLL_UDFM(shape, outs, name, id, types, args, help, ah) {"xll_" #name "_u", "MATOPTICAL." id, types},
+#include "udf_u_list.h"
+#undef XLL_UDFU
+#undef XLL_UDFM
   };
   size_t i; size_t j;
   check("registration count", g_reg_count == sizeof expect / sizeof expect[0]);
@@ -148,6 +153,7 @@ int main(int argc, char **argv) {
     check("xlAutoOpen returns 1", open_fn() == 1); check_registration(); check_udfs(dll);
     check_exports(argc > 3 ? argv[3] : "tests/fixtures");
     doc_check(dll);
+    uref_check(dll, argc > 3 ? argv[3] : "tests/fixtures");
     replay(dll, argc > 2 ? argv[2] : "");
   }
   (void)printf("harness: %d failure(s)\n", g_failures);
