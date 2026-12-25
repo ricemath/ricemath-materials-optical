@@ -39,6 +39,9 @@ Run("header functions have a method or a reason", () => Coverage.Verify(noMethod
 Run("replay of tests/fixtures/values.tsv", () => Replay.Floats(false));
 Run("replay of tests/fixtures/values_f32.tsv", () => Replay.Floats(true));
 Run("replay of tests/fixtures/exact.tsv", Replay.Exact);
+Run("plain calls compile with double and float and keep their bits", Uncertain.PlainCalls);
+Run("replay of tests/data/uncertain_reference.tsv", () => Uncertain.Replay());
+Run("warnings and uncertainty errors", Uncertain.WarningsAndErrors);
 Run("errors carry kind and fields", Replay.Errors);
 Run("4 threads agree", Replay.Threads);
 Run("loader names variable and file", Loader.Verify);

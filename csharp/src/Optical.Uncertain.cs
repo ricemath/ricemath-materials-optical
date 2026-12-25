@@ -5,8 +5,6 @@ namespace RiceMath.MaterialsOptical;
 
 public static unsafe partial class Optical
 {
-    private static readonly Lazy<nint> Library = new(() => NativeLibrary.Load(Native.Lib, typeof(Optical).Assembly, null));
-
     private static UncertainResult Run(string name, MaterialRecord? material, string[] inputs, int outputs, Measured[] measured)
     {
         var value = new double[measured.Length];
@@ -43,7 +41,7 @@ public static unsafe partial class Optical
             ArgumentNullException.ThrowIfNull(material);
         }
 
-        nint address = NativeLibrary.GetExport(Library.Value, "rm_materials_optical_" + name + "_propagate");
+        nint address = NativeLibrary.GetExport(Native.Handle.Value, "rm_materials_optical_" + name + "_propagate");
         var outValue = new double[outputs];
         var outStd = new double[outputs];
         var outNote = new int[outputs];
