@@ -485,95 +485,87 @@ mod cases {
         Out::Text(text)
     }
 
-    /// Adds the lines of the functions that read `tests/data`.
-    fn data_lines(out: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
-        data_both(
-            out,
+    type DataCase = (
+        &'static str,
+        &'static str,
+        fn(&[f64]) -> Values<f64>,
+        fn(&[f32]) -> Values<f32>,
+    );
+
+    /// The functions that read `tests/data`: name, file stem, `f64` adapter, `f32` adapter.
+    const DATA_CASES: [DataCase; 15] = [
+        (
             "cauchy_derivatives",
             "cauchy_derivatives",
             d_cauchy,
             d_cauchy,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "conrady_derivatives",
             "cauchy_derivatives",
             d_conrady,
             d_conrady,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "herzberger_derivatives",
             "cauchy_derivatives",
             d_herzberger,
             d_herzberger,
-        )?;
-        data_both(out, "gas_derivatives", "forms_derivatives", d_gas, d_gas)?;
-        data_both(
-            out,
-            "retro_derivatives",
-            "forms_derivatives",
-            d_retro,
-            d_retro,
-        )?;
-        data_both(
-            out,
+        ),
+        ("gas_derivatives", "forms_derivatives", d_gas, d_gas),
+        ("retro_derivatives", "forms_derivatives", d_retro, d_retro),
+        (
             "exotic_derivatives",
             "forms_derivatives",
             d_exotic,
             d_exotic,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "polynomial_derivatives",
             "polynomial_derivatives",
             d_polynomial,
             d_polynomial,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "formula4_derivatives",
             "polynomial_derivatives",
             d_formula4,
             d_formula4,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "extinction_coefficient",
             "optical_units",
             u_extinction,
             u_extinction,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "wavenumber_per_cm",
             "optical_units",
             u_wavenumber,
             u_wavenumber,
-        )?;
-        data_both(
-            out,
+        ),
+        (
             "wavelength_from_wavenumber_um",
             "optical_units",
             u_wavelength_wn,
             u_wavelength_wn,
-        )?;
-        data_both(
-            out,
-            "frequency_thz",
-            "optical_units",
-            u_frequency,
-            u_frequency,
-        )?;
-        data_both(
-            out,
+        ),
+        ("frequency_thz", "optical_units", u_frequency, u_frequency),
+        (
             "wavelength_from_frequency_um",
             "optical_units",
             u_wavelength_f,
             u_wavelength_f,
-        )?;
-        data_both(out, "tauc_lorentz", "tauc_lorentz", u_tauc, u_tauc)?;
-        data_both(out, "kk_eps1", "kk_table", u_kk, u_kk)?;
+        ),
+        ("tauc_lorentz", "tauc_lorentz", u_tauc, u_tauc),
+        ("kk_eps1", "kk_table", u_kk, u_kk),
+    ];
+
+    /// Adds the lines of the functions that read `tests/data`.
+    fn data_lines(out: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
+        for (name, stem, f64_fn, f32_fn) in DATA_CASES {
+            data_both(out, name, stem, f64_fn, f32_fn)?;
+        }
         Ok(())
     }
 
