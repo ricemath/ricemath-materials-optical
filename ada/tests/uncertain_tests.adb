@@ -3,6 +3,7 @@ with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Fixture_Reader;
 with Ricemath_Materials_Optical;
+with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
 with Ricemath_Materials_Optical.Optical;
 
