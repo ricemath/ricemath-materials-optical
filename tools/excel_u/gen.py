@@ -132,11 +132,13 @@ def typescript(entries: list[dict]) -> str:
             f"export function {e['name']}_u({', '.join(params)}): (number | string)[][] {{",
             "  return call(() => {",
         ))
-        out.append(f"    const result = engine().f64.{camel(e['name'])}({', '.join(call_args)});")
-        out.append("    return table(result);")
-        out.append("  });")
-        out.append("}")
-        out.append("")
+        out.extend((
+            f"    const result = engine().f64.{camel(e['name'])}({', '.join(call_args)});",
+            "    return table(result);",
+            "  });",
+            "}",
+            "",
+        ))
     return "\n".join(out)
 
 
