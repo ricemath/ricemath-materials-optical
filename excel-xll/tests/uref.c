@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <libloaderapi.h>
 #include <minwindef.h>
 #include "xll_abi.h"
 #include "harness.h"
@@ -85,7 +84,8 @@ void uref_check(HMODULE dll, const char *fixtures) {
   fp = fopen(path, "r");
   check("uncertain reference opens", fp != NULL);
   while (fp != NULL && fgets(line, sizeof line, fp) != NULL) {
-    line[strcspn(line, "\r\n")] = '\0';
+    char *eol = strpbrk(line, "\r\n");
+    if (eol != NULL) { *eol = '\0'; }
     if (line[0] != '#' && strncmp(line, "function", 8U) != 0 && split(line, word, UREF_WORDS, '\t') == UREF_WORDS && strlen(word[0]) > 2U &&
         strcmp(word[0] + strlen(word[0]) - 2U, "_u") == 0) {
       one_row(dll, word, &checked);
