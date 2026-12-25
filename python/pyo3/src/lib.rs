@@ -11,6 +11,7 @@ use ricemath_materials_optical::Error;
 
 mod convert;
 mod functions;
+mod keep;
 
 /// The module name, as Python imports it.
 pub(crate) const MODULE: &str = "pyrmathmaterialsoptical._native_pyo3";
@@ -126,7 +127,11 @@ fn status_class(py: Python<'_>, code: i32) -> PyResult<Bound<'_, PyAny>> {
 }
 
 /// The module `pyrmathmaterialsoptical._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let errors = PyModule::from_code(

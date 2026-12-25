@@ -12,7 +12,6 @@ name = "pyrmathmaterialsoptical"
 version = "0.1.2"
 description = "Calculate how glass, crystal, gas and metal bend and absorb light, for each wavelength."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
@@ -56,6 +55,6 @@ module-name = "pyrmathmaterialsoptical._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 # Stable ABI: one cp311-abi3 wheel per platform serves Python 3.11 and later.
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+# The abi3 feature of python/pyo3 is the default; the free-threaded build uses --no-default-features.
 locked = true
 include = [{ path = "pyrmathmaterialsoptical/_lib/*", format = "wheel" }]
