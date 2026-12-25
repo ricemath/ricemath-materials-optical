@@ -1521,7 +1521,7 @@ The table gives the largest measured error of each function in units of `eps * s
 The largest error is 4.258 (`brendel_bormann`, `f64`). A dash means that the type has no separate row.
 These are scaled errors, not relative errors. They give no guarantee outside the tested inputs.
 Agreement with the reference checks the code against the formulas. It does not show the experimental accuracy of a material fit.
-[The validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) records the row counts and the worst error for each function and type.
+[The validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) records the row counts and the worst error for each function that has reference rows, for each type. A test checks that every documented function is in the report or has a written reason to be left out.
 
 | Function | Largest error `f64` | Largest error `f32` |
 |---|---|---|
@@ -1552,6 +1552,21 @@ Agreement with the reference checks the code against the formulas. It does not s
 | `interpolate_nk` | 0 | 0.1090 |
 | `evaluate` | 0.6638 | 0.4959 |
 | `refractive_index` | 0.8219 | 0.8931 |
+| `cauchy_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `conrady_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `herzberger_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `gas_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `retro_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `exotic_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `polynomial_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `formula4_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `extinction_coefficient` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavenumber_per_cm` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavelength_from_wavenumber_um` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `frequency_thz` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavelength_from_frequency_um` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `tauc_lorentz` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `kk_eps1` | see `docs/validation-report.json` | see `docs/validation-report.json` |
 | `parse_formula`, `parse_tabulated`, `material`, `find` | exact match | exact match |
 
 ## Sources

@@ -1,5 +1,6 @@
 # Release notes
 
+- Validation report: add an entry for each function with reference rows (`cauchy_derivatives`, `conrady_derivatives`, `herzberger_derivatives`, `gas_derivatives`, `retro_derivatives`, `exotic_derivatives`, `polynomial_derivatives`, `formula4_derivatives`, `extinction_coefficient`, `wavenumber_per_cm`, `wavelength_from_wavenumber_um`, `frequency_thz`, `wavelength_from_frequency_um`, `tauc_lorentz`, `kk_eps1`). Each page of a function shows its counts; `tests/validation_report_coverage.rs` checks the list.
 - Ada tests: `ada/tests/alire.toml` pins AUnit to `^26.0.0` because AUnit 27.0.0 crashes in its text reporter after the tests pass. The manifest is the test manifest only, so no user install needs AUnit.
 - Tests: `cargo test` now passes on a computer that has only Rust. A test that starts `cc`, `c++`, `python3`, `cobc`, `gfortran`, `node` or `go` prints `SKIP: <program> is not installed` and returns when the program is missing. With `RICEMATH_REPO_TESTS=1` (the gate sets it) a missing program fails the test. Without those programs the workspace run passes 475 tests and prints 19 SKIP lines.
 

@@ -10,6 +10,19 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 
 mod cases {
     use crate::common::{self, Out, Report};
+    use ricemath_materials_optical::cauchy::{
+        cauchy_derivatives, conrady_derivatives, herzberger_derivatives,
+    };
+    use ricemath_materials_optical::forms::{
+        exotic_derivatives, gas_derivatives, retro_derivatives,
+    };
+    use ricemath_materials_optical::optical::{
+        extinction_coefficient, frequency_thz, wavelength_from_frequency_um,
+        wavelength_from_wavenumber_um, wavenumber_per_cm,
+    };
+    use ricemath_materials_optical::oscillator::tauc_lorentz;
+    use ricemath_materials_optical::polynomial::{formula4_derivatives, polynomial_derivatives};
+    use ricemath_materials_optical::tabulated::kk_eps1;
     use ricemath_materials_optical::{
         Complex, Error, Float, MATERIALS, abbe_number, absorption_coefficient,
         absorption_coefficient_batch, brendel_bormann, cauchy, conrady, dispersion_parameter,
@@ -254,6 +267,176 @@ mod cases {
         line(out, name, "exact", common::replay::<f64, _>(name, f));
     }
 
+    /// The outputs of a function of the `tests/data` files, in the order of the fixture columns.
+    type Values<T> = Result<Vec<T>, Error>;
+
+    fn pairs<T: Copy>(flat: &[T]) -> Vec<[T; 2]> {
+        flat.chunks_exact(2)
+            .filter_map(|c| <[T; 2]>::try_from(c).ok())
+            .collect()
+    }
+
+    fn d_cauchy<T: Float>(a: &[T]) -> Values<T> {
+        cauchy_derivatives(arg(a, 0)?, arg(a, 1)?, &pairs(tail(a, 2)?)).map(|y| y.to_vec())
+    }
+
+    fn d_conrady<T: Float>(a: &[T]) -> Values<T> {
+        conrady_derivatives(arg(a, 0)?, arg(a, 1)?, arg(a, 2)?, arg(a, 3)?).map(|y| y.to_vec())
+    }
+
+    fn d_herzberger<T: Float>(a: &[T]) -> Values<T> {
+        let c: [T; 6] = coefficients(a)?;
+        herzberger_derivatives(arg(a, 0)?, &c).map(|y| y.to_vec())
+    }
+
+    fn d_gas<T: Float>(a: &[T]) -> Values<T> {
+        gas_derivatives(arg(a, 0)?, arg(a, 1)?, &pairs(tail(a, 2)?)).map(|y| y.to_vec())
+    }
+
+    fn d_retro<T: Float>(a: &[T]) -> Values<T> {
+        let c: [T; 4] = coefficients(a)?;
+        retro_derivatives(arg(a, 0)?, &c).map(|y| y.to_vec())
+    }
+
+    fn d_exotic<T: Float>(a: &[T]) -> Values<T> {
+        let c: [T; 6] = coefficients(a)?;
+        exotic_derivatives(arg(a, 0)?, &c).map(|y| y.to_vec())
+    }
+
+    fn d_polynomial<T: Float>(a: &[T]) -> Values<T> {
+        polynomial_derivatives(arg(a, 0)?, arg(a, 1)?, &pairs(tail(a, 2)?)).map(|y| y.to_vec())
+    }
+
+    fn d_formula4<T: Float>(a: &[T]) -> Values<T> {
+        let c: [T; 17] = coefficients(a)?;
+        formula4_derivatives(arg(a, 0)?, &c).map(|y| y.to_vec())
+    }
+
+    fn u_extinction<T: Float>(a: &[T]) -> Values<T> {
+        extinction_coefficient(arg(a, 0)?, arg(a, 1)?).map(|y| vec![y])
+    }
+
+    fn u_wavenumber<T: Float>(a: &[T]) -> Values<T> {
+        wavenumber_per_cm(arg(a, 0)?).map(|y| vec![y])
+    }
+
+    fn u_wavelength_wn<T: Float>(a: &[T]) -> Values<T> {
+        wavelength_from_wavenumber_um(arg(a, 0)?).map(|y| vec![y])
+    }
+
+    fn u_frequency<T: Float>(a: &[T]) -> Values<T> {
+        frequency_thz(arg(a, 0)?).map(|y| vec![y])
+    }
+
+    fn u_wavelength_f<T: Float>(a: &[T]) -> Values<T> {
+        wavelength_from_frequency_um(arg(a, 0)?).map(|y| vec![y])
+    }
+
+    fn u_tauc<T: Float>(a: &[T]) -> Values<T> {
+        tauc_lorentz(
+            arg(a, 0)?,
+            arg(a, 1)?,
+            arg(a, 2)?,
+            arg(a, 3)?,
+            arg(a, 4)?,
+            arg(a, 5)?,
+        )
+        .map(|z| vec![z.re, z.im])
+    }
+
+    fn u_kk<T: Float>(a: &[T]) -> Values<T> {
+        kk_eps1(arg(a, 0)?, arg(a, 1)?, &pairs(tail(a, 2)?)).map(|y| vec![y])
+    }
+
+    fn list(field: &str) -> Result<Vec<f64>, Box<dyn core::error::Error>> {
+        if field == "-" {
+            return Ok(Vec::new());
+        }
+        field
+            .split(',')
+            .map(|v| v.parse::<f64>().map_err(Into::into))
+            .collect()
+    }
+
+    fn error_matches<T>(want: &str, got: &Values<T>) -> bool {
+        match want.strip_prefix("InvalidInput:") {
+            Some(name) => matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
+            None => matches!(got, Err(Error::NoValue { .. })),
+        }
+    }
+
+    /// Replays the rows of `name` in `tests/data/<file>`: the error rows must fail as written,
+    /// every value must lie within `k * (eps * scale + tiny)` of the oracle (the bound of the
+    /// test of the function). A failed row is an error: the tolerance is never widened.
+    fn replay_data<T: Float>(
+        file: &str,
+        name: &str,
+        f: fn(&[T]) -> Values<T>,
+    ) -> Result<Report, Box<dyn core::error::Error>> {
+        let path = format!("{}/tests/data/{file}", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(&path)?;
+        let mut report = Report::default();
+        for line in text.lines().filter(|l| !l.starts_with('#')) {
+            let c: Vec<&str> = line.split('\t').collect();
+            let [function, args, error, o, scale, k, x, _, _] =
+                <[&str; 9]>::try_from(c).map_err(|_| format!("{file}: bad row {line:?}"))?;
+            if function != name {
+                continue;
+            }
+            report.rows += 1;
+            let a: Vec<T> = list(args)?.into_iter().map(T::from_f64).collect();
+            let got = f(&a);
+            if error != "-" {
+                report.error_rows += 1;
+                if !error_matches(error, &got) {
+                    return Err(format!("{file} {name}({args}): expected {error}").into());
+                }
+                continue;
+            }
+            let y = got.map_err(|e| format!("{file} {name}({args}): {e:?}"))?;
+            let (o, scale, k) = (list(o)?, list(scale)?, k.parse::<f64>()?);
+            if y.len() != o.len() || o.len() != scale.len() {
+                return Err(format!("{file} {name}({args}): output count").into());
+            }
+            for ((yi, oi), si) in y.iter().zip(&o).zip(&scale) {
+                let unit = T::EPSILON.to_f64() * si + T::MIN_POSITIVE.to_f64();
+                let err = (yi.to_f64() - oi).abs();
+                report.worst = report.worst.max(err / unit);
+                if err > k * unit {
+                    return Err(format!("{file} {name}({args}): error {err:e} over bound").into());
+                }
+            }
+            report.x_rows += usize::from(x != "-");
+        }
+        if report.rows == 0 {
+            return Err(format!("{file}: no rows of {name}").into());
+        }
+        Ok(report)
+    }
+
+    /// Adds the lines of a function of a `tests/data` file pair: `f64`, then `f32`.
+    fn data_both(
+        out: &mut Vec<String>,
+        name: &str,
+        stem: &str,
+        f64_fn: fn(&[f64]) -> Values<f64>,
+        f32_fn: fn(&[f32]) -> Values<f32>,
+    ) -> Result<(), Box<dyn core::error::Error>> {
+        line(
+            out,
+            name,
+            "f64",
+            replay_data(&format!("{stem}.tsv"), name, f64_fn)?,
+        );
+        line(
+            out,
+            name,
+            "f32",
+            replay_data(&format!("{stem}_f32.tsv"), name, f32_fn)?,
+        );
+        Ok(())
+    }
+
     fn formula_text(_: &[f64], s: &str) -> Row<f64> {
         let text = common::unescape(s);
         parse_formula::<f64>(&text).map(|e| {
@@ -302,6 +485,90 @@ mod cases {
         Out::Text(text)
     }
 
+    type DataCase = (
+        &'static str,
+        &'static str,
+        fn(&[f64]) -> Values<f64>,
+        fn(&[f32]) -> Values<f32>,
+    );
+
+    /// The functions that read `tests/data`: name, file stem, `f64` adapter, `f32` adapter.
+    const DATA_CASES: [DataCase; 15] = [
+        (
+            "cauchy_derivatives",
+            "cauchy_derivatives",
+            d_cauchy,
+            d_cauchy,
+        ),
+        (
+            "conrady_derivatives",
+            "cauchy_derivatives",
+            d_conrady,
+            d_conrady,
+        ),
+        (
+            "herzberger_derivatives",
+            "cauchy_derivatives",
+            d_herzberger,
+            d_herzberger,
+        ),
+        ("gas_derivatives", "forms_derivatives", d_gas, d_gas),
+        ("retro_derivatives", "forms_derivatives", d_retro, d_retro),
+        (
+            "exotic_derivatives",
+            "forms_derivatives",
+            d_exotic,
+            d_exotic,
+        ),
+        (
+            "polynomial_derivatives",
+            "polynomial_derivatives",
+            d_polynomial,
+            d_polynomial,
+        ),
+        (
+            "formula4_derivatives",
+            "polynomial_derivatives",
+            d_formula4,
+            d_formula4,
+        ),
+        (
+            "extinction_coefficient",
+            "optical_units",
+            u_extinction,
+            u_extinction,
+        ),
+        (
+            "wavenumber_per_cm",
+            "optical_units",
+            u_wavenumber,
+            u_wavenumber,
+        ),
+        (
+            "wavelength_from_wavenumber_um",
+            "optical_units",
+            u_wavelength_wn,
+            u_wavelength_wn,
+        ),
+        ("frequency_thz", "optical_units", u_frequency, u_frequency),
+        (
+            "wavelength_from_frequency_um",
+            "optical_units",
+            u_wavelength_f,
+            u_wavelength_f,
+        ),
+        ("tauc_lorentz", "tauc_lorentz", u_tauc, u_tauc),
+        ("kk_eps1", "kk_table", u_kk, u_kk),
+    ];
+
+    /// Adds the lines of the functions that read `tests/data`.
+    fn data_lines(out: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
+        for (name, stem, f64_fn, f32_fn) in DATA_CASES {
+            data_both(out, name, stem, f64_fn, f32_fn)?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn run() -> Result<(), Box<dyn core::error::Error>> {
         let path = std::env::args()
             .nth(1)
@@ -340,6 +607,7 @@ mod cases {
         both(&mut out, "interpolate_nk", tab, tab);
         both(&mut out, "absorption_coefficient_batch", batch, batch);
         both(&mut out, "photon_energy_ev_batch", batch, batch);
+        data_lines(&mut out)?;
         let text = format!("[\n{}\n]\n", out.join(",\n"));
         std::fs::write(&path, text)?;
         Ok(())
