@@ -10,7 +10,10 @@ import { bits } from "./lib/fixtures.ts";
 const wasmPath = process.env.RICEMATH_MATERIALS_OPTICAL_WASM;
 assert.ok(wasmPath);
 setEngine(await load(await readFile(wasmPath)));
-const table = await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+const table = await readFile(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
 const skipped = new Set(["nk_from_permittivity_u"]);
 const functions = u as unknown as Record<string, (...args: number[]) => (number | string)[][]>;
 
@@ -32,20 +35,34 @@ const reference = table
 await test("Given the reference table, when the _U functions run, then value and std_dev agree", (): void => {
   let checked = 0;
   for (const w of reference) {
-    const [name = "", material = "0", args = "", sds = "", component = "0", value = "", , sigma = "", tolerance = ""] = w;
+    const [
+      name = "",
+      material = "0",
+      args = "",
+      sds = "",
+      component = "0",
+      value = "",
+      ,
+      sigma = "",
+      tolerance = "",
+    ] = w;
     const want = Number(sigma);
     if (Number.isNaN(want)) continue;
     const inputs = numbers(args);
     const deviations = numbers(sds);
     const fn = functions[name];
     assert.ok(fn, `${name} exists`);
-    const rows = name === "refractive_index_u"
-      ? fn(Number(material), ...inputs, ...deviations)
-      : fn(...inputs, ...deviations);
+    const rows =
+      name === "refractive_index_u"
+        ? fn(Number(material), ...inputs, ...deviations)
+        : fn(...inputs, ...deviations);
     const row = rows[Number(component)];
     assert.ok(row, `${name} row ${component}`);
     assert.ok(close(row[0] as number, Number(value), Number(tolerance)), `${name} value`);
-    assert.ok(close(row[1] as number, want, Number(tolerance)), `${name} std_dev ${String(row[1])} want ${sigma}`);
+    assert.ok(
+      close(row[1] as number, want, Number(tolerance)),
+      `${name} std_dev ${String(row[1])} want ${sigma}`,
+    );
     checked++;
   }
   assert.ok(checked > 20, "the table has rows");
@@ -55,7 +72,7 @@ await test("Given a zero standard deviation, when a _U function runs, then the v
   const plainValue = f.photon_energy_ev(0.55);
   const row = u.photon_energy_ev_u(0.55, 0)[0];
   assert.ok(row);
-  assert.equal(bits(row[0] as number), bits(plainValue as number));
+  assert.equal(bits(row[0] as number), bits(plainValue));
   assert.equal(row[1], 0);
   assert.equal(row[2], "");
 });

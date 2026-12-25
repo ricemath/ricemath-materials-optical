@@ -1,7 +1,8 @@
 """Write the _U (uncertain) Excel functions from the plain XLL list.
 
 Reads excel-xll/src/udf_list.h and writes excel/src/functions_u.ts and
-excel-xll/src/udf_u_list.h. Standard library only. Run from the repository root.
+excel-xll/src/udf_u_list.h. Standard library only. Run from the repository root; then run
+prettier --write on excel/src/functions_u.ts.
 """
 
 import re

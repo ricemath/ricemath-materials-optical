@@ -20,16 +20,17 @@ function row(output: MeasuredValue | null, note: string, reason: string): Cell[]
 function table(result: Outputs): Cell[][] {
   const note = result.warnings.join("; ");
   if ("value" in result) return [row(result, note, "")];
-  const named: [string, MeasuredValue | null][] = "re" in result
-    ? [
-        ["re", result.re],
-        ["im", result.im],
-      ]
-    : [
-        ["n", result.n],
-        ["dn", result.dn],
-        ["d2n", result.d2n],
-      ];
+  const named: [string, MeasuredValue | null][] =
+    "re" in result
+      ? [
+          ["re", result.re],
+          ["im", result.im],
+        ]
+      : [
+          ["n", result.n],
+          ["dn", result.dn],
+          ["d2n", result.d2n],
+        ];
   return named.map(([name, output]) => row(output, note, result.unavailable[name] ?? ""));
 }
 
@@ -46,9 +47,23 @@ function table(result: Outputs): Cell[][] {
  * @param c_sd Standard deviation of c, in the unit of c; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function conrady_u(lambda: number, a: number, b: number, c: number, lambda_sd: number, a_sd: number, b_sd: number, c_sd: number): (number | string)[][] {
+export function conrady_u(
+  lambda: number,
+  a: number,
+  b: number,
+  c: number,
+  lambda_sd: number,
+  a_sd: number,
+  b_sd: number,
+  c_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.conrady(measure(lambda, lambda_sd), measure(a, a_sd), measure(b, b_sd), measure(c, c_sd));
+    const result = engine().f64.conrady(
+      measure(lambda, lambda_sd),
+      measure(a, a_sd),
+      measure(b, b_sd),
+      measure(c, c_sd),
+    );
     return table(result);
   });
 }
@@ -66,9 +81,23 @@ export function conrady_u(lambda: number, a: number, b: number, c: number, lambd
  * @param c_sd Standard deviation of c, in the unit of c; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function conrady_derivatives_u(lambda: number, a: number, b: number, c: number, lambda_sd: number, a_sd: number, b_sd: number, c_sd: number): (number | string)[][] {
+export function conrady_derivatives_u(
+  lambda: number,
+  a: number,
+  b: number,
+  c: number,
+  lambda_sd: number,
+  a_sd: number,
+  b_sd: number,
+  c_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.conradyDerivatives(measure(lambda, lambda_sd), measure(a, a_sd), measure(b, b_sd), measure(c, c_sd));
+    const result = engine().f64.conradyDerivatives(
+      measure(lambda, lambda_sd),
+      measure(a, a_sd),
+      measure(b, b_sd),
+      measure(c, c_sd),
+    );
     return table(result);
   });
 }
@@ -84,9 +113,20 @@ export function conrady_derivatives_u(lambda: number, a: number, b: number, c: n
  * @param dn_dlambda_sd Standard deviation of dn_dlambda, in the unit of dn_dlambda; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function group_index_u(lambda: number, n: number, dn_dlambda: number, lambda_sd: number, n_sd: number, dn_dlambda_sd: number): (number | string)[][] {
+export function group_index_u(
+  lambda: number,
+  n: number,
+  dn_dlambda: number,
+  lambda_sd: number,
+  n_sd: number,
+  dn_dlambda_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.groupIndex(measure(lambda, lambda_sd), measure(n, n_sd), measure(dn_dlambda, dn_dlambda_sd));
+    const result = engine().f64.groupIndex(
+      measure(lambda, lambda_sd),
+      measure(n, n_sd),
+      measure(dn_dlambda, dn_dlambda_sd),
+    );
     return table(result);
   });
 }
@@ -100,9 +140,17 @@ export function group_index_u(lambda: number, n: number, dn_dlambda: number, lam
  * @param d2n_dlambda2_sd Standard deviation of d2n_dlambda2, in the unit of d2n_dlambda2; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function group_velocity_dispersion_u(lambda: number, d2n_dlambda2: number, lambda_sd: number, d2n_dlambda2_sd: number): (number | string)[][] {
+export function group_velocity_dispersion_u(
+  lambda: number,
+  d2n_dlambda2: number,
+  lambda_sd: number,
+  d2n_dlambda2_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.groupVelocityDispersion(measure(lambda, lambda_sd), measure(d2n_dlambda2, d2n_dlambda2_sd));
+    const result = engine().f64.groupVelocityDispersion(
+      measure(lambda, lambda_sd),
+      measure(d2n_dlambda2, d2n_dlambda2_sd),
+    );
     return table(result);
   });
 }
@@ -116,9 +164,17 @@ export function group_velocity_dispersion_u(lambda: number, d2n_dlambda2: number
  * @param d2n_dlambda2_sd Standard deviation of d2n_dlambda2, in the unit of d2n_dlambda2; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function dispersion_parameter_u(lambda: number, d2n_dlambda2: number, lambda_sd: number, d2n_dlambda2_sd: number): (number | string)[][] {
+export function dispersion_parameter_u(
+  lambda: number,
+  d2n_dlambda2: number,
+  lambda_sd: number,
+  d2n_dlambda2_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.dispersionParameter(measure(lambda, lambda_sd), measure(d2n_dlambda2, d2n_dlambda2_sd));
+    const result = engine().f64.dispersionParameter(
+      measure(lambda, lambda_sd),
+      measure(d2n_dlambda2, d2n_dlambda2_sd),
+    );
     return table(result);
   });
 }
@@ -134,9 +190,20 @@ export function dispersion_parameter_u(lambda: number, d2n_dlambda2: number, lam
  * @param n_c_sd Standard deviation of n_c, in the unit of n_c; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function abbe_number_u(n_d: number, n_f: number, n_c: number, n_d_sd: number, n_f_sd: number, n_c_sd: number): (number | string)[][] {
+export function abbe_number_u(
+  n_d: number,
+  n_f: number,
+  n_c: number,
+  n_d_sd: number,
+  n_f_sd: number,
+  n_c_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.abbeNumber(measure(n_d, n_d_sd), measure(n_f, n_f_sd), measure(n_c, n_c_sd));
+    const result = engine().f64.abbeNumber(
+      measure(n_d, n_d_sd),
+      measure(n_f, n_f_sd),
+      measure(n_c, n_c_sd),
+    );
     return table(result);
   });
 }
@@ -150,7 +217,12 @@ export function abbe_number_u(n_d: number, n_f: number, n_c: number, n_d_sd: num
  * @param k_sd Standard deviation of k, in the unit of k; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function permittivity_from_nk_u(n: number, k: number, n_sd: number, k_sd: number): (number | string)[][] {
+export function permittivity_from_nk_u(
+  n: number,
+  k: number,
+  n_sd: number,
+  k_sd: number,
+): (number | string)[][] {
   return call(() => {
     const result = engine().f64.permittivityFromNk(measure(n, n_sd), measure(k, k_sd));
     return table(result);
@@ -166,7 +238,12 @@ export function permittivity_from_nk_u(n: number, k: number, n_sd: number, k_sd:
  * @param lambda_sd Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function absorption_coefficient_u(k: number, lambda: number, k_sd: number, lambda_sd: number): (number | string)[][] {
+export function absorption_coefficient_u(
+  k: number,
+  lambda: number,
+  k_sd: number,
+  lambda_sd: number,
+): (number | string)[][] {
   return call(() => {
     const result = engine().f64.absorptionCoefficient(measure(k, k_sd), measure(lambda, lambda_sd));
     return table(result);
@@ -210,9 +287,17 @@ export function wavelength_um_u(energy_ev: number, energy_ev_sd: number): (numbe
  * @param lambda_sd Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function extinction_coefficient_u(alpha: number, lambda: number, alpha_sd: number, lambda_sd: number): (number | string)[][] {
+export function extinction_coefficient_u(
+  alpha: number,
+  lambda: number,
+  alpha_sd: number,
+  lambda_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.extinctionCoefficient(measure(alpha, alpha_sd), measure(lambda, lambda_sd));
+    const result = engine().f64.extinctionCoefficient(
+      measure(alpha, alpha_sd),
+      measure(lambda, lambda_sd),
+    );
     return table(result);
   });
 }
@@ -224,7 +309,10 @@ export function extinction_coefficient_u(alpha: number, lambda: number, alpha_sd
  * @param lambda_um_sd Standard deviation of lambda_um, in the unit of lambda_um; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function wavenumber_per_cm_u(lambda_um: number, lambda_um_sd: number): (number | string)[][] {
+export function wavenumber_per_cm_u(
+  lambda_um: number,
+  lambda_um_sd: number,
+): (number | string)[][] {
   return call(() => {
     const result = engine().f64.wavenumberPerCm(measure(lambda_um, lambda_um_sd));
     return table(result);
@@ -238,9 +326,14 @@ export function wavenumber_per_cm_u(lambda_um: number, lambda_um_sd: number): (n
  * @param wavenumber_per_cm_sd Standard deviation of wavenumber_per_cm, in the unit of wavenumber_per_cm; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function wavelength_from_wavenumber_um_u(wavenumber_per_cm: number, wavenumber_per_cm_sd: number): (number | string)[][] {
+export function wavelength_from_wavenumber_um_u(
+  wavenumber_per_cm: number,
+  wavenumber_per_cm_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.wavelengthFromWavenumberUm(measure(wavenumber_per_cm, wavenumber_per_cm_sd));
+    const result = engine().f64.wavelengthFromWavenumberUm(
+      measure(wavenumber_per_cm, wavenumber_per_cm_sd),
+    );
     return table(result);
   });
 }
@@ -266,7 +359,10 @@ export function frequency_thz_u(lambda_um: number, lambda_um_sd: number): (numbe
  * @param frequency_thz_sd Standard deviation of frequency_thz, in the unit of frequency_thz; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function wavelength_from_frequency_um_u(frequency_thz: number, frequency_thz_sd: number): (number | string)[][] {
+export function wavelength_from_frequency_um_u(
+  frequency_thz: number,
+  frequency_thz_sd: number,
+): (number | string)[][] {
   return call(() => {
     const result = engine().f64.wavelengthFromFrequencyUm(measure(frequency_thz, frequency_thz_sd));
     return table(result);
@@ -286,9 +382,23 @@ export function wavelength_from_frequency_um_u(frequency_thz: number, frequency_
  * @param gamma_sd Standard deviation of gamma, in the unit of gamma; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function drude_u(omega: number, eps_inf: number, omega_p: number, gamma: number, omega_sd: number, eps_inf_sd: number, omega_p_sd: number, gamma_sd: number): (number | string)[][] {
+export function drude_u(
+  omega: number,
+  eps_inf: number,
+  omega_p: number,
+  gamma: number,
+  omega_sd: number,
+  eps_inf_sd: number,
+  omega_p_sd: number,
+  gamma_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.drude(measure(omega, omega_sd), measure(eps_inf, eps_inf_sd), measure(omega_p, omega_p_sd), measure(gamma, gamma_sd));
+    const result = engine().f64.drude(
+      measure(omega, omega_sd),
+      measure(eps_inf, eps_inf_sd),
+      measure(omega_p, omega_p_sd),
+      measure(gamma, gamma_sd),
+    );
     return table(result);
   });
 }
@@ -310,9 +420,29 @@ export function drude_u(omega: number, eps_inf: number, omega_p: number, gamma: 
  * @param eg_sd Standard deviation of eg, in the unit of eg; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function tauc_lorentz_u(energy: number, eps_inf: number, a: number, e0: number, c: number, eg: number, energy_sd: number, eps_inf_sd: number, a_sd: number, e0_sd: number, c_sd: number, eg_sd: number): (number | string)[][] {
+export function tauc_lorentz_u(
+  energy: number,
+  eps_inf: number,
+  a: number,
+  e0: number,
+  c: number,
+  eg: number,
+  energy_sd: number,
+  eps_inf_sd: number,
+  a_sd: number,
+  e0_sd: number,
+  c_sd: number,
+  eg_sd: number,
+): (number | string)[][] {
   return call(() => {
-    const result = engine().f64.taucLorentz(measure(energy, energy_sd), measure(eps_inf, eps_inf_sd), measure(a, a_sd), measure(e0, e0_sd), measure(c, c_sd), measure(eg, eg_sd));
+    const result = engine().f64.taucLorentz(
+      measure(energy, energy_sd),
+      measure(eps_inf, eps_inf_sd),
+      measure(a, a_sd),
+      measure(e0, e0_sd),
+      measure(c, c_sd),
+      measure(eg, eg_sd),
+    );
     return table(result);
   });
 }
@@ -325,7 +455,11 @@ export function tauc_lorentz_u(energy: number, eps_inf: number, a: number, e0: n
  * @param lambda_um_sd Standard deviation of lambda_um, in the unit of lambda_um; finite and not negative. An empty cell counts as 0.
  * @returns One row for each output: [value, std_dev, note]. std_dev has the unit of the value. The note is empty, or text that starts with near_limit. An unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function refractive_index_u(material: number, lambda_um: number, lambda_um_sd: number): (number | string)[][] {
+export function refractive_index_u(
+  material: number,
+  lambda_um: number,
+  lambda_um_sd: number,
+): (number | string)[][] {
   return call(() => {
     const result = engine().f64.refractiveIndex(material, measure(lambda_um, lambda_um_sd));
     return table(result);
