@@ -262,6 +262,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text: no plan row, no task name, no Row or task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "user pages: every function has plain words, pages carry the Languages line and footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

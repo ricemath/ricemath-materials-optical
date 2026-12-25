@@ -1,7 +1,8 @@
 //! The Sellmeier models: refractiveindex.info formulas 1 and 2, and the first two derivatives
 //! of formula 1.
 //!
-//! Status: implemented (seed). The model for the float rows: the input rules, the stable
+//! The specification is in `spec/sellmeier.yaml` and the tests are in `tests/sellmeier.rs`.
+//! This module is the model for the float rows: the input rules, the stable
 //! forms, the docs and the tests.
 //!
 //! - Formula 1: `n^2 = 1 + a + sum b_i lambda^2 / (lambda^2 - c_i^2)`, the terms `[b_i, c_i]`
@@ -14,7 +15,7 @@
 //! constant `a` is the coefficient `C1` and the terms are `[C2, C3]`, `[C4, C5]`, ...
 //!
 //! Every function checks its arguments in the order of the signature with the rules of
-//! design point G4 (`PLAN.md`): `lambda` P (finite, greater than 0), `a` F (finite), each
+//! design point G4: `lambda` P (finite, greater than 0), `a` F (finite), each
 //! term `[b, c]`: `b` F; `c` N (formula 1) or F (formula 2). The error of a term names the
 //! slice `terms`. Then it sums the terms in their order, starting from `1 + a`:
 //!

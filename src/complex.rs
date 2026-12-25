@@ -1,6 +1,6 @@
 //! A small complex number type for the permittivity and the complex refractive index.
 //!
-//! Design point G2 (`PLAN.md`). The operations are the plain formulas, except the division,
+//! Design point G2. The operations are the plain formulas, except the division,
 //! which uses Smith's algorithm (no overflow of `|q|^2`), and the modulus, which uses
 //! `hypot`. `tools/oracle/formulas.py` follows the same operations in the same order.
 

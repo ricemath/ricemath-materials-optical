@@ -1,7 +1,7 @@
 //! The Cauchy, Conrady and Herzberger models: refractiveindex.info formulas 5 and 7, and the
 //! Conrady formula.
 //!
-//! Status: implemented. Tests: `tests/cauchy.rs`; spec: `spec/cauchy.yaml`.
+//! The specification is in `spec/cauchy.yaml` and the tests are in `tests/cauchy.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -12,7 +12,7 @@
 //! pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and

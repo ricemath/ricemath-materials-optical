@@ -1,6 +1,6 @@
 //! The error type of every function, and the shared input and result checks.
 //!
-//! Design point G3 (`PLAN.md`). The checks are crate-internal: a function checks its
+//! Design point G3. The checks are crate-internal: a function checks its
 //! arguments first, in the order of its signature, and computes nothing before they pass.
 
 use core::fmt;
@@ -50,7 +50,7 @@ pub(crate) const fn no_value(reason: &'static str) -> Error {
     Error::NoValue { reason }
 }
 
-/// The input rule of a float argument (design point G4 of `PLAN.md`).
+/// The input rule of a float argument (design point G4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Rule {
     /// `P`: finite and greater than 0 (a wavelength, a frequency of the light).

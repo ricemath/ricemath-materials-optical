@@ -1,6 +1,6 @@
 //! The group index, the group velocity dispersion, the dispersion parameter and the Abbe number.
 //!
-//! Status: implemented. The test file is `tests/derived.rs`.
+//! The specification is in `spec/derived.yaml` and the tests are in `tests/derived.rs`.
 //!
 //! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!
@@ -11,7 +11,7 @@
 //! pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
