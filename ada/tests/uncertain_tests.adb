@@ -236,7 +236,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 28, "reference rows seen:" & Natural'Image (Seen));
+      Assert (Seen = 36, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    --  Given independent, correlated and exact inputs, when propagated, then
