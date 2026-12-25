@@ -4,7 +4,7 @@
 
 This library calculates how light moves through glass, crystal, gas and metal. It answers one question: how much does a material bend, slow down and absorb light of a given colour? An optical engineer needs this answer to design a lens, a coating or a fibre. A materials scientist needs it to compare materials.
 
-This page is for the R package `ricemathmaterialsoptical`. It gives you 31 functions of the library. Each function takes numbers and gives back numbers.
+This page is for the R package `ricemathmaterialsoptical`. It gives you 46 functions of the library. Each function takes numbers and gives back numbers.
 
 ## Install
 
@@ -287,6 +287,163 @@ sellmeier_derivatives(lambda, a, terms)
 
 **It fails when:** A wavelength is not finite or not above 0; a coefficient is not finite; a `c` is negative; the wavelength equals the root of a `c`; the sum has no real square root; or a derivative is not finite.
 
+### cauchy_derivatives
+
+```r
+cauchy_derivatives(lambda, a, terms)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a matrix or list with one row `[coefficient, power]` per term. All numbers are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### conrady_derivatives
+
+```r
+conrady_derivatives(lambda, a, b, c)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`, `b`, `c`: the coefficients. Any finite numbers.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### herzberger_derivatives
+
+```r
+herzberger_derivatives(lambda, coefficients)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `coefficients`: a numeric vector of 6 coefficients. All are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### gas_derivatives
+
+```r
+gas_derivatives(lambda, a, terms)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a matrix or list with one row `[coefficient, power]` per term. All numbers are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### retro_derivatives
+
+```r
+retro_derivatives(lambda, coefficients)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `coefficients`: a numeric vector of 4 coefficients. All are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### exotic_derivatives
+
+```r
+exotic_derivatives(lambda, coefficients)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `coefficients`: a numeric vector of 6 coefficients. All are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### polynomial_derivatives
+
+```r
+polynomial_derivatives(lambda, a, terms)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a matrix or list with one row `[coefficient, power]` per term. All numbers are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### formula4_derivatives
+
+```r
+formula4_derivatives(lambda, coefficients)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `coefficients`: a numeric vector of 17 coefficients. All are finite.
+
+**Result:** A named vector of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+
+Example:
+
+```r
+terms <- rbind(c(0.01, 2.0))
+d <- cauchy_derivatives(2.0, 1.5, terms)
+cat(sprintf("Cauchy n=%.15g dn=%.15g d2n=%.15g\n", d[["n"]], d[["dn"]], d[["d2n"]]))
+d <- conrady_derivatives(2.0, 1.5, 0.25, 0.0)
+cat(sprintf("Conrady n=%.15g dn=%.15g d2n=%.15g\n", d[["n"]], d[["dn"]], d[["d2n"]]))
+```
+
+It prints:
+
+```text
+Cauchy n=1.54 dn=0.04 d2n=0.02
+Conrady n=1.625 dn=-0.0625 d2n=0.0625
+```
+
 ### group_index
 
 ```r
@@ -439,6 +596,108 @@ wavelength_um(energy_ev)
 
 **It fails when:** The energy breaks its rule; or the result is not finite.
 
+### extinction_coefficient
+
+```r
+extinction_coefficient(alpha, lambda)
+```
+
+**In plain words:** Gives the extinction coefficient k from the absorption coefficient alpha (per um) and the wavelength (um).
+
+**Inputs:**
+
+- `alpha`: the absorption coefficient, in 1/um. Finite.
+- `lambda`: the wavelength, in um. Finite and greater than 0.
+
+**Result:** The extinction coefficient `k`, no unit.
+
+**It fails when:** A number is not finite; or the result overflows.
+
+### wavenumber_per_cm
+
+```r
+wavenumber_per_cm(lambda_um)
+```
+
+**In plain words:** Gives the wavenumber in 1/cm from a wavelength.
+
+**Inputs:**
+
+- `lambda_um`: the vacuum wavelength, in um. Finite and greater than 0.
+
+**Result:** The wavenumber, in 1/cm.
+
+**It fails when:** The wavelength is not finite or is too small.
+
+### wavelength_from_wavenumber_um
+
+```r
+wavelength_from_wavenumber_um(wavenumber_per_cm)
+```
+
+**In plain words:** Gives the wavelength in um from a wavenumber.
+
+**Inputs:**
+
+- `wavenumber_per_cm`: the wavenumber, in 1/cm. Finite and greater than 0.
+
+**Result:** The vacuum wavelength, in um.
+
+**It fails when:** The wavenumber is not finite or is too small.
+
+### frequency_thz
+
+```r
+frequency_thz(lambda_um)
+```
+
+**In plain words:** Gives the frequency in THz from a wavelength.
+
+**Inputs:**
+
+- `lambda_um`: the vacuum wavelength, in um. Finite and greater than 0.
+
+**Result:** The frequency, in THz.
+
+**It fails when:** The wavelength is not finite or is too small.
+
+### wavelength_from_frequency_um
+
+```r
+wavelength_from_frequency_um(frequency_thz)
+```
+
+**In plain words:** Gives the wavelength in um from a frequency.
+
+**Inputs:**
+
+- `frequency_thz`: the frequency, in THz. Finite and greater than 0.
+
+**Result:** The vacuum wavelength, in um.
+
+**It fails when:** The frequency is not finite or is too small.
+
+
+Example:
+
+```r
+cat(sprintf("wavenumber=%.15g\n", wavenumber_per_cm(0.1)))
+cat(sprintf("wavelength=%.15g\n", wavelength_from_wavenumber_um(100000)))
+cat(sprintf("frequency=%.15g\n", frequency_thz(0.1)))
+cat(sprintf("wavelength=%.15g\n", wavelength_from_frequency_um(2997.92458)))
+cat(sprintf("k=%.15g\n", extinction_coefficient(0.25, 0.1)))
+```
+
+It prints:
+
+```text
+wavenumber=100000
+wavelength=0.1
+frequency=2997.92458
+wavelength=0.1
+k=0.00198943678864869
+```
+
 ### drude
 
 ```r
@@ -516,6 +775,37 @@ brendel_bormann(omega, omega_p, f0, gamma0, oscillators)
 
 **It fails when:** An input breaks its rule; or a part of the result is not finite.
 
+### tauc_lorentz
+
+```r
+tauc_lorentz(energy, eps_inf, a, e0, c, eg)
+```
+
+**In plain words:** Gives the permittivity of a Tauc-Lorentz material at a photon energy.
+
+**Inputs:**
+
+- `energy`, `e0`, `c`, `eg`: energies, in eV. Finite.
+- `eps_inf`, `a`: no unit. Finite.
+
+**Result:** The permittivity, a complex number (real and imaginary parts).
+
+**It fails when:** An input is not finite; or the answer is not a number.
+
+
+Example:
+
+```r
+eps <- tauc_lorentz(2.0, 1.0, 50.0, 3.0, 1.0, 1.5)
+cat(sprintf("Tauc-Lorentz eps=%.6g + i %.6g\n", Re(eps), Im(eps)))
+```
+
+It prints:
+
+```text
+Tauc-Lorentz eps=7.31503 + i 0.646552
+```
+
 ### interpolate_nk
 
 ```r
@@ -532,6 +822,38 @@ interpolate_nk(lambda, table)
 **Result:** A complex number: `n` (the real part) and `k` (the imaginary part).
 
 **It fails when:** The wavelength is outside the table; a row breaks its rule; the table has fewer than 2 rows; or the wavelengths do not rise.
+
+### kk_eps1
+
+```r
+kk_eps1(energy, eps_inf, table)
+```
+
+**In plain words:** Gives the real part of the permittivity from a table of the imaginary part, by the Kramers-Kronig integral.
+
+**Inputs:**
+
+- `energy`: the photon energy, in eV. Finite and greater than 0.
+- `eps_inf`: no unit. Finite.
+- `table`: a matrix with one row `[energy, imaginary part]` per point. Energies are in eV.
+
+**Result:** The real part of the permittivity, no unit.
+
+**It fails when:** An input is not finite; the table has fewer than 2 pairs; or the energy is not positive.
+
+
+Example:
+
+```r
+table <- rbind(c(1.0, 0.5), c(2.0, 1.0), c(3.0, 0.5))
+cat(sprintf("eps1=%.15g\n", kk_eps1(1.5, 1.0, table)))
+```
+
+It prints:
+
+```text
+eps1=1.57678574562211
+```
 
 ### parse_tabulated
 
