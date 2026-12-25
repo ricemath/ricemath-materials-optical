@@ -102,7 +102,7 @@ A value that is outside its range is an error, as in the plain call.
 The wavelength is fine here. The `k` of 0.003 is close to 0, and its `std_dev` is 0.002.
 
 ```text
-0.037699111843077517 +/- 0.0 (warning: near_limit: k)
+0.03769911184307752 +/- 0.02513556850308134 (warning: near_limit: k)
 ```
 
 In JavaScript the warning is a name in `warnings` and a call of `console.warn`. In Python it is a

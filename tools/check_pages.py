@@ -82,7 +82,9 @@ def check_functions(
 
 def is_special(label: str) -> bool:
     """Tell if the page is functions.md or under-construction.md."""
-    return label.endswith(("functions.md", "under-construction.md"))
+    return label.endswith(
+        ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md"),
+    )
 
 
 def check_frame(label: str, text: str) -> list[str]:
@@ -139,7 +141,8 @@ def run(root: str | Path) -> list[str]:
     names = crate_functions(root)
     errors = check_functions(text, names)
     funcs = parse_functions(text)
-    pages = PAGES + [p.relative_to(root).as_posix() for d in ("docs", "docs/pages")
+    pages = PAGES + [p.relative_to(root).as_posix()
+                     for d in ("docs", "docs/pages", "docs/guide")
                      for p in sorted(Path(root, d).glob("*.md"))]
     for rel in pages:
         full = Path(root, rel)
