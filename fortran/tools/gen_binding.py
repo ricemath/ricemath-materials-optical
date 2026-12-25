@@ -599,7 +599,7 @@ real(c_double) :: plain
 integer(c_int32_t) :: code
 
 code = rm_materialsoptical_abbe_number(1.5168_c_double, 1.5224_c_double, """
-    + """1.5143_c_double, plain, detail)
+     """1.5143_c_double, plain, detail)
 code = rm_materialsoptical_abbe_number(rm_measured(1.5168_c_double, 0.0001_c_double), &
   rm_measured(1.5224_c_double, 0.0001_c_double), rm_measured(1.5143_c_double, 0.0001_c_double), &
   measured, detail)
