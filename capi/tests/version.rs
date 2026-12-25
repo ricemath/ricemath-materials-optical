@@ -6,6 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+mod tool_present;
+use tool_present::tool_present;
+
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 
 fn read(path: &str) -> Checked<String> {
@@ -79,14 +82,13 @@ fn gate_check(case: &str, crate_version: &str, python_version: &str) -> Checked<
         let text = format!("[{table}]\nversion = \"{version}\"\n");
         fs::write(tree.join(path), text)?;
     }
-    let Ok(output) = Command::new("python3")
+    if !tool_present("python3", "--version") {
+        return Ok(None);
+    }
+    let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(tree)
-        .output()
-    else {
-        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
-        return Ok(None);
-    };
+        .output()?;
     Ok(Some(output))
 }
 

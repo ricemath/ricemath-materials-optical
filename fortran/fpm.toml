@@ -34,3 +34,8 @@ main = "rejects.f90"
 name = "quickstart"
 source-dir = "example"
 main = "quickstart.f90"
+
+[[example]]
+name = "more"
+source-dir = "example"
+main = "more.f90"
