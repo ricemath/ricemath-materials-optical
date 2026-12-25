@@ -1552,6 +1552,21 @@ Agreement with the reference checks the code against the formulas. It does not s
 | `interpolate_nk` | 0 | 0.1090 |
 | `evaluate` | 0.6638 | 0.4959 |
 | `refractive_index` | 0.8219 | 0.8931 |
+| `cauchy_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `conrady_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `herzberger_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `gas_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `retro_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `exotic_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `polynomial_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `formula4_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `extinction_coefficient` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavenumber_per_cm` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavelength_from_wavenumber_um` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `frequency_thz` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavelength_from_frequency_um` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `tauc_lorentz` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `kk_eps1` | see `docs/validation-report.json` | see `docs/validation-report.json` |
 | `parse_formula`, `parse_tabulated`, `material`, `find` | exact match | exact match |
 
 ## Sources

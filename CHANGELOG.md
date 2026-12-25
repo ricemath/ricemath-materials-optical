@@ -1,5 +1,7 @@
 # Release notes
 
+- Validation report: add an entry for each function with reference rows (`cauchy_derivatives`, `conrady_derivatives`, `herzberger_derivatives`, `gas_derivatives`, `retro_derivatives`, `exotic_derivatives`, `polynomial_derivatives`, `formula4_derivatives`, `extinction_coefficient`, `wavenumber_per_cm`, `wavelength_from_wavenumber_um`, `frequency_thz`, `wavelength_from_frequency_um`, `tauc_lorentz`, `kk_eps1`). Each page of a function shows its counts; `tests/validation_report_coverage.rs` checks the list.
+
 - Docs: add the guide `docs/guide/numbers-with-an-uncertainty.md` (plain call first, then the uncertain call, warnings, unavailable outputs, correlated inputs), a README section, a table of the uncertain forms in `docs/pages/functions.md` and links from each language page. `tools/check_pages.py` checks the guide.
 
 - Ada: add the `Derived.Conrady` overload that takes `Measured` inputs and returns value, standard deviation, gradient and note. The coverage test in `ada/tests/gate.mjs` lists the functions still to write.
