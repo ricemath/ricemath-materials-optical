@@ -1,7 +1,6 @@
 //! The guide page "Numbers with an uncertainty": each Rust example on the page runs here and its
 //! printed output is compared with the output block on the page.
-use ricemath_materials_optical::optical::{absorption_coefficient, absorption_coefficient_u};
-use ricemath_materials_optical::uncertain::Measured;
+use ricemath_materials_optical::{optical, uncertain::Measured};
 use std::fs;
 
 const GUIDE: &str = "docs/guide/numbers-with-an-uncertainty.md";
@@ -16,7 +15,6 @@ fn block<'a>(text: &'a str, after: &str, fence: &str) -> &'a str {
 
 /// The program of the page, line for line.
 fn page_example() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_materials_optical::{optical, uncertain::Measured};
     let plain = optical::absorption_coefficient(0.1_f64, 1.0)?;
     let k = Measured::new(0.1_f64, 0.002)?;
     let lambda = Measured::new(1.0_f64, 0.01)?;
@@ -41,11 +39,11 @@ fn rust_example_prints_the_output_on_the_page() {
     }
     page_example().unwrap();
     let mut out = String::new();
-    let plain = absorption_coefficient(0.1_f64, 1.0).unwrap();
+    let plain = optical::absorption_coefficient(0.1_f64, 1.0).unwrap();
     out += &format!("{plain}\n");
     let k = Measured::new(0.1_f64, 0.002).unwrap();
     let lambda = Measured::new(1.0_f64, 0.01).unwrap();
-    let measured = absorption_coefficient_u(k, lambda).unwrap();
+    let measured = optical::absorption_coefficient_u(k, lambda).unwrap();
     out += &format!("{} {}\n", measured.value, measured.std_dev);
     assert_eq!(plain.to_bits(), measured.value.to_bits());
     let expected = block(&page, "### Rust", "```text\n");
@@ -58,7 +56,7 @@ fn warning_example_prints_the_output_on_the_page() {
     let page = fs::read_to_string(GUIDE).unwrap();
     let k = Measured::new(0.003_f64, 0.002).unwrap();
     let lambda = Measured::new(1.0_f64, 0.01).unwrap();
-    let r = absorption_coefficient_u(k, lambda).unwrap();
+    let r = optical::absorption_coefficient_u(k, lambda).unwrap();
     let out = format!("{r}\n");
     assert_eq!(out, block(&page, "### A warning", "```text\n"));
 }
