@@ -5,10 +5,10 @@ package body Ricemath_Materials_Optical.Derived
   with SPARK_Mode => Off --  Derived values use floating arithmetic and FMA.
 is
    package Check is new Checks;
-   K_Gvd : constant Long_Float := 1_770.837_563_524_078;
+   K_Gvd         : constant Long_Float := 1_770.837_563_524_078;
    Conrady_Power : constant Long_Float := 3.5;
    package Cy is new Ricemath_Materials_Optical.Cauchy;
-   K_D   : constant Long_Float := 3_335.640_951_981_520_6;
+   K_D           : constant Long_Float := 3_335.640_951_981_520_6;
    function Group_Index (Lambda, N, Dn_Dlambda : Real) return Real_Result is
    begin
       if not Check.Positive (Lambda) then
@@ -293,7 +293,9 @@ is
            "lambda a b c",
            Corr,
            [-B.Value / (L * L)
-            - Real (Conrady_Power) * C.Value / Check.Math.Powf (L, Real (Conrady_Power) + 1.0),
+            - Real (Conrady_Power)
+              * C.Value
+              / Check.Math.Powf (L, Real (Conrady_Power) + 1.0),
             1.0,
             1.0 / L,
             1.0 / Check.Math.Powf (L, Real (Conrady_Power))],

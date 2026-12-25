@@ -133,7 +133,9 @@ package body Uncertain_Tests is
       C : Lib.Correlation_4 := Lib.Identity_4;
    begin
       Found :=
-        Base = "group_index" or else Base = "abbe_number" or else Base = "conrady";
+        Base = "group_index"
+        or else Base = "abbe_number"
+        or else Base = "conrady";
       Got := (0.0, 0.0, [others => 0.0], (others => <>));
       Plain := 0.0;
       if not Found then
