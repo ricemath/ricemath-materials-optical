@@ -1,5 +1,6 @@
 # Release notes
 
+- Python: `wheels.yml` builds a source package (installed and replayed without a built C library) and wheels for free-threaded Python 3.14t; both are `extra-` artifacts and not on PyPI.
 - COBOL: add `cobol/README.md` (user page), `cobol/test/calls.cob` (the 18 functions that were missing: units, derivatives, Tauc-Lorentz, Kramers-Kronig, text readers and `find`, against the reference data) and `cobol/example/quickstart.cob`; the gate runs all COBOL tests. `replay.cob` looks up C names with `dlsym` and rounds decimals to the nearest double.
 - Ada: add `Sellmeier`, `Sellmeier2`, `Sellmeier_Derivatives`, `Drude_Lorentz` and `Tauc_Lorentz` (generic packages `Sellmeier` and `Oscillator`), replayed against the reference data.
 
