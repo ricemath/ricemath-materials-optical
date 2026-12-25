@@ -8,7 +8,6 @@
 use core::error::Error;
 
 mod tool_present;
-use tool_present::tool_present;
 use core::ptr::null_mut;
 use ricemath_materials_optical::materials::MATERIALS;
 use ricemath_materials_optical::{self as optical, Complex, Float};
@@ -16,6 +15,7 @@ use ricemath_materials_optical_capi::measured::*;
 use ricemath_materials_optical_capi::{
     RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial, rm_materialsoptical_photon_energy_ev,
 };
+use tool_present::tool_present;
 
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 /// Status, error detail and the flattened `(value, std_dev, note)` of every output field.

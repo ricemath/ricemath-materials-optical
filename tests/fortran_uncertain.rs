@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 mod tool_present;
-use tool_present::tool_present;
 use std::sync::OnceLock;
+use tool_present::tool_present;
 
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
