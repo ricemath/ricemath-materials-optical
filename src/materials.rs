@@ -287,7 +287,7 @@ pub const MATERIALS: [Material; 13] = [
 /// # References
 ///
 /// - Method: `docs/methods/materials.md#material`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 pub fn material(index: usize) -> Option<&'static Material> {
     MATERIALS.get(index)
 }
@@ -323,7 +323,7 @@ pub fn material(index: usize) -> Option<&'static Material> {
 /// # References
 ///
 /// - Method: `docs/methods/materials.md#find`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 pub fn find(name: &str) -> Option<&'static Material> {
     MATERIALS.iter().find(|record| record.name == name)
 }
@@ -374,7 +374,7 @@ pub fn find(name: &str) -> Option<&'static Material> {
 /// # References
 ///
 /// - Method: `docs/methods/materials.md#refractive_index`.
-/// - Sources: Polyanskiy, M. N. (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `polyanskiy2024` (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Finite)?;
     let [lo, hi] = material.range_um;

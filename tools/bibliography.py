@@ -2,8 +2,8 @@
 
 python3 -I tools/bibliography.py --write   writes works.bib, docs/pages/bibliography.md, the
                                            "# References" part of each function's rustdoc, the
-                                           "Sources" line of each function in docs/pages/functions.md
-                                           and one README line.
+                                           "Sources" line of each function in
+                                           docs/pages/functions.md and one README line.
 python3 -I tools/bibliography.py --check   fails (exit 1) with the name and what to write.
 python3 -I tools/bibliography.py --root DIR  uses DIR as the repository (the tests use a sample).
 """
@@ -32,13 +32,14 @@ class Register:
     """The register files and the public functions of one repository."""
 
     def __init__(self, root: Path) -> None:
+        """Read the register files and scan src/ under root."""
         self.root = root
         self.errors: list[str] = []
         bib = root / "docs" / "bibliography"
         self.works = self.load(bib / "works.toml")
         self.funcs = self.load(bib / "functions.toml")
-        self.gaps = self.pairs(root / "docs" / "missing-citations.txt", True)
-        self.first = set(self.pairs(bib / "first-gaps.txt", False))
+        self.gaps = self.pairs(root / "docs" / "missing-citations.txt", with_reason=True)
+        self.first = set(self.pairs(bib / "first-gaps.txt", with_reason=False))
         self.public = self.scan()
 
     def load(self, path: Path) -> dict:
@@ -49,7 +50,7 @@ class Register:
             self.errors.append(f"{path}: cannot read: {err}")
             return {}
 
-    def pairs(self, path: Path, with_reason: bool) -> dict[str, str]:
+    def pairs(self, path: Path, *, with_reason: bool) -> dict[str, str]:
         """Read name<TAB>reason lines (or bare names)."""
         out: dict[str, str] = {}
         if not path.is_file():
@@ -83,7 +84,7 @@ class Register:
         if name in self.funcs:
             return name, self.funcs[name]
         if "::" in name:
-            wild = name.split("::")[0] + "::*"
+            wild = name.partition("::")[0] + "::*"
             if wild in self.funcs:
                 return wild, self.funcs[wild]
         return None
@@ -119,12 +120,12 @@ class Register:
     def check(self) -> list[str]:
         """Return the list of faults."""
         err = list(self.errors)
-        for name in sorted(self.public):
-            if not self.entry(name) and name not in self.gaps:
-                err.append(
-                    f'{name}: public function has no entry; add ["{name}"] to '
-                    "docs/bibliography/functions.toml or a line to docs/missing-citations.txt"
-                )
+        err.extend(
+            f'{name}: public function has no entry; add ["{name}"] to '
+            "docs/bibliography/functions.toml or a line to docs/missing-citations.txt"
+            for name in sorted(self.public)
+            if not self.entry(name) and name not in self.gaps
+        )
         for name, table in self.funcs.items():
             err += self.check_entry(name, table)
         for name in sorted(self.gaps):
@@ -141,7 +142,8 @@ class Register:
         for name in sorted(self.public):
             if self.entry(name) and not self.complete(name) and name not in self.gaps:
                 err.append(
-                    f"{name}: is not complete; add `{name}<TAB>reason` to docs/missing-citations.txt"
+                    f"{name}: is not complete; add `{name}<TAB>reason` to "
+                    "docs/missing-citations.txt"
                 )
         err += self.check_specs()
         err += [
@@ -168,26 +170,26 @@ class Register:
                 err.append(f"{name}: a same-as entry has no refs")
             return err
         if not self.heading_ok(table.get("method", "")):
-            err.append(
-                f"{name}: method heading missing; write docs/methods/<module>.md#<heading> and its section"
-            )
+            err.append(f"{name}: method heading missing; write docs/methods/<module>.md#<heading>")
         for ref in table.get("refs", []):
-            work = ref.get("work")
-            if work not in self.works:
-                err.append(f"{name}: ref names no work: `{work}`; add [{work}] to works.toml")
-            read = ref.get("read")
-            if read not in READS:
-                err.append(f"{name}: ref `{work}` needs read = direct, via or none")
-            if ref.get("role") not in ROLES:
-                err.append(f"{name}: ref `{work}` needs a role of {sorted(ROLES)}")
-            if read == "via" and ref.get("via") not in self.works:
-                err.append(
-                    f"{name}: ref `{work}` has read = via; write via = <key of the work that was read>"
-                )
-            if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                err.append(
-                    f"{name}: ref `{work}` is read but has no locator; write the page or section"
-                )
+            err += self.check_ref(name, ref)
+        return err
+
+    def check_ref(self, name: str, ref: dict) -> list[str]:
+        """Check one ref of an entry."""
+        err = []
+        work = ref.get("work")
+        if work not in self.works:
+            err.append(f"{name}: ref names no work: `{work}`; add [{work}] to works.toml")
+        read = ref.get("read")
+        if read not in READS:
+            err.append(f"{name}: ref `{work}` needs read = direct, via or none")
+        if ref.get("role") not in ROLES:
+            err.append(f"{name}: ref `{work}` needs a role of {sorted(ROLES)}")
+        if read == "via" and ref.get("via") not in self.works:
+            err.append(f"{name}: ref `{work}` has read = via; write via = <key of the work read>")
+        if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+            err.append(f"{name}: ref `{work}` is read but has no locator; write the page")
         return err
 
     def spec_citations(self) -> list[tuple[str, str, str]]:
@@ -210,7 +212,7 @@ class Register:
         return out
 
     def check_specs(self) -> list[str]:
-        """A spec read may not say more than the register."""
+        """Return the spec reads that say more than the register."""
         err = []
         best: dict[str, int] = {}
         for table in self.funcs.values():
@@ -224,7 +226,8 @@ class Register:
                     err.append(f"spec/{file}: work `{key}` is not in works.toml")
                 elif READS.get(read, 0) > best.get(key, 0):
                     err.append(
-                        f"spec/{file}: read `{read}` of `{key}` says more than the register; fix the spec or the register"
+                        f"spec/{file}: read `{read}` of `{key}` says more than the register; "
+                        "fix the spec or the register"
                     )
         return err
 
@@ -294,7 +297,11 @@ class Register:
         lines = [
             "# Sources and methods",
             "",
-            "Each work below is named by a function of the library. The read state tells whether the work was read for this library. A work that nobody read does not close a gap.",
+            (
+                "Each work below is named by a function of the library. The read state tells "
+                "whether the work was read for this library. A work that nobody read does not "
+                "close a gap."
+            ),
             "",
         ]
         for key in sorted(self.works):
@@ -314,7 +321,10 @@ class Register:
         total = len(self.public)
         done = sum(self.complete(n) for n in self.public)
         lines += [
-            f"Complete functions: {done} of {total}. The others are in `docs/missing-citations.txt` with a reason.",
+            (
+                f"Complete functions: {done} of {total}. The others are in "
+                "`docs/missing-citations.txt` with a reason."
+            ),
             "",
         ]
         return "\n".join(lines)
@@ -331,7 +341,8 @@ class Register:
         for r in t.get("refs", []):
             w = self.works.get(r.get("work"), {})
             parts.append(
-                f"`{r.get('work')}` ({w.get('year', 'no year')}), {r.get('role')}, locator {r.get('locator', 'missing')}, "
+                f"`{r.get('work')}` ({w.get('year', 'no year')}), {r.get('role')}, "
+                f"locator {r.get('locator', 'missing')}, "
                 f"{'read ' + r['read'] if r.get('read') != 'none' else 'not read'}"
             )
         if not parts:
@@ -467,7 +478,8 @@ def main(argv: list[str]) -> int:
     if not faults:
         total = len(reg.public)
         print(
-            f"bibliography: ok, {sum(reg.complete(n) for n in reg.public)} of {total} public functions complete"
+            f"bibliography: ok, {sum(reg.complete(n) for n in reg.public)} of {total} "
+            "public functions complete"
         )
     return 1 if faults else 0
 

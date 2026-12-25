@@ -103,7 +103,7 @@ fn positive_index<T: Float>(n: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/cauchy.md#cauchy`.
-/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -152,7 +152,7 @@ pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/cauchy.md#conrady`.
-/// - Sources: published: this library. Not complete: the Conrady source is named by title only in the spec and is not in the register; not read.
+/// - Sources: no work in the register. Not complete: the Conrady source is named by title only in the spec and is not in the register; not read.
 pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -203,7 +203,7 @@ pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/cauchy.md#herzberger`.
-/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for &v in c {
@@ -260,7 +260,7 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/cauchy.md#cauchy_derivatives`.
-/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let n = cauchy(lambda, a, terms)?;
     let (dn, d2n) = power_derivatives(lambda, terms);
@@ -317,7 +317,7 @@ fn power_derivatives<T: Float>(lambda: T, terms: &[[T; 2]]) -> (T, T) {
 /// # References
 ///
 /// - Method: `docs/methods/cauchy.md#conrady_derivatives`.
-/// - Sources: published: this library. Not complete: derived from the Conrady formula, whose source is not in the register and was not read.
+/// - Sources: no work in the register. Not complete: derived from the Conrady formula, whose source is not in the register and was not read.
 pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 3], Error> {
     let n = conrady(lambda, a, b, c)?;
     let (dn, d2n) = power_derivatives(lambda, &[[b, -T::ONE], [c, -T::from_f64(3.5)]]);
@@ -361,7 +361,7 @@ pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 
 /// # References
 ///
 /// - Method: `docs/methods/cauchy.md#herzberger_derivatives`.
-/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {
     let n = herzberger(lambda, c)?;
     let &[_, c2, c3, c4, c5, c6] = c;

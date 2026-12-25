@@ -197,7 +197,7 @@ fn references(text: &str) -> &str {
 /// # References
 ///
 /// - Method: `docs/methods/loader.md#parse_formula`.
-/// - Sources: Polyanskiy, M. N. (n.d.), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn parse_formula<T: Float>(text: &str) -> Result<FormulaEntry<'_, T>, Error> {
     let (kind, body) = item(text, true)?;
     let formula = match kind.strip_prefix("formula ").map(str::trim) {
@@ -297,7 +297,7 @@ fn table_row(line: &str, nk: bool) -> Result<[f64; 3], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/loader.md#parse_tabulated`.
-/// - Sources: Polyanskiy, M. N. (n.d.), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn parse_tabulated<T: Float>(text: &str, out: &mut [[T; 3]]) -> Result<usize, Error> {
     let (kind, body) = item(text, false)?;
     let nk = kind == "tabulated nk";

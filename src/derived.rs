@@ -92,7 +92,7 @@ const NO_SPREAD: &str = "n_f equals n_c: the Abbe number has no value";
 /// # References
 ///
 /// - Method: `docs/methods/derived.md#group_index`.
-/// - Sources: derived: this library.
+/// - Sources: derived in this library, see the method section.
 pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let n = check("n", n, Rule::Positive)?;
@@ -142,7 +142,7 @@ pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
 /// # References
 ///
 /// - Method: `docs/methods/derived.md#group_velocity_dispersion`.
-/// - Sources: constants: this library. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -190,7 +190,7 @@ pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result
 /// # References
 ///
 /// - Method: `docs/methods/derived.md#dispersion_parameter`.
-/// - Sources: constants: this library. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -238,7 +238,7 @@ pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, E
 /// # References
 ///
 /// - Method: `docs/methods/derived.md#abbe_number`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 pub fn abbe_number<T: Float>(n_d: T, n_f: T, n_c: T) -> Result<T, Error> {
     let n_d = check("n_d", n_d, Rule::Positive)?;
     let n_f = check("n_f", n_f, Rule::Positive)?;

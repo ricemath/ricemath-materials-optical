@@ -44,7 +44,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
@@ -71,7 +71,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
@@ -98,7 +98,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub fn conj(self) -> Self {
         Self {
             re: self.re,
@@ -127,7 +127,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
@@ -153,7 +153,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
@@ -180,7 +180,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub fn scale(self, s: T) -> Self {
         Self {
             re: self.re * s,
@@ -210,7 +210,7 @@ impl<T: Float> Complex<T> {
     /// # References
     ///
     /// - Method: `docs/methods/complex.md#complex`.
-    /// - Sources: definition: this library.
+    /// - Sources: definition in this library, see the method section.
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

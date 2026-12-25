@@ -22,7 +22,7 @@
 /// # References
 ///
 /// - Method: `docs/methods/batch.md#batch_kernel`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 #[cfg(feature = "simd")]
 #[must_use]
 pub fn batch_kernel() -> &'static str {
@@ -74,7 +74,7 @@ pub const fn batch_kernel() -> &'static str {
 /// # References
 ///
 /// - Method: `docs/methods/batch.md#batch_force_scalar`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 #[cfg(feature = "simd")]
 #[doc(hidden)]
 pub fn batch_force_scalar(on: bool) {

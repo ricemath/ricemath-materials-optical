@@ -97,7 +97,7 @@ const HC: f64 = 1.239_841_984_332_002_5;
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#nk_from_permittivity`.
-/// - Sources: derived: this library.
+/// - Sources: derived in this library, see the method section.
 pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
     let re = check("eps", eps.re, Rule::Finite)?;
     let im = check("eps", eps.im, Rule::NonNegative)?;
@@ -156,7 +156,7 @@ pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Err
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#permittivity_from_nk`.
-/// - Sources: derived: this library.
+/// - Sources: derived in this library, see the method section.
 pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
     let n = check("n", n, Rule::NonNegative)?;
     let k = check("k", k, Rule::NonNegative)?;
@@ -205,7 +205,7 @@ pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#absorption_coefficient`.
-/// - Sources: derived: this library.
+/// - Sources: derived in this library, see the method section.
 pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
     let k = check("k", k, Rule::NonNegative)?;
     let lambda = check("lambda", lambda, Rule::Positive)?;
@@ -251,7 +251,7 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#photon_energy_ev`.
-/// - Sources: constants: this library. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(HC) / lambda_um)
@@ -296,7 +296,7 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#wavelength_um`.
-/// - Sources: constants: this library. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
     let energy_ev = check("energy_ev", energy_ev, Rule::Positive)?;
     finite(T::from_f64(HC) / energy_ev)
@@ -327,7 +327,7 @@ pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#extinction_coefficient`.
-/// - Sources: derived: this library.
+/// - Sources: derived in this library, see the method section.
 pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::NonNegative)?;
     let lambda = check("lambda", lambda, Rule::Positive)?;
@@ -360,7 +360,7 @@ pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error>
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#wavenumber_per_cm`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
     let value = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(10_000.0) / value)
@@ -391,7 +391,7 @@ pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#wavelength_from_wavenumber_um`.
-/// - Sources: definition: this library.
+/// - Sources: definition in this library, see the method section.
 pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T, Error> {
     let value = check("wavenumber_per_cm", wavenumber_per_cm, Rule::Positive)?;
     finite(T::from_f64(10_000.0) / value)
@@ -421,7 +421,7 @@ pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#frequency_thz`.
-/// - Sources: constants: this library. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
     let value = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)
@@ -451,7 +451,7 @@ pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#wavelength_from_frequency_um`.
-/// - Sources: constants: this library. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Error> {
     let value = check("frequency_thz", frequency_thz, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)

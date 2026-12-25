@@ -118,7 +118,7 @@ fn finite_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/oscillator.md#drude`.
-/// - Sources: Rakić, A. D. (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Complex<T>, Error> {
     let omega = check("omega", omega, Rule::Positive)?;
     let eps_inf = check("eps_inf", eps_inf, Rule::Finite)?;
@@ -172,7 +172,7 @@ pub fn drude<T: Float>(omega: T, eps_inf: T, omega_p: T, gamma: T) -> Result<Com
 /// # References
 ///
 /// - Method: `docs/methods/oscillator.md#lorentz`.
-/// - Sources: Rakić, A. D. (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn lorentz<T: Float>(
     omega: T,
     eps_inf: T,
@@ -241,7 +241,7 @@ pub fn lorentz<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/oscillator.md#drude_lorentz`.
-/// - Sources: Rakić, A. D. (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn drude_lorentz<T: Float>(
     omega: T,
     omega_p: T,
@@ -301,7 +301,7 @@ pub fn drude_lorentz<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/oscillator.md#tauc_lorentz`.
-/// - Sources: Jellison, G. E. (1996), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `jellison1996` (1996), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn tauc_lorentz<T: Float>(
     energy: T,
     eps_inf: T,
