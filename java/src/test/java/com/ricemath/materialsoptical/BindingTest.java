@@ -36,7 +36,7 @@ public final class BindingTest {
 
     private static Method method(String name, boolean single) {
         for (Method method : MaterialsOptical.class.getDeclaredMethods()) {
-            if (!method.getName().equals(methodName(name, single))) continue;
+            if (!method.getName().equals(methodName(name, single)) || Arrays.asList(method.getParameterTypes()).contains(Measured.class)) continue;
             Class<?>[] types = method.getParameterTypes();
             boolean isSingle = Arrays.stream(types).anyMatch(t -> t == float.class || t == float[].class || t == MaterialsOptical.Complex32.class);
             if (isSingle == single || List.of("material", "find", "parse_formula", "parse_tabulated").contains(name)) return method;

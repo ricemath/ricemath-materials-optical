@@ -13,6 +13,9 @@ java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -cp target/java \
 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
   -Dricemath.materials-optical.lib="$PWD/target/release/libricemath_materials_optical_capi.so" \
   -cp target/java com.ricemath.materialsoptical.UncertainTest
+java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
+  -Dricemath.materials-optical.lib="$PWD/target/release/libricemath_materials_optical_capi.so" \
+  -cp target/java com.ricemath.materialsoptical.ReplayTest tests/data/uncertain_reference.tsv
 javadoc -J-XX:-UsePerfData --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc \
   java/src/main/java/com/ricemath/materialsoptical/*.java
 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \

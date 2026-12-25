@@ -358,7 +358,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-${TMPDIR:-/tmp}/golangci-lint-cache}" golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -528,6 +528,18 @@ for tool in mh_style mh_lint mh_metric mkoctfile octave; do
   require_tool "$tool"
 done
 
+step "R: install r/ into a temporary library, run testthat (r/tests)"
+require_tool Rscript
+require_tool R
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/r/fixture_results.tsv
+R_WORK=$(mktemp -d)
+cp -r r "$R_WORK/r"
+mkdir -p "$R_WORK/lib"
+RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIB="$PWD/target/release" R CMD INSTALL --no-docs --library="$R_WORK/lib" "$R_WORK/r"
+RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$R_WORK/lib" Rscript -e 'library(testthat); library(ricemathmaterialsoptical); res <- test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

@@ -1,5 +1,19 @@
 # Release notes
 
+- Ada: add `Sellmeier`, `Sellmeier2`, `Sellmeier_Derivatives`, `Drude_Lorentz` and `Tauc_Lorentz` (generic packages `Sellmeier` and `Oscillator`), replayed against the reference data.
+
+- C release: add archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows x86-64); each archive is replayed against the baseline results before it is packed.
+
+- COBOL: add the `-U` entries (`cobol/copybooks/ricemathunc.cpy`, `ricemathuncp.cpy`) that call each C
+  `_propagate` function with arrays by reference, with `value`, `std_dev`, `gradient`, a note per output and
+  `RM-NOTE-TEXT`. Plain calls are unchanged.
+
+- Gate: a new step installs the R package from `r/` into a temporary library and runs its testthat tests; a missing Rscript, R or testthat stops the gate.
+
+- Fortran: add the type `rm_measured` and a measured form of each in-scope function under the same
+  generic name. The plain call is unchanged. Results carry `value`, `std_dev`, `note` and `gradient`;
+  `rm_note_text`, `rm_note_kind` and `rm_note_input` read a note. An optional `corr` matrix is accepted.
+
 - Python: the 19 functions with C propagation accept caller-owned uncertain numbers (`nominal` and
   `std_dev`) under the same name; `NearLimitWarning` and `UnavailableError` are new.
 
