@@ -1,5 +1,7 @@
 # Release notes
 
+- Ada tests: `ada/tests/alire.toml` pins AUnit to `^26.0.0` because AUnit 27.0.0 crashes in its text reporter after the tests pass. The manifest is the test manifest only, so no user install needs AUnit.
+
 - Docs: add the guide `docs/guide/numbers-with-an-uncertainty.md` (plain call first, then the uncertain call, warnings, unavailable outputs, correlated inputs), a README section, a table of the uncertain forms in `docs/pages/functions.md` and links from each language page. `tools/check_pages.py` checks the guide.
 
 - Ada: add the `Derived.Conrady` overload that takes `Measured` inputs and returns value, standard deviation, gradient and note. The coverage test in `ada/tests/gate.mjs` lists the functions still to write.
