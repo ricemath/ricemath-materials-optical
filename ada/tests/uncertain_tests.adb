@@ -340,7 +340,16 @@ package body Uncertain_Tests is
         O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.4));
       F : constant Lib.Pair_Result :=
         O.Nk_From_Permittivity (Measure (-4.0, 0.0), Measure (0.5, 0.01));
+      Y : constant Lib.Output_4_Result :=
+        D.Conrady
+          (Measure (0.8, 0.5),
+           Measure (1.5, 0.0),
+           Measure (0.01, 0.0),
+           Measure (0.001, 0.0));
    begin
+      Assert
+        (Y.Is_Ok and then Lib.Image (Y.Value.Note) = "near_limit: lambda",
+         "conrady near limit");
       Assert
         (G.Is_Ok and then Lib.Image (G.Value.Note) = "near_limit: lambda",
          "group_index near limit");
