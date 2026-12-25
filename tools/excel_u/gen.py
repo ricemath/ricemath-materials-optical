@@ -122,16 +122,16 @@ def typescript(entries: list[dict]) -> str:
         spreads = [n for n in inputs if n != "material"]
         params += [f"{n}_sd: number" for n in spreads]
         call_args = [n if n == "material" else f"measure({n}, {n}_sd)" for n in inputs]
-        out.append("/**")
         head = f" * Uncertain form of {e['id']}. {e['help']}"
-        out.append(f"{head} Needs a standard deviation for each input.")
-        out.append(f" * @customfunction {e['id']}_U")
+        out.extend(("/**", f"{head} Needs a standard deviation for each input.", f" * @customfunction {e['id']}_U"))
         out.extend(f" * @param {n} {text}" for n, text in zip(inputs, e["arg_help"], strict=True))
         out.extend(f" * @param {n}_sd {sd_help(n)}" for n in spreads)
-        out.append(f" * @returns {RETURNS}")
-        out.append(" */")
-        out.append(f"export function {e['name']}_u({', '.join(params)}): (number | string)[][] {{")
-        out.append("  return call(() => {")
+        out.extend((
+            f" * @returns {RETURNS}",
+            " */",
+            f"export function {e['name']}_u({', '.join(params)}): (number | string)[][] {{",
+            "  return call(() => {",
+        ))
         out.append(f"    const result = engine().f64.{camel(e['name'])}({', '.join(call_args)});")
         out.append("    return table(result);")
         out.append("  });")
