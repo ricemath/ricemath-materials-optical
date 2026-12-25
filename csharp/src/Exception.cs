@@ -53,6 +53,11 @@ public sealed class MaterialsOpticalException : Exception
         var kind = kindCode is >= 1 and <= 5 ? (OpticalErrorKind)kindCode : OpticalErrorKind.Unknown;
         int? position = code >= 256 ? (code >> 8) - 1 : null;
         string field = Text(detail.Field, 32);
+        if (kind == OpticalErrorKind.InvalidInput && field == "std_dev")
+        {
+            kind = OpticalErrorKind.StdDev;
+        }
+
         string reason = Text(detail.Reason, 128);
         uint set = detail.Set;
         return new MaterialsOpticalException(
@@ -69,6 +74,12 @@ public sealed class MaterialsOpticalException : Exception
 
     internal static MaterialsOpticalException InvalidArgument(string field, string reason, ulong? expected = null, ulong? found = null)
         => new(OpticalErrorKind.InvalidInput, null, field, reason, expected, found, null, null, null);
+
+    internal static MaterialsOpticalException StdDev(string reason, int? position = null)
+        => new(OpticalErrorKind.StdDev, position, "std_dev", reason, null, null, null, null, null);
+
+    internal static MaterialsOpticalException Unavailable(string reason)
+        => new(OpticalErrorKind.Unavailable, null, "output", reason, null, null, null, null, null);
 
     private static unsafe string Text(byte* bytes, int capacity)
     {

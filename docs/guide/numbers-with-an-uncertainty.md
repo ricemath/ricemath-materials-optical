@@ -83,6 +83,14 @@ Here `wavelength` is your own object with the attributes `nominal` and `std_dev`
 |---|---|
 | `MaterialsOptical.groupIndex(0.8, 1.5, -0.1)` | `MaterialsOptical.groupIndex(new Measured(0.8, 0.0001), new Measured(1.5, 0.0001), new Measured(-0.1, 0.0001)).output(0)` |
 
+### C#
+
+| Plain | Uncertain |
+|---|---|
+| `Optical.AbsorptionCoefficient(0.1, 1.0)` | `Optical.AbsorptionCoefficient(new Measured(0.1, 0.002), new Measured(1.0, 0.01))` |
+
+The result has `Value`, `StdDev`, `Gradient` and `Warnings`. See the [C# page](../../csharp/README.md).
+
 ### Perl and MATLAB
 
 The inputs count as independent. A call of the same name takes a value and a `std_dev` for each input. See
@@ -106,7 +114,7 @@ The wavelength is fine here. The `k` of 0.003 is close to 0, and its `std_dev` i
 ```
 
 In JavaScript the warning is a name in `warnings` and a call of `console.warn`. In Python it is a
-`NearLimitWarning`. In Java it is the result of `warning()`.
+`NearLimitWarning`. In Java it is the result of `warning()`. In C# it is a text in `Warnings`.
 
 Near a place where the formula changes (a corner), the larger `+/-` of the two sides is given, with the
 same warning.
