@@ -7,3 +7,4 @@ Harness+XLL build pass; now docs (excel-xll.md, excel.md), TS test vs reference,
 docs + TS test written; building wasm to run node tests.
 node tests pass (34), check_pages ok; running xll harness again then gate.
 gen.py lint fixed; rerunning gate
+- 2026-12-25T00:08:09Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: CHANGELOG.md, docs/excel-xll.md, docs/excel.md, docs/worker-notes/demand-21ffcd83b4a0431f9cf27414bd8ddc77.md, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, excel-xll/tests/harness.h, excel-xll/tests/uref.c, excel/src/functions_u.ts, excel/tests/addin.test.ts, excel/tests/docs.test.ts.
