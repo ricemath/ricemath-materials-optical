@@ -8,7 +8,7 @@
 #include "harness.h"
 #define UREF_LINE 4096U
 #define UREF_ARGS 6U
-#define UREF_WORDS 10U
+#define UREF_WORDS 9U
 typedef XLOPER12 *(*Fn2)(double, double);
 typedef XLOPER12 *(*Fn3)(double, double, double);
 typedef XLOPER12 *(*Fn4)(double, double, double, double);
