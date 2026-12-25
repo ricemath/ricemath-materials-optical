@@ -378,6 +378,66 @@ error: invalid input lambda: must be finite and greater than 0
 - **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`). `No_Value` means that valid inputs give no finite value.
 - **Example:** `R : constant Lib.Complex_Result := Brendel_Bormann.Evaluate (0.3, 9.0, 0.8, 0.05, [[0.03, 0.9, 0.2, 0.3]]);`
 
+### Sellmeier
+
+**In plain words:** Tells you the refractive index from Sellmeier formula 1.
+
+- **Ada call:** `S.Sellmeier`, with `function Sellmeier (Lambda, A : Real; Terms : Term_Array) return Real_Result`
+- **Parameters:** `Lambda`: wavelength. `A`: constant. `Terms`: array of [b, c].
+- **Units:** Lambda and c in the same length unit (um for refractiveindex.info). Result is n, dimensionless.
+- **Limits:** Lambda > 0, A finite, b finite, c not negative.
+- **Result:** A `Real_Result`: n^2 = 1 + a + sum b lambda^2 / (lambda^2 - c^2) gives `Value`.
+- **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`; an error in a term or oscillator names `terms` or `oscillators`). `No_Value` means a term at its pole, an undamped resonance, or a result that is not finite.
+- **Example:** `R : constant Lib.Real_Result := S.Sellmeier (0.55, 0.0, [[0.7, 0.07]]);`
+
+### Sellmeier2
+
+**In plain words:** Tells you the refractive index from Sellmeier formula 2.
+
+- **Ada call:** `S.Sellmeier2`, with `function Sellmeier2 (Lambda, A : Real; Terms : Term_Array) return Real_Result`
+- **Parameters:** `Lambda`: wavelength. `A`: constant. `Terms`: array of [b, c].
+- **Units:** c is in the square of the unit of Lambda.
+- **Limits:** Lambda > 0, A finite, b and c finite.
+- **Result:** A `Real_Result`: n from n^2 = 1 + a + sum b lambda^2 / (lambda^2 - c).
+- **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`; an error in a term or oscillator names `terms` or `oscillators`). `No_Value` means a term at its pole, an undamped resonance, or a result that is not finite.
+- **Example:** `R : constant Lib.Real_Result := S.Sellmeier2 (0.55, 0.0, [[0.7, 0.005]]);`
+
+### Sellmeier_Derivatives
+
+**In plain words:** Tells you n and its first and second slope with wavelength.
+
+- **Ada call:** `S.Sellmeier_Derivatives`, with `function Sellmeier_Derivatives (Lambda, A : Real; Terms : Term_Array) return Triple_Result`
+- **Parameters:** `Lambda`, `A`, `Terms` as for `Sellmeier`.
+- **Units:** n dimensionless, n' in 1/wavelength, n'' in 1/wavelength^2.
+- **Limits:** As for `Sellmeier`.
+- **Result:** A `Triple_Result`: `Value` is [n, n', n''].
+- **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`; an error in a term or oscillator names `terms` or `oscillators`). `No_Value` means a term at its pole, an undamped resonance, or a result that is not finite.
+- **Example:** `R : constant S.Triple_Result := S.Sellmeier_Derivatives (0.55, 0.0, [[0.7, 0.07]]);`
+
+### Drude_Lorentz
+
+**In plain words:** Tells you the permittivity of a metal from a free-electron term and Lorentz bands.
+
+- **Ada call:** `O.Drude_Lorentz`, with `function Drude_Lorentz (Omega, Omega_P, F0, Gamma0 : Real; Oscillators : Oscillator_Array) return Complex_Result`
+- **Parameters:** `Omega`: frequency. `Omega_P`: plasma frequency. `F0`, `Gamma0`: free-electron strength and damping. `Oscillators`: array of [f, w, g].
+- **Units:** All frequencies in one common unit. Permittivity is dimensionless.
+- **Limits:** Omega > 0. Omega_P, F0, Gamma0 not negative. Each oscillator: f finite, w and g not negative.
+- **Result:** A `Complex_Result`: eps1 + i eps2 (exp(-i omega t)).
+- **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`; an error in a term or oscillator names `terms` or `oscillators`). `No_Value` means a term at its pole, an undamped resonance, or a result that is not finite.
+- **Example:** `R : constant Lib.Complex_Result := O.Drude_Lorentz (0.3, 9.0, 0.8, 0.05, [[0.03, 0.9, 0.2]]);`
+
+### Tauc_Lorentz
+
+**In plain words:** Tells you the permittivity of an amorphous semiconductor (Jellison and Modine).
+
+- **Ada call:** `O.Tauc_Lorentz`, with `function Tauc_Lorentz (Energy, Eps_Inf, A, E0, C, Eg : Real) return Complex_Result`
+- **Parameters:** `Energy`: photon energy. `Eps_Inf`: high-frequency constant. `A`, `E0`, `C`, `Eg`: amplitude, resonance, broadening, band gap.
+- **Units:** Energy, E0, C, Eg in one energy unit (eV). Permittivity is dimensionless.
+- **Limits:** Energy, E0, C > 0. Eps_Inf finite. A, Eg not negative. C < 2 E0. Absorption is zero at and below Eg.
+- **Result:** A `Complex_Result`: eps1 + i eps2.
+- **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`; an error in a term or oscillator names `terms` or `oscillators`). `No_Value` means a term at its pole, an undamped resonance, or a result that is not finite.
+- **Example:** `R : constant Lib.Complex_Result := O.Tauc_Lorentz (2.0, 1.0, 100.0, 3.5, 1.0, 1.5);`
+
 ### Faddeeva
 
 **In plain words:** Gives you the Faddeeva function w(z), the helper of the Brendel-Bormann model.
@@ -594,9 +654,9 @@ error: invalid input lambda: must be finite and greater than 0
 - **Errors:** `Invalid_Input` names the first bad input (`R.Failure.Name`). `No_Value` means that valid inputs give no finite value.
 - **Example:** `R : constant Lib.Real_Result := Optical.Wavelength_From_Frequency_Um (545.0);`
 
-Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch, evaluate, sellmeier, sellmeier_derivatives, sellmeier2, drude, drude_lorentz, lorentz
+Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch, evaluate, drude, lorentz
 
-The Ada library has no Sellmeier, Drude, Lorentz, batch or `evaluate` function.
+The Ada library has no Drude, Lorentz, batch or `evaluate` function. Sellmeier, Sellmeier2, Sellmeier_Derivatives, Drude_Lorentz and Tauc_Lorentz are generic packages `Sellmeier` and `Oscillator` of the library.
 A formula evaluator is a generic argument of `Catalog`.
 
 ## Release notes
