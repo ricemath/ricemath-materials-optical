@@ -31,3 +31,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, `${error.input ? `${error.input}: ` : ""}${error.reason}`);
   }
 }
+
+/** An #N/A cell that carries the reason, for an output that is unavailable in a result row. */
+export function errorCell(reason: string): string {
+  return errorFactory("#N/A", reason) as string;
+}

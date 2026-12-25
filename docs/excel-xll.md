@@ -85,6 +85,31 @@ These steps are owner steps. The build does not run them.
 
 Windows SmartScreen or Excel can show a warning for an unsigned add-in. The warning is expected. The build has no signing step and no certificate placeholder.
 
+## Uncertain functions
+
+Beside each function that takes plain numbers, the XLL has a function with `_U` at the end of the name. The plain functions and their registration do not change: existing formulas keep working. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row of three cells for each output: value, std_dev, note. The note is empty, or has the text near_limit and the name of the input. An output that is not available has #N/A in the first two cells and the reason in the note cell. A refused call shows #NUM!, the error of the plain function for bad input. Each `_U` UDF calls the `_propagate` export of `capi/include/ricemath_materials_optical_uncertain.h` with no correlation matrix. The harness compares the rows with `tests/data/uncertain_reference.tsv`.
+
+| Excel name | Arguments | C function |
+| --- | --- | --- |
+| `MATOPTICAL.CONRADY_U` | `lambda`, `a`, `b`, `c`, `lambda_sd`, `a_sd`, `b_sd`, `c_sd` | `rm_materials_optical_conrady_propagate` |
+| `MATOPTICAL.CONRADY_DERIVATIVES_U` | `lambda`, `a`, `b`, `c`, `lambda_sd`, `a_sd`, `b_sd`, `c_sd` | `rm_materials_optical_conrady_derivatives_propagate` |
+| `MATOPTICAL.GROUP_INDEX_U` | `lambda`, `n`, `dn_dlambda`, `lambda_sd`, `n_sd`, `dn_dlambda_sd` | `rm_materials_optical_group_index_propagate` |
+| `MATOPTICAL.GROUP_VELOCITY_DISPERSION_U` | `lambda`, `d2n_dlambda2`, `lambda_sd`, `d2n_dlambda2_sd` | `rm_materials_optical_group_velocity_dispersion_propagate` |
+| `MATOPTICAL.DISPERSION_PARAMETER_U` | `lambda`, `d2n_dlambda2`, `lambda_sd`, `d2n_dlambda2_sd` | `rm_materials_optical_dispersion_parameter_propagate` |
+| `MATOPTICAL.ABBE_NUMBER_U` | `n_d`, `n_f`, `n_c`, `n_d_sd`, `n_f_sd`, `n_c_sd` | `rm_materials_optical_abbe_number_propagate` |
+| `MATOPTICAL.PERMITTIVITY_FROM_NK_U` | `n`, `k`, `n_sd`, `k_sd` | `rm_materials_optical_permittivity_from_nk_propagate` |
+| `MATOPTICAL.ABSORPTION_COEFFICIENT_U` | `k`, `lambda`, `k_sd`, `lambda_sd` | `rm_materials_optical_absorption_coefficient_propagate` |
+| `MATOPTICAL.PHOTON_ENERGY_EV_U` | `lambda_um`, `lambda_um_sd` | `rm_materials_optical_photon_energy_ev_propagate` |
+| `MATOPTICAL.WAVELENGTH_UM_U` | `energy_ev`, `energy_ev_sd` | `rm_materials_optical_wavelength_um_propagate` |
+| `MATOPTICAL.EXTINCTION_COEFFICIENT_U` | `alpha`, `lambda`, `alpha_sd`, `lambda_sd` | `rm_materials_optical_extinction_coefficient_propagate` |
+| `MATOPTICAL.WAVENUMBER_PER_CM_U` | `lambda_um`, `lambda_um_sd` | `rm_materials_optical_wavenumber_per_cm_propagate` |
+| `MATOPTICAL.WAVELENGTH_FROM_WAVENUMBER_UM_U` | `wavenumber_per_cm`, `wavenumber_per_cm_sd` | `rm_materials_optical_wavelength_from_wavenumber_um_propagate` |
+| `MATOPTICAL.FREQUENCY_THZ_U` | `lambda_um`, `lambda_um_sd` | `rm_materials_optical_frequency_thz_propagate` |
+| `MATOPTICAL.WAVELENGTH_FROM_FREQUENCY_UM_U` | `frequency_thz`, `frequency_thz_sd` | `rm_materials_optical_wavelength_from_frequency_um_propagate` |
+| `MATOPTICAL.DRUDE_U` | `omega`, `eps_inf`, `omega_p`, `gamma`, `omega_sd`, `eps_inf_sd`, `omega_p_sd`, `gamma_sd` | `rm_materials_optical_drude_propagate` |
+| `MATOPTICAL.TAUC_LORENTZ_U` | `energy`, `eps_inf`, `a`, `e0`, `c`, `eg`, `energy_sd`, `eps_inf_sd`, `a_sd`, `e0_sd`, `c_sd`, `eg_sd` | `rm_materials_optical_tauc_lorentz_propagate` |
+| `MATOPTICAL.REFRACTIVE_INDEX_U` | `material`, `lambda_um`, `lambda_um_sd` | `rm_materials_optical_refractive_index_propagate` |
+
 ## The declarations
 
 The XLL does not use a Microsoft SDK file. `excel-xll/src/xll_abi.h` holds our own declarations of the few Excel C API facts that the XLL needs. The text is written from the public reference. No SDK file is in the tree or fetched. This choice keeps the licence of the declarations clear: they are our own text under the licence of this repository. Static assertions pin the layout of `XLOPER12` (32 bytes, `xltype` at offset 24), so a wrong declaration fails the build.
