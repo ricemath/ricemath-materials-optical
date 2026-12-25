@@ -380,7 +380,7 @@ error: invalid input lambda: must be finite and greater than 0
 
 ### Sellmeier
 
-**In plain words:** Tells you the refractive index from Sellmeier formula 1.
+**In plain words:** Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits.
 
 - **Ada call:** `S.Sellmeier`, with `function Sellmeier (Lambda, A : Real; Terms : Term_Array) return Real_Result`
 - **Parameters:** `Lambda`: wavelength. `A`: constant. `Terms`: array of [b, c].
@@ -392,7 +392,7 @@ error: invalid input lambda: must be finite and greater than 0
 
 ### Sellmeier2
 
-**In plain words:** Tells you the refractive index from Sellmeier formula 2.
+**In plain words:** Tells you the refractive index at one wavelength for the second Sellmeier form. Use it when the database lists formula 2 for the material.
 
 - **Ada call:** `S.Sellmeier2`, with `function Sellmeier2 (Lambda, A : Real; Terms : Term_Array) return Real_Result`
 - **Parameters:** `Lambda`: wavelength. `A`: constant. `Terms`: array of [b, c].
@@ -404,7 +404,7 @@ error: invalid input lambda: must be finite and greater than 0
 
 ### Sellmeier_Derivatives
 
-**In plain words:** Tells you n and its first and second slope with wavelength.
+**In plain words:** Tells you the refractive index and how fast it changes with the wavelength, in one call. Use it when you need the index and its slope, for example for the group index.
 
 - **Ada call:** `S.Sellmeier_Derivatives`, with `function Sellmeier_Derivatives (Lambda, A : Real; Terms : Term_Array) return Triple_Result`
 - **Parameters:** `Lambda`, `A`, `Terms` as for `Sellmeier`.
@@ -416,7 +416,7 @@ error: invalid input lambda: must be finite and greater than 0
 
 ### Drude_Lorentz
 
-**In plain words:** Tells you the permittivity of a metal from a free-electron term and Lorentz bands.
+**In plain words:** Tells you how a metal answers light of one frequency, with free electrons and bound electrons together. Use it for metals with absorption bands.
 
 - **Ada call:** `O.Drude_Lorentz`, with `function Drude_Lorentz (Omega, Omega_P, F0, Gamma0 : Real; Oscillators : Oscillator_Array) return Complex_Result`
 - **Parameters:** `Omega`: frequency. `Omega_P`: plasma frequency. `F0`, `Gamma0`: free-electron strength and damping. `Oscillators`: array of [f, w, g].
