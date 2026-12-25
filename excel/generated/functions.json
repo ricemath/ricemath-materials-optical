@@ -1177,6 +1177,702 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CONRADY_U",
+      "name": "CONRADY_U",
+      "description": "Uncertain form of CONRADY. Refractive index from the Conrady formula. Dimensionless. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coefficient in wavelength units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Coefficient in wavelength units to power 3.5, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONRADY_DERIVATIVES_U",
+      "name": "CONRADY_DERIVATIVES_U",
+      "description": "Uncertain form of CONRADY_DERIVATIVES. Conrady index and its derivatives. One row [n, dn/dlambda, d2n/dlambda2]; n is dimensionless, derivatives per micrometre. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless constant coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coefficient in wavelength units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Coefficient in wavelength units to power 3.5, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GROUP_INDEX_U",
+      "name": "GROUP_INDEX_U",
+      "description": "Uncertain form of GROUP_INDEX. Group index n - lambda dn/dlambda. Dimensionless. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Refractive index, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dn_dlambda",
+          "description": "Derivative dn/dlambda per wavelength unit, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dn_dlambda_sd",
+          "description": "Standard deviation of dn_dlambda, in the unit of dn_dlambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GROUP_VELOCITY_DISPERSION_U",
+      "name": "GROUP_VELOCITY_DISPERSION_U",
+      "description": "Uncertain form of GROUP_VELOCITY_DISPERSION. Group velocity dispersion from the second derivative of the index. Result in ps^2/km. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2n_dlambda2",
+          "description": "Second derivative d2n/dlambda2 per square micrometre, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2n_dlambda2_sd",
+          "description": "Standard deviation of d2n_dlambda2, in the unit of d2n_dlambda2; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISPERSION_PARAMETER_U",
+      "name": "DISPERSION_PARAMETER_U",
+      "description": "Uncertain form of DISPERSION_PARAMETER. Dispersion parameter from the second derivative of the index. Result in ps/(nm km). Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2n_dlambda2",
+          "description": "Second derivative d2n/dlambda2 per square micrometre, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2n_dlambda2_sd",
+          "description": "Standard deviation of d2n_dlambda2, in the unit of d2n_dlambda2; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABBE_NUMBER_U",
+      "name": "ABBE_NUMBER_U",
+      "description": "Uncertain form of ABBE_NUMBER. Abbe number (n_d - 1) / (n_f - n_c). Dimensionless. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n_d",
+          "description": "Refractive index at the d line, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_f",
+          "description": "Refractive index at the F line, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_c",
+          "description": "Refractive index at the C line, dimensionless and finite; n_f must differ from n_c.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_d_sd",
+          "description": "Standard deviation of n_d, in the unit of n_d; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_f_sd",
+          "description": "Standard deviation of n_f, in the unit of n_f; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_c_sd",
+          "description": "Standard deviation of n_c, in the unit of n_c; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PERMITTIVITY_FROM_NK_U",
+      "name": "PERMITTIVITY_FROM_NK_U",
+      "description": "Uncertain form of PERMITTIVITY_FROM_NK. Relative permittivity from n and k. Dimensionless; one row [re, im]. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Refractive index, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Extinction coefficient, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABSORPTION_COEFFICIENT_U",
+      "name": "ABSORPTION_COEFFICIENT_U",
+      "description": "Uncertain form of ABSORPTION_COEFFICIENT. Absorption coefficient 4 pi k / lambda. Result per wavelength unit. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Extinction coefficient, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Wavelength, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHOTON_ENERGY_EV_U",
+      "name": "PHOTON_ENERGY_EV_U",
+      "description": "Uncertain form of PHOTON_ENERGY_EV. Photon energy for a vacuum wavelength. Result in electronvolts. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda_um",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_um_sd",
+          "description": "Standard deviation of lambda_um, in the unit of lambda_um; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVELENGTH_UM_U",
+      "name": "WAVELENGTH_UM_U",
+      "description": "Uncertain form of WAVELENGTH_UM. Vacuum wavelength for a photon energy. Result in micrometres. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "energy_ev",
+          "description": "Photon energy in electronvolts, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy_ev_sd",
+          "description": "Standard deviation of energy_ev, in the unit of energy_ev; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTINCTION_COEFFICIENT_U",
+      "name": "EXTINCTION_COEFFICIENT_U",
+      "description": "Uncertain form of EXTINCTION_COEFFICIENT. Extinction coefficient alpha lambda / (4 pi). Dimensionless. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Absorption coefficient per wavelength unit, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Wavelength, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "Standard deviation of alpha, in the unit of alpha; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_sd",
+          "description": "Standard deviation of lambda, in the unit of lambda; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVENUMBER_PER_CM_U",
+      "name": "WAVENUMBER_PER_CM_U",
+      "description": "Uncertain form of WAVENUMBER_PER_CM. Wavenumber for a vacuum wavelength. Result in 1/cm. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda_um",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_um_sd",
+          "description": "Standard deviation of lambda_um, in the unit of lambda_um; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVELENGTH_FROM_WAVENUMBER_UM_U",
+      "name": "WAVELENGTH_FROM_WAVENUMBER_UM_U",
+      "description": "Uncertain form of WAVELENGTH_FROM_WAVENUMBER_UM. Vacuum wavelength for a wavenumber. Result in micrometres. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "wavenumber_per_cm",
+          "description": "Wavenumber in 1/cm, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavenumber_per_cm_sd",
+          "description": "Standard deviation of wavenumber_per_cm, in the unit of wavenumber_per_cm; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FREQUENCY_THZ_U",
+      "name": "FREQUENCY_THZ_U",
+      "description": "Uncertain form of FREQUENCY_THZ. Frequency for a vacuum wavelength. Result in terahertz. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "lambda_um",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_um_sd",
+          "description": "Standard deviation of lambda_um, in the unit of lambda_um; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVELENGTH_FROM_FREQUENCY_UM_U",
+      "name": "WAVELENGTH_FROM_FREQUENCY_UM_U",
+      "description": "Uncertain form of WAVELENGTH_FROM_FREQUENCY_UM. Vacuum wavelength for a frequency. Result in micrometres. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "frequency_thz",
+          "description": "Frequency in terahertz, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency_thz_sd",
+          "description": "Standard deviation of frequency_thz, in the unit of frequency_thz; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DRUDE_U",
+      "name": "DRUDE_U",
+      "description": "Uncertain form of DRUDE. Drude relative permittivity. Dimensionless; one row [re, im]. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Frequency, finite and greater than zero; all frequencies use one unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf",
+          "description": "High-frequency permittivity, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_p",
+          "description": "Plasma frequency in that unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Damping frequency in that unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, in the unit of omega; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf_sd",
+          "description": "Standard deviation of eps_inf, in the unit of eps_inf; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_p_sd",
+          "description": "Standard deviation of omega_p, in the unit of omega_p; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_sd",
+          "description": "Standard deviation of gamma, in the unit of gamma; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TAUC_LORENTZ_U",
+      "name": "TAUC_LORENTZ_U",
+      "description": "Uncertain form of TAUC_LORENTZ. Tauc-Lorentz relative permittivity. Dimensionless; one row [re, im]. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "energy",
+          "description": "Photon energy in electronvolts, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf",
+          "description": "High-frequency permittivity, dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Amplitude in electronvolts, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e0",
+          "description": "Peak energy in electronvolts, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Broadening in electronvolts, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eg",
+          "description": "Band gap in electronvolts, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy_sd",
+          "description": "Standard deviation of energy, in the unit of energy; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_inf_sd",
+          "description": "Standard deviation of eps_inf, in the unit of eps_inf; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e0_sd",
+          "description": "Standard deviation of e0, in the unit of e0; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eg_sd",
+          "description": "Standard deviation of eg, in the unit of eg; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTIVE_INDEX_U",
+      "name": "REFRACTIVE_INDEX_U",
+      "description": "Uncertain form of REFRACTIVE_INDEX. Refractive index of a built-in material. Dimensionless. Needs a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "material",
+          "description": "Zero-based material index, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_um",
+          "description": "Wavelength in micrometres, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda_um_sd",
+          "description": "Standard deviation of lambda_um, in the unit of lambda_um; finite and not negative. An empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

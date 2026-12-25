@@ -1,4 +1,5 @@
 import * as f from "./functions.ts";
+import * as u from "./functions_u.ts";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import { load } from "../../wasm/js/materials-optical.js";
 
@@ -58,6 +59,24 @@ export const functionMap: Record<string, (...args: never[]) => unknown> = {
   REFRACTIVE_INDEX: f.refractive_index,
   INTERPOLATE_NK: f.interpolate_nk,
   KK_EPS1: f.kk_eps1,
+  CONRADY_U: u.conrady_u,
+  CONRADY_DERIVATIVES_U: u.conrady_derivatives_u,
+  GROUP_INDEX_U: u.group_index_u,
+  GROUP_VELOCITY_DISPERSION_U: u.group_velocity_dispersion_u,
+  DISPERSION_PARAMETER_U: u.dispersion_parameter_u,
+  ABBE_NUMBER_U: u.abbe_number_u,
+  PERMITTIVITY_FROM_NK_U: u.permittivity_from_nk_u,
+  ABSORPTION_COEFFICIENT_U: u.absorption_coefficient_u,
+  PHOTON_ENERGY_EV_U: u.photon_energy_ev_u,
+  WAVELENGTH_UM_U: u.wavelength_um_u,
+  EXTINCTION_COEFFICIENT_U: u.extinction_coefficient_u,
+  WAVENUMBER_PER_CM_U: u.wavenumber_per_cm_u,
+  WAVELENGTH_FROM_WAVENUMBER_UM_U: u.wavelength_from_wavenumber_um_u,
+  FREQUENCY_THZ_U: u.frequency_thz_u,
+  WAVELENGTH_FROM_FREQUENCY_UM_U: u.wavelength_from_frequency_um_u,
+  DRUDE_U: u.drude_u,
+  TAUC_LORENTZ_U: u.tauc_lorentz_u,
+  REFRACTIVE_INDEX_U: u.refractive_index_u,
 };
 
 const codes = (): Record<string, unknown> => ({

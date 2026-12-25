@@ -32,7 +32,7 @@ await test("Given the sources, when functions-json --check runs, then it passes"
   const listed: unknown = JSON.parse(
     readFileSync(join(excel, "generated", "functions.json"), "utf8"),
   );
-  assert.equal((listed as { functions: unknown[] }).functions.length, 46);
+  assert.equal((listed as { functions: unknown[] }).functions.length, 64);
 });
 
 await test("Given one changed @param, when --check runs, then it names the function", (): void => {
@@ -71,7 +71,7 @@ await test("Given register.ts, when its map is read, then it holds every id and 
   };
   const source = readFileSync(join(excel, "src", "register.ts"), "utf8");
   const map = /functionMap.*?= \{\n([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
-  const ids: (keyof typeof functionMap)[] = [...map.matchAll(/^\s+(\w+): f\.\w+,$/gm)].map(
+  const ids: (keyof typeof functionMap)[] = [...map.matchAll(/^\s+(\w+): [fu]\.\w+,$/gm)].map(
     (m) => m[1] ?? "",
   );
   assert.deepEqual([...ids].sort(), listed.functions.map((entry) => entry.id).sort());

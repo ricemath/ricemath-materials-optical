@@ -16,6 +16,7 @@ const program = ts.createProgram({
   rootNames: [
     resolve(root, "src/engine.ts"),
     resolve(root, "src/functions.ts"),
+    resolve(root, "src/functions_u.ts"),
     ...ts.sys.readDirectory(resolve(root, "tests"), [".ts"]),
   ],
   options: {
