@@ -1,5 +1,7 @@
 # Release notes
 
+- Docs: add the guide `docs/guide/numbers-with-an-uncertainty.md` (plain call first, then the uncertain call, warnings, unavailable outputs, correlated inputs), a README section, a table of the uncertain forms in `docs/pages/functions.md` and links from each language page. `tools/check_pages.py` checks the guide.
+
 - Ada: add the `Derived.Conrady` overload that takes `Measured` inputs and returns value, standard deviation, gradient and note. The coverage test in `ada/tests/gate.mjs` lists the functions still to write.
 - Python: `wheels.yml` builds a source package (installed and replayed without a built C library) and wheels for free-threaded Python 3.14t; both are `extra-` artifacts and not on PyPI.
 - Excel and XLL: add a `_U` function beside each in-scope function (17 functions with one or more outputs, and `REFRACTIVE_INDEX_U`). The arguments are the inputs, then one standard deviation for each input; the result is one row [value, std_dev, note] for each output. The plain functions are unchanged. `NK_FROM_PERMITTIVITY` has no `_U` function because its input is one range.

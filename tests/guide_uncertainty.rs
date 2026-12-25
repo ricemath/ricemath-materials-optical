@@ -68,7 +68,11 @@ fn javascript_example_is_the_example_of_its_readme() {
     let readme = fs::read_to_string("wasm/js/README.md").unwrap();
     for fence in ["```js\n", "```text\n"] {
         let mine = block(&page, "### JavaScript", fence);
-        let theirs = block(&readme, "The plain call and the measured call side by side", fence);
+        let theirs = block(
+            &readme,
+            "The plain call and the measured call side by side",
+            fence,
+        );
         assert_eq!(normalize(mine), normalize(theirs));
     }
 }
