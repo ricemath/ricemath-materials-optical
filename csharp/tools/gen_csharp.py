@@ -221,8 +221,7 @@ def wrap_generic(t: str, funcs_by: tuple) -> str:
     code.append("        if (code != 0)\n        {\n"
                 "            throw MaterialsOpticalException.FromCode(code, detail);\n"
                 "        }\n")
-    code.append(_return_line(outp, rt))
-    code.append("    }\n")
+    code.extend((_return_line(outp, rt), "    }\n"))
     return "\n".join(code)
 
 
