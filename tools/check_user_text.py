@@ -12,7 +12,8 @@ Code blocks of Markdown are not read. The COBOL folder, PROVENANCE.md, PLAN.md, 
 docs/expansion/ and docs/sources/ are not read: their names are real COBOL names. The key
 `row:` of a spec file is not read: no page shows it.
 
-Work notes in docs/ that no page links to are listed in WORK_NOTES, each with a reason.
+WORK_NOTES lists the work notes in docs/ that no page links to, each with a reason; the check
+does not read them.
 Usage: python3 -I tools/check_user_text.py [--self-test]
 """
 
@@ -22,35 +23,39 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# Work notes in docs/ that no page links to. Each entry: path relative to the repository, reason.
-WORK_NOTES = {
+WORK_NOTES: dict[str, str] = {
     "docs/worker-notes/demand-df7f7c8f1e4a42fcb8ef42c624cd0e99.md":
         "worker notes of one run: a record of what the run did, not a page",
 }
 
-PATTERNS = [
+PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bplan rows?\b", re.IGNORECASE), "`plan row` is internal work-list wording"),
     (re.compile(r"MATOPT-[A-Z0-9]+(?:-[A-Z0-9]+){2,}"), "task name of the work list"),
-    (re.compile(r"\b(?:Row|row|Task|task) `?MATOPT-[A-Z0-9-]+"), "task name of the work list after Row or task"),
+    (
+        re.compile(r"\b(?:Row|row|Task|task) `?MATOPT-[A-Z0-9-]+"),
+        "task name of the work list after Row or task",
+    ),
 ]
 
-CITATION = re.compile(r"^\s*-?\s*(source|via|read|locator|note):\s*(.*)$")
+CITATION = re.compile(r"^\s*-?\s*(?:source|via|read|locator|note):\s*(.*)$")
+FOLDERS = ["docs/pages", "docs/guide", "docs/validation"]
 
 
-def markdown_lines(text):
-    """Yield (line_number, line) outside fenced code blocks."""
+def markdown_lines(text: str) -> list[tuple[int, str]]:
+    """Return (line number, line) pairs that are outside fenced code blocks."""
+    kept: list[tuple[int, str]] = []
     fenced = False
     for number, line in enumerate(text.splitlines(), start=1):
         if line.lstrip().startswith("```"):
             fenced = not fenced
-            continue
-        if not fenced:
-            yield number, line
+        elif not fenced:
+            kept.append((number, line))
+    return kept
 
 
-def check_lines(name, lines):
-    """Return a list of 'name:line: message' for each bad line."""
-    found = []
+def check_lines(name: str, lines: list[tuple[int, str]]) -> list[str]:
+    """Return one 'name:line: message' entry for each bad line."""
+    found: list[str] = []
     for number, line in lines:
         for pattern, message in PATTERNS:
             if pattern.search(line):
@@ -58,68 +63,72 @@ def check_lines(name, lines):
     return found
 
 
-def collect(root):
-    """Return (name, [(line, text)]) for each file that the check reads."""
-    files = []
-    for name in ["README.md", "CHANGELOG.md"]:
-        path = root / name
-        if path.exists():
-            files.append(path)
+def markdown_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """Return the Markdown files that a user reads, minus WORK_NOTES."""
+    files = [root / "README.md", root / "CHANGELOG.md"]
     files += sorted(root.glob("*/README.md"))
     files += sorted(root.glob("docs/*.md"))
-    for folder in ["docs/pages", "docs/guide", "docs/validation"]:
-        files += sorted((root / folder).rglob("*.md")) if (root / folder).is_dir() else []
-    linked = set()
+    for folder in FOLDERS:
+        if (root / folder).is_dir():
+            files += sorted((root / folder).rglob("*.md"))
+    result: list[pathlib.Path] = []
     for path in files:
-        if path.is_file():
-            rel = path.relative_to(root).as_posix()
-            if rel in WORK_NOTES:
-                continue
-            linked.add(path)
-    results = []
-    for path in sorted(linked):
+        rel = path.relative_to(root).as_posix()
+        if path.is_file() and rel not in WORK_NOTES and path not in result:
+            result.append(path)
+    return result
+
+
+def citation_lines(path: pathlib.Path) -> list[tuple[int, str]]:
+    """Return the citation field values of a spec file, with their line numbers."""
+    lines: list[tuple[int, str]] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        match = CITATION.match(line)
+        if match:
+            lines.append((number, match.group(1)))
+    return lines
+
+
+def comment_lines(path: pathlib.Path) -> list[tuple[int, str]]:
+    """Return the doc comment lines of a Rust file, with their line numbers."""
+    lines: list[tuple[int, str]] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        stripped = line.lstrip()
+        if stripped.startswith(("//!", "///")):
+            lines.append((number, stripped))
+    return lines
+
+
+def run(root: pathlib.Path) -> list[str]:
+    """Return every failure in the repository at root."""
+    failures: list[str] = []
+    for path in markdown_files(root):
         text = path.read_text(encoding="utf-8")
-        results.append((path.relative_to(root).as_posix(), list(markdown_lines(text))))
+        failures += check_lines(path.relative_to(root).as_posix(), markdown_lines(text))
     for path in sorted((root / "spec").glob("*.yaml")):
-        lines = []
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-            match = CITATION.match(line)
-            if match:
-                lines.append((number, match.group(2)))
-        results.append((path.relative_to(root).as_posix(), lines))
+        failures += check_lines(path.relative_to(root).as_posix(), citation_lines(path))
     for path in sorted((root / "src").rglob("*.rs")):
-        lines = []
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-            stripped = line.lstrip()
-            if stripped.startswith("//!") or stripped.startswith("///"):
-                lines.append((number, stripped))
-        results.append((path.relative_to(root).as_posix(), lines))
-    return results
-
-
-def run(root):
-    failures = []
-    for name, lines in collect(root):
-        failures += check_lines(name, lines)
+        failures += check_lines(path.relative_to(root).as_posix(), comment_lines(path))
     return failures
 
 
-def self_test():
-    cases = [
-        ("a.md", [(1, "the plan row is done")], True),
-        ("a.md", [(1, "see plan rows")], True),
-        ("a.md", [(1, "MATOPT-KRAMERS-KRONIG-EPS1-FROM-TABLE")], True),
-        ("a.md", [(1, "the task Row `MATOPT-SIMD-1`")], True),
-        ("a.md", [(1, "Row MATOPT-SIMD-1-BATCH")], True),
-        ("a.md", [(1, "COBOL name RM-ABC-DEF-OK is real")], False),
-        ("a.md", [(1, "the MATOPT-SVERIF text")], False),
-        ("a.md", [(1, "the plan is clear")], False),
+def self_test() -> int:
+    """Check that the patterns fail on the bad examples and pass on a COBOL name."""
+    cases: list[tuple[list[tuple[int, str]], bool]] = [
+        ([(1, "the plan row is done")], True),
+        ([(1, "see plan rows")], True),
+        ([(1, "MATOPT-KRAMERS-KRONIG-EPS1-FROM-TABLE")], True),
+        ([(1, "the task Row `MATOPT-SIMD-1`")], True),
+        ([(1, "Row MATOPT-SIMD-1-BATCH")], True),
+        ([(1, "COBOL name RM-ABC-DEF-OK is real")], False),
+        ([(1, "the MATOPT-SVERIF text")], False),
+        ([(1, "the plan is clear")], False),
     ]
-    bad = []
-    for name, lines, expect_fail in cases:
-        got = bool(check_lines(name, lines))
-        if got != expect_fail:
-            bad.append(lines)
+    bad = [
+        lines
+        for lines, expect_fail in cases
+        if bool(check_lines("self-test", lines)) != expect_fail
+    ]
     if bad:
         print(f"self-test FAILED: {bad}")
         return 1
@@ -127,7 +136,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test with --self-test, else check the repository."""
     if "--self-test" in argv:
         return self_test()
     failures = run(ROOT)
