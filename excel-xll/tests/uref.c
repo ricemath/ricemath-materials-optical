@@ -34,7 +34,7 @@ static size_t numbers(char *text, double *dst) {
   return n;
 }
 #define UREF_CALL(T, ...) { T f = NULL; (void)memcpy((void *)&f, (const void *)&fn, sizeof f); return f(__VA_ARGS__); }
-static XLOPER12 *call_u(void *fn, double material, const double *a, const double *s, size_t n) {
+static XLOPER12 *call_u(const void *fn, double material, const double *a, const double *s, size_t n) {
   if (material >= 0.0) { UREF_CALL(Fn3, material, a[0], s[0]) }
   switch (n) {
     case 1U: UREF_CALL(Fn2, a[0], s[0])
