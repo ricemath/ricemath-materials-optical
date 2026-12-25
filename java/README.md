@@ -114,6 +114,23 @@ Each call uses a confined arena. All returned text and arrays are copied into Ja
 Material and formula records copy their coefficient arrays on construction and access.
 Calls may run from several threads. No native result pointer escapes a method.
 
+## Uncertainty of inputs
+
+The plain calls above do not change. They take `double` values and return `double` values, with
+the same bits and the same errors as before. This section is for inputs you measured with an
+error bar. Wrap each input in `Measured(value, stdDev)` and call the method of the same name. The
+result is a `PropagationResult`. Each output gives `value()`, `stdDev()` and `gradient()`.
+
+| Plain call | Call with measured inputs |
+| --- | --- |
+| `MaterialsOptical.photonEnergyEv(0.8)` | `MaterialsOptical.photonEnergyEv(new Measured(0.8, 0.0001)).output(0)` |
+| `MaterialsOptical.groupIndex(0.8, 1.5, -0.1)` | `MaterialsOptical.groupIndex(new Measured(0.8, 0.0001), new Measured(1.5, 0.0001), new Measured(-0.1, 0.0001)).output(0)` |
+
+Use `Measured.exact(x)` for an input with no error: the value then has the same bits as the plain
+call and `stdDev()` is 0. Near an input limit or a corner the result carries a `near_limit`
+warning in `warning()`. A point where the C function gives an error throws `UncertaintyException`;
+its `reason` and `input()` name the cause.
+
 ## Functions
 
 Call static methods on `com.ricemath.materialsoptical.MaterialsOptical`.

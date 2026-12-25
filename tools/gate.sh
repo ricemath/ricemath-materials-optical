@@ -358,7 +358,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-${TMPDIR:-/tmp}/golangci-lint-cache}" golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
