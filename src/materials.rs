@@ -1,7 +1,7 @@
 //! The built-in material coefficients (13 records from papers, CC0 database layout) and their
 //! refractive index.
 //!
-//! Status: implemented. The records are checked bit for bit by `tests/materials.rs`.
+//! The specification is in spec/materials.yaml and the tests are in tests/materials.rs.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -20,7 +20,7 @@
 //! pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -45,10 +45,10 @@
 //! T::from_f64 into a local [T; 17] and return crate::formula::evaluate(formula, &c[..len],
 //! lambda_um).
 //!
-//! DATA RULE (ricemathplan file 32): the records are paper coefficients in the layout of the CC0
-//! refractiveindex.info database; no manufacturer datasheet (specs shelf), no Palik or CRC table.
+//! Data rule: the records are paper coefficients in the layout of the CC0
+//! refractiveindex.info database; no manufacturer datasheet, no Palik or CRC table.
 //! The values were typed by the seed author from memory and are checked against the CC0 files
-//! before the first publish (PLAN.md, section "Data"). A row does not add, remove or change a
+//! before the first publish. A change to the code does not add, remove or change a
 //! record.
 //!
 //! Fixture layout: exact.tsv `material` args the index, value

@@ -1,8 +1,7 @@
 //! Conversions: n and k from the permittivity and back, the absorption coefficient, photon energy
 //! and wavelength.
 //!
-//! Status: implemented. Row `NK-AND-ENERGY-CONVERSIONS` supplies this module and its test file
-//! `tests/optical.rs`, with `status: implemented` in `spec/optical.yaml`.
+//! The specification is in spec/optical.yaml and the tests are in tests/optical.rs.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -15,7 +14,7 @@
 //! pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and

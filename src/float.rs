@@ -1,6 +1,6 @@
 //! The float trait of the crate: the operations that the models need, for `f32` and `f64`.
 //!
-//! Design point G1 (`PLAN.md`): the trait is sealed, so only `f32` and `f64` implement it.
+//! Design point G1: the trait is sealed, so only `f32` and `f64` implement it.
 //! Every function that is not exact in IEEE 754 arithmetic (`sqrt`, `powf`, `exp`, `ln`,
 //! `hypot`, `sin`, `cos`, `atan2`) and the fused multiply-add `fma` go through the crate
 //! `libm`, so a function gives the same bits on every platform.

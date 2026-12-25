@@ -1,7 +1,6 @@
 //! The polynomial model and the general model of refractiveindex.info: formulas 3 and 4.
 //!
-//! Status: implemented. Row `POLYNOMIAL-AND-FORMULA-4`; tests in `tests/polynomial.rs`
-//! and spec in `spec/polynomial.yaml`.
+//! The specification is in spec/polynomial.yaml and the tests are in tests/polynomial.rs.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -11,7 +10,7 @@
 //! pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and

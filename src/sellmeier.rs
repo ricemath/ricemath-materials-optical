@@ -14,7 +14,7 @@
 //! constant `a` is the coefficient `C1` and the terms are `[C2, C3]`, `[C4, C5]`, ...
 //!
 //! Every function checks its arguments in the order of the signature with the rules of
-//! design point G4 (`PLAN.md`): `lambda` P (finite, greater than 0), `a` F (finite), each
+//! design point G4: `lambda` P (finite, greater than 0), `a` F (finite), each
 //! term `[b, c]`: `b` F; `c` N (formula 1) or F (formula 2). The error of a term names the
 //! slice `terms`. Then it sums the terms in their order, starting from `1 + a`:
 //!
