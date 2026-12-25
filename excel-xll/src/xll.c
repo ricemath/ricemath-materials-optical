@@ -1,9 +1,11 @@
 /* Excel XLL over the static library of capi/: registration, error mapping and the UDFs. */
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include <libloaderapi.h>
 #include <minwindef.h>
 #include "ricemath_materialsoptical.h"
+#include "ricemath_materials_optical_uncertain.h"
 #include "xll_abi.h"
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_CELLS 1024U
@@ -90,6 +92,29 @@ static _Thread_local Text g_info;
 #define XLL_UDF(shape, name, id, types, args, help, ah) XLL_EXPORT UdfResult xll_##name(XLL_PARAMS_##shape);
 #include "udf_list.h"
 #undef XLL_UDF
+/* The _U UDFs: N values, then N standard deviations; the body calls the C _propagate export with no correlation. */
+typedef int32_t (*PropFn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, RmMaterialsopticalErrorDetail *);
+#define XLL_UPARAMS_U1 double a, double sa
+#define XLL_UPARAMS_U2 double a, double b, double sa, double sb
+#define XLL_UPARAMS_U3 double a, double b, double c, double sa, double sb, double sc
+#define XLL_UPARAMS_U4 double a, double b, double c, double d, double sa, double sb, double sc, double sd
+#define XLL_UPARAMS_U6 double a, double b, double c, double d, double e, double f, double sa, double sb, double sc, double sd, double se, double sf
+#define XLL_UPARAMS_UM double m, double a, double sa
+#define XLL_UVALS_U1 {a, sa}
+#define XLL_UVALS_U2 {a, b, sa, sb}
+#define XLL_UVALS_U3 {a, b, c, sa, sb, sc}
+#define XLL_UVALS_U4 {a, b, c, d, sa, sb, sc, sd}
+#define XLL_UVALS_U6 {a, b, c, d, e, f, sa, sb, sc, sd, se, sf}
+#define XLL_UCOUNT_U1 1U
+#define XLL_UCOUNT_U2 2U
+#define XLL_UCOUNT_U3 3U
+#define XLL_UCOUNT_U4 4U
+#define XLL_UCOUNT_U6 6U
+#define XLL_UDFU(shape, outs, name, id, types, args, help, ah) XLL_EXPORT UdfResult xll_##name##_u(XLL_UPARAMS_##shape);
+#define XLL_UDFM(shape, outs, name, id, types, args, help, ah) XLL_EXPORT UdfResult xll_##name##_u(XLL_UPARAMS_##shape);
+#include "udf_u_list.h"
+#undef XLL_UDFU
+#undef XLL_UDFM
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
 XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
@@ -210,10 +235,74 @@ static size_t table_values(const double *flat, size_t written, double *v) {
 #define XLL_UDF(shape, name, id, types, args, help, ah) UdfResult xll_##name(XLL_PARAMS_##shape) { XLL_BODY_##shape(rm_materialsoptical_##name) }
 #include "udf_list.h"
 #undef XLL_UDF
+static XCHAR g_note_text[3][TEXT_CHARS + 1U];
+static void put_text(XLOPER12 *cell, XCHAR *buf, const char *s, size_t len) {
+  size_t i;
+  for (i = 0U; i < len && i < TEXT_CHARS; i++) { buf[i + 1U] = (XCHAR)(unsigned char)s[i]; }
+  buf[0] = (XCHAR)i;
+  cell->xltype = xltypeStr; cell->val.str = buf;
+}
+static void put_err(XLOPER12 *cell, int32_t code) { cell->xltype = xltypeErr; cell->val.err = code; }
+static void put_num(XLOPER12 *cell, double x) { cell->xltype = xltypeNum; cell->val.num = x; }
+/* The note text of an output: empty, or near_limit and the name of the input, or the reason it is unavailable. */
+static size_t note_text(int32_t note, const char *args, char *dst, size_t cap) {
+  const uint32_t kind = (uint32_t)note & 0xFFU;
+  size_t pos = ((uint32_t)note >> 8) != 0U ? (size_t)(((uint32_t)note >> 8) - 1U) : 0U;
+  const char *p = args;
+  dst[0] = '\0';
+  if (note == 0) { return 0U; }
+  while (pos > 0U && p != NULL) { p = strchr(p, ','); p = p != NULL ? p + 1 : NULL; pos--; }
+  if (kind == (uint32_t)RM_MATERIALS_OPTICAL_NOTE_NEAR_LIMIT) {
+    (void)snprintf(dst, cap, "near_limit: input %.*s", p != NULL ? (int)strcspn(p, ",") : 0, p != NULL ? p : "");
+  } else {
+    (void)snprintf(dst, cap, "%s", rm_materials_optical_note_text(note));
+  }
+  return strlen(dst);
+}
+/* The rows [value, std_dev, note] of a measured call: k rows of three cells; an unavailable output is #N/A, #N/A and the reason. */
+static XLOPER12 *finish_u(int32_t rc, const double *val, const double *sd, const int32_t *note, size_t k, const char *args) {
+  size_t i;
+  char text[TEXT_CHARS + 1U];
+  if (rc != RM_MATERIALSOPTICAL_OK) { return num_result(rc, 0.0); }
+  for (i = 0U; i < k; i++) {
+    const size_t len = note_text(note[i], args, text, sizeof text);
+    if (((uint32_t)note[i] & 0xFFU) == (uint32_t)RM_MATERIALS_OPTICAL_NOTE_UNAVAILABLE) { put_err(&g_cells[3U * i], xlerrNA); put_err(&g_cells[3U * i + 1U], xlerrNA); }
+    else { put_num(&g_cells[3U * i], val[i]); put_num(&g_cells[3U * i + 1U], sd[i]); }
+    put_text(&g_cells[3U * i + 2U], g_note_text[i], text, len);
+  }
+  g_out.xltype = xltypeMulti; g_out.val.array.lparray = g_cells; g_out.val.array.rows = (int32_t)k; g_out.val.array.columns = 3;
+  return &g_out;
+}
+static XLOPER12 *run_u(PropFn fn, const double *v, const double *s, size_t k, const char *args) {
+  double val[3] = {0.0, 0.0, 0.0}; double sd[3] = {0.0, 0.0, 0.0}; int32_t note[3] = {0, 0, 0};
+  const int32_t rc = fn(v, s, NULL, val, sd, note, NULL, NULL);
+  return finish_u(rc, val, sd, note, k, args);
+}
+static XLOPER12 *run_material_u(double m, double a, double sa, const char *args) {
+  double val[3] = {0.0, 0.0, 0.0}; double sd[3] = {0.0, 0.0, 0.0}; int32_t note[3] = {0, 0, 0};
+  OptMat mat = {{NULL, 0U, 0U, NULL, 0U, {0.0, 0.0}, NULL, 0U}, 0};
+  size_t idx = 0U;
+  int32_t err = to_count(m, &idx);
+  int32_t rc = err == 0 ? rm_materialsoptical_material(idx, &mat, NULL) : 0;
+  err = err == 0 && rc == RM_MATERIALSOPTICAL_OK && mat.present == 0 ? xlerrNum : err;
+  if (err != 0) { return ERR(err); }
+  if (rc == RM_MATERIALSOPTICAL_OK) { rc = rm_materials_optical_refractive_index_propagate(&mat.value, &a, &sa, NULL, val, sd, note, NULL, NULL); }
+  return finish_u(rc, val, sd, note, 1U, args);
+}
+#define XLL_UDFU(shape, outs, name, id, types, args, help, ah) UdfResult xll_##name##_u(XLL_UPARAMS_##shape) { const double v[2U * XLL_UCOUNT_##shape] = XLL_UVALS_##shape; return run_u(rm_materials_optical_##name##_propagate, v, &v[XLL_UCOUNT_##shape], outs, args); }
+#define XLL_UDFM(shape, outs, name, id, types, args, help, ah) UdfResult xll_##name##_u(XLL_UPARAMS_##shape) { return run_material_u(m, a, sa, args); }
+#include "udf_u_list.h"
+#undef XLL_UDFU
+#undef XLL_UDFM
 static const UdfRow k_rows[] = {
 #define XLL_UDF(shape, name, id, types, args, help, ah) {"xll_" #name, id, types, args, help, ah},
 #include "udf_list.h"
 #undef XLL_UDF
+#define XLL_UDFU(shape, outs, name, id, types, args, help, ah) {"xll_" #name "_u", id, types, args, help, ah},
+#define XLL_UDFM(shape, outs, name, id, types, args, help, ah) {"xll_" #name "_u", id, types, args, help, ah},
+#include "udf_u_list.h"
+#undef XLL_UDFU
+#undef XLL_UDFM
 };
 static void set_text(XLOPER12 *oper, Text *text, const char *s, size_t len) {
   size_t i;
