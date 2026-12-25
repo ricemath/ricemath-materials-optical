@@ -42,7 +42,8 @@ test('Given Alire manifests when versions and dependencies are read then library
     assert.equal(read(file).match(/^version = "([^"]+)"/m)[1], version);
   }
   assert.ok(!read('ada/alire.toml').includes('depends-on'));
-  assert.ok(read('ada/tests/alire.toml').includes('aunit = "*"'));
+  assert.ok(read('ada/tests/alire.toml').includes('aunit = "^26.0.0"'));
+  assert.ok(!read('ada/tests/alire.toml').includes('aunit = "*"'));
 });
 
 // Coverage: each function with an uncertainty form in the C header has a
