@@ -1485,11 +1485,11 @@ To add an uncertainty, give one measured number (a value and its standard deviat
 
 ```rust
 use ricemath_materials_optical::{optical, uncertain::Measured};
-let plain = optical::photon_energy_ev(0.55_f64).expect("valid wavelength");
+let plain = optical::photon_energy_ev(0.55_f64).expect("valid");
 let lambda = Measured::new(0.55_f64, 0.001).expect("valid std_dev");
-let measured = optical::photon_energy_ev_u(lambda).expect("valid wavelength");
+let r = optical::photon_energy_ev_u(lambda).expect("valid");
 println!("{plain:.6}");
-println!("{:.6} {:.6}", measured.value, measured.std_dev);
+println!("{:.6} {:.6}", r.value, r.std_dev);
 ```
 
 ```text
