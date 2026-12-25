@@ -60,7 +60,7 @@ static void one_row(HMODULE dll, char **w, size_t *checked) {
   const size_t len = strlen(w[0]);
   const double material = strcmp(w[0], "refractive_index_u") == 0 ? strtod(w[1], NULL) : -1.0;
   void *fn = NULL;
-  XLOPER12 *r;
+  const XLOPER12 *r;
   size_t n;
   if (end == w[7] || len < 3U || len > 90U || strcmp(w[0], "nk_from_permittivity_u") == 0) { return; }
   (void)snprintf(name, sizeof name, "%s", w[0]);
