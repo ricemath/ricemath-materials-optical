@@ -38,13 +38,11 @@ fn rust_example_prints_the_output_on_the_page() {
         assert!(source.contains(line), "{line}");
     }
     page_example().unwrap();
-    let mut out = String::new();
     let plain = optical::absorption_coefficient(0.1_f64, 1.0).unwrap();
-    out += &format!("{plain}\n");
     let k = Measured::new(0.1_f64, 0.002).unwrap();
     let lambda = Measured::new(1.0_f64, 0.01).unwrap();
     let measured = optical::absorption_coefficient_u(k, lambda).unwrap();
-    out += &format!("{} {}\n", measured.value, measured.std_dev);
+    let out = format!("{plain}\n{} {}\n", measured.value, measured.std_dev);
     assert_eq!(plain.to_bits(), measured.value.to_bits());
     let expected = block(&page, "### Rust", "```text\n");
     assert_eq!(out, expected);
