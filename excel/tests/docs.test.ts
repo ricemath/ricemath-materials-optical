@@ -100,7 +100,7 @@ await test("Given the guide, when read, then each function has a full section", 
   const listed = JSON.parse(
     readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
-  for (const entry of listed.functions) {
+  for (const entry of listed.functions.filter((e) => !e.id.endsWith("_U"))) {
     const start = guide.indexOf(`### \`${entry.id}\`\n`);
     assert.ok(start >= 0, `section for ${entry.id}`);
     const next = guide.indexOf("\n### ", start + 5);
@@ -144,4 +144,18 @@ await test("Given the two Excel pages, when read, then each links to the other",
   assert.ok(document().includes(`(${base}excel-xll.md)`));
   const xll = readFileSync(new URL("docs/excel-xll.md", root), "utf8");
   assert.ok(xll.includes(`(${base}excel.md)`));
+});
+
+await test("Given the guide, when read, then each _U function has a row in the uncertain section", (): void => {
+  const guide = document();
+  const listed = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  const start = guide.indexOf("## Uncertain results\n");
+  assert.ok(start >= 0, "uncertain section exists");
+  const section = guide.slice(start, guide.indexOf("\n## ", start + 5));
+  assert.match(section, /existing formulas keep the same arguments/);
+  for (const entry of listed.functions.filter((e) => e.id.endsWith("_U"))) {
+    assert.ok(section.includes(`| \`MATOPTICAL.${entry.id}\``), `row for ${entry.id}`);
+  }
 });
