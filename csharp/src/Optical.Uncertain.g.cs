@@ -3,7 +3,6 @@ namespace RiceMath.MaterialsOptical;
 
 public static unsafe partial class Optical
 {
-
     /// <summary>Calls <c>AbsorptionCoefficient</c> with measured numbers: the same name as the plain function.</summary>
     /// <returns>The outputs with value, standard deviation, gradient and warnings.</returns>
     public static UncertainResult AbsorptionCoefficient(Measured k, Measured lambda)
