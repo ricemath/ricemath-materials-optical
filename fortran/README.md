@@ -834,6 +834,237 @@ code = rm_materialsoptical_abbe_number(n_d, n_f, n_c, out, detail)
 
 **How it fits:** Get the three indices from [refractive_index](#refractive_index) or [sellmeier](#sellmeier), one call for each colour. [group_index](#group_index) and [dispersion_parameter](#dispersion_parameter) are other measures of dispersion.
 
+## More functions of the C library
+
+These functions are in the C library and in the language folders. Each has a section on the page of its language. Units: wavelength in um, energy in eV, wavenumber in 1/cm, frequency in THz. A rejected input gives the error kind `InvalidInput`; an answer that does not exist gives `NoValue`.
+
+### extinction_coefficient
+
+```fortran
+code = rm_materialsoptical_extinction_coefficient(alpha, lambda, out, detail)
+```
+
+**In plain words:** Gives the extinction coefficient k from the absorption coefficient alpha (per um) and the wavelength (um).
+
+**Inputs:** `alpha` in 1/um, `lambda` in um.
+
+**Result:** k, no unit.
+
+**Example:** 0.25 and 0.1 give 0.0019894367886486917.
+
+**It fails when:** a number is not finite, or the answer overflows.
+
+### wavenumber_per_cm
+
+```fortran
+code = rm_materialsoptical_wavenumber_per_cm(lambda_um, out, detail)
+```
+
+**In plain words:** Gives the wavenumber in 1/cm from a wavelength.
+
+**Inputs:** `lambda_um` in um.
+
+**Result:** 1/cm.
+
+**Example:** 0.1 gives 100000.
+
+**It fails when:** the wavelength is not finite or is too small.
+
+### wavelength_from_wavenumber_um
+
+```fortran
+code = rm_materialsoptical_wavelength_from_wavenumber_um(wavenumber_per_cm, out, detail)
+```
+
+**In plain words:** Gives the wavelength in um from a wavenumber.
+
+**Inputs:** `wavenumber_per_cm` in 1/cm.
+
+**Result:** um.
+
+**Example:** 100000 gives 0.1.
+
+**It fails when:** the wavenumber is not finite or is too small.
+
+### frequency_thz
+
+```fortran
+code = rm_materialsoptical_frequency_thz(lambda_um, out, detail)
+```
+
+**In plain words:** Gives the frequency in THz from a wavelength.
+
+**Inputs:** `lambda_um` in um.
+
+**Result:** THz.
+
+**Example:** 0.1 gives 2997.92458.
+
+**It fails when:** the wavelength is not finite or is too small.
+
+### wavelength_from_frequency_um
+
+```fortran
+code = rm_materialsoptical_wavelength_from_frequency_um(frequency_thz, out, detail)
+```
+
+**In plain words:** Gives the wavelength in um from a frequency.
+
+**Inputs:** `frequency_thz` in THz.
+
+**Result:** um.
+
+**Example:** 2997.92458 gives 0.1.
+
+**It fails when:** the frequency is not finite or is too small.
+
+### cauchy_derivatives
+
+```fortran
+code = rm_materialsoptical_cauchy_derivatives(lambda, a, terms, terms_len, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um, `a`, then the pairs (coefficient, exponent) as an array and its length. The C signature is `double lambda, double a, const double (*terms)[2], size_t terms_len, double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### conrady_derivatives
+
+```fortran
+code = rm_materialsoptical_conrady_derivatives(lambda, a, b, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um, `a`, `b`, `c`. The C signature is `double lambda, double a, double b, double c, double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### herzberger_derivatives
+
+```fortran
+code = rm_materialsoptical_herzberger_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um and the 6 coefficients as an array. The C signature is `double lambda, const double (*c)[6], double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### gas_derivatives
+
+```fortran
+code = rm_materialsoptical_gas_derivatives(lambda, a, terms, terms_len, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um, `a`, then the pairs as an array and its length. The C signature is `double lambda, double a, const double (*terms)[2], size_t terms_len, double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### retro_derivatives
+
+```fortran
+code = rm_materialsoptical_retro_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um and the 4 coefficients as an array. The C signature is `double lambda, const double (*c)[4], double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### exotic_derivatives
+
+```fortran
+code = rm_materialsoptical_exotic_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um and the 6 coefficients as an array. The C signature is `double lambda, const double (*c)[6], double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### polynomial_derivatives
+
+```fortran
+code = rm_materialsoptical_polynomial_derivatives(lambda, a, terms, terms_len, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um, `a`, then the pairs as an array and its length. The C signature is `double lambda, double a, const double (*terms)[2], size_t terms_len, double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### formula4_derivatives
+
+```fortran
+code = rm_materialsoptical_formula4_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:** `lambda` in um and the 17 coefficients as an array. The C signature is `double lambda, const double (*c)[17], double (*out)[3], RmMaterialsopticalErrorDetail *detail`.
+
+**Result:** `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2.
+
+**It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
+
+### tauc_lorentz
+
+```fortran
+code = rm_materialsoptical_tauc_lorentz(energy, eps_inf, a, e0, c, eg, out, detail)
+```
+
+**In plain words:** Gives the permittivity of a Tauc-Lorentz material at a photon energy.
+
+**Inputs:** `energy`, `e0`, `c` and `eg` in eV; `eps_inf` and `a` have no unit.
+
+**Result:** the real and imaginary parts, the real and imaginary parts of the permittivity.
+
+**It fails when:** an input is not finite, or the answer is not a number.
+
+### kk_eps1
+
+```fortran
+code = rm_materialsoptical_kk_eps1(energy, eps_inf, table, table_len, out, detail)
+```
+
+**In plain words:** Gives the real part of the permittivity from a table of the imaginary part, by the Kramers-Kronig integral.
+
+**Inputs:** `energy` in eV, `eps_inf`, and a table of pairs (energy in eV, imaginary part) as an array of number and its pair count.
+
+**Result:** the real part, no unit.
+
+**It fails when:** an input is not finite, the table has fewer than 2 pairs, or the energy is not positive.
+
+
+Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch.
+
+### parse_formula, parse_tabulated and find
+
+**In plain words:** These are listed above with their own sections. In COBOL they take the text and its length by reference and by value. A text that is not a data file gives `InvalidInput`.
+
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel.
 
 ## Uncertain inputs
