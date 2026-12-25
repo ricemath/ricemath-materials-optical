@@ -7,6 +7,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 
 fn root() -> PathBuf {
@@ -24,6 +27,9 @@ fn scratch(tag: &str) -> Checked<PathBuf> {
 }
 
 fn compile(compiler: &str, std: &str, tag: &str, source: &str) -> Checked {
+    if !tool_present(compiler, "--version") {
+        return Ok(());
+    }
     let dir = scratch(tag)?;
     let file = dir.join("t.c");
     fs::write(&file, source)?;

@@ -6,6 +6,9 @@
 //! outputs untouched, header and export inventory, C99 program with four threads.
 
 use core::error::Error;
+
+mod tool_present;
+use tool_present::tool_present;
 use core::ptr::null_mut;
 use ricemath_materials_optical::materials::MATERIALS;
 use ricemath_materials_optical::{self as optical, Complex, Float};
@@ -529,7 +532,11 @@ fn header_matches_exports() -> Checked {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_four_thread_program() -> Checked {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| root.join("target"), std::path::PathBuf::from);
@@ -600,6 +607,9 @@ fn documentation_is_plain_first_and_its_example_runs() -> Checked {
     assert!(page[section..].contains("_f32_u"));
     let fence = page[section..].find("```c\n").ok_or("no C example")? + section + 5;
     let end = page[fence..].find("```").ok_or("open fence")? + fence;
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = std::env::temp_dir().join(format!("rm_measured_doc_{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     std::fs::write(dir.join("doc.c"), &page[fence..end])?;

@@ -4,6 +4,9 @@
 //! covariance and exact inputs, invalid inputs, limit warning and corner propagation (`uncertain`).
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
+use tool_present::tool_present;
 use std::sync::OnceLock;
 
 type TestResult = Result<(), Box<dyn core::error::Error>>;
@@ -24,13 +27,6 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn has_gfortran() -> bool {
-    Command::new("gfortran")
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 /// The folder of the C library built by the same cargo profile family, if it exists.
 fn library_dir() -> Option<PathBuf> {
     ["release", "debug"]
@@ -46,7 +42,7 @@ fn build(program: &str) -> Result<Option<PathBuf>, Box<dyn core::error::Error>> 
     let Some(lib) = library_dir() else {
         return Ok(None);
     };
-    if !has_gfortran() {
+    if !tool_present("gfortran", "--version") {
         return Ok(None);
     }
     let work = root()
@@ -101,7 +97,7 @@ fn fortran_plain_compatibility() -> TestResult {
     // run through the same generic names without edits.
     let replay = run("replay", &[])?;
     let rejects = run("rejects", &[])?;
-    if library_dir().is_some() && has_gfortran() {
+    if library_dir().is_some() && tool_present("gfortran", "--version") {
         assert!(replay.contains("failures=0"), "{replay}");
         assert!(rejects.contains("rejects: ok"), "{rejects}");
     }
@@ -111,7 +107,7 @@ fn fortran_plain_compatibility() -> TestResult {
 #[test]
 fn fortran_reference_covariance_invalid_limit_and_corner() -> TestResult {
     let text = run("uncertain", &[&root()])?;
-    if library_dir().is_some() && has_gfortran() {
+    if library_dir().is_some() && tool_present("gfortran", "--version") {
         assert!(text.contains("failures=0"), "{text}");
         assert!(text.contains("uncertain: rows="), "{text}");
     }
