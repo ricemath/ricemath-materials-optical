@@ -1,0 +1,3 @@
+MATOPT-UNCERTAIN-10-USER-DOCUMENTATION: guide, README section and function table for numbers with an uncertainty
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
