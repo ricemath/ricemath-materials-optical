@@ -94,6 +94,11 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 ///
 /// - [`retro`]: formula 8.
 /// - [`exotic`]: formula 9.
+///
+/// # References
+///
+/// - Method: `docs/methods/forms.md#gas`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -152,6 +157,11 @@ pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 ///
 /// - [`gas`]: formula 6.
 /// - [`exotic`]: formula 9.
+///
+/// # References
+///
+/// - Method: `docs/methods/forms.md#retro`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows("c", core::slice::from_ref(c), [Rule::Finite; 4])?;
@@ -205,6 +215,11 @@ pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error> {
 ///
 /// - [`gas`]: formula 6.
 /// - [`retro`]: formula 8.
+///
+/// # References
+///
+/// - Method: `docs/methods/forms.md#exotic`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows("c", core::slice::from_ref(c), [Rule::Finite; 6])?;
@@ -247,6 +262,11 @@ pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`gas`], [`retro_derivatives`], [`exotic_derivatives`].
+///
+/// # References
+///
+/// - Method: `docs/methods/forms.md#gas_derivatives`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let n = gas(lambda, a, terms)?;
     let u = T::ONE / (lambda * lambda);
@@ -290,6 +310,11 @@ pub fn gas_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T
 ///
 /// # See also
 /// [`retro`], [`gas_derivatives`], [`exotic_derivatives`].
+///
+/// # References
+///
+/// - Method: `docs/methods/forms.md#retro_derivatives`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Error> {
     let n = retro(lambda, c)?;
     let &[c1, c2, c3, c4] = c;
@@ -333,6 +358,11 @@ pub fn retro_derivatives<T: Float>(lambda: T, c: &[T; 4]) -> Result<[T; 3], Erro
 ///
 /// # See also
 /// [`exotic`], [`gas_derivatives`], [`retro_derivatives`].
+///
+/// # References
+///
+/// - Method: `docs/methods/forms.md#exotic_derivatives`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {
     let n = exotic(lambda, c)?;
     let &[_, c2, c3, c4, c5, c6] = c;

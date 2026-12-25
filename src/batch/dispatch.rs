@@ -18,6 +18,11 @@
 ///
 /// # See also
 /// [`super::absorption_coefficient_batch`], [`super::photon_energy_ev_batch`].
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`.
+/// - Sources: definition: this library.
 #[cfg(feature = "simd")]
 #[must_use]
 pub fn batch_kernel() -> &'static str {
@@ -65,6 +70,11 @@ pub const fn batch_kernel() -> &'static str {
 /// ```
 /// # See also
 /// [`batch_kernel`].
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_force_scalar`.
+/// - Sources: definition: this library.
 #[cfg(feature = "simd")]
 #[doc(hidden)]
 pub fn batch_force_scalar(on: bool) {

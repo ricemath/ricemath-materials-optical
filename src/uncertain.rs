@@ -21,6 +21,11 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Measured`], [`Uncertain`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured_new`.
+    /// - Sources: definition: this library.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -37,6 +42,11 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Measured`], [`Uncertain`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured_exact`.
+    /// - Sources: definition: this library.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -54,6 +64,11 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Measured`], [`Uncertain`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured`.
+    /// - Sources: definition: this library.
     #[must_use]
     pub fn value(self) -> T {
         self.value
@@ -68,6 +83,11 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Measured`], [`Uncertain`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured`.
+    /// - Sources: definition: this library.
     #[must_use]
     pub fn std_dev(self) -> T {
         self.std_dev

@@ -91,6 +91,11 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 ///
 /// - [`crate::loader::parse_tabulated`]: reads the rows from text.
 /// - [`crate::optical::absorption_coefficient`]: absorption from `k`.
+///
+/// # References
+///
+/// - Method: `docs/methods/tabulated.md#interpolate_nk`.
+/// - Sources: definition: this library.
 pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows(
@@ -157,6 +162,11 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
 ///
 /// # See also
 /// [`interpolate_nk`] interpolates refractive indices rather than transforming loss.
+///
+/// # References
+///
+/// - Method: `docs/methods/tabulated.md#kk_eps1`.
+/// - Sources: algorithm: this library. Not complete: no source named; the full derivation from the Kramers-Kronig integral is not written.
 pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, Error> {
     use crate::error::{finite, no_value};
     let energy = check("energy", energy, Rule::Positive)?;

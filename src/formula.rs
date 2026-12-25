@@ -89,6 +89,11 @@ use crate::float::Float;
 ///
 /// - [`crate::loader::parse_formula`]: reads the number and coefficients from text.
 /// - [`crate::sellmeier::sellmeier`]: formula 1 called directly.
+///
+/// # References
+///
+/// - Method: `docs/methods/formula.md#evaluate`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error> {
     if !(1..=9).contains(&formula) {
         return Err(invalid("formula", "must be in 1 to 9"));

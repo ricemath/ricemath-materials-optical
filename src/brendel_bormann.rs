@@ -97,6 +97,11 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`crate::oscillator::drude_lorentz`]: the same family without the Gaussian broadening.
+///
+/// # References
+///
+/// - Method: `docs/methods/brendel_bormann.md#brendel_bormann`.
+/// - Sources: Rakić, A. D. (1998), formula, locator missing, not read; Brendel, R. (1992), formula, locator missing, not read; Weideman, J. A. C. (1994), algorithm, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn brendel_bormann<T: Float>(
     omega: T,
     omega_p: T,

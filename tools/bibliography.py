@@ -274,11 +274,11 @@ class Register:
         parts = []
         for r in t.get("refs", []):
             w = self.works.get(r.get("work"), {})
-            who = (w.get("authors") or ["?"])[0]
-            parts.append(f"{who} ({w.get('year', 'n.d.')}), {r.get('role')}, locator {r.get('locator', 'missing')}, "
+            parts.append(f"`{r.get('work')}` ({w.get('year', 'no year')}), {r.get('role')}, locator {r.get('locator', 'missing')}, "
                          f"{'read ' + r['read'] if r.get('read') != 'none' else 'not read'}")
         if not parts:
-            parts = [f"{t.get('kind')}: this library"]
+            parts = ["no work in the register" if t.get("kind") not in ("definition", "derived")
+                     else f"{t.get('kind')} in this library, see the method section"]
         text = "; ".join(parts) + "."
         if not self.complete(name):
             text += f" Not complete: {self.gaps.get(name, 'see docs/missing-citations.txt')}."
@@ -318,7 +318,12 @@ class Register:
 
     def functions_page(self, text: str) -> str:
         """Return functions.md with one Sources line in each function section."""
-        lines = [ln for ln in text.split("\n") if not ln.startswith("**Sources:**")]
+        lines = text.split("\n")
+        for k in range(len(lines) - 1, -1, -1):
+            if lines[k].startswith("**Sources:**"):
+                del lines[k]
+                if k > 0 and not lines[k - 1].strip():
+                    del lines[k - 1]
         out: list[str] = []
         i = 0
         while i < len(lines):

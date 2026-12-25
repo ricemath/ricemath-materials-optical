@@ -113,6 +113,11 @@ fn factors<T: Float>(lambda: T, c: T) -> Result<(T, T), Error> {
 ///
 /// - [`sellmeier2`]: formula 2, with squared resonance coefficients.
 /// - [`sellmeier_derivatives`]: formula 1 index and its first two derivatives.
+///
+/// # References
+///
+/// - Method: `docs/methods/sellmeier.md#sellmeier`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let (lambda, a) = check_formula1(lambda, a, terms)?;
     let mut s = T::ONE + a;
@@ -167,6 +172,11 @@ pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error
 ///
 /// - [`sellmeier`]: formula 1, with resonance wavelengths instead of squares.
 /// - [`sellmeier_derivatives`]: derivatives of formula 1; convert coefficients first.
+///
+/// # References
+///
+/// - Method: `docs/methods/sellmeier.md#sellmeier2`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -238,6 +248,11 @@ pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 ///
 /// - [`sellmeier`]: formula 1 index alone, with the same bits as the returned `n`.
 /// - [`sellmeier2`]: index from formula 2, whose resonance coefficients are squared.
+///
+/// # References
+///
+/// - Method: `docs/methods/sellmeier.md#sellmeier_derivatives`.
+/// - Sources: Polyanskiy, M. N. (n.d.), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let (lambda, a) = check_formula1(lambda, a, terms)?;
     let three = T::from_f64(3.0);

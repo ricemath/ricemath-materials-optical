@@ -22,6 +22,7 @@ citations:
   - source: "P. Drude and H. A. Lorentz, the free-electron and oscillator models (textbook forms); A. D. Rakic, A. B. Djurisic, J. M. Elazar and M. L. Majewski, Optical properties of metallic films for vertical-cavity optoelectronic devices, Appl. Opt. 37, 5271 (1998)"
     locator: "missing"
     read: none
+    work: rakic1998
 validation:
   - route: O
     what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: mpmath complex arithmetic of the defining forms at 100 digits), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"

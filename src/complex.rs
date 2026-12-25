@@ -40,6 +40,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::real`]: the case `im = 0`.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
@@ -62,6 +67,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::new`]: two parts.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
@@ -84,6 +94,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub fn conj(self) -> Self {
         Self {
             re: self.re,
@@ -108,6 +123,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
@@ -129,6 +149,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::norm_sqr`]: the square of the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
@@ -151,6 +176,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::new`]: build a number.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub fn scale(self, s: T) -> Self {
         Self {
             re: self.re * s,
@@ -176,6 +206,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition: this library.
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

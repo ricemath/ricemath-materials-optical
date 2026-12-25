@@ -14,6 +14,7 @@ citations:
   - source: "The paper of each record (MATERIALS, field references) and the CC0 refractiveindex.info database (M. N. Polyanskiy, refractiveindex.info database of optical constants, Sci. Data 11, 94 (2024), doi:10.1038/s41597-023-02898-2); the values as the seed author recalls them"
     locator: "missing"
     read: none
+    work: polyanskiy2024
 validation:
   - route: O
     what: "route O of the fixture header (the method of the stub doc at 200 bits; route S: route S of the called model), the bound k (eps scale + tiny) per output; the error rows (InvalidInput with its name, NoValue)"
