@@ -53,7 +53,9 @@ fn lock_files_state_the_crate_version_for_own_packages() -> Checked {
         let entries: Vec<&str> = text
             .split("[[package]]")
             .filter(|entry| {
-                entry.contains("name = \"ricemath-") || entry.contains("name = \"pyrmath")
+                // The shared number crate has its own version.
+                !entry.contains("name = \"ricemath-core\"")
+                    && (entry.contains("name = \"ricemath-") || entry.contains("name = \"pyrmath"))
             })
             .collect();
         assert_eq!(entries.len(), own, "{path}");
