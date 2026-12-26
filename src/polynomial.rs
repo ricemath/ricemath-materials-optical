@@ -97,7 +97,7 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/polynomial.md#polynomial`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let mut s = check("a", a, Rule::Finite)?;
@@ -165,7 +165,7 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// # References
 ///
 /// - Method: `docs/methods/polynomial.md#formula4`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for (i, &value) in c.iter().enumerate() {
@@ -268,7 +268,7 @@ fn from_sums<T: Float>(sums: [T; 3]) -> Result<[T; 3], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/polynomial.md#polynomial_derivatives`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn polynomial_derivatives<T: Float>(
     lambda: T,
     a: T,
@@ -337,7 +337,7 @@ pub fn polynomial_derivatives<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/polynomial.md#formula4_derivatives`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn formula4_derivatives<T: Float>(lambda: T, c: &[T; 17]) -> Result<[T; 3], Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for (i, &value) in c.iter().enumerate() {

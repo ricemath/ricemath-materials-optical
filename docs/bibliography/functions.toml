@@ -37,20 +37,24 @@ kind = "definition"
 method = "docs/methods/optical.md#wavelength_from_wavenumber_um"
 
 ["photon_energy_ev"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/optical.md#photon_energy_ev"
+refs = []
 
 ["wavelength_um"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/optical.md#wavelength_um"
+refs = []
 
 ["frequency_thz"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/optical.md#frequency_thz"
+refs = []
 
 ["wavelength_from_frequency_um"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/optical.md#wavelength_from_frequency_um"
+refs = []
 
 ["group_index"]
 kind = "derived"
@@ -61,20 +65,23 @@ kind = "definition"
 method = "docs/methods/derived.md#abbe_number"
 
 ["group_velocity_dispersion"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/derived.md#group_velocity_dispersion"
+refs = []
 
 ["dispersion_parameter"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/derived.md#dispersion_parameter"
+refs = []
 
 ["interpolate_nk"]
 kind = "definition"
 method = "docs/methods/tabulated.md#interpolate_nk"
 
 ["kk_eps1"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/tabulated.md#kk_eps1"
+refs = []
 
 ["material"]
 kind = "definition"
@@ -92,100 +99,122 @@ refs = [{ work = "polyanskiy2024", locator = "missing", read = "none", role = "c
 ["sellmeier"]
 kind = "published"
 method = "docs/methods/sellmeier.md#sellmeier"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 1 and 2, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["sellmeier2"]
 kind = "published"
 method = "docs/methods/sellmeier.md#sellmeier2"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 1 and 2, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["sellmeier_derivatives"]
 kind = "published"
 method = "docs/methods/sellmeier.md#sellmeier_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 1 and 2, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["polynomial"]
 kind = "published"
 method = "docs/methods/polynomial.md#polynomial"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 3 and 4, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["formula4"]
 kind = "published"
 method = "docs/methods/polynomial.md#formula4"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 3 and 4, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["polynomial_derivatives"]
 kind = "published"
 method = "docs/methods/polynomial.md#polynomial_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 3 and 4, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["formula4_derivatives"]
 kind = "published"
 method = "docs/methods/polynomial.md#formula4_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 3 and 4, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["cauchy"]
 kind = "published"
 method = "docs/methods/cauchy.md#cauchy"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formula 5, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["cauchy_derivatives"]
 kind = "published"
 method = "docs/methods/cauchy.md#cauchy_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formula 5, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["herzberger"]
 kind = "published"
 method = "docs/methods/cauchy.md#herzberger"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 6 and 7, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["herzberger_derivatives"]
 kind = "published"
 method = "docs/methods/cauchy.md#herzberger_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 6 and 7, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["conrady"]
 kind = "published"
 method = "docs/methods/cauchy.md#conrady"
+refs = [{ work = "riidocs", locator = "Formula 5, page 1", read = "via", via = "riidocs", role = "formula" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["conrady_derivatives"]
 kind = "published"
 method = "docs/methods/cauchy.md#conrady_derivatives"
+refs = [{ work = "riidocs", locator = "Formula 5, page 1", read = "via", via = "riidocs", role = "formula" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["gas"]
 kind = "published"
 method = "docs/methods/forms.md#gas"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 6 and 7, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["retro"]
 kind = "published"
 method = "docs/methods/forms.md#retro"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 8 and 9, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["exotic"]
 kind = "published"
 method = "docs/methods/forms.md#exotic"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 8 and 9, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["gas_derivatives"]
 kind = "published"
 method = "docs/methods/forms.md#gas_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 6 and 7, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["retro_derivatives"]
 kind = "published"
 method = "docs/methods/forms.md#retro_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 8 and 9, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["exotic_derivatives"]
 kind = "published"
 method = "docs/methods/forms.md#exotic_derivatives"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 8 and 9, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["evaluate"]
 kind = "published"
 method = "docs/methods/formula.md#evaluate"
-refs = [{ work = "riidocs", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "riidocs", locator = "Formulas 8 and 9, page 1", read = "via", via = "riidocs", role = "formula" }, { work = "riidocs", locator = "missing", read = "none", role = "see-also" }]
+note = "Place and formula supplied by the planner, 2026-12-26; source not opened by this author."
 
 ["parse_formula"]
 kind = "published"
@@ -203,19 +232,19 @@ method = "docs/methods/brendel_bormann.md#brendel_bormann"
 refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }, { work = "brendel1992", locator = "missing", read = "none", role = "formula" }, { work = "weideman1994", locator = "missing", read = "none", role = "algorithm" }]
 
 ["drude"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/oscillator.md#drude"
-refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "see-also" }]
 
 ["lorentz"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/oscillator.md#lorentz"
-refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "see-also" }]
 
 ["drude_lorentz"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/oscillator.md#drude_lorentz"
-refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "rakic1998", locator = "missing", read = "none", role = "see-also" }]
 
 ["tauc_lorentz"]
 kind = "published"

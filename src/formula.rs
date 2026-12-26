@@ -93,7 +93,7 @@ use crate::float::Float;
 /// # References
 ///
 /// - Method: `docs/methods/formula.md#evaluate`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error> {
     if !(1..=9).contains(&formula) {
         return Err(invalid("formula", "must be in 1 to 9"));

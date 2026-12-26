@@ -117,7 +117,7 @@ fn factors<T: Float>(lambda: T, c: T) -> Result<(T, T), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/sellmeier.md#sellmeier`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 1 and 2, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let (lambda, a) = check_formula1(lambda, a, terms)?;
     let mut s = T::ONE + a;
@@ -176,7 +176,7 @@ pub fn sellmeier<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error
 /// # References
 ///
 /// - Method: `docs/methods/sellmeier.md#sellmeier2`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 1 and 2, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -252,7 +252,7 @@ pub fn sellmeier2<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 /// # References
 ///
 /// - Method: `docs/methods/sellmeier.md#sellmeier_derivatives`.
-/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+/// - Sources: `riidocs` (2014), formula, locator Formulas 1 and 2, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let (lambda, a) = check_formula1(lambda, a, terms)?;
     let three = T::from_f64(3.0);

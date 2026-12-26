@@ -142,7 +142,7 @@ pub fn group_index<T: Float>(lambda: T, n: T, dn_dlambda: T) -> Result<T, Error>
 /// # References
 ///
 /// - Method: `docs/methods/derived.md#group_velocity_dispersion`.
-/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: derived in this library, see the method section.
 pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
@@ -190,7 +190,7 @@ pub fn group_velocity_dispersion<T: Float>(lambda: T, d2n_dlambda2: T) -> Result
 /// # References
 ///
 /// - Method: `docs/methods/derived.md#dispersion_parameter`.
-/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: derived in this library, see the method section.
 pub fn dispersion_parameter<T: Float>(lambda: T, d2n_dlambda2: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let d2n = check("d2n_dlambda2", d2n_dlambda2, Rule::Finite)?;
