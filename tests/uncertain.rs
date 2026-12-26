@@ -1,6 +1,6 @@
 //! Independent reference replay, API preservation, boundaries and sampling validation.
 use ricemath_materials_optical::{
-    Complex, Float, cauchy, derived, materials, optical, oscillator,
+    Float, cauchy, derived, materials, optical, oscillator,
     uncertain::{Measured, Propagated, Uncertain, UncertainError},
 };
 type TestResult = Result<(), Box<dyn core::error::Error>>;
@@ -132,30 +132,6 @@ fn record<T: Float>(
         _ => return Err(format!("unknown reference {name}").into()),
     })
 }
-fn record_nk<T: Float>(
-    args: &[T],
-    sigma: &[T],
-    linked: bool,
-) -> Result<Vec<Record<T>>, Box<dyn core::error::Error>> {
-    let v: [T; 2] = args.try_into()?;
-    let u: [T; 2] = sigma.try_into()?;
-    let r = if linked {
-        Some(core::array::from_fn(|i| {
-            core::array::from_fn(|j| T::from_f64(if i == j { 1.0 } else { 0.25 }))
-        }))
-    } else {
-        None
-    };
-    let p = optical::nk_from_permittivity_propagate(v, u, r)?;
-    let m =
-        optical::nk_from_permittivity_u(Measured::new(v[0], u[0])?, Measured::new(v[1], u[1])?)?;
-    let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-    let plain = optical::nk_from_permittivity(Complex::new(v[0], v[1]))?;
-    Ok(vec![
-        checked(p.re?, m.re?, e.re?, plain.re, linked),
-        checked(p.im?, m.im?, e.im?, plain.im, linked),
-    ])
-}
 fn record_derived<T: Float>(
     base: &str,
     args: &[T],
@@ -224,9 +200,6 @@ fn record_optical<T: Float>(
     if let Some(result) = record_conversions(base, args, sigma, linked)? {
         return Ok(Some(result));
     }
-    if base == "nk_from_permittivity" {
-        return record_nk(args, sigma, linked).map(Some);
-    }
     Ok(Some(match base {
         "absorption_coefficient" => case!(
             optical,
@@ -281,7 +254,9 @@ fn record_optical<T: Float>(
                 Measured::new(v[1], u[1])?,
             )?;
             let e = optical::nk_from_permittivity_u(Measured::exact(v[0]), Measured::exact(v[1]))?;
-            let plain = optical::nk_from_permittivity(Complex::new(v[0], v[1]))?;
+            let plain = optical::nk_from_permittivity(ricemath_materials_optical::Complex::new(
+                v[0], v[1],
+            ))?;
             vec![
                 checked(p.re?, m.re?, e.re?, plain.re, linked),
                 checked(p.im?, m.im?, e.im?, plain.im, linked),
