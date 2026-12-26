@@ -50,6 +50,8 @@ Each release has its own version number for each package.
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` and on tags, not on every task branch push; a new push to a branch cancels its older run, except tags and release branches.
+
 - C#: add `Measured`, an overload of the same name for each in-scope function that takes `Measured` inputs and returns an `UncertainResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`), and the lower-level `<Name>Propagate` methods that call the C `_propagate` functions. New error kinds `StdDev` and `Unavailable`. Plain calls are unchanged.
 
 - Go, C, Perl, MATLAB and Octave, and Excel are in this repository. They are in no package registry. Build them from a checkout, as the page of each language shows.
