@@ -5,99 +5,110 @@ Usage: check_core_snapshot.py [folder]   (default vendor/generated/num-core)
 Each `file <sha256> <path>` line must match a regular file; a missing, extra, changed or
 linked file is refused and named.
 """
+
 import hashlib
-import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
+SELF_TEST_DIR = "target/check_core_snapshot_selftest"
 
 
-def check(folder):
-    problems = []
-    listed = {}
-    try:
-        with open(os.path.join(folder, "SNAPSHOT"), encoding="utf-8") as fh:
-            lines = fh.read().splitlines()
-    except OSError as error:
-        return [f"SNAPSHOT: {error}"]
-    for line in lines:
+def read_listed(folder: Path) -> dict[str, str]:
+    """Return path -> sha256 from the `file` lines of SNAPSHOT."""
+    listed: dict[str, str] = {}
+    for line in (folder / "SNAPSHOT").read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
         if len(parts) == 3 and parts[0] == "file":
             listed[parts[2]] = parts[1]
-    found = set()
-    for root, dirs, files in os.walk(folder, followlinks=False):
-        for name in dirs + files:
-            full = os.path.join(root, name)
-            rel = os.path.relpath(full, folder)
-            if os.path.islink(full):
-                problems.append(f"{rel}: linked file")
-            elif name in files:
-                found.add(rel)
+    return listed
+
+
+def scan(folder: Path) -> tuple[set[str], list[str]]:
+    """Return the regular files below the folder and the problems of linked entries."""
+    found: set[str] = set()
+    problems: list[str] = []
+    for path in sorted(folder.rglob("*")):
+        rel = path.relative_to(folder).as_posix()
+        if path.is_symlink():
+            problems.append(f"{rel}: linked file")
+        elif path.is_file():
+            found.add(rel)
     found.discard("SNAPSHOT")
+    return found, problems
+
+
+def check(folder: Path) -> list[str]:
+    """Return the problems of the folder; an empty list means it matches SNAPSHOT."""
+    try:
+        listed = read_listed(folder)
+    except OSError as error:
+        return [f"SNAPSHOT: {error}"]
+    found, problems = scan(folder)
     for rel, digest in sorted(listed.items()):
-        full = os.path.join(folder, rel)
-        if os.path.islink(full):
-            continue
         if rel not in found:
-            problems.append(f"{rel}: missing")
-            continue
-        with open(full, "rb") as fh:
-            if hashlib.sha256(fh.read()).hexdigest() != digest:
-                problems.append(f"{rel}: changed")
-    for rel in sorted(found - set(listed)):
-        problems.append(f"{rel}: extra")
+            if not (folder / rel).is_symlink():
+                problems.append(f"{rel}: missing")
+        elif hashlib.sha256((folder / rel).read_bytes()).hexdigest() != digest:
+            problems.append(f"{rel}: changed")
+    problems.extend(f"{rel}: extra" for rel in sorted(found - set(listed)))
     return problems
 
 
-def self_test():
-    base = os.path.join("target", "check_core_snapshot_selftest")
+def expect(folder: Path, text: str) -> bool:
+    """Return True when a problem line of the folder contains the text."""
+    return any(text in problem for problem in check(folder))
+
+
+def self_test() -> str | None:
+    """Return an error text, or None when the checks refuse each bad copy."""
+    base = Path(SELF_TEST_DIR)
     shutil.rmtree(base, ignore_errors=True)
     try:
-        def fresh(name):
-            dest = os.path.join(base, name)
+
+        def fresh(name: str) -> Path:
+            dest = base / name
             shutil.copytree(DEFAULT, dest)
             return dest
 
+        result = None
         if check(fresh("ok")):
-            return "clean copy refused"
+            result = "clean copy refused"
         changed = fresh("changed")
-        target = os.path.join(changed, "src", "measured.rs")
-        with open(target, "ab") as fh:
-            fh.write(b" ")
-        out = check(changed)
-        if not any("src/measured.rs" in p and "changed" in p for p in out):
-            return "changed file not named"
+        with (changed / "src" / "measured.rs").open("ab") as handle:
+            handle.write(b" ")
+        if not expect(changed, "src/measured.rs: changed"):
+            result = "changed file not named"
         missing = fresh("missing")
-        os.remove(os.path.join(missing, "src", "measured.rs"))
-        if not any("missing" in p for p in check(missing)):
-            return "missing file not found"
+        (missing / "src" / "measured.rs").unlink()
+        if not expect(missing, "src/measured.rs: missing"):
+            result = "missing file not named"
         extra = fresh("extra")
-        with open(os.path.join(extra, "extra.txt"), "w", encoding="utf-8") as fh:
-            fh.write("x")
-        if not any("extra" in p for p in check(extra)):
-            return "extra file not found"
+        (extra / "extra.txt").write_text("x", encoding="utf-8")
+        if not expect(extra, "extra.txt: extra"):
+            result = "extra file not named"
         linked = fresh("linked")
-        os.symlink("Cargo.toml", os.path.join(linked, "link.txt"))
-        if not any("linked" in p for p in check(linked)):
-            return "linked file not found"
+        (linked / "link.txt").symlink_to("Cargo.toml")
+        if not expect(linked, "link.txt: linked file"):
+            result = "linked file not named"
     finally:
         shutil.rmtree(base, ignore_errors=True)
-    return None
+    return result
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self-test; return the exit code."""
     if argv[1:] == ["--self-test"]:
-        err = self_test()
-        if err:
-            print(f"check_core_snapshot self-test failed: {err}")
+        error = self_test()
+        if error:
+            sys.stdout.write(f"check_core_snapshot self-test failed: {error}\n")
             return 1
-        print("check_core_snapshot self-test ok")
+        sys.stdout.write("check_core_snapshot self-test ok\n")
         return 0
-    folder = argv[1] if len(argv) > 1 else DEFAULT
-    problems = check(folder)
-    for p in problems:
-        print(f"check_core_snapshot: {p}")
+    problems = check(Path(argv[1] if len(argv) > 1 else DEFAULT))
+    for problem in problems:
+        sys.stdout.write(f"check_core_snapshot: {problem}\n")
     return 1 if problems else 0
 
 
