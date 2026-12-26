@@ -273,6 +273,8 @@ if len(crates) != 1:
 with tarfile.open(crates[0], "r:gz") as tar:
     tar.extractall(tmp / "unpacked", filter="data")
 PY
+# The test files bake in CARGO_MANIFEST_DIR; a build of an older unpack must not be reused.
+python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$repo_root/target/package-test"
 mkdir "$pkg_tmp/bin"
 for tool in cargo rustc cc gcc ld as ar; do
   found=$(command -v "$tool" || true)
