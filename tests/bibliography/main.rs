@@ -214,3 +214,45 @@ fn spec_read_above_register_fails() {
         "says more than the register",
     );
 }
+
+// Given the supplied formula places and derivations, when the register is read,
+// then each requested base function and its same-as forms are complete.
+#[test]
+fn dispersion_and_optical_citations_are_complete() {
+    let script = r#"
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / 'tools'))
+from bibliography import Register
+reg = Register(Path.cwd())
+names = '''sellmeier sellmeier2 sellmeier_derivatives polynomial polynomial_derivatives
+formula4 formula4_derivatives cauchy cauchy_derivatives conrady conrady_derivatives
+gas gas_derivatives herzberger herzberger_derivatives retro retro_derivatives
+exotic exotic_derivatives evaluate frequency_thz wavelength_from_frequency_um
+photon_energy_ev wavelength_um dispersion_parameter group_velocity_dispersion
+drude lorentz drude_lorentz kk_eps1'''.split()
+for name in names:
+    assert reg.complete(name), name
+    table = reg.funcs[name]
+    if table['kind'] == 'derived':
+        path, anchor = table['method'].split('#')
+        section = (Path.cwd() / path).read_text().split('## ' + anchor + '\n', 1)[1].split('\n## ', 1)[0]
+        assert 'Derivation:' in section, name
+    else:
+        assert any(r['read'] == 'via' and r['via'] == 'riidocs' and 'page 1' in r['locator'] for r in table['refs']), name
+for name, entry in reg.funcs.items():
+    if entry.get('of') in names:
+        assert reg.complete(name), name
+assert not (set(names) & reg.gaps.keys())
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
