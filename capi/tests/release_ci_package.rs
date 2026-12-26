@@ -21,7 +21,12 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
         .map(|(at, _)| at + 1)
         .find(|&at| {
             let line = &rest[at..];
-            !line.starts_with("   ") && line.contains(":\n") && at > 0 && line.find('\n').is_some_and(|n| !line[..n].starts_with("  #"))
+            !line.starts_with("   ")
+                && line.contains(":\n")
+                && at > 0
+                && line
+                    .find('\n')
+                    .is_some_and(|n| !line[..n].starts_with("  #"))
         })
         .unwrap_or(rest.len());
     Ok(&rest[..end])
