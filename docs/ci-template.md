@@ -29,6 +29,7 @@ Change its package name and URL by hand.
 ## Fixed rules
 
 - Pin each action to a full commit id.
+- Each system tests the core crate from the unpacked `.crate` file (`cargo package`, unpack, `cargo test` there), not from the repository.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
