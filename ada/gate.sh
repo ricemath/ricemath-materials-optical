@@ -3,6 +3,11 @@
 # Ada gate begin.
 # Keep all generated files outside ada/.
 # Ada tools are optional; the required-tool installer need not provide them.
+# The gnatcheck tool is in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 ada_tool_available() { command -v "$1" >/dev/null 2>&1; }
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
@@ -20,7 +25,12 @@ else
 fi
 step "Ada: gnatcheck"
 if ada_tool_available gprbuild && ada_tool_available gnatcheck; then
-  nice -n 10 gnatcheck -o="$ADA_BUILD_ROOT/gnatcheck.out" -P ada/ricemath_materials_optical.gpr -U -rules -from=ada/gnatcheck.rules
+  mkdir -p "$ADA_BUILD_ROOT/obj"
+  rm -f "$ADA_BUILD_ROOT/obj/gnatcheck.out"
+  if ! nice -n 10 gnatcheck -o "$ADA_BUILD_ROOT/obj/gnatcheck.out" -P ada/ricemath_materials_optical.gpr -U -rules -from="$PWD/ada/gnatcheck.rules" > "$ADA_BUILD_ROOT/obj/gnatcheck.msg" 2>&1; then
+    if [ -s "$ADA_BUILD_ROOT/obj/gnatcheck.out" ]; then cat "$ADA_BUILD_ROOT/obj/gnatcheck.out"; else cat "$ADA_BUILD_ROOT/obj/gnatcheck.msg"; fi
+    fail "gnatcheck found coding rule violations or failed"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
