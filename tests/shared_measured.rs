@@ -1,7 +1,7 @@
 //! The shared measured-value type of ricemath-core goes into the `_u` functions with no conversion.
 use num_core::measured::Measured;
-use ricemath_materials_optical::uncertain::UncertainError;
 use ricemath_materials_optical::optical;
+use ricemath_materials_optical::uncertain::UncertainError;
 
 #[test]
 fn shared_measured_goes_into_a_u_function() {

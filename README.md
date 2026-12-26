@@ -1493,6 +1493,9 @@ println!("{plain:.6}");
 println!("{:.6} {:.6}", r.value, r.std_dev);
 ```
 
+The `Measured` type is shared by the ricemath libraries (`ricemath_core::measured`).
+
+
 ```text
 2.254258
 2.254258 0.004099

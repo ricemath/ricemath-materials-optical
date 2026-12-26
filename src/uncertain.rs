@@ -1,4 +1,4 @@
-//! Measured numbers and first-order covariance propagation, without allocation.
+//! Measured numbers (the types are shared by the ricemath libraries, `ricemath_core::measured`) and first-order covariance propagation, without allocation.
 use crate::{Error, Float};
 use core::fmt;
 

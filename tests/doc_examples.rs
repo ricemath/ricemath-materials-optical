@@ -842,8 +842,9 @@ fn readme_examples_print_the_documented_result() {
     fs::write(
         work.join("Cargo.toml"),
         format!(
-            "[package]\nname = \"readme_examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-materials-optical = {{ path = {:?} }}\n\n[workspace]\n",
-            root.display().to_string()
+            "[package]\nname = \"readme_examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-materials-optical = {{ path = {:?} }}\n\n[patch.crates-io]\nricemath-core = {{ path = {:?} }}\n\n[workspace]\n",
+            root.display().to_string(),
+            root.join("vendor").join("generated").join("num-core").display().to_string()
         ),
     )
     .expect("write manifest");

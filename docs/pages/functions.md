@@ -1115,3 +1115,5 @@ These functions take plain numbers only: `sellmeier`, `sellmeier2`, `sellmeier_d
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The `Measured`, `Uncertain`, `Warning` and `Unavailable` types are shared by the ricemath libraries (`ricemath_core::measured`).
