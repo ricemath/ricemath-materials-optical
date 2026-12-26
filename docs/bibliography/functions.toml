@@ -89,18 +89,6 @@ kind = "published"
 method = "docs/methods/materials.md#refractive_index"
 refs = [{ work = "polyanskiy2024", locator = "missing", read = "none", role = "constants" }]
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured_new"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured_exact"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-
 ["sellmeier"]
 kind = "published"
 method = "docs/methods/sellmeier.md#sellmeier"

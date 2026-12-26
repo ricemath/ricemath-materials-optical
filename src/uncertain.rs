@@ -1,151 +1,10 @@
-//! Measured numbers and first-order covariance propagation, without allocation.
+//! Measured numbers (the types are shared by the ricemath libraries, `ricemath_core::measured`) and first-order covariance propagation, without allocation.
 use crate::{Error, Float};
 use core::fmt;
 
-/// A nominal number and its standard deviation in the same unit.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Construct a measurement. The receiving model checks the nominal value.
-    /// # Errors
-    /// Returns [`UncertainError::BadStdDev`] for negative or nonfinite uncertainty.
-    /// # Usage
-    /// Use a standard deviation in the same unit as the nominal input.
-    /// # Examples
-    /// ```
-    /// use ricemath_materials_optical::uncertain::Measured;
-    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
-    /// ```
-    /// # See also
-    /// [`Measured`], [`Uncertain`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured_new`.
-    /// - Sources: definition in this library, see the method section.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Construct an exact number.
-    /// # Usage
-    /// Use a standard deviation in the same unit as the nominal input.
-    /// # Examples
-    /// ```
-    /// use ricemath_materials_optical::uncertain::Measured;
-    /// let m = Measured::exact(1.0_f64);
-    /// ```
-    /// # See also
-    /// [`Measured`], [`Uncertain`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured_exact`.
-    /// - Sources: definition in this library, see the method section.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Read the nominal number.
-    /// # Usage
-    /// Use a standard deviation in the same unit as the nominal input.
-    /// # Examples
-    /// ```
-    /// use ricemath_materials_optical::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).value(), 1.0);
-    /// ```
-    /// # See also
-    /// [`Measured`], [`Uncertain`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`.
-    /// - Sources: definition in this library, see the method section.
-    #[must_use]
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Read the standard deviation.
-    /// # Usage
-    /// Use a standard deviation in the same unit as the nominal input.
-    /// # Examples
-    /// ```
-    /// use ricemath_materials_optical::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Measured`], [`Uncertain`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`.
-    /// - Sources: definition in this library, see the method section.
-    #[must_use]
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// A nonfatal qualification of a linear uncertainty estimate.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The two-standard-deviation interval crosses a limit or seam.
-    NearLimit,
-}
-/// A warning naming the affected input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Warning category.
-    pub kind: WarningKind,
-    /// Input name.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// A nominal output and its propagated standard deviation.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// Plain output, with its original bits.
-    pub value: T,
-    /// Standard deviation, in the output unit.
-    pub std_dev: T,
-    /// First applicable warning in input order.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-/// An output for which a finite, single linear uncertainty is unavailable.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Explanation, naming the affected input.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One field of a multi-output result.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
+
 /// Failure of an uncertain call; plain errors retain their original text.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -168,6 +27,18 @@ pub enum UncertainError {
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
         Self::Plain(e)
+    }
+}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        match e {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
     }
 }
 impl From<Unavailable> for UncertainError {
@@ -445,7 +316,6 @@ impl<const N: usize> core::ops::Neg for Jet<N> {
 }
 
 impl core::error::Error for UncertainError {}
-impl core::error::Error for Unavailable {}
 
 macro_rules! measured {
     ($call:ident, $($arg:ident),+) => {

@@ -25,6 +25,9 @@ ricemath-materials-optical = { path = "../.." }
 ricemath-materials-optical-capi = { path = "../../capi" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [lints]
 workspace = true
 

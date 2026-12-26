@@ -50,4 +50,4 @@ Read state: nobody read it for this library; publication data checked: Crossref 
 
 Functions: `brendel_bormann`.
 
-Complete functions: 41 of 99. The others are in `docs/missing-citations.txt` with a reason.
+Complete functions: 37 of 95. The others are in `docs/missing-citations.txt` with a reason.

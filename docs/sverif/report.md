@@ -184,7 +184,7 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 | Source | Files | Crate as oracle |
 |---|---|---|
 | fixture | tests/batch.rs, tests/brendel_bormann.rs, tests/cauchy.rs, tests/cauchy_derivatives.rs, tests/derived.rs, tests/forms.rs, tests/forms_derivatives.rs, tests/formula.rs, tests/kk_table.rs, tests/loader.rs, tests/materials.rs, tests/optical.rs, tests/oscillator.rs, tests/polynomial.rs, tests/polynomial_derivatives.rs, tests/sellmeier.rs, tests/tabulated.rs | none from the crate |
-| literal | tests/optical_units.rs, tests/tauc_lorentz.rs, tests/uncertain.rs | none from the crate |
+| literal | tests/optical_units.rs, tests/shared_measured.rs, tests/tauc_lorentz.rs, tests/uncertain.rs | none from the crate |
 | property | tests/mutants_1_tabulated_brendel_bormann.rs, tests/mutants_2_oscillator_sellmeier.rs, tests/mutants_3_oscillator_polynomial.rs, tests/mutants_4_oscillator_polynomial.rs, tests/mutants_7_oscillator_polynomial.rs | none from the crate |
 | harness | tests/benchmarks_doc.rs, tests/cobol_uncertain.rs, tests/doc_examples.rs, tests/fixtures.rs, tests/fortran_uncertain.rs, tests/go_optical_uncertainty.rs, tests/guide_uncertainty.rs, tests/java_uncertain.rs, tests/java_uncertain_acceptance.rs, tests/java_uncertain_overloads.rs, tests/lint_standard.rs, tests/matlab_uncertain.rs, tests/r_uncertain.rs, tests/readme_for_users.rs, tests/replay_guard.rs, tests/sverif.rs, tests/uncertainty_docs.rs, tests/validation_report_coverage.rs | none from the crate |
 

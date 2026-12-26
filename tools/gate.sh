@@ -283,6 +283,10 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 python3 -I tools/check_wheels_arch.py --self-test
 python3 -I tools/check_wheels_arch.py .github/workflows/wheels.yml
 
+step "shared number crate: checked copy matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
