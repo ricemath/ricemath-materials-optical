@@ -1275,7 +1275,16 @@ The examples in the sections below are the body of `main`. They follow the lines
 
 The optional header `ricemath_materials_optical_uncertain.h` declares one `_propagate` function for each scalar-input function that `docs/uncertainty-scope.md` marks in scope. Each takes `value`, `std_dev` and an optional row-major `corr` (NULL means no correlation). It returns `out_value`, `out_std_dev`, `out_note` and an optional row-major `out_grad`, then the error detail last. A failed call writes no output. Check the note of every output before you use its deviation.
 
-`nk_from_permittivity` has no `_propagate` function yet: the core crate has no uncertain call for it. It is an uncertain call for the next rows.
+`nk_from_permittivity` has the propagation calls `rm_materials_optical_nk_from_permittivity_propagate`, `rm_materials_optical_nk_from_permittivity_u` and `rm_materials_optical_nk_from_permittivity_f32_u`, declared in `ricemath_materials_optical_uncertain.h`. The inputs are `eps.re` and `eps.im`, the relative permittivity real and imaginary parts. The outputs are `n` and `k`, the real and imaginary parts of the complex index. The `_propagate` call takes `value` as `{eps.re, eps.im}` and `std_dev` as `{sd(eps.re), sd(eps.im)}`, and returns `out_value` as `{n, k}` and `out_std_dev` as `{sd(n), sd(k)}`, each with a note.
+
+  ```c
+  double value[2] = {2.25, 0.0}, sd[2] = {0.01, 0.01};
+  double out_value[2], out_std_dev[2];
+  int32_t out_note[2];
+  if (rm_materials_optical_nk_from_permittivity_propagate(value, sd, NULL, out_value, out_std_dev, out_note, NULL, NULL) == 0 && out_note[0] == 0 && out_note[1] == 0) {
+      printf("n=%.15g sd(n)=%.15g k=%.15g sd(k)=%.15g\n", out_value[0], out_std_dev[0], out_value[1], out_std_dev[1]);
+  }
+  ```
 
 ## Errors
 
