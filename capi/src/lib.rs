@@ -530,6 +530,7 @@ export!("Wavelength in um from frequency in THz.", rm_materialsoptical_wavelengt
 (frequency_thz: real, out: out),
 |frequency_thz, out| optical::optical::wavelength_from_frequency_um(frequency_thz).map(|v| (out, v)));
 /// C-layout material record; byte strings and coefficients borrow readable storage.
+// PartialEq compares the pointer addresses, not the contents; tests compare contents with `same_material`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RmMaterialsopticalMaterial {
@@ -1413,6 +1414,63 @@ mod tests {
         );
         assert_eq!(call(null_mut(), null_mut()), code);
     }
+    /// Slice of `n` readable items at `p`; a zero length gives an empty slice even for a null pointer.
+    fn slice_of<'a, T>(p: *const T, n: usize) -> &'a [T] {
+        if n == 0 {
+            return &[];
+        }
+        // SAFETY: test records point at live storage of `n` items.
+        unsafe { core::slice::from_raw_parts(p, n) }
+    }
+    /// Compares record contents: the bytes and numbers behind each pointer, not the addresses.
+    fn same_material(a: &RmMaterialsopticalMaterial, b: &RmMaterialsopticalMaterial) -> bool {
+        slice_of(a.name, a.name_len) == slice_of(b.name, b.name_len)
+            && a.formula == b.formula
+            && slice_of(a.coefficients, a.coefficients_len)
+                .iter()
+                .map(|x| x.to_bits())
+                .eq(slice_of(b.coefficients, b.coefficients_len)
+                    .iter()
+                    .map(|x| x.to_bits()))
+            && a.coefficients_len == b.coefficients_len
+            && a.range_um.map(f64::to_bits) == b.range_um.map(f64::to_bits)
+            && slice_of(a.references, a.references_len) == slice_of(b.references, b.references_len)
+    }
+    fn same_optional(a: &RmMaterialsopticalOptionalMaterial, b: &RmMaterialsopticalOptionalMaterial) -> bool {
+        a.present == b.present && (a.present == 0 || same_material(&a.value, &b.value))
+    }
+    #[test]
+    fn material_contents_compare() {
+        let rec = |name: &[u8], coeffs: &[f64], refs: &[u8]| RmMaterialsopticalMaterial {
+            name: name.as_ptr(),
+            name_len: name.len(),
+            formula: 2,
+            coefficients: coeffs.as_ptr(),
+            coefficients_len: coeffs.len(),
+            range_um: [0.4, 0.7],
+            references: refs.as_ptr(),
+            references_len: refs.len(),
+        };
+        let (n1, c1, r1) = (*b"Glass", [1.5, 0.25], *b"ref");
+        let (n2, c2, r2) = (*b"Glass", [1.5, 0.25], *b"ref");
+        let a = rec(&n1, &c1, &r1);
+        let b = rec(&n2, &c2, &r2);
+        assert_ne!(a.name, b.name);
+        assert_ne!(a.coefficients, b.coefficients);
+        assert!(same_material(&a, &b));
+        assert!(same_optional(
+            &RmMaterialsopticalOptionalMaterial { value: a, present: 1 },
+            &RmMaterialsopticalOptionalMaterial { value: b, present: 1 },
+        ));
+        let mut n3 = n2;
+        n3[0] = b'X';
+        assert!(!same_material(&a, &rec(&n3, &c2, &r2)));
+        assert!(!same_material(&a, &rec(&n2, &c2, &*b"rex")));
+        assert!(!same_optional(
+            &RmMaterialsopticalOptionalMaterial { value: a, present: 1 },
+            &RmMaterialsopticalOptionalMaterial { value: a, present: 0 },
+        ));
+    }
     macro_rules! material_tests {
         ($test:ident, $t:ty, $src:literal, $material:ident, $find:ident, $index:ident) => {
             #[test]
@@ -1434,13 +1492,13 @@ mod tests {
                     unsafe { $material(i, o, d) }
                 };
                 assert_eq!(lookup(i, &raw mut out, &raw mut d), 0);
-                assert_eq!(
-                    out,
-                    RmMaterialsopticalOptionalMaterial {
+                assert!(same_optional(
+                    &out,
+                    &RmMaterialsopticalOptionalMaterial {
                         value: m.into(),
                         present: 1
                     }
-                );
+                ));
                 assert_eq!(
                     out.value.range_um.map(f64::to_bits),
                     m.range_um.map(f64::to_bits)
@@ -1451,7 +1509,7 @@ mod tests {
                     unsafe { $find(name.as_ptr(), name.len(), o, d) }
                 };
                 assert_eq!(find(m.name.as_bytes(), &raw mut out, &raw mut d), 0);
-                assert_eq!(out.value, m.into());
+                assert!(same_material(&out.value, &RmMaterialsopticalMaterial::from(m)));
                 let saved = out;
                 let value = |w, o, d| {
                     // SAFETY: the record borrows static core storage; outputs are disjoint.
@@ -1488,7 +1546,7 @@ mod tests {
                     }
                     .detail()
                 );
-                assert_eq!(out, saved);
+                assert!(same_optional(&out, &saved));
                 assert_eq!(find(&[255], &raw mut out, null_mut()), 1);
                 assert_eq!(lookup(usize::MAX, &raw mut out, &raw mut d), 0);
                 assert_eq!(out, RmMaterialsopticalOptionalMaterial::default());
