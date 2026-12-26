@@ -149,6 +149,76 @@ is
           [-Real (K_D) * D2n_Dlambda2.Value, -Real (K_D) * Lambda.Value]));
    type Boolean_Mask is array (1 .. 4) of Boolean;
    package Output_4_Errors is new Check.Errors (Output_4_Results);
+   function Std_Devs_Valid (X : Measured_4; Count : Positive) return Boolean is
+   begin
+      for I in 1 .. Count loop
+         if not Check.Math.Is_Finite (X (I).Std_Dev)
+           or else X (I).Std_Dev < 0.0
+         then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Std_Devs_Valid;
+   function Correlation_Valid
+     (Corr : Correlation_4; Count : Positive) return Boolean is
+   begin
+      for I in 1 .. Count loop
+         if Corr (I, I) /= 1.0 then
+            return False;
+         end if;
+         for J in 1 .. Count loop
+            if Corr (I, J) /= Corr (J, I)
+              or else not Check.Math.Is_Finite (Corr (I, J))
+              or else abs Corr (I, J) > 1.0
+            then
+               return False;
+            end if;
+         end loop;
+      end loop;
+      return True;
+   end Correlation_Valid;
+   procedure Set_Near_Limit_Note
+     (X     : Measured_4;
+      Count : Positive;
+      Names : String;
+      Open  : Boolean_Mask;
+      Note  : in out Ricemath_Materials_Optical.Note)
+   is
+      First : Positive := 1;
+   begin
+      for I in 1 .. Count loop
+         if Open (I)
+           and then X (I).Std_Dev > 0.0
+           and then X (I).Value - Two * X (I).Std_Dev <= 0.0
+         then
+            declare
+               Last : Natural := First;
+            begin
+               --  Names holds the input names separated by spaces.
+               for K in 1 .. I - 1 loop
+                  while Names (First) /= ' ' loop
+                     First := First + 1;
+                  end loop;
+                  First := First + 1;
+               end loop;
+               Last := First;
+               while Last < Names'Last and then Names (Last + 1) /= ' ' loop
+                  Last := Last + 1;
+               end loop;
+               declare
+                  Text : constant String :=
+                    "near_limit: " & Names (First .. Last);
+               begin
+                  Note.Kind := Near_Limit;
+                  Note.Length := Text'Length;
+                  Note.Text (1 .. Text'Length) := Text;
+               end;
+            end;
+            exit;
+         end if;
+      end loop;
+   end Set_Near_Limit_Note;
    function Propagate_4
      (Plain : Real_Result;
       Count : Positive;
@@ -170,31 +240,15 @@ is
       Sd   : Real;
       Note : Ricemath_Materials_Optical.Note;
    begin
-      for I in 1 .. Count loop
-         if not Check.Math.Is_Finite (X (I).Std_Dev)
-           or else X (I).Std_Dev < 0.0
-         then
-            return
-              Output_4_Errors.Invalid
-                ("std_dev", "must be finite and not negative");
-         end if;
-      end loop;
-      for I in 1 .. Count loop
-         if Corr (I, I) /= 1.0 then
-            return
-              Output_4_Errors.Invalid ("corr", "must be a valid correlation");
-         end if;
-         for J in 1 .. Count loop
-            if Corr (I, J) /= Corr (J, I)
-              or else not Check.Math.Is_Finite (Corr (I, J))
-              or else abs Corr (I, J) > 1.0
-            then
-               return
-                 Output_4_Errors.Invalid
-                   ("corr", "must be a valid correlation");
-            end if;
-         end loop;
-      end loop;
+      if not Std_Devs_Valid (X, Count) then
+         return
+           Output_4_Errors.Invalid
+             ("std_dev", "must be finite and not negative");
+      end if;
+      if not Correlation_Valid (Corr, Count) then
+         return
+           Output_4_Errors.Invalid ("corr", "must be a valid correlation");
+      end if;
       if not Plain.Is_Ok then
          return
            (False,
@@ -214,41 +268,7 @@ is
       if not Check.Math.Is_Finite (Sd) then
          return Output_4_Errors.Fail;
       end if;
-      declare
-         First : Positive := 1;
-      begin
-         for I in 1 .. Count loop
-            if Open (I)
-              and then X (I).Std_Dev > 0.0
-              and then X (I).Value - Two * X (I).Std_Dev <= 0.0
-            then
-               declare
-                  Last : Natural := First;
-               begin
-                  --  Names holds the input names separated by spaces.
-                  for K in 1 .. I - 1 loop
-                     while Names (First) /= ' ' loop
-                        First := First + 1;
-                     end loop;
-                     First := First + 1;
-                  end loop;
-                  Last := First;
-                  while Last < Names'Last and then Names (Last + 1) /= ' ' loop
-                     Last := Last + 1;
-                  end loop;
-                  declare
-                     Text : constant String :=
-                       "near_limit: " & Names (First .. Last);
-                  begin
-                     Note.Kind := Near_Limit;
-                     Note.Length := Text'Length;
-                     Note.Text (1 .. Text'Length) := Text;
-                  end;
-               end;
-               exit;
-            end if;
-         end loop;
-      end;
+      Set_Near_Limit_Note (X, Count, Names, Open, Note);
       return (True, No_Value, 0, 0, (Plain.Value, Sd, G, Note));
    exception
       when Constraint_Error =>
