@@ -256,6 +256,58 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: tests run from the unpacked package (no python3, node or git)"
+pkg_tmp=$(mktemp -d "${TMPDIR:-/tmp}/matopt-pkg.XXXXXX") || fail "cannot make a temporary folder"
+repo_root=$(pwd)
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path=\"$repo_root/vendor/generated/num-core\"" || fail "cargo package failed"
+python3 -I - "$repo_root" "$pkg_tmp" <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+root, tmp = Path(sys.argv[1]), Path(sys.argv[2])
+crates = sorted((root / "target" / "package").glob("ricemath-materials-optical-*.crate"))
+if len(crates) != 1:
+    sys.exit(f"gate: ERROR: want one .crate file of ricemath-materials-optical, found {len(crates)}")
+(tmp / "unpacked").mkdir()
+with tarfile.open(crates[0], "r:gz") as tar:
+    tar.extractall(tmp / "unpacked", filter="data")
+PY
+mkdir "$pkg_tmp/bin"
+for tool in cargo rustc cc gcc ld as ar; do
+  found=$(command -v "$tool" || true)
+  if [ -n "$found" ]; then ln -s "$found" "$pkg_tmp/bin/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
+  chmod +x "$pkg_tmp/bin/$tool"
+done
+pkg_dirs=("$pkg_tmp"/unpacked/ricemath-materials-optical-*)
+pkg_log="$pkg_tmp/test.log"
+pkg_status=0
+(
+  cd "${pkg_dirs[0]}" || exit 1
+  PATH="$pkg_tmp/bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$repo_root/target/package-test" \
+    cargo test --offline --config "patch.crates-io.ricemath-core.path=\"$repo_root/vendor/generated/num-core\"" >"$pkg_log" 2>&1
+) || pkg_status=$?
+if [ "$pkg_status" -ne 0 ]; then
+  cat "$pkg_log"
+  rm -rf "$pkg_tmp"
+  fail "tests of the unpacked package failed (exit $pkg_status)"
+fi
+pkg_total=$(python3 -I - "$pkg_log" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+print(sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", text, re.MULTILINE)))
+PY
+)
+rm -rf "$pkg_tmp"
+echo "unpacked package: $pkg_total tests passed"
+if [ "$pkg_total" -eq 0 ]; then fail "unpacked package ran 0 tests"; fi
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
