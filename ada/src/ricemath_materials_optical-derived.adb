@@ -149,6 +149,15 @@ is
           [-Real (K_D) * D2n_Dlambda2.Value, -Real (K_D) * Lambda.Value]));
    type Boolean_Mask is array (1 .. 4) of Boolean;
    package Output_4_Errors is new Check.Errors (Output_4_Results);
+   function Std_Devs_Valid (X : Measured_4; Count : Positive) return Boolean;
+   function Correlation_Valid
+     (Corr : Correlation_4; Count : Positive) return Boolean;
+   procedure Set_Near_Limit_Note
+     (X     : Measured_4;
+      Count : Positive;
+      Names : String;
+      Open  : Boolean_Mask;
+      Note  : in out Ricemath_Materials_Optical.Note);
    function Std_Devs_Valid (X : Measured_4; Count : Positive) return Boolean is
    begin
       for I in 1 .. Count loop
