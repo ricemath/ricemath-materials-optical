@@ -1436,7 +1436,10 @@ mod tests {
             && a.range_um.map(f64::to_bits) == b.range_um.map(f64::to_bits)
             && slice_of(a.references, a.references_len) == slice_of(b.references, b.references_len)
     }
-    fn same_optional(a: &RmMaterialsopticalOptionalMaterial, b: &RmMaterialsopticalOptionalMaterial) -> bool {
+    fn same_optional(
+        a: &RmMaterialsopticalOptionalMaterial,
+        b: &RmMaterialsopticalOptionalMaterial,
+    ) -> bool {
         a.present == b.present && (a.present == 0 || same_material(&a.value, &b.value))
     }
     #[test]
@@ -1459,16 +1462,28 @@ mod tests {
         assert_ne!(a.coefficients, b.coefficients);
         assert!(same_material(&a, &b));
         assert!(same_optional(
-            &RmMaterialsopticalOptionalMaterial { value: a, present: 1 },
-            &RmMaterialsopticalOptionalMaterial { value: b, present: 1 },
+            &RmMaterialsopticalOptionalMaterial {
+                value: a,
+                present: 1
+            },
+            &RmMaterialsopticalOptionalMaterial {
+                value: b,
+                present: 1
+            },
         ));
         let mut n3 = n2;
         n3[0] = b'X';
         assert!(!same_material(&a, &rec(&n3, &c2, &r2)));
-        assert!(!same_material(&a, &rec(&n2, &c2, &*b"rex")));
+        assert!(!same_material(&a, &rec(&n2, &c2, b"rex")));
         assert!(!same_optional(
-            &RmMaterialsopticalOptionalMaterial { value: a, present: 1 },
-            &RmMaterialsopticalOptionalMaterial { value: a, present: 0 },
+            &RmMaterialsopticalOptionalMaterial {
+                value: a,
+                present: 1
+            },
+            &RmMaterialsopticalOptionalMaterial {
+                value: a,
+                present: 0
+            },
         ));
     }
     macro_rules! material_tests {
@@ -1509,7 +1524,10 @@ mod tests {
                     unsafe { $find(name.as_ptr(), name.len(), o, d) }
                 };
                 assert_eq!(find(m.name.as_bytes(), &raw mut out, &raw mut d), 0);
-                assert!(same_material(&out.value, &RmMaterialsopticalMaterial::from(m)));
+                assert!(same_material(
+                    &out.value,
+                    &RmMaterialsopticalMaterial::from(m)
+                ));
                 let saved = out;
                 let value = |w, o, d| {
                     // SAFETY: the record borrows static core storage; outputs are disjoint.
