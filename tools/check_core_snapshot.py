@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check vendor/generated/num-core against its SNAPSHOT file (standard library only).
 
 Usage: check_core_snapshot.py [folder]   (default vendor/generated/num-core)
