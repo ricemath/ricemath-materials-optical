@@ -1,5 +1,11 @@
 # Release notes
 
+- Validation report: add an entry for each function with reference rows (`cauchy_derivatives`, `conrady_derivatives`, `herzberger_derivatives`, `gas_derivatives`, `retro_derivatives`, `exotic_derivatives`, `polynomial_derivatives`, `formula4_derivatives`, `extinction_coefficient`, `wavenumber_per_cm`, `wavelength_from_wavenumber_um`, `frequency_thz`, `wavelength_from_frequency_um`, `tauc_lorentz`, `kk_eps1`). Each page of a function shows its counts; `tests/validation_report_coverage.rs` checks the list.
+- Ada tests: `ada/tests/alire.toml` pins AUnit to `^26.0.0` because AUnit 27.0.0 crashes in its text reporter after the tests pass. The manifest is the test manifest only, so no user install needs AUnit.
+- Tests: `cargo test` now passes on a computer that has only Rust. A test that starts `cc`, `c++`, `python3`, `cobc`, `gfortran`, `node` or `go` prints `SKIP: <program> is not installed` and returns when the program is missing. With `RICEMATH_REPO_TESTS=1` (the gate sets it) a missing program fails the test. Without those programs the workspace run passes 475 tests and prints 19 SKIP lines.
+
+- Docs: add the guide `docs/guide/numbers-with-an-uncertainty.md` (plain call first, then the uncertain call, warnings, unavailable outputs, correlated inputs), a README section, a table of the uncertain forms in `docs/pages/functions.md` and links from each language page. `tools/check_pages.py` checks the guide.
+
 - Ada: add the `Derived.Conrady` overload that takes `Measured` inputs and returns value, standard deviation, gradient and note. The coverage test in `ada/tests/gate.mjs` lists the functions still to write.
 - Python: `wheels.yml` builds a source package (installed and replayed without a built C library) and wheels for free-threaded Python 3.14t; both are `extra-` artifacts and not on PyPI.
 - Excel and XLL: add a `_U` function beside each in-scope function (17 functions with one or more outputs, and `REFRACTIVE_INDEX_U`). The arguments are the inputs, then one standard deviation for each input; the result is one row [value, std_dev, note] for each output. The plain functions are unchanged. `NK_FROM_PERMITTIVITY` has no `_U` function because its input is one range.
@@ -43,9 +49,19 @@ Each release has its own version number for each package.
 
 ## Unreleased
 
+- C#: add `Measured`, an overload of the same name for each in-scope function that takes `Measured` inputs and returns an `UncertainResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`), and the lower-level `<Name>Propagate` methods that call the C `_propagate` functions. New error kinds `StdDev` and `Unavailable`. Plain calls are unchanged.
+
 - Go, C, Perl, MATLAB and Octave, and Excel are in this repository. They are in no package registry. Build them from a checkout, as the page of each language shows.
 - The C interface has 95 documented functions in `capi/`, with a C99 example.
-- Plain-language pages for the library and for each function.
+
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## Python 0.1.1 (2026-12-13)
 

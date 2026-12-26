@@ -1,8 +1,7 @@
 //! Conversions: n and k from the permittivity and back, the absorption coefficient, photon energy
 //! and wavelength.
 //!
-//! Status: implemented. Row `NK-AND-ENERGY-CONVERSIONS` supplies this module and its test file
-//! `tests/optical.rs`, with `status: implemented` in `spec/optical.yaml`.
+//! The specification is in `spec/optical.yaml` and the tests are in `tests/optical.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -15,7 +14,7 @@
 //! pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -94,6 +93,11 @@ const HC: f64 = 1.239_841_984_332_002_5;
 ///
 /// - [`permittivity_from_nk`]: the inverse conversion.
 /// - [`absorption_coefficient`]: the absorption from `k`.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#nk_from_permittivity`.
+/// - Sources: derived in this library, see the method section.
 pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error> {
     let re = check("eps", eps.re, Rule::Finite)?;
     let im = check("eps", eps.im, Rule::NonNegative)?;
@@ -148,6 +152,11 @@ pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Err
 ///
 /// - [`nk_from_permittivity`]: the inverse conversion.
 /// - [`absorption_coefficient`]: the absorption from `k`.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#permittivity_from_nk`.
+/// - Sources: derived in this library, see the method section.
 pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
     let n = check("n", n, Rule::NonNegative)?;
     let k = check("k", k, Rule::NonNegative)?;
@@ -192,6 +201,11 @@ pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error> {
 ///
 /// - [`nk_from_permittivity`]: get `k` from a permittivity.
 /// - [`photon_energy_ev`]: the energy of the same wavelength.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#absorption_coefficient`.
+/// - Sources: derived in this library, see the method section.
 pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
     let k = check("k", k, Rule::NonNegative)?;
     let lambda = check("lambda", lambda, Rule::Positive)?;
@@ -233,6 +247,11 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 ///
 /// - [`wavelength_um`]: the inverse conversion.
 /// - [`absorption_coefficient`]: absorption at a wavelength.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#photon_energy_ev`.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(HC) / lambda_um)
@@ -273,6 +292,11 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
 ///
 /// - [`photon_energy_ev`]: the inverse conversion.
 /// - [`absorption_coefficient`]: absorption at a wavelength.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#wavelength_um`.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
     let energy_ev = check("energy_ev", energy_ev, Rule::Positive)?;
     finite(T::from_f64(HC) / energy_ev)
@@ -299,6 +323,11 @@ pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`absorption_coefficient`]: the inverse conversion.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#extinction_coefficient`.
+/// - Sources: derived in this library, see the method section.
 pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::NonNegative)?;
     let lambda = check("lambda", lambda, Rule::Positive)?;
@@ -327,6 +356,11 @@ pub fn extinction_coefficient<T: Float>(alpha: T, lambda: T) -> Result<T, Error>
 ///
 /// # See also
 /// [`wavelength_from_wavenumber_um`]: the inverse conversion.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#wavenumber_per_cm`.
+/// - Sources: definition in this library, see the method section.
 pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
     let value = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(10_000.0) / value)
@@ -353,6 +387,11 @@ pub fn wavenumber_per_cm<T: Float>(lambda_um: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`wavenumber_per_cm`]: the inverse conversion.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#wavelength_from_wavenumber_um`.
+/// - Sources: definition in this library, see the method section.
 pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T, Error> {
     let value = check("wavenumber_per_cm", wavenumber_per_cm, Rule::Positive)?;
     finite(T::from_f64(10_000.0) / value)
@@ -378,6 +417,11 @@ pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T
 ///
 /// # See also
 /// [`wavelength_from_frequency_um`]: the inverse conversion.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#frequency_thz`.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
     let value = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)
@@ -403,6 +447,11 @@ pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`frequency_thz`]: the inverse conversion.
+///
+/// # References
+///
+/// - Method: `docs/methods/optical.md#wavelength_from_frequency_um`.
+/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
 pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Error> {
     let value = check("frequency_thz", frequency_thz, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)
@@ -420,6 +469,10 @@ pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Err
 /// ```
 /// # See also
 /// [`absorption_coefficient`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `absorption_coefficient`.
 pub fn absorption_coefficient_u<T: Float>(
     k: Measured<T>,
     lambda: Measured<T>,
@@ -438,6 +491,10 @@ pub fn absorption_coefficient_u<T: Float>(
 /// ```
 /// # See also
 /// [`absorption_coefficient`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `absorption_coefficient`.
 pub fn absorption_coefficient_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -482,6 +539,10 @@ fn absorption_coefficient_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`extinction_coefficient`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `extinction_coefficient`.
 pub fn extinction_coefficient_u<T: Float>(
     alpha: Measured<T>,
     lambda: Measured<T>,
@@ -500,6 +561,10 @@ pub fn extinction_coefficient_u<T: Float>(
 /// ```
 /// # See also
 /// [`extinction_coefficient`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `extinction_coefficient`.
 pub fn extinction_coefficient_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -544,6 +609,10 @@ fn extinction_coefficient_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`photon_energy_ev`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `photon_energy_ev`.
 pub fn photon_energy_ev_u<T: Float>(
     lambda_um: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -561,6 +630,10 @@ pub fn photon_energy_ev_u<T: Float>(
 /// ```
 /// # See also
 /// [`photon_energy_ev`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `photon_energy_ev`.
 pub fn photon_energy_ev_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -595,6 +668,10 @@ fn photon_energy_ev_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`wavelength_um`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavelength_um`.
 pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(crate::uncertain::measured!(wavelength_um_uncertain, energy_ev)?.output)
 }
@@ -610,6 +687,10 @@ pub fn wavelength_um_u<T: Float>(energy_ev: Measured<T>) -> Result<Uncertain<T>,
 /// ```
 /// # See also
 /// [`wavelength_um`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavelength_um`.
 pub fn wavelength_um_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -644,6 +725,10 @@ fn wavelength_um_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`wavenumber_per_cm`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavenumber_per_cm`.
 pub fn wavenumber_per_cm_u<T: Float>(
     lambda_um: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -661,6 +746,10 @@ pub fn wavenumber_per_cm_u<T: Float>(
 /// ```
 /// # See also
 /// [`wavenumber_per_cm`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavenumber_per_cm`.
 pub fn wavenumber_per_cm_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -702,6 +791,10 @@ fn wavenumber_per_cm_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`wavelength_from_wavenumber_um`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavelength_from_wavenumber_um`.
 pub fn wavelength_from_wavenumber_um_u<T: Float>(
     wavenumber_per_cm: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -722,6 +815,10 @@ pub fn wavelength_from_wavenumber_um_u<T: Float>(
 /// ```
 /// # See also
 /// [`wavelength_from_wavenumber_um`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavelength_from_wavenumber_um`.
 pub fn wavelength_from_wavenumber_um_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -763,6 +860,10 @@ fn wavelength_from_wavenumber_um_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`frequency_thz`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `frequency_thz`.
 pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(crate::uncertain::measured!(frequency_thz_uncertain, lambda_um)?.output)
 }
@@ -778,6 +879,10 @@ pub fn frequency_thz_u<T: Float>(lambda_um: Measured<T>) -> Result<Uncertain<T>,
 /// ```
 /// # See also
 /// [`frequency_thz`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `frequency_thz`.
 pub fn frequency_thz_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -819,6 +924,10 @@ fn frequency_thz_uncertain<T: Float>(
 /// ```
 /// # See also
 /// [`wavelength_from_frequency_um`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavelength_from_frequency_um`.
 pub fn wavelength_from_frequency_um_u<T: Float>(
     frequency_thz: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -836,6 +945,10 @@ pub fn wavelength_from_frequency_um_u<T: Float>(
 /// ```
 /// # See also
 /// [`wavelength_from_frequency_um`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `wavelength_from_frequency_um`.
 pub fn wavelength_from_frequency_um_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -879,6 +992,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// ```
 /// # See also
 /// [`permittivity_from_nk`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `permittivity_from_nk`.
 pub fn permittivity_from_nk_u<T: Float>(
     n: Measured<T>,
     k: Measured<T>,
@@ -901,6 +1018,10 @@ pub fn permittivity_from_nk_u<T: Float>(
 /// ```
 /// # See also
 /// [`permittivity_from_nk`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `permittivity_from_nk`.
 pub fn permittivity_from_nk_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -943,6 +1064,10 @@ use crate::uncertain::{ComplexFields, Field, Unavailable};
 /// ```
 /// # See also
 /// [`nk_from_permittivity`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `nk_from_permittivity`.
 pub fn nk_from_permittivity_u<T: Float>(
     re: Measured<T>,
     im: Measured<T>,
@@ -965,6 +1090,10 @@ pub fn nk_from_permittivity_u<T: Float>(
 /// ```
 /// # See also
 /// [`nk_from_permittivity`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `nk_from_permittivity`.
 pub fn nk_from_permittivity_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

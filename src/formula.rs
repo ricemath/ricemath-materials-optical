@@ -1,8 +1,7 @@
 //! The dispatch from a refractiveindex.info formula number and its coefficient list to the model
 //! functions.
 //!
-//! Status: implemented. Row `FORMULA-DISPATCH` supplies this module and `tests/formula.rs`,
-//! with `status: implemented` in `spec/formula.yaml`.
+//! The specification is in `spec/formula.yaml` and the tests are in `tests/formula.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -11,7 +10,7 @@
 //! pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -90,6 +89,11 @@ use crate::float::Float;
 ///
 /// - [`crate::loader::parse_formula`]: reads the number and coefficients from text.
 /// - [`crate::sellmeier::sellmeier`]: formula 1 called directly.
+///
+/// # References
+///
+/// - Method: `docs/methods/formula.md#evaluate`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<T, Error> {
     if !(1..=9).contains(&formula) {
         return Err(invalid("formula", "must be in 1 to 9"));

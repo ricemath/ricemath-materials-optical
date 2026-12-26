@@ -90,6 +90,14 @@ internal static unsafe partial class Native
         }
     }
 
+    internal static readonly Lazy<nint> Handle = new(() => Resolve(Lib, typeof(Native).Assembly, null));
+
+    internal static nint NoteText(int note)
+    {
+        nint address = NativeLibrary.GetExport(Handle.Value, "rm_materials_optical_note_text");
+        return ((delegate* unmanaged<int, nint>)address)(note);
+    }
+
     internal static string FileName()
     {
         if (OperatingSystem.IsWindows())

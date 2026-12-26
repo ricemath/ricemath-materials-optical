@@ -1,7 +1,6 @@
 //! The Brendel-Bormann permittivity model, with a private Faddeeva function.
 //!
-//! Status: implemented. Row `BRENDEL-BORMANN` writes this module and its test file
-//! `tests/brendel_bormann.rs`, and sets `status: implemented` in `spec/brendel_bormann.yaml`.
+//! The specification is in `spec/brendel_bormann.yaml` and the tests are in `tests/brendel_bormann.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -16,7 +15,7 @@
 //! ) -> Result<Complex<T>, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -98,6 +97,11 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`crate::oscillator::drude_lorentz`]: the same family without the Gaussian broadening.
+///
+/// # References
+///
+/// - Method: `docs/methods/brendel_bormann.md#brendel_bormann`.
+/// - Sources: `rakic1998` (1998), formula, locator missing, not read; `brendel1992` (1992), formula, locator missing, not read; `weideman1994` (1994), algorithm, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn brendel_bormann<T: Float>(
     omega: T,
     omega_p: T,

@@ -2,6 +2,9 @@
 
 use ricemath_materials_optical::Error;
 
+mod tool_present;
+use tool_present::tool_present;
+
 /// The start of every absolute link of the README.
 const BASE: &str = "https://github.com/ricemath/ricemath-materials-optical/blob/main/";
 
@@ -117,7 +120,9 @@ fn guide_pages_have_tested_examples_and_input_error_accuracy_sections() {
     let links = include_str!("../README.md")
         .split(prefix.as_str())
         .skip(1)
-        .filter(|link| !link.starts_with("index.md)"));
+        .filter(|link| {
+            !link.starts_with("index.md)") && !link.starts_with("numbers-with-an-uncertainty.md)")
+        });
     assert_eq!(links.clone().count(), 6);
     for link in links {
         let path = link.split(')').next().unwrap_or_default();
@@ -286,6 +291,19 @@ fn documentation_links_resolve_and_rust_blocks_have_tests() {
             assert!(source.contains(&body), "untested block: {}", path.display());
         }
     }
+}
+
+// The example of the guide on numbers with an uncertainty; tests/guide_uncertainty.rs compares its output.
+#[test]
+fn guide_numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_materials_optical::{optical, uncertain::Measured};
+    let plain = optical::absorption_coefficient(0.1_f64, 1.0)?;
+    let k = Measured::new(0.1_f64, 0.002)?;
+    let lambda = Measured::new(1.0_f64, 0.01)?;
+    let measured = optical::absorption_coefficient_u(k, lambda)?;
+    println!("{plain}");
+    println!("{} {}", measured.value, measured.std_dev);
+    Ok(())
 }
 
 #[test]
@@ -516,6 +534,20 @@ mod readme_examples {
                 Ok(())
             }
             main()
+        });
+    }
+
+    // Given the uncertainty section, when its example runs, then it prints the block.
+    #[test]
+    fn uncertainty_section() {
+        run("\n## Numbers with an uncertainty\n", || {
+            use ricemath_materials_optical::{optical, uncertain::Measured};
+            let plain = optical::photon_energy_ev(0.55_f64).expect("valid");
+            let lambda = Measured::new(0.55_f64, 0.001).expect("valid std_dev");
+            let r = optical::photon_energy_ev_u(lambda).expect("valid");
+            println!("{plain:.6}");
+            println!("{:.6} {:.6}", r.value, r.std_dev);
+            Ok(())
         });
     }
 
@@ -844,6 +876,9 @@ fn readme_examples_print_the_documented_result() {
 // Given scalar fixtures, when specs are checked, then only the explicit batch aliases pass.
 #[test]
 fn spec_checker_requires_explicit_scalar_rows() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let spawned = std::process::Command::new("python3")
         .args(["-I", "-c", r#"
 import pathlib, sys
@@ -861,9 +896,6 @@ for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
 "#])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output();
-    let Ok(result) = spawned else {
-        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
-        return;
-    };
+    let result = spawned.expect("python3 starts");
     assert!(result.status.success(), "{result:?}");
 }

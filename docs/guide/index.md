@@ -17,6 +17,10 @@ These modules are implemented through public module paths in this checkout. The 
 - [Read and evaluate refractiveindex.info YAML](read-and-evaluate-refractiveindex-info-yaml.md): Parse formula coefficients or tabulated optical constants and dispatch formulas 1–9 from C1 through C17.
 - [Compute refractive index from built-in materials and tables](refractive-index-from-materials-and-tables.md): Find one of the 13 records or interpolate n and k inside a wavelength table.
 
+## Numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Use a measured input with a standard deviation and get the standard deviation of the result. Plain calls do not change.
+
 ## Which function do I need?
 
 | Question or synonym | Function and guide |
@@ -32,6 +36,7 @@ These modules are implemented through public module paths in this checkout. The 
 | Optical constants between table nodes? | `interpolate_nk`: [linear interpolation](refractive-index-from-materials-and-tables.md) |
 | Load YAML, tabulated n/nk or formula coefficients? | `parse_formula`, `parse_tabulated`: [YAML reader](read-and-evaluate-refractiveindex-info-yaml.md) |
 | Formula number and C1, C2, … coefficients? | `evaluate`: [formula dispatch](read-and-evaluate-refractiveindex-info-yaml.md) |
+| A measured input with a standard deviation? How far off is the result? | `std_dev`, `_u` forms: [numbers with an uncertainty](numbers-with-an-uncertainty.md) |
 | Fused silica, sapphire axes, Ciddor air or a named record? | `find`, `material`, `refractive_index`, `MATERIALS`: [built-in materials](refractive-index-from-materials-and-tables.md) |
 
 Return to the [README](../../README.md#what-you-can-compute) for installation, float types and validation limits.

@@ -44,4 +44,10 @@ public enum OpticalErrorKind
 
     /// <summary>An error of a kind that this version does not know.</summary>
     Unknown = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    StdDev = 6,
+
+    /// <summary>An output of an uncertain call has no finite single linear uncertainty.</summary>
+    Unavailable = 7,
 }

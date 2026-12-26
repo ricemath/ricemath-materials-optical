@@ -1,7 +1,7 @@
 //! The Cauchy, Conrady and Herzberger models: refractiveindex.info formulas 5 and 7, and the
 //! Conrady formula.
 //!
-//! Status: implemented. Tests: `tests/cauchy.rs`; spec: `spec/cauchy.yaml`.
+//! The specification is in `spec/cauchy.yaml` and the tests are in `tests/cauchy.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -12,7 +12,7 @@
 //! pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -99,6 +99,11 @@ fn positive_index<T: Float>(n: T) -> Result<T, Error> {
 ///
 /// - [`conrady`]: the Conrady formula.
 /// - [`herzberger`]: formula 7.
+///
+/// # References
+///
+/// - Method: `docs/methods/cauchy.md#cauchy`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -143,6 +148,11 @@ pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
 ///
 /// - [`cauchy`]: the general power series.
 /// - [`herzberger`]: formula 7.
+///
+/// # References
+///
+/// - Method: `docs/methods/cauchy.md#conrady`.
+/// - Sources: no work in the register. Not complete: the Conrady source is named by title only in the spec and is not in the register; not read.
 pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let a = check("a", a, Rule::Finite)?;
@@ -189,6 +199,11 @@ pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error> {
 ///
 /// - [`cauchy`]: formula 5.
 /// - [`conrady`]: the Conrady formula.
+///
+/// # References
+///
+/// - Method: `docs/methods/cauchy.md#herzberger`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for &v in c {
@@ -241,6 +256,11 @@ pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error> {
 /// # See also
 ///
 /// [`cauchy`], [`conrady_derivatives`], [`herzberger_derivatives`].
+///
+/// # References
+///
+/// - Method: `docs/methods/cauchy.md#cauchy_derivatives`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn cauchy_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<[T; 3], Error> {
     let n = cauchy(lambda, a, terms)?;
     let (dn, d2n) = power_derivatives(lambda, terms);
@@ -293,6 +313,11 @@ fn power_derivatives<T: Float>(lambda: T, terms: &[[T; 2]]) -> (T, T) {
 /// # See also
 ///
 /// [`conrady`], [`cauchy_derivatives`], [`herzberger_derivatives`].
+///
+/// # References
+///
+/// - Method: `docs/methods/cauchy.md#conrady_derivatives`.
+/// - Sources: no work in the register. Not complete: derived from the Conrady formula, whose source is not in the register and was not read.
 pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 3], Error> {
     let n = conrady(lambda, a, b, c)?;
     let (dn, d2n) = power_derivatives(lambda, &[[b, -T::ONE], [c, -T::from_f64(3.5)]]);
@@ -332,6 +357,11 @@ pub fn conrady_derivatives<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<[T; 
 /// # See also
 ///
 /// [`herzberger`], [`cauchy_derivatives`], [`conrady_derivatives`].
+///
+/// # References
+///
+/// - Method: `docs/methods/cauchy.md#herzberger_derivatives`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Error> {
     let n = herzberger(lambda, c)?;
     let &[_, c2, c3, c4, c5, c6] = c;
@@ -364,6 +394,10 @@ pub fn herzberger_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3],
 /// ```
 /// # See also
 /// [`conrady`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `conrady`.
 pub fn conrady_u<T: Float>(
     lambda: Measured<T>,
     a: Measured<T>,
@@ -384,6 +418,10 @@ pub fn conrady_u<T: Float>(
 /// ```
 /// # See also
 /// [`conrady`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `conrady`.
 pub fn conrady_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -437,6 +475,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// ```
 /// # See also
 /// [`conrady_derivatives`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `conrady_derivatives`.
 pub fn conrady_derivatives_u<T: Float>(
     lambda: Measured<T>,
     a: Measured<T>,
@@ -462,6 +504,10 @@ pub fn conrady_derivatives_u<T: Float>(
 /// ```
 /// # See also
 /// [`conrady_derivatives`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Sources: Same method as `conrady_derivatives`.
 pub fn conrady_derivatives_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],

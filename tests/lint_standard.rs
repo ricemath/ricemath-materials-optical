@@ -1,17 +1,20 @@
 //! Regression checks for the lint standard's configuration and attribute scanner.
 
+mod tool_present;
+
 use std::process::Command;
+use tool_present::tool_present;
 
 fn python(arguments: &[&str]) {
-    let Ok(output) = Command::new("python3")
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let output = Command::new("python3")
         .arg("-I")
         .args(arguments)
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
-    else {
-        std::io::Write::write_all(&mut std::io::stderr(), b"SKIP: python3 cannot start\n").ok();
-        return;
-    };
+        .expect("python3 starts");
     assert!(
         output.status.success(),
         "{}{}",

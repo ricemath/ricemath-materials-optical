@@ -60,6 +60,10 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 ///
 /// # See also
 /// [`crate::absorption_coefficient`].
+///
+/// # References
+///
+/// - Sources: Same method as `absorption_coefficient`.
 pub fn absorption_coefficient_batch<T: Float>(
     k: &[T],
     lambda: &[T],
@@ -96,6 +100,10 @@ pub fn absorption_coefficient_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::photon_energy_ev`].
+///
+/// # References
+///
+/// - Sources: Same method as `photon_energy_ev`.
 pub fn photon_energy_ev_batch<T: Float>(
     lambda_um: &[T],
     out: &mut [Result<T, Error>],

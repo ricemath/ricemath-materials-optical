@@ -577,6 +577,8 @@ a result points to, such as the name of a material.
 
 UNCERTAIN_PAGE = ("""## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
+
 Plain calls do not change. Everything above works as before. This section is for a caller who
 knows how well each input is measured. Each function that has a measured form keeps its name:
 the module offers one generic name for the plain call and the measured call. The compiler
@@ -638,6 +640,14 @@ def unlink_missing(body: str) -> str:
     return re.sub(r"\[(\w+)\]\(#(\w+)\)", fix, body)
 
 
+EXTRA_PARTS = (
+    ("1_before_polynomial.md", "### polynomial\n"),
+    ("2_before_parse_formula.md", "### parse_formula\n"),
+    ("3_before_conversions.md", "## Conversions of optical numbers\n"),
+    ("4_before_derived.md", "## Derived numbers\n"),
+)
+
+
 def readme() -> str:
     """Build the user page from the plain function descriptions and the header."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -658,6 +668,9 @@ def readme() -> str:
     body = unlink_missing(body)
     example = (ROOT / "fortran" / "example" / "quickstart.f90").read_text(encoding="utf-8")
     intro = INTRO.format(languages=LANGUAGES, example=example)
+    for part, anchor in EXTRA_PARTS:
+        text = (ROOT / "fortran" / "tools" / "readme_parts" / part).read_text(encoding="utf-8")
+        body = body.replace(anchor, text + anchor, 1)
     omitted = ("Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, "
                "batch_kernel.\n\n")
     return f"{intro}\n{body}{omitted}{UNCERTAIN_PAGE}{END}{FOOTER}\n"

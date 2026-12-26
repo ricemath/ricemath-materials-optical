@@ -20,6 +20,13 @@ fixture layout, rows).
    crate without the owner's approval. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.
+7. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open
+   source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and
+   others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each
+   formula and number to a source that was read; a number from memory is not a source. A free paper gives us
+   the formula, not the right to copy its text, tables or figures. Write "the formula is published in ...".
+   A function whose only named source is a paid standard stays in the gap list (`docs/missing-citations.txt`)
+   with the reason "only a paid standard; closed by the owner's decision of 2026-12-25".
 
 ## 2. Fixture rule
 
@@ -55,6 +62,9 @@ fixture layout, rows).
    `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C boundary and the WebAssembly boundary, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]` except with the off-by-default cargo feature `simd`, whose only `unsafe` is in `src/simd/` (one `expect(unsafe_code)` on `mod simd;`).
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
+6a. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+   section in `docs/methods/<module>.md`, or a line in `docs/missing-citations.txt`. Run
+   `python3 -I tools/bibliography.py --write`; the gate runs `--check`. See `docs/bibliography/README.md`.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the row
    that makes it.
 7. Start with the failing test. A new test must fail without the code of its row.

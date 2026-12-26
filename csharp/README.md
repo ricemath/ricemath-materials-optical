@@ -1,6 +1,6 @@
 # C# and .NET optical materials
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates the refractive index and permittivity of glass, crystal, gas and metal.
 Use .NET 10 or later. The assembly `RiceMath.MaterialsOptical` calls the C library
@@ -9,7 +9,18 @@ Use a 64-bit operating system. F# and Visual Basic call the same assembly.
 
 ## Install
 
-Add the NuGet package. It holds the assembly and the C library, so you install nothing else:
+Build it from the source. These steps work today. From a copy of the repository:
+
+```sh
+cargo build --release -p ricemath-materials-optical-capi
+dotnet build csharp/src/RiceMath.MaterialsOptical.csproj
+dotnet add reference <path of the copy>/csharp/src/RiceMath.MaterialsOptical.csproj
+```
+
+Set the environment variable `RICEMATH_MATERIALS_OPTICAL_LIB` to the path of the C library that
+`cargo build` made in `target/release/`. Use the manual steps below for the file names.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.MaterialsOptical
@@ -122,6 +133,57 @@ The C status code never reaches your code as a number. A slice with a wrong leng
   so the library has no delegate. Every function of the header has a method.
 
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+
+## Numbers with an uncertainty
+
+The plain calls above do not change. They take `double` or `float` values and return the same type, with
+the same bits and the same errors as before. This section is for inputs that you measured with an error
+bar. The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md)
+explains warnings, correlated inputs and the limits of the method.
+
+Wrap each input in `Measured(value, stdDev)`, in the order of the plain function, and call the method of
+the same name. Use `Measured.Exact(x)` for an input without an error bar. The result is an
+`UncertainResult`. Each output has `Value` (the bits of the plain result), `StdDev` and `Gradient`.
+`Warnings` lists the `near_limit` warnings; `ToString()` shows them. An output that is unavailable has
+`IsAvailable` false, and reading it throws `MaterialsOpticalException` (kind `Unavailable`) with the reason.
+A `stdDev` that is negative, infinite or NaN throws the same exception class with kind `StdDev`.
+
+| Plain call | Call with measured inputs |
+| --- | --- |
+| `Optical.AbsorptionCoefficient(0.1, 1.0)` | `Optical.AbsorptionCoefficient(new Measured(0.1, 0.002), new Measured(1.0, 0.01))` |
+
+```csharp
+double plain = Optical.AbsorptionCoefficient(0.1, 1.0);
+var measured = Optical.AbsorptionCoefficient(new Measured(0.1, 0.002), new Measured(1.0, 0.01));
+Console.WriteLine($"plain: {plain.ToString("R", CultureInfo.InvariantCulture)}");
+Console.WriteLine($"uncertain: {measured}");
+Console.WriteLine($"gradient: {string.Join(", ", measured.Gradient.Select(g => g.ToString("R", CultureInfo.InvariantCulture)))}");
+Console.WriteLine($"near a limit: {Optical.AbsorptionCoefficient(new Measured(0.003, 0.002), new Measured(1.0, 0.01))}");
+try
+{
+    _ = new Measured(1.0, -0.5);
+}
+catch (MaterialsOpticalException e)
+{
+    Console.WriteLine($"error kind {e.Kind}, field {e.Field}: {e.Reason}");
+}
+```
+
+Output (a warning is part of the text):
+
+```text
+plain: 1.2566370614359172
+uncertain: 1.2566370614359172 +/- 0.028099258924162908
+gradient: 12.566370614359172, -1.2566370614359172
+near a limit: 0.03769911184307752 +/- 0.02513556850308134 (warning: near_limit: k)
+error kind StdDev, field std_dev: must be finite and not negative
+```
+
+The method `AbsorptionCoefficientPropagate(value, stdDev, corr)` (the name of each function, then
+`Propagate`) is the lower-level form. It takes `ReadOnlySpan<double>` for the values, the standard
+deviations and an optional row-major correlation matrix. It calls the C function that ends in `_propagate`.
+The same methods exist for each function of the in-scope list, and `RefractiveIndex` takes the material
+first.
 
 ## Functions
 

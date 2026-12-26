@@ -38,6 +38,21 @@ This crate gives them `n + i k`; it holds no Fresnel or transfer-matrix code.
 | `optical` | `nk_from_permittivity`, `permittivity_from_nk`, `absorption_coefficient`, `photon_energy_ev`, `wavelength_um` | NK-AND-ENERGY-CONVERSIONS |
 | `derived` | `group_index`, `group_velocity_dispersion`, `dispersion_parameter`, `abbe_number` | GROUP-INDEX-AND-DISPERSION |
 | `tabulated` | `interpolate_nk` | TABULATED-NK |
+| `cauchy_derivatives` | 9.045e-1 | 1.247e0 | — |
+| `conrady_derivatives` | 9.774e-1 | 6.864e-1 | — |
+| `herzberger_derivatives` | 2.467e4 | 6.829e4 | — |
+| `gas_derivatives` | 2.354e-1 | 4.006e-1 | — |
+| `retro_derivatives` | 4.108e-2 | 2.903e-1 | — |
+| `exotic_derivatives` | 1.136e-1 | 4.235e-1 | — |
+| `polynomial_derivatives` | 1.429e0 | 9.569e-1 | — |
+| `formula4_derivatives` | 9.570e0 | 1.254e0 | — |
+| `extinction_coefficient` | 6.434e-1 | 3.384e-1 | — |
+| `wavenumber_per_cm` | 0.000e0 | 1.250e-1 | — |
+| `wavelength_from_wavenumber_um` | 0.000e0 | 1.250e-1 | — |
+| `frequency_thz` | 6.671e-1 | 2.252e-1 | — |
+| `wavelength_from_frequency_um` | 6.400e-1 | 2.252e-1 | — |
+| `tauc_lorentz` | 1.688e0 | 2.706e0 | — |
+| `kk_eps1` | 2.371e-1 | 4.439e-1 | — |
 | `loader` | `FormulaEntry`, `parse_formula`, `parse_tabulated` | RII-YAML-READER |
 | `formula` | `evaluate` (formula number and C1 to C17 to a model) | FORMULA-DISPATCH |
 | `materials` | `Material`, `MATERIALS` (13 records), `material`, `find`, `refractive_index` | BUILT-IN-MATERIALS |

@@ -1,6 +1,6 @@
 # ricemath materials optical for Fortran
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates how much a material bends, slows down and absorbs light. You give it a
 wavelength and the data of a material. It gives back the refractive index or the permittivity.
@@ -113,6 +113,8 @@ code = rm_materialsoptical_sellmeier(lambda, a, terms, terms_len, out, detail)
 
 **How it fits:** Use [sellmeier2](#sellmeier2) when the database lists formula 2, which has squared resonances. Use [sellmeier_derivatives](#sellmeier_derivatives) when you also need the slope. [evaluate](#evaluate) calls this function for formula 1.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### sellmeier2
 
 ```fortran
@@ -136,6 +138,8 @@ code = rm_materialsoptical_sellmeier2(lambda, a, terms, terms_len, out, detail)
 **More detail:** Formula 2 has the same shape as formula 1, but `c` is the square of the resonance wavelength: `n^2 = 1 + a + sum b lambda^2 / (lambda^2 - c)`. For refractiveindex.info data, `c` is in micrometres squared. A negative `c` is allowed. The code finds each denominator with a [fused multiply-add](https://en.wikipedia.org/wiki/Multiply–accumulate_operation), which rounds only once. A term with a zero denominator gives an error. The idea is the [Sellmeier equation](https://en.wikipedia.org/wiki/Sellmeier_equation) of the first form.
 
 **How it fits:** Use [sellmeier](#sellmeier) when `c` is the resonance wavelength itself. [evaluate](#evaluate) picks this function for formula 2.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### sellmeier_derivatives
 
@@ -161,6 +165,150 @@ code = rm_materialsoptical_sellmeier_derivatives(lambda, a, terms, terms_len, ou
 
 **How it fits:** Pass `n` and `dn/dlambda` to [group_index](#group_index). Pass `d2n/dlambda2` to [group_velocity_dispersion](#group_velocity_dispersion) or [dispersion_parameter](#dispersion_parameter).
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
+### cauchy_derivatives
+
+```fortran
+code = rm_materialsoptical_cauchy_derivatives(lambda, a, terms, terms_len, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a 2 by `terms_len` array. Column `i` holds the coefficient and the power of term `i`. All numbers are finite.
+- `terms_len`: the number of terms.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### conrady_derivatives
+
+```fortran
+code = rm_materialsoptical_conrady_derivatives(lambda, a, b, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`, `b`, `c`: the coefficients. Any finite numbers.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### herzberger_derivatives
+
+```fortran
+code = rm_materialsoptical_herzberger_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: an array of 6 coefficients. All are finite.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### gas_derivatives
+
+```fortran
+code = rm_materialsoptical_gas_derivatives(lambda, a, terms, terms_len, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a 2 by `terms_len` array. Column `i` holds the coefficient and the power of term `i`. All numbers are finite.
+- `terms_len`: the number of terms.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### retro_derivatives
+
+```fortran
+code = rm_materialsoptical_retro_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: an array of 4 coefficients. All are finite.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### exotic_derivatives
+
+```fortran
+code = rm_materialsoptical_exotic_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: an array of 6 coefficients. All are finite.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### polynomial_derivatives
+
+```fortran
+code = rm_materialsoptical_polynomial_derivatives(lambda, a, terms, terms_len, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `a`: the constant term. Any finite number.
+- `terms`: a 2 by `terms_len` array. Column `i` holds the coefficient and the power of term `i`. All numbers are finite.
+- `terms_len`: the number of terms.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
+### formula4_derivatives
+
+```fortran
+code = rm_materialsoptical_formula4_derivatives(lambda, c, out, detail)
+```
+
+**In plain words:** Gives the refractive index n and its first and second derivatives with respect to the wavelength in um, from the dispersion formula of its name.
+
+**Inputs:**
+
+- `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0.
+- `c`: an array of 17 coefficients. All are finite.
+
+**Result:** An array `out(3)` of three numbers: the index `n`, its first derivative `dn/dlambda` in 1/um and its second derivative `d2n/dlambda2` in 1/um2.
+
+**It fails when:** An input is not finite; the wavelength is outside the formula; or the answer is not a number.
+
 ### polynomial
 
 ```fortran
@@ -185,6 +333,8 @@ code = rm_materialsoptical_polynomial(lambda, a, terms, terms_len, out, detail)
 
 **How it fits:** [formula4](#formula4) is the longer form of the same idea. [evaluate](#evaluate) calls this function for formula 3.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### formula4
 
 ```fortran
@@ -207,6 +357,8 @@ code = rm_materialsoptical_formula4(lambda, c, out, detail)
 **More detail:** Formula 4 is the general form of the database. It adds two [rational](https://en.wikipedia.org/wiki/Rational_function) terms and four power terms to `C1`, and the sum is `n^2`: `C1 + C2 lambda^C3 / (lambda^2 - C4^C5) + C6 lambda^C7 / (lambda^2 - C8^C9) + C10 lambda^C11 + C12 lambda^C13 + C14 lambda^C15 + C16 lambda^C17`. The array `c` holds `C1` to `C17` in order. A term with a zero coefficient is skipped, so a zero numerator never meets a zero denominator. Then the function takes the square root. Test numbers: when only `C1 = 2.25` is not zero, `n = 1.5`.
 
 **How it fits:** [polynomial](#polynomial) is the short form (formula 3). [evaluate](#evaluate) calls this function for formula 4 and fills missing coefficients with 0.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### cauchy
 
@@ -232,6 +384,8 @@ code = rm_materialsoptical_cauchy(lambda, a, terms, terms_len, out, detail)
 
 **How it fits:** [conrady](#conrady) and [herzberger](#herzberger) are other fits for glass. [evaluate](#evaluate) calls this function for formula 5.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### conrady
 
 ```fortran
@@ -255,6 +409,8 @@ code = rm_materialsoptical_conrady(lambda, a, b, c, out, detail)
 
 **How it fits:** [cauchy](#cauchy) is the general power series. [herzberger](#herzberger) is another fit, with six numbers.
 
+**Sources:** no work in the register. Not complete: the Conrady source is named by title only in the spec and is not in the register; not read.
+
 ### herzberger
 
 ```fortran
@@ -277,6 +433,8 @@ code = rm_materialsoptical_herzberger(lambda, c, out, detail)
 **More detail:** The <abbr title="A fit for the index of a glass with six numbers. It uses a helper L = 1 / (lambda^2 - 0.028) and powers of lambda^2.">Herzberger formula</abbr> uses a helper `L = 1 / (lambda^2 - 0.028)`, with `lambda` in micrometres. The index is `n = C1 + C2 L + C3 L^2 + C4 lambda^2 + C5 lambda^4 + C6 lambda^6`. The constant 0.028 is part of the formula. At `lambda^2 = 0.028` the helper has no value, so the function gives an error. Test numbers: when only `C1` is not zero, `n = C1`.
 
 **How it fits:** [cauchy](#cauchy) and [conrady](#conrady) are simpler fits. [evaluate](#evaluate) calls this function for formula 7.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### gas
 
@@ -302,6 +460,8 @@ code = rm_materialsoptical_gas(lambda, a, terms, terms_len, out, detail)
 
 **How it fits:** [retro](#retro) and [exotic](#exotic) are the two other special forms. [refractive_index](#refractive_index) uses this formula for the two air records.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### retro
 
 ```fortran
@@ -325,6 +485,8 @@ code = rm_materialsoptical_retro(lambda, c, out, detail)
 
 **How it fits:** [gas](#gas) and [exotic](#exotic) are the other special forms. [evaluate](#evaluate) calls this function for formula 8.
 
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### exotic
 
 ```fortran
@@ -347,6 +509,8 @@ code = rm_materialsoptical_exotic(lambda, c, out, detail)
 **More detail:** Formula 9 gives `n^2 = C1 + C2 / (lambda^2 - C3) + C4 (lambda - C5) / ((lambda - C5)^2 + C6)`. The first fraction is a resonance term. The second is a ratio term. The function takes the square root of the sum. A zero denominator, or a sum that is not above 0, gives an error. Test numbers: when `C2 = C4 = 0` and `C1 = 2.25`, `n = 1.5`.
 
 **How it fits:** [gas](#gas) and [retro](#retro) are the other special forms. [evaluate](#evaluate) calls this function for formula 9.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### evaluate
 
@@ -372,6 +536,8 @@ code = rm_materialsoptical_evaluate(formula, coefficients, coefficients_len, lam
 **More detail:** The database names its nine fits with the numbers 1 to 9: 1 and 2 are Sellmeier, 3 is a polynomial, 4 is the general form, 5 is Cauchy, 6 is for gases, 7 is Herzberger, 8 is the Lorentz–Lorenz form and 9 is the exotic form. The function checks the number, fills the coefficients `C1`, `C2`, ... with zeros up to 17, and calls the matching function. For formulas 1, 2, 3, 5 and 6, `C1` is `a` and the next numbers form the pairs `[C2, C3]`, `[C4, C5]`, and so on; a pair whose first number is 0 is left out. Errors of the chosen function pass through unchanged. Test numbers: formula 1 with the one coefficient `3` at 1 um gives `n = sqrt(1 + 3) = 2`.
 
 **How it fits:** Get the formula number and the coefficients from [parse_formula](#parse_formula) or from a [material](#material) record. [refractive_index](#refractive_index) calls this function for a built-in record.
+
+**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ## Built-in materials, data files and tables
 
@@ -399,6 +565,8 @@ code = rm_materialsoptical_material(index, out, detail)
 
 **How it fits:** Use [find](#find) to look up a record by name. Pass the record to [refractive_index](#refractive_index).
 
+**Sources:** definition in this library, see the method section.
+
 ### find
 
 ```fortran
@@ -420,6 +588,8 @@ code = rm_materialsoptical_find(name, name_len, out, detail)
 **More detail:** The name must match exactly, for example `fused_silica` or `air_ciddor`. Capital letters and spaces count, so `Fused Silica` finds nothing. The function gives a reference to the record, which lives for the whole program, or nothing. It never changes the record.
 
 **How it fits:** Use [material](#material) to walk the records by place. Pass the record to [refractive_index](#refractive_index).
+
+**Sources:** definition in this library, see the method section.
 
 ### refractive_index
 
@@ -444,6 +614,8 @@ code = rm_materialsoptical_refractive_index(material, lambda_um, out, detail)
 
 **How it fits:** Get the record with [find](#find) or [material](#material). For your own coefficients, call [evaluate](#evaluate) or one formula function such as [sellmeier](#sellmeier).
 
+**Sources:** `polyanskiy2024` (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### interpolate_nk
 
 ```fortran
@@ -467,6 +639,27 @@ code = rm_materialsoptical_interpolate_nk(lambda, table, table_len, out, detail)
 
 **How it fits:** Load the rows with [parse_tabulated](#parse_tabulated). Pass `k` to [absorption_coefficient](#absorption_coefficient). For formula data, use [evaluate](#evaluate) instead.
 
+**Sources:** definition in this library, see the method section.
+
+### kk_eps1
+
+```fortran
+code = rm_materialsoptical_kk_eps1(energy, eps_inf, table, table_len, out, detail)
+```
+
+**In plain words:** Gives the real part of the permittivity from a table of the imaginary part, by the Kramers-Kronig integral.
+
+**Inputs:**
+
+- `energy`: the photon energy, in eV. Finite and greater than 0.
+- `eps_inf`: no unit. Finite.
+- `table`: a 2 by `table_len` array. Column `i` holds the energy in eV and the imaginary part of point `i`.
+- `table_len`: the number of points. At least 2.
+
+**Result:** The real part of the permittivity, no unit.
+
+**It fails when:** An input is not finite; the table has fewer than 2 pairs; or the energy is not positive.
+
 ### parse_formula
 
 ```fortran
@@ -488,6 +681,8 @@ code = rm_materialsoptical_parse_formula(text, text_len, out, detail)
 **More detail:** The function reads a file in the layout of the refractiveindex.info database, which uses a small part of [YAML](https://en.wikipedia.org/wiki/YAML). It looks for the line `DATA:` and takes the first item whose type starts with `formula `. The item needs a formula number from 1 to 9, a `wavelength_range` of two numbers (the first above 0 and below the second), and 1 to 17 `coefficients`. Missing coefficients are 0. The function allocates no memory: the reference text is a slice of your text. Test: the text `formula 5`, range `1 2` and coefficient `3` gives a count of 1 and `C1 = 3`.
 
 **How it fits:** Pass the formula number and the coefficients to [evaluate](#evaluate). For a file with a table, use [parse_tabulated](#parse_tabulated).
+
+**Sources:** `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### parse_tabulated
 
@@ -511,6 +706,8 @@ code = rm_materialsoptical_parse_tabulated(text, text_len, out, out_len, written
 **More detail:** The function reads the first item of type `tabulated nk` or `tabulated n` after the line `DATA:`. Each data line has 3 numbers (wavelength, `n`, `k`) or 2 numbers (wavelength, `n`; then `k` is 0). The wavelengths must rise. The function checks the whole text first and writes into `out` only after every row is good. A text error comes before the error for a too small `out`. Test: two rows of type `tabulated n` give a count of 2, and the second row has `n = 1.75`.
 
 **How it fits:** Pass the rows to [interpolate_nk](#interpolate_nk). For a file with a formula, use [parse_formula](#parse_formula).
+
+**Sources:** `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ## Models of light and electrons
 
@@ -541,6 +738,8 @@ code = rm_materialsoptical_drude(omega, eps_inf, omega_p, gamma, out, detail)
 
 **How it fits:** [lorentz](#lorentz) models bound electrons. [drude_lorentz](#drude_lorentz) combines free and bound electrons. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
+**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### lorentz
 
 ```fortran
@@ -565,6 +764,8 @@ code = rm_materialsoptical_lorentz(omega, eps_inf, oscillators, oscillators_len,
 **More detail:** The [Lorentz oscillator model](https://en.wikipedia.org/wiki/Lorentz_oscillator_model) treats each bound electron as a small mass on a spring. It has a resonance frequency and a damping. The permittivity is `eps = eps_inf + sum A / (w^2 - omega^2 - i g omega)`, with one row `[A, w, g]` for each oscillator. Near `w` the imaginary part is large: this is an absorption band. With no damping, the denominator is 0 at `omega = w`, and the function gives an error. Test numbers: with no oscillators, `eps = eps_inf`.
 
 **How it fits:** [drude](#drude) models free electrons. [drude_lorentz](#drude_lorentz) combines both. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
+
+**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### drude_lorentz
 
@@ -593,6 +794,8 @@ code = rm_materialsoptical_drude_lorentz(omega, omega_p, f0, gamma0, oscillators
 
 **How it fits:** [drude](#drude) and [lorentz](#lorentz) have one kind of term each, and [brendel_bormann](#brendel_bormann) widens each band. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
+**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
 ### brendel_bormann
 
 ```fortran
@@ -620,6 +823,25 @@ code = rm_materialsoptical_brendel_bormann(omega, omega_p, f0, gamma0, oscillato
 
 **How it fits:** [drude_lorentz](#drude_lorentz) has the same inputs without the width. Use this function when narrow bands fit the data badly. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
+**Sources:** `rakic1998` (1998), formula, locator missing, not read; `brendel1992` (1992), formula, locator missing, not read; `weideman1994` (1994), algorithm, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+
+### tauc_lorentz
+
+```fortran
+code = rm_materialsoptical_tauc_lorentz(energy, eps_inf, a, e0, c, eg, out, detail)
+```
+
+**In plain words:** Gives the permittivity of a Tauc-Lorentz material at a photon energy.
+
+**Inputs:**
+
+- `energy`, `e0`, `c`, `eg`: energies, in eV. Finite.
+- `eps_inf`, `a`: no unit. Finite.
+
+**Result:** The permittivity in `out`, a `rm_complex` with the parts `re` and `im`.
+
+**It fails when:** An input is not finite; or the answer is not a number.
+
 ## Conversions of optical numbers
 
 These functions change one optical quantity into another.
@@ -646,6 +868,8 @@ code = rm_materialsoptical_nk_from_permittivity(eps, out, detail)
 
 **How it fits:** The inverse is [permittivity_from_nk](#permittivity_from_nk). Call it after [drude](#drude), [lorentz](#lorentz), [drude_lorentz](#drude_lorentz) or [brendel_bormann](#brendel_bormann). Pass `k` to [absorption_coefficient](#absorption_coefficient).
 
+**Sources:** derived in this library, see the method section.
+
 ### permittivity_from_nk
 
 ```fortran
@@ -668,6 +892,8 @@ code = rm_materialsoptical_permittivity_from_nk(n, k, out, detail)
 **More detail:** The permittivity is the square of the complex index: `eps = (n + i k)^2`. The real part is `(n - k)(n + k)` and the imaginary part is `2 n k`. The function needs `n` and `k` not negative. Test numbers: `n = 2` and `k = 0` give `eps = 4`. See also [permittivity](https://en.wikipedia.org/wiki/Permittivity).
 
 **How it fits:** The inverse is [nk_from_permittivity](#nk_from_permittivity). Use this function to compare measured `n` and `k` with a model such as [lorentz](#lorentz).
+
+**Sources:** derived in this library, see the method section.
 
 ### absorption_coefficient
 
@@ -692,6 +918,8 @@ code = rm_materialsoptical_absorption_coefficient(k, lambda, out, detail)
 
 **How it fits:** Get `k` from [nk_from_permittivity](#nk_from_permittivity) or [interpolate_nk](#interpolate_nk). For many values at once, use `absorption_coefficient_batch`.
 
+**Sources:** derived in this library, see the method section.
+
 ### photon_energy_ev
 
 ```fortran
@@ -714,6 +942,8 @@ code = rm_materialsoptical_photon_energy_ev(lambda_um, out, detail)
 
 **How it fits:** The inverse is [wavelength_um](#wavelength_um). For many values at once, use `photon_energy_ev_batch`.
 
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+
 ### wavelength_um
 
 ```fortran
@@ -735,6 +965,144 @@ code = rm_materialsoptical_wavelength_um(energy_ev, out, detail)
 **More detail:** This is the inverse of [photon_energy_ev](#photon_energy_ev): `lambda = HC / E`, with `HC = 1.2398419843320025` eV um. A photon of 1.2398 eV has a vacuum wavelength of about 1 um. See [photon energy](https://en.wikipedia.org/wiki/Photon_energy). Test: going to wavelength and back gives the same energy within 1e-12.
 
 **How it fits:** The inverse is [photon_energy_ev](#photon_energy_ev). Use the result as the wavelength for [refractive_index](#refractive_index) or [sellmeier](#sellmeier).
+
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+
+### extinction_coefficient
+
+```fortran
+code = rm_materialsoptical_extinction_coefficient(alpha, lambda, out, detail)
+```
+
+**In plain words:** Gives the extinction coefficient k from the absorption coefficient alpha (per um) and the wavelength (um).
+
+**Inputs:**
+
+- `alpha`: the absorption coefficient, in 1/um. Finite.
+- `lambda`: the wavelength, in um. Finite and greater than 0.
+
+**Result:** The extinction coefficient `k`, no unit.
+
+**It fails when:** A number is not finite; or the result overflows.
+
+### wavenumber_per_cm
+
+```fortran
+code = rm_materialsoptical_wavenumber_per_cm(lambda_um, out, detail)
+```
+
+**In plain words:** Gives the wavenumber in 1/cm from a wavelength.
+
+**Inputs:**
+
+- `lambda_um`: the vacuum wavelength, in um. Finite and greater than 0.
+
+**Result:** The wavenumber, in 1/cm.
+
+**It fails when:** The wavelength is not finite or is too small.
+
+### wavelength_from_wavenumber_um
+
+```fortran
+code = rm_materialsoptical_wavelength_from_wavenumber_um(wavenumber_per_cm, out, detail)
+```
+
+**In plain words:** Gives the wavelength in um from a wavenumber.
+
+**Inputs:**
+
+- `wavenumber_per_cm`: the wavenumber, in 1/cm. Finite and greater than 0.
+
+**Result:** The vacuum wavelength, in um.
+
+**It fails when:** The wavenumber is not finite or is too small.
+
+### frequency_thz
+
+```fortran
+code = rm_materialsoptical_frequency_thz(lambda_um, out, detail)
+```
+
+**In plain words:** Gives the frequency in THz from a wavelength.
+
+**Inputs:**
+
+- `lambda_um`: the vacuum wavelength, in um. Finite and greater than 0.
+
+**Result:** The frequency, in THz.
+
+**It fails when:** The wavelength is not finite or is too small.
+
+### wavelength_from_frequency_um
+
+```fortran
+code = rm_materialsoptical_wavelength_from_frequency_um(frequency_thz, out, detail)
+```
+
+**In plain words:** Gives the wavelength in um from a frequency.
+
+**Inputs:**
+
+- `frequency_thz`: the frequency, in THz. Finite and greater than 0.
+
+**Result:** The vacuum wavelength, in um.
+
+**It fails when:** The frequency is not finite or is too small.
+
+
+Example of the new groups (conversions, derivatives, `tauc_lorentz` and `kk_eps1`):
+
+```fortran
+program more
+  use, intrinsic :: iso_c_binding
+  use ricemath_materialsoptical
+  implicit none
+
+  type(rm_error_detail) :: detail
+  type(rm_complex) :: eps
+  real(c_double) :: x, d(3), terms(2, 1), table(2, 3)
+  integer(c_int32_t) :: code
+
+  code = rm_materialsoptical_wavenumber_per_cm(0.1_c_double, x, detail)
+  if (code /= RM_OK) error stop "no wavenumber"
+  print "(a,f10.1)", "wavenumber: ", x
+  code = rm_materialsoptical_frequency_thz(0.1_c_double, x, detail)
+  if (code /= RM_OK) error stop "no frequency"
+  print "(a,f10.5)", "frequency: ", x
+  code = rm_materialsoptical_wavelength_from_frequency_um(2997.92458_c_double, x, detail)
+  if (code /= RM_OK) error stop "no wavelength"
+  print "(a,f6.3)", "wavelength: ", x
+
+  terms(:, 1) = [0.01_c_double, 2.0_c_double]
+  code = rm_materialsoptical_cauchy_derivatives(2.0_c_double, 1.5_c_double, terms, 1_c_size_t, d, detail)
+  if (code /= RM_OK) error stop "no derivatives"
+  print "(a,3f8.4)", "cauchy n, dn, d2n: ", d
+
+  code = rm_materialsoptical_tauc_lorentz(2.0_c_double, 1.0_c_double, 50.0_c_double, 3.0_c_double, &
+      1.0_c_double, 1.5_c_double, eps, detail)
+  if (code /= RM_OK) error stop "no permittivity"
+  print "(a,2f9.5)", "tauc_lorentz re, im: ", eps%re, eps%im
+
+  table(:, 1) = [1.0_c_double, 0.5_c_double]
+  table(:, 2) = [2.0_c_double, 1.0_c_double]
+  table(:, 3) = [3.0_c_double, 0.5_c_double]
+  code = rm_materialsoptical_kk_eps1(1.5_c_double, 1.0_c_double, table, 3_c_size_t, x, detail)
+  if (code /= RM_OK) error stop "no eps1"
+  print "(a,f9.5)", "kk_eps1: ", x
+end program more
+```
+
+It prints:
+
+<!-- expected output of fortran/example/more.f90 -->
+```text
+wavenumber:   100000.0
+frequency: 2997.92458
+wavelength:  0.100
+cauchy n, dn, d2n:   1.5400  0.0400  0.0200
+tauc_lorentz re, im:   7.31503  0.64655
+kk_eps1:   1.57679
+```
 
 ## Derived numbers
 
@@ -764,6 +1132,8 @@ code = rm_materialsoptical_group_index(lambda, n, dn_dlambda, out, detail)
 
 **How it fits:** Get `n` and `dn_dlambda` from [sellmeier_derivatives](#sellmeier_derivatives). The next step is [group_velocity_dispersion](#group_velocity_dispersion).
 
+**Sources:** derived in this library, see the method section.
+
 ### group_velocity_dispersion
 
 ```fortran
@@ -787,6 +1157,8 @@ code = rm_materialsoptical_group_velocity_dispersion(lambda, d2n_dlambda2, out, 
 
 **How it fits:** Get `d2n_dlambda2` from [sellmeier_derivatives](#sellmeier_derivatives). [dispersion_parameter](#dispersion_parameter) gives the same effect in the units of telecom. [group_index](#group_index) uses the first derivative.
 
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+
 ### dispersion_parameter
 
 ```fortran
@@ -809,6 +1181,8 @@ code = rm_materialsoptical_dispersion_parameter(lambda, d2n_dlambda2, out, detai
 **More detail:** The result is `D = -(lambda / c) d2n`, in ps/(nm km), with `lambda` in um, the second derivative in 1/um^2 and `c = 299.792458` um/ps. Telecom engineers give the [chromatic dispersion](https://en.wikipedia.org/wiki/Chromatic_dispersion) of a fibre in these units. Test numbers: a zero second derivative gives zero.
 
 **How it fits:** Get `d2n_dlambda2` from [sellmeier_derivatives](#sellmeier_derivatives). [group_velocity_dispersion](#group_velocity_dispersion) gives the same effect in ps^2/km.
+
+**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
 
 ### abbe_number
 
@@ -834,9 +1208,13 @@ code = rm_materialsoptical_abbe_number(n_d, n_f, n_c, out, detail)
 
 **How it fits:** Get the three indices from [refractive_index](#refractive_index) or [sellmeier](#sellmeier), one call for each colour. [group_index](#group_index) and [dispersion_parameter](#dispersion_parameter) are other measures of dispersion.
 
+**Sources:** definition in this library, see the method section.
+
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel.
 
 ## Uncertain inputs
+
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
 
 Plain calls do not change. Everything above works as before. This section is for a caller who
 knows how well each input is measured. Each function that has a measured form keeps its name:

@@ -1,6 +1,6 @@
 //! A small complex number type for the permittivity and the complex refractive index.
 //!
-//! Design point G2 (`PLAN.md`). The operations are the plain formulas, except the division,
+//! Design point G2. The operations are the plain formulas, except the division,
 //! which uses Smith's algorithm (no overflow of `|q|^2`), and the modulus, which uses
 //! `hypot`. `tools/oracle/formulas.py` follows the same operations in the same order.
 
@@ -40,6 +40,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::real`]: the case `im = 0`.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
@@ -62,6 +67,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::new`]: two parts.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
@@ -84,6 +94,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub fn conj(self) -> Self {
         Self {
             re: self.re,
@@ -108,6 +123,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
@@ -129,6 +149,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::norm_sqr`]: the square of the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
@@ -151,6 +176,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::new`]: build a number.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub fn scale(self, s: T) -> Self {
         Self {
             re: self.re * s,
@@ -176,6 +206,11 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/complex.md#complex`.
+    /// - Sources: definition in this library, see the method section.
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

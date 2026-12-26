@@ -8,6 +8,11 @@ use ricemath_materials_optical::materials::MATERIALS;
 use ricemath_materials_optical_capi::propagate::*;
 use ricemath_materials_optical_capi::{RmMaterialsopticalErrorDetail, RmMaterialsopticalMaterial};
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
+
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 type Export = unsafe extern "C" fn(
     *const f64,
@@ -515,7 +520,11 @@ fn four_concurrent_propagation_callers() {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_four_thread_program() -> Checked {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| root.join("target"), std::path::PathBuf::from);

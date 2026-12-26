@@ -1,7 +1,6 @@
 //! The polynomial model and the general model of refractiveindex.info: formulas 3 and 4.
 //!
-//! Status: implemented. Row `POLYNOMIAL-AND-FORMULA-4`; tests in `tests/polynomial.rs`
-//! and spec in `spec/polynomial.yaml`.
+//! The specification is in `spec/polynomial.yaml` and the tests are in `tests/polynomial.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -11,7 +10,7 @@
 //! pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -33,7 +32,7 @@
 //! skips its term, so 0 * lambda^e / 0 never makes a NaN.
 //! ```
 //!
-//! Derivatives (row `POLYNOMIAL-FORMULA-4-DERIVATIVES`; tests in `tests/polynomial_derivatives.rs`,
+//! Derivatives (tests in `tests/polynomial_derivatives.rs`,
 //! spec in `spec/polynomial_derivatives.yaml`): [`polynomial_derivatives`] and
 //! [`formula4_derivatives`] return `[n, dn/dlambda, d2n/dlambda2]`.
 //!
@@ -94,6 +93,11 @@ fn index_from_square<T: Float>(s: T) -> Result<T, Error> {
 ///
 /// - [`formula4`]: formula 4.
 /// - [`crate::sellmeier::sellmeier`]: formula 1.
+///
+/// # References
+///
+/// - Method: `docs/methods/polynomial.md#polynomial`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let mut s = check("a", a, Rule::Finite)?;
@@ -157,6 +161,11 @@ pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Erro
 ///
 /// - [`polynomial`]: formula 3.
 /// - [`crate::formula::evaluate`]: dispatch by formula number.
+///
+/// # References
+///
+/// - Method: `docs/methods/polynomial.md#formula4`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for (i, &value) in c.iter().enumerate() {
@@ -255,6 +264,11 @@ fn from_sums<T: Float>(sums: [T; 3]) -> Result<[T; 3], Error> {
 ///
 /// - [`polynomial`]: the index alone.
 /// - [`formula4_derivatives`]: derivatives of formula 4.
+///
+/// # References
+///
+/// - Method: `docs/methods/polynomial.md#polynomial_derivatives`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn polynomial_derivatives<T: Float>(
     lambda: T,
     a: T,
@@ -319,6 +333,11 @@ pub fn polynomial_derivatives<T: Float>(
 ///
 /// - [`formula4`]: the index alone.
 /// - [`polynomial_derivatives`]: derivatives of formula 3.
+///
+/// # References
+///
+/// - Method: `docs/methods/polynomial.md#formula4_derivatives`.
+/// - Sources: `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn formula4_derivatives<T: Float>(lambda: T, c: &[T; 17]) -> Result<[T; 3], Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     for (i, &value) in c.iter().enumerate() {

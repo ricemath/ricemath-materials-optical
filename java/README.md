@@ -1,14 +1,30 @@
 # Java optical materials
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates the refractive index and permittivity of glass, crystal, gas and metal.
 Use Java 22 or later. It calls the C library through Java's Foreign Function and Memory API.
 It needs no JNI or third-party Java package. Use a 64-bit operating system.
 
+## Install from the sources
+
+The package is not on Maven Central yet. Until then, build it from the source. See the section "Build from the sources" below. In short, from a
+copy of the repository:
+
+```sh
+cargo build --release -p ricemath-materials-optical-capi
+mkdir -p target/java
+javac --release 22 -d target/java java/src/main/java/com/ricemath/materialsoptical/*.java
+jar --create --file target/materials-optical.jar -C target/java com/ricemath/materialsoptical
+```
+
+Then start Java with `--enable-native-access=ALL-UNNAMED` and the system property
+`-Dricemath.materials-optical.lib=<path of the C library>`.
+
 ## Install from Maven Central
 
-The jar holds the C library for each platform, so you install no C library.
+When the package is on Maven Central, this command installs it. The jar then holds the C library
+for each platform, so you install no C library.
 Maven:
 
 ```xml
@@ -38,7 +54,7 @@ to a private temporary folder, loads it, and removes it when the process ends. O
 throws an `UnsatisfiedLinkError` that names the platform and the property
 `ricemath.materials-optical.lib`; set that property to the path of a C library that you built.
 
-## Install from the sources
+## Build from the sources
 
 Get the [Java sources](https://github.com/ricemath/ricemath-materials-optical/tree/main/java)
 and a matching C shared library. From the repository directory, build them with:
@@ -115,6 +131,8 @@ Material and formula records copy their coefficient arrays on construction and a
 Calls may run from several threads. No native result pointer escapes a method.
 
 ## Uncertainty of inputs
+
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
 
 The plain calls above do not change. They take `double` values and return `double` values, with
 the same bits and the same errors as before. This section is for inputs you measured with an

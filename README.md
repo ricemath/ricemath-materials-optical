@@ -1,6 +1,6 @@
 # ricemath-materials-optical
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates how light moves through glass, crystal, gas and metal. It answers one question: how much does a material bend, slow down and absorb light of a given colour? An optical engineer needs this answer to design a lens, a coating or a fibre. A materials scientist needs it to compare a new material with a known one. You give the library a wavelength, which is the colour of the light, and the data of a material. The library gives back the refractive index, the number that tells how much the material bends light. For example, you can ask for the index of a built-in glass at 0.55 micrometres, which is green light. The library has 13 built-in materials, and it reads data files from the open refractiveindex.info database.
 
@@ -9,10 +9,11 @@ It also uses formulas 1 to 9 of the refractiveindex.info database.
 
 - `no_std`: the `std` feature is on by default, and you can turn it off. Then the crate needs no operating system.
 - No allocation: the library allocates no heap memory.
-- No unsafe code: the crate forbids `unsafe`.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64`: each calculation accepts the two types through the sealed `Float` trait.
 - Same bits on every platform: all float math goes through `libm`, the only dependency.
 - 13 built-in material records. The loader reads other refractiveindex.info YAML data.
+- Sources: 41 of 99 public functions show a complete source and method; see [the bibliography](docs/pages/bibliography.md).
 
 ## Install
 
@@ -1478,6 +1479,27 @@ Thus the first argument gives 257, and the second gives 513. An error with no ar
 Decode the kind with `status & 255`. When the high part is not zero, decode the position with `(status / 256) - 1`.
 `NoValue` has kind and status 2. See [the C API guide](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md).
 
+## Numbers with an uncertainty
+
+This section is for readers who measured an input. Without it, nothing changes: the calls above keep the same arguments, types, errors and result bits.
+To add an uncertainty, give one measured number (a value and its standard deviation) for each input, in the same order. Add `_u` to the name.
+
+```rust
+use ricemath_materials_optical::{optical, uncertain::Measured};
+let plain = optical::photon_energy_ev(0.55_f64).expect("valid");
+let lambda = Measured::new(0.55_f64, 0.001).expect("valid std_dev");
+let r = optical::photon_energy_ev_u(lambda).expect("valid");
+println!("{plain:.6}");
+println!("{:.6} {:.6}", r.value, r.std_dev);
+```
+
+```text
+2.254258
+2.254258 0.004099
+```
+
+The value of the measured call has the same bits as the plain call. Read [Numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, correlated inputs and the limits of the method.
+
 ## Number types
 
 Choose the type with a suffix, such as `2.0_f32` or `2.0_f64`. All numbers in one call use that type through the `Float` trait.
@@ -1500,7 +1522,7 @@ The table gives the largest measured error of each function in units of `eps * s
 The largest error is 4.258 (`brendel_bormann`, `f64`). A dash means that the type has no separate row.
 These are scaled errors, not relative errors. They give no guarantee outside the tested inputs.
 Agreement with the reference checks the code against the formulas. It does not show the experimental accuracy of a material fit.
-[The validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) records the row counts and the worst error for each function and type.
+[The validation report](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/validation-report.json) records the row counts and the worst error for each function that has reference rows, for each type. A test checks that every documented function is in the report or has a written reason to be left out.
 
 | Function | Largest error `f64` | Largest error `f32` |
 |---|---|---|
@@ -1531,6 +1553,21 @@ Agreement with the reference checks the code against the formulas. It does not s
 | `interpolate_nk` | 0 | 0.1090 |
 | `evaluate` | 0.6638 | 0.4959 |
 | `refractive_index` | 0.8219 | 0.8931 |
+| `cauchy_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `conrady_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `herzberger_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `gas_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `retro_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `exotic_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `polynomial_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `formula4_derivatives` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `extinction_coefficient` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavenumber_per_cm` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavelength_from_wavenumber_um` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `frequency_thz` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `wavelength_from_frequency_um` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `tauc_lorentz` | see `docs/validation-report.json` | see `docs/validation-report.json` |
+| `kk_eps1` | see `docs/validation-report.json` | see `docs/validation-report.json` |
 | `parse_formula`, `parse_tabulated`, `material`, `find` | exact match | exact match |
 
 ## Sources

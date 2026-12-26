@@ -1,7 +1,7 @@
 //! The built-in material coefficients (13 records from papers, CC0 database layout) and their
 //! refractive index.
 //!
-//! Status: implemented. The records are checked bit for bit by `tests/materials.rs`.
+//! The specification is in `spec/materials.yaml` and the tests are in `tests/materials.rs`.
 //!
 //! Items to write (keep the signatures exactly; the spec file holds the formulas, the input rules,
 //! the citations and the routes):
@@ -20,7 +20,7 @@
 //! pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error>
 //! ```
 //!
-//! Input rules and method (the exact text for the row; design point G4 of `PLAN.md`):
+//! Input rules and method (design point G4):
 //!
 //! ```text
 //! Rules are checked first, in the order of the signature, with crate::error::check and
@@ -45,10 +45,10 @@
 //! T::from_f64 into a local [T; 17] and return crate::formula::evaluate(formula, &c[..len],
 //! lambda_um).
 //!
-//! DATA RULE (ricemathplan file 32): the records are paper coefficients in the layout of the CC0
-//! refractiveindex.info database; no manufacturer datasheet (specs shelf), no Palik or CRC table.
+//! Data rule: the records are paper coefficients in the layout of the CC0
+//! refractiveindex.info database; no manufacturer datasheet, no Palik or CRC table.
 //! The values were typed by the seed author from memory and are checked against the CC0 files
-//! before the first publish (PLAN.md, section "Data"). A row does not add, remove or change a
+//! before the first publish. A change to the code does not add, remove or change a
 //! record.
 //!
 //! Fixture layout: exact.tsv `material` args the index, value
@@ -96,7 +96,7 @@ pub struct Material {
 /// The 13 paper-coefficient records in the CC0 refractiveindex.info database layout.
 ///
 /// Values and references follow the table in the module documentation. Their check
-/// against the database files remains a release requirement described in `PLAN.md`.
+/// against the database files remains a release requirement described in spec/materials.yaml.
 pub const MATERIALS: [Material; 13] = [
     Material {
         name: "fused_silica",
@@ -283,6 +283,11 @@ pub const MATERIALS: [Material; 13] = [
 ///
 /// - [`find`]: look up a record by name.
 /// - [`refractive_index`]: evaluate a record.
+///
+/// # References
+///
+/// - Method: `docs/methods/materials.md#material`.
+/// - Sources: definition in this library, see the method section.
 pub fn material(index: usize) -> Option<&'static Material> {
     MATERIALS.get(index)
 }
@@ -314,6 +319,11 @@ pub fn material(index: usize) -> Option<&'static Material> {
 ///
 /// - [`material`]: look up a record by position.
 /// - [`refractive_index`]: evaluate a record.
+///
+/// # References
+///
+/// - Method: `docs/methods/materials.md#find`.
+/// - Sources: definition in this library, see the method section.
 pub fn find(name: &str) -> Option<&'static Material> {
     MATERIALS.iter().find(|record| record.name == name)
 }
@@ -360,6 +370,11 @@ pub fn find(name: &str) -> Option<&'static Material> {
 ///
 /// - [`find`]: look up a record by name.
 /// - [`crate::formula::evaluate`]: evaluate your own coefficients.
+///
+/// # References
+///
+/// - Method: `docs/methods/materials.md#refractive_index`.
+/// - Sources: `polyanskiy2024` (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Finite)?;
     let [lo, hi] = material.range_um;
@@ -395,6 +410,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, 
 /// ```
 /// # See also
 /// [`refractive_index`], [`refractive_index_propagate`].
+///
+/// # References
+///
+/// - Sources: Same method as `refractive_index`.
 pub fn refractive_index_u<T: Float>(
     material: &Material,
     lambda_um: Measured<T>,
@@ -421,6 +440,10 @@ pub fn refractive_index_u<T: Float>(
 /// ```
 /// # See also
 /// [`refractive_index`], [`refractive_index_u`].
+///
+/// # References
+///
+/// - Sources: Same method as `refractive_index`.
 pub fn refractive_index_propagate<T: Float>(
     material: &Material,
     values: [T; 1],

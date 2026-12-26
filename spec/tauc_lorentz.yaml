@@ -13,6 +13,7 @@ citations:
   - source: "Jellison and Modine (1996), Tauc-Lorentz model"
     locator: "missing"
     read: none
+    work: jellison1996
 validation:
   - route: O
     what: "200-bit closed form; independently checked by a singularity-subtracted mpmath KK integral at 100 decimal digits to 1e-20 scale; rounded-operation mirror determines k"
