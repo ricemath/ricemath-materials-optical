@@ -42,7 +42,7 @@ Range and errors: as `absorption_coefficient`.
 
 ## photon_energy_ev
 
-Calculates: E = h c / lambda in eV, with lambda in um. The code multiplies by the constant HC = 1.2398419843320025 (eV um) and divides by lambda.
+Calculates: E = h c / lambda in eV, with lambda in um. The code uses the constant HC = 1.2398419843320025 (eV um) and divides by lambda.
 
 Steps the code does: checks lambda_um > 0; computes HC / lambda_um; the result must be finite.
 

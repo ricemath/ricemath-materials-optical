@@ -219,7 +219,7 @@ fn spec_read_above_register_fails() {
 // then each requested base function and its same-as forms are complete.
 #[test]
 fn dispersion_and_optical_citations_are_complete() {
-    let script = r#"
+    let script = r"
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd() / 'tools'))
@@ -244,7 +244,7 @@ for name, entry in reg.funcs.items():
     if entry.get('of') in names:
         assert reg.complete(name), name
 assert not (set(names) & reg.gaps.keys())
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(ROOT)
