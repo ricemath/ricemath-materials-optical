@@ -13,7 +13,26 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml", "/benches/**", "/tools/oracle/gen_plain_api.rs",
-    "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
+    # Tests of the repository itself (they read files outside the package or start python3, java,
+    # gfortran and other programs) stay out; tools/gate.sh runs them from the repository.
+    "!/tests/benchmarks_doc.rs",
+    "!/tests/cobol_uncertain.rs",
+    "!/tests/doc_examples.rs",
+    "!/tests/fortran_uncertain.rs",
+    "!/tests/go_optical_uncertainty.rs",
+    "!/tests/guide_uncertainty.rs",
+    "!/tests/java_uncertain_acceptance.rs",
+    "!/tests/java_uncertain_overloads.rs",
+    "!/tests/java_uncertain.rs",
+    "!/tests/lint_standard.rs",
+    "!/tests/matlab_uncertain.rs",
+    "!/tests/plain_api_unchanged.rs",
+    "!/tests/r_uncertain.rs",
+    "!/tests/sverif.rs",
+    "!/tests/uncertainty_docs.rs",
+    "!/tests/validation_report_coverage.rs",
+    "!/tests/test_fortran_readme_links.py", "!/tests/bibliography/**", "!/tests/c-archives/**",
+    "!/tests/plain_api/**", "!/tests/r/**", "!/tests/sverif/**", "!/tests/tool_present/**",
 ]
 
 [lib]
