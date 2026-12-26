@@ -57,4 +57,8 @@ python-source = "."
 # Stable ABI: one cp311-abi3 wheel per platform serves Python 3.11 and later.
 # The abi3 feature of python/pyo3 is the default; the free-threaded build uses --no-default-features.
 locked = true
-include = [{ path = "pyrmathmaterialsoptical/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathmaterialsoptical/_lib/*", format = "wheel" },
+    # The checked copy of the shared number crate: the root Cargo.toml patches ricemath-core to it.
+    { path = "vendor/generated/num-core/**/*", format = "sdist" },
+]
