@@ -1,5 +1,5 @@
-//! Every workflow step that runs `maturin build` stages the licence files first (tools/python/stage_licences.sh),
-//! and every job that builds wheels checks them (tools/python/check_wheel_licences.py) before its upload.
+//! Every workflow step that runs `maturin build` stages the licence files first (`tools/python/stage_licences.sh`),
+//! and every job that builds wheels checks them (`tools/python/check_wheel_licences.py`) before its upload.
 //! The test reads the workflow text; a changed copy of the text (a call taken out) is refused.
 
 use std::fs;
