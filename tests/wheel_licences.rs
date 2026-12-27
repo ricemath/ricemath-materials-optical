@@ -8,11 +8,19 @@ use std::path::PathBuf;
 const STAGE: &str = "tools/python/stage_licences.sh";
 const CHECK: &str = "tools/python/check_wheel_licences.py";
 
-// None when the workflow is not in this tree: the crate package does not ship .github/, so the tests run only
-// from the repository (tools/gate.sh), as the other repository-only tests do.
-fn workflow() -> Option<String> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/wheels.yml");
-    fs::read_to_string(path).ok()
+// The crate package does not ship .github/, so these repository-only checks run from tools/gate.sh.
+fn workflows() -> Vec<(String, String)> {
+    ["wheels.yml", "platform-wheels.yml"]
+        .into_iter()
+        .filter_map(|name| {
+            let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join(".github/workflows")
+                .join(name);
+            fs::read_to_string(&path)
+                .ok()
+                .map(|text| (name.to_owned(), text))
+        })
+        .collect()
 }
 
 // Split the text into the steps (lines that start a step with "      - ") and check each one that runs maturin build.
@@ -67,39 +75,48 @@ fn problems(text: &str) -> Vec<String> {
 
 #[test]
 fn every_maturin_build_step_stages_the_licence_files_first() {
-    let Some(text) = workflow() else { return };
-    assert!(text.contains("maturin build"));
-    let bad: Vec<String> = problems(&text)
-        .into_iter()
-        .filter(|p| p.starts_with("step"))
-        .collect();
-    assert!(bad.is_empty(), "{bad:?}");
+    let workflows = workflows();
+    assert!(!workflows.is_empty(), "no wheel workflow found");
+    for (name, text) in workflows {
+        assert!(text.contains("maturin build"), "{name} has no wheel build");
+        let bad: Vec<String> = problems(&text)
+            .into_iter()
+            .filter(|p| p.starts_with("step"))
+            .collect();
+        assert!(bad.is_empty(), "{name}: {bad:?}");
+    }
 }
 
 #[test]
 fn every_wheel_job_checks_its_wheels_before_the_upload() {
-    let Some(text) = workflow() else { return };
-    let bad: Vec<String> = problems(&text)
-        .into_iter()
-        .filter(|p| p.starts_with("job"))
-        .collect();
-    assert!(bad.is_empty(), "{bad:?}");
+    let workflows = workflows();
+    assert!(!workflows.is_empty(), "no wheel workflow found");
+    for (name, text) in workflows {
+        let bad: Vec<String> = problems(&text)
+            .into_iter()
+            .filter(|p| p.starts_with("job"))
+            .collect();
+        assert!(bad.is_empty(), "{name}: {bad:?}");
+    }
 }
 
 #[test]
 fn a_changed_copy_without_the_stage_call_or_the_check_is_refused() {
-    let Some(text) = workflow() else { return };
-    let without_stage = text.replace(&format!("bash {STAGE}"), "true");
-    let stage_problems = problems(&without_stage);
-    assert!(
-        stage_problems.iter().any(|p| p.starts_with("step")),
-        "{stage_problems:?}"
-    );
+    let workflows = workflows();
+    assert!(!workflows.is_empty(), "no wheel workflow found");
+    for (name, text) in workflows {
+        let without_stage = text.replace(&format!("bash {STAGE}"), "true");
+        let stage_problems = problems(&without_stage);
+        assert!(
+            stage_problems.iter().any(|p| p.starts_with("step")),
+            "{name}: {stage_problems:?}"
+        );
 
-    let without_check = text.replace(&format!("python3 {CHECK} wheelhouse"), "true");
-    let check_problems = problems(&without_check);
-    assert!(
-        check_problems.iter().any(|p| p.starts_with("job")),
-        "{check_problems:?}"
-    );
+        let without_check = text.replace(&format!("python3 {CHECK} wheelhouse"), "true");
+        let check_problems = problems(&without_check);
+        assert!(
+            check_problems.iter().any(|p| p.starts_with("job")),
+            "{name}: {check_problems:?}"
+        );
+    }
 }
