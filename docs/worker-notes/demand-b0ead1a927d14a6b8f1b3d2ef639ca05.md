@@ -1,5 +1,0 @@
-- Plan: add capi/build.rs (SONAME / install_name link args), a Linux test in capi/tests/ that readelf-checks SONAME and links by full path, workflow steps in c-release.yml, one line in CHANGELOG.d/.
-- Read capi/Cargo.toml, c-release.yml, existing capi tests first.
-- 18:13 wrote capi/build.rs and capi/tests/soname.rs; running soname test next.
-- 18:14 soname tests pass; workflow steps added
-- 18:14 docs + changelog done; running gate-relevant checks (lint, workflow tests) next.
