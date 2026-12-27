@@ -33,11 +33,20 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
 }
 
 fn covers_all_c_tests(body: &str) -> bool {
-    body.lines().any(|line| {
-        let command = line.trim();
-        command.starts_with("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-            && !command.contains("--test ")
-    })
+    let files = fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests"))
+        .map(|entries| {
+            entries
+                .filter_map(Result::ok)
+                .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "rs"))
+                .count()
+        })
+        .unwrap_or_default();
+    files > 0
+        && body.lines().any(|line| {
+            let command = line.trim();
+            command.starts_with("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                && !command.contains("--test ")
+        })
 }
 
 fn check(text: &str) -> Result<(), String> {

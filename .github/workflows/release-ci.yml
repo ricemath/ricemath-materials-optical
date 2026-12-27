@@ -123,6 +123,7 @@ jobs:
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib
               cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
               cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+              cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:
@@ -159,3 +160,4 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/${LIB_CRATE}-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target ${{ matrix.target }})
+          CROSS_CONFIG="${{ github.workspace }}/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }}
