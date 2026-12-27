@@ -1,0 +1,4 @@
+I will check the repository instructions and the Rust 1.85 compiler failures in the named C API area.
+I will update only syntax or defaults that block the declared minimum compiler, preserving public behavior.
+I will add the requested optional MSRV gate step and verify it with the installed 1.85 toolchain.
+I will run focused checks only because the full gate exceeds this run's time budget.
