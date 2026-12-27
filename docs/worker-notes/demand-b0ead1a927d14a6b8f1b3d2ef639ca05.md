@@ -2,3 +2,4 @@
 - Read capi/Cargo.toml, c-release.yml, existing capi tests first.
 - 18:13 wrote capi/build.rs and capi/tests/soname.rs; running soname test next.
 - 18:14 soname tests pass; workflow steps added
+- 18:14 docs + changelog done; running gate-relevant checks (lint, workflow tests) next.
