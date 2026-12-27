@@ -2,6 +2,11 @@ name: release-ci
 
 # Full platform matrix. It runs only on a version tag and on a manual start.
 # Library-specific names: only the env block below. See docs/ci-template.md.
+#
+# Every job of this workflow runs all tests of the C package (cargo test -p) and every test file of
+# capi/tests/ is covered (capi/tests/release_ci_package.rs checks it). A C package test that cannot run
+# on some platform is left out by name here, one line each, with the reason after the bar:
+# (none today)
 
 on:
   push:
