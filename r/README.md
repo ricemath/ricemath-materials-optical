@@ -17,8 +17,6 @@ R CMD INSTALL r
 
 If the C library is somewhere else, set `RICEMATH_CAPI_INCLUDE` to the folder of its header and `RICEMATH_CAPI_LIB` to the folder of its library before you run `R CMD INSTALL`.
 
-The gate (`tools/gate.sh`) installs the package into a temporary library and runs the testthat tests of `r/tests` with `Rscript`. It stops with an error when `Rscript`, `R` or `testthat` is missing.
-
 Then load it:
 
 ```r
@@ -976,6 +974,10 @@ The package works with 64-bit numbers (R `double`). It has no 32-bit variants.
 ## Source
 
 The source of this package is in [the folder r of the repository](https://github.com/ricemath/ricemath-materials-optical/tree/main/r).
+
+## Technical notes
+
+The gate (`tools/gate.sh`) installs the package into a temporary library and runs the testthat tests of `r/tests` with `Rscript`. It stops with an error when `Rscript`, `R` or `testthat` is missing.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

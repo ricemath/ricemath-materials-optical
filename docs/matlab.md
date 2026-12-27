@@ -10,7 +10,7 @@ This package is in this repository. It is in no package registry. Build it from 
 
 ### Build with Octave
 
-From the repository root, with Rust, Python 3, Octave >= 8.0.0, a C99 compiler and `mkoctfile`, run the gate's Linux build commands:
+From the repository root, with Rust, Python 3, Octave >= 8.0.0, a C99 compiler and `mkoctfile`, run these Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-materials-optical-capi
@@ -55,7 +55,7 @@ After the build, the import line is `addpath('matlab/src', 'matlab/generated', '
 
 ## Quick start
 
-This complete program gets four results and then shows one error. It is the file `matlab/examples/example.m`. Numbers use `%.12g`; `test_docs.m` runs it with `evalc` and compares every line.
+This complete program gets four results and then shows one error. It is the file `matlab/examples/example.m`. Numbers use `%.12g`.
 
 ```matlab
 % Example calls with test coefficients, not a material fit.
@@ -1442,7 +1442,6 @@ fprintf('%.12g\n', result);
 
 - Octave builds a package with `pkg('install', '-local', archive)`. The package holds a binary for one platform and one Octave version.
 - MATLAB builds the MEX file with `mex`, as shown above.
-- The gate has no MATLAB licence. The gate tests the Octave build.
 
 ## Accuracy
 
@@ -1501,6 +1500,8 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-material
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-materials-optical/issues).
 
 ## Technical notes
+
+The gate tests the Octave build.
 
 ### API and C export names
 
@@ -1572,7 +1573,7 @@ The gateway preserves Rust result bits at matching precision, including signed z
 
 Run `nice -n 10 tools/gate.sh` from the repository root. It checks generation with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`, and lints the C gateway with GCC warnings/analyzer, clang-tidy and cppcheck. It builds the MEX and runs every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`, including shape, error, precision and fixture replay tests.
 
-`test_docs.m` checks API coverage, script text and output, including a changed-output diagnostic naming the line. `test_pkg.m` builds, installs and loads the tarball with temporary prefixes and a package list, checks wrapper/MEX paths, then uninstalls and restores state with `onCleanup`. The new tests run in under one minute and write no package state into the checkout.
+`test_docs.m` runs the example with `evalc` and compares every line. It checks API coverage, script text and output, including a changed-output diagnostic naming the line. `test_pkg.m` builds, installs and loads the tarball with temporary prefixes and a package list, checks wrapper/MEX paths, then uninstalls and restores state with `onCleanup`. The new tests run in under one minute and write no package state into the checkout.
 
 Full replay needs `RICEMATH_MATERIALS_OPTICAL_RESULTS` pointing to the gate's generated native results. MATLAB lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The example and builder need none.
 
