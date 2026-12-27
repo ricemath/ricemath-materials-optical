@@ -4241,3 +4241,81 @@ warning: manifest has no documentation, homepage or repository
 📦 Including files matching "vendor/generated/num-core/**/*"
 📦 Built source distribution to /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/sdist/20261226T223823-1668411/pyrmathmaterialsoptical-0.1.2.tar.gz
 source package pyrmathmaterialsoptical-0.1.2.tar.gz: 136 files, no built library
+ctypes layer loaded the module file /tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/sdist-check.cXfGk1/venv/lib/python3.14/site-packages/pyrmathmaterialsoptical/_native_pyo3.abi3.so
+...                                                                      [100%]
+3 passed in 0.17s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/MaterialsOptical/Error.pm syntax OK
+perl/lib/Math/RiceMath/MaterialsOptical/FFI.pm syntax OK
+perl/lib/Math/RiceMath/MaterialsOptical.pm syntax OK
+perl/lib/Math/RiceMath/MaterialsOptical/Uncertain.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-uncertain.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/MaterialsOptical/Error.pm source OK
+perl/lib/Math/RiceMath/MaterialsOptical/FFI.pm source OK
+perl/lib/Math/RiceMath/MaterialsOptical.pm source OK
+perl/lib/Math/RiceMath/MaterialsOptical/Uncertain.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-uncertain.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests and standalone CPAN tarball under prove
+    Finished `release` profile [optimized] target(s) in 0.04s
+perl/t/00-dist.t ....... ok
+perl/t/01-smoke.t ...... ok
+perl/t/02-part2.t ...... ok
+perl/t/03-part3.t ...... ok
+near_limit: drude output re: two standard deviations of input omega cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: drude output im: two standard deviations of input omega cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: drude output re: two standard deviations of input omega cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: drude output im: two standard deviations of input omega cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output re: two standard deviations of input energy cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output im: two standard deviations of input energy cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output re: two standard deviations of input energy cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output im: two standard deviations of input energy cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output re: two standard deviations of input a cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output im: two standard deviations of input a cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output re: two standard deviations of input a cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: tauc_lorentz output im: two standard deviations of input a cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+near_limit: refractive_index output value: two standard deviations of input lambda_um cross a limit or seam at /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/perl/t/../lib/Math/RiceMath/MaterialsOptical.pm line 332.
+perl/t/04-uncertain.t .. ok
+perl/t/10-replay.t ..... ok
+perl/t/20-docs.t ....... ok
+perl/t/21-dist.t ....... ok
+perl/t/22-pod.t ........ ok
+All tests successful.
+Files=9, Tests=1280,  5 wallclock secs ( 0.11 usr  0.03 sys +  3.98 cusr  1.03 csys =  5.15 CPU)
+Result: PASS
+
+== R: install r/ into a temporary library, run testthat (r/tests)
+    Finished `release` profile [optimized] target(s) in 0.09s
+* installing *source* package ‘ricemathmaterialsoptical’ ...
+** this is package ‘ricemathmaterialsoptical’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/capi/include      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c ricemath.c -o ricemath.o
