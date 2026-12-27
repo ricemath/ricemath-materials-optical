@@ -532,7 +532,7 @@ export!("Wavelength in um from frequency in THz.", rm_materialsoptical_wavelengt
 /// C-layout material record; byte strings and coefficients borrow readable storage.
 // PartialEq compares the pointer addresses, not the contents; tests compare contents with `same_material`.
 #[repr(C)]
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RmMaterialsopticalMaterial {
     /// Name bytes, without a terminating nul.
     pub name: *const u8,
@@ -550,6 +550,20 @@ pub struct RmMaterialsopticalMaterial {
     pub references: *const u8,
     /// Reference byte length.
     pub references_len: usize,
+}
+impl Default for RmMaterialsopticalMaterial {
+    fn default() -> Self {
+        Self {
+            name: core::ptr::null(),
+            name_len: 0,
+            formula: 0,
+            coefficients: core::ptr::null(),
+            coefficients_len: 0,
+            range_um: [0.0; 2],
+            references: core::ptr::null(),
+            references_len: 0,
+        }
+    }
 }
 impl From<&optical::materials::Material> for RmMaterialsopticalMaterial {
     fn from(m: &optical::materials::Material) -> Self {
