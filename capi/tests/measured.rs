@@ -593,8 +593,8 @@ fn documentation_is_plain_first_and_its_example_runs() -> Checked {
     let page = std::fs::read_to_string(root.join("docs/c-api.md"))?;
     let at = |needle: &str| page.find(needle).ok_or_else(|| format!("missing {needle}"));
     let section = at("## Numbers with an uncertainty")?;
-    assert!(at("## Functions")? < at("## Technical notes")?);
-    assert!(at("## Technical notes")? < section);
+    assert!(at("## Functions")? < section);
+    assert!(section < at("## Technical notes")?);
     let heads = [
         "### Read the note first",
         "### Units and temperature differences",
@@ -602,6 +602,7 @@ fn documentation_is_plain_first_and_its_example_runs() -> Checked {
     ];
     let places: Vec<_> = heads.iter().map(|h| at(h)).collect::<Result<_, _>>()?;
     assert!(section < places[0] && places[0] < places[1] && places[1] < places[2]);
+    assert!(places[2] < at("## Technical notes")?);
     assert!(page[section..].contains("rm_materialsoptical_absorption_coefficient("));
     assert!(page[section..].contains("rm_materials_optical_absorption_coefficient_u("));
     assert!(page[section..].contains("_f32_u"));
