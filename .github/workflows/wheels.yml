@@ -67,7 +67,7 @@ jobs:
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --target-dir target/capi
           mkdir -p python/pyrmathmaterialsoptical/_lib
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cp target/capi/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
@@ -101,7 +101,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --target-dir target/capi
           mkdir -p python/pyrmathmaterialsoptical/_lib
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cp target/capi/release/*ricemath_materials_optical_capi.* python/pyrmathmaterialsoptical/_lib/
           rm -f python/pyrmathmaterialsoptical/_lib/*.d python/pyrmathmaterialsoptical/_lib/*.a python/pyrmathmaterialsoptical/_lib/*.rlib
           cd python
@@ -119,6 +119,9 @@ jobs:
           RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \
             python -m pytest -q -p no:cacheprovider --rootdir . \
             "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+      - name: Check the licence files of the wheels
+        shell: bash
+        run: python3 tools/python/check_wheel_licences.py wheelhouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
@@ -179,7 +182,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --target-dir target/capi
           mkdir -p python/pyrmathmaterialsoptical/_lib
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cp target/capi/release/*ricemath_materials_optical_capi.* python/pyrmathmaterialsoptical/_lib/
           rm -f python/pyrmathmaterialsoptical/_lib/*.d python/pyrmathmaterialsoptical/_lib/*.a python/pyrmathmaterialsoptical/_lib/*.rlib
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
@@ -195,6 +198,9 @@ jobs:
           RICEMATH_MATERIALS_OPTICAL_WHEEL=1 RICEMATH_MATERIALS_OPTICAL_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \
             python -m pytest -q -p no:cacheprovider --rootdir . \
             "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_threads_four.py"
+      - name: Check the licence files of the wheels
+        shell: bash
+        run: python3 tools/python/check_wheel_licences.py wheelhouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
