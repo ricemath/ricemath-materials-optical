@@ -4319,3 +4319,172 @@ Result: PASS
 ** libs
 using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
 gcc -I"/usr/share/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/capi/include      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c ricemath.c -o ricemath.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemathmaterialsoptical.so ricemath.o /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/release/libricemath_materials_optical_capi.a -ldl -lpthread -lm -L/usr/lib/R/lib -lR
+installing to /tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/tmp.XhsQbIffAd/lib/00LOCK-r/00new/ricemathmaterialsoptical/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+No man pages found in package  ‘ricemathmaterialsoptical’ 
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathmaterialsoptical)
+functions: ..............................
+replay: ..................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 47 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 47 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 47 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2065 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.04s
+test_docs.m: 2 of 2 passed
+test_errors.m: 3 of 3 passed
+test_part1.m: 4 of 4 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_materialsoptical_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 35 column 5
+    __test__ at line 4 column 2
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+test_pkg.m: 2 of 2 passed
+Octave replay: 1900 rows, 46 functions, 0 differences
+test_replay.m: 2 of 2 passed
+test_shapes.m: 3 of 3 passed
+warning: ricemath_materialsoptical_mex: output re, input omega: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    drude at line 27 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output im, input omega: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    drude at line 27 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output re, input omega: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    drude at line 27 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output im, input omega: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    drude at line 27 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output re, input energy: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output im, input energy: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output re, input energy: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output im, input energy: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output re, input a: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output im, input a: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output re, input a: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output im, input a: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    tauc_lorentz at line 29 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output value, input lambda_um: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    refractive_index at line 25 column 5
+    __test__ at line 14 column 4
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+warning: ricemath_materialsoptical_mex: output value, input lambda_um: near_limit: the two-standard-deviation interval crosses a limit or seam
+warning: called from
+    ricemath_materialsoptical_call at line 20 column 6
+    refractive_index at line 25 column 5
+    __test__ at line 7 column 2
+    test at line 685 column 11
+    run_tests at line 9 column 10
+
+test_uncertain.m: 5 of 5 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
