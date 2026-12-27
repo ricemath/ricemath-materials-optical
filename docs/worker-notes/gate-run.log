@@ -4729,3 +4729,6 @@ ok 30 - Given a negative standard deviation, when a _U function runs, then it is
 
 == XLL: clang-tidy and cppcheck
 74647 warnings generated.
+74555 warnings generated.
+81810 warnings generated.
+74647 warnings generated.
