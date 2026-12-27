@@ -611,22 +611,7 @@ step "Python: source package holds the Rust sources and no built library; instal
 if command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' 2>/dev/null; then
   sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
   mkdir -p "$sdist_dir"
-  python_licence_backup="$sdist_dir/python-licences"
-  mkdir -p "$python_licence_backup"
-  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
-    if [[ -f "python/$licence" ]]; then mv "python/$licence" "$python_licence_backup/$licence"; fi
-  done
-  if (cd python && maturin sdist --out "../$sdist_dir"); then
-    for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
-      if [[ -f "$python_licence_backup/$licence" ]]; then mv "$python_licence_backup/$licence" "python/$licence"; fi
-    done
-  else
-    sdist_status=$?
-    for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
-      if [[ -f "$python_licence_backup/$licence" ]]; then mv "$python_licence_backup/$licence" "python/$licence"; fi
-    done
-    exit "$sdist_status"
-  fi
+  bash tools/python/build_sdist.sh "$sdist_dir"
   python3 -I - "$sdist_dir" <<'PY'
 import sys
 import tarfile
