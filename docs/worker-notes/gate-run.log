@@ -3906,3 +3906,123 @@ Java binding: ok
 pom.xml is well formed, has the Maven Central fields and version 0.1.2
 
 == C#: build, format, replay tests and example
+  RiceMath.MaterialsOptical -> /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/csharp/out/RiceMath.MaterialsOptical.dll
+  RiceMath.MaterialsOptical.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/csharp/out/RiceMath.MaterialsOptical.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.29
+ok   header functions have a method or a reason (22 ms)
+ok   replay of tests/fixtures/values.tsv (98 ms)
+ok   replay of tests/fixtures/values_f32.tsv (46 ms)
+ok   replay of tests/fixtures/exact.tsv (21 ms)
+ok   plain calls compile with double and float and keep their bits (7 ms)
+ok   replay of tests/data/uncertain_reference.tsv (54 ms)
+ok   warnings and uncertainty errors (4 ms)
+ok   errors carry kind and fields (1 ms)
+ok   4 threads agree (53 ms)
+ok   loader names variable and file (223 ms)
+ok   callback exceptions: the header has no callback (9 ms)
+csharp tests: all passed
+
+== nuget.yml: only a v* tag publishes, full commit ids, no workflow of another repository
+
+== C#: pack the NuGet package and replay the tests against it
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/csharp/src/RiceMath.MaterialsOptical.csproj (in 291 ms).
+  RiceMath.MaterialsOptical -> /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/csharp/bin/RiceMath.MaterialsOptical/Release/net10.0/RiceMath.MaterialsOptical.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/csharp/pkg/RiceMath.MaterialsOptical.0.1.2.nupkg'.
+  RiceMath.MaterialsOptical.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/csharp/pkgout/RiceMath.MaterialsOptical.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.65
+ok   header functions have a method or a reason (22 ms)
+ok   replay of tests/fixtures/values.tsv (57 ms)
+ok   replay of tests/fixtures/values_f32.tsv (21 ms)
+ok   replay of tests/fixtures/exact.tsv (12 ms)
+ok   plain calls compile with double and float and keep their bits (5 ms)
+ok   replay of tests/data/uncertain_reference.tsv (24 ms)
+ok   warnings and uncertainty errors (2 ms)
+ok   errors carry kind and fields (0 ms)
+ok   4 threads agree (29 ms)
+ok   loader names variable and file (85 ms)
+ok   callback exceptions: the header has no callback (10 ms)
+csharp tests: all passed
+
+== COBOL: release build of the C library
+    Finished `release` profile [optimized] target(s) in 0.05s
+
+== COBOL: copybooks match the header
+copybook codes match the header (11 checked)
+
+== COBOL: fixture replay (f64 and f32)
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+cobol replay: rows=+0000001268 calls=+0000000518 rejects=+0000000438 failures=+0000000000 not-callable-or-not-replayed=+0000000312
+
+== COBOL: every other function and rejected input
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+cobol calls: rows=+0000000334 calls=+0000000172 rejects=+0000000163 failures=+0000000000
+
+== COBOL: the example of cobol/README.md, output as on the page
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== COBOL: -U entries are generated and current
+
+== COBOL: uncertainty example and reference agreement
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+status=+0000000000 note=+0000000000
+absorption note: no warning
+refractive_index status=+0000000000
+refractive_index note: near_limit: the two-standard-deviation interval crosses a limit or seam (input 1)
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+In file included from /tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/cob1819194_0.c:59:
+/tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/cob1819194_0.c.l.h: In function ‘uncertain__test_’:
+/tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/cob1819194_0.c.l.h:43:12: warning: conflicting types for built-in function ‘sscanf’; expected ‘int(const char *, const char *, ...)’ [-Wbuiltin-declaration-mismatch]
+   43 | extern int sscanf ();
+      |            ^~~~~~
+/tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/cob1819194_0.c.l.h:1:1: note: ‘sscanf’ is declared in header ‘<stdio.h>’
+  +++ |+#include <stdio.h>
+    1 | /* Generated by           cobc 3.2.0 */
+uncertain: rows=+0000000134 failures=+0000000000
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+854 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Fortran: generated files match the C header
+
+== Fortran: fpm test (fixture replay, f64 and f32; rejected input)
+    Finished `release` profile [optimized] target(s) in 0.02s
+fpm: Entering directory '/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/fortran'
+Project is up to date
+replay: rows=1900 failures=0 skipped (part row, not expressible in C)=8
+uncertain: rows=134 failures=0
+invalid_input: lambda_um: must be finite and greater than 0
+invalid_input: formula: must be in 1 to 9
+invalid_input: text: missing DATA
+invalid_input: text: missing DATA
+rejects: ok
+fpm: Leaving directory '/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/fortran'
+
+== Fortran: the example of fortran/README.md, output as on the page
+Project is up to date
+
+== Fortran: the second example of fortran/README.md, output as on the page
+Project is up to date
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
