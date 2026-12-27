@@ -563,8 +563,8 @@ RICEMATH_MATERIALS_OPTICAL_PYO3="$PWD/target/pyo3/module" PYTHONPATH=python PYTH
 step "Python: wheel build, install and replay"
 # maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
 # A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
-cmp LICENSE-MIT python/LICENSE-MIT
-cmp LICENSE-APACHE python/LICENSE-APACHE
+cp LICENSE-MIT python/LICENSE-MIT
+cp LICENSE-APACHE python/LICENSE-APACHE
 cp NOTICE python/NOTICE
 mkdir -p python/pyrmathmaterialsoptical/_lib
 cp target/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/

@@ -2,3 +2,6 @@
 pyrmathmaterialsoptical/_lib/
 # copied from the repository root by tools/gate.sh and the wheels workflow
 /NOTICE
+# copied from the repository root by tools/gate.sh and the wheels workflow
+/LICENSE-MIT
+/LICENSE-APACHE
