@@ -30,10 +30,12 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md"]
+         "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
+         "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
 STRICT_PAGES = ["r/README.md", "fortran/README.md"]
 TECH = "## Technical notes"
 MD = re.MULTILINE | re.DOTALL
@@ -119,7 +121,7 @@ def check_page(label: str, text: str, funcs: dict[str, str], names: list[str]) -
     if MARK not in text:
         return []
     errors = check_frame(label, text)
-    if is_special(label):
+    if is_special(label) or PREP in text:
         return errors
     omitted = set()
     for m in re.finditer(r"^Not in this language:\s*(.*)$", text, re.MULTILINE):
@@ -186,6 +188,13 @@ def self_test() -> None:
     tech = page.replace("\n" + FOOTER, "\n## Technical notes\n\nSee PLAN.md\n\n" + FOOTER)
     new = page.replace("RafterLength", "NewRafterLength")
     assert not check_page("p.md", tech, funcs, names) + check_page("p.md", new, funcs, names)
+    prep = page.replace("### RafterLength", PREP + "\n\n### RafterLength")
+    bare = prep.replace(plain, "").replace("Not in this language: slope", "")
+    assert not check_page("p.md", bare, funcs, names)
+    assert any("not documented" in e for e in check_page("p.md", page.replace(
+        "Not in this language: slope", ""), funcs, names))
+    assert any("not documented" in e for e in check_page("p.md", page.replace(
+        "Not in this language: slope", "").replace(PREP, ""), funcs, names))
     both = page_functions(funcs, ["rafter_length"])
     assert both == ["rafter_length", "slope"]
     strict = check_page("p.md", page.replace("Not in this language: slope", ""), funcs, both)
