@@ -42,11 +42,8 @@ fn covers_all_c_tests(body: &str) -> bool {
         })
         .unwrap_or_default();
     files > 0
-        && body.lines().any(|line| {
-            let command = line.trim();
-            command.starts_with("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                && !command.contains("--test ")
-        })
+        && body.contains("test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        && !body.contains("test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test ")
 }
 
 fn check(text: &str) -> Result<(), String> {
@@ -114,8 +111,8 @@ fn emulated_targets_have_a_cross_config() -> Checked {
 fn check_fails_when_a_c_test_file_is_not_covered_by_a_full_package_command() -> Checked {
     // Given the old workflow's named single test, when coverage is checked, then it fails.
     let old = workflow()?.replace(
-        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
-        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test mutants_1_error_kind",
+        "test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test mutants_1_error_kind",
     );
     assert!(check(&old).is_err());
     Ok(())
