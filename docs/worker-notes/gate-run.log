@@ -2905,3 +2905,416 @@ test independent_reference_replay_and_plain_bits ... ok
 test nk_from_permittivity_errors_and_warnings ... ok
 test nk_from_permittivity_propagation_matches_closed_forms ... ok
 test no_fictitious_jumps_and_unavailable_fields_are_independent ... ok
+test corners_and_five_monte_carlo_functions_with_linked_inputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+     Running tests/uncertainty_docs.rs (target/debug/build/ricemath-materials-optical/d7726d94d6c4b0a4/out/uncertainty_docs-d7726d94d6c4b0a4)
+
+running 2 tests
+test r_and_python_pages_show_the_plain_call_before_the_uncertain_one ... ok
+test plain_calls_come_first_and_uncertainty_has_its_own_section ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_report_coverage.rs (target/debug/build/ricemath-materials-optical/9faed9cf5bd75a93/out/validation_report_coverage-9faed9cf5bd75a93)
+
+running 3 tests
+test a_missing_or_double_function_is_an_error ... ok
+test the_report_names_are_unique_and_many ... ok
+test every_documented_function_is_in_the_report_or_listed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_materials_optical
+
+running 98 tests
+test src/batch.rs - batch::absorption_coefficient_batch (line 52) ... ok
+test src/batch.rs - batch::photon_energy_ev_batch (line 92) ... ok
+test src/batch/dispatch.rs - batch::dispatch::batch_force_scalar (line 65) ... ok
+test src/batch/dispatch.rs - batch::dispatch::batch_kernel (line 9) ... ok
+test src/brendel_bormann.rs - brendel_bormann::brendel_bormann (line 77) ... ok
+test src/cauchy.rs - cauchy::cauchy (line 67) ... ok
+test src/cauchy.rs - cauchy::cauchy (line 86) ... ok
+test src/cauchy.rs - cauchy::cauchy_derivatives (line 244) ... ok
+test src/cauchy.rs - cauchy::conrady (line 135) ... ok
+test src/cauchy.rs - cauchy::conrady_derivatives (line 301) ... ok
+test src/cauchy.rs - cauchy::conrady_derivatives_propagate (line 501) ... ok
+test src/cauchy.rs - cauchy::conrady_derivatives_u (line 472) ... ok
+test src/cauchy.rs - cauchy::conrady_propagate (line 415) ... ok
+test src/cauchy.rs - cauchy::conrady_u (line 391) ... ok
+test src/cauchy.rs - cauchy::herzberger_derivatives (line 345) ... ok
+test src/cauchy.rs - cauchy::herzberger (line 186) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 143) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 87) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 199) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 33) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 117) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 60) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 169) ... ok
+test src/derived.rs - derived::abbe_number (line 219) ... ok
+test src/derived.rs - derived::abbe_number_propagate (line 495) ... ok
+test src/derived.rs - derived::abbe_number_u (line 472) ... ok
+test src/derived.rs - derived::dispersion_parameter (line 172) ... ok
+test src/derived.rs - derived::dispersion_parameter_u (line 400) ... ok
+test src/derived.rs - derived::dispersion_parameter_propagate (line 422) ... ok
+test src/derived.rs - derived::group_index_propagate (line 282) ... ok
+test src/derived.rs - derived::group_index_u (line 259) ... ok
+test src/derived.rs - derived::group_index (line 63) ... ok
+test src/derived.rs - derived::group_velocity_dispersion (line 123) ... ok
+test src/derived.rs - derived::group_velocity_dispersion_propagate (line 350) ... ok
+test src/derived.rs - derived::group_velocity_dispersion_u (line 325) ... ok
+test src/forms.rs - forms::exotic (line 202) ... ok
+test src/forms.rs - forms::gas (line 77) ... ok
+test src/forms.rs - forms::exotic_derivatives (line 347) ... ok
+test src/forms.rs - forms::gas_derivatives (line 252) ... ok
+test src/forms.rs - forms::retro (line 144) ... ok
+test src/forms.rs - forms::retro_derivatives (line 300) ... ok
+test src/formula.rs - formula::evaluate (line 63) ... ok
+test src/loader.rs - loader::parse_formula (line 172) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/materials.rs - materials::find (line 305) ... ok
+test src/loader.rs - loader::parse_tabulated (line 276) ... ok
+test src/materials.rs - materials::material (line 270) ... ok
+test src/materials.rs - materials::refractive_index (line 353) ... ok
+test src/materials.rs - materials::refractive_index_propagate (line 436) ... ok
+test src/materials.rs - materials::refractive_index_u (line 406) ... ok
+test src/optical.rs - optical::absorption_coefficient_propagate (line 488) ... ok
+test src/optical.rs - optical::absorption_coefficient (line 187) ... ok
+test src/optical.rs - optical::extinction_coefficient (line 315) ... ok
+test src/optical.rs - optical::extinction_coefficient_propagate (line 558) ... ok
+test src/optical.rs - optical::absorption_coefficient_u (line 466) ... ok
+test src/optical.rs - optical::extinction_coefficient_u (line 536) ... ok
+test src/optical.rs - optical::frequency_thz (line 408) ... ok
+test src/optical.rs - optical::frequency_thz_propagate (line 876) ... ok
+test src/optical.rs - optical::frequency_thz_u (line 857) ... ok
+test src/optical.rs - optical::nk_from_permittivity_propagate (line 1087) ... ok
+test src/optical.rs - optical::nk_from_permittivity (line 67) ... ok
+test src/optical.rs - optical::nk_from_permittivity_u (line 1061) ... ok
+test src/optical.rs - optical::permittivity_from_nk_propagate (line 1015) ... ok
+test src/optical.rs - optical::permittivity_from_nk (line 137) ... ok
+test src/optical.rs - optical::photon_energy_ev (line 233) ... ok
+test src/optical.rs - optical::permittivity_from_nk_u (line 989) ... ok
+test src/optical.rs - optical::photon_energy_ev_propagate (line 627) ... ok
+test src/optical.rs - optical::photon_energy_ev_u (line 606) ... ok
+test src/optical.rs - optical::wavelength_from_frequency_um (line 438) ... ok
+test src/optical.rs - optical::wavelength_from_frequency_um_propagate (line 942) ... ok
+test src/optical.rs - optical::wavelength_from_frequency_um_u (line 921) ... ok
+test src/optical.rs - optical::wavelength_from_wavenumber_um_propagate (line 812) ... ok
+test src/optical.rs - optical::wavelength_from_wavenumber_um (line 378) ... ok
+test src/optical.rs - optical::wavelength_from_wavenumber_um_u (line 788) ... ok
+test src/optical.rs - optical::wavelength_um (line 277) ... ok
+test src/optical.rs - optical::wavelength_um_propagate (line 684) ... ok
+test src/optical.rs - optical::wavenumber_per_cm (line 346) ... ok
+test src/optical.rs - optical::wavelength_um_u (line 665) ... ok
+test src/optical.rs - optical::wavenumber_per_cm_propagate (line 743) ... ok
+test src/optical.rs - optical::wavenumber_per_cm_u (line 722) ... ok
+test src/oscillator.rs - oscillator::drude (line 92) ... ok
+test src/oscillator.rs - oscillator::drude_lorentz (line 221) ... ok
+test src/oscillator.rs - oscillator::drude_propagate (line 400) ... ok
+test src/oscillator.rs - oscillator::lorentz (line 153) ... ok
+test src/oscillator.rs - oscillator::drude_u (line 372) ... ok
+test src/oscillator.rs - oscillator::tauc_lorentz_propagate (line 498) ... ok
+test src/oscillator.rs - oscillator::tauc_lorentz (line 285) ... ok
+test src/polynomial.rs - polynomial::formula4 (line 144) ... ok
+test src/oscillator.rs - oscillator::tauc_lorentz_u (line 467) ... ok
+test src/polynomial.rs - polynomial::formula4_derivatives (line 314) ... ok
+test src/polynomial.rs - polynomial::polynomial_derivatives (line 248) ... ok
+test src/polynomial.rs - polynomial::polynomial (line 75) ... ok
+test src/sellmeier.rs - sellmeier::sellmeier (line 98) ... ok
+test src/sellmeier.rs - sellmeier::sellmeier2 (line 158) ... ok
+test src/sellmeier.rs - sellmeier::sellmeier_derivatives (line 231) ... ok
+test src/tabulated.rs - tabulated::interpolate_nk (line 53) ... ok
+test src/tabulated.rs - tabulated::interpolate_nk (line 74) ... ok
+test src/tabulated.rs - tabulated::kk_eps1 (line 151) ... ok
+
+test result: ok. 98 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+all doctests ran in 1.03s; merged doctests compilation took 0.88s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+
+== aarch64 NEON kernels: clippy and batch tests under qemu-aarch64
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-materials-optical/f42be52ad9d20abd/out/batch-f42be52ad9d20abd)
+
+running 1 test
+test batch_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+
+== cargo test --no-default-features --features simd (scalar without std)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/debug/build/ricemath-materials-optical/14a39beb18ee15da/out/ricemath_materials_optical-14a39beb18ee15da)
+
+running 17 tests
+test brendel_bormann::tests::large_real_argument_has_underflowed_gaussian_part ... ok
+test brendel_bormann::tests::differential_identity ... ok
+test brendel_bormann::tests::origin_is_exact ... ok
+test brendel_bormann::tests::real_axis_and_reflection ... ok
+test complex::tests::arithmetic ... ok
+test cauchy::tests::only_a_finite_positive_value_is_an_index ... ok
+test error::tests::checks ... ok
+test complex::tests::division_both_branches_and_no_overflow ... ok
+test error::tests::row_checks ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test sellmeier::tests::exact_values ... ok
+test float::tests::fma_rounds_once ... ok
+test sellmeier::tests::input_rules_in_signature_order ... ok
+test sellmeier::tests::poles_and_bands_have_no_value ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-materials-optical/27ab2068553f1be8/out/batch-27ab2068553f1be8)
+
+running 1 test
+test batch_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-materials-optical/2c5e55d96913765f/out/benchmarks_doc-2c5e55d96913765f)
+
+running 3 tests
+test document_has_header_and_command ... ok
+test table_has_three_measurements_for_each_function ... ok
+test readme_shows_feature_and_same_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bibliography/main.rs (target/debug/build/ricemath-materials-optical/fa313a740078b062/out/bibliography-fa313a740078b062)
+
+running 13 tests
+test direct_ref_without_locator_fails ... ok
+test complete_function_in_gap_list_fails ... ok
+test dispersion_and_optical_citations_are_complete ... ok
+test entry_for_missing_function_fails ... ok
+test gap_name_not_in_first_gaps_fails ... ok
+test good_sample_passes ... ok
+test missing_method_heading_fails ... ok
+test new_function_without_entry_fails ... ok
+test ref_without_work_fails ... ok
+test spec_read_above_register_fails ... ok
+test stale_derived_file_fails ... ok
+test unread_ref_outside_gap_list_fails ... ok
+test via_without_key_fails ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/brendel_bormann.rs (target/debug/build/ricemath-materials-optical/7adde40ee981a511/out/brendel_bormann-7adde40ee981a511)
+
+running 7 tests
+test narrow_gaussian_equals_lorentz ... ok
+test invalid_row_layout_preserves_oscillator_fields ... ok
+test no_oscillators_equals_drude ... ok
+test replay_f64 ... ok
+test validation_precedes_computation ... ok
+test value_rows_are_passive ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cauchy.rs (target/debug/build/ricemath-materials-optical/1ee9ca44aa2b9769/out/cauchy-1ee9ca44aa2b9769)
+
+running 9 tests
+test cauchy_power_zero_adds_the_coefficient ... ok
+test conrady_replays ... ok
+test constants_are_exact ... ok
+test herzberger_pole_has_no_value ... ok
+test cauchy_replays ... ok
+test index_falls_with_the_wavelength ... ok
+test input_rules_in_signature_order ... ok
+test results_without_an_index ... ok
+test herzberger_replays ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cauchy_derivatives.rs (target/debug/build/ricemath-materials-optical/2947fe3901612554/out/cauchy_derivatives-2947fe3901612554)
+
+running 1 test
+test fixture_routes_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/citation_values.rs (target/debug/build/ricemath-materials-optical/55ad54120dbd0504/out/citation_values-55ad54120dbd0504)
+
+running 9 tests
+test dispersion_chain_rule ... ok
+test formula_five_and_conrady ... ok
+test formulas_eight_and_nine ... ok
+test formulas_one_and_two ... ok
+test formulas_six_and_seven ... ok
+test formulas_three_and_four ... ok
+test kk_principal_value_equation ... ok
+test oscillator_equation_residuals ... ok
+test si_conversion_equations ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cobol_uncertain.rs (target/debug/build/ricemath-materials-optical/c87cad1e5fa46b06/out/cobol_uncertain-c87cad1e5fa46b06)
+
+running 3 tests
+test cobol_copybooks_are_generated_and_current ... ok
+test cobol_example_reads_note_text ... ok
+test cobol_reference_covariance_invalid_limit_corner_and_unavailable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/derived.rs (target/debug/build/ricemath-materials-optical/9831c5efa907ce00/out/derived-9831c5efa907ce00)
+
+running 8 tests
+test abbe_number_of_equal_indices_has_no_value ... ok
+test dispersion_parameter_follows_from_beta2 ... ok
+test dispersion_parameter_replays ... ok
+test abbe_number_replays ... ok
+test group_index_without_dispersion_is_the_index ... ok
+test group_index_replays ... ok
+test silica_dispersion_changes_sign ... ok
+test group_velocity_dispersion_replays ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-materials-optical/0b7aa65227b112ee/out/doc_examples-0b7aa65227b112ee)
+
+running 30 tests
+test guide_brendel_bormann_example ... ok
+test guide_cauchy_example ... ok
+test guide_convert_optical_constants_and_compute_dispersion_block_1 ... ok
+test guide_convert_optical_constants_and_compute_dispersion_block_2 ... ok
+test guide_forms_example ... ok
+test guide_index_covers_task_groups_and_questions ... ok
+test guide_numbers_with_an_uncertainty_block_1 ... ok
+test guide_oscillator_example ... ok
+test guide_pages_have_tested_examples_and_input_error_accuracy_sections ... ok
+test guide_polynomial_example ... ok
+test guide_read_and_evaluate_refractiveindex_info_yaml_block_1 ... ok
+test guide_read_and_evaluate_refractiveindex_info_yaml_block_2 ... ok
+test guide_refractive_index_from_materials_and_tables_block_1 ... ok
+test guide_refractive_index_from_materials_and_tables_block_2 ... ok
+test guide_sellmeier_example ... ok
+test metadata_has_bounded_search_fields ... ok
+test documentation_links_resolve_and_rust_blocks_have_tests ... ok
+test readme_covers_function_specs_and_computation_policy ... ok
+test readme_distinguishes_records_indices_and_packed_status ... ok
+test readme_examples::dispersion_formulas ... ok
+test readme_examples::materials_and_tables ... ok
+test readme_examples::models_conversions_and_derived_numbers ... ok
+test readme_examples::quick_start_error ... ok
+test readme_examples::quick_start_result ... ok
+test readme_examples::uncertainty_section ... ok
+test readme_covers_supplementary_access_paths ... ok
+test readme_indexes_root_functions_and_sections ... ok
+test readme_quick_start_block_1 ... ok
+test spec_checker_requires_explicit_scalar_rows ... ok
+test readme_examples_print_the_documented_result ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-materials-optical/8e6efd468bbd7867/out/fixtures-8e6efd468bbd7867)
+
+running 4 tests
+test the_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_oracle_replays ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/forms.rs (target/debug/build/ricemath-materials-optical/94c385a33c999f78/out/forms-94c385a33c999f78)
+
+running 6 tests
+test constant_model_properties ... ok
+test exotic_replays ... ok
+test input_checks_precede_poles ... ok
+test retro_replays ... ok
+test zero_coefficients_at_poles_have_no_value ... ok
+test gas_replays ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/forms_derivatives.rs (target/debug/build/ricemath-materials-optical/c1f884b4db6e04c8/out/forms_derivatives-c1f884b4db6e04c8)
+
+running 1 test
+test given_oracle_rows_when_replayed_then_match_o_x_errors_and_base_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/formula.rs (target/debug/build/ricemath-materials-optical/939cce526dc80f15/out/formula-939cce526dc80f15)
+
+running 3 tests
+test dispatch_properties_both_precisions ... ok
+test validation_order_and_model_errors ... ok
+test evaluate_replays ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fortran_uncertain.rs (target/debug/build/ricemath-materials-optical/068b4c39f7990fe1/out/fortran_uncertain-068b4c39f7990fe1)
+
+running 3 tests
+test fortran_generics_are_generated_and_current ... ok
+test fortran_reference_covariance_invalid_limit_and_corner ... ok
+test fortran_plain_compatibility ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+
+     Running tests/go_optical_uncertainty.rs (target/debug/build/ricemath-materials-optical/68779eab12629b2f/out/go_optical_uncertainty-68779eab12629b2f)
+
+running 2 tests
+test rust_has_the_same_pairs ... ok
+test every_rust_uncertain_function_has_both_go_forms_beside_the_plain_one ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/guide_uncertainty.rs (target/debug/build/ricemath-materials-optical/e64e4ba92d6123aa/out/guide_uncertainty-e64e4ba92d6123aa)
+
+running 3 tests
+test rust_example_prints_the_output_on_the_page ... ok
+test javascript_example_is_the_example_of_its_readme ... ok
+test warning_example_prints_the_output_on_the_page ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/java_uncertain.rs (target/debug/build/ricemath-materials-optical/03a7b049801bc4d9/out/java_uncertain-03a7b049801bc4d9)
+
+running 2 tests
+test every_c_propagate_function_has_both_java_forms ... ok
+test java_measured_and_propagation_scenarios_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.57s
+
+     Running tests/java_uncertain_acceptance.rs (target/debug/build/ricemath-materials-optical/79fbc4a12c4da03f/out/java_uncertain_acceptance-79fbc4a12c4da03f)
+
+running 4 tests
+test java_measured_overloads_replay_the_reference_table ... ok
+test java_readme_shows_plain_calls_before_a_later_uncertainty_section ... ok
+test java_boundary_errors_and_near_limit_warnings ... ok
+test plain_java_calls_compile_without_casts_and_keep_their_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.53s
+
+     Running tests/java_uncertain_overloads.rs (target/debug/build/ricemath-materials-optical/ef676d3826c35e03/out/java_uncertain_overloads-ef676d3826c35e03)
+
+running 2 tests
+test every_propagate_function_has_a_measured_overload ... ok
+test java_overload_scenarios_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.95s
+
+     Running tests/kk_table.rs (target/debug/build/ricemath-materials-optical/6cab57ce6bca13ca/out/kk_table-6cab57ce6bca13ca)
+
+running 2 tests
+test background_and_exterior_signs ... ok
+test oracle_replays ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-materials-optical/93657e072749ecc6/out/lint_standard-93657e072749ecc6)
+
+running 5 tests
+test batch_dispatch_preserves_numeric_spec_coverage ... ok
+test repository_matches_lint_standard_and_baselines ... ok
+test rust_exception_reasons_are_data ... ok
+test validation_report_has_no_assigned_lint_exceptions ... ok
