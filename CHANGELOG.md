@@ -1,3 +1,4 @@
+- CI: every platform job of `release-ci.yml` (native, musl, emulated) runs all tests of the C package with `cargo test -p`, so `measured`, `propagate`, `replay` and `uncertain_abi` run on each platform. A test left out must be named in the workflow with its reason (`# capi-test-exception:`). `capi/tests/release_ci_package.rs` fails when a test file is in neither place. This run has no network, so the workflow itself was not started here.
 # Release notes
 
 - Tests: the `materials32` and `materials64` unit tests in `capi/src/lib.rs` compare record contents with `same_material` instead of `==`, which compares addresses. A compiler may place equal constants at different addresses, so the tests failed on 7 of 12 systems. A new test, `material_contents_compare`, checks the helper: equal contents at two addresses are equal, one changed byte is not.

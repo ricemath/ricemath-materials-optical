@@ -106,7 +106,8 @@ fn each_job_tests_the_unpacked_package() -> Checked {
 #[test]
 fn check_fails_when_a_new_c_test_file_is_in_neither_a_job_nor_the_exceptions() -> Checked {
     let files = vec!["a.rs".to_owned(), "b.rs".to_owned(), "new.rs".to_owned()];
-    let per_file = "run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test a\n      --test b\n";
+    let per_file =
+        "run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test a\n      --test b\n";
     assert!(!covers_all_c_tests(per_file, &files, &[]));
     let excepted = exceptions("# capi-test-exception: new.rs | needs a tool the job lacks\n");
     assert!(covers_all_c_tests(per_file, &files, &excepted));
