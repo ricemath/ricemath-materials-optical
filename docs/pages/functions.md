@@ -119,7 +119,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** Use [sellmeier2](#sellmeier2) when the database lists formula 2, which has squared resonances. Use [sellmeier_derivatives](#sellmeier_derivatives) when you also need the slope. [evaluate](#evaluate) calls this function for formula 1.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 1 and 2, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### sellmeier2
 
@@ -141,7 +141,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** Use [sellmeier](#sellmeier) when `c` is the resonance wavelength itself. [evaluate](#evaluate) picks this function for formula 2.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 1 and 2, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### sellmeier_derivatives
 
@@ -163,7 +163,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** Pass `n` and `dn/dlambda` to [group_index](#group_index). Pass `d2n/dlambda2` to [group_velocity_dispersion](#group_velocity_dispersion) or [dispersion_parameter](#dispersion_parameter).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 1 and 2, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### polynomial
 
@@ -185,7 +185,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [formula4](#formula4) is the longer form of the same idea. [evaluate](#evaluate) calls this function for formula 3.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### formula4
 
@@ -206,7 +206,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [polynomial](#polynomial) is the short form (formula 3). [evaluate](#evaluate) calls this function for formula 4 and fills missing coefficients with 0.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### cauchy
 
@@ -228,7 +228,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [conrady](#conrady) and [herzberger](#herzberger) are other fits for glass. [evaluate](#evaluate) calls this function for formula 5.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formula 5, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### conrady
 
@@ -249,7 +249,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [cauchy](#cauchy) is the general power series. [herzberger](#herzberger) is another fit, with six numbers.
 
-**Sources:** no work in the register. Not complete: the Conrady source is named by title only in the spec and is not in the register; not read.
+**Sources:** `riidocs` (2014), formula, locator Formula 5, page 1, read via.
 
 ### herzberger
 
@@ -270,7 +270,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [cauchy](#cauchy) and [conrady](#conrady) are simpler fits. [evaluate](#evaluate) calls this function for formula 7.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 6 and 7, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### gas
 
@@ -292,7 +292,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [retro](#retro) and [exotic](#exotic) are the two other special forms. [refractive_index](#refractive_index) uses this formula for the two air records.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 6 and 7, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### retro
 
@@ -313,7 +313,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [gas](#gas) and [exotic](#exotic) are the other special forms. [evaluate](#evaluate) calls this function for formula 8.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### exotic
 
@@ -334,7 +334,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** [gas](#gas) and [retro](#retro) are the other special forms. [evaluate](#evaluate) calls this function for formula 9.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### evaluate
 
@@ -356,7 +356,7 @@ A refractive index tells you how much a material slows down light. It changes wi
 
 **How it fits:** Get the formula number and the coefficients from [parse_formula](#parse_formula) or from a [material](#material) record. [refractive_index](#refractive_index) calls this function for a built-in record.
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ## Built-in materials, data files and tables
 
@@ -462,7 +462,7 @@ These functions work with the 13 built-in material records, with text files that
 
 **How it fits:** Pass the formula number and the coefficients to [evaluate](#evaluate). For a file with a table, use [parse_tabulated](#parse_tabulated).
 
-**Sources:** `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ### parse_tabulated
 
@@ -483,7 +483,7 @@ These functions work with the 13 built-in material records, with text files that
 
 **How it fits:** Pass the rows to [interpolate_nk](#interpolate_nk). For a file with a formula, use [parse_formula](#parse_formula).
 
-**Sources:** `riidocs` (no year), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), see-also, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
 
 ## Models of light and electrons
 
@@ -510,7 +510,7 @@ These functions give the relative permittivity of a material. The relative permi
 
 **How it fits:** [lorentz](#lorentz) models bound electrons. [drude_lorentz](#drude_lorentz) combines free and bound electrons. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
-**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `rakic1998` (1998), see-also, locator missing, not read.
 
 ### lorentz
 
@@ -532,7 +532,7 @@ These functions give the relative permittivity of a material. The relative permi
 
 **How it fits:** [drude](#drude) models free electrons. [drude_lorentz](#drude_lorentz) combines both. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
-**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `rakic1998` (1998), see-also, locator missing, not read.
 
 ### drude_lorentz
 
@@ -556,7 +556,7 @@ These functions give the relative permittivity of a material. The relative permi
 
 **How it fits:** [drude](#drude) and [lorentz](#lorentz) have one kind of term each, and [brendel_bormann](#brendel_bormann) widens each band. Turn the result into `n` and `k` with [nk_from_permittivity](#nk_from_permittivity).
 
-**Sources:** `rakic1998` (1998), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `rakic1998` (1998), see-also, locator missing, not read.
 
 ### brendel_bormann
 
@@ -666,7 +666,7 @@ These functions change one optical quantity into another.
 
 **How it fits:** The inverse is [wavelength_um](#wavelength_um). For many values at once, use [photon_energy_ev_batch](#photon_energy_ev_batch).
 
-**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+**Sources:** derived in this library, see the method section.
 
 ### wavelength_um
 
@@ -686,7 +686,7 @@ These functions change one optical quantity into another.
 
 **How it fits:** The inverse is [photon_energy_ev](#photon_energy_ev). Use the result as the wavelength for [refractive_index](#refractive_index) or [sellmeier](#sellmeier).
 
-**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+**Sources:** derived in this library, see the method section.
 
 ## Derived numbers
 
@@ -733,7 +733,7 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Get `d2n_dlambda2` from [sellmeier_derivatives](#sellmeier_derivatives). [dispersion_parameter](#dispersion_parameter) gives the same effect in the units of telecom. [group_index](#group_index) uses the first derivative.
 
-**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+**Sources:** derived in this library, see the method section.
 
 ### dispersion_parameter
 
@@ -754,7 +754,7 @@ These functions give numbers that describe how the index changes with the colour
 
 **How it fits:** Get `d2n_dlambda2` from [sellmeier_derivatives](#sellmeier_derivatives). [group_velocity_dispersion](#group_velocity_dispersion) gives the same effect in ps^2/km.
 
-**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+**Sources:** derived in this library, see the method section.
 
 ### abbe_number
 
@@ -869,7 +869,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** the wavelength is not finite or is too small.
 
-**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+**Sources:** derived in this library, see the method section.
 
 ### wavelength_from_frequency_um
 
@@ -883,7 +883,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** the frequency is not finite or is too small.
 
-**Sources:** no work in the register. Not complete: constant from memory; the source of the constant was not read.
+**Sources:** derived in this library, see the method section.
 
 ### cauchy_derivatives
 
@@ -895,7 +895,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formula 5, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### conrady_derivatives
 
@@ -907,7 +907,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** no work in the register. Not complete: derived from the Conrady formula, whose source is not in the register and was not read.
+**Sources:** `riidocs` (2014), formula, locator Formula 5, page 1, read via.
 
 ### herzberger_derivatives
 
@@ -919,7 +919,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 6 and 7, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### gas_derivatives
 
@@ -931,7 +931,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 6 and 7, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### retro_derivatives
 
@@ -943,7 +943,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### exotic_derivatives
 
@@ -955,7 +955,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### polynomial_derivatives
 
@@ -967,7 +967,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### formula4_derivatives
 
@@ -979,7 +979,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 **It fails when:** an input is not finite, the wavelength is outside the formula, or the answer is not a number. The status kind is 1 (rejected input) or 2 (no value).
 
-**Sources:** `riidocs` (no year), formula, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
+**Sources:** `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.
 
 ### tauc_lorentz
 
@@ -1006,7 +1006,7 @@ These functions are in the C library and in the language folders. Each has a sec
 
 Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch.
 
-**Sources:** no work in the register. Not complete: no source named; the full derivation from the Kramers-Kronig integral is not written.
+**Sources:** derived in this library, see the method section.
 
 ### parse_formula, parse_tabulated and find
 

@@ -251,7 +251,7 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#photon_energy_ev`.
-/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: derived in this library, see the method section.
 pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(HC) / lambda_um)
@@ -296,7 +296,7 @@ pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#wavelength_um`.
-/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: derived in this library, see the method section.
 pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error> {
     let energy_ev = check("energy_ev", energy_ev, Rule::Positive)?;
     finite(T::from_f64(HC) / energy_ev)
@@ -421,7 +421,7 @@ pub fn wavelength_from_wavenumber_um<T: Float>(wavenumber_per_cm: T) -> Result<T
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#frequency_thz`.
-/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: derived in this library, see the method section.
 pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
     let value = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)
@@ -451,7 +451,7 @@ pub fn frequency_thz<T: Float>(lambda_um: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/optical.md#wavelength_from_frequency_um`.
-/// - Sources: no work in the register. Not complete: constant from memory; the source of the constant was not read.
+/// - Sources: derived in this library, see the method section.
 pub fn wavelength_from_frequency_um<T: Float>(frequency_thz: T) -> Result<T, Error> {
     let value = check("frequency_thz", frequency_thz, Rule::Positive)?;
     finite(T::from_f64(C_UM_THZ) / value)

@@ -42,11 +42,21 @@ Range and errors: as `absorption_coefficient`.
 
 ## photon_energy_ev
 
-Calculates: E = h c / lambda in eV, with lambda in um. The code multiplies by the constant HC = 1.2398419843320025 (eV um) and divides by lambda.
+Calculates: E = h c / lambda in eV, with lambda in um. The code uses the constant HC = 1.2398419843320025 (eV um) and divides by lambda.
 
 Steps the code does: checks lambda_um > 0; computes HC / lambda_um; the result must be finite.
 
-Range and errors: `InvalidInput` named `lambda_um`; `NoValue` when the result is not finite. The source of the constant is not read (see the gap list).
+Range and errors: `InvalidInput` named `lambda_um`; `NoValue` when the result is not finite.
+
+Derivation: start with the supplied exact SI definitions h = 6.62607015e-34 J s,
+c = 299792458 m/s and e = 1.602176634e-19 C. A photon has energy h nu
+and nu = c/lambda_m. One electron volt is e joules and lambda_m =
+10^-6 lambda_um, hence E_eV = (h c/e) 10^6 / lambda_um.
+The exact decimal constants give HC = 1.23984198433200262237752744557876...
+eV um. Both the supplied rounded decimal 1.2398419843320026 and the code's
+1.2398419843320025 round to the same binary64 value
+`0x1.3d6648c6e9e7fp+0`. The final printed digit therefore changes no result bit.
+The code converts that binary64 constant to T and divides; there is no fitted constant.
 
 ## wavelength_um
 
@@ -54,7 +64,20 @@ Calculates: lambda = h c / E in um, with E in eV. The inverse of `photon_energy_
 
 Steps the code does: checks energy_ev > 0; computes HC / energy_ev; the result must be finite.
 
-Range and errors: `InvalidInput` named `energy_ev`; `NoValue` when the result is not finite. The source of the constant is not read (see the gap list).
+Range and errors: `InvalidInput` named `energy_ev`; `NoValue` when the result is not finite.
+
+Derivation: start with the supplied exact SI definitions h = 6.62607015e-34 J s,
+c = 299792458 m/s and e = 1.602176634e-19 C. A photon has energy h nu
+and nu = c/lambda_m. One electron volt is e joules and lambda_m =
+10^-6 lambda_um, hence E_eV = (h c/e) 10^6 / lambda_um.
+The exact decimal constants give HC = 1.23984198433200262237752744557876...
+eV um. Both the supplied rounded decimal 1.2398419843320026 and the code's
+1.2398419843320025 round to the same binary64 value
+`0x1.3d6648c6e9e7fp+0`. The final printed digit therefore changes no result bit.
+The code converts that binary64 constant to T and divides; there is no fitted constant.
+Solving E_eV lambda_um = HC for lambda_um gives HC/energy_ev, exactly the
+implemented inverse. A nonpositive or nonfinite input is invalid; a nonfinite
+quotient gives NoValue in both directions.
 
 ## wavenumber_per_cm
 
@@ -78,7 +101,15 @@ Calculates: nu = c / lambda in THz with lambda in um. The code divides the const
 
 Steps the code does: checks lambda_um > 0; computes C_UM_THZ / lambda_um; the result must be finite.
 
-Range and errors: `InvalidInput` named `lambda_um`; `NoValue` when the result is not finite. The source of the constant is not read (see the gap list).
+Range and errors: `InvalidInput` named `lambda_um`; `NoValue` when the result is not finite.
+
+Derivation: start with nu_Hz lambda_m = c = 299792458 m/s, supplied as an
+exact SI definition. Substitute nu_Hz = 10^12 nu_THz and lambda_m =
+10^-6 lambda_um to obtain nu_THz lambda_um = c 10^-6 = 299.792458.
+Thus frequency_thz divides 299.792458 by lambda_um; solving the same equation
+for lambda_um gives wavelength_from_frequency_um. Both arguments must be finite
+and positive, and a nonfinite quotient gives NoValue. The stored binary64 decimal
+and its conversion to T are the floating-point approximation of this exact product.
 
 ## wavelength_from_frequency_um
 
@@ -86,4 +117,12 @@ Calculates: lambda = c / nu in um with nu in THz. The inverse of `frequency_thz`
 
 Steps the code does: checks frequency_thz > 0; computes C_UM_THZ / value; the result must be finite.
 
-Range and errors: `InvalidInput` named `frequency_thz`; `NoValue` when the result is not finite. The source of the constant is not read (see the gap list).
+Range and errors: `InvalidInput` named `frequency_thz`; `NoValue` when the result is not finite.
+
+Derivation: start with nu_Hz lambda_m = c = 299792458 m/s, supplied as an
+exact SI definition. Substitute nu_Hz = 10^12 nu_THz and lambda_m =
+10^-6 lambda_um to obtain nu_THz lambda_um = c 10^-6 = 299.792458.
+Thus frequency_thz divides 299.792458 by lambda_um; solving the same equation
+for lambda_um gives wavelength_from_frequency_um. Both arguments must be finite
+and positive, and a nonfinite quotient gives NoValue. The stored binary64 decimal
+and its conversion to T are the floating-point approximation of this exact product.

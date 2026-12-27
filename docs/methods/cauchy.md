@@ -8,6 +8,8 @@ Steps the code does: checks lambda > 0, a, c and p finite. n = a; for each term 
 
 Range and errors: `InvalidInput` with the argument name; `NoValue` when n is not greater than 0.
 
+Source: the formula is published in Dispersion formulas, Formula 5, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
 ## conrady
 
 Calculates: n = a + b / lambda + c / lambda^3.5 (the Conrady form).
@@ -15,6 +17,8 @@ Calculates: n = a + b / lambda + c / lambda^3.5 (the Conrady form).
 Steps the code does: checks lambda > 0, a, b, c finite; n = (a + b / lambda) + c / lambda^3.5 (`powf`); n must be finite and greater than 0.
 
 Range and errors: as `cauchy`.
+
+Source: the formula is published in Dispersion formulas, Formula 5, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. This specializes formula 5 to exponents -1 and -3.5; the document does not name Conrady. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
 
 ## herzberger
 
@@ -24,6 +28,8 @@ Steps the code does: checks lambda > 0 and the six numbers finite. d = fma(lambd
 
 Range and errors: as `cauchy`; also `NoValue` at the pole.
 
+Source: the formula is published in Dispersion formulas, Formulas 6 and 7, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
 ## cauchy_derivatives
 
 Calculates: [n, dn/dlambda, d2n/dlambda2] of `cauchy`: n' = sum c p lambda^(p-1), n'' = sum c p (p-1) lambda^(p-2).
@@ -32,6 +38,8 @@ Steps the code does: n from `cauchy`; the two sums from the helper `power_deriva
 
 Range and errors: as `cauchy`.
 
+Source: the formula is published in Dispersion formulas, Formula 5, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
 ## conrady_derivatives
 
 Calculates: [n, dn/dlambda, d2n/dlambda2] of `conrady`, as `cauchy_derivatives` with the terms [b, -1] and [c, -3.5].
@@ -39,6 +47,8 @@ Calculates: [n, dn/dlambda, d2n/dlambda2] of `conrady`, as `cauchy_derivatives` 
 Steps the code does: n from `conrady`; the two sums from `power_derivatives`.
 
 Range and errors: as `cauchy`.
+
+Source: the formula is published in Dispersion formulas, Formula 5, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. This specializes formula 5 to exponents -1 and -3.5; the document does not name Conrady. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
 
 ## herzberger_derivatives
 
@@ -49,3 +59,5 @@ Equations: with L = 1/(lambda^2 - 0.028): L' = -2 lambda L^2, L'' = 8 lambda^2 L
 Steps the code does: n from `herzberger`, then the two equations; both results must be finite.
 
 Range and errors: as `herzberger`.
+
+Source: the formula is published in Dispersion formulas, Formulas 6 and 7, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.

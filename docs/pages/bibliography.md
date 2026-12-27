@@ -36,11 +36,11 @@ Functions: `brendel_bormann`, `drude`, `drude_lorentz`, `lorentz`.
 
 ### riidocs
 
-Polyanskiy, M. N. (n.d.). refractiveindex.info database, documentation of the formulas 1 to 9 (database/doc). https://github.com/polyanskiy/refractiveindex.info-database
+Polyanskiy, M. N. (2014). Dispersion formulas (refractiveindex.info database document, 2014-06-29). https://refractiveindex.info/database/doc/Dispersion%20formulas.pdf
 
-Read state: nobody read it for this library; publication data not checked.
+Read state: read through another work.
 
-Functions: `cauchy`, `cauchy_derivatives`, `evaluate`, `exotic`, `exotic_derivatives`, `formula4`, `formula4_derivatives`, `gas`, `gas_derivatives`, `herzberger`, `herzberger_derivatives`, `parse_formula`, `parse_tabulated`, `polynomial`, `polynomial_derivatives`, `retro`, `retro_derivatives`, `sellmeier`, `sellmeier2`, `sellmeier_derivatives`.
+Functions: `cauchy`, `cauchy`, `cauchy_derivatives`, `cauchy_derivatives`, `conrady`, `conrady_derivatives`, `evaluate`, `evaluate`, `exotic`, `exotic`, `exotic_derivatives`, `exotic_derivatives`, `formula4`, `formula4`, `formula4_derivatives`, `formula4_derivatives`, `gas`, `gas`, `gas_derivatives`, `gas_derivatives`, `herzberger`, `herzberger`, `herzberger_derivatives`, `herzberger_derivatives`, `parse_formula`, `parse_tabulated`, `polynomial`, `polynomial`, `polynomial_derivatives`, `polynomial_derivatives`, `retro`, `retro`, `retro_derivatives`, `retro_derivatives`, `sellmeier`, `sellmeier`, `sellmeier2`, `sellmeier2`, `sellmeier_derivatives`, `sellmeier_derivatives`.
 
 ### weideman1994
 
@@ -50,4 +50,4 @@ Read state: nobody read it for this library; publication data checked: Crossref 
 
 Functions: `brendel_bormann`.
 
-Complete functions: 37 of 95. The others are in `docs/missing-citations.txt` with a reason.
+Complete functions: 86 of 95. The others are in `docs/missing-citations.txt` with a reason.

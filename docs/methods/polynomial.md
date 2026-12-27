@@ -8,6 +8,8 @@ Steps the code does: checks lambda > 0, a finite, each c and p finite. s = a. A 
 
 Range and errors: `InvalidInput` with the argument name; `NoValue` when n^2 is not greater than 0.
 
+Source: the formula is published in Dispersion formulas, Formulas 3 and 4, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
 ## formula4
 
 Calculates: refractiveindex.info formula 4 with 17 numbers c[0..16]: n^2 = c0 + c1 lambda^c2 / (lambda^2 - c3^c4) + c5 lambda^c6 / (lambda^2 - c7^c8) + c9 lambda^c10 + c11 lambda^c12 + c13 lambda^c14 + c15 lambda^c16.
@@ -15,6 +17,8 @@ Calculates: refractiveindex.info formula 4 with 17 numbers c[0..16]: n^2 = c0 + 
 Steps the code does: checks lambda > 0, c3 and c7 >= 0, every other number finite. s = c0. For the two resonance triples with k = 0 it does nothing; otherwise d = fma(lambda, lambda, -r^f) and `NoValue` when |d| is not greater than 0, else it adds k lambda^e / d. For the four power terms with k not 0 it adds k lambda^e. Then n = sqrt(s) as in `polynomial`.
 
 Range and errors: as `polynomial`; also `NoValue` at a resonance.
+
+Source: the formula is published in Dispersion formulas, Formulas 3 and 4, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
 
 ## polynomial_derivatives
 
@@ -26,6 +30,8 @@ Steps the code does: the checks of `polynomial`; sums s, s', s'' term by term; a
 
 Range and errors: as `polynomial`.
 
+Source: the formula is published in Dispersion formulas, Formulas 3 and 4, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
 ## formula4_derivatives
 
 Calculates: [n, dn/dlambda, d2n/dlambda2] of formula 4.
@@ -35,3 +41,5 @@ Equations: for a resonance term t = k lambda^e / d with d = lambda^2 - r^f: t' =
 Steps the code does: the checks of `formula4`; sums the terms; applies the two last equations.
 
 Range and errors: as `formula4`.
+
+Source: the formula is published in Dispersion formulas, Formulas 3 and 4, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
