@@ -9,7 +9,9 @@ from pathlib import Path
 
 PREFIX = "rm_materialsoptical_"
 
-LibraryNotFoundError = type("LibraryNotFoundError", (OSError,), {"__doc__": "Library missing."})
+class LibraryNotFoundError(OSError):
+    """Library missing."""
+
 
 _BASE = {
     "i": ct.c_int32,
@@ -26,9 +28,30 @@ def _layout(name: str, spec: str, types: dict) -> type:
     return type(name, (ct.Structure,), {"_fields_": fields})
 
 
-_spec = "code:i set:u expected:q found:q index:q expected_value:d found_value:d field:f reason:r"
+class ErrorDetail(ct.Structure):
+    """C ABI layout of the error detail, in the order of the C struct."""
 
-ErrorDetail = _layout("ErrorDetail", _spec, _BASE)
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
+    code: int
+    set: int
+    expected: int
+    found: int
+    index: int
+    expected_value: float
+    found_value: float
+    field: bytes
+    reason: bytes
+
 
 STRUCTS = {}
 for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
