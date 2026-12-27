@@ -32,6 +32,14 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
     Ok(&rest[..end])
 }
 
+fn covers_all_c_tests(body: &str) -> bool {
+    body.lines().any(|line| {
+        let command = line.trim();
+        command.starts_with("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            && !command.contains("--test ")
+    })
+}
+
 fn check(text: &str) -> Result<(), String> {
     for name in ["native", "musl", "emulated"] {
         let body = job(text, name)?;
@@ -40,6 +48,9 @@ fn check(text: &str) -> Result<(), String> {
         }
         if !body.contains("tar -xzf") || !body.contains("package-test") {
             return Err(format!("job {name} does not test the unpacked package"));
+        }
+        if !covers_all_c_tests(body) {
+            return Err(format!("job {name} does not run every C package test"));
         }
         if !body.contains("expected exactly one .crate file") && name != "emulated" {
             return Err(format!("job {name} does not check for one .crate file"));
@@ -87,5 +98,16 @@ fn emulated_targets_have_a_cross_config() -> Checked {
     ] {
         assert!(text.contains(&format!("[target.{target}]")), "{target}");
     }
+    Ok(())
+}
+
+#[test]
+fn check_fails_when_a_c_test_file_is_not_covered_by_a_full_package_command() -> Checked {
+    // Given the old workflow's named single test, when coverage is checked, then it fails.
+    let old = workflow()?.replace(
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test mutants_1_error_kind",
+    );
+    assert!(check(&old).is_err());
     Ok(())
 }
