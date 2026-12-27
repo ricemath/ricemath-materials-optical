@@ -48,19 +48,31 @@ impl<T: Bits> Bits for F<T> {
 }
 impl Bits for M {
     fn bits(&self) -> Vec<u64> {
+        // The record holds pointers into static tables; the test compares what they point to,
+        // never the addresses (a compiler may place equal constants at different addresses).
         let m = &self.value;
         [
             vec![u64::try_from(self.present).unwrap(), u64::from(m.formula)],
-            m.name.addr().bits(),
+            pointee(m.name, m.name_len, u64::from),
             m.name_len.bits(),
-            m.coefficients.addr().bits(),
+            pointee(m.coefficients, m.coefficients_len, f64::to_bits),
             m.coefficients_len.bits(),
             m.range_um.bits(),
-            m.references.addr().bits(),
+            pointee(m.references, m.references_len, u64::from),
             m.references_len.bits(),
         ]
         .concat()
     }
+}
+/// The values that `ptr` points to, `len` of them; a null or empty record has none.
+fn pointee<T: Copy>(ptr: *const T, len: usize, bits: impl Fn(T) -> u64) -> Vec<u64> {
+    if ptr.is_null() || len == 0 {
+        return Vec::new();
+    }
+    // SAFETY: a non-null pointer of a material record points to `len` initialised values of the
+    // static material tables or of this call's output, which outlive the comparison.
+    let values = unsafe { core::slice::from_raw_parts(ptr, len) };
+    values.iter().map(|&v| bits(v)).collect()
 }
 fn complex<T>(z: optical::Complex<T>) -> Z<T> {
     Z { re: z.re, im: z.im }
