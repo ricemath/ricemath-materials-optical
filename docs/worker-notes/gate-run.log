@@ -4172,3 +4172,72 @@ All checks passed!
 155 passed, 1 skipped in 9.28s
 
 == Python: public names are completely typed (pyright --verifytypes, 100 percent)
+Module name: "pyrmathmaterialsoptical"
+Package directory: "/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/python/pyrmathmaterialsoptical"
+Module directory: "/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/python/pyrmathmaterialsoptical"
+Path of py.typed file: "/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/python/pyrmathmaterialsoptical/py.typed"
+
+Public modules: 1
+   pyrmathmaterialsoptical
+
+Symbols used in public interface:
+
+Symbols exported by "pyrmathmaterialsoptical": 117
+  With known type: 117
+  With ambiguous type: 0
+  With unknown type: 0
+    (Ignoring unknown types imported from other packages)
+
+Other symbols referenced but not exported by "pyrmathmaterialsoptical": 62
+  With known type: 62
+  With ambiguous type: 0
+  With unknown type: 0
+
+Symbols without documentation:
+  Functions without docstring: 73
+  Functions without default param: 0
+  Classes without docstring: 3
+
+Type completeness score: 100%
+
+Completed in 1.214sec
+
+
+== Python: wheel build, install and replay
+wheel builder: maturin
+Processing ./python
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: pyrmathmaterialsoptical
+  Building wheel for pyrmathmaterialsoptical (pyproject.toml): started
+  Building wheel for pyrmathmaterialsoptical (pyproject.toml): finished with status 'done'
+  Created wheel for pyrmathmaterialsoptical: filename=pyrmathmaterialsoptical-0.1.2-cp311-abi3-linux_x86_64.whl size=902702 sha256=6484dd812aae9266b050cc3ba572b9d096a98775ce7c7248d0c9b63560f91696
+  Stored in directory: /tmp/skybuild-worker-demand-679a4a0fbec6467aaa7415085744c287/pip-ephem-wheel-cache-0qnkwdar/wheels/33/4e/5e/b94e108b0de981043b3b7331cfce56b8766285e6f7b32aa429
+Successfully built pyrmathmaterialsoptical
+........                                                                 [100%]
+8 passed in 0.23s
+
+== Python: keep.rs lists every exported C function (tools/gen_keep.py --check)
+keep.rs lists every exported C function
+
+== Python: free-threaded feature of python/pyo3 compiles with the normal Python
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+== Python: source package holds the Rust sources and no built library; install without _lib/ and replay
+error: manifest path `Cargo.toml` does not exist
+📦 Including license file `LICENSE-APACHE`
+📦 Including license file `LICENSE-MIT`
+🍹 Building a mixed python/rust project
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options locked, bindings from pyproject.toml
+From `cargo package --list --allow-dirty --manifest-path /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/capi/Cargo.toml`:
+warning: manifest has no documentation, homepage or repository
+  |
+  = note: see https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info
+From `cargo package --list --allow-dirty --manifest-path /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/python/pyo3/Cargo.toml`:
+warning: manifest has no documentation, homepage or repository
+  |
+  = note: see https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info
+📦 Including files matching "vendor/generated/num-core/**/*"
+📦 Built source distribution to /home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work/target/sdist/20261226T223823-1668411/pyrmathmaterialsoptical-0.1.2.tar.gz
+source package pyrmathmaterialsoptical-0.1.2.tar.gz: 136 files, no built library
