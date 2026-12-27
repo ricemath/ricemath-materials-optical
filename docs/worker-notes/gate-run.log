@@ -1,0 +1,736 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given missing aarch64-linux-gnu-gcc, when the gate starts, then it fails before builds
+ok 1 - Given missing aarch64-linux-gnu-gcc, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 31.054687
+  type: 'test'
+  ...
+# Subtest: Given missing c++, when the gate starts, then it fails before builds
+ok 2 - Given missing c++, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 14.921965
+  type: 'test'
+  ...
+# Subtest: Given missing cargo, when the gate starts, then it fails before builds
+ok 3 - Given missing cargo, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 11.510295
+  type: 'test'
+  ...
+# Subtest: Given missing cc, when the gate starts, then it fails before builds
+ok 4 - Given missing cc, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 14.477156
+  type: 'test'
+  ...
+# Subtest: Given missing clang-tidy, when the gate starts, then it fails before builds
+ok 5 - Given missing clang-tidy, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 17.687238
+  type: 'test'
+  ...
+# Subtest: Given missing cppcheck, when the gate starts, then it fails before builds
+ok 6 - Given missing cppcheck, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 17.353771
+  type: 'test'
+  ...
+# Subtest: Given missing dotnet, when the gate starts, then it fails before builds
+ok 7 - Given missing dotnet, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 16.361576
+  type: 'test'
+  ...
+# Subtest: Given missing g++, when the gate starts, then it fails before builds
+ok 8 - Given missing g++, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 15.765776
+  type: 'test'
+  ...
+# Subtest: Given missing gcc, when the gate starts, then it fails before builds
+ok 9 - Given missing gcc, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 34.270954
+  type: 'test'
+  ...
+# Subtest: Given missing go, when the gate starts, then it fails before builds
+ok 10 - Given missing go, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 13.368083
+  type: 'test'
+  ...
+# Subtest: Given missing gofumpt, when the gate starts, then it fails before builds
+ok 11 - Given missing gofumpt, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 13.326761
+  type: 'test'
+  ...
+# Subtest: Given missing goimports, when the gate starts, then it fails before builds
+ok 12 - Given missing goimports, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 16.149167
+  type: 'test'
+  ...
+# Subtest: Given missing golangci-lint, when the gate starts, then it fails before builds
+ok 13 - Given missing golangci-lint, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 24.346961
+  type: 'test'
+  ...
+# Subtest: Given missing nm, when the gate starts, then it fails before builds
+ok 14 - Given missing nm, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 12.935756
+  type: 'test'
+  ...
+# Subtest: Given missing node, when the gate starts, then it fails before builds
+ok 15 - Given missing node, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 11.538699
+  type: 'test'
+  ...
+# Subtest: Given missing perl, when the gate starts, then it fails before builds
+ok 16 - Given missing perl, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 12.485393
+  type: 'test'
+  ...
+# Subtest: Given missing perlcritic, when the gate starts, then it fails before builds
+ok 17 - Given missing perlcritic, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 15.859181
+  type: 'test'
+  ...
+# Subtest: Given missing perltidy, when the gate starts, then it fails before builds
+ok 18 - Given missing perltidy, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 18.056041
+  type: 'test'
+  ...
+# Subtest: Given missing prove, when the gate starts, then it fails before builds
+ok 19 - Given missing prove, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 17.692765
+  type: 'test'
+  ...
+# Subtest: Given missing python3, when the gate starts, then it fails before builds
+ok 20 - Given missing python3, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 13.653883
+  type: 'test'
+  ...
+# Subtest: Given missing qemu-aarch64, when the gate starts, then it fails before builds
+ok 21 - Given missing qemu-aarch64, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 15.344361
+  type: 'test'
+  ...
+# Subtest: Given missing ruff, when the gate starts, then it fails before builds
+ok 22 - Given missing ruff, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 11.163232
+  type: 'test'
+  ...
+# Subtest: Given missing rustup, when the gate starts, then it fails before builds
+ok 23 - Given missing rustup, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 12.578407
+  type: 'test'
+  ...
+# Subtest: Given missing staticcheck, when the gate starts, then it fails before builds
+ok 24 - Given missing staticcheck, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 14.502449
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when the gate starts, then it fails before builds
+ok 25 - Given missing tsc, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 13.162153
+  type: 'test'
+  ...
+# Subtest: Given missing thumbv7em-none-eabihf, when the gate starts, then it fails before builds
+ok 26 - Given missing thumbv7em-none-eabihf, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 17.589742
+  type: 'test'
+  ...
+# Subtest: Given missing wasm32-unknown-unknown, when the gate starts, then it fails before builds
+ok 27 - Given missing wasm32-unknown-unknown, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 22.075375
+  type: 'test'
+  ...
+# Subtest: Given missing aarch64-unknown-linux-gnu, when the gate starts, then it fails before builds
+ok 28 - Given missing aarch64-unknown-linux-gnu, when the gate starts, then it fails before builds
+  ---
+  duration_ms: 21.710576
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when targets are checked, then the gate explains the failure
+ok 29 - Given failing rustup, when targets are checked, then the gate explains the failure
+  ---
+  duration_ms: 21.097546
+  type: 'test'
+  ...
+# Subtest: Given missing FFI::Platypus, when modules are checked, then the gate fails
+ok 30 - Given missing FFI::Platypus, when modules are checked, then the gate fails
+  ---
+  duration_ms: 37.76088
+  type: 'test'
+  ...
+# Subtest: Given missing Test2::V0, when modules are checked, then the gate fails
+ok 31 - Given missing Test2::V0, when modules are checked, then the gate fails
+  ---
+  duration_ms: 41.302851
+  type: 'test'
+  ...
+# Subtest: Given missing pytest, when modules are checked, then the gate fails
+ok 32 - Given missing pytest, when modules are checked, then the gate fails
+  ---
+  duration_ms: 34.501011
+  type: 'test'
+  ...
+# Subtest: Given missing rustfmt, when components are checked, then the gate fails
+ok 33 - Given missing rustfmt, when components are checked, then the gate fails
+  ---
+  duration_ms: 37.970973
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when components are checked, then the gate fails
+ok 34 - Given missing clippy, when components are checked, then the gate fails
+  ---
+  duration_ms: 42.792721
+  type: 'test'
+  ...
+# Subtest: Given no workflow folder, when workflow pins are checked, then status is 0
+ok 35 - Given no workflow folder, when workflow pins are checked, then status is 0
+  ---
+  duration_ms: 9.9482
+  type: 'test'
+  ...
+# Subtest: Given unpinned action, when workflow pins are checked, then status is 1
+ok 36 - Given unpinned action, when workflow pins are checked, then status is 1
+  ---
+  duration_ms: 7.170257
+  type: 'test'
+  ...
+# Subtest: Given pinned action, when workflow pins are checked, then status is 0
+ok 37 - Given pinned action, when workflow pins are checked, then status is 0
+  ---
+  duration_ms: 7.905612
+  type: 'test'
+  ...
+# Subtest: Given missing tag comment, when workflow pins are checked, then status is 1
+ok 38 - Given missing tag comment, when workflow pins are checked, then status is 1
+  ---
+  duration_ms: 6.607858
+  type: 'test'
+  ...
+# Subtest: Given short hash, when workflow pins are checked, then status is 1
+ok 39 - Given short hash, when workflow pins are checked, then status is 1
+  ---
+  duration_ms: 10.361183
+  type: 'test'
+  ...
+# Subtest: Given nonhex hash, when workflow pins are checked, then status is 1
+ok 40 - Given nonhex hash, when workflow pins are checked, then status is 1
+  ---
+  duration_ms: 6.234113
+  type: 'test'
+  ...
+# Subtest: Given action subpath, when workflow pins are checked, then status is 0
+ok 41 - Given action subpath, when workflow pins are checked, then status is 0
+  ---
+  duration_ms: 5.473566
+  type: 'test'
+  ...
+# Subtest: Given the gate source, then only file guards skip outside Excel
+ok 42 - Given the gate source, then only file guards skip outside Excel
+  ---
+  duration_ms: 1.305157
+  type: 'test'
+  ...
+# Subtest: Given missing Excel tools, when the Excel section runs, then it skips and ends green
+ok 43 - Given missing Excel tools, when the Excel section runs, then it skips and ends green
+  ---
+  duration_ms: 66.367319
+  type: 'test'
+  ...
+# Subtest: Given the real release files, when the release step runs, then blank owner fields pass
+ok 44 - Given the real release files, when the release step runs, then blank owner fields pass
+  ---
+  duration_ms: 57.782915
+  type: 'test'
+  ...
+# Subtest: Given filled Zenodo doi, when the release step runs, then it fails
+ok 45 - Given filled Zenodo doi, when the release step runs, then it fails
+  ---
+  duration_ms: 58.925055
+  type: 'test'
+  ...
+# Subtest: Given filled Zenodo publication_date, when the release step runs, then it fails
+ok 46 - Given filled Zenodo publication_date, when the release step runs, then it fails
+  ---
+  duration_ms: 46.834009
+  type: 'test'
+  ...
+# Subtest: Given filled Zenodo orcid, when the release step runs, then it fails
+ok 47 - Given filled Zenodo orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 50.040108
+  type: 'test'
+  ...
+# Subtest: Given filled citation doi, when the release step runs, then it fails
+ok 48 - Given filled citation doi, when the release step runs, then it fails
+  ---
+  duration_ms: 49.143638
+  type: 'test'
+  ...
+# Subtest: Given filled citation date-released, when the release step runs, then it fails
+ok 49 - Given filled citation date-released, when the release step runs, then it fails
+  ---
+  duration_ms: 47.515963
+  type: 'test'
+  ...
+# Subtest: Given filled citation orcid, when the release step runs, then it fails
+ok 50 - Given filled citation orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 51.90109
+  type: 'test'
+  ...
+# Subtest: Given explicitly empty citation owner fields, when the release step runs, then it passes
+ok 51 - Given explicitly empty citation owner fields, when the release step runs, then it passes
+  ---
+  duration_ms: 49.404675
+  type: 'test'
+  ...
+# Subtest: Given invalid JSON, when the release step runs, then it fails
+ok 52 - Given invalid JSON, when the release step runs, then it fails
+  ---
+  duration_ms: 48.406919
+  type: 'test'
+  ...
+# Subtest: Given mismatched title, when the release step runs, then it fails
+ok 53 - Given mismatched title, when the release step runs, then it fails
+  ---
+  duration_ms: 51.423751
+  type: 'test'
+  ...
+# Subtest: Given wrong Zenodo license, when the release step runs, then it fails
+ok 54 - Given wrong Zenodo license, when the release step runs, then it fails
+  ---
+  duration_ms: 47.68626
+  type: 'test'
+  ...
+# Subtest: Given wrong citation license, when the release step runs, then it fails
+ok 55 - Given wrong citation license, when the release step runs, then it fails
+  ---
+  duration_ms: 49.698738
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF version, when the release step runs, then it fails
+ok 56 - Given wrong CFF version, when the release step runs, then it fails
+  ---
+  duration_ms: 52.586901
+  type: 'test'
+  ...
+# Subtest: Given missing title, when the release step runs, then it fails
+ok 57 - Given missing title, when the release step runs, then it fails
+  ---
+  duration_ms: 102.459534
+  type: 'test'
+  ...
+# Subtest: Given missing Zenodo owner field, when the release step runs, then it fails
+ok 58 - Given missing Zenodo owner field, when the release step runs, then it fails
+  ---
+  duration_ms: 56.103208
+  type: 'test'
+  ...
+# Subtest: Given CI, when pushes or pull requests run, then pinned actions prepare and run the gate
+ok 59 - Given CI, when pushes or pull requests run, then pinned actions prepare and run the gate
+  ---
+  duration_ms: 10.452378
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when the package step runs, then it passes
+ok 60 - Given the package list of this repository, when the package step runs, then it passes
+  ---
+  duration_ms: 206.347848
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+ok 61 - Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+  ---
+  duration_ms: 80.638267
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the package step runs, then it fails
+ok 62 - Given a list without LICENSE-MIT, when the package step runs, then it fails
+  ---
+  duration_ms: 96.949634
+  type: 'test'
+  ...
+# Subtest: Given a cargo that exits 1, when the package step runs, then it fails
+ok 63 - Given a cargo that exits 1, when the package step runs, then it fails
+  ---
+  duration_ms: 90.302955
+  type: 'test'
+  ...
+# Subtest: Given release.yml, when checked, then a v* tag publishes by trusted publishing and no secret is used
+ok 64 - Given release.yml, when checked, then a v* tag publishes by trusted publishing and no secret is used
+  ---
+  duration_ms: 11.9888
+  type: 'test'
+  ...
+# Subtest: Given a secret token at job level in release.yml, when the release workflow is checked, then it fails
+ok 65 - Given a secret token at job level in release.yml, when the release workflow is checked, then it fails
+  ---
+  duration_ms: 23.327786
+  type: 'test'
+  ...
+# Subtest: Given a secret token in the cargo publish step in release.yml, when the release workflow is checked, then it fails
+ok 66 - Given a secret token in the cargo publish step in release.yml, when the release workflow is checked, then it fails
+  ---
+  duration_ms: 12.026605
+  type: 'test'
+  ...
+# Subtest: Given id-token moved to the check job in release.yml, when the release workflow is checked, then it fails
+ok 67 - Given id-token moved to the check job in release.yml, when the release workflow is checked, then it fails
+  ---
+  duration_ms: 10.558711
+  type: 'test'
+  ...
+# Subtest: Given the environment removed in release.yml, when the release workflow is checked, then it fails
+ok 68 - Given the environment removed in release.yml, when the release workflow is checked, then it fails
+  ---
+  duration_ms: 10.928013
+  type: 'test'
+  ...
+# Subtest: Given the full gate run in the check job in release.yml, when the release workflow is checked, then it fails
+ok 69 - Given the full gate run in the check job in release.yml, when the release workflow is checked, then it fails
+  ---
+  duration_ms: 12.861466
+  type: 'test'
+  ...
+# Subtest: Given all repository lockfiles, when setup runs, then every manifest is fetched locked
+ok 70 - Given all repository lockfiles, when setup runs, then every manifest is fetched locked
+  ---
+  duration_ms: 79.232784
+  type: 'test'
+  ...
+# Subtest: Given gate prerequisites, when setup runs, then every provider and target is installed
+ok 71 - Given gate prerequisites, when setup runs, then every provider and target is installed
+  ---
+  duration_ms: 107.208344
+  type: 'test'
+  ...
+# Subtest: Given dotnet removed from setup, when coverage is checked, then it fails and names dotnet
+ok 72 - Given dotnet removed from setup, when coverage is checked, then it fails and names dotnet
+  ---
+  duration_ms: 83.02308
+  type: 'test'
+  ...
+# Subtest: Given nm removed from setup, when coverage is checked, then it fails and names nm
+ok 73 - Given nm removed from setup, when coverage is checked, then it fails and names nm
+  ---
+  duration_ms: 75.031674
+  type: 'test'
+  ...
+# Subtest: Given ld removed from setup, when coverage is checked, then it fails and names ld
+ok 74 - Given ld removed from setup, when coverage is checked, then it fails and names ld
+  ---
+  duration_ms: 89.159119
+  type: 'test'
+  ...
+# Subtest: Given as removed from setup, when coverage is checked, then it fails and names as
+ok 75 - Given as removed from setup, when coverage is checked, then it fails and names as
+  ---
+  duration_ms: 84.319736
+  type: 'test'
+  ...
+# Subtest: Given ar removed from setup, when coverage is checked, then it fails and names ar
+ok 76 - Given ar removed from setup, when coverage is checked, then it fails and names ar
+  ---
+  duration_ms: 95.665565
+  type: 'test'
+  ...
+# Subtest: Given aarch64-linux-gnu-gcc removed from setup, when coverage is checked, then it fails and names aarch64-linux-gnu-gcc
+ok 77 - Given aarch64-linux-gnu-gcc removed from setup, when coverage is checked, then it fails and names aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 91.793662
+  type: 'test'
+  ...
+# Subtest: Given qemu-aarch64 removed from setup, when coverage is checked, then it fails and names qemu-aarch64
+ok 78 - Given qemu-aarch64 removed from setup, when coverage is checked, then it fails and names qemu-aarch64
+  ---
+  duration_ms: 89.49695
+  type: 'test'
+  ...
+# Subtest: Given c++ removed from setup, when coverage is checked, then it fails and names c++
+ok 79 - Given c++ removed from setup, when coverage is checked, then it fails and names c++
+  ---
+  duration_ms: 92.346739
+  type: 'test'
+  ...
+# Subtest: Given cc removed from setup, when coverage is checked, then it fails and names cc
+ok 80 - Given cc removed from setup, when coverage is checked, then it fails and names cc
+  ---
+  duration_ms: 85.942298
+  type: 'test'
+  ...
+# Subtest: Given g++ removed from setup, when coverage is checked, then it fails and names g++
+ok 81 - Given g++ removed from setup, when coverage is checked, then it fails and names g++
+  ---
+  duration_ms: 97.369831
+  type: 'test'
+  ...
+# Subtest: Given gcc removed from setup, when coverage is checked, then it fails and names gcc
+ok 82 - Given gcc removed from setup, when coverage is checked, then it fails and names gcc
+  ---
+  duration_ms: 87.310911
+  type: 'test'
+  ...
+# Subtest: Given clang-tidy removed from setup, when coverage is checked, then it fails and names clang-tidy
+ok 83 - Given clang-tidy removed from setup, when coverage is checked, then it fails and names clang-tidy
+  ---
+  duration_ms: 91.264251
+  type: 'test'
+  ...
+# Subtest: Given cppcheck removed from setup, when coverage is checked, then it fails and names cppcheck
+ok 84 - Given cppcheck removed from setup, when coverage is checked, then it fails and names cppcheck
+  ---
+  duration_ms: 75.20232
+  type: 'test'
+  ...
+# Subtest: Given perlcritic removed from setup, when coverage is checked, then it fails and names perlcritic
+ok 85 - Given perlcritic removed from setup, when coverage is checked, then it fails and names perlcritic
+  ---
+  duration_ms: 66.049062
+  type: 'test'
+  ...
+# Subtest: Given perltidy removed from setup, when coverage is checked, then it fails and names perltidy
+ok 86 - Given perltidy removed from setup, when coverage is checked, then it fails and names perltidy
+  ---
+  duration_ms: 89.056248
+  type: 'test'
+  ...
+# Subtest: Given octave removed from setup, when coverage is checked, then it fails and names octave
+ok 87 - Given octave removed from setup, when coverage is checked, then it fails and names octave
+  ---
+  duration_ms: 86.161948
+  type: 'test'
+  ...
+# Subtest: Given mkoctfile removed from setup, when coverage is checked, then it fails and names mkoctfile
+ok 88 - Given mkoctfile removed from setup, when coverage is checked, then it fails and names mkoctfile
+  ---
+  duration_ms: 101.622344
+  type: 'test'
+  ...
+# Subtest: Given x86_64-w64-mingw32-gcc removed from setup, when coverage is checked, then it fails and names x86_64-w64-mingw32-gcc
+ok 89 - Given x86_64-w64-mingw32-gcc removed from setup, when coverage is checked, then it fails and names x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 96.371938
+  type: 'test'
+  ...
+# Subtest: Given wine removed from setup, when coverage is checked, then it fails and names wine
+ok 90 - Given wine removed from setup, when coverage is checked, then it fails and names wine
+  ---
+  duration_ms: 89.714005
+  type: 'test'
+  ...
+# Subtest: Given ruff removed from setup, when coverage is checked, then it fails and names ruff
+ok 91 - Given ruff removed from setup, when coverage is checked, then it fails and names ruff
+  ---
+  duration_ms: 78.388469
+  type: 'test'
+  ...
+# Subtest: Given pytest removed from setup, when coverage is checked, then it fails and names pytest
+ok 92 - Given pytest removed from setup, when coverage is checked, then it fails and names pytest
+  ---
+  duration_ms: 74.613014
+  type: 'test'
+  ...
+# Subtest: Given mh_style removed from setup, when coverage is checked, then it fails and names mh_style
+ok 93 - Given mh_style removed from setup, when coverage is checked, then it fails and names mh_style
+  ---
+  duration_ms: 92.827218
+  type: 'test'
+  ...
+# Subtest: Given mh_lint removed from setup, when coverage is checked, then it fails and names mh_lint
+ok 94 - Given mh_lint removed from setup, when coverage is checked, then it fails and names mh_lint
+  ---
+  duration_ms: 96.718896
+  type: 'test'
+  ...
+# Subtest: Given mh_metric removed from setup, when coverage is checked, then it fails and names mh_metric
+ok 95 - Given mh_metric removed from setup, when coverage is checked, then it fails and names mh_metric
+  ---
+  duration_ms: 95.3013
+  type: 'test'
+  ...
+# Subtest: Given maturin removed from setup, when coverage is checked, then it fails and names maturin
+ok 96 - Given maturin removed from setup, when coverage is checked, then it fails and names maturin
+  ---
+  duration_ms: 89.360753
+  type: 'test'
+  ...
+# Subtest: Given pip removed from setup, when coverage is checked, then it fails and names pip
+ok 97 - Given pip removed from setup, when coverage is checked, then it fails and names pip
+  ---
+  duration_ms: 126.302893
+  type: 'test'
+  ...
+# Subtest: Given tsc removed from setup, when coverage is checked, then it fails and names tsc
+ok 98 - Given tsc removed from setup, when coverage is checked, then it fails and names tsc
+  ---
+  duration_ms: 96.020712
+  type: 'test'
+  ...
+# Subtest: Given eslint removed from setup, when coverage is checked, then it fails and names eslint
+ok 99 - Given eslint removed from setup, when coverage is checked, then it fails and names eslint
+  ---
+  duration_ms: 73.626685
+  type: 'test'
+  ...
+# Subtest: Given typescript-eslint removed from setup, when coverage is checked, then it fails and names typescript-eslint
+ok 100 - Given typescript-eslint removed from setup, when coverage is checked, then it fails and names typescript-eslint
+  ---
+  duration_ms: 82.472464
+  type: 'test'
+  ...
+# Subtest: Given prettier removed from setup, when coverage is checked, then it fails and names prettier
+ok 101 - Given prettier removed from setup, when coverage is checked, then it fails and names prettier
+  ---
+  duration_ms: 95.066405
+  type: 'test'
+  ...
+# Subtest: Given @types/node removed from setup, when coverage is checked, then it fails and names @types/node
+ok 102 - Given @types/node removed from setup, when coverage is checked, then it fails and names @types/node
+  ---
+  duration_ms: 101.333685
+  type: 'test'
+  ...
+# Subtest: Given gofumpt removed from setup, when coverage is checked, then it fails and names gofumpt
+ok 103 - Given gofumpt removed from setup, when coverage is checked, then it fails and names gofumpt
+  ---
+  duration_ms: 94.050439
+  type: 'test'
+  ...
+# Subtest: Given goimports removed from setup, when coverage is checked, then it fails and names goimports
+ok 104 - Given goimports removed from setup, when coverage is checked, then it fails and names goimports
+  ---
+  duration_ms: 114.563681
+  type: 'test'
+  ...
+# Subtest: Given staticcheck removed from setup, when coverage is checked, then it fails and names staticcheck
+ok 105 - Given staticcheck removed from setup, when coverage is checked, then it fails and names staticcheck
+  ---
+  duration_ms: 106.502928
+  type: 'test'
+  ...
+# Subtest: Given golangci-lint removed from setup, when coverage is checked, then it fails and names golangci-lint
+ok 106 - Given golangci-lint removed from setup, when coverage is checked, then it fails and names golangci-lint
+  ---
+  duration_ms: 78.95441
+  type: 'test'
+  ...
+# Subtest: Given a new gate tool, when setup has no provider, then coverage fails and names it
+ok 107 - Given a new gate tool, when setup has no provider, then coverage fails and names it
+  ---
+  duration_ms: 86.186621
+  type: 'test'
+  ...
+# Subtest: Given another independent lockfile, when setup runs, then its manifest is fetched too
+ok 108 - Given another independent lockfile, when setup runs, then its manifest is fetched too
+  ---
+  duration_ms: 75.943516
+  type: 'test'
+  ...
+# Subtest: Given setup, when package versions are checked, then the signed apt snapshot and language pins are fixed
+ok 109 - Given setup, when package versions are checked, then the signed apt snapshot and language pins are fixed
+  ---
+  duration_ms: 2.686648
+  type: 'test'
+  ...
+# Subtest: Given setup and gate scripts, when syntax is checked, then Bash and Node accept them
+ok 110 - Given setup and gate scripts, when syntax is checked, then Bash and Node accept them
+  ---
+  duration_ms: 53.583008
+  type: 'test'
+  ...
+# Subtest: Given thumbv7em-none-eabihf removed from setup, when coverage runs, then it names the target
+ok 111 - Given thumbv7em-none-eabihf removed from setup, when coverage runs, then it names the target
+  ---
+  duration_ms: 89.292872
+  type: 'test'
+  ...
+# Subtest: Given wasm32-unknown-unknown removed from setup, when coverage runs, then it names the target
+ok 112 - Given wasm32-unknown-unknown removed from setup, when coverage runs, then it names the target
+  ---
+  duration_ms: 83.221813
+  type: 'test'
+  ...
+# Subtest: Given aarch64-unknown-linux-gnu removed from setup, when coverage runs, then it names the target
+ok 113 - Given aarch64-unknown-linux-gnu removed from setup, when coverage runs, then it names the target
+  ---
+  duration_ms: 82.224178
+  type: 'test'
+  ...
+# Subtest: Given x86_64-pc-windows-gnu removed from setup, when coverage runs, then it names the target
+ok 114 - Given x86_64-pc-windows-gnu removed from setup, when coverage runs, then it names the target
+  ---
+  duration_ms: 75.995062
+  type: 'test'
+  ...
+# Subtest: Given a failed cargo fetch, when setup runs, then it stops at that manifest
+ok 115 - Given a failed cargo fetch, when setup runs, then it stops at that manifest
+  ---
+  duration_ms: 14.214383
+  type: 'test'
+  ...
+1..115
+# tests 115
+# suites 0
+# pass 115
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6333.972492
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions
+wheels workflow: py-v* trigger, publish job with pypi trusted publishing
+
+== python version: python/pyproject.toml equals the root Cargo.toml
+python version 0.1.2 equals the crate version
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 87 files, archive 194863 bytes
+
+== crates.io package: tests run from the unpacked package (no python3, node or git)
+   Packaging ricemath-materials-optical v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-188336-9adda017073b44338ce4bdd5e7600546/demand-679a4a0fbec6467aaa7415085744c287-20261226-221155/work)
+warning: ignoring test `benchmarks_doc` as `tests/benchmarks_doc.rs` is not included in the published package
+warning: ignoring test `bibliography` as `tests/bibliography/main.rs` is not included in the published package
+warning: ignoring test `cobol_uncertain` as `tests/cobol_uncertain.rs` is not included in the published package
+warning: ignoring test `doc_examples` as `tests/doc_examples.rs` is not included in the published package
+warning: ignoring test `fortran_uncertain` as `tests/fortran_uncertain.rs` is not included in the published package
+warning: ignoring test `go_optical_uncertainty` as `tests/go_optical_uncertainty.rs` is not included in the published package
+warning: ignoring test `guide_uncertainty` as `tests/guide_uncertainty.rs` is not included in the published package
+warning: ignoring test `java_uncertain` as `tests/java_uncertain.rs` is not included in the published package
+warning: ignoring test `java_uncertain_acceptance` as `tests/java_uncertain_acceptance.rs` is not included in the published package
+warning: ignoring test `java_uncertain_overloads` as `tests/java_uncertain_overloads.rs` is not included in the published package
+warning: ignoring test `lint_standard` as `tests/lint_standard.rs` is not included in the published package
+warning: ignoring test `matlab_uncertain` as `tests/matlab_uncertain.rs` is not included in the published package
+warning: ignoring test `plain_api_unchanged` as `tests/plain_api_unchanged.rs` is not included in the published package
+warning: ignoring test `r_uncertain` as `tests/r_uncertain.rs` is not included in the published package
+warning: ignoring test `sverif` as `tests/sverif.rs` is not included in the published package
+warning: ignoring test `uncertainty_docs` as `tests/uncertainty_docs.rs` is not included in the published package
+warning: ignoring test `validation_report_coverage` as `tests/validation_report_coverage.rs` is not included in the published package
+    Packaged 87 files, 902.7KiB (189.4KiB compressed)
