@@ -2,3 +2,6 @@ I will check the repository instructions and the Rust 1.85 compiler failures in 
 I will update only syntax or defaults that block the declared minimum compiler, preserving public behavior.
 I will add the requested optional MSRV gate step and verify it with the installed 1.85 toolchain.
 I will run focused checks only because the full gate exceeds this run's time budget.
+The baseline Rust 1.85 check failed only on the three raw pointer Default fields; the manual zero/null implementation is in place.
+The gate now reads rust-version from Cargo.toml, checks the matching rustup toolchain, fails on a CI miss, and skips locally when absent.
+The focused Rust 1.85 workspace library check is running now; next I will run the C API tests and validate gate shell syntax.
