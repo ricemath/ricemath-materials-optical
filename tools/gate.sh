@@ -566,9 +566,7 @@ PYTHONPATH=python pyright --verifytypes pyrmathmaterialsoptical --ignoreexternal
 step "Python: wheel build, install and replay"
 # maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
 # A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
-cp LICENSE-MIT python/LICENSE-MIT
-cp LICENSE-APACHE python/LICENSE-APACHE
-cp NOTICE python/NOTICE
+bash tools/python/stage_licences.sh
 mkdir -p python/pyrmathmaterialsoptical/_lib
 cp target/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/
 # A new folder per run, so the check counts only the wheel of this run and the virtual environment is fresh.
@@ -584,6 +582,7 @@ fi
 wheels=("$wheel_dir"/*.whl)
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir: ${wheels[*]}"
 wheel_file="${wheels[0]}"
+python3 -I tools/python/check_wheel_licences.py "$wheel_dir" || fail "wheel licence files differ from the root (tools/python/check_wheel_licences.py)"
 case "$(basename "$wheel_file")" in
   pyrmathmaterialsoptical-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
