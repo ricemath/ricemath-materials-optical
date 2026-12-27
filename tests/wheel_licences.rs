@@ -28,7 +28,10 @@ fn problems(text: &str) -> Vec<String> {
             if let Some(build) = step.iter().position(|l| l.contains("maturin build")) {
                 let staged = step[..build].iter().any(|l| l.contains(STAGE));
                 if !staged {
-                    found.push(format!("step without {STAGE} before maturin build: {}", step[0].trim()));
+                    found.push(format!(
+                        "step without {STAGE} before maturin build: {}",
+                        step[0].trim()
+                    ));
                 }
             }
             step_start = i;
@@ -36,7 +39,10 @@ fn problems(text: &str) -> Vec<String> {
     }
     let mut job_start = None;
     for i in 0..=lines.len() {
-        let is_job = i == lines.len() || (lines[i].starts_with("  ") && !lines[i].starts_with("   ") && lines[i].ends_with(':'));
+        let is_job = i == lines.len()
+            || (lines[i].starts_with("  ")
+                && !lines[i].starts_with("   ")
+                && lines[i].ends_with(':'));
         if is_job {
             if let Some(start) = job_start {
                 let job = &lines[start..i];
@@ -46,7 +52,10 @@ fn problems(text: &str) -> Vec<String> {
                     let checked = job.iter().position(|l| l.contains(CHECK));
                     match (checked, upload) {
                         (Some(c), Some(u)) if c < u => {}
-                        _ => found.push(format!("job {} builds wheels without {CHECK} before its upload", lines[start].trim())),
+                        _ => found.push(format!(
+                            "job {} builds wheels without {CHECK} before its upload",
+                            lines[start].trim()
+                        )),
                     }
                 }
             }
@@ -60,14 +69,20 @@ fn problems(text: &str) -> Vec<String> {
 fn every_maturin_build_step_stages_the_licence_files_first() {
     let Some(text) = workflow() else { return };
     assert!(text.contains("maturin build"));
-    let bad: Vec<String> = problems(&text).into_iter().filter(|p| p.starts_with("step")).collect();
+    let bad: Vec<String> = problems(&text)
+        .into_iter()
+        .filter(|p| p.starts_with("step"))
+        .collect();
     assert!(bad.is_empty(), "{bad:?}");
 }
 
 #[test]
 fn every_wheel_job_checks_its_wheels_before_the_upload() {
     let Some(text) = workflow() else { return };
-    let bad: Vec<String> = problems(&text).into_iter().filter(|p| p.starts_with("job")).collect();
+    let bad: Vec<String> = problems(&text)
+        .into_iter()
+        .filter(|p| p.starts_with("job"))
+        .collect();
     assert!(bad.is_empty(), "{bad:?}");
 }
 
@@ -76,9 +91,15 @@ fn a_changed_copy_without_the_stage_call_or_the_check_is_refused() {
     let Some(text) = workflow() else { return };
     let without_stage = text.replace(&format!("bash {STAGE}"), "true");
     let stage_problems = problems(&without_stage);
-    assert!(stage_problems.iter().any(|p| p.starts_with("step")), "{stage_problems:?}");
+    assert!(
+        stage_problems.iter().any(|p| p.starts_with("step")),
+        "{stage_problems:?}"
+    );
 
     let without_check = text.replace(&format!("python3 {CHECK} wheelhouse"), "true");
     let check_problems = problems(&without_check);
-    assert!(check_problems.iter().any(|p| p.starts_with("job")), "{check_problems:?}");
+    assert!(
+        check_problems.iter().any(|p| p.starts_with("job")),
+        "{check_problems:?}"
+    );
 }
