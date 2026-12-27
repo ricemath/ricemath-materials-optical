@@ -38,6 +38,8 @@ cc -std=c99 -I capi/include program.c \
   -Wl,-rpath,"$PWD/target/release" -o program
 ```
 
+The shared library names itself by its file name (its SONAME on Linux, its install name `@rpath/...` on macOS), not by the build folder. A program finds it through the rpath above, or through a standard folder such as `/usr/lib` after it is installed there.
+
 ## Quick start
 
 The first program gets a result. It asks for the refractive index of a test material at a wavelength of 2.0 micrometres.
