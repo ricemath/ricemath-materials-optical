@@ -16,7 +16,12 @@ fn shared_library() -> Checked<PathBuf> {
     let exe = std::env::current_exe()?;
     let profile = exe
         .ancestors()
-        .find(|dir| matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .find(|dir| {
+            matches!(
+                dir.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
         .ok_or("no target profile folder above the test binary")?;
     let here = profile.join(SHORT_NAME);
     if here.exists() {
@@ -30,7 +35,10 @@ fn shared_library() -> Checked<PathBuf> {
     if release.exists() {
         return Ok(release);
     }
-    Err(format!("{SHORT_NAME} is not built; run cargo build --release -p ricemath-materials-optical-capi").into())
+    Err(format!(
+        "{SHORT_NAME} is not built; run cargo build --release -p ricemath-materials-optical-capi"
+    )
+    .into())
 }
 
 /// The `readelf -d` lines of a file, split into (tag, bracketed value) pairs.
