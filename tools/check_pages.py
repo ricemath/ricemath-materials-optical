@@ -188,8 +188,8 @@ def self_test() -> None:
     tech = page.replace("\n" + FOOTER, "\n## Technical notes\n\nSee PLAN.md\n\n" + FOOTER)
     new = page.replace("RafterLength", "NewRafterLength")
     assert not check_page("p.md", tech, funcs, names) + check_page("p.md", new, funcs, names)
-    prep = page.replace("### RafterLength", PREP + "\n\n### RafterLength")
-    bare = prep.replace(plain, "").replace("Not in this language: slope", "")
+    bare = (page.replace("### RafterLength", PREP + "\n\n### RafterLength")
+            .replace(plain, "").replace("Not in this language: slope", ""))
     assert not check_page("p.md", bare, funcs, names)
     assert any("not documented" in e for e in check_page("p.md", page.replace(
         "Not in this language: slope", ""), funcs, names))
