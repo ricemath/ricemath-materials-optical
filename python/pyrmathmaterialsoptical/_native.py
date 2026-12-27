@@ -9,6 +9,7 @@ from pathlib import Path
 
 PREFIX = "rm_materialsoptical_"
 
+
 class LibraryNotFoundError(OSError):
     """Library missing."""
 

@@ -554,6 +554,9 @@ step "Python: package tests under pytest (ctypes over the C library, pyo3 error 
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_MATERIALS_OPTICAL_PYO3="$PWD/target/pyo3/module" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: public names are completely typed (pyright --verifytypes, 100 percent)"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathmaterialsoptical --ignoreexternal
 step "Python: wheel build, install and replay"
 # maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
 # A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.

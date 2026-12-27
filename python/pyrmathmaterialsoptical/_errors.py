@@ -5,6 +5,7 @@ from enum import IntEnum
 
 from ._native import LIB, PREFIX, ErrorDetail
 
+
 class ErrorKind(IntEnum):
     """The kind of a C status: its low byte, in the order of the C ABI."""
 
