@@ -14,18 +14,24 @@ fn repo() -> PathBuf {
 }
 
 // A fresh copy of the script and a python/ folder with the three licence copies, in a temporary tree.
-fn tree(name: &str) -> PathBuf {
+// None when the script is not in this tree: the crate package does not ship tools/, so the two script
+// tests run only from the repository (tools/gate.sh), as the other repository-only tests do.
+fn tree(name: &str) -> Option<PathBuf> {
+    let script = repo().join("tools/python/build_sdist.sh");
+    if !script.is_file() {
+        return None;
+    }
     let root = std::env::temp_dir().join(format!("sdist-licences-{}-{}", name, std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("tools/python")).unwrap();
     fs::create_dir_all(root.join("python")).unwrap();
-    fs::copy(repo().join("tools/python/build_sdist.sh"), root.join("tools/python/build_sdist.sh")).unwrap();
+    fs::copy(script, root.join("tools/python/build_sdist.sh")).unwrap();
     fs::write(root.join("python/pyproject.toml"), "[project]\nname = \"x\"\n").unwrap();
     for licence in LICENCES {
         fs::write(root.join(licence), format!("text of {licence}\n")).unwrap();
         fs::write(root.join("python").join(licence), format!("text of {licence}\n")).unwrap();
     }
-    root
+    Some(root)
 }
 
 // Stub maturin, run in python/: takes the licence files from the root crate (../) as maturin does, refuses
@@ -59,7 +65,7 @@ fn run(root: &Path, out: &Path, maturin: &Path) -> std::process::ExitStatus {
 
 #[test]
 fn script_builds_package_with_licence_copies_present_and_restores_them() {
-    let root = tree("ok");
+    let Some(root) = tree("ok") else { return };
     let maturin = stub(&root);
     let out = root.join("out");
     let status = run(&root, &out, &maturin);
@@ -86,7 +92,7 @@ fn script_builds_package_with_licence_copies_present_and_restores_them() {
 
 #[test]
 fn copies_are_restored_after_a_failed_build() {
-    let root = tree("fail");
+    let Some(root) = tree("fail") else { return };
     let maturin = root.join("failing.sh");
     fs::write(&maturin, "#!/usr/bin/env bash\nexit 7\n").unwrap();
     let out = root.join("out");
