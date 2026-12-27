@@ -48,7 +48,7 @@ mex('-R2017b', 'CFLAGS=$CFLAGS -std=c99', '-Icapi/include', '-Imatlab/src', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Other platforms need native library names and linker options. Build against MATLAB's headers and separate-complex API; Octave binaries cannot be reused. The gate has no MATLAB licence: MATLAB compilation and `checkcode` are owner validation steps (D54).
+Other platforms need native library names and linker options. Build against MATLAB's headers and separate-complex API; Octave binaries cannot be reused. Compile with MATLAB and run `checkcode` on your computer.
 
 
 After the build, the import line is `addpath('matlab/src', 'matlab/generated', 'target/matlab');` for a checkout, or `pkg('load', 'ricemath-materialsoptical');` for the Octave package. Then call every function with the prefix `ricemath.materialsoptical.`.

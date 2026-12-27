@@ -141,5 +141,9 @@ The XLL does not use a Microsoft SDK file. `excel-xll/src/xll_abi.h` holds our o
 - The harness `target/xll/harness.exe` runs under wine. It loads the XLL, checks the registration, calls UDFs, replays the fixture rows and checks this document.
 - The wine prefix is `target/xll/wine`. The DLL overrides are `WINEDLLOVERRIDES="mscoree,mshtml="`, which disables the Mono and Gecko prompts.
 - The exception syntax of the lint tools is a line comment `// NOLINT(<check>): <reason>`. There is no `#[allow]` and no `# noqa`.
-- The harness compares the example below and the list of ids in this document with the XLL. It prints the first line that differs.
+- The harness compares the example above and the list of ids in this document with the XLL. It prints the first line that differs.
 
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-APACHE), at your option.
