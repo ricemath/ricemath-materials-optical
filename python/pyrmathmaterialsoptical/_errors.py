@@ -5,12 +5,27 @@ from enum import IntEnum
 
 from ._native import LIB, PREFIX, ErrorDetail
 
-_KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
-ErrorKind = IntEnum("ErrorKind", _KINDS.split(), start=0)
+
+class ErrorKind(IntEnum):
+    """The kind of a C status: its low byte, in the order of the C ABI."""
+
+    OK = 0
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class MaterialsOpticalError(Exception):
     """A C failure with independent detail attributes for this call."""
+
+    status: int
+    kind: ErrorKind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         self.status, self.kind = status, ErrorKind(status & 255)
@@ -23,14 +38,35 @@ class MaterialsOpticalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-_CLASSES = [MaterialsOpticalError]
-_NAMES = "InvalidInput NoValue NullPointer Panic Unknown"
-for _stem in _NAMES.split():
-    _name = _stem + "Error"
-    _base = {"InvalidInput": ValueError, "NoValue": ArithmeticError}.get(_stem, Exception)
-    _class = type(_name, (MaterialsOpticalError, _base), {"__doc__": f"C {_name} failure."})
-    globals()[_name] = _class
-    _CLASSES.append(_class)
+class InvalidInputError(MaterialsOpticalError, ValueError):
+    """C InvalidInputError failure."""
+
+
+class NoValueError(MaterialsOpticalError, ArithmeticError):
+    """C NoValueError failure."""
+
+
+class NullPointerError(MaterialsOpticalError, Exception):
+    """C NullPointerError failure."""
+
+
+class PanicError(MaterialsOpticalError, Exception):
+    """C PanicError failure."""
+
+
+class UnknownError(MaterialsOpticalError, Exception):
+    """C UnknownError failure."""
+
+
+# Indexed by the low byte of a nonzero C status: 1 is InvalidInput, and so on.
+_CLASSES: list[type[MaterialsOpticalError]] = [
+    MaterialsOpticalError,
+    InvalidInputError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+]
 
 
 def check(code: int, detail: ErrorDetail) -> None:
