@@ -6,19 +6,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-materials-optical/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 _LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
-    ("Ada", BASE + "docs/ada.md"), ("Kotlin (under construction)", UC + "kotlin"),
+    ("Ada", BASE + "docs/ada.md"), ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"), ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", BASE + "php/README.md"), ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
