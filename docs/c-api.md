@@ -13,7 +13,7 @@ This page covers the C interface. It has 95 exported functions. Each function th
 The C library is in this repository. It is in no package registry. Build it from a checkout.
 
 - **Needs:** Rust 1.85 or newer, and a C99 compiler (`cc`).
-- **Platforms:** the gate builds and runs it on Linux. Other platforms use their own shared library suffix and linker options.
+- **Platforms:** It is built and tested on Linux. Other platforms use their own shared library suffix and linker options.
 - **Build command:**
 
 ```sh
@@ -1395,7 +1395,7 @@ Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batc
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The C interface has 95 documented functions in `capi/`, with a C99 example that the gate builds and runs. This page has a section for each core function, with examples. The C library is in this repository and in no package registry. Build it from a checkout.
+- **Unreleased:** The C interface has 95 documented functions in `capi/`, with a C99 example. This page has a section for each core function, with examples. The C library is in this repository and in no package registry. Build it from a checkout.
 - **Rust 0.1.1 and 0.1.0 (2026-12-08):** The core crate is on crates.io. The C library wraps this crate and gives the same results.
 
 ## Help
@@ -1408,8 +1408,7 @@ To report a problem or ask a question, open an issue: <https://github.com/ricema
 calls five modules, and reports one failed call. It checks return codes before
 reading outputs and demonstrates a nullable detail pointer. Double results use
 `%.15g`; the `_f32` result uses `%.6g` after the C promotion to `double`.
-The gate compiles both static and shared versions and compares their output with
-the following block under the C locale.
+Expected output:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -1420,14 +1419,6 @@ Group index=1.7
 Photon energy f32=0.619921 eV
 Failure code=257 kind=1 name=invalid_input position=0 field=lambda_um reason=must be finite and greater than 0
 ```
-
-## Technical notes
-
-The header comes from the export declarations in [`capi/src/lib.rs`](https://github.com/ricemath/ricemath-materials-optical/blob/main/capi/src/lib.rs).
-Regenerate it with `python3 -I tools/gen_capi.py`; check it without writing with
-`python3 -I tools/gen_capi.py --check`. Do not edit the generated header by hand.
-
-The library has no formulas of its own. It is a thin C boundary around the Rust crate. The gate checks the exported symbols against the header, compiles the header as C99 and as C++11, runs the example with the static and the shared library, and runs a test that compares each page example with its printed result.
 
 ## Numbers with an uncertainty
 
@@ -1495,6 +1486,18 @@ For correlated inputs or the gradient, call the `_propagate` form described in
 [Uncertainty propagation](#uncertainty-propagation). It takes `value[]`, `std_dev[]` and an optional
 correlation matrix and gives `out_value[]`, `out_std_dev[]`, `out_note[]` and optional `out_grad[]`.
 It is the lower-level form of the `_u` calls and is in double precision only.
+
+## Technical notes
+
+The header comes from the export declarations in [`capi/src/lib.rs`](https://github.com/ricemath/ricemath-materials-optical/blob/main/capi/src/lib.rs).
+Regenerate it with `python3 -I tools/gen_capi.py`; check it without writing with
+`python3 -I tools/gen_capi.py --check`. Do not edit the generated header by hand.
+
+The library has no formulas of its own. It is a thin C boundary around the Rust crate. The gate checks the exported symbols against the header, compiles the header as C99 and as C++11, runs the example with the static and the shared library, and runs a test that compares each page example with its printed result.
+
+The gate builds and runs the C99 example.
+The gate compiles both static and shared versions and compares their output with
+the block in Example program under the C locale.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

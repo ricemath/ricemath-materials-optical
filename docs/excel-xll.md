@@ -1,8 +1,24 @@
 # Excel XLL
 
-## Status
+An Excel add-in for optical material calculations.
+
+## Install
 
 The XLL is an Excel add-in for 64-bit Excel for Windows only. It is not signed and it is not published. It has no 32-bit build, no Mac build and no web build.
+
+### Build
+
+Build the C library for the Rust target `x86_64-pc-windows-gnu`, then use `x86_64-w64-mingw32-gcc` with `-shared`. The output is `target/xll/ricemath_materialsoptical.xll`, a PE DLL with an `.xll` suffix. It exports `xlAutoOpen` and every UDF.
+
+### Install and unblock
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_materialsoptical.xll` to a trusted folder.
+2. The add-in is never signed. If Windows marks the downloaded file, right-click it, choose Properties, tick Unblock and choose OK.
+3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and select the file.
+
+Windows SmartScreen or Excel can show a warning for an unsigned add-in. The warning is expected. The build has no signing step and no certificate placeholder.
 
 ## Which route
 
@@ -71,20 +87,6 @@ Enum numbers: the `formula` argument of `MATOPTICAL.EVALUATE` is a whole number 
 - `#NUM!`: the C function rejects an input or has no value (status kind 1 or 2 of the C library), or a range has the wrong number of cells.
 - `#VALUE!`: any other error, for example a text where a number is needed.
 
-## Build
-
-The gate builds the XLL with the commands of `tools/gate.sh` (steps "XLL: ..."): the C library for the Rust target `x86_64-pc-windows-gnu`, then `x86_64-w64-mingw32-gcc` with `-shared`. The output is `target/xll/ricemath_materialsoptical.xll`. It needs mingw-w64, the Rust windows-gnu target and, for the harness, wine.
-
-## Install and unblock
-
-These steps are owner steps. The build does not run them.
-
-1. Copy `ricemath_materialsoptical.xll` to a trusted folder.
-2. The add-in is never signed (owner decision D55). If Windows marks the downloaded file, right-click it, choose Properties, tick Unblock and choose OK.
-3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and select the file.
-
-Windows SmartScreen or Excel can show a warning for an unsigned add-in. The warning is expected. The build has no signing step and no certificate placeholder.
-
 ## Uncertain functions
 
 Beside each function that takes plain numbers, the XLL has a function with `_U` at the end of the name. The plain functions and their registration do not change: existing formulas keep working. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row of three cells for each output: value, std_dev, note. The note is empty, or has the text near_limit and the name of the input. An output that is not available has #N/A in the first two cells and the reason in the note cell. A refused call shows #NUM!, the error of the plain function for bad input. Each `_U` UDF calls the `_propagate` export of `capi/include/ricemath_materials_optical_uncertain.h` with no correlation matrix. The harness compares the rows with `tests/data/uncertain_reference.tsv`.
@@ -110,22 +112,9 @@ Beside each function that takes plain numbers, the XLL has a function with `_U` 
 | `MATOPTICAL.TAUC_LORENTZ_U` | `energy`, `eps_inf`, `a`, `e0`, `c`, `eg`, `energy_sd`, `eps_inf_sd`, `a_sd`, `e0_sd`, `c_sd`, `eg_sd` | `rm_materials_optical_tauc_lorentz_propagate` |
 | `MATOPTICAL.REFRACTIVE_INDEX_U` | `material`, `lambda_um`, `lambda_um_sd` | `rm_materials_optical_refractive_index_propagate` |
 
-## The declarations
-
-The XLL does not use a Microsoft SDK file. `excel-xll/src/xll_abi.h` holds our own declarations of the few Excel C API facts that the XLL needs. The text is written from the public reference. No SDK file is in the tree or fetched. This choice keeps the licence of the declarations clear: they are our own text under the licence of this repository. Static assertions pin the layout of `XLOPER12` (32 bytes, `xltype` at offset 24), so a wrong declaration fails the build.
-
-## Lint and tests
-
-- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow` and more, as in `XLL_FLAGS` of `tools/gate.sh`.
-- `clang-tidy` with `excel-xll/.clang-tidy`, and `cppcheck` with `--platform=win64`.
-- The harness `target/xll/harness.exe` runs under wine. It loads the XLL, checks the registration, calls UDFs, replays the fixture rows and checks this document.
-- The wine prefix is `target/xll/wine`. The DLL overrides are `WINEDLLOVERRIDES="mscoree,mshtml="`, which disables the Mono and Gecko prompts.
-- The exception syntax of the lint tools is a line comment `// NOLINT(<check>): <reason>`. There is no `#[allow]` and no `# noqa`.
-- The harness compares the example below and the list of ids in this document with the XLL. It prints the first line that differs.
-
 ## Example
 
-The harness prints these results with 12 significant digits. The last line is an error case.
+These results use 12 significant digits. The last line is an error case.
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -134,3 +123,27 @@ The harness prints these results with 12 significant digits. The last line is an
 =MATOPTICAL.GROUP_INDEX(0.55,1.5,-0.1) -> 1.555
 =MATOPTICAL.CONRADY(-1,1.5,0.01,0.001) -> #NUM!
 ```
+
+## Technical notes
+
+### Build checks
+
+The gate builds the XLL with the commands of `tools/gate.sh` (steps "XLL: ..."): the C library for the Rust target `x86_64-pc-windows-gnu`, then `x86_64-w64-mingw32-gcc` with `-shared`. The output is `target/xll/ricemath_materialsoptical.xll`. It needs mingw-w64, the Rust windows-gnu target and, for the harness, wine.
+
+### The declarations
+
+The XLL does not use a Microsoft SDK file. `excel-xll/src/xll_abi.h` holds our own declarations of the few Excel C API facts that the XLL needs. The text is written from the public reference. No SDK file is in the tree or fetched. This choice keeps the licence of the declarations clear: they are our own text under the licence of this repository. Static assertions pin the layout of `XLOPER12` (32 bytes, `xltype` at offset 24), so a wrong declaration fails the build.
+
+### Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow` and more, as in `XLL_FLAGS` of `tools/gate.sh`.
+- `clang-tidy` with `excel-xll/.clang-tidy`, and `cppcheck` with `--platform=win64`.
+- The harness `target/xll/harness.exe` runs under wine. It loads the XLL, checks the registration, calls UDFs, replays the fixture rows and checks this document.
+- The wine prefix is `target/xll/wine`. The DLL overrides are `WINEDLLOVERRIDES="mscoree,mshtml="`, which disables the Mono and Gecko prompts.
+- The exception syntax of the lint tools is a line comment `// NOLINT(<check>): <reason>`. There is no `#[allow]` and no `# noqa`.
+- The harness compares the example above and the list of ids in this document with the XLL. It prints the first line that differs.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-APACHE), at your option.
