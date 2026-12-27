@@ -3817,3 +3817,92 @@ Compile
    [Ada]          ricemath_materials_optical-checks.ads
    [Ada]          ricemath_materials_optical-derived.adb
    [Ada]          tabulated_tests.adb
+   [Ada]          fixture_reader.adb
+   [Ada]          fixture_tests.adb
+   [Ada]          optical_tests.adb
+   [Ada]          replay.ads
+   [Ada]          uncertain_tests.adb
+   [Ada]          model_tests.adb
+   [Ada]          foundation_tests.adb
+   [Ada]          brendel_bormann_tests.adb
+Build Libraries
+   [gprlib]       ricemath_materials_optical.lexch
+   [archive]      libricemath_materials_optical.a
+   [index]        libricemath_materials_optical.a
+Bind
+   [gprbind]      run_tests.bexch
+   [Ada]          run_tests.ali
+Link
+   [link]         run_tests.adb
+
+OK Ada foundation : Given Cargo when Version then equal
+OK Ada foundation : Given errors when Display then Rust text
+OK Ada foundation : Given both reals then Rust constants
+OK Ada fixture reader and math : Fixture counts match Go
+OK Ada fixture reader and math : Fields and errors
+OK Ada fixture reader and math : Rust replay rules
+OK Ada fixture reader and math : Float fixture replay and module contracts
+OK Ada fixture reader and math : Long_Float fixture replay and module contracts
+OK Ada Brendel-Bormann : BB replay f32
+OK Ada Brendel-Bormann : BB replay f64
+OK Ada Brendel-Bormann : BB layout f32
+OK Ada Brendel-Bormann : BB layout f64
+OK Ada Brendel-Bormann : BB drude f32
+OK Ada Brendel-Bormann : BB drude f64
+OK Ada Brendel-Bormann : BB narrow f32
+OK Ada Brendel-Bormann : BB narrow f64
+OK Ada Brendel-Bormann : BB validate f32
+OK Ada Brendel-Bormann : BB validate f64
+OK Ada Brendel-Bormann : BB faddeeva f32
+OK Ada Brendel-Bormann : BB faddeeva f64
+OK Ada Sellmeier and oscillator models : model replay f32
+OK Ada Sellmeier and oscillator models : model replay f64
+OK Ada Sellmeier and oscillator models : model invalid f32
+OK Ada Sellmeier and oscillator models : model invalid f64
+OK Ada optical : optical f32
+OK Ada optical : optical f64
+OK Ada materials and tabulated : tabulated f32
+OK Ada materials and tabulated : tabulated f64
+OK Ada uncertain optical : Ada reference agreement
+OK Ada uncertain optical : Ada covariance and exact inputs
+OK Ada uncertain optical : Ada invalid inputs
+OK Ada uncertain optical : Ada limit warning
+OK Ada uncertain optical : Ada limit warning, more forms
+
+Total Tests Run:   33
+Successful Tests:  33
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== Java: required tools, release 22, lint, replay and documentation
+Java coverage: 95 C functions
+Java values.tsv: 633 rows
+Java values_f32.tsv: 633 rows
+Java exact.tsv: 72 rows
+Java error details, shapes and f32 records: passed
+Java threads: 4 passed
+Java binding: ok
+Java loader: property, environment, jar, system path and failure passed
+Dec 26, 2026 10:36:57 PM com.ricemath.materialsoptical.PropagationResult <init>
+WARNING: photon_energy_ev: [near_limit: lambda_um]
+Dec 26, 2026 10:36:57 PM com.ricemath.materialsoptical.PropagationResult <init>
+WARNING: refractive_index: [near_limit: lambda_um]
+UncertainTest passed
+ReplayTest passed 16
+
+== Java: jar with the C library, replay from the jar, pom.xml
+Java coverage: 95 C functions
+Java values.tsv: 633 rows
+Java values_f32.tsv: 633 rows
+Java exact.tsv: 72 rows
+Java error details, shapes and f32 records: passed
+Java threads: 4 passed
+Java binding: ok
+pom.xml is well formed, has the Maven Central fields and version 0.1.2
+
+== C#: build, format, replay tests and example
