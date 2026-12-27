@@ -337,6 +337,12 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 python3 -I tools/check_wheels_arch.py --self-test
 python3 -I tools/check_wheels_arch.py .github/workflows/wheels.yml
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+
+step "NOTICE copies: npm package and C archive carry the root NOTICE"
+grep -q "NOTICE" wasm/build-npm.sh && grep -q "\"NOTICE\"" wasm/js/package.json && grep -q "NOTICE" .github/workflows/c-release.yml || fail "npm or C archive lacks NOTICE"
+
 step "shared number crate: checked copy matches its SNAPSHOT"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
@@ -560,8 +566,9 @@ PYTHONPATH=python pyright --verifytypes pyrmathmaterialsoptical --ignoreexternal
 step "Python: wheel build, install and replay"
 # maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
 # A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
-cmp LICENSE-MIT python/LICENSE-MIT
-cmp LICENSE-APACHE python/LICENSE-APACHE
+cp LICENSE-MIT python/LICENSE-MIT
+cp LICENSE-APACHE python/LICENSE-APACHE
+cp NOTICE python/NOTICE
 mkdir -p python/pyrmathmaterialsoptical/_lib
 cp target/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/
 # A new folder per run, so the check counts only the wheel of this run and the virtual environment is fresh.
@@ -582,6 +589,11 @@ case "$(basename "$wheel_file")" in
   *) fail "unexpected wheel name (want cp311-abi3): $wheel_file" ;;
 esac
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); need = ("pyrmathmaterialsoptical/_lib/libricemath_materials_optical_capi.", "pyrmathmaterialsoptical/_native_pyo3.", "pyrmathmaterialsoptical/_native.py"); sys.exit(0 if all(any(n.startswith(p) for n in names) for p in need) else f"wheel lacks one of {need}")' "$wheel_file"
+python3 -I -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); root = sys.argv[2]; bad = []
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    own = [n for n in z.namelist() if n.endswith("/licenses/" + name)]
+    if len(own) != 1 or z.read(own[0]) != open(name, "rb").read(): bad.append(name)
+sys.exit(0 if not bad else f"wheel licence files differ from the root: {bad}")' "$wheel_file" .
 python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 if "$wheel_dir/venv/bin/python" -c 'import pip' 2>/dev/null; then
   "$wheel_dir/venv/bin/python" -m pip install --quiet --no-deps --no-index "$wheel_file"
@@ -599,7 +611,22 @@ step "Python: source package holds the Rust sources and no built library; instal
 if command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' 2>/dev/null; then
   sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
   mkdir -p "$sdist_dir"
-  (cd python && maturin sdist --out "../$sdist_dir")
+  python_licence_backup="$sdist_dir/python-licences"
+  mkdir -p "$python_licence_backup"
+  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+    if [[ -f "python/$licence" ]]; then mv "python/$licence" "$python_licence_backup/$licence"; fi
+  done
+  if (cd python && maturin sdist --out "../$sdist_dir"); then
+    for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+      if [[ -f "$python_licence_backup/$licence" ]]; then mv "$python_licence_backup/$licence" "python/$licence"; fi
+    done
+  else
+    sdist_status=$?
+    for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+      if [[ -f "$python_licence_backup/$licence" ]]; then mv "$python_licence_backup/$licence" "python/$licence"; fi
+    done
+    exit "$sdist_status"
+  fi
   python3 -I - "$sdist_dir" <<'PY'
 import sys
 import tarfile
