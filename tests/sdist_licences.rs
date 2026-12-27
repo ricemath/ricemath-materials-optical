@@ -1,4 +1,4 @@
-//! The source package is built by tools/python/build_sdist.sh: the licence copies in python/ are moved out
+//! The source package is built by `tools/python/build_sdist.sh`: the licence copies in python/ are moved out
 //! for maturin and put back on exit, and no workflow runs `maturin sdist` directly.
 //! The maturin program is a stub here (MATURIN=...): it records what it found in python/ and writes an
 //! archive with those files at its root, so the test runs offline and in well under a second.
@@ -26,10 +26,18 @@ fn tree(name: &str) -> Option<PathBuf> {
     fs::create_dir_all(root.join("tools/python")).unwrap();
     fs::create_dir_all(root.join("python")).unwrap();
     fs::copy(script, root.join("tools/python/build_sdist.sh")).unwrap();
-    fs::write(root.join("python/pyproject.toml"), "[project]\nname = \"x\"\n").unwrap();
+    fs::write(
+        root.join("python/pyproject.toml"),
+        "[project]\nname = \"x\"\n",
+    )
+    .unwrap();
     for licence in LICENCES {
         fs::write(root.join(licence), format!("text of {licence}\n")).unwrap();
-        fs::write(root.join("python").join(licence), format!("text of {licence}\n")).unwrap();
+        fs::write(
+            root.join("python").join(licence),
+            format!("text of {licence}\n"),
+        )
+        .unwrap();
     }
     Some(root)
 }
@@ -76,16 +84,34 @@ fn script_builds_package_with_licence_copies_present_and_restores_them() {
         .map(|e| e.unwrap().path())
         .find(|p| p.extension().is_some_and(|x| x == "gz"))
         .expect("an archive in the out folder");
-    let listing = Command::new("tar").arg("tzf").arg(&archive).output().unwrap();
-    let names: Vec<String> = String::from_utf8(listing.stdout).unwrap().lines().map(str::to_owned).collect();
+    let listing = Command::new("tar")
+        .arg("tzf")
+        .arg(&archive)
+        .output()
+        .unwrap();
+    let names: Vec<String> = String::from_utf8(listing.stdout)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
     for licence in LICENCES {
-        let count = names.iter().filter(|n| n.as_str() == licence || n.as_str() == format!("./{licence}")).count();
-        assert_eq!(count, 1, "{licence} must be one time at the root of the archive: {names:?}");
+        let count = names
+            .iter()
+            .filter(|n| n.as_str() == licence || n.as_str() == format!("./{licence}"))
+            .count();
+        assert_eq!(
+            count, 1,
+            "{licence} must be one time at the root of the archive: {names:?}"
+        );
     }
 
     for licence in LICENCES {
         let back = fs::read_to_string(root.join("python").join(licence)).unwrap();
-        assert_eq!(back, format!("text of {licence}\n"), "{licence} must be back in python/");
+        assert_eq!(
+            back,
+            format!("text of {licence}\n"),
+            "{licence} must be back in python/"
+        );
     }
     let _ = fs::remove_dir_all(&root);
 }
@@ -99,21 +125,37 @@ fn copies_are_restored_after_a_failed_build() {
     let status = run(&root, &out, &maturin);
     assert!(!status.success(), "a failing maturin must fail the script");
     for licence in LICENCES {
-        assert!(root.join("python").join(licence).is_file(), "{licence} must be back after a failure");
+        assert!(
+            root.join("python").join(licence).is_file(),
+            "{licence} must be back after a failure"
+        );
     }
     let _ = fs::remove_dir_all(&root);
 }
 
 #[test]
 fn no_workflow_runs_maturin_sdist_directly() {
-    for file in [".github/workflows/wheels.yml", ".github/workflows/platform-wheels.yml"] {
+    for file in [
+        ".github/workflows/wheels.yml",
+        ".github/workflows/platform-wheels.yml",
+    ] {
         let path = repo().join(file);
-        let Ok(text) = fs::read_to_string(&path) else { continue };
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
         for (number, line) in text.lines().enumerate() {
             let words: Vec<&str> = line.split_whitespace().collect();
-            let direct = words.windows(2).any(|w| w[0] == "maturin" && w[1] == "sdist")
-                || words.windows(3).any(|w| w[0] == "-m" && w[1] == "maturin" && w[2] == "sdist");
-            assert!(!direct, "{file}:{} runs maturin sdist directly: {line}", number + 1);
+            let direct = words
+                .windows(2)
+                .any(|w| w[0] == "maturin" && w[1] == "sdist")
+                || words
+                    .windows(3)
+                    .any(|w| w[0] == "-m" && w[1] == "maturin" && w[2] == "sdist");
+            assert!(
+                !direct,
+                "{file}:{} runs maturin sdist directly: {line}",
+                number + 1
+            );
         }
     }
 }
