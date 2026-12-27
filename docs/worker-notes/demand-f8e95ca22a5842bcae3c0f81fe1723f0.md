@@ -7,3 +7,5 @@ The gate now reads rust-version from Cargo.toml, checks the matching rustup tool
 The focused Rust 1.85 workspace library check is running now; next I will run the C API tests and validate gate shell syntax.
 The Rust 1.85 workspace check passed. C API tests have passed through the main, workflow, and measured suites so far.
 Rustfmt 1.85 is not installed, but current-toolchain `cargo fmt --all --check` passed; the full gate remains out of scope for this run by its time-budget instruction.
+All C API crate tests passed (74 unit tests plus integration test binaries); targeted clippy, formatting, shell syntax, and diff whitespace checks passed.
+The requested Rust 1.85 workspace library gate command passed. The complete tools/gate.sh was not run because this task's run budget explicitly forbids its long execution.
