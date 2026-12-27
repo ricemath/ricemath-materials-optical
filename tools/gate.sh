@@ -388,7 +388,7 @@ if rustup run "$MSRV_TOOLCHAIN" rustc --version >/dev/null 2>&1; then
 elif [ "${CI:-}" = true ]; then
   fail "minimum Rust toolchain $MSRV_TOOLCHAIN is not installed"
 else
-  printf 'SKIPPED: minimum Rust toolchain %s is not installed\n' "$MSRV_TOOLCHAIN"
+  printf 'NOT RUN: minimum Rust toolchain %s is not installed, the step was not run\n' "$MSRV_TOOLCHAIN"
 fi
 
 step "cargo test"
