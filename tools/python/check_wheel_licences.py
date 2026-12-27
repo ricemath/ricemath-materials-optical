@@ -1,4 +1,6 @@
-"""Usage: check_wheel_licences.py FOLDER
+"""Check the licence files of each wheel in a folder.
+
+Usage: check_wheel_licences.py FOLDER
 
 Open each .whl file in FOLDER and check that its *.dist-info/licenses/ folder holds LICENSE-MIT,
 LICENSE-APACHE and NOTICE, each equal to the file of the same name in the repository root. Line ends
@@ -14,10 +16,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def normal(data: bytes) -> bytes:
+    """Return data with CRLF line ends changed to LF."""
     return data.replace(b"\r\n", b"\n")
 
 
 def problems(wheel: pathlib.Path) -> list[str]:
+    """Return the licence problems found in one wheel; empty when all are ok."""
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
         found = []
@@ -32,6 +36,7 @@ def problems(wheel: pathlib.Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in the folder named by argv[1]; return the exit code."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
