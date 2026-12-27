@@ -1,4 +1,4 @@
-//! Linear interpolation of a table of n and k over the wavelength.
+//! Linear interpolation of a table of n and k over the wavelength, and the Kramers-Kronig sum over a table.
 //!
 //! The specification is in `spec/tabulated.yaml` and the tests are in `tests/tabulated.rs`.
 //!
@@ -166,7 +166,7 @@ pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T
 /// # References
 ///
 /// - Method: `docs/methods/tabulated.md#kk_eps1`.
-/// - Sources: derived in this library from the Kramers-Kronig integral, see the method section.
+/// - Sources: derived in this library, see the method section.
 pub fn kk_eps1<T: Float>(energy: T, eps_inf: T, table: &[[T; 2]]) -> Result<T, Error> {
     use crate::error::{finite, no_value};
     let energy = check("energy", energy, Rule::Positive)?;
