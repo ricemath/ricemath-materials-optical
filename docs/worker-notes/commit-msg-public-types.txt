@@ -1,0 +1,8 @@
+MATOPT-PYTHON-PUBLIC-TYPES-ARE-COMPLETE: every public name of pyrmathmaterialsoptical has a complete type
+
+Replace functional IntEnum, type() exception classes and ctypes layouts
+with explicit class statements of the same bases, fields and values, and
+annotate the attributes. pyright --verifytypes now reports 100 percent.
+Add a gate step that runs pyright --verifytypes and stops when it is absent.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
