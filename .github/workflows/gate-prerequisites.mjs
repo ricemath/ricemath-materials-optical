@@ -383,11 +383,55 @@ test('Given a failed cargo fetch, when setup runs, then it stops at that manifes
   writeFileSync(script, `set -euo pipefail\n${setupSource.slice(at)}`);
   writeFileSync(join(root, 'bin/git'), '#!/bin/bash\nprintf "%s\\n" Cargo.lock python/pyo3/Cargo.lock\n', { mode: 0o755 });
   writeFileSync(join(root, 'bin/cargo'), '#!/bin/bash\nprintf "%s\\n" "$*"\nexit 42\n', { mode: 0o755 });
+  symlinkSync('/bin/dirname', join(root, 'bin/dirname'));
   const result = spawnSync('/bin/bash', [script], {
     env: { PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 5000,
   });
   assert.ifError(result.error);
   assert.equal(result.status, 42, result.stdout + result.stderr);
-  assert.match(result.stdout, /fetch --locked --manifest-path Cargo.toml/);
+  assert.match(result.stdout, /fetch --locked --manifest-path \.?\/?Cargo\.toml/);
   assert.doesNotMatch(result.stdout, /python\/pyo3/);
+});
+
+const ciWorkflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+const setupWithoutComments = setupSource.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n');
+
+test('Given CI, when pushes or pull requests run, then the gate job keeps its triggers and name', t => {
+  const result = checkWorkflow(t, ciWorkflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(ciWorkflow, /^name: gate$/m);
+  assert.match(ciWorkflow, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\nconcurrency:\n {2}group: gate-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}\n/m);
+  assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+  assert.match(ciWorkflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+});
+
+test('Given the gate job, when the image is checked, then it uses the gate image by its sha256 digest', () => {
+  assert.match(ciWorkflow, /^    container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.match(ciWorkflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.doesNotMatch(ciWorkflow, /ricemath-gate:(?!.*@sha256)/);
+});
+
+test('Given the gate job checkout, when it runs, then fetch-depth is 0', () => {
+  assert.match(ciWorkflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/);
+});
+
+test('Given the gate job, when git runs in the workspace, then the safe.directory line is there', () => {
+  assert.match(ciWorkflow, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+});
+
+test('Given the gate job, when its steps are listed, then only setup, prerequisites and the gate run', () => {
+  const commands = [...ciWorkflow.matchAll(/^      - run: (.*)$/gm)].map(match => match[1]);
+  assert.deepEqual(commands, [
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+  assert.doesNotMatch(ciWorkflow, /rustup|setup-node|setup-go|dtolnay|apt-get|pip install/);
+});
+
+test('Given gate-setup.sh, when its commands are read, then it installs no tool', () => {
+  assert.doesNotMatch(setupWithoutComments, /\b(sudo|apt-get|apt|pip|pip3|npm|go|rustup|python3|install|snap|brew|dotnet)\b/);
+  assert.match(setupWithoutComments, /cargo fetch --locked --manifest-path/);
 });
