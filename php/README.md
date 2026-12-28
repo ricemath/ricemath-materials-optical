@@ -2,9 +2,143 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-materials-optical/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-materials-optical/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-materials-optical/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-materials-optical/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-materials-optical/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-materials-optical/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-materials-optical/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-materials-optical/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-materials-optical/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-materials-optical/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-materials-optical/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-materials-optical/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-materials-optical/blob/main/vb/README.md)
 
-PLACEHOLDER
+This library calculates the refractive index and the permittivity of glass, crystal, gas and metal.
+It calls the C library of this project with the FFI extension of PHP. It needs PHP 8.2 or later
+and no other PHP package. Use a 64-bit operating system.
+
+## Install
+
+The package is not on Packagist. Install it from the sources in 3 steps.
+
+1. Copy the `php/` folder of the repository into your project.
+2. Build the C library with cargo, from a copy of the repository:
+
+   ```sh
+   cargo build --release -p ricemath-materials-optical-capi
+   ```
+
+   This makes `target/release/libricemath_materials_optical_capi.so`. On macOS the file ends in
+   `.dylib`. On Windows it is `ricemath_materials_optical_capi.dll`.
+3. Add the folder as a Composer path repository, then require the package:
+
+   ```json
+   {
+       "repositories": [{"type": "path", "url": "php"}],
+       "require": {"ricemath/materials-optical": "*"}
+   }
+   ```
+
+   Then run `composer update`. The package name is `ricemath/materials-optical`.
+
+The package finds the C library in this order:
+
+1. The environment variable `RICEMATH_MATERIALS_OPTICAL_LIB`. Set it to the full path of the file.
+2. The folder `php/lib/` of the package.
+3. The system search for the library file name.
+
+When no place works, the exception lists each place that the loader tried.
+
+### The FFI setting and a web server
+
+The PHP extension `ffi` must be on. For the command line, `ffi.enable` can be `1` or
+`true`. The default value `preload` allows FFI on the command line only. A web server (FPM or
+Apache) must not run user code with FFI when `ffi.enable` is `preload`. Use one of these ways:
+
+- Set `ffi.enable=1` in `php.ini`. Do this only when no user can upload PHP code to the server.
+- Keep `ffi.enable=preload` and add a preload script with `opcache.preload`. The script
+  loads the package one time with `FFI::load` or `FFI::scope`. It runs when the server starts.
+  Call `MaterialsOptical` methods from the pages of the server after that.
+
+The code needs no other change. It runs on PHP 8.2 to 8.5 with `error_reporting(E_ALL)` and prints
+no message.
+
+## Example
+
+Save this as `example.php` in your project:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\MaterialsOptical\MaterialsOptical;
+use RiceMath\MaterialsOptical\Measured;
+use RiceMath\MaterialsOptical\OpticalException;
+
+$silica = MaterialsOptical::find('fused_silica');
+printf("n(0.5876 um) = %.6f\n", MaterialsOptical::refractiveIndex($silica, 0.5876));
+
+$energy = MaterialsOptical::photonEnergyEvMeasured(new Measured(0.8, 0.0001));
+printf("E = %.6f eV +- %.6f eV, note %d\n", $energy->value, $energy->stdDev, $energy->note);
+
+try {
+    MaterialsOptical::photonEnergyEv(-1.0);
+} catch (OpticalException $error) {
+    echo $error->kind->name, ': ', $error->field, ': ', $error->reason, "\n";
+}
+```
+
+Run it with the library path:
+
+```sh
+RICEMATH_MATERIALS_OPTICAL_LIB="$PWD/target/release/libricemath_materials_optical_capi.so" php -d ffi.enable=1 example.php
+```
+
+Output:
+
+```text
+n(0.5876 um) = 1.458462
+E = 1.549802 eV +- 0.000194 eV, note 0
+InvalidInput: lambda_um: must be finite and greater than 0
+```
+
+## Errors
+
+A failed call throws `OpticalException`. Its property `kind` is a value of the enum `ErrorKind`:
+`InvalidInput`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. The property `field` names
+the input that broke a rule. The property `reason` says why. The other properties are the fields of
+the C error detail: `detailCode`, `set`, `expected`, `found`, `index`, `expectedValue` and
+`foundValue`. The bits of `set` tell which of them hold a value: 1 for `expected`, 2 for `found`,
+4 for `index`, 8 for `expectedValue` and 16 for `foundValue`. An unused number is 0.
+A list with a wrong shape (a row of the wrong width) throws the same exception, with the kind
+`InvalidInput`, before the C call. A call that fails gives no result.
+
+## Results with a standard deviation
+
+A method with the ending `Measured` takes `Measured` inputs. A `Measured` has a `value` and a
+`stdDev`, a standard deviation that is finite and not negative. It gives a `MeasuredOut` with
+`value`, `stdDev` and `note`. A function with more than one result gives
+`MeasuredComplexOut` (`re` and `im`) or `MeasuredDerivativesOut` (`n`, `dn` and `d2n`),
+and each part is a `MeasuredOut`.
+
+Read `note` before you use `stdDev`. The value 0 means no warning. Any other value qualifies
+the standard deviation. The kind is `note & 255`: 1 means near limit (the interval of two standard
+deviations crosses a limit), and 2 means unavailable (`stdDev` is not a usable number). The next
+bits hold the position of the input, counted from 1. `noteText()` gives the text of the note, and
+`isClean()` tells if the note is 0.
+
+A method with the ending `Propagate` takes lists of values and of standard deviations, an optional
+correlation matrix (a list of rows) and the flag `gradient`. It gives a `Propagation` with the lists
+`values`, `stdDevs` and `notes` and, when you ask for it, the `gradient` (one row for each result).
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md)
+explains the limits of the method.
+
+## Names and types
+
+Call static methods on `RiceMath\MaterialsOptical\MaterialsOptical`. A PHP method has the name of the
+C function in lowerCamelCase. The ending `F32` is the `float` form: it calls the C function with
+the ending `_f32`. The ending `Measured` is the form with a standard deviation. The ending
+`Propagate` is the form with a correlation matrix. A list of rows is a list of lists, for example
+`[[0.5, 0.01]]`. `Complex` has `re` and `im`. `find` and `material` give `null` when the record is
+not there. The classes of the results are `readonly`.
 
 ## Functions
+
+The table has one line for each function. The plain form, the `F32` form, the `Measured` form and the
+`Propagate` form share the line. Units: wavelengths in um, energies in eV, wavenumbers in 1/cm,
+frequencies in THz.
 
 <!-- BEGIN generated: functions -->
 | Function | Methods | Inputs and units | Result and unit |
