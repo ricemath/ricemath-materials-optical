@@ -139,58 +139,6 @@ def _detail(text: str) -> Arg | None:
     return Arg("detail", found.group(1), "", 0)
 
 
-def _measured_out(text: str) -> Arg | None:
-    """Classify a measured scalar output."""
-    found = _match(r"RmMeasuredOut(_f32)? \*(\w+)", text)
-    if found is None:
-        return None
-    base = "float" if found.group(1) else "double"
-    return Arg("measured_out", found.group(2), base, 0)
-
-
-def _measured_complex(text: str) -> Arg | None:
-    """Classify a measured complex output."""
-    found = _match(r"RmMeasuredComplexOut(_f32)? \*(\w+)", text)
-    if found is None:
-        return None
-    base = "float" if found.group(1) else "double"
-    return Arg("measured_complex", found.group(2), base, 0)
-
-
-def _measured_deriv(text: str) -> Arg | None:
-    """Classify a measured derivative output."""
-    found = _match(r"RmMeasuredDerivativesOut(_f32)? \*(\w+)", text)
-    if found is None:
-        return None
-    base = "float" if found.group(1) else "double"
-    return Arg("measured_deriv", found.group(2), base, 0)
-
-
-def _measured(text: str) -> Arg | None:
-    """Classify a measured input passed by value."""
-    found = _match(r"RmMeasured(_f32)? (\w+)", text)
-    if found is None:
-        return None
-    base = "float" if found.group(1) else "double"
-    return Arg("measured", found.group(2), base, 0)
-
-
-def _material(text: str) -> Arg | None:
-    """Classify a borrowed material pointer."""
-    found = _match(r"const RmMaterialsopticalMaterial \*(\w+)", text)
-    if found is None:
-        return None
-    return Arg("material", found.group(1), "", 0)
-
-
-def _optional_material(text: str) -> Arg | None:
-    """Classify an optional-material output."""
-    found = _match(r"RmMaterialsopticalOptionalMaterial \*(\w+)", text)
-    if found is None:
-        return None
-    return Arg("optional_material", found.group(1), "", 0)
-
-
 def _formula(text: str) -> Arg | None:
     """Classify a formula-entry output."""
     found = _match(r"RmMaterialsopticalFormulaEntry(_f32)? \*(\w+)", text)
@@ -228,54 +176,6 @@ def _ptr(text: str) -> Arg | None:
     return Arg(kind, found.group(3), found.group(2), 0)
 
 
-def _bytes(text: str) -> Arg | None:
-    """Classify a UTF-8 byte pointer."""
-    found = _match(r"const uint8_t \*(\w+)", text)
-    if found is None:
-        return None
-    return Arg("bytes", found.group(1), "", 0)
-
-
-def _size_out(text: str) -> Arg | None:
-    """Classify a size_t output pointer."""
-    found = _match(r"size_t \*(\w+)", text)
-    if found is None:
-        return None
-    return Arg("size_out", found.group(1), "", 0)
-
-
-def _size(text: str) -> Arg | None:
-    """Classify a size_t value."""
-    found = _match(r"size_t (\w+)", text)
-    if found is None:
-        return None
-    return Arg("size", found.group(1), "", 0)
-
-
-def _byte(text: str) -> Arg | None:
-    """Classify a uint8_t value."""
-    found = _match(r"uint8_t (\w+)", text)
-    if found is None:
-        return None
-    return Arg("byte", found.group(1), "", 0)
-
-
-def _i32_out(text: str) -> Arg | None:
-    """Classify an int32_t output pointer."""
-    found = _match(r"int32_t \*(\w+)", text)
-    if found is None:
-        return None
-    return Arg("i32_out", found.group(1), "", 0)
-
-
-def _i32(text: str) -> Arg | None:
-    """Classify an int32_t value."""
-    found = _match(r"int32_t (\w+)", text)
-    if found is None:
-        return None
-    return Arg("i32", found.group(1), "", 0)
-
-
 def _scalar(text: str) -> Arg | None:
     """Classify a float or double value."""
     found = _match(r"(double|float) (\w+)", text)
@@ -284,11 +184,36 @@ def _scalar(text: str) -> Arg | None:
     return Arg("scalar", found.group(2), found.group(1), 0)
 
 
-CLASSIFIERS = (
-    _detail, _measured_out, _measured_complex, _measured_deriv, _measured,
-    _material, _optional_material, _formula, _complex, _rows, _ptr, _bytes,
-    _size_out, _size, _byte, _i32_out, _i32, _scalar,
+SIMPLE_RULES = (
+    ("measured_out", r"RmMeasuredOut(_f32)? \*(\w+)", True),
+    ("measured_complex", r"RmMeasuredComplexOut(_f32)? \*(\w+)", True),
+    ("measured_deriv", r"RmMeasuredDerivativesOut(_f32)? \*(\w+)", True),
+    ("measured", r"RmMeasured(_f32)? (\w+)", True),
+    ("material", r"const RmMaterialsopticalMaterial \*(\w+)", False),
+    ("optional_material", r"RmMaterialsopticalOptionalMaterial \*(\w+)", False),
+    ("bytes", r"const uint8_t \*(\w+)", False),
+    ("size_out", r"size_t \*(\w+)", False),
+    ("size", r"size_t (\w+)", False),
+    ("byte", r"uint8_t (\w+)", False),
+    ("i32_out", r"int32_t \*(\w+)", False),
+    ("i32", r"int32_t (\w+)", False),
 )
+
+
+def _simple(text: str) -> Arg | None:
+    """Classify an argument from the table of simple rules."""
+    for kind, pattern, has_base in SIMPLE_RULES:
+        found = _match(pattern, text)
+        if found is None:
+            continue
+        base = ""
+        if has_base:
+            base = "float" if found.group(1) else "double"
+        return Arg(kind, found.group(found.lastindex or 1), base, 0)
+    return None
+
+
+CLASSIFIERS = (_detail, _simple, _formula, _complex, _rows, _ptr, _scalar)
 
 
 def classify(text: str) -> Arg:
@@ -455,15 +380,15 @@ def add_rows_in(body: Body, func: Func, arg: Arg, form: str) -> None:
     body.params.append(f"_ {pname}: [{tname}]")
     counted = has_len(func, arg.name)
     if counted:
-        body.checks.append(f"if {pname}.count % {arg.width} != 0 {{")
-        body.checks.append(
+        body.checks.extend((
+            f"if {pname}.count % {arg.width} != 0 {{",
             f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
-        )
+        ))
     else:
-        body.checks.append(f"if {pname}.count != {arg.width} {{")
-        body.checks.append(
+        body.checks.extend((
+            f"if {pname}.count != {arg.width} {{",
             f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
-        )
+        ))
     body.checks.append("}")
     alias = row_alias(arg.width, form)
     body.opens.append(
@@ -644,9 +569,11 @@ def _add_rows_out(body: Body, func: Func, arg: Arg, form: str) -> None:
     alias = row_alias(arg.width, form)
     if has_len(func, arg.name):
         body.params.append("_ capacity: Int")
-        body.checks.append("if capacity < 0 {")
-        body.checks.append('    throw shapeError("capacity", 0, capacity)')
-        body.checks.append("}")
+        body.checks.extend((
+            "if capacity < 0 {",
+            '    throw shapeError("capacity", 0, capacity)',
+            "}",
+        ))
         body.setup.append(
             f"var rowStore = [{tname}](repeating: 0, count: max(capacity, 1) * {arg.width})",
         )
@@ -655,10 +582,10 @@ def _add_rows_out(body: Body, func: Func, arg: Arg, form: str) -> None:
             f"rawRows.bindMemory(to: {alias}.self).baseAddress!",
         )
         body.ret = f"[{tname}]"
-        body.tail.append("if capacity == 0 { return [] }")
-        body.tail.append(
+        body.tail.extend((
+            "if capacity == 0 { return [] }",
             f"return Array(rowStore.prefix(writtenPtr.pointee * {arg.width}))",
-        )
+        ))
         return
     body.setup.extend(alloc("outPtr", alias))
     body.call_args.append("outPtr")
@@ -679,8 +606,10 @@ def _add_formula(body: Body, form: str) -> None:
     body.call_args.append("outPtr")
     body.pre_call.append("let code = " + "PLACE")
     body.ret = f"FormulaEntry<{tname}>"
-    body.tail.append('guard let copied else { throw shapeError("formula", 1, 0) }')
-    body.tail.append("return copied")
+    body.tail.extend((
+        'guard let copied else { throw shapeError("formula", 1, 0) }',
+        "return copied",
+    ))
     body.setup.append(f"// copier {copier}")
 
 
@@ -689,8 +618,10 @@ def _add_optional(body: Body) -> None:
     body.setup.extend(alloc("outPtr", "RmMaterialsopticalOptionalMaterial"))
     body.call_args.append("outPtr")
     body.ret = "Material?"
-    body.tail.append("if outPtr.pointee.present == 0 { return nil }")
-    body.tail.append("return copyMaterial(outPtr.pointee.value)")
+    body.tail.extend((
+        "if outPtr.pointee.present == 0 { return nil }",
+        "return copyMaterial(outPtr.pointee.value)",
+    ))
 
 
 def signature(name: str, body: Body) -> list[str]:
@@ -718,12 +649,16 @@ def assemble(name: str, c_name: str, body: Body) -> list[str]:
         pad += "    "
     call = c_name + "(" + ", ".join(body.call_args) + ")"
     if any(line.startswith("let code = ") for line in body.pre_call):
-        lines.append(pad + f"let code = {call}")
-        lines.append(pad + "if code == 0 {")
+        lines.extend((
+            pad + f"let code = {call}",
+            pad + "if code == 0 {",
+        ))
         copier = "copyFormula32" if "copyFormula32" in "\n".join(body.setup) else "copyFormula64"
-        lines.append(pad + f"    copied = {copier}(outPtr.pointee)")
-        lines.append(pad + "}")
-        lines.append(pad + "return code")
+        lines.extend((
+            pad + f"    copied = {copier}(outPtr.pointee)",
+            pad + "}",
+            pad + "return code",
+        ))
     else:
         lines.append(pad + f"return {call}")
     for _open in body.opens:
@@ -731,8 +666,10 @@ def assemble(name: str, c_name: str, body: Body) -> list[str]:
         lines.append(pad + "}")
     lines.append("    }")
     lines.extend(f"    {line}" for line in body.tail)
-    lines.append("}")
-    lines.append("")
+    lines.extend((
+        "}",
+        "",
+    ))
     return lines
 
 
@@ -851,18 +788,24 @@ def render_measured(func: Func, form: str, swift_name: str) -> list[str]:
     ) else ""
     if opens:
         call.insert(0, "mat")
-        lines.append("    try checked { detail in")
-        lines.append(f"        {opens}")
-        lines.append(f"            return {func.c_name}({', '.join(call)})")
-        lines.append("        }")
-        lines.append("    }")
+        lines.extend((
+            "    try checked { detail in",
+            f"        {opens}",
+            f"            return {func.c_name}({', '.join(call)})",
+            "        }",
+            "    }",
+        ))
     else:
-        lines.append("    try checked { detail in")
-        lines.append(f"        return {func.c_name}({', '.join(call)})")
-        lines.append("    }")
+        lines.extend((
+            "    try checked { detail in",
+            f"        return {func.c_name}({', '.join(call)})",
+            "    }",
+        ))
     lines.extend(f"    {line}" for line in measured_return(out_kind, form))
-    lines.append("}")
-    lines.append("")
+    lines.extend((
+        "}",
+        "",
+    ))
     return lines
 
 
@@ -883,27 +826,29 @@ def render_propagate(func: Func, stem: str, counts: tuple[int, int]) -> list[str
     body.params = params
     body.ret = "PropagationResult"
     lines = signature(name, body)
-    lines.append(
+    lines.extend((
         f"    let spec = PropagateSpec(inputs: {inputs}, outputs: {outputs}, "
         "value: value, stdDev: stdDev, correlation: correlation)",
-    )
-    lines.append("    return try propagate(spec) { ptrs in")
+        "    return try propagate(spec) { ptrs in",
+    ))
     call = (
         f"{func.c_name}(ptrs.value, ptrs.stdDev, ptrs.correlation, "
         "ptrs.outValue, ptrs.outStd, ptrs.outNote, ptrs.outGrad, ptrs.detail)"
     )
     if material:
-        lines.append("        withMaterial(material) { mat in")
-        lines.append(
+        lines.extend((
+            "        withMaterial(material) { mat in",
             f"            {func.c_name}(mat, ptrs.value, ptrs.stdDev, ptrs.correlation, "
             "ptrs.outValue, ptrs.outStd, ptrs.outNote, ptrs.outGrad, ptrs.detail)",
-        )
-        lines.append("        }")
+            "        }",
+        ))
     else:
         lines.append(f"        {call}")
-    lines.append("    }")
-    lines.append("}")
-    lines.append("")
+    lines.extend((
+        "    }",
+        "}",
+        "",
+    ))
     return lines
 
 
@@ -932,9 +877,11 @@ def convenience(stem: str, ufunc: Func) -> list[str]:
     head = "try " + prop + "("
     if material:
         head += "material, "
-    lines.append(f"    {head}[{value_list}], [{dev_list}], nil)")
-    lines.append("}")
-    lines.append("")
+    lines.extend((
+        f"    {head}[{value_list}], [{dev_list}], nil)",
+        "}",
+        "",
+    ))
     return lines
 
 
@@ -1002,12 +949,10 @@ def render_replay(pairs: list[tuple[str, Func]]) -> list[str]:
         material = any(arg.kind == "material" for arg in ufunc.args)
         lines.append(f'    case "{stem}_u":')
         if material:
-            lines.append(
+            lines.extend((
                 "        guard let record = try material(materialIndex) else { return nil }",
-            )
-            lines.append(
                 f"        return try {prop}(record, values, stdDevs, nil)",
-            )
+            ))
         else:
             lines.append(f"        return try {prop}(values, stdDevs, nil)")
     lines.extend([
@@ -1095,8 +1040,10 @@ def support_lines() -> list[str]:
     for width, count in ((2, 2), (3, 3), (4, 4), (6, 6), (17, 17)):
         doubles = ", ".join(["Double"] * count)
         floats = ", ".join(["Float"] * count)
-        rows.append(f"typealias Row{width} = ({doubles})")
-        rows.append(f"typealias FRow{width} = ({floats})")
+        rows.extend((
+            f"typealias Row{width} = ({doubles})",
+            f"typealias FRow{width} = ({floats})",
+        ))
     head = [
         "// DO NOT EDIT. Generated by python3 -I tools/gen_swift.py.",
         "// Shared types and call helpers for the Swift wrappers.",
@@ -1122,7 +1069,7 @@ def table_order(funcs: list[Func], words: dict[str, str], crate: list[str]) -> l
     order: list[str] = []
     for func in funcs:
         _remember(order, seen, split_form(stem_of(func.c_name))[0])
-    for name in [*crate, *words]:
+    for name in (*crate, *words):
         if "batch" in name or "bulk" in name:
             _remember(order, seen, name)
     return order
@@ -1130,7 +1077,7 @@ def table_order(funcs: list[Func], words: dict[str, str], crate: list[str]) -> l
 
 def heading_order(order: list[str], words: dict[str, str], crate: list[str]) -> list[str]:
     """Return the names that need a plain-words heading."""
-    names = list(crate)
+    names = crate.copy()
     for name in order:
         if name not in names and name in words:
             names.append(name)
