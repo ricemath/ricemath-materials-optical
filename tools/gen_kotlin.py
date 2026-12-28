@@ -4,6 +4,7 @@ Run: gen_kotlin.py [--check]. Inputs: the Java sources, the C headers, docs/page
 With --check the tool writes nothing and fails when a file differs.
 """
 import re
+from itertools import starmap
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,8 +28,6 @@ NULLABLE = {"material", "materialF32", "find", "findF32"}
 METHOD = re.compile(
     r"(/\*\*(?:(?!\*/).)*\*/)\s*(?://[^\n]*\n\s*)*(?:@\w+\([^)]*\)\s*)?"
     r"public static (\S+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL)
-RESULT_TYPES = ["Complex", "Complex32", "Derivatives", "Derivatives32", "Material",
-                "FormulaEntry", "FormulaEntry32"]
 
 
 @dataclass
@@ -80,8 +79,7 @@ def kdoc(method: Method, cnames: list[str], indent: str) -> str:
     lines = [ln.strip().lstrip("*").strip() for ln in method.doc[3:-2].splitlines()]
     text = [ln for ln in lines if ln and not ln.startswith("@throws")]
     text = [ln.replace("{@code ", "`").replace("}", "`") if "{@code" in ln else ln for ln in text]
-    text.append("")
-    text.append("C function: " + ", ".join(f"`{c}`" for c in cnames))
+    text.extend(("", "C function: " + ", ".join(f"`{c}`" for c in cnames)))
     body = "\n".join(f"{indent} * {ln}".rstrip() for ln in text)
     return f"{indent}/**\n{body}\n{indent} */\n"
 
@@ -157,7 +155,7 @@ def object_file(name: str, methods: list[Method]) -> str:
     what = ("Uncertainty propagation with arrays" if name.endswith("Uncertain")
             else "Optical materials and conversions")
     out = f"/** {what}. Each function calls the Java class `{java}`. */\nobject {name} {{\n"
-    out += "\n".join(render(m, d) for m, d in merge_defaults(methods))
+    out += "\n".join(starmap(render, merge_defaults(methods)))
     return head + out + "}\n"
 
 
@@ -294,10 +292,7 @@ def page_block(methods: list[Method], docs: dict[str, dict[str, str]]) -> str:
     by_norm = {}
     for m in methods:
         by_norm.setdefault(m.name.replace("_", "").lower(), m.name)
-    order = []
-    for m in methods:
-        if m.name not in order:
-            order.append(m.name)
+    order = list(dict.fromkeys(m.name for m in methods))
     rows = ["| Function | Forms | Inputs, with units | Result, with unit |",
             "| --- | --- | --- | --- |"]
     sections = []
