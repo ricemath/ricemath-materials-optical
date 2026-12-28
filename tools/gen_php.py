@@ -1,6 +1,6 @@
 """Make the PHP declarations, the wrapper class and the function table (standard library only).
 
-Run: python3 -I tools/gen_php.py [--check]. With --check, nothing is written; a stale file is an error.
+Run: python3 -I tools/gen_php.py [--check]. With --check, nothing is written.
 """
 import re
 import sys
@@ -81,8 +81,8 @@ def parse_header(text: str) -> list[Func]:
         m = re.fullmatch(r"(int32_t|const char \*) ?(\w+)\((.*)\);", line)
         if m:
             raw = [] if m.group(3) == "void" else m.group(3).split(", ")
-            found.append(Func(m.group(2), m.group(1).strip(), [split_param(p) for p in raw], comment))
-        comment = ""
+            params = [split_param(p) for p in raw]
+            found.append(Func(m.group(2), m.group(1).strip(), params, comment))
     return found
 
 
@@ -153,13 +153,14 @@ def input_piece(params: list[tuple[str, str]], index: int, ftype: str) -> tuple[
         setup = [f"{buffer} = Internal::fixed($ffi, '{ftype}', {v}, {row.group(2)});"]
         cast = f"$ffi->cast('const {ftype} (*)[{row.group(2)}]', FFI::addr({buffer}))"
         return Piece("array " + v, setup, [cast]), 1
-    return special_input(ctype, name, ftype, has_len)
+    return special_input(ctype, name, ftype, nxt)
 
 
-def special_input(ctype: str, name: str, ftype: str, has_len: bool) -> tuple[Piece, int]:
+def special_input(ctype: str, name: str, ftype: str, nxt: str) -> tuple[Piece, int]:
     """Make the PHP code of an input that is a slice, text or record."""
     v = var(name)
     buffer = f"{v}C"
+    has_len = nxt == name + "_len"
     if re.fullmatch(r"const (double|float) \*", ctype) and has_len:
         setup = [f"{buffer} = Internal::values($ffi, '{ftype}', {v});"]
         return Piece("array " + v, setup, [buffer, f"count({v})"]), 2
@@ -196,7 +197,8 @@ def output_piece(ctype: str, ftype: str) -> Piece:
         "RmMeasuredOut_f32": ("MeasuredOut", "MeasuredOut::fromC($out)"),
         "RmMeasuredComplexOut": ("MeasuredComplexOut", "MeasuredComplexOut::fromC($out)"),
         "RmMeasuredComplexOut_f32": ("MeasuredComplexOut", "MeasuredComplexOut::fromC($out)"),
-        "RmMeasuredDerivativesOut": ("MeasuredDerivativesOut", "MeasuredDerivativesOut::fromC($out)"),
+        "RmMeasuredDerivativesOut": (
+            "MeasuredDerivativesOut", "MeasuredDerivativesOut::fromC($out)"),
         "RmMeasuredDerivativesOut_f32": (
             "MeasuredDerivativesOut", "MeasuredDerivativesOut::fromC($out)"),
     }
@@ -217,7 +219,7 @@ def output_piece(ctype: str, ftype: str) -> Piece:
 def tabulated_piece(ftype: str) -> Piece:
     """Make the PHP code of the table outputs of parse_tabulated."""
     setup = [
-        "$capacity = substr_count($text, \"\\n\") + 1;",
+        '$capacity = substr_count($text, "\\n") + 1;',
         f"$out = $ffi->new('{ftype}[' . $capacity . '][3]');",
         "$written = $ffi->new('size_t');",
     ]

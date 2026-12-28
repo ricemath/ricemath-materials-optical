@@ -25,7 +25,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_brendel_bormann_f32 C function: rm_materialsoptical_brendel_bormann_f32.
+     * Brendel-Bormann permittivity; all frequencies use one common unit. C function: rm_materialsoptical_brendel_bormann_f32.
      */
     public static function brendelBormannF32(float $omega, float $omegaP, float $f0, float $gamma0, array $oscillators): Complex
     {
@@ -51,7 +51,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_cauchy_f32 C function: rm_materialsoptical_cauchy_f32.
+     * Cauchy index with power terms `[coefficient, power]`. C function: rm_materialsoptical_cauchy_f32.
      */
     public static function cauchyF32(float $lambda, float $a, array $terms): float
     {
@@ -76,7 +76,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_conrady_f32 C function: rm_materialsoptical_conrady_f32.
+     * Conrady index. C function: rm_materialsoptical_conrady_f32.
      */
     public static function conradyF32(float $lambda, float $a, float $b, float $c): float
     {
@@ -101,7 +101,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_herzberger_f32 C function: rm_materialsoptical_herzberger_f32.
+     * Herzberger index from six coefficients. C function: rm_materialsoptical_herzberger_f32.
      */
     public static function herzbergerF32(float $lambda, array $c): float
     {
@@ -127,7 +127,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_cauchy_derivatives_f32 C function: rm_materialsoptical_cauchy_derivatives_f32.
+     * Cauchy index and wavelength derivatives `[n, dn, d2n]`. C function: rm_materialsoptical_cauchy_derivatives_f32.
      */
     public static function cauchyDerivativesF32(float $lambda, float $a, array $terms): array
     {
@@ -152,7 +152,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_conrady_derivatives_f32 C function: rm_materialsoptical_conrady_derivatives_f32.
+     * Conrady index and wavelength derivatives `[n, dn, d2n]`. C function: rm_materialsoptical_conrady_derivatives_f32.
      */
     public static function conradyDerivativesF32(float $lambda, float $a, float $b, float $c): array
     {
@@ -177,7 +177,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_herzberger_derivatives_f32 C function: rm_materialsoptical_herzberger_derivatives_f32.
+     * Herzberger index and wavelength derivatives `[n, dn, d2n]`. C function: rm_materialsoptical_herzberger_derivatives_f32.
      */
     public static function herzbergerDerivativesF32(float $lambda, array $c): array
     {
@@ -202,7 +202,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_group_index_f32 C function: rm_materialsoptical_group_index_f32.
+     * Group index. C function: rm_materialsoptical_group_index_f32.
      */
     public static function groupIndexF32(float $lambda, float $n, float $dnDlambda): float
     {
@@ -226,7 +226,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_group_velocity_dispersion_f32 C function: rm_materialsoptical_group_velocity_dispersion_f32.
+     * Group velocity dispersion. C function: rm_materialsoptical_group_velocity_dispersion_f32.
      */
     public static function groupVelocityDispersionF32(float $lambda, float $d2nDlambda2): float
     {
@@ -250,7 +250,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_dispersion_parameter_f32 C function: rm_materialsoptical_dispersion_parameter_f32.
+     * Dispersion parameter. C function: rm_materialsoptical_dispersion_parameter_f32.
      */
     public static function dispersionParameterF32(float $lambda, float $d2nDlambda2): float
     {
@@ -274,7 +274,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_abbe_number_f32 C function: rm_materialsoptical_abbe_number_f32.
+     * Abbe number. C function: rm_materialsoptical_abbe_number_f32.
      */
     public static function abbeNumberF32(float $nD, float $nF, float $nC): float
     {
@@ -299,7 +299,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_gas_f32 C function: rm_materialsoptical_gas_f32.
+     * Gas refractivity form with terms `[b, c]`. C function: rm_materialsoptical_gas_f32.
      */
     public static function gasF32(float $lambda, float $a, array $terms): float
     {
@@ -325,7 +325,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_retro_f32 C function: rm_materialsoptical_retro_f32.
+     * Retro form with four coefficients. C function: rm_materialsoptical_retro_f32.
      */
     public static function retroF32(float $lambda, array $c): float
     {
@@ -351,7 +351,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_exotic_f32 C function: rm_materialsoptical_exotic_f32.
+     * Exotic form with six coefficients. C function: rm_materialsoptical_exotic_f32.
      */
     public static function exoticF32(float $lambda, array $c): float
     {
@@ -377,7 +377,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_gas_derivatives_f32 C function: rm_materialsoptical_gas_derivatives_f32.
+     * Gas form and wavelength derivatives `[n, dn, d2n]`. C function: rm_materialsoptical_gas_derivatives_f32.
      */
     public static function gasDerivativesF32(float $lambda, float $a, array $terms): array
     {
@@ -403,7 +403,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_retro_derivatives_f32 C function: rm_materialsoptical_retro_derivatives_f32.
+     * Retro form and wavelength derivatives `[n, dn, d2n]`. C function: rm_materialsoptical_retro_derivatives_f32.
      */
     public static function retroDerivativesF32(float $lambda, array $c): array
     {
@@ -429,7 +429,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_exotic_derivatives_f32 C function: rm_materialsoptical_exotic_derivatives_f32.
+     * Exotic form and wavelength derivatives `[n, dn, d2n]`. C function: rm_materialsoptical_exotic_derivatives_f32.
      */
     public static function exoticDerivativesF32(float $lambda, array $c): array
     {
@@ -455,7 +455,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_parse_formula_f32 C function: rm_materialsoptical_parse_formula_f32.
+     * Parse the first formula from UTF-8 bytes; references borrow text. C function: rm_materialsoptical_parse_formula_f32.
      */
     public static function parseFormulaF32(string $text): FormulaEntry
     {
@@ -483,7 +483,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_parse_tabulated_f32 C function: rm_materialsoptical_parse_tabulated_f32.
+     * Parse UTF-8 table bytes into caller rows and write their count. C function: rm_materialsoptical_parse_tabulated_f32.
      */
     public static function parseTabulatedF32(string $text): array
     {
@@ -511,7 +511,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_nk_from_permittivity_f32 C function: rm_materialsoptical_nk_from_permittivity_f32.
+     * Refractive index n + i k from permittivity. C function: rm_materialsoptical_nk_from_permittivity_f32.
      */
     public static function nkFromPermittivityF32(Complex $eps): Complex
     {
@@ -536,7 +536,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_permittivity_from_nk_f32 C function: rm_materialsoptical_permittivity_from_nk_f32.
+     * Permittivity from n and k. C function: rm_materialsoptical_permittivity_from_nk_f32.
      */
     public static function permittivityFromNkF32(float $n, float $k): Complex
     {
@@ -560,7 +560,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_absorption_coefficient_f32 C function: rm_materialsoptical_absorption_coefficient_f32.
+     * Absorption coefficient in inverse wavelength units. C function: rm_materialsoptical_absorption_coefficient_f32.
      */
     public static function absorptionCoefficientF32(float $k, float $lambda): float
     {
@@ -584,7 +584,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_photon_energy_ev_f32 C function: rm_materialsoptical_photon_energy_ev_f32.
+     * Photon energy in eV from wavelength in um. C function: rm_materialsoptical_photon_energy_ev_f32.
      */
     public static function photonEnergyEvF32(float $lambdaUm): float
     {
@@ -608,7 +608,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_wavelength_um_f32 C function: rm_materialsoptical_wavelength_um_f32.
+     * Wavelength in um from photon energy in eV. C function: rm_materialsoptical_wavelength_um_f32.
      */
     public static function wavelengthUmF32(float $energyEv): float
     {
@@ -632,7 +632,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_extinction_coefficient_f32 C function: rm_materialsoptical_extinction_coefficient_f32.
+     * Extinction coefficient from absorption and wavelength. C function: rm_materialsoptical_extinction_coefficient_f32.
      */
     public static function extinctionCoefficientF32(float $alpha, float $lambda): float
     {
@@ -656,7 +656,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_wavenumber_per_cm_f32 C function: rm_materialsoptical_wavenumber_per_cm_f32.
+     * Wavenumber per cm from wavelength in um. C function: rm_materialsoptical_wavenumber_per_cm_f32.
      */
     public static function wavenumberPerCmF32(float $lambdaUm): float
     {
@@ -680,7 +680,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_wavelength_from_wavenumber_um_f32 C function: rm_materialsoptical_wavelength_from_wavenumber_um_f32.
+     * Wavelength in um from wavenumber per cm. C function: rm_materialsoptical_wavelength_from_wavenumber_um_f32.
      */
     public static function wavelengthFromWavenumberUmF32(float $wavenumberPerCm): float
     {
@@ -704,7 +704,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_frequency_thz_f32 C function: rm_materialsoptical_frequency_thz_f32.
+     * Frequency in THz from wavelength in um. C function: rm_materialsoptical_frequency_thz_f32.
      */
     public static function frequencyThzF32(float $lambdaUm): float
     {
@@ -728,7 +728,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_wavelength_from_frequency_um_f32 C function: rm_materialsoptical_wavelength_from_frequency_um_f32.
+     * Wavelength in um from frequency in THz. C function: rm_materialsoptical_wavelength_from_frequency_um_f32.
      */
     public static function wavelengthFromFrequencyUmF32(float $frequencyThz): float
     {
@@ -752,7 +752,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_drude_f32 C function: rm_materialsoptical_drude_f32.
+     * Drude permittivity. C function: rm_materialsoptical_drude_f32.
      */
     public static function drudeF32(float $omega, float $epsInf, float $omegaP, float $gamma): Complex
     {
@@ -776,7 +776,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_tauc_lorentz_f32 C function: rm_materialsoptical_tauc_lorentz_f32.
+     * Tauc-Lorentz permittivity. C function: rm_materialsoptical_tauc_lorentz_f32.
      */
     public static function taucLorentzF32(float $energy, float $epsInf, float $a, float $e0, float $c, float $eg): Complex
     {
@@ -801,7 +801,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_lorentz_f32 C function: rm_materialsoptical_lorentz_f32.
+     * Oscillator permittivity with triples. C function: rm_materialsoptical_lorentz_f32.
      */
     public static function lorentzF32(float $omega, float $epsInf, array $oscillators): Complex
     {
@@ -827,7 +827,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_drude_lorentz_f32 C function: rm_materialsoptical_drude_lorentz_f32.
+     * Oscillator permittivity with triples. C function: rm_materialsoptical_drude_lorentz_f32.
      */
     public static function drudeLorentzF32(float $omega, float $omegaP, float $f0, float $gamma0, array $oscillators): Complex
     {
@@ -853,7 +853,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_polynomial_f32 C function: rm_materialsoptical_polynomial_f32.
+     * Index model; derivatives return `[n, dn, d2n]`. C function: rm_materialsoptical_polynomial_f32.
      */
     public static function polynomialF32(float $lambda, float $a, array $terms): float
     {
@@ -879,7 +879,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_polynomial_derivatives_f32 C function: rm_materialsoptical_polynomial_derivatives_f32.
+     * Index model; derivatives return `[n, dn, d2n]`. C function: rm_materialsoptical_polynomial_derivatives_f32.
      */
     public static function polynomialDerivativesF32(float $lambda, float $a, array $terms): array
     {
@@ -905,7 +905,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_sellmeier_f32 C function: rm_materialsoptical_sellmeier_f32.
+     * Index model; derivatives return `[n, dn, d2n]`. C function: rm_materialsoptical_sellmeier_f32.
      */
     public static function sellmeierF32(float $lambda, float $a, array $terms): float
     {
@@ -931,7 +931,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_sellmeier2_f32 C function: rm_materialsoptical_sellmeier2_f32.
+     * Index model; derivatives return `[n, dn, d2n]`. C function: rm_materialsoptical_sellmeier2_f32.
      */
     public static function sellmeier2F32(float $lambda, float $a, array $terms): float
     {
@@ -957,7 +957,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_sellmeier_derivatives_f32 C function: rm_materialsoptical_sellmeier_derivatives_f32.
+     * Index model; derivatives return `[n, dn, d2n]`. C function: rm_materialsoptical_sellmeier_derivatives_f32.
      */
     public static function sellmeierDerivativesF32(float $lambda, float $a, array $terms): array
     {
@@ -983,7 +983,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_formula4_f32 C function: rm_materialsoptical_formula4_f32.
+     * Formula 4 with 17 coefficients. C function: rm_materialsoptical_formula4_f32.
      */
     public static function formula4F32(float $lambda, array $c): float
     {
@@ -1009,7 +1009,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_formula4_derivatives_f32 C function: rm_materialsoptical_formula4_derivatives_f32.
+     * Formula 4 with 17 coefficients. C function: rm_materialsoptical_formula4_derivatives_f32.
      */
     public static function formula4DerivativesF32(float $lambda, array $c): array
     {
@@ -1035,7 +1035,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_evaluate_f32 C function: rm_materialsoptical_evaluate_f32.
+     * Evaluate a numbered formula. C function: rm_materialsoptical_evaluate_f32.
      */
     public static function evaluateF32(int $formula, array $coefficients, float $lambda): float
     {
@@ -1060,7 +1060,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_material_f32 C function: rm_materialsoptical_material_f32.
+     * Look up a built-in material; absent records have present = 0. C function: rm_materialsoptical_material_f32.
      */
     public static function materialF32(int $index): ?Material
     {
@@ -1085,7 +1085,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_find_f32 C function: rm_materialsoptical_find_f32.
+     * Find a material by exact UTF-8 name; absent records have present = 0. C function: rm_materialsoptical_find_f32.
      */
     public static function findF32(string $name): ?Material
     {
@@ -1111,7 +1111,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_refractive_index_f32 C function: rm_materialsoptical_refractive_index_f32.
+     * Evaluate a material record at a wavelength in micrometres. C function: rm_materialsoptical_refractive_index_f32.
      */
     public static function refractiveIndexF32(Material $material, float $lambdaUm): float
     {
@@ -1137,7 +1137,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_interpolate_nk_f32 C function: rm_materialsoptical_interpolate_nk_f32.
+     * Interpolate wavelength, n, k triples. C function: rm_materialsoptical_interpolate_nk_f32.
      */
     public static function interpolateNkF32(float $lambda, array $table): Complex
     {
@@ -1163,7 +1163,7 @@ final class MaterialsOptical
     }
 
     /**
-     * rm_materialsoptical_kk_eps1_f32 C function: rm_materialsoptical_kk_eps1_f32.
+     * Kramers-Kronig real permittivity from energy, eps2 pairs. C function: rm_materialsoptical_kk_eps1_f32.
      */
     public static function kkEps1F32(float $energy, float $epsInf, array $table): float
     {
