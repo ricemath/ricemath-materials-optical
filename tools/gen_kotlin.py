@@ -46,7 +46,7 @@ class Method:
         types = [t for t, _ in self.params]
         if "Measured" in types:
             return "measured"
-        floaty = any(t in ("float", "float[]") for t in types)
+        floaty = any(t in ("float", "float[]", "Complex32") for t in types)
         return "float" if floaty or self.name.endswith("F32") else "double"
 
 

@@ -1,0 +1,20 @@
+rm_materials_optical_abbe_number_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_absorption_coefficient_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_conrady_derivatives_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_conrady_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_dispersion_parameter_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_drude_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_extinction_coefficient_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_frequency_thz_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_group_index_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_group_velocity_dispersion_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_nk_from_permittivity_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_note_text	The Java package has no method for this C function.
+rm_materials_optical_permittivity_from_nk_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_photon_energy_ev_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_refractive_index_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_tauc_lorentz_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_wavelength_from_frequency_um_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_wavelength_from_wavenumber_um_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_wavelength_um_f32_u	The Java package has no single precision form of this call with a standard deviation.
+rm_materials_optical_wavenumber_per_cm_f32_u	The Java package has no single precision form of this call with a standard deviation.
