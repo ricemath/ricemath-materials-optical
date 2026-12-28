@@ -1,0 +1,6 @@
+module CRiceMathMaterialsOptical [system] {
+    header "../../../capi/include/ricemath_materialsoptical.h"
+    header "../../../capi/include/ricemath_materials_optical_uncertain.h"
+    link "ricemath_materials_optical_capi"
+    export *
+}
