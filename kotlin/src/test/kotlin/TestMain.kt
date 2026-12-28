@@ -103,7 +103,7 @@ private fun errors() {
         e
     }
     check(error != null, "photonEnergyEv(-1.0) must throw")
-    check(error!!.kind == OpticalException.Kind.INVALID_INPUT, "kind: ${error.kind}")
+    check(error!!.kind.name == "INVALID_INPUT", "kind: ${error.kind}")
     check(error.field == "lambda_um", "field: ${error.field}")
     check(MaterialsOptical.photonEnergyEv(0.8) > 0.0, "the process goes on after an error")
     val bad = try {
