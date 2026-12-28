@@ -89,6 +89,21 @@ foreach ($pairs as [$name, $inputs]) {
     $functions[$name] = true;
 }
 
+// Known values of plain calls.
+$drude = MaterialsOptical::drude(1.0, 1.0, 2.0, 1.0);
+close(-1.0, $drude->re, 1e-12, 'drude re');
+close(2.0, $drude->im, 1e-12, 'drude im');
+close(2.0, MaterialsOptical::abbeNumber(2.0, 1.5, 1.0), 1e-12, 'abbe number');
+$silica = MaterialsOptical::find('fused_silica');
+check($silica !== null && $silica->name === 'fused_silica', 'find fused_silica');
+close(1.458462, MaterialsOptical::refractiveIndex($silica, 0.5876), 1e-6, 'fused silica index');
+check(MaterialsOptical::find('no such material') === null, 'find gives null for an unknown name');
+$rows = MaterialsOptical::parseTabulated("DATA:\n  - type: tabulated n\n    data: |\n      1 1.5\n      3 2.5\n");
+check(count($rows) === 2 && $rows[1][1] === 2.5, 'parseTabulated rows');
+foreach (['drude', 'abbeNumber', 'refractiveIndex', 'find', 'parseTabulated'] as $name) {
+    $functions[$name] = true;
+}
+
 $names = [];
 foreach (header_names(repo_root() . '/capi/include') as $name) {
     $base = preg_replace('/^rm_materials_?optical_/', '', $name);
@@ -97,7 +112,7 @@ foreach (header_names(repo_root() . '/capi/include') as $name) {
 }
 foreach (array_keys($names) as $name) {
     if (!isset($functions[$name])) {
-        echo "NO REPLAY DATA: $name: the reference table has no row for it, the other tests call it\n";
+        echo "NO REPLAY DATA: $name: the reference table has no row for it\n";
     }
 }
 echo "replay: $replayed rows compared at the tolerance of the table\n";
