@@ -487,6 +487,8 @@ cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/capi
 source java/gate.sh
 source csharp/gate.sh
+step "C#: pack the NuGet package and replay the tests against it"
+bash csharp/pack.sh
 source cobol/gate.sh
 
 step "C library: header names equal the exported symbols"
@@ -805,7 +807,9 @@ if xll_skip; then :; elif ! command -v wine >/dev/null 2>&1; then echo "SKIPPED:
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_materialsoptical.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 step "Kotlin package tests"
-if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+if [ ! -f kotlin/gate.sh ]; then echo "Kotlin: no kotlin/gate.sh, the package is in preparation"
+elif ! command -v kotlinc >/dev/null 2>&1; then echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"
+else bash kotlin/gate.sh; fi
 step "PHP package tests"
 if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
 step "Swift package tests"
