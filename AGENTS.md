@@ -150,3 +150,7 @@ The fixed kind, kind-name and version functions have no detail argument.
 Write outputs once on success, then detail; on failure write only detail.
 Preserve core field names; a null-pointer fault names the C argument.
 Unused numeric fields and presence bits are zero; no error state is stored.
+
+## Language folders
+
+- `kotlin/`, `php/`, `swift/` and `vb/` each have a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`. The Languages lines, `tools/check_pages.py` and `tools/gate.sh` already name all four.
