@@ -811,7 +811,9 @@ if [ ! -f kotlin/gate.sh ]; then echo "Kotlin: no kotlin/gate.sh, the package is
 elif ! command -v kotlinc >/dev/null 2>&1; then echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"
 else bash kotlin/gate.sh; fi
 step "PHP package tests"
-if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+if [ ! -f php/gate.sh ]; then echo "PHP: no php/gate.sh, the package is in preparation"
+elif ! command -v php >/dev/null 2>&1; then echo "SKIPPED: PHP: php is not installed, nothing was tested"
+else bash php/gate.sh; fi
 step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
