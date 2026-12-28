@@ -3,6 +3,7 @@
 Run from the repository root: python3 -I tools/gen_swift.py
 Check: python3 -I tools/gen_swift.py --check
 """
+
 from __future__ import annotations
 
 import re
@@ -81,7 +82,7 @@ def stem_of(c_name: str) -> str:
     """Return the name without the rm_ prefix."""
     for prefix in ("rm_materialsoptical_", "rm_materials_optical_"):
         if c_name.startswith(prefix):
-            return c_name[len(prefix):]
+            return c_name[len(prefix) :]
     return c_name
 
 
@@ -281,7 +282,7 @@ def until_label(body: str, start: str, ends: tuple[str, ...]) -> str:
     start_at = body.find(start)
     if start_at < 0:
         return ""
-    rest = body[start_at + len(start):]
+    rest = body[start_at + len(start) :]
     cut = len(rest)
     for label in ends:
         found = rest.find(label)
@@ -322,7 +323,8 @@ def table_cells(text: str, name: str) -> tuple[str, str]:
         return special_cells(name)
     inputs = until_label(body, "**Inputs:**", ("**Result:**", "**It fails"))
     result = until_label(
-        body, "**Result:**",
+        body,
+        "**Result:**",
         ("**It fails", "**Method:**", "**Example:**", "**More detail:**"),
     )
     if not inputs and not result:
@@ -380,15 +382,19 @@ def add_rows_in(body: Body, func: Func, arg: Arg, form: str) -> None:
     body.params.append(f"_ {pname}: [{tname}]")
     counted = has_len(func, arg.name)
     if counted:
-        body.checks.extend((
-            f"if {pname}.count % {arg.width} != 0 {{",
-            f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
-        ))
+        body.checks.extend(
+            (
+                f"if {pname}.count % {arg.width} != 0 {{",
+                f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
+            )
+        )
     else:
-        body.checks.extend((
-            f"if {pname}.count != {arg.width} {{",
-            f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
-        ))
+        body.checks.extend(
+            (
+                f"if {pname}.count != {arg.width} {{",
+                f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
+            )
+        )
     body.checks.append("}")
     alias = row_alias(arg.width, form)
     body.opens.append(
@@ -569,11 +575,13 @@ def _add_rows_out(body: Body, func: Func, arg: Arg, form: str) -> None:
     alias = row_alias(arg.width, form)
     if has_len(func, arg.name):
         body.params.append("_ capacity: Int")
-        body.checks.extend((
-            "if capacity < 0 {",
-            '    throw shapeError("capacity", 0, capacity)',
-            "}",
-        ))
+        body.checks.extend(
+            (
+                "if capacity < 0 {",
+                '    throw shapeError("capacity", 0, capacity)',
+                "}",
+            )
+        )
         body.setup.append(
             f"var rowStore = [{tname}](repeating: 0, count: max(capacity, 1) * {arg.width})",
         )
@@ -582,18 +590,22 @@ def _add_rows_out(body: Body, func: Func, arg: Arg, form: str) -> None:
             f"rawRows.bindMemory(to: {alias}.self).baseAddress!",
         )
         body.ret = f"[{tname}]"
-        body.tail.extend((
-            "if capacity == 0 { return [] }",
-            f"return Array(rowStore.prefix(writtenPtr.pointee * {arg.width}))",
-        ))
+        body.tail.extend(
+            (
+                "if capacity == 0 { return [] }",
+                f"return Array(rowStore.prefix(writtenPtr.pointee * {arg.width}))",
+            )
+        )
         return
     body.setup.extend(alloc("outPtr", alias))
     body.call_args.append("outPtr")
     body.ret = f"Derivatives<{tname}>"
-    body.tail.extend([
-        "let deriv = outPtr.pointee",
-        "return Derivatives(n: deriv.0, dn: deriv.1, d2n: deriv.2)",
-    ])
+    body.tail.extend(
+        [
+            "let deriv = outPtr.pointee",
+            "return Derivatives(n: deriv.0, dn: deriv.1, d2n: deriv.2)",
+        ]
+    )
 
 
 def _add_formula(body: Body, form: str) -> None:
@@ -606,10 +618,12 @@ def _add_formula(body: Body, form: str) -> None:
     body.call_args.append("outPtr")
     body.pre_call.append("let code = " + "PLACE")
     body.ret = f"FormulaEntry<{tname}>"
-    body.tail.extend((
-        'guard let copied else { throw shapeError("formula", 1, 0) }',
-        "return copied",
-    ))
+    body.tail.extend(
+        (
+            'guard let copied else { throw shapeError("formula", 1, 0) }',
+            "return copied",
+        )
+    )
     body.setup.append(f"// copier {copier}")
 
 
@@ -618,10 +632,12 @@ def _add_optional(body: Body) -> None:
     body.setup.extend(alloc("outPtr", "RmMaterialsopticalOptionalMaterial"))
     body.call_args.append("outPtr")
     body.ret = "Material?"
-    body.tail.extend((
-        "if outPtr.pointee.present == 0 { return nil }",
-        "return copyMaterial(outPtr.pointee.value)",
-    ))
+    body.tail.extend(
+        (
+            "if outPtr.pointee.present == 0 { return nil }",
+            "return copyMaterial(outPtr.pointee.value)",
+        )
+    )
 
 
 def signature(name: str, body: Body) -> list[str]:
@@ -649,16 +665,20 @@ def assemble(name: str, c_name: str, body: Body) -> list[str]:
         pad += "    "
     call = c_name + "(" + ", ".join(body.call_args) + ")"
     if any(line.startswith("let code = ") for line in body.pre_call):
-        lines.extend((
-            pad + f"let code = {call}",
-            pad + "if code == 0 {",
-        ))
+        lines.extend(
+            (
+                pad + f"let code = {call}",
+                pad + "if code == 0 {",
+            )
+        )
         copier = "copyFormula32" if "copyFormula32" in "\n".join(body.setup) else "copyFormula64"
-        lines.extend((
-            pad + f"    copied = {copier}(outPtr.pointee)",
-            pad + "}",
-            pad + "return code",
-        ))
+        lines.extend(
+            (
+                pad + f"    copied = {copier}(outPtr.pointee)",
+                pad + "}",
+                pad + "return code",
+            )
+        )
     else:
         lines.append(pad + f"return {call}")
     for _open in body.opens:
@@ -666,10 +686,12 @@ def assemble(name: str, c_name: str, body: Body) -> list[str]:
         lines.append(pad + "}")
     lines.append("    }")
     lines.extend(f"    {line}" for line in body.tail)
-    lines.extend((
-        "}",
-        "",
-    ))
+    lines.extend(
+        (
+            "}",
+            "",
+        )
+    )
     return lines
 
 
@@ -783,29 +805,37 @@ def render_measured(func: Func, form: str, swift_name: str) -> list[str]:
     lines = signature(swift_name, body)
     cout = c_measured_out(out_kind, form)
     lines.extend(f"    {line}" for line in alloc("outPtr", cout))
-    opens = "withMaterial(material) { mat in" if any(
-        arg.kind == "material" for arg in func.args
-    ) else ""
+    opens = (
+        "withMaterial(material) { mat in"
+        if any(arg.kind == "material" for arg in func.args)
+        else ""
+    )
     if opens:
         call.insert(0, "mat")
-        lines.extend((
-            "    try checked { detail in",
-            f"        {opens}",
-            f"            return {func.c_name}({', '.join(call)})",
-            "        }",
-            "    }",
-        ))
+        lines.extend(
+            (
+                "    try checked { detail in",
+                f"        {opens}",
+                f"            return {func.c_name}({', '.join(call)})",
+                "        }",
+                "    }",
+            )
+        )
     else:
-        lines.extend((
-            "    try checked { detail in",
-            f"        return {func.c_name}({', '.join(call)})",
-            "    }",
-        ))
+        lines.extend(
+            (
+                "    try checked { detail in",
+                f"        return {func.c_name}({', '.join(call)})",
+                "    }",
+            )
+        )
     lines.extend(f"    {line}" for line in measured_return(out_kind, form))
-    lines.extend((
-        "}",
-        "",
-    ))
+    lines.extend(
+        (
+            "}",
+            "",
+        )
+    )
     return lines
 
 
@@ -817,38 +847,50 @@ def render_propagate(func: Func, stem: str, counts: tuple[int, int]) -> list[str
     params = []
     if material:
         params.append("_ material: Material")
-    params.extend([
-        "_ value: [Double]",
-        "_ stdDev: [Double]",
-        "_ correlation: [Double]?",
-    ])
+    params.extend(
+        [
+            "_ value: [Double]",
+            "_ stdDev: [Double]",
+            "_ correlation: [Double]?",
+        ]
+    )
     body = Body()
     body.params = params
     body.ret = "PropagationResult"
     lines = signature(name, body)
-    lines.extend((
-        f"    let spec = PropagateSpec(inputs: {inputs}, outputs: {outputs}, "
-        "value: value, stdDev: stdDev, correlation: correlation)",
-        "    return try propagate(spec) { ptrs in",
-    ))
+    lines.extend(
+        (
+            (
+                f"    let spec = PropagateSpec(inputs: {inputs}, outputs: {outputs}, "
+                "value: value, stdDev: stdDev, correlation: correlation)"
+            ),
+            "    return try propagate(spec) { ptrs in",
+        )
+    )
     call = (
         f"{func.c_name}(ptrs.value, ptrs.stdDev, ptrs.correlation, "
         "ptrs.outValue, ptrs.outStd, ptrs.outNote, ptrs.outGrad, ptrs.detail)"
     )
     if material:
-        lines.extend((
-            "        withMaterial(material) { mat in",
-            f"            {func.c_name}(mat, ptrs.value, ptrs.stdDev, ptrs.correlation, "
-            "ptrs.outValue, ptrs.outStd, ptrs.outNote, ptrs.outGrad, ptrs.detail)",
-            "        }",
-        ))
+        lines.extend(
+            (
+                "        withMaterial(material) { mat in",
+                (
+                    f"            {func.c_name}(mat, ptrs.value, ptrs.stdDev, ptrs.correlation, "
+                    "ptrs.outValue, ptrs.outStd, ptrs.outNote, ptrs.outGrad, ptrs.detail)"
+                ),
+                "        }",
+            )
+        )
     else:
         lines.append(f"        {call}")
-    lines.extend((
-        "    }",
-        "}",
-        "",
-    ))
+    lines.extend(
+        (
+            "    }",
+            "}",
+            "",
+        )
+    )
     return lines
 
 
@@ -877,11 +919,13 @@ def convenience(stem: str, ufunc: Func) -> list[str]:
     head = "try " + prop + "("
     if material:
         head += "material, "
-    lines.extend((
-        f"    {head}[{value_list}], [{dev_list}], nil)",
-        "}",
-        "",
-    ))
+    lines.extend(
+        (
+            f"    {head}[{value_list}], [{dev_list}], nil)",
+            "}",
+            "",
+        )
+    )
     return lines
 
 
@@ -949,19 +993,23 @@ def render_replay(pairs: list[tuple[str, Func]]) -> list[str]:
         material = any(arg.kind == "material" for arg in ufunc.args)
         lines.append(f'    case "{stem}_u":')
         if material:
-            lines.extend((
-                "        guard let record = try material(materialIndex) else { return nil }",
-                f"        return try {prop}(record, values, stdDevs, nil)",
-            ))
+            lines.extend(
+                (
+                    "        guard let record = try material(materialIndex) else { return nil }",
+                    f"        return try {prop}(record, values, stdDevs, nil)",
+                )
+            )
         else:
             lines.append(f"        return try {prop}(values, stdDevs, nil)")
-    lines.extend([
-        "    default:",
-        "        return nil",
-        "    }",
-        "}",
-        "",
-    ])
+    lines.extend(
+        [
+            "    default:",
+            "        return nil",
+            "    }",
+            "}",
+            "",
+        ]
+    )
     return lines
 
 
@@ -1040,10 +1088,12 @@ def support_lines() -> list[str]:
     for width, count in ((2, 2), (3, 3), (4, 4), (6, 6), (17, 17)):
         doubles = ", ".join(["Double"] * count)
         floats = ", ".join(["Float"] * count)
-        rows.extend((
-            f"typealias Row{width} = ({doubles})",
-            f"typealias FRow{width} = ({floats})",
-        ))
+        rows.extend(
+            (
+                f"typealias Row{width} = ({doubles})",
+                f"typealias FRow{width} = ({floats})",
+            )
+        )
     head = [
         "// DO NOT EDIT. Generated by python3 -I tools/gen_swift.py.",
         "// Shared types and call helpers for the Swift wrappers.",
@@ -1087,8 +1137,10 @@ def heading_order(order: list[str], words: dict[str, str], crate: list[str]) -> 
 def banner_page(funcs: list[Func], words: dict[str, str], doc: str, crate: list[str]) -> str:
     """Return the Markdown between the function-table markers."""
     order = table_order(funcs, words, crate)
-    swift = {split_form(stem_of(func.c_name))[0]: camel(split_form(stem_of(func.c_name))[0])
-             for func in funcs}
+    swift = {
+        split_form(stem_of(func.c_name))[0]: camel(split_form(stem_of(func.c_name))[0])
+        for func in funcs
+    }
     lines = ["", "| Function | Inputs | Result |", "| --- | --- | --- |"]
     for name in order:
         inputs, result = table_cells(doc, name)
@@ -1137,8 +1189,11 @@ def main(argv: list[str]) -> int:
         raise ValueError(message)
     files = outputs(funcs)
     if "--check" in argv:
-        bad = [str(path.relative_to(ROOT)) for path, text in files.items()
-               if not path.is_file() or path.read_text(encoding="utf-8") != text]
+        bad = [
+            str(path.relative_to(ROOT))
+            for path, text in files.items()
+            if not path.is_file() or path.read_text(encoding="utf-8") != text
+        ]
         if bad:
             print("gen_swift: generated files differ: " + ", ".join(bad), file=sys.stderr)
             return 1
