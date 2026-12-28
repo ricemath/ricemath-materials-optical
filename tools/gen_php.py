@@ -304,12 +304,13 @@ def plain_words(text: str, name: str) -> dict[str, str]:
         return {}
     section = m.group(1)
     words = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)", section, re.DOTALL)
-    inputs = re.search(r"\*\*Inputs:\*\*\n\n(.*?)\n\n", section, re.DOTALL)
+    shape = r"\*\*Inputs:\*\*(?:\n\n(- .*?)|[ \t]+(.*?))(?: The C signature.*)?\n\n"
+    inputs = re.search(shape, section, re.DOTALL)
     result = re.search(r"\*\*Result:\*\*[ \t]*(.*?)\n", section)
     return {
         "words": " ".join(words.group(1).split()) if words else "",
-        "inputs": inputs.group(1) if inputs else "",
-        "result": result.group(1) if result else "",
+        "inputs": (inputs.group(1) or inputs.group(2)) if inputs else "",
+        "result": result.group(1).replace("`out` is ", "") if result else "",
     }
 
 
@@ -325,11 +326,9 @@ def crate_names() -> list[str]:
 
 def short_inputs(block: str) -> str:
     """Shorten the input bullets to the first sentence of each."""
-    cells = []
-    for line in block.splitlines():
-        m = re.match(r"- `(\w+)`: (.*)", line)
-        if m:
-            cells.append(f"`{m.group(1)}`: " + m.group(2).split(". ")[0].rstrip("."))
+    if not block.startswith("- "):
+        return block.split(". ", maxsplit=1)[0].rstrip(".")
+    cells = [line[2:].split(". ", maxsplit=1)[0].rstrip(".") for line in block.splitlines() if line]
     return "; ".join(cells) or "none"
 
 

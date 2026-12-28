@@ -145,11 +145,11 @@ frequencies in THz.
 | --- | --- | --- | --- |
 | `brendelBormann` | `brendelBormann` `brendelBormannF32` | `omega`: the frequency; `omega_p`: the plasma frequency; `f0`: the strength of the free-electron term; `gamma0`: the damping of that term; `oscillators`: rows of `[strength, resonance frequency, damping, width]` | The complex relative permittivity. |
 | `cauchy` | `cauchy` `cauchyF32` | `lambda`: the wavelength of the light, in micrometres (um); `a`: the constant term; `terms`: a list of `[coefficient, power]` pairs | The refractive index, a number without a unit. |
-| `conrady` | `conrady` `conradyF32` `conradyPropagate` `conradyMeasured` `conradyF32Measured` | `lambda`: the wavelength of the light, in micrometres (um) | The refractive index, a number without a unit. |
+| `conrady` | `conrady` `conradyF32` `conradyPropagate` `conradyMeasured` `conradyF32Measured` | `lambda`: the wavelength of the light, in micrometres (um); `a`, `b`, `c`: the three Conrady numbers | The refractive index, a number without a unit. |
 | `herzberger` | `herzberger` `herzbergerF32` | `lambda`: the wavelength of the light, in micrometres (um); `c`: 6 coefficients | The refractive index, a number without a unit. |
-| `cauchyDerivatives` | `cauchyDerivatives` `cauchyDerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
-| `conradyDerivatives` | `conradyDerivatives` `conradyDerivativesF32` `conradyDerivativesPropagate` `conradyDerivativesMeasured` `conradyDerivativesF32Measured` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
-| `herzbergerDerivatives` | `herzbergerDerivatives` `herzbergerDerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `cauchyDerivatives` | `cauchyDerivatives` `cauchyDerivativesF32` | `lambda` in um, `a`, then the pairs (coefficient, exponent) as an array and its length | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `conradyDerivatives` | `conradyDerivatives` `conradyDerivativesF32` `conradyDerivativesPropagate` `conradyDerivativesMeasured` `conradyDerivativesF32Measured` | `lambda` in um, `a`, `b`, `c` | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `herzbergerDerivatives` | `herzbergerDerivatives` `herzbergerDerivativesF32` | `lambda` in um and the 6 coefficients as an array | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
 | `groupIndex` | `groupIndex` `groupIndexF32` `groupIndexPropagate` `groupIndexMeasured` `groupIndexF32Measured` | `lambda`: the wavelength; `n`: the refractive index; `dn_dlambda`: the rate of change of `n` with the wavelength | The group index, no unit. |
 | `groupVelocityDispersion` | `groupVelocityDispersion` `groupVelocityDispersionF32` `groupVelocityDispersionPropagate` `groupVelocityDispersionMeasured` `groupVelocityDispersionF32Measured` | `lambda`: the wavelength; `d2n_dlambda2`: the second rate of change of `n` with the wavelength | The group velocity dispersion. |
 | `dispersionParameter` | `dispersionParameter` `dispersionParameterF32` `dispersionParameterPropagate` `dispersionParameterMeasured` `dispersionParameterF32Measured` | `lambda`: the wavelength; `d2n_dlambda2`: the second rate of change of `n` with the wavelength | The dispersion parameter. |
@@ -157,9 +157,9 @@ frequencies in THz.
 | `gas` | `gas` `gasF32` | `lambda`: the wavelength of the light, in micrometres (um); `a`: a constant offset; `terms`: a list of `[strength, resonance]` pairs | The refractive index, a number without a unit. |
 | `retro` | `retro` `retroF32` | `lambda`: the wavelength of the light, in micrometres (um); `c`: 4 coefficients | The refractive index, a number without a unit. |
 | `exotic` | `exotic` `exoticF32` | `lambda`: the wavelength of the light, in micrometres (um); `c`: 6 coefficients | The refractive index, a number without a unit. |
-| `gasDerivatives` | `gasDerivatives` `gasDerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
-| `retroDerivatives` | `retroDerivatives` `retroDerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
-| `exoticDerivatives` | `exoticDerivatives` `exoticDerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `gasDerivatives` | `gasDerivatives` `gasDerivativesF32` | `lambda` in um, `a`, then the pairs as an array and its length | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `retroDerivatives` | `retroDerivatives` `retroDerivativesF32` | `lambda` in um and the 4 coefficients as an array | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `exoticDerivatives` | `exoticDerivatives` `exoticDerivativesF32` | `lambda` in um and the 6 coefficients as an array | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
 | `parseFormula` | `parseFormula` `parseFormulaF32` | `text`: the file text | An entry with the formula number, the range, 17 coefficients, the count and the reference. |
 | `parseTabulated` | `parseTabulated` `parseTabulatedF32` | `text`: the file text with rows of three numbers; `out`: a space for the rows that you give | The number of rows that it wrote into `out`. |
 | `nkFromPermittivity` | `nkFromPermittivity` `nkFromPermittivityF32` `nkFromPermittivityPropagate` `nkFromPermittivityMeasured` `nkFromPermittivityF32Measured` | `eps`: the complex relative permittivity | A complex number: `n` (real part) and `k` (imaginary part). |
@@ -167,28 +167,28 @@ frequencies in THz.
 | `absorptionCoefficient` | `absorptionCoefficient` `absorptionCoefficientF32` `absorptionCoefficientPropagate` `absorptionCoefficientMeasured` `absorptionCoefficientF32Measured` | `k`: the extinction coefficient, no unit; `lambda`: the wavelength, in any unit of length | The absorption per unit of length of the wavelength unit. |
 | `photonEnergyEv` | `photonEnergyEv` `photonEnergyEvF32` `photonEnergyEvPropagate` `photonEnergyEvMeasured` `photonEnergyEvF32Measured` | `lambda_um`: the vacuum wavelength, in micrometres (um) | The energy in eV. |
 | `wavelengthUm` | `wavelengthUm` `wavelengthUmF32` `wavelengthUmPropagate` `wavelengthUmMeasured` `wavelengthUmF32Measured` | `energy_ev`: the photon energy, in eV | The vacuum wavelength in um. |
-| `extinctionCoefficient` | `extinctionCoefficient` `extinctionCoefficientF32` `extinctionCoefficientPropagate` `extinctionCoefficientMeasured` `extinctionCoefficientF32Measured` | none | k, no unit. |
-| `wavenumberPerCm` | `wavenumberPerCm` `wavenumberPerCmF32` `wavenumberPerCmPropagate` `wavenumberPerCmMeasured` `wavenumberPerCmF32Measured` | none | 1/cm. |
-| `wavelengthFromWavenumberUm` | `wavelengthFromWavenumberUm` `wavelengthFromWavenumberUmF32` `wavelengthFromWavenumberUmPropagate` `wavelengthFromWavenumberUmMeasured` `wavelengthFromWavenumberUmF32Measured` | none | um. |
-| `frequencyThz` | `frequencyThz` `frequencyThzF32` `frequencyThzPropagate` `frequencyThzMeasured` `frequencyThzF32Measured` | none | THz. |
-| `wavelengthFromFrequencyUm` | `wavelengthFromFrequencyUm` `wavelengthFromFrequencyUmF32` `wavelengthFromFrequencyUmPropagate` `wavelengthFromFrequencyUmMeasured` `wavelengthFromFrequencyUmF32Measured` | none | um. |
+| `extinctionCoefficient` | `extinctionCoefficient` `extinctionCoefficientF32` `extinctionCoefficientPropagate` `extinctionCoefficientMeasured` `extinctionCoefficientF32Measured` | `alpha` in 1/um, `lambda` in um | k, no unit. |
+| `wavenumberPerCm` | `wavenumberPerCm` `wavenumberPerCmF32` `wavenumberPerCmPropagate` `wavenumberPerCmMeasured` `wavenumberPerCmF32Measured` | `lambda_um` in um | 1/cm. |
+| `wavelengthFromWavenumberUm` | `wavelengthFromWavenumberUm` `wavelengthFromWavenumberUmF32` `wavelengthFromWavenumberUmPropagate` `wavelengthFromWavenumberUmMeasured` `wavelengthFromWavenumberUmF32Measured` | `wavenumber_per_cm` in 1/cm | um. |
+| `frequencyThz` | `frequencyThz` `frequencyThzF32` `frequencyThzPropagate` `frequencyThzMeasured` `frequencyThzF32Measured` | `lambda_um` in um | THz. |
+| `wavelengthFromFrequencyUm` | `wavelengthFromFrequencyUm` `wavelengthFromFrequencyUmF32` `wavelengthFromFrequencyUmPropagate` `wavelengthFromFrequencyUmMeasured` `wavelengthFromFrequencyUmF32Measured` | `frequency_thz` in THz | um. |
 | `drude` | `drude` `drudeF32` `drudePropagate` `drudeMeasured` `drudeF32Measured` | `omega`: the frequency; `eps_inf`: the permittivity at very high frequency; `omega_p`: the plasma frequency; `gamma`: the damping | The complex relative permittivity. |
-| `taucLorentz` | `taucLorentz` `taucLorentzF32` `taucLorentzPropagate` `taucLorentzMeasured` `taucLorentzF32Measured` | none | the real and imaginary parts, the real and imaginary parts of the permittivity. |
+| `taucLorentz` | `taucLorentz` `taucLorentzF32` `taucLorentzPropagate` `taucLorentzMeasured` `taucLorentzF32Measured` | `energy`, `e0`, `c` and `eg` in eV; `eps_inf` and `a` have no unit | the real and imaginary parts, the real and imaginary parts of the permittivity. |
 | `lorentz` | `lorentz` `lorentzF32` | `omega`: the frequency; `eps_inf`: the permittivity at very high frequency; `oscillators`: rows of `[strength, resonance frequency, damping]` | The complex relative permittivity. |
 | `drudeLorentz` | `drudeLorentz` `drudeLorentzF32` | `omega`: the frequency; `omega_p`: the plasma frequency; `f0`: the strength of the free-electron term; `gamma0`: the damping of that term; `oscillators`: rows of `[strength, resonance frequency, damping]` | The complex relative permittivity. |
 | `polynomial` | `polynomial` `polynomialF32` | `lambda`: the wavelength of the light, in micrometres (um); `a`: a constant offset; `terms`: a list of `[coefficient, power]` pairs | The refractive index, a number without a unit. |
-| `polynomialDerivatives` | `polynomialDerivatives` `polynomialDerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `polynomialDerivatives` | `polynomialDerivatives` `polynomialDerivativesF32` | `lambda` in um, `a`, then the pairs as an array and its length | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
 | `sellmeier` | `sellmeier` `sellmeierF32` | `lambda`: the wavelength of the light, in micrometres (um); `a`: a constant offset, no unit; `terms`: a list of `[b, c]` pairs | The refractive index, a number without a unit. |
 | `sellmeier2` | `sellmeier2` `sellmeier2F32` | `lambda`: the wavelength of the light, in micrometres (um); `a`: a constant offset, no unit; `terms`: a list of `[b, c]` pairs | The refractive index, a number without a unit. |
 | `sellmeierDerivatives` | `sellmeierDerivatives` `sellmeierDerivativesF32` | `lambda`: the wavelength of the light, in micrometres (um); `a`: a constant offset, no unit; `terms`: a list of `[b, c]` pairs | Three numbers: the index, its first derivative and its second derivative. The derivatives use the inverse of the wavelength unit. |
 | `formula4` | `formula4` `formula4F32` | `lambda`: the wavelength of the light, in micrometres (um); `c`: 17 coefficients | The refractive index, a number without a unit. |
-| `formula4Derivatives` | `formula4Derivatives` `formula4DerivativesF32` | none | `out` is an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
+| `formula4Derivatives` | `formula4Derivatives` `formula4DerivativesF32` | `lambda` in um and the 17 coefficients as an array | an array of 3 number items: n, dn/dlambda in 1/um and d2n/dlambda2 in 1/um2. |
 | `evaluate` | `evaluate` `evaluateF32` | `formula`: the formula number, from 1 to 9; `coefficients`: the list `C1`, `C2` and so on; `lambda`: the wavelength of the light, in micrometres (um) | The refractive index, a number without a unit. |
 | `material` | `material` `materialF32` | `index`: the place in the list, from 0 to 12 | The record, or nothing when the place does not exist. |
 | `find` | `find` `findF32` | `name`: the exact name of the record | The record, or nothing when the name is not in the table. |
 | `refractiveIndex` | `refractiveIndex` `refractiveIndexF32` `refractiveIndexPropagate` `refractiveIndexMeasured` `refractiveIndexF32Measured` | `material`: a record from `find` or `material`; `lambda_um`: the wavelength, in micrometres (um) | The refractive index, a number without a unit. |
 | `interpolateNk` | `interpolateNk` `interpolateNkF32` | `lambda`: the wavelength of the light, in micrometres (um); `table`: rows of `[wavelength, n, k]` | A complex number: `n` (the real part) and `k` (the imaginary part). |
-| `kkEps1` | `kkEps1` `kkEps1F32` | none | the real part, no unit. |
+| `kkEps1` | `kkEps1` `kkEps1F32` | `energy` in eV, `eps_inf`, and a table of pairs (energy in eV, imaginary part) as an array of number and its pair count | the real part, no unit. |
 | `errorKind` | `errorKind` | code: the number that a failed call returned | The kind, a number. |
 | `errorKindName` | `errorKindName` | code: the number that a failed call returned | The name of the kind. |
 | `version` | `version` | none | The version text of the C library. |
