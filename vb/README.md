@@ -58,7 +58,11 @@ End Module
 Output:
 
 ```text
-x
+fused_silica at 0.5876 um: n = 1.458462
+photon energy: 2.1100 eV
+error kind InvalidInput, field lambda_um: must be finite and greater than 0
+uncertain: 1.2566370614359172 +/- 0.028099258924162908
+near a limit: 0.03769911184307752 +/- 0.02513556850308134 (warning: near_limit: k)
 ```
 
 ## Errors
