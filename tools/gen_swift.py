@@ -90,7 +90,7 @@ def split_form(stem: str) -> tuple[str, str]:
     if stem.endswith("_f32_u"):
         return stem[:-6], "f32_u"
     if stem.endswith("_propagate"):
-        return stem[:-11], "propagate"
+        return stem[:-10], "propagate"
     if stem.endswith("_f32"):
         return stem[:-4], "f32"
     if stem.endswith("_u"):
