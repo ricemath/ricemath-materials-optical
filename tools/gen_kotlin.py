@@ -4,9 +4,9 @@ Run: gen_kotlin.py [--check]. Inputs: the Java sources, the C headers, docs/page
 With --check the tool writes nothing and fails when a file differs.
 """
 import re
-from itertools import starmap
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
