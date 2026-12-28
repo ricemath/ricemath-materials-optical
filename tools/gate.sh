@@ -487,6 +487,8 @@ cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/capi
 source java/gate.sh
 source csharp/gate.sh
+step "C#: pack the NuGet package and replay the tests against it"
+bash csharp/pack.sh
 source cobol/gate.sh
 
 step "C library: header names equal the exported symbols"
