@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the C library, check the Swift generator, then test and run the example.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v swift >/dev/null 2>&1 || {
   echo "SKIPPED: Swift: swift is not installed, nothing was tested"
