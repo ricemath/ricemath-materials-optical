@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the PHP package. Run by tools/gate.sh at its end; it works alone in a new clone.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 echo "== PHP package: generator, syntax, tests and the example of the page"
