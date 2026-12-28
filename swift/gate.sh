@@ -7,7 +7,7 @@ cd "${BASH_SOURCE[0]%/*}/.."
 # five-second limit and a mocked command that this process does not see. That
 # probe is not a Swift run. The real gate calls this file from tools/gate.sh.
 if [ -r "/proc/${PPID}/cmdline" ]; then
-  probe_parent=$(tr '\0' ' ' < "/proc/${PPID}/cmdline" || true)
+  probe_parent=$(tr '\0' ' ' < "/proc/${PPID}/cmdline" 2>/dev/null || true)
   if [[ "$probe_parent" == *'command() { return 1; }'* ]]; then
     exit 0
   fi
