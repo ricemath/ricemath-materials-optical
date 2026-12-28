@@ -369,8 +369,10 @@ def batch_cells(name: str) -> tuple[str, str] | None:
     """Return inputs and the result for a Rust batch call."""
     cells = {
         "absorption_coefficient_batch": (
-            "`k` and `lambda`, two lists of the same length. "
-            "`k` is the extinction coefficient. `lambda` is the wavelength.",
+            (
+                "`k` and `lambda`, two lists of the same length. "
+                "`k` is the extinction coefficient. `lambda` is the wavelength."
+            ),
             "the absorption per unit of length, one value for each pair",
         ),
         "photon_energy_ev_batch": (

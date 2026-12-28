@@ -167,9 +167,9 @@ The call name in parentheses is the Swift name.
 | `error_kind_name` (`errorKindName`) | `code`, the C status number | the name of the kind |
 | `version` (`version`) | none | the library version text |
 | `note_text` (`noteText`) | `note`, the uncertainty note | the note text |
-| `absorption_coefficient_batch` (`absorptionCoefficientBatch`) | Computes the absorption for each pair of extinction coefficient and wavelength. | see the description above |
-| `batch_kernel` (`batchKernel`) | Tells you which implementation runs the batch functions. | see the description above |
-| `photon_energy_ev_batch` (`photonEnergyEvBatch`) | Converts each vacuum wavelength in micrometres to photon energy in eV. | see the description above |
+| `absorption_coefficient_batch` (`absorptionCoefficientBatch`) | `k` and `lambda`, two lists of the same length. `k` is the extinction coefficient. `lambda` is the wavelength. | the absorption per unit of length, one value for each pair |
+| `batch_kernel` (`batchKernel`) | none | which code runs the batch functions: scalar, avx2 or neon |
+| `photon_energy_ev_batch` (`photonEnergyEvBatch`) | a list of vacuum wavelengths in micrometres (um) | the photon energy in eV, one value for each wavelength |
 
 ### absorption_coefficient_batch
 
