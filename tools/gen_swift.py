@@ -307,7 +307,7 @@ def parse_header(path: Path) -> list[Func]:
     found: list[Func] = []
     for match in FUNC_RE.finditer(text):
         raw = match.group(3).strip()
-        if raw == "void" or raw == "":
+        if raw in {"void", ""}:
             args: tuple[Arg, ...] = ()
         else:
             args = tuple(classify(part.strip()) for part in raw.split(","))
@@ -451,81 +451,153 @@ def add_rows_in(body: Body, func: Func, arg: Arg, form: str) -> None:
     body.call_args.append(cast)
 
 
+def _add_detail(body: Body, _func: Func, _arg: Arg, _form: str) -> None:
+    """Pass the error-detail pointer."""
+    body.call_args.append("detail")
+
+
+def _add_scalar(body: Body, _func: Func, arg: Arg, _form: str) -> None:
+    """Pass one float value."""
+    pname = camel(arg.name)
+    body.params.append(f"_ {pname}: {swift_type(arg.base)}")
+    body.call_args.append(pname)
+
+
+def _add_byte(body: Body, _func: Func, arg: Arg, _form: str) -> None:
+    """Pass one byte value."""
+    pname = camel(arg.name)
+    body.params.append(f"_ {pname}: UInt8")
+    body.call_args.append(pname)
+
+
+def _add_i32(body: Body, _func: Func, arg: Arg, _form: str) -> None:
+    """Pass one int32 value."""
+    pname = camel(arg.name)
+    body.params.append(f"_ {pname}: Int32")
+    body.call_args.append(pname)
+
+
+def _add_size(body: Body, func: Func, arg: Arg, _form: str) -> None:
+    """Pass a length or an index."""
+    if arg.name.endswith("_len") and _len_target(func, arg):
+        _add_computed_len(body, func, arg.name[:-4])
+        return
+    pname = camel(arg.name)
+    body.params.append(f"_ {pname}: Int")
+    body.call_args.append(pname)
+
+
+def _add_computed_len(body: Body, func: Func, target: str) -> None:
+    """Pass the length of an earlier array."""
+    owner = _arg_named(func, target)
+    if owner is not None and owner.kind == "rows_out":
+        body.call_args.append("capacity")
+    elif owner is not None and owner.kind == "bytes":
+        body.call_args.append(f"len_{target}")
+    else:
+        body.call_args.append(f"n_{target}")
+
+
+def _add_ptr_in(body: Body, _func: Func, arg: Arg, _form: str) -> None:
+    """Pass a flat float buffer."""
+    pname = camel(arg.name)
+    tname = swift_type(arg.base)
+    body.params.append(f"_ {pname}: [{tname}]")
+    body.opens.append(
+        f"bindRows({pname}, width: 1) {{ ptr_{arg.name}, n_{arg.name} in",
+    )
+    body.call_args.append(f"ptr_{arg.name}")
+
+
+def _add_bytes(body: Body, _func: Func, arg: Arg, _form: str) -> None:
+    """Pass a text buffer."""
+    pname = camel(arg.name)
+    body.params.append(f"_ {pname}: String")
+    body.opens.append(f"bindText({pname}) {{ ptr_{arg.name}, len_{arg.name} in")
+    body.call_args.append(f"ptr_{arg.name}")
+
+
+def _add_complex_in(body: Body, _func: Func, arg: Arg, form: str) -> None:
+    """Pass one complex value."""
+    pname = camel(arg.name)
+    tname = swift_type(arg.base)
+    body.params.append(f"_ {pname}: ComplexValue<{tname}>")
+    body.call_args.append(f"{c_complex(form)}(re: {pname}.re, im: {pname}.im)")
+
+
+def _add_ptr_out(body: Body, _func: Func, arg: Arg, _form: str) -> None:
+    """Receive one float output."""
+    tname = swift_type(arg.base)
+    body.setup.extend(alloc("outPtr", tname))
+    body.call_args.append("outPtr")
+    body.ret = tname
+    body.tail.append("return outPtr.pointee")
+
+
+def _add_complex_out(body: Body, _func: Func, arg: Arg, form: str) -> None:
+    """Receive one complex output."""
+    tname = swift_type(arg.base)
+    body.setup.extend(alloc("outPtr", c_complex(form)))
+    body.call_args.append("outPtr")
+    body.ret = f"ComplexValue<{tname}>"
+    body.tail.append("return ComplexValue(re: outPtr.pointee.re, im: outPtr.pointee.im)")
+
+
+def _add_material_in(body: Body, _func: Func, _arg: Arg, _form: str) -> None:
+    """Pass a material record."""
+    body.params.append("_ material: Material")
+    body.opens.append("withMaterial(material) { mat in")
+    body.call_args.append("mat")
+
+
+def _add_size_out(body: Body, _func: Func, _arg: Arg, _form: str) -> None:
+    """Receive a written-count output."""
+    body.setup.extend(alloc("writtenPtr", "Int"))
+    body.call_args.append("writtenPtr")
+
+
+def _add_rows_out_arg(body: Body, func: Func, arg: Arg, form: str) -> None:
+    """Receive a row output."""
+    _add_rows_out(body, func, arg, form)
+
+
+def _add_formula_arg(body: Body, _func: Func, _arg: Arg, form: str) -> None:
+    """Receive a formula entry."""
+    _add_formula(body, form)
+
+
+def _add_optional_arg(body: Body, _func: Func, _arg: Arg, _form: str) -> None:
+    """Receive an optional material."""
+    _add_optional(body)
+
+
+PLAIN_ARGS = {
+    "detail": _add_detail,
+    "scalar": _add_scalar,
+    "byte": _add_byte,
+    "i32": _add_i32,
+    "size": _add_size,
+    "rows_in": add_rows_in,
+    "ptr_in": _add_ptr_in,
+    "bytes": _add_bytes,
+    "complex_in": _add_complex_in,
+    "ptr_out": _add_ptr_out,
+    "complex_out": _add_complex_out,
+    "rows_out": _add_rows_out_arg,
+    "formula": _add_formula_arg,
+    "optional_material": _add_optional_arg,
+    "material": _add_material_in,
+    "size_out": _add_size_out,
+}
+
+
 def add_plain_arg(body: Body, func: Func, arg: Arg, form: str) -> None:
     """Add one plain-function argument to the body."""
-    tname = swift_type(arg.base or "double")
-    pname = camel(arg.name)
-    kind = arg.kind
-    if kind == "detail":
-        body.call_args.append("detail")
-    elif kind == "scalar":
-        body.params.append(f"_ {pname}: {tname}")
-        body.call_args.append(pname)
-    elif kind == "byte":
-        body.params.append(f"_ {pname}: UInt8")
-        body.call_args.append(pname)
-    elif kind == "i32":
-        body.params.append(f"_ {pname}: Int32")
-        body.call_args.append(pname)
-    elif kind == "size" and arg.name.endswith("_len") and _len_target(func, arg):
-        target = arg.name[:-4]
-        owner = _arg_named(func, target)
-        if owner is not None and owner.kind == "rows_out":
-            body.call_args.append("capacity")
-        elif owner is not None and owner.kind == "bytes":
-            body.call_args.append(f"len_{target}")
-        else:
-            body.call_args.append(f"n_{target}")
-    elif kind == "size":
-        body.params.append(f"_ {pname}: Int")
-        body.call_args.append(pname)
-    elif kind == "rows_in":
-        add_rows_in(body, func, arg, form)
-    elif kind == "ptr_in":
-        body.params.append(f"_ {pname}: [{tname}]")
-        body.opens.append(
-            f"bindRows({pname}, width: 1) {{ ptr_{arg.name}, n_{arg.name} in",
-        )
-        body.call_args.append(f"ptr_{arg.name}")
-    elif kind == "bytes":
-        body.params.append(f"_ {pname}: String")
-        body.opens.append(
-            f"bindText({pname}) {{ ptr_{arg.name}, len_{arg.name} in",
-        )
-        body.call_args.append(f"ptr_{arg.name}")
-    elif kind == "complex_in":
-        ctype = c_complex(form)
-        body.params.append(f"_ {pname}: ComplexValue<{tname}>")
-        body.call_args.append(f"{ctype}(re: {pname}.re, im: {pname}.im)")
-    elif kind == "ptr_out":
-        body.setup.extend(alloc("outPtr", tname))
-        body.call_args.append("outPtr")
-        body.ret = tname
-        body.tail.append("return outPtr.pointee")
-    elif kind == "complex_out":
-        ctype = c_complex(form)
-        body.setup.extend(alloc("outPtr", ctype))
-        body.call_args.append("outPtr")
-        body.ret = f"ComplexValue<{tname}>"
-        body.tail.append(
-            "return ComplexValue(re: outPtr.pointee.re, im: outPtr.pointee.im)",
-        )
-    elif kind == "rows_out":
-        _add_rows_out(body, func, arg, form)
-    elif kind == "formula":
-        _add_formula(body, form)
-    elif kind == "optional_material":
-        _add_optional(body)
-    elif kind == "material":
-        body.params.append("_ material: Material")
-        body.opens.append("withMaterial(material) { mat in")
-        body.call_args.append("mat")
-    elif kind == "size_out":
-        body.setup.extend(alloc("writtenPtr", "Int"))
-        body.call_args.append("writtenPtr")
-    else:
-        message = "plain form cannot take " + kind
+    handler = PLAIN_ARGS.get(arg.kind)
+    if handler is None:
+        message = "plain form cannot take " + arg.kind
         raise ValueError(message)
+    handler(body, func, arg, form)
 
 
 def _len_target(func: Func, arg: Arg) -> bool:
@@ -599,10 +671,9 @@ def _add_optional(body: Body) -> None:
 def signature(name: str, body: Body) -> list[str]:
     """Return the Swift signature lines."""
     throws = " throws" if body.throws else ""
-    lines = [f"public static func {name}("]
     if not body.params:
-        lines = [f"public static func {name}(){throws} -> {body.ret} {{"]
-        return lines
+        return [f"public static func {name}(){throws} -> {body.ret} {{"]
+    lines = [f"public static func {name}("]
     for index, param in enumerate(body.params):
         comma = "," if index + 1 < len(body.params) else ""
         lines.append(f"    {param}{comma}")
@@ -653,13 +724,12 @@ def render_plain(func: Func, form: str, swift_name: str) -> list[str]:
 def render_text_func(func: Func, swift_name: str) -> list[str]:
     """Return a wrapper that reads a static C string."""
     if not func.args:
-        body = [
+        return [
             f"public static func {swift_name}() -> String {{",
             f"    String(cString: {func.c_name}())",
             "}",
             "",
         ]
-        return body
     arg = func.args[0]
     pname = camel(arg.name)
     return [
@@ -711,10 +781,11 @@ def measured_return(kind: str, form: str) -> list[str]:
     """Return the Swift lines that read a measured output."""
     value = "measuredValue32" if form == "f32_u" else "measuredValue64"
     if kind == "measured_complex":
-        return [
+        line = (
             f"return MeasuredComplex(re: {value}(outPtr.pointee.re), "
-            f"im: {value}(outPtr.pointee.im))",
-        ]
+            f"im: {value}(outPtr.pointee.im))"
+        )
+        return [line]
     if kind == "measured_deriv":
         return [
             "return MeasuredDerivatives(",
@@ -924,51 +995,54 @@ def render_replay(pairs: list[tuple[str, Func]]) -> list[str]:
     return lines
 
 
+def one_chunk(func: Func, names: dict[str, str], u_by_base: dict[str, Func]) -> list[str]:
+    """Return the Swift lines of one C function."""
+    base, form = split_form(stem_of(func.c_name))
+    label = names[func.c_name]
+    if func.ret == "const char *":
+        return render_text_func(func, label)
+    if base == "error_kind" and form == "plain":
+        return render_kind(func)
+    if form == "propagate":
+        return render_propagate(func, base, measured_counts(u_by_base[base]))
+    if form in {"u", "f32_u"}:
+        return render_measured(func, form, label)
+    return render_plain(func, form, label)
+
+
+def indent_chunk(chunk: list[str]) -> list[str]:
+    """Indent one Swift function into the enum."""
+    return [f"    {line}" if line else "" for line in chunk]
+
+
 def render_functions(funcs: list[Func]) -> str:
     """Return Functions.swift."""
-    by_stem: dict[tuple[str, str], Func] = {}
-    for func in funcs:
-        by_stem[split_form(stem_of(func.c_name))] = func
+    by_stem = {split_form(stem_of(func.c_name)): func for func in funcs}
     names = swift_names(funcs)
+    u_by_base = {
+        split_form(stem_of(func.c_name))[0]: func
+        for func in funcs
+        if split_form(stem_of(func.c_name))[1] == "u"
+    }
+    emitted: list[str] = []
+    for func in funcs:
+        emitted.extend(indent_chunk(one_chunk(func, names, u_by_base)))
+    pairs = []
+    for base, ufunc in u_by_base.items():
+        if (base, "propagate") in by_stem:
+            emitted.extend(indent_chunk(convenience(base, ufunc)))
+            pairs.append((base, ufunc))
+    emitted.extend(indent_chunk(render_replay(pairs)))
     lines = [
         "// DO NOT EDIT. Generated by python3 -I tools/gen_swift.py.",
         "// Wrappers for the C functions of the materials optical library.",
         "import CRiceMathMaterialsOptical",
         "",
         "public enum RiceMathMaterialsOptical {",
+        *emitted,
+        "}",
+        "",
     ]
-    u_by_base: dict[str, Func] = {}
-    for func in funcs:
-        base, form = split_form(stem_of(func.c_name))
-        if form == "u":
-            u_by_base[base] = func
-    emitted: list[str] = []
-    for func in funcs:
-        base, form = split_form(stem_of(func.c_name))
-        label = names[func.c_name]
-        if func.ret == "const char *":
-            chunk = render_text_func(func, label)
-        elif base == "error_kind" and form == "plain":
-            chunk = render_kind(func)
-        elif form == "propagate":
-            ufunc = u_by_base[base]
-            chunk = render_propagate(func, base, measured_counts(ufunc))
-        elif form in {"u", "f32_u"}:
-            chunk = render_measured(func, form, label)
-        else:
-            chunk = render_plain(func, form, label)
-        emitted.extend(f"    {line}" if line else "" for line in chunk)
-    for base, ufunc in u_by_base.items():
-        if (base, "propagate") in by_stem:
-            chunk = convenience(base, ufunc)
-            emitted.extend(f"    {line}" if line else "" for line in chunk)
-    pairs = [(base, ufunc) for base, ufunc in u_by_base.items()
-             if (base, "propagate") in by_stem]
-    chunk = render_replay(pairs)
-    emitted.extend(f"    {line}" if line else "" for line in chunk)
-    lines.extend(emitted)
-    lines.append("}")
-    lines.append("")
     return "\n".join(lines)
 
 
@@ -1010,48 +1084,51 @@ def support_lines() -> list[str]:
     return head
 
 
-def banner_page(funcs: list[Func], words: dict[str, str], doc: str, crate: list[str]) -> str:
-    """Return the Markdown between the function-table markers."""
-    lines = [
-        "",
-        "| Function | Inputs | Result |",
-        "| --- | --- | --- |",
-    ]
+def _remember(order: list[str], seen: set[str], name: str) -> None:
+    """Append a table name once."""
+    if name not in seen:
+        seen.add(name)
+        order.append(name)
+
+
+def table_order(funcs: list[Func], words: dict[str, str], crate: list[str]) -> list[str]:
+    """Return the function names of the page table, in a stable order."""
     seen: set[str] = set()
     order: list[str] = []
     for func in funcs:
-        base, _form = split_form(stem_of(func.c_name))
-        if base not in seen:
-            seen.add(base)
-            order.append(base)
-    for name in crate:
-        if ("batch" in name or "bulk" in name) and name not in seen:
-            seen.add(name)
-            order.append(name)
-    for name in words:
-        if ("batch" in name or "bulk" in name) and name not in seen:
-            seen.add(name)
-            order.append(name)
-    swift = {stem_of(func.c_name): camel(split_form(stem_of(func.c_name))[0]) for func in funcs}
+        _remember(order, seen, split_form(stem_of(func.c_name))[0])
+    for name in [*crate, *words]:
+        if "batch" in name or "bulk" in name:
+            _remember(order, seen, name)
+    return order
+
+
+def heading_order(order: list[str], words: dict[str, str], crate: list[str]) -> list[str]:
+    """Return the names that need a plain-words heading."""
+    names = list(crate)
+    for name in order:
+        if name not in names and name in words:
+            names.append(name)
+    return names
+
+
+def banner_page(funcs: list[Func], words: dict[str, str], doc: str, crate: list[str]) -> str:
+    """Return the Markdown between the function-table markers."""
+    order = table_order(funcs, words, crate)
+    swift = {split_form(stem_of(func.c_name))[0]: camel(split_form(stem_of(func.c_name))[0])
+             for func in funcs}
+    lines = ["", "| Function | Inputs | Result |", "| --- | --- | --- |"]
     for name in order:
         inputs, result = table_cells(doc, name)
-        label = swift.get(name, camel(name))
-        shown = f"`{name}` (`{label}`)"
+        shown = f"`{name}` (`{swift.get(name, camel(name))}`)"
         lines.append(f"| {cell(shown)} | {cell(inputs)} | {cell(result)} |")
     lines.append("")
-    heading_names = list(crate)
-    for name in order:
-        if name not in heading_names and name in words:
-            heading_names.append(name)
-    for name in heading_names:
+    for name in heading_order(order, words, crate):
         para = words.get(name, "")
         if not para:
             message = "no plain words for " + name
             raise ValueError(message)
-        lines.append(f"### {name}")
-        lines.append("")
-        lines.append(f"**In plain words:** {para}")
-        lines.append("")
+        lines.extend([f"### {name}", "", f"**In plain words:** {para}", ""])
     return "\n".join(lines)
 
 
@@ -1073,12 +1150,11 @@ def outputs(funcs: list[Func]) -> dict[Path, str]:
     crate = crate_names(LIB.read_text(encoding="utf-8"))
     page = README.read_text(encoding="utf-8")
     block = banner_page(funcs, words, doc, crate)
-    files = {
+    return {
         SWIFT / "Support.swift": support_text(),
         SWIFT / "Functions.swift": render_functions(funcs),
         README: splice(page, block),
     }
-    return files
 
 
 def main(argv: list[str]) -> int:
