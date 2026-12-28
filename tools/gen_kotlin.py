@@ -1,6 +1,6 @@
 """Write the Kotlin wrapper files, the reason table and the function table of the Kotlin page.
 
-Run: gen_kotlin.py [--check]. The input is the Java sources, the C headers and docs/pages/functions.md.
+Run: gen_kotlin.py [--check]. Inputs: the Java sources, the C headers, docs/pages/functions.md.
 With --check the tool writes nothing and fails when a file differs.
 """
 import re
@@ -119,7 +119,8 @@ def merge_defaults(methods: list[Method]) -> list[tuple[Method, int]]:
                   and o.params[:len(m.params)] == m.params]
         if longer:
             continue
-        result.append((m, len(m.params) - max((len(o.params) for o in shorter), default=len(m.params))))
+        fewest = max((len(o.params) for o in shorter), default=len(m.params))
+        result.append((m, len(m.params) - fewest))
     return result
 
 
@@ -260,7 +261,7 @@ def plain_sections() -> dict[str, dict[str, str]]:
 
 def first_sentence(text: str) -> str:
     """Return the text up to the first full stop."""
-    return text.split(". ")[0].rstrip(".") + "."
+    return text.split(". ", maxsplit=1)[0].rstrip(".") + "."
 
 
 def crate_names() -> list[str]:
@@ -271,6 +272,13 @@ def crate_names() -> list[str]:
         items = [i.strip() for i in (block[0] or block[1]).split(",")]
         names.extend(i for i in items if re.fullmatch(r"[a-z][a-z0-9_]*", i))
     return names
+
+
+def returns(method: Method) -> str:
+    """Return the @return text of the Javadoc of a method."""
+    found = re.search(r"@return\s+(.*?)(?:\n\s*\*\s*(?:@|\n)|\*/|$)", method.doc, re.DOTALL)
+    text = " ".join(found.group(1).replace("*", " ").split()) if found else ""
+    return text.capitalize() + "." if text else "See the KDoc."
 
 
 def forms(methods: list[Method], name: str) -> str:
@@ -299,13 +307,14 @@ def page_block(methods: list[Method], docs: dict[str, dict[str, str]]) -> str:
         sample = next(m for m in methods if m.name == name)
         if crate:
             entry = docs[crate]
-            ins = "; ".join(first_sentence(i) for i in entry["inputs"]) or "None."
-            res = first_sentence(entry["result"])
+            ins = "; ".join(first_sentence(i).rstrip(".") for i in entry["inputs"])
+            ins = ins or ", ".join(f"`{p}`" for _, p in sample.params) or "None"
+            res = first_sentence(entry["result"]) if entry["result"] else returns(sample)
             sections.append(f"### {name}\n\n**In plain words:** {entry['plain']}\n")
             used.add(crate)
         else:
-            ins = ", ".join(f"`{p}`" for _, p in sample.params) or "None."
-            res = "See the KDoc."
+            ins = ", ".join(f"`{p}`" for _, p in sample.params) or "None"
+            res = returns(sample)
         ins = ins.replace("|", "/")
         rows.append(f"| `{name}` | {forms(methods, name)} | {ins} | {res.replace('|', '/')} |")
     del plain_names, by_norm
@@ -321,7 +330,7 @@ def tsv_text(covered: set[str]) -> str:
         if name in covered:
             continue
         if name.endswith("_f32_u"):
-            why = "The Java package has no single precision form of this call with a standard deviation."
+            why = "The Java package has no single precision form of the call with a deviation."
         else:
             why = "The Java package has no method for this C function."
         lines.append(f"{name}\t{why}")
