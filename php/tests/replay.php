@@ -37,7 +37,7 @@ foreach ($lines as $line) {
         continue;
     }
     $f = explode("\t", $line);
-    if ($f[1] !== '0' || !str_ends_with($f[0], '_u')) {
+    if (!str_ends_with($f[0], '_u')) {
         continue;
     }
     $base = camel(substr($f[0], 0, -2));
@@ -52,11 +52,16 @@ foreach ($lines as $line) {
     }
     $k = (int) $f[4];
     $tol = (float) $f[8];
-    $out = component(MaterialsOptical::{$base . 'Measured'}(...$measured), $k);
-    check($out->note === 0, $f[0] . ' available');
+    $lead = [];
+    if ($base === 'refractiveIndex') {
+        $lead = [MaterialsOptical::material((int) $f[1])];
+        check($lead[0] !== null, 'built-in material ' . $f[1]);
+    }
+    $out = component(MaterialsOptical::{$base . 'Measured'}(...$lead, ...$measured), $k);
+    check(($out->note & 0xFF) !== 2, $f[0] . ' available');
     close((float) $f[5], $out->value, $tol, $f[0] . ' value');
     close((float) $f[7], $out->stdDev, $tol, $f[0] . ' stdDev');
-    $propagated = MaterialsOptical::{$base . 'Propagate'}($args, $sd, null, true);
+    $propagated = MaterialsOptical::{$base . 'Propagate'}(...$lead, ...[$args, $sd, null, true]);
     close((float) $f[5], $propagated->values[$k], $tol, $f[0] . ' propagate value');
     close((float) $f[7], $propagated->stdDevs[$k], $tol, $f[0] . ' propagate stdDev');
     $gradient = array_map('floatval', explode(',', $f[6]));
