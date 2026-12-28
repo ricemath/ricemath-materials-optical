@@ -159,6 +159,16 @@ final class Internal
         );
     }
 
+    /** Copy the rows that a table parse wrote. */
+    public static function tableRows(CData $rows, int $written): array
+    {
+        $list = [];
+        for ($i = 0; $i < $written; ++$i) {
+            $list[] = [$rows[$i][0], $rows[$i][1], $rows[$i][2]];
+        }
+        return $list;
+    }
+
     /** Copy bytes that a C pointer borrows. */
     public static function pointerText(?CData $pointer, int $length): string
     {
