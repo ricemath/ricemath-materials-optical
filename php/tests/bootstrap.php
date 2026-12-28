@@ -8,12 +8,7 @@ set_error_handler(static function (int $level, string $message, string $file, in
     exit(1);
 });
 
-spl_autoload_register(static function (string $class): void {
-    $prefix = 'RiceMath\\MaterialsOptical\\';
-    if (str_starts_with($class, $prefix)) {
-        require __DIR__ . '/../src/' . substr($class, strlen($prefix)) . '.php';
-    }
-});
+require __DIR__ . '/autoload.php';
 
 /** Fail the test program with a message. */
 function fail(string $message): never
@@ -35,4 +30,25 @@ function close(float $expected, float $actual, float $tolerance, string $name): 
 {
     $limit = max(1e-13, $tolerance * abs($expected));
     check(abs($expected - $actual) <= $limit, "$name: expected $expected, got $actual");
+}
+
+/** Read the C function names of the headers in a folder. */
+function header_names(string $folder): array
+{
+    $names = [];
+    foreach (['ricemath_materialsoptical.h', 'ricemath_materials_optical_uncertain.h'] as $file) {
+        $text = file_get_contents($folder . '/' . $file);
+        if ($text === false) {
+            fail("cannot read $folder/$file");
+        }
+        preg_match_all('/^(?:int32_t|const char \*) ?(rm_\w+)\(/m', $text, $found);
+        array_push($names, ...$found[1]);
+    }
+    return $names;
+}
+
+/** Return the root folder of the repository. */
+function repo_root(): string
+{
+    return dirname(__DIR__, 2);
 }
