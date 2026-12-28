@@ -25,7 +25,8 @@
 //! refractiveindex.info and of the built-in records. Frequencies of the permittivity models
 //! are in any one unit. The crate is `no_std` without the default feature `std`. It allocates
 //! nothing. All float math goes through `libm`, so results are the same bits on every
-//! platform.
+//! platform. The crate has two dependencies: `libm`, for the elementary functions, and
+//! `ricemath-core`, the shared number crate, for the measured-value and fraction types.
 //!
 //! ```
 //! use ricemath_materials_optical::sellmeier::sellmeier_derivatives;
