@@ -162,6 +162,9 @@ The call name in parentheses is the Swift name.
 | `interpolate_nk` (`interpolateNk`) | - `lambda`: the wavelength of the light, in micrometres (um). Finite and greater than 0. - `table`: rows of `[wavelength, n, k]`. The wavelength is above 0 and rises from row to row. `n` and `k` are finite and not negative. There are at least 2 rows. The wavelength is in the range of the table. | A complex number: `n` (the real part) and `k` (the imaginary part). |
 | `kk_eps1` (`kkEps1`) | `energy` in eV, `eps_inf`, and a table of pairs (energy in eV, imaginary part) as an array of number and its pair count. | the real part, no unit. |
 | `error_kind` (`errorKind`) | `code`, the C status number | the kind in the low byte |
+| `error_kind_name` (`errorKindName`) | `code`, the C status number | the name of the kind |
+| `version` (`version`) | none | the library version text |
+| `note_text` (`noteText`) | `note`, the uncertainty note | the note text |
 | `absorption_coefficient_batch` (`absorptionCoefficientBatch`) | Computes the absorption for each pair of extinction coefficient and wavelength. | see the description above |
 | `batch_kernel` (`batchKernel`) | Tells you which implementation runs the batch functions. | see the description above |
 | `photon_energy_ev_batch` (`photonEnergyEvBatch`) | Converts each vacuum wavelength in micrometres to photon energy in eV. | see the description above |

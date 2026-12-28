@@ -1810,6 +1810,18 @@ public enum RiceMathMaterialsOptical {
         return OpticalErrorKind(rawValue: raw) ?? .unknownError
     }
 
+    public static func errorKindName(_ code: Int32) -> String {
+        String(cString: rm_materialsoptical_error_kind_name(code))
+    }
+
+    public static func version() -> String {
+        String(cString: rm_materialsoptical_version())
+    }
+
+    public static func noteText(_ note: Int32) -> String {
+        String(cString: rm_materials_optical_note_text(note))
+    }
+
     public static func absorptionCoefficientPropagate(
         _ value: [Double],
         _ stdDev: [Double],
