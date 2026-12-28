@@ -432,12 +432,12 @@ def add_rows_in(body: Body, func: Func, arg: Arg, form: str) -> None:
     if counted:
         body.checks.append(f"if {pname}.count % {arg.width} != 0 {{")
         body.checks.append(
-            f"    throw shapeError(\"{arg.name}\", {arg.width}, {pname}.count)",
+            f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
         )
     else:
         body.checks.append(f"if {pname}.count != {arg.width} {{")
         body.checks.append(
-            f"    throw shapeError(\"{arg.name}\", {arg.width}, {pname}.count)",
+            f'    throw shapeError("{arg.name}", {arg.width}, {pname}.count)',
         )
     body.checks.append("}")
     alias = row_alias(arg.width, form)
@@ -453,7 +453,7 @@ def add_rows_in(body: Body, func: Func, arg: Arg, form: str) -> None:
 
 def add_plain_arg(body: Body, func: Func, arg: Arg, form: str) -> None:
     """Add one plain-function argument to the body."""
-    tname = swift_type(arg.base if arg.base else "double")
+    tname = swift_type(arg.base or "double")
     pname = camel(arg.name)
     kind = arg.kind
     if kind == "detail":
@@ -582,7 +582,7 @@ def _add_formula(body: Body, form: str) -> None:
     body.call_args.append("outPtr")
     body.pre_call.append("let code = " + "PLACE")
     body.ret = f"FormulaEntry<{tname}>"
-    body.tail.append(f"guard let copied else {{ throw shapeError(\"formula\", 1, 0) }}")
+    body.tail.append('guard let copied else { throw shapeError("formula", 1, 0) }')
     body.tail.append("return copied")
     body.setup.append(f"// copier {copier}")
 
@@ -1306,7 +1306,7 @@ SUPPORT_REST = [
     "        kind: .invalidInput, code: 1, set: 0,",
     "        expected: UInt64(expected), found: UInt64(found), index: 0,",
     "        expectedValue: 0, foundValue: 0,",
-    "        field: name, reason: \"the array length is wrong\")",
+    '        field: name, reason: "the array length is wrong")',
     "}",
     "",
     "func makeError(",
@@ -1364,7 +1364,7 @@ SUPPORT_REST = [
     "}",
     "",
     "func copyBytes(_ pointer: UnsafePointer<UInt8>?, _ len: Int) -> String {",
-    "    guard let pointer, len > 0 else { return \"\" }",
+    '    guard let pointer, len > 0 else { return "" }',
     "    let buf = UnsafeBufferPointer(start: pointer, count: len)",
     "    return String(decoding: buf, as: UTF8.self)",
     "}",
@@ -1493,11 +1493,11 @@ SUPPORT_REST = [
     "    _ spec: PropagateSpec, _ call: (PropagatePointers) -> Int32",
     ") throws -> PropagationResult {",
     "    if spec.value.count != spec.inputs || spec.stdDev.count != spec.inputs {",
-    "        throw shapeError(\"value\", spec.inputs, spec.value.count)",
+    '        throw shapeError("value", spec.inputs, spec.value.count)',
     "    }",
     "    let square = spec.inputs * spec.inputs",
     "    if let corr = spec.correlation, corr.count != square {",
-    "        throw shapeError(\"correlation\", square, corr.count)",
+    '        throw shapeError("correlation", square, corr.count)',
     "    }",
     "    let (valuePtr, valueCount) = takeDoubles(spec.value)",
     "    defer { freeDoubles(valuePtr, valueCount) }",

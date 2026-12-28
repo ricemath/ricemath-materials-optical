@@ -30,7 +30,7 @@ if grep -E 'skipped|SKIPPED' target/swift/test-log.txt >/dev/null; then
   cat target/swift/test-log.txt >&2
   exit 1
 fi
-n=$(grep -o 'Executed [0-9][0-9]* tests' target/swift/test-log.txt | awk '{print $2}' | tail -1)
+n=$(grep -o 'Executed [0-9][0-9]* tests' target/swift/test-log.txt | awk '{s += $2} END {print s + 0}')
 if [ -z "${n}" ] || [ "${n}" -lt 1 ]; then
   echo "swift gate: no executed test" >&2
   cat target/swift/test-log.txt >&2
