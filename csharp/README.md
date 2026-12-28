@@ -20,7 +20,7 @@ dotnet add reference <path of the copy>/csharp/src/RiceMath.MaterialsOptical.csp
 Set the environment variable `RICEMATH_MATERIALS_OPTICAL_LIB` to the path of the C library that
 `cargo build` made in `target/release/`. Use the manual steps below for the file names.
 
-When the package is on NuGet, this command installs it:
+When the package is on NuGet, this command installs it (the package is built and tested here; the upload is done by another repository):
 
 ```sh
 dotnet add package RiceMath.MaterialsOptical
