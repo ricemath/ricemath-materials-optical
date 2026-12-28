@@ -9,7 +9,7 @@ final class CoverageTests: XCTestCase {
             root + "/capi/include/ricemath_materials_optical_uncertain.h",
         ]
         let pattern = try NSRegularExpression(
-            pattern: "^(?:int32_t|const char \\*)\\s+(rm_[A-Za-z0-9_]+)\\(",
+            pattern: "^(?:int32_t|const char \\*)\\s*(rm_[A-Za-z0-9_]+)\\(",
             options: [.anchorsMatchLines])
         var names: [String] = []
         for path in headers {

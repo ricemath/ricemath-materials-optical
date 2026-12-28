@@ -60,7 +60,7 @@ final class ReplayTests: XCTestCase {
             root + "/capi/include/ricemath_materials_optical_uncertain.h",
         ]
         let pattern = try NSRegularExpression(
-            pattern: "^(?:int32_t|const char \\*)\\s+(rm_[A-Za-z0-9_]+)\\(",
+            pattern: "^(?:int32_t|const char \\*)\\s*(rm_[A-Za-z0-9_]+)\\(",
             options: [.anchorsMatchLines])
         for path in headers {
             let text = try String(contentsOfFile: path, encoding: .utf8)

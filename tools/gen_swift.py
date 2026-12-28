@@ -20,7 +20,7 @@ README = ROOT / "swift" / "README.md"
 START = "<!-- swift-functions: start -->"
 END = "<!-- swift-functions: end -->"
 FUNC_RE = re.compile(
-    r"^(int32_t|const char \*)\s+(rm_[A-Za-z0-9_]+)\((.*)\);\s*$",
+    r"^(int32_t|const char \*)\s*(rm_[A-Za-z0-9_]+)\((.*)\);\s*$",
     re.MULTILINE,
 )
 CRATE_RE = re.compile(
