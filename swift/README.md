@@ -84,7 +84,9 @@ enum ExampleMain {
 Output:
 
 ```text
-PENDING
+n(0.5876 um) = 1.458462
+invalid_input: lambda_um: must be finite and greater than 0
+E(0.8 um) = 1.549802 eV, stdDev = 1.937253E-04, note = 0 no warning
 ```
 
 ## Errors

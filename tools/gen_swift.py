@@ -365,8 +365,31 @@ def until_label(body: str, start: str, ends: tuple[str, ...]) -> str:
     return " ".join(rest[:cut].split())
 
 
+def batch_cells(name: str) -> tuple[str, str] | None:
+    """Return inputs and the result for a Rust batch call."""
+    cells = {
+        "absorption_coefficient_batch": (
+            "`k` and `lambda`, two lists of the same length. "
+            "`k` is the extinction coefficient. `lambda` is the wavelength.",
+            "the absorption per unit of length, one value for each pair",
+        ),
+        "photon_energy_ev_batch": (
+            "a list of vacuum wavelengths in micrometres (um)",
+            "the photon energy in eV, one value for each wavelength",
+        ),
+        "batch_kernel": (
+            "none",
+            "which code runs the batch functions: scalar, avx2 or neon",
+        ),
+    }
+    return cells.get(name)
+
+
 def table_cells(text: str, name: str) -> tuple[str, str]:
     """Return the inputs cell and the result cell for one function."""
+    batch = batch_cells(name)
+    if batch is not None:
+        return batch
     body = section_body(text, name)
     if not body:
         return special_cells(name)
