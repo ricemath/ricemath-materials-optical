@@ -58,9 +58,9 @@ Module Program
     End Function
 
     ' The rows of one function in a tsv file of the C# tests: the columns of the line.
-    Private Function Rows(file As String, [function] As String) As List(Of String())
+    Private Function Rows(path As String, [function] As String) As List(Of String())
         Dim result As New List(Of String())
-        For Each line As String In File.ReadLines(file)
+        For Each line As String In File.ReadLines(path)
             If line.Length > 0 AndAlso line(0) <> "#"c Then
                 Dim f As String() = line.Split(ControlChars.Tab)
                 If f(0) = [function] Then
@@ -68,7 +68,7 @@ Module Program
                 End If
             End If
         Next
-        Check(result.Count > 0, "no row of " & [function] & " in " & file)
+        Check(result.Count > 0, "no row of " & [function] & " in " & path)
         Return result
     End Function
 
@@ -96,10 +96,10 @@ Module Program
         Next
     End Sub
 
-    Private Sub Replay(file As String, [function] As String, isSingle As Boolean, call_ As Func(Of Double(), Double()))
+    Private Sub Replay(path As String, [function] As String, isSingle As Boolean, call_ As Func(Of Double(), Double()))
         Dim ok As Integer = 0
         Dim rejected As Integer = 0
-        For Each f As String() In Rows(file, [function])
+        For Each f As String() In Rows(path, [function])
             Try
                 Dim actual As Double() = call_(Nums(f(1)))
                 Check(f(2) = "-", "expected an error: " & f(1))
@@ -139,9 +139,9 @@ Module Program
     End Sub
 
     Private Sub RecordForm()
-        Dim rows As List(Of String()) = Rows("tests/fixtures/exact.tsv", "find")
+        Dim findRows As List(Of String()) = Rows("tests/fixtures/exact.tsv", "find")
         Dim found As Integer = 0
-        For Each f As String() In rows
+        For Each f As String() In findRows
             Dim m As MaterialRecord = Optical.Find(f(1).Replace("\\", "\"))
             If f(3) = "none" Then
                 Check(m Is Nothing, "find " & f(1) & " should find nothing")
