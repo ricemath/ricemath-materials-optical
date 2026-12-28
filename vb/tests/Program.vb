@@ -72,9 +72,9 @@ Module Program
         Return result
     End Function
 
-    Private Function Bound(f As String(), single As Boolean, i As Integer) As Double
-        Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
-        Dim tiny As Double = If(single, CDbl(BitConverter.Int32BitsToSingle(&H800000)), BitConverter.Int64BitsToDouble(&H10000000000000L))
+    Private Function Bound(f As String(), isSingle As Boolean, i As Integer) As Double
+        Dim eps As Double = If(isSingle, Math.Pow(2, -23), Math.Pow(2, -52))
+        Dim tiny As Double = If(isSingle, CDbl(BitConverter.Int32BitsToSingle(&H800000)), BitConverter.Int64BitsToDouble(&H10000000000000L))
         Return Double.Parse(f(5), CultureInfo.InvariantCulture) * (eps * Nums(f(4))(i) + tiny)
     End Function
 
@@ -87,23 +87,23 @@ Module Program
         End If
     End Sub
 
-    Private Sub Compare(label As String, actual As Double(), f As String(), single As Boolean)
+    Private Sub Compare(label As String, actual As Double(), f As String(), isSingle As Boolean)
         Dim oracle As Double() = Nums(f(3))
         Check(actual.Length = oracle.Length, label & ": result length")
         For i As Integer = 0 To actual.Length - 1
-            Check(Double.IsFinite(actual(i)) AndAlso Math.Abs(actual(i) - oracle(i)) <= Bound(f, single, i),
+            Check(Double.IsFinite(actual(i)) AndAlso Math.Abs(actual(i) - oracle(i)) <= Bound(f, isSingle, i),
                   label & " " & f(1) & " -> " & actual(i).ToString("R", CultureInfo.InvariantCulture) & " expected " & oracle(i).ToString("R", CultureInfo.InvariantCulture))
         Next
     End Sub
 
-    Private Sub Replay(file As String, [function] As String, single As Boolean, call_ As Func(Of Double(), Double()))
+    Private Sub Replay(file As String, [function] As String, isSingle As Boolean, call_ As Func(Of Double(), Double()))
         Dim ok As Integer = 0
         Dim rejected As Integer = 0
         For Each f As String() In Rows(file, [function])
             Try
                 Dim actual As Double() = call_(Nums(f(1)))
                 Check(f(2) = "-", "expected an error: " & f(1))
-                Compare([function], actual, f, single)
+                Compare([function], actual, f, isSingle)
                 ok += 1
             Catch e As MaterialsOpticalException
                 Check(f(2) <> "-", "unexpected " & e.Message)
