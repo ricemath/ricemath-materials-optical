@@ -815,6 +815,8 @@ if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, th
 step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
-if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+if [ ! -f vb/gate.sh ]; then echo "Visual Basic: no vb/gate.sh, the package is in preparation"
+elif ! command -v dotnet >/dev/null 2>&1; then echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"
+else bash vb/gate.sh; fi
 
 printf '\nGATE GREEN\n'
