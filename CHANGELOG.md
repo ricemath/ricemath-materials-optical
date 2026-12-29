@@ -1,6 +1,8 @@
 - CI: every platform job of `release-ci.yml` (native, musl, emulated) runs all tests of the C package with `cargo test -p`, so `measured`, `propagate`, `replay` and `uncertain_abi` run on each platform. A test left out must be named in the workflow with its reason (`# capi-test-exception:`). `capi/tests/release_ci_package.rs` fails when a test file is in neither place. `capi/tests/replay.rs` compares the material records by their contents, not by their pointer addresses (the jobs now run it). This run has no network, so the workflow itself was not started here.
 # Release notes
 
+- CI: the GitHub check runs with corrected tool versions in the updated shared gate image.
+
 - Docs: pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation and name the page to use now. The Languages line links to them, and `tools/gate.sh` runs the `gate.sh` of each folder when it exists.
 - C library: the shared library names itself by its file name, not by the folder it was built in, so a program linked with it starts on another computer; it finds the library through its rpath or a standard folder.
 - Licence files: `tools/python/stage_licences.sh` copies `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before every `maturin build` in `wheels.yml` and in the gate (it stops when one is missing in the root). `tools/python/check_wheel_licences.py FOLDER` checks the `*.dist-info/licenses/` of each wheel before the upload of each wheel job; `tests/wheel_licences.rs` proves both calls are in the workflow.

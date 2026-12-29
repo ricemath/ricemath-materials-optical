@@ -408,7 +408,7 @@ test('Given CI, when pushes or pull requests run, then the gate job keeps its tr
 
 test('Given the gate job, when the image is checked, then it uses the gate image by its sha256 digest', () => {
   assert.match(ciWorkflow, /^    container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
-  assert.match(ciWorkflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
+  assert.match(ciWorkflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c$/m);
   assert.doesNotMatch(ciWorkflow, /ricemath-gate:(?!.*@sha256)/);
 });
 
