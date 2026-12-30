@@ -1,11 +1,11 @@
 //! The names of the plain public functions: each one is in the pins and in the edge test. The list of the
 //! validation report is checked by `tests/validation_report_coverage.rs`.
 //! A name that is not there needs a line `// not here: NAME: REASON` in this test.
-//!
-//! not here: error_kind: reads the error code of a C result; it is not a calculation
-//! not here: version: gives a text, the crate version
-//! not here: error_kind_name: gives a text for an error code; it is not a calculation
-//! not here: batch_force_scalar: exists only with the feature `simd`; it takes a bool, no number
+
+// not here: error_kind: reads the error code of a C result; it is not a calculation
+// not here: version: gives a text, the crate version
+// not here: error_kind_name: gives a text for an error code; it is not a calculation
+// not here: batch_force_scalar: exists only with the feature `simd`; it takes a bool, no number
 
 use std::collections::BTreeSet;
 use std::fs;

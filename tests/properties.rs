@@ -90,7 +90,7 @@ fn permittivity_and_index_are_inverse_functions() {
     });
 }
 
-/// The identity n_g = n - lambda dn/dlambda, and the Abbe identity (nd - 1) = V (nF - nC).
+/// The group index is `n - lambda * dn` and the Abbe number times `nF - nC` is `nd - 1`.
 #[test]
 fn derived_quantities_obey_their_definitions() {
     law(5, [(0.3, 2.0), (1.2, 2.5), (-2.0, -0.01)], |[l, n, d]| {
