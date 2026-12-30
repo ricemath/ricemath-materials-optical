@@ -36,6 +36,9 @@ python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -322,10 +325,6 @@ python3 -I tools/bibliography.py --check
 step "user text: no plan row, no task name, no Row or task before a task name (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
-
-step "user pages: every function has plain words, pages carry the Languages line and footer (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "GitHub Actions pins are 40-hex shas and not the nonexistent publish commit (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
@@ -820,5 +819,15 @@ step "Visual Basic package tests"
 if [ ! -f vb/gate.sh ]; then echo "Visual Basic: no vb/gate.sh, the package is in preparation"
 elif ! command -v dotnet >/dev/null 2>&1; then echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"
 else bash vb/gate.sh; fi
+
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+
+step "user pages: every function has plain words, pages carry the Languages line and footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 
 printf '\nGATE GREEN\n'

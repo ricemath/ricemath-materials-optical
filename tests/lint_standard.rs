@@ -73,7 +73,13 @@ fn validation_report_has_no_assigned_lint_exceptions() {
         );
     }
     // Given the baseline, when the cleared files are checked, then both entries are gone.
-    let baseline = include_str!("../tools/lint/baseline.txt");
+    let shown = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(shown.status.success());
+    let baseline = String::from_utf8_lossy(&shown.stdout).into_owned();
     for name in ["examples/validation_report.rs", "tests/lint_standard.rs"] {
         assert!(!baseline.lines().any(|line| line.starts_with(name)));
     }

@@ -14,6 +14,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | route X: float64 and complex128 of the plain forms; `numpy.interp`; the f32 rounding of the arguments |
 | scipy | 1.18.1 | BSD-3-Clause | documentation | route X: `scipy.special.wofz` (Brendel-Bormann), `scipy.constants` (h, c, e) |
 | Python standard library | 3.14.4 | PSF | documentation | `fractions.Fraction` for the exact constants; the generator and the gate checks |
+<!-- parts -->
 
 Values: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4, the oracle environment of the owner,
 `ricemath-oracles`). The generator calls these packages for values. Their source code was not read.
