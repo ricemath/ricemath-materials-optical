@@ -234,8 +234,17 @@ fn the_cpan_tag_check_takes_the_v_from_both_sides() {
         "Math-RiceMath-MaterialsOptical-v0.2.0.tar.gz",
         "Math-RiceMath-MaterialsOptical-0.2.0.tar.gz",
     ] {
-        assert!(tag_check("v0.2.0", tarball) != Some(false), "v0.2.0 / {tarball}");
-        assert!(tag_check("perl-v0.2.0", tarball) != Some(false), "perl-v0.2.0 / {tarball}");
-        assert!(tag_check("v0.2.1", tarball) != Some(true), "v0.2.1 / {tarball}");
+        assert!(
+            tag_check("v0.2.0", tarball) != Some(false),
+            "v0.2.0 / {tarball}"
+        );
+        assert!(
+            tag_check("perl-v0.2.0", tarball) != Some(false),
+            "perl-v0.2.0 / {tarball}"
+        );
+        assert!(
+            tag_check("v0.2.1", tarball) != Some(true),
+            "v0.2.1 / {tarball}"
+        );
     }
 }
