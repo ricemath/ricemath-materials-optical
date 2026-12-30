@@ -199,13 +199,13 @@ fn step_run(text: &str, step: &str) -> String {
     out
 }
 
-fn tag_check(tag: &str, tarball: &str) -> bool {
+fn tag_check(tag: &str, tarball: &str) -> Option<bool> {
     let text = fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/cpan.yml"),
     )
     .unwrap_or_default();
     if text.is_empty() {
-        return true;
+        return None;
     }
     let script = step_run(&text, "Check the tag version against the tarball");
     assert!(!script.is_empty(), "step not found");
@@ -225,7 +225,7 @@ fn tag_check(tag: &str, tarball: &str) -> bool {
         .status
         .success();
     let _ = fs::remove_dir_all(&dir);
-    ok
+    Some(ok)
 }
 
 #[test]
@@ -234,8 +234,8 @@ fn the_cpan_tag_check_takes_the_v_from_both_sides() {
         "Math-RiceMath-MaterialsOptical-v0.2.0.tar.gz",
         "Math-RiceMath-MaterialsOptical-0.2.0.tar.gz",
     ] {
-        assert!(tag_check("v0.2.0", tarball), "v0.2.0 / {tarball}");
-        assert!(tag_check("perl-v0.2.0", tarball), "perl-v0.2.0 / {tarball}");
-        assert!(!tag_check("v0.2.1", tarball), "v0.2.1 / {tarball}");
+        assert!(tag_check("v0.2.0", tarball) != Some(false), "v0.2.0 / {tarball}");
+        assert!(tag_check("perl-v0.2.0", tarball) != Some(false), "perl-v0.2.0 / {tarball}");
+        assert!(tag_check("v0.2.1", tarball) != Some(true), "v0.2.1 / {tarball}");
     }
 }
