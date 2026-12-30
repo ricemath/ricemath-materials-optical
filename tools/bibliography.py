@@ -3,7 +3,8 @@
 python3 -I tools/bibliography.py --write   writes works.bib, docs/pages/bibliography.md, the
                                            "# References" part of each function's rustdoc, the
                                            "Sources" line of each function in
-                                           docs/pages/functions.md and one README line.
+                                           docs/pages/functions.md. The two files works.bib and bibliography.md are not in git:
+                                           `--check` writes them and does not compare them.
 python3 -I tools/bibliography.py --check   fails (exit 1) with the name and what to write.
 python3 -I tools/bibliography.py --root DIR  uses DIR as the repository (the tests use a sample).
 """
@@ -414,21 +415,6 @@ class Register:
             i += 1
         return "\n".join(out)
 
-    def readme(self, text: str) -> str:
-        """Return README.md with the one line of true counts."""
-        total = len(self.public)
-        done = sum(self.complete(n) for n in self.public)
-        line = (
-            f"- Sources: {done} of {total} public functions show a complete source and method; "
-            "see [the bibliography](docs/pages/bibliography.md)."
-        )
-        lines = [ln for ln in text.split("\n") if not ln.startswith("- Sources: ")]
-        for i, ln in enumerate(lines):
-            if ln.startswith("- 13 built-in material records"):
-                lines.insert(i + 1, line)
-                break
-        return "\n".join(lines)
-
     def outputs(self) -> dict[Path, str]:
         """Return each derived file with the text that `--write` gives."""
         root = self.root
@@ -441,9 +427,6 @@ class Register:
         page = root / "docs/pages/functions.md"
         if page.is_file():
             out[page] = self.functions_page(page.read_text(encoding="utf-8"))
-        readme = root / "README.md"
-        if readme.is_file():
-            out[readme] = self.readme(readme.read_text(encoding="utf-8"))
         return out
 
     def stale(self) -> list[str]:
@@ -451,8 +434,12 @@ class Register:
         return sorted(
             str(path.relative_to(self.root))
             for path, text in self.outputs().items()
-            if not path.is_file() or path.read_text(encoding="utf-8") != text
+            if path not in self.made() and (not path.is_file() or path.read_text(encoding="utf-8") != text)
         )
+
+    def made(self) -> set[Path]:
+        """Return the files that no task commits."""
+        return {self.root / "docs/bibliography/works.bib", self.root / "docs/pages/bibliography.md"}
 
 
 def main(argv: list[str]) -> int:
@@ -468,6 +455,11 @@ def main(argv: list[str]) -> int:
                 path.write_text(text, encoding="utf-8")
         faults = [e for e in reg.check() if "differs from" not in e]
     elif "--check" in argv:
+        for path in reg.made():
+            text = reg.outputs()[path]
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
         faults = reg.check()
     else:
         print(__doc__)
