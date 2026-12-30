@@ -194,14 +194,28 @@ fn missing_method_heading_fails() {
     );
 }
 
-// Given a derived file that differs from `--write`, when the check runs, then it fails.
+// Given a derived page that differs from `--write`, when the check runs, then it fails.
 #[test]
 fn stale_derived_file_fails() {
     fails_with(
         "stale",
-        |d| put(d, "docs/bibliography/works.bib", "old\n"),
-        "works.bib: differs from `--write`",
+        |d| put(d, "docs/pages/functions.md", "### alpha\n\nText.\n"),
+        "functions.md: differs from `--write`",
     );
+}
+
+// Given an old works.bib and bibliography.md, when the check runs, then it passes and writes them.
+#[test]
+fn check_writes_the_files_that_git_does_not_hold() {
+    let dir = sample("made");
+    put(&dir, "docs/bibliography/works.bib", "old\n");
+    fs::remove_file(dir.join("docs/pages/bibliography.md")).unwrap();
+    let (ok, text) = run(&dir, "--check");
+    let bib = fs::read_to_string(dir.join("docs/bibliography/works.bib")).unwrap();
+    let page = dir.join("docs/pages/bibliography.md").is_file();
+    let _ = fs::remove_dir_all(&dir);
+    assert!(ok, "{text}");
+    assert!(bib.contains("@article{smith2000") && page);
 }
 
 // Given a spec citation that reads more than the register, when the check runs, then it fails.
@@ -224,7 +238,15 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd() / 'tools'))
 from bibliography import Register
-reg = Register(Path.cwd())
+import subprocess, tempfile
+tmp = Path(tempfile.mkdtemp())
+(tmp / 'docs/bibliography').mkdir(parents=True)
+for link in ('src', 'spec', 'docs/methods', 'docs/bibliography/first-gaps.txt'):
+    (tmp / link).symlink_to(Path.cwd() / link)
+for joined in ('docs/bibliography/works.toml', 'docs/bibliography/functions.toml', 'docs/missing-citations.txt'):
+    shown = subprocess.run(['python3', '-I', 'tools/parts.py', '--show', joined], capture_output=True, text=True, check=True)
+    (tmp / joined).write_text(shown.stdout, encoding='utf-8')
+reg = Register(tmp)
 names = '''sellmeier sellmeier2 sellmeier_derivatives polynomial polynomial_derivatives
 formula4 formula4_derivatives cauchy cauchy_derivatives conrady conrady_derivatives
 gas gas_derivatives herzberger herzberger_derivatives retro retro_derivatives
