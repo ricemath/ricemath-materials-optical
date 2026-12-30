@@ -50,6 +50,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
+step "repository basics: files, versions, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -531,6 +534,20 @@ LC_ALL=C target/capi/example-static > target/capi/example-static.txt
 LC_ALL=C target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "C library: parts list and pkg-config file of the C package"
+pkg_tmp=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-materials-optical-capi "$pkg_tmp/capi.cdx.json"
+test -s "$pkg_tmp/capi.cdx.json"
+mkdir -p "$pkg_tmp/pkg/include" "$pkg_tmp/pkg/lib"
+cp capi/include/*.h "$pkg_tmp/pkg/include/"
+cp target/release/libricemath_materials_optical_capi.so "$pkg_tmp/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$pkg_tmp/pkg" ricemath_materials_optical_capi
+PKG_CONFIG_PATH="$pkg_tmp/pkg/lib/pkgconfig" pkg-config --exists ricemath_materials_optical_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$pkg_tmp/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_materials_optical_capi) -Wl,-rpath,"$pkg_tmp/pkg/lib" -o "$pkg_tmp/example-pc"
+LC_ALL=C "$pkg_tmp/example-pc" > "$pkg_tmp/example-pc.txt"
+diff -u target/capi/example-expected.txt "$pkg_tmp/example-pc.txt"
 
 source fortran/gate.sh
 
