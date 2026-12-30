@@ -74,7 +74,7 @@ fn copy_dir(from: &Path, to: &Path) {
 fn r_uncertain_scenarios_pass_offline() {
     let root = std::env::current_dir().unwrap();
     let lib = root.join("target/release/libricemath_materials_optical_capi.a");
-    if !(tool("Rscript") && tool("R")) || !lib.exists() {
+    if !(tool("Rscript") && tool("R") && lib.exists()) {
         eprintln!("skipped: Rscript or the built C library is missing");
         return;
     }
