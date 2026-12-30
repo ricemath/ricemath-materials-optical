@@ -1,0 +1,2 @@
+- Tests: `tests/edge_inputs.rs` (NaN, infinity, -0.0, subnormal and largest numbers in each argument of each plain function, empty lists and wrong lengths), `tests/properties.rs` (laws with a fixed seed) and `tests/api_names.rs` (each plain function is in the pins and in the edge test). The version of `libm` is exact (`=0.2.16`) and a test checks it.
+- Fixed: `evaluate` (and `Evaluate` in Go) accepted NaN or infinity as the second value of a coefficient pair whose first value is 0. It now gives an error that names the terms.

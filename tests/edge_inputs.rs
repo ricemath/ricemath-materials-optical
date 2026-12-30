@@ -4,7 +4,9 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_materials_optical::batch::{absorption_coefficient_batch, photon_energy_ev_batch};
-use ricemath_materials_optical::cauchy::{conrady_derivatives, herzberger_derivatives, cauchy_derivatives};
+use ricemath_materials_optical::cauchy::{
+    cauchy_derivatives, conrady_derivatives, herzberger_derivatives,
+};
 use ricemath_materials_optical::forms::{exotic_derivatives, gas_derivatives, retro_derivatives};
 use ricemath_materials_optical::optical::{
     extinction_coefficient, frequency_thz, wavelength_from_frequency_um,
@@ -44,7 +46,6 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
         assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
     }
 }
-
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
 fn sweep<const N: usize, R: Debug, E: Debug>(
@@ -159,19 +160,35 @@ fn batches() {
 
 #[test]
 fn whole_numbers_and_text() {
+    let _ = batch_kernel();
     for index in [0, 1, usize::MAX, usize::MAX - 1, 12, 13] {
         let _ = material(index);
     }
     for formula in 0..=u8::MAX {
         for lambda in SPECIAL {
-            run("evaluate", &[lambda], || evaluate(formula, &[1.0, 0.7, 0.07], lambda));
+            run("evaluate", &[lambda], || {
+                evaluate(formula, &[1.0, 0.7, 0.07], lambda)
+            });
         }
     }
-    for text in ["", "NaN", "inf", "-inf", "1e999", "formula", "\u{0}", "9 nan nan", "1 1 inf", "-0 -0"] {
+    for text in [
+        "",
+        "NaN",
+        "inf",
+        "-inf",
+        "1e999",
+        "formula",
+        "\u{0}",
+        "9 nan nan",
+        "1 1 inf",
+        "-0 -0",
+    ] {
         let _ = find(text);
         run("parse_formula", &[], || parse_formula::<f64>(text));
         let mut out = [[0.0; 3]; 2];
-        run("parse_tabulated", &[], || parse_tabulated::<f64>(text, &mut out));
+        run("parse_tabulated", &[], || {
+            parse_tabulated::<f64>(text, &mut out)
+        });
     }
 }
 
@@ -182,22 +199,36 @@ fn empty_lists_and_wrong_lengths() {
     run("cauchy", &[l], || cauchy(l, 1.5, &[]));
     run("polynomial", &[l], || polynomial(l, 1.0, &[]));
     run("lorentz", &[l], || lorentz(l, 1.0, &[]));
-    run("drude_lorentz", &[l], || drude_lorentz(l, 9.0, 0.5, 0.1, &[]));
-    run("brendel_bormann", &[l], || brendel_bormann(l, 9.0, 0.5, 0.1, &[]));
+    run("drude_lorentz", &[l], || {
+        drude_lorentz(l, 9.0, 0.5, 0.1, &[])
+    });
+    run("brendel_bormann", &[l], || {
+        brendel_bormann(l, 9.0, 0.5, 0.1, &[])
+    });
     run("interpolate_nk", &[l], || interpolate_nk(l, &[]));
     run("kk_eps1", &[l], || kk_eps1(l, 1.0, &[]));
     run("kk_eps1", &[l], || kk_eps1(l, 1.0, &[[1.0, 1.0]]));
-    run("interpolate_nk", &[l], || interpolate_nk(l, &[[1.0, 1.0, 1.0]]));
+    run("interpolate_nk", &[l], || {
+        interpolate_nk(l, &[[1.0, 1.0, 1.0]])
+    });
     for n in 0..20 {
         let c = [0.5; 20];
         run("evaluate", &[l], || evaluate(1, &c[..n], l));
         run("evaluate", &[l], || evaluate(4, &c[..n], l));
     }
     let mut short = [Ok(0.0); 1];
-    run("photon_energy_ev_batch", &[], || photon_energy_ev_batch(&[1.0, 2.0], &mut short));
-    run("absorption_coefficient_batch", &[], || absorption_coefficient_batch(&[1.0], &[1.0, 2.0], &mut short));
+    run("photon_energy_ev_batch", &[], || {
+        photon_energy_ev_batch(&[1.0, 2.0], &mut short)
+    });
+    run("absorption_coefficient_batch", &[], || {
+        absorption_coefficient_batch(&[1.0], &[1.0, 2.0], &mut short)
+    });
     let mut none: [Result<f64, Error>; 0] = [];
-    run("photon_energy_ev_batch", &[], || photon_energy_ev_batch(&[], &mut none));
+    run("photon_energy_ev_batch", &[], || {
+        photon_energy_ev_batch(&[], &mut none)
+    });
     let mut table = [[0.0; 3]; 0];
-    run("parse_tabulated", &[], || parse_tabulated::<f64>("1 2 3", &mut table));
+    run("parse_tabulated", &[], || {
+        parse_tabulated::<f64>("1 2 3", &mut table)
+    });
 }
