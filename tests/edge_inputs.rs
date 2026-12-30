@@ -67,6 +67,15 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     }
 }
 
+/// A batch with an error in one element counts as an error of the call.
+fn elements(out: [Result<f64, Error>; 2]) -> Result<[f64; 2], String> {
+    let [first, second] = out;
+    Ok([
+        first.map_err(|e| format!("{e:?}"))?,
+        second.map_err(|e| format!("{e:?}"))?,
+    ])
+}
+
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
         $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
@@ -109,8 +118,8 @@ fn series_models() {
         conrady_derivatives(l = 0.6, a = 1.5, b = 0.01, c = 0.001) => conrady_derivatives(l, a, b, c);
         herzberger(l = 0.6, a = 1.5, b = 0.01, c = 0.001, d = 0.001, e = 0.0001, f = 0.0001) => herzberger(l, &[a, b, c, d, e, f]);
         herzberger_derivatives(l = 0.6, a = 1.5, b = 0.01, c = 0.001, d = 0.001, e = 0.0001, f = 0.0001) => herzberger_derivatives(l, &[a, b, c, d, e, f]);
-        retro(l = 0.6, a = 1.5, b = 0.01, c = 0.1, d = 0.01) => retro(l, &[a, b, c, d]);
-        retro_derivatives(l = 0.6, a = 1.5, b = 0.01, c = 0.1, d = 0.01) => retro_derivatives(l, &[a, b, c, d]);
+        retro(l = 0.6, a = 0.2, b = 0.01, c = 0.1, d = 0.01) => retro(l, &[a, b, c, d]);
+        retro_derivatives(l = 0.6, a = 0.2, b = 0.01, c = 0.1, d = 0.01) => retro_derivatives(l, &[a, b, c, d]);
         exotic(l = 0.6, a = 1.5, b = 0.01, c = 0.1, d = 0.01, e = 0.5, f = 0.1) => exotic(l, &[a, b, c, d, e, f]);
         exotic_derivatives(l = 0.6, a = 1.5, b = 0.01, c = 0.1, d = 0.01, e = 0.5, f = 0.1) => exotic_derivatives(l, &[a, b, c, d, e, f]);
         formula4(l = 0.6, a = 1.5, b = 0.01, c = 0.1, d = 0.01, e = 0.5, f = 0.1) => formula4(l, &[a, b, c, d, e, f, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
@@ -139,11 +148,11 @@ fn batches() {
     sweeps! {
         photon_energy_ev_batch(l = 0.5, m = 1.0) => {
             let mut out = [Ok(0.0); 2];
-            photon_energy_ev_batch(&[l, m], &mut out).map(|_| out)
+            photon_energy_ev_batch(&[l, m], &mut out).map_err(|e| format!("{e:?}")).and_then(|()| elements(out))
         };
         absorption_coefficient_batch(k = 0.1, l = 0.5, m = 1.0) => {
             let mut out = [Ok(0.0); 2];
-            absorption_coefficient_batch(&[k, k], &[l, m], &mut out).map(|_| out)
+            absorption_coefficient_batch(&[k, k], &[l, m], &mut out).map_err(|e| format!("{e:?}")).and_then(|()| elements(out))
         };
     }
 }

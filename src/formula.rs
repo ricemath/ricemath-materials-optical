@@ -114,7 +114,8 @@ pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<
             let [a, tail @ ..] = c;
             let nonzero = tail.chunks_exact(2).filter_map(|pair| match pair {
                 &[b, resonance] => {
-                    if b.abs() <= T::ZERO {
+                    // A pair with b = 0 is skipped only when its resonance is finite; else the model rejects it.
+                    if b.abs() <= T::ZERO && resonance.is_finite() {
                         None
                     } else {
                         Some([b, resonance])
