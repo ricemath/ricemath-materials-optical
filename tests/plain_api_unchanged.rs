@@ -108,3 +108,18 @@ fn every_existing_scalar_function_has_three_points_in_both_precisions()
     }
     Ok(())
 }
+
+#[test]
+fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = fs::read_to_string(root.join("Cargo.toml"))?;
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .unwrap_or_default();
+    assert!(
+        line.replace(' ', "").starts_with("libm=\"=0.2.16\""),
+        "libm must be pinned to =0.2.16, found: {line}"
+    );
+    Ok(())
+}
