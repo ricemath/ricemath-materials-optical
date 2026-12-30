@@ -5,6 +5,9 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const DIR: &str = "java/src/main/java/com/ricemath/materialsoptical";
 
 fn camel(name: &str) -> String {
@@ -44,6 +47,9 @@ fn every_propagate_function_has_a_measured_overload() {
 
 #[test]
 fn java_overload_scenarios_pass() {
+    if !tool_present("javac", "-version") {
+        return;
+    }
     let library = ["release", "debug"]
         .iter()
         .map(|p| format!("target/{p}/libricemath_materials_optical_capi.so"))

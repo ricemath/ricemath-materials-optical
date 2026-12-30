@@ -6,6 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const SCOPED: [&str; 18] = [
     "absorption_coefficient",
     "extinction_coefficient",
@@ -49,10 +52,7 @@ fn r_package_adds_no_imports() {
 }
 
 fn tool(name: &str) -> bool {
-    Command::new(name)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
+    tool_present(name, "--version")
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -74,7 +74,7 @@ fn copy_dir(from: &Path, to: &Path) {
 fn r_uncertain_scenarios_pass_offline() {
     let root = std::env::current_dir().unwrap();
     let lib = root.join("target/release/libricemath_materials_optical_capi.a");
-    if !tool("Rscript") || !tool("R") || !lib.exists() {
+    if !(tool("Rscript") && tool("R")) || !lib.exists() {
         eprintln!("skipped: Rscript or the built C library is missing");
         return;
     }
