@@ -102,7 +102,7 @@ fn derived_quantities_obey_their_definitions() {
         );
     });
     law(6, [(1.4, 2.0), (1.5, 2.1), (1.3, 1.9)], |[nd, nf, nc]| {
-        if (nf - nc).abs() > 1e-3 {
+        if (nf - nc).abs() > 0.001 {
             close(
                 "abbe",
                 abbe_number(nd, nf, nc).unwrap() * (nf - nc),
