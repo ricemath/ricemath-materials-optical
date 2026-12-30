@@ -88,7 +88,7 @@ fixture layout, rows).
    `.cargo/config.toml`, `tools/lint/clippy.toml`, `tools/lint/ruff.toml` and the checker
    `tools/lint/check_lints.py`. New code passes it. No row weakens `tools/lint/` or the lint tables.
 2. An exception is an item-level `#[expect(<lint>, reason = "...")]`, never `#[allow]`. Each exception is
-   counted in `tools/lint/baseline.txt` (today: `src/float.rs 1`, the f64 to f32 narrowing). A row that
+   counted in `tools/lint/baseline.d/` (today: `src/float.rs 1`, the f64 to f32 narrowing). A row that
    adds an exception changes its count in the same commit; the aim is an empty baseline.
 3. Python files have no `# noqa`. Python exceptions are pairs in `tools/lint/ruff-baseline.toml` (today:
    `tools/lint/check_lints.py` S603, the call of ruff; `tools/oracle/gen_fixtures.py` E402, the imports
