@@ -14,7 +14,7 @@ def state() -> bool:
 def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """Return True when the import left the GIL as it was, and off for a free-threaded Python."""
     if free_threaded:
-        return before is False and after is False
+        return not (before or after)
     return before == after
 
 
