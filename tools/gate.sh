@@ -36,6 +36,9 @@ python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -821,4 +824,9 @@ if [ ! -f vb/gate.sh ]; then echo "Visual Basic: no vb/gate.sh, the package is i
 elif ! command -v dotnet >/dev/null 2>&1; then echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"
 else bash vb/gate.sh; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'
