@@ -3,8 +3,9 @@
 python3 -I tools/bibliography.py --write   writes works.bib, docs/pages/bibliography.md, the
                                            "# References" part of each function's rustdoc, the
                                            "Sources" line of each function in
-                                           docs/pages/functions.md. The two files works.bib and bibliography.md are not in git:
-                                           `--check` writes them and does not compare them.
+                                           docs/pages/functions.md.
+`--check` also writes works.bib and bibliography.md, which are not in git, and does not
+compare them.
 python3 -I tools/bibliography.py --check   fails (exit 1) with the name and what to write.
 python3 -I tools/bibliography.py --root DIR  uses DIR as the repository (the tests use a sample).
 """
@@ -434,8 +435,13 @@ class Register:
         return sorted(
             str(path.relative_to(self.root))
             for path, text in self.outputs().items()
-            if path not in self.made() and (not path.is_file() or path.read_text(encoding="utf-8") != text)
+            if path not in self.made() and self.differs(path, text)
         )
+
+    @staticmethod
+    def differs(path: Path, text: str) -> bool:
+        """Tell if a file is missing or has other text."""
+        return not path.is_file() or path.read_text(encoding="utf-8") != text
 
     def made(self) -> set[Path]:
         """Return the files that no task commits."""

@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 from collections.abc import Iterator
@@ -307,7 +308,7 @@ def baseline_text(root: Path) -> str:
     if path.is_file():
         return path.read_text(encoding="utf-8")
     shown = subprocess.run(
-        ["python3", "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"],
+        [sys.executable, "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"],
         cwd=root,
         capture_output=True,
         text=True,
