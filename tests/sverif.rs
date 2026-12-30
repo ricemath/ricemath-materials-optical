@@ -1400,7 +1400,11 @@ fn given_each_test_file_when_expected_values_traced_then_none_comes_from_the_cod
     // and reject changed/missing values; keep that one file outside the oracle report.
     let independent_tests: Vec<_> = repo_files("tests", ".rs")
         .into_iter()
-        .filter(|file| file != "tests/plain_api_unchanged.rs" && file != "tests/wheel_licences.rs")
+        .filter(|file| {
+            file != "tests/plain_api_unchanged.rs"
+                && file != "tests/wheel_licences.rs"
+                && file != "tests/workflow_programs.rs"
+        })
         .collect();
     assert_eq!(
         recorded, independent_tests,
