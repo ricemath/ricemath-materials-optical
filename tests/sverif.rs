@@ -1040,6 +1040,17 @@ include!("sverif/boundary_cases.rs");
 // F3 audit: documentation claims (D6) and test expectations (D7), read from the repository files.
 fn repo_text(path: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let (stem, ext) = path.rsplit_once('.').unwrap_or((path, ""));
+    if root.join(format!("{stem}.d/_frame.{ext}")).is_file() {
+        // A joined file is not in git: its text comes from the parts.
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", path])
+            .current_dir(root)
+            .output()
+            .unwrap_or_else(|e| panic!("{path}: {e}"));
+        assert!(out.status.success(), "{path}: parts.py failed");
+        return String::from_utf8_lossy(&out.stdout).into_owned();
+    }
     std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
