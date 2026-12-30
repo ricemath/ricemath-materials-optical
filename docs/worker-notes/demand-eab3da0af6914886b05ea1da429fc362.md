@@ -1,2 +1,0 @@
-- 1st min: gate red on sverif (tests/sverif.rs:1405). Cause: new tests/gate_scope_self_test.rs has no row in docs/sverif/report.md. Fix: add it to the harness row (it runs a program, no oracle values). Then rerun sverif.
-- sverif 30/30 pass after report row added. gate_scope self-test run. Committing.
