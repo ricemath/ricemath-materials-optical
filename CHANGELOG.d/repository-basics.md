@@ -1,0 +1,1 @@
+- Repository: `tools/check_basics.py` checks files, versions, workflows, links and wording in the gate. The release workflows write a parts list (SBOM) and a build proof for the crate file and the C archives, and the C archives have a pkg-config file. The Python module is checked to keep the GIL state of the process.
