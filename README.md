@@ -32,6 +32,8 @@ ricemath-materials-optical = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency.
 
+See the [worked examples](docs/pages/examples.md) for Rust and Python calculations.
+
 For Perl, install the CPAN distribution with `cpanm Math::RiceMath::MaterialsOptical`. See [docs/perl.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/perl.md).
 
 - Supported Rust: version 1.85 or newer, edition 2024.
