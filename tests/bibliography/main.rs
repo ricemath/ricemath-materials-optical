@@ -283,7 +283,11 @@ assert not (set(names) & reg.gaps.keys())
 #[test]
 fn generated_forms_use_plain_citations() {
     let dir = sample("generated_forms");
-    put(&dir, "src/generated/a.rs", "pub fn alpha_f32() {}\npub fn alpha_ratio() {}\n");
+    put(
+        &dir,
+        "src/generated/a.rs",
+        "pub fn alpha_f32() {}\npub fn alpha_ratio() {}\n",
+    );
     let (ok, text) = run(&dir, "--check");
     let _ = fs::remove_dir_all(&dir);
     assert!(ok, "{text}");
@@ -294,7 +298,13 @@ fn generated_forms_use_plain_citations() {
 fn handwritten_forms_still_need_citations() {
     fails_with(
         "handwritten_form",
-        |d| put(d, "src/a.rs", &format!("{SOURCE}\npub fn alpha_ratio() {{}}\n")),
+        |d| {
+            put(
+                d,
+                "src/a.rs",
+                &format!("{SOURCE}\npub fn alpha_ratio() {{}}\n"),
+            )
+        },
         "alpha_ratio: public function has no entry",
     );
 }
