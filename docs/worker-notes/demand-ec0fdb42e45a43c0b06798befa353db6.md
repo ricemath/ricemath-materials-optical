@@ -5,3 +5,4 @@ Reproduced both Pyright errors; replaced the unchecked attribute call with a cal
 Pyright and Ruff now pass. Initial mw-test invocation collected zero tests; correcting its Rust selector before validation.
 Focused assistant suite passed: six Rust tests, including the installed-wheel resource check, in 0.42 seconds.
 Final validation: Pyright reports zero errors; Ruff passes. Whole gate is reserved for merge tests.
+Completed the requested type-check repair without lint exceptions; final six-test assistant run includes the installed wheel. Gate execution remains with merge tests.
