@@ -72,6 +72,29 @@ fn python(code: &str) {
     );
 }
 
+// Given nested record results, when serialized, then their fields remain JSON data.
+#[test]
+fn nested_record_results_are_json_data() {
+    python(
+        r#"
+from collections import namedtuple
+from dataclasses import dataclass
+from tools import check_assistant as check
+
+Pair = namedtuple("Pair", ["re", "im"])
+
+@dataclass
+class Record:
+    value: object
+
+result = [Record(Pair(2.0, 0.5)), (True, None), "text", 7]
+assert check.simple(result) == [
+    {"value": {"re": 2.0, "im": 0.5}}, [True, None], "text", 7
+]
+"#,
+    );
+}
+
 // Given a newly exported function, when it has no catalog entry, then the checker names it.
 #[test]
 fn new_public_function_is_reported() {
