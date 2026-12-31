@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-brendel_bormann	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1, 0.2]]	?
+brendel_bormann	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1, 0.2]]	uncertain: to do
