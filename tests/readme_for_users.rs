@@ -122,7 +122,9 @@ fn each_function_has_a_full_section() {
             continue;
         };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
-            if !name.starts_with(char::is_lowercase) || number_forms_support::generated_form(name) {
+            if !name.starts_with(char::is_lowercase)
+                || number_forms_support::generated_form(env!("CARGO_MANIFEST_DIR"), name)
+            {
                 continue;
             }
             count += 1;

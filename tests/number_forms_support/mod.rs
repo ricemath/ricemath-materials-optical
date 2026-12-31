@@ -2,12 +2,12 @@
 use std::fs;
 use std::path::Path;
 
-pub(crate) fn generated_form(name: &str) -> bool {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+pub(crate) fn generated_form(root: impl AsRef<Path>, name: &str) -> bool {
+    let folder = root.as_ref().join("src/generated");
     generated_in(&folder, name)
 }
 
-pub(crate) fn generated_in(folder: &Path, name: &str) -> bool {
+fn generated_in(folder: &Path, name: &str) -> bool {
     if !name.ends_with("_f32") && !name.ends_with("_ratio") {
         return false;
     }
@@ -47,10 +47,10 @@ mod tests {
             "pub fn handwritten_ratio() {}\n",
         )
         .unwrap();
-        assert!(generated_in(&folder, "alpha_f32"));
-        assert!(generated_in(&folder, "alpha_ratio"));
-        assert!(!generated_in(&folder, "handwritten_ratio"));
-        assert!(!generated_in(&folder, "alpha"));
+        assert!(generated_form(&root, "alpha_f32"));
+        assert!(generated_form(&root, "alpha_ratio"));
+        assert!(!generated_form(&root, "handwritten_ratio"));
+        assert!(!generated_form(&root, "alpha"));
         fs::remove_dir_all(root).unwrap();
     }
 }

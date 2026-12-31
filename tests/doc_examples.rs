@@ -31,7 +31,7 @@ fn readme_indexes_root_functions_and_sections() {
         if let Some((_, names)) = statement.split_once("::{") {
             for name in names.trim_end_matches('}').split(',').map(str::trim) {
                 if name.starts_with(char::is_lowercase)
-                    && !number_forms_support::generated_form(name)
+                    && !number_forms_support::generated_form(env!("CARGO_MANIFEST_DIR"), name)
                 {
                     assert!(
                         readme.contains(&format!("| [`{name}`](#{name}) |")),
