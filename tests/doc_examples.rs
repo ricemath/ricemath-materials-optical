@@ -959,3 +959,29 @@ for missing in [None, "unknown_batch", *c.BATCH_SCALAR_FIXTURES.values()]:
     let result = spawned.expect("python3 starts");
     assert!(result.status.success(), "{result:?}");
 }
+
+// Given the repository user-text checker, when its regression cases run, then forbidden claims fail with the page path.
+#[test]
+fn user_text_checker_rejects_registry_absence_claims_with_page_path() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let checker = root.join("tools/check_user_text.py");
+    if !checker.is_file() {
+        println!("SKIP: tools/check_user_text.py is absent from the packaged crate");
+        return;
+    }
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let result = std::process::Command::new("python3")
+        .arg("-I")
+        .arg(&checker)
+        .arg("--self-test")
+        .current_dir(root)
+        .output()
+        .expect("python3 starts");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stdout)
+    );
+}

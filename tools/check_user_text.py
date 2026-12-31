@@ -1,6 +1,6 @@
 """Gate check of the text that a user reads: python3 -I tools/check_user_text.py.
 
-The check reads README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
+The check reads README.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
 docs/validation/, the citation fields (source, via, read, locator, note) of spec/*.yaml and the
 doc comments (lines that start with //! or ///) of src/. It fails, with file and line, on:
 
@@ -75,7 +75,8 @@ def check_lines(name: str, lines: list[tuple[int, str]]) -> list[str]:
 
 def markdown_files(root: pathlib.Path) -> list[pathlib.Path]:
     """Return the Markdown files that a user reads, minus WORK_NOTES."""
-    files = [root / "README.md", root / "CHANGELOG.md"]
+    # Release notes describe historical states; they are not current install guidance.
+    files = [root / "README.md"]
     files += sorted(root.glob("*/README.md"))
     files += sorted(root.glob("docs/*.md"))
     for folder in FOLDERS:
@@ -145,6 +146,9 @@ def self_test() -> int:
     named = check_lines("csharp/README.md", [(1, "The package is not on NuGet yet.")])
     if not named or not named[0].startswith("csharp/README.md:1:"):
         bad.append("registry failure does not name the user page")
+    root = pathlib.Path(__file__).resolve().parent.parent
+    if root / "CHANGELOG.md" in markdown_files(root):
+        bad.append("historical CHANGELOG.md must not be checked as current user guidance")
     if bad:
         print(f"self-test FAILED: {bad}")
         return 1
