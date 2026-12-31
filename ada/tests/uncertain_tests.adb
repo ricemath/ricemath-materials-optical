@@ -6,6 +6,7 @@ with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
 with Ricemath_Materials_Optical.Optical;
+with Ricemath_Materials_Optical.Oscillator;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
@@ -13,6 +14,7 @@ package body Uncertain_Tests is
    package Lib is new Ricemath_Materials_Optical (Long_Float);
    package O is new Lib.Optical;
    package D is new Lib.Derived;
+   package Osc is new Lib.Oscillator;
    package Cy is new Lib.Cauchy;
    use type Lib.Error_Kind;
    type Test is new AUnit.Test_Cases.Test_Case with null record;
@@ -112,6 +114,7 @@ package body Uncertain_Tests is
      (Base  : String;
       A, S  : Field_Vectors.Vector;
       Prop  : Boolean;
+      Comp  : Natural;
       Got   : out Lib.Uncertain_Output_4;
       Plain : out Long_Float;
       Found : out Boolean);
@@ -119,6 +122,7 @@ package body Uncertain_Tests is
      (Base  : String;
       A, S  : Field_Vectors.Vector;
       Prop  : Boolean;
+      Comp  : Natural;
       Got   : out Lib.Uncertain_Output_4;
       Plain : out Long_Float;
       Found : out Boolean)
@@ -130,7 +134,8 @@ package body Uncertain_Tests is
       Found :=
         Base = "group_index"
         or else Base = "abbe_number"
-        or else Base = "conrady";
+        or else Base = "conrady"
+        or else Base = "drude";
       Got := (0.0, 0.0, [others => 0.0], (others => <>));
       Plain := 0.0;
       if not Found then
@@ -147,6 +152,19 @@ package body Uncertain_Tests is
                end if;
             end loop;
          end loop;
+      end if;
+      if Base = "drude" then
+         declare
+            R : constant Osc.Pair_4_Result :=
+              Osc.Drude (X (1), X (2), X (3), X (4), C);
+            P : constant Lib.Complex_Result :=
+              Osc.Drude (X (1).Value, X (2).Value, X (3).Value, X (4).Value);
+         begin
+            Assert (R.Is_Ok and then P.Is_Ok, "drude fails");
+            Got := R.Value (Comp + 1);
+            Plain := (if Comp = 0 then P.Value.Re else P.Value.Im);
+         end;
+         return;
       end if;
       declare
          G  : constant Boolean := Base = "group_index";
@@ -210,7 +228,9 @@ package body Uncertain_Tests is
                declare
                   G3 : Lib.Uncertain_Output_4;
                begin
-                  Run_Three (Base, A, S, Prop, G3, Plain, Found);
+                  Run_Three
+                    (Base, A, S, Prop, Natural'Value (Row (5)),
+                     G3, Plain, Found);
                   if Found then
                      Seen := Seen + 1;
                      Assert (G3.Value = Plain, Fn & " nominal bits");
@@ -246,7 +266,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 38, "reference rows seen:" & Natural'Image (Seen));
+      Assert (Seen = 54, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    --  Given independent, correlated and exact inputs, when propagated, then
