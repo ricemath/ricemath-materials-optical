@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 nk_from_permittivity	yes	native	yes	-	-		crate::Complex::new(4.0, 0.0)	ratio, integer: the input is a complex number rather than a scalar real number
-permittivity_from_nk	yes	native	yes	rounded	yes		2.0, 0.25	
-absorption_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	
-photon_energy_ev	yes	native	yes	rounded	yes		2.0	
-wavelength_um	yes	native	yes	rounded	yes		2.0	
-extinction_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	
-wavenumber_per_cm	yes	native	yes	exact	yes	10000 / lambda_um	2.0	
-wavelength_from_wavenumber_um	yes	native	yes	exact	yes	10000 / wavenumber_per_cm	5000.0	
-frequency_thz	yes	native	yes	exact	yes	299792458 / 1000000 / lambda_um	2.0	
-wavelength_from_frequency_um	yes	native	yes	exact	yes	299792458 / 1000000 / frequency_thz	150.0	
+permittivity_from_nk	yes	native	yes	rounded	yes		2.0, 0.25	all listed forms available
+absorption_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	all listed forms available
+photon_energy_ev	yes	native	yes	rounded	yes		2.0	all listed forms available
+wavelength_um	yes	native	yes	rounded	yes		2.0	all listed forms available
+extinction_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	all listed forms available
+wavenumber_per_cm	yes	native	yes	exact	yes	10000 / lambda_um	2.0	all listed forms available
+wavelength_from_wavenumber_um	yes	native	yes	exact	yes	10000 / wavenumber_per_cm	5000.0	all listed forms available
+frequency_thz	yes	native	yes	exact	yes	299792458 / 1000000 / lambda_um	2.0	all listed forms available
+wavelength_from_frequency_um	yes	native	yes	exact	yes	299792458 / 1000000 / frequency_thz	150.0	all listed forms available

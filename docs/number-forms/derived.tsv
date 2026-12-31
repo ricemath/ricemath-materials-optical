@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 group_index	yes	native	yes	-	-		2.0, 1.5, -0.25	ratio, integer: exact formula cannot be parsed because lambda is a Python keyword
-group_velocity_dispersion	yes	native	yes	rounded	yes		2.0, 0.01	
-dispersion_parameter	yes	native	yes	rounded	yes		2.0, 0.01	
-abbe_number	yes	native	yes	exact	yes	(n_d - 1) / (n_f - n_c)	2.0, 1.5, 1.0	
+group_velocity_dispersion	yes	native	yes	rounded	yes		2.0, 0.01	all listed forms available
+dispersion_parameter	yes	native	yes	rounded	yes		2.0, 0.01	all listed forms available
+abbe_number	yes	native	yes	exact	yes	(n_d - 1) / (n_f - n_c)	2.0, 1.5, 1.0	all listed forms available

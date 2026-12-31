@@ -1,4 +1,4 @@
-- Complete number-form lists and native-precision examples for twelve optical modules; record unavailable ratio signatures without changing the generator or plain API.
+- Complete number-form lists and native-precision examples for twelve optical modules; record unavailable forms without changing the plain API.
 - Let generated number forms inherit plain-function citations, with regression coverage that keeps handwritten forms checked.
 - Correct number-form signature parsing, generate supported ratio wrappers and exact conversions, and export the new forms alongside the baseline root functions.
 - Keep repository-only list coverage out of unpacked Cargo packages while preserving executable number-form tests.

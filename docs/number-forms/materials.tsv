@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 material	-	-	-	-	-		0	f32, ratio, integer: lookup by index or text has no real input; uncertain: no measured input for text or index lookup
 find	-	-	-	-	-		"fused_silica"	f32, ratio, integer: lookup by index or text has no real input; uncertain: no measured input for text or index lookup
-refractive_index	yes	native	yes	rounded	yes		&crate::materials::MATERIALS[0], 1.0	
+refractive_index	yes	native	yes	rounded	yes		&crate::materials::MATERIALS[0], 1.0	all listed forms available
