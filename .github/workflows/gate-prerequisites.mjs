@@ -135,7 +135,7 @@ test('Given missing Excel tools, when the Excel section runs, then it skips and 
   const marker = 'JS_TOOLS="${RICEMATH_JS_TOOLS:';
   const at = source.indexOf(marker);
   assert.ok(at > 0, 'gate must contain the Excel tool prefix');
-  const result = spawnSync('/bin/bash', ['-c', `set -eu\nstep() { :; }\ncommand() { return 1; }\n${source.slice(at)}`], {
+  const result = spawnSync('/bin/bash', ['-c', `set -eu\nstep() { :; }\nsh() { :; }\ncommand() { return 1; }\n${source.slice(at)}`], {
     encoding: 'utf8', timeout: 5000,
   });
   assert.ifError(result.error);
