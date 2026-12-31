@@ -33,7 +33,7 @@ require_tools() {
         }
         break
       fi
-    done < "${BASH_SOURCE[0]%/*}/../Cargo.toml"
+    done < "${0%/*}/../Cargo.toml"
     if installed=$(rustup target list --installed); then
       for target in thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu x86_64-pc-windows-gnu; do
         if [[ $'\n'"$installed"$'\n' != *$'\n'"$target"$'\n'* ]]; then
@@ -69,7 +69,7 @@ require_tools() {
   fi
   if command -v node >/dev/null 2>&1; then
     for tool in @types/node/package.json typescript-eslint; do
-      NODE_PATH="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules" node -e 'require.resolve(process.argv[1])' "$tool" >/dev/null 2>&1 || {
+      node -e 'require("node:fs").accessSync(process.argv[1])' "${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/$tool" >/dev/null 2>&1 || {
         printf 'MISSING TOOL: %s\n' "$tool" >&2; missing=1;
       }
     done

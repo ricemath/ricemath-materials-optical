@@ -136,6 +136,14 @@ test('Given no minimum Rust toolchain, when preflight runs, then it fails', t =>
   rejected(runGate(t, { missingToolchain: true }), 'Rust toolchain');
 });
 
+test('Given no Ruff, when the standalone lint checker runs, then it fails with a tool diagnostic', t => {
+  const root = sandbox(t);
+  const result = spawnSync('python3', ['-I', fileURLToPath(new URL('../../tools/lint/check_lints.py', import.meta.url))], {
+    env: { ...process.env, PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 5000,
+  });
+  rejected(result, 'ruff');
+});
+
 test('Given several missing tools, when the gate starts, then it names all of them', t => {
   const result = runGate(t, { missingTools: ['cargo', 'maturin', 'gnatcheck'] });
   for (const tool of ['cargo', 'maturin', 'gnatcheck']) rejected(result, tool);
