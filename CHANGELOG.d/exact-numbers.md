@@ -1,0 +1,2 @@
+- Add the exact-number gate check and in-memory self-tests for 19 handwritten Rust source files, without changing existing library numbers.
+- Leave these sources outside the scope for later work: `src/materials.rs` (90 refused literals), `src/cauchy.rs` (2), `src/derived.rs` (2), `src/optical.rs` (2), and `src/brendel_bormann.rs` (1); 97 refused literals in total.

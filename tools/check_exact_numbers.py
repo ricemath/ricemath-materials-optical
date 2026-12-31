@@ -7,11 +7,14 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import groupby
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 PASS_CASES = (
     "1.0 / 3.0",
@@ -139,7 +142,8 @@ def tokens(text: str) -> Iterator[Token]:
     while pos < len(text):
         end = opaque_end(text, pos)
         if end is not None:
-            previous = "opaque"
+            if not text.startswith("/*", pos):
+                previous = "opaque"
         elif test_boundary(text, pos):
             return
         elif text.startswith("//", pos):
@@ -164,7 +168,10 @@ def decimal_value(literal: str) -> Fraction | None:
     floating = value.endswith(("f32", "f64"))
     if floating:
         value = value[:-3]
-    if not floating and not any(char in value for char in ".eE"):
+    if not floating and (
+        re.search(r"[iu](?:8|16|32|64|128|size)$", value)
+        or not any(char in value for char in ".eE")
+    ):
         return None
     return Fraction(value)
 
@@ -204,7 +211,8 @@ def check_text(text: str, path: str) -> list[str]:
             value = decimal_value(token.text) if token.kind == "number" else None
             if value is not None and value.denominator & (value.denominator - 1):
                 errors.append(
-                    f"{path}:{token.line}: literal {token.text} is not exact; use a fraction or mark"
+                    f"{path}:{token.line}: literal {token.text} "
+                    "is not exact; use a fraction or mark"
                 )
     return errors
 
