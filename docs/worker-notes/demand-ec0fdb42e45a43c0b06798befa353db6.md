@@ -11,3 +11,4 @@ Reviewed all generated results: scalar, complex, derivative and parsed-record sh
 Focused Rust checks pass (3 tests); adding edge checks for newly exported functions, real form/source names, mutation-free examples, and installed-wheel resource access.
 All six focused Rust tests pass, including an installed fallback wheel; Ruff and Clippy pass. Checking the maturin wheel and final documentation integration next.
 Both wheel builders include assistant.json. Installed maturin-wheel examples and resources match, and all six Rust checks pass; full gate remains reserved for merge tests.
+Complete: 46 catalog entries and search questions, package resource, checker and gate integration written. Six focused Rust tests pass with both installed wheel builds; Clippy, Ruff, formatting, page checks and diff checks pass. Full gate was not run, per merge-test-only instruction.
