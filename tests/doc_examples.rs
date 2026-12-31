@@ -253,7 +253,7 @@ fn check_worked_example(heading: &str, output: &str) {
 // Given a glass and wavelength, when its index is calculated, then page output matches.
 #[test]
 fn worked_example_fused_silica() -> Result<(), Error> {
-    use ricemath_materials_optical::{Error, find, refractive_index};
+    use ricemath_materials_optical::{find, refractive_index};
     let glass = find("fused_silica").expect("built-in record");
     let n = refractive_index(glass, 1.55_f64)?;
     check_worked_example(
@@ -266,7 +266,7 @@ fn worked_example_fused_silica() -> Result<(), Error> {
 // Given k and wavelength, when absorption is calculated, then page output matches.
 #[test]
 fn worked_example_absorption() -> Result<(), Error> {
-    use ricemath_materials_optical::{Error, absorption_coefficient};
+    use ricemath_materials_optical::absorption_coefficient;
     let alpha = absorption_coefficient(0.00001_f64, 0.55)?;
     check_worked_example(
         "## Convert an extinction value to absorption",
@@ -278,7 +278,7 @@ fn worked_example_absorption() -> Result<(), Error> {
 // Given an index slope, when group index is calculated, then page output matches.
 #[test]
 fn worked_example_group_index() -> Result<(), Error> {
-    use ricemath_materials_optical::{Error, group_index};
+    use ricemath_materials_optical::group_index;
     let ng = group_index(1.55_f64, 1.5, -0.02)?;
     check_worked_example(
         "## Estimate pulse travel from dispersion",
