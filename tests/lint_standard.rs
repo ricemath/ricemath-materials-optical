@@ -97,7 +97,7 @@ fn generated_forms_inherit_docs_but_handwritten_forms_need_sections() {
     // Given both kinds of form, when checking docs, then only generated files are exempt.
     python(&[
         "-c",
-        r#"
+        r"
 import os
 import runpy
 import tempfile
@@ -122,6 +122,6 @@ with tempfile.TemporaryDirectory() as folder:
     handwritten.write_text('/// # Usage\n/// # Examples\n/// # See also\npub fn beta_ratio() {}\n')
     assert main() == 0
     os.chdir(previous)
-"#,
+",
     ]);
 }
