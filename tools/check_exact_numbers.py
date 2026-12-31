@@ -29,6 +29,18 @@ PASS_CASES = (
     "3f64 + 2_f32 + 1_000.5",
     "#[cfg(test)]\n0.3",
     "fn f<'a>(x: &'a f64) {}",
+    "1usize + 2isize + 3_u64 + 4_i128 + 0xFF_u8 + 0b1u32 + 0o7i64",
+    "pair. /* nested /* 0.1 */ ignored */ 0 + pair.1 /* gap */ .0",
+    'b"0.1"; c"0.2"; br##"0.3"##; cr#"0.4"#; r###"0.5"###',
+    r"'a'; '0'; '\\'; '\''; '\x31'; '\u{31}'; b'0'; b'\x31';",
+    "fn f<'a, 'b>(x: &'a f64, y: &'b f64) {}",
+    '// cited-begin: source\n0.1;\n// exact-ok-begin: formula pi\n0.2;\n'
+    '// cited-end\n0.3;\n// exact-ok-end\n0.5;',
+    '/*\n#[cfg(test)]\n*/ 0.5; "\n#[cfg(test)]\n"; r#"\n#[cfg(test)]\n"#;',
+    '"escaped \\" 0.1"; "backslash \\\\"; 0.5;',
+    "0.0009765625 + 0.000_000_000_000_000_000_867_361_737_988_403_547_205_962_240_695_953_369_140_625",
+    "0e-7 + 1. + 2.0E+1_f64 + 1_0e+2 + 0.5_f32; 1..=2; 1.max(2);",
+    "// exact-ok: stop limit\n#[cfg(test)]\n// cited:",
 )
 FAIL_CASES = (
     "0.3333333333333333",
@@ -44,6 +56,22 @@ FAIL_CASES = (
     "// cited-begin:",
     "// cited-begin: Smith 1990\n0.1\n// cited-end\n0.1",
     "0.1; // note: cited: x",
+    "// exact-ok-begin:",
+    "0.5; // cited:   ",
+    "0.5; // exact-ok:   ",
+    "// cited-begin:   ",
+    "// exact-ok-begin:   ",
+    "// exact-ok-begin: formula pi\n0.3\n// exact-ok-end\n0.1",
+    '"// cited: spoof"; 0.1',
+    'r#"// cited-begin: spoof"#; 0.1',
+    '/* // cited-begin: spoof */ 0.1',
+    '/*\n#[cfg(test)]\n*/ 0.1',
+    '"\n#[cfg(test)]\n"; 0.1',
+    'r#"\n#[cfg(test)]\n"#; 0.1',
+    "1..0.1",
+    "1..=0.1",
+    "123456789012345678901234567890.1",
+    "0.1000000000000000000000000000000000000000000000000000000000000001",
 )
 
 
