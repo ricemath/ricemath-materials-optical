@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, executable examples and search aliases for every plain Python function, with question checks and an installed-wheel catalog resource.

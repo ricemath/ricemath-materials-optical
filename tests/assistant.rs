@@ -14,7 +14,12 @@ fn check(mode: &str) {
         command.arg(mode);
     }
     let output = command.output().expect("assistant checker starts");
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 // Given a missing function or false example, when checked, then the checker names the fault.
@@ -33,10 +38,16 @@ fn examples_and_search_questions_match() {
 #[test]
 fn package_resource_equals_documentation() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("python").is_dir() { return; }
+    if !root.join("python").is_dir() {
+        return;
+    }
     let output = Command::new("python3")
         .current_dir(root).env("PYTHONPATH", "python")
         .args(["-c", "from importlib.resources import files; from pathlib import Path; assert files(pyrmathmaterialsoptical).joinpath(assistant.json).read_bytes() == Path(docs/assistant/functions.json).read_bytes()"])
         .output().expect("resource check starts");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

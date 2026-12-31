@@ -56,7 +56,8 @@ def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
     # This package declares its API; imported helpers are not public functions.
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if n in package.__all__ and inspect.isfunction(f) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -201,7 +202,10 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        # Keep each entry on one line so both copies fit the task line budget.
+        header = json.dumps({k: v for k, v in data.items() if k != "functions"}, indent=1)
+        rows = [json.dumps(e, ensure_ascii=False) for e in data["functions"]]
+        text = header[:-2] + ',\n "functions": [\n  ' + ",\n  ".join(rows) + "\n ]\n}\n"
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)

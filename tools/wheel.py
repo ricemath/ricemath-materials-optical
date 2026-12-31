@@ -22,7 +22,7 @@ from pathlib import Path
 
 PACKAGE = "pyrmathmaterialsoptical"
 TAG = "cp311-abi3"
-PACKAGE_SUFFIXES = (".py", ".pyi", ".typed")
+PACKAGE_SUFFIXES = (".py", ".pyi", ".typed", ".json")
 
 
 def _digest(data: bytes) -> str:
