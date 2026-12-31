@@ -1,0 +1,1 @@
+- Add the number forms generator check to the repository gate and document its workflow.
