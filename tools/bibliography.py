@@ -68,6 +68,9 @@ class Register:
         """Return each public function name with its file and line index."""
         found: dict[str, tuple[Path, int]] = {}
         for path in sorted((self.root / "src").rglob("*.rs")):
+            # Generated forms inherit the citation of their plain function.
+            if path.is_relative_to(self.root / "src" / "generated"):
+                continue
             owner = None
             for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
                 if line.startswith("impl"):

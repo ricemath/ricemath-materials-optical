@@ -91,3 +91,47 @@ fn batch_dispatch_preserves_numeric_spec_coverage() {
     python(&["tools/check_specs.py"]);
     python(&["tools/check_pages.py"]);
 }
+
+#[test]
+fn generated_forms_inherit_docs_but_handwritten_forms_need_sections() {
+    // Given both kinds of form, when checking docs, then only generated files are exempt.
+    python(&[
+        "-c",
+        r"
+import os
+import runpy
+import tempfile
+from pathlib import Path
+
+checker = runpy.run_path('tools/lint/check_fn_docs.py')
+pages = runpy.run_path('tools/check_pages.py')
+kotlin = runpy.run_path('tools/gen_kotlin.py')['crate_names']
+swift = runpy.run_path('tools/gen_swift.py')['crate_names']
+php = runpy.run_path('tools/gen_php.py')['crate_names']
+main = checker['main']
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    main.__globals__['__file__'] = str(root / 'tools/lint/check_fn_docs.py')
+    generated = root / 'src/generated'
+    generated.mkdir(parents=True)
+    (generated / 'forms.rs').write_text('pub fn alpha_ratio() {}\n')
+    handwritten = root / 'src/handwritten.rs'
+    handwritten.write_text('pub fn beta_ratio() {}\n')
+    (root / 'src/lib.rs').write_text('pub use forms::{alpha_ratio};\npub use handwritten::{beta_ratio};\n')
+    assert pages['crate_functions'](root) == ['beta_ratio']
+    kotlin.__globals__['ROOT'] = root
+    assert kotlin() == ['beta_ratio']
+    swift.__globals__['ROOT'] = root
+    assert swift((root / 'src/lib.rs').read_text()) == ['beta_ratio']
+    php.__globals__['ROOT'] = root
+    php.__globals__['LIB_RS'] = root / 'src/lib.rs'
+    assert php() == ['beta_ratio']
+    previous = Path.cwd()
+    os.chdir(root)
+    assert main() == 1
+    handwritten.write_text('/// # Usage\n/// # Examples\n/// # See also\npub fn beta_ratio() {}\n')
+    assert main() == 0
+    os.chdir(previous)
+",
+    ]);
+}

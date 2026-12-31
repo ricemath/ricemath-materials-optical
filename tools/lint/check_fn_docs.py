@@ -66,6 +66,9 @@ def main() -> int:
     root = pathlib.Path(__file__).resolve().parents[2] / "src"
     problems = []
     for path in sorted(root.rglob("*.rs")):
+        # Generated number forms inherit their plain function's documentation.
+        if path.is_relative_to(root / "generated"):
+            continue
         problems.extend(check_file(path.relative_to(root.parent)))
     for p in problems:
         print(p)

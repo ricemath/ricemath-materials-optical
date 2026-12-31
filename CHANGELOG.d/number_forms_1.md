@@ -1,0 +1,8 @@
+- Complete number-form lists and native-precision examples for twelve optical modules; record unavailable forms without changing the plain API.
+- Let generated number forms inherit plain-function citations, with regression coverage that keeps handwritten forms checked.
+- Correct number-form signature parsing, generate supported ratio wrappers and exact conversions, and export the new forms alongside the baseline root functions.
+- Keep repository-only list coverage out of unpacked Cargo packages while preserving executable number-form tests.
+- Apply inherited number-form documentation to C example coverage, with the same declaration-based checks used for Rust user documentation.
+- Keep generated number forms out of Kotlin's plain-function documentation scan while retaining coverage for handwritten forms.
+- Refresh PHP's generated documentation and omission table, and print the list-check skip when Cargo package documentation is absent.
+- Keep generated forms out of Swift and PHP plain-function readers, with regression tests that preserve handwritten-form coverage.

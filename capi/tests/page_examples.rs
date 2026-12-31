@@ -10,6 +10,9 @@ use std::process::Command;
 mod tool_present;
 use tool_present::tool_present;
 
+#[path = "../../tests/number_forms_support/mod.rs"]
+mod number_forms_support;
+
 type Checked<T = ()> = Result<T, Box<dyn Error>>;
 
 const INCLUDES: &str = "#include \"ricemath_materialsoptical.h\"\n#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n";
@@ -168,7 +171,8 @@ fn every_core_function_has_a_section_with_an_example() -> Checked {
                 && name
                     .chars()
                     .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
-            if function {
+            // Generated number forms inherit the plain function's documentation.
+            if function && !number_forms_support::generated_form(root(), name) {
                 count += 1;
                 assert!(
                     page.contains(&format!("### `{name}`")),

@@ -278,3 +278,33 @@ assert not (set(names) & reg.gaps.keys())
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+// Given generated forms, when citations are checked, then the plain function supplies them.
+#[test]
+fn generated_forms_use_plain_citations() {
+    let dir = sample("generated_forms");
+    put(
+        &dir,
+        "src/generated/a.rs",
+        "pub fn alpha_f32() {}\npub fn alpha_ratio() {}\n",
+    );
+    let (ok, text) = run(&dir, "--check");
+    let _ = fs::remove_dir_all(&dir);
+    assert!(ok, "{text}");
+}
+
+// Given a handwritten form, when its citation is missing, then checking still fails.
+#[test]
+fn handwritten_forms_still_need_citations() {
+    fails_with(
+        "handwritten_form",
+        |d| {
+            put(
+                d,
+                "src/a.rs",
+                &format!("{SOURCE}\npub fn alpha_ratio() {{}}\n"),
+            );
+        },
+        "alpha_ratio: public function has no entry",
+    );
+}

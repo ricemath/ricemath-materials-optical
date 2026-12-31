@@ -272,6 +272,11 @@ pub fn sellmeier_derivatives<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Res
     Ok([n, n1, n2])
 }
 
+#[rustfmt::skip]
+#[path = "generated/sellmeier.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{sellmeier, sellmeier_derivatives, sellmeier2};

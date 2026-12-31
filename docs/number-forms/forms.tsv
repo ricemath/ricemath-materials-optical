@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gas	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: to do
+retro	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: to do
+exotic	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: to do
+gas_derivatives	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: to do
+retro_derivatives	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: to do
+exotic_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: to do

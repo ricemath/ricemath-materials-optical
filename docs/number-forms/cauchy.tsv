@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cauchy	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
+conrady	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available
+herzberger	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+cauchy_derivatives	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
+conrady_derivatives	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available
+herzberger_derivatives	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: to do

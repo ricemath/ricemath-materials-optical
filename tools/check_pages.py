@@ -50,10 +50,16 @@ def norm(name: str) -> str:
 def crate_functions(root: str | Path) -> list[str]:
     """List the public function names that src/lib.rs re-exports."""
     text = Path(root, "src", "lib.rs").read_text(encoding="utf-8")
+    # Generated number forms inherit the plain function's user documentation.
+    generated = {
+        name for path in Path(root, "src", "generated").rglob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+        if name.endswith(("_f32", "_ratio"))
+    }
     names = []
     for block in re.findall(r"^pub use [a-z_]+::(?:\{([^}]*)\}|(\w+));", text, re.MULTILINE):
         items = [i.strip() for i in (block[0] or block[1]).split(",")]
-        names.extend(i for i in items if re.fullmatch(r"[a-z][a-z0-9_]*", i))
+        names.extend(i for i in items if re.fullmatch(r"[a-z][a-z0-9_]*", i) and i not in generated)
     return names
 
 

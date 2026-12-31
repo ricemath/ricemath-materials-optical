@@ -248,10 +248,17 @@ def parse_headers() -> list[Func]:
 
 def crate_names(text: str) -> list[str]:
     """Return the public function names re-exported by src/lib.rs."""
+    # Generated number forms inherit the plain function's documentation.
+    generated = {
+        name
+        for path in (ROOT / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+        if name.endswith(("_f32", "_ratio"))
+    }
     names: list[str] = []
     for block in CRATE_RE.findall(text):
         items = [item.strip() for item in (block[0] or block[1]).split(",")]
-        names.extend(item for item in items if IDENT_RE.fullmatch(item))
+        names.extend(item for item in items if IDENT_RE.fullmatch(item) and item not in generated)
     return names
 
 
