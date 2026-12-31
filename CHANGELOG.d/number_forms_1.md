@@ -2,3 +2,4 @@
 - Let generated number forms inherit plain-function citations, with regression coverage that keeps handwritten forms checked.
 - Correct number-form signature parsing, generate supported ratio wrappers and exact conversions, and export the new forms alongside the baseline root functions.
 - Keep repository-only list coverage out of unpacked Cargo packages while preserving executable number-form tests.
+- Apply inherited number-form documentation to C example coverage, with the same declaration-based checks used for Rust user documentation.

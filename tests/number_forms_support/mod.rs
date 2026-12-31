@@ -35,7 +35,7 @@ mod tests {
     #[test]
     fn only_generated_number_forms_inherit_documentation() {
         let root = std::env::temp_dir().join(format!("number_forms_docs_{}", std::process::id()));
-        let folder = root.join("generated");
+        let folder = root.join("src/generated");
         fs::create_dir_all(&folder).unwrap();
         fs::write(
             folder.join("a.rs"),
