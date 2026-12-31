@@ -135,7 +135,12 @@ test('Given missing Excel tools, when the Excel section runs, then it skips and 
   const marker = 'JS_TOOLS="${RICEMATH_JS_TOOLS:';
   const at = source.indexOf(marker);
   assert.ok(at > 0, 'gate must contain the Excel tool prefix');
-  const result = spawnSync('/bin/bash', ['-c', `set -eu\nstep() { :; }\nsh() { :; }\ncommand() { return 1; }\n${source.slice(at)}`], {
+  const end = source.indexOf('\nXLL_CC=', at);
+  assert.ok(end > at, 'gate must end the Excel section before XLL');
+  const green = source.slice(source.lastIndexOf("printf '\\nGATE GREEN"));
+  assert.ok(green.startsWith("printf '\\nGATE GREEN"), 'gate must contain its green marker');
+  // Exercise Excel only: later language builds and gate parts need their own prerequisites.
+  const result = spawnSync('/bin/bash', ['-c', `set -eu\nstep() { :; }\ncommand() { return 1; }\n${source.slice(at, end)}\n${green}`], {
     encoding: 'utf8', timeout: 5000,
   });
   assert.ifError(result.error);
