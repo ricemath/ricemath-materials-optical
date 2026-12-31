@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 nk_from_permittivity	yes	native	yes	-	-		crate::Complex::new(4.0, 0.0)	ratio, integer: generator does not recognize the complete real parameter signature
-permittivity_from_nk	yes	native	yes	-	-		2.0, 0.25	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
-absorption_coefficient	yes	native	yes	-	-		0.1, 2.0	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+permittivity_from_nk	yes	native	yes	-	-		2.0, 0.25	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust
+absorption_coefficient	yes	native	yes	-	-		0.1, 2.0	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust
 photon_energy_ev	yes	native	yes	-	-		2.0	ratio, integer: generator does not recognize the complete real parameter signature
 wavelength_um	yes	native	yes	-	-		2.0	ratio, integer: generator does not recognize the complete real parameter signature
-extinction_coefficient	yes	native	yes	-	-		0.1, 2.0	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+extinction_coefficient	yes	native	yes	-	-		0.1, 2.0	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust
 wavenumber_per_cm	yes	native	yes	-	-		2.0	ratio, integer: generator does not recognize the complete real parameter signature
 wavelength_from_wavenumber_um	yes	native	yes	-	-		5000.0	ratio, integer: generator does not recognize the complete real parameter signature
 frequency_thz	yes	native	yes	-	-		2.0	ratio, integer: generator does not recognize the complete real parameter signature

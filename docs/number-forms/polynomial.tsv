@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-polynomial	yes	native	-	-	-		2.0, 2.0, &[[0.1, -2.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-formula4	yes	native	-	-	-		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-polynomial_derivatives	yes	native	-	-	-		2.0, 2.0, &[[0.1, -2.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-formula4_derivatives	yes	native	-	-	-		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+polynomial	yes	native	-	-	-		2.0, 2.0, &[[0.1, -2.0]]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+formula4	yes	native	-	-	-		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+polynomial_derivatives	yes	native	-	-	-		2.0, 2.0, &[[0.1, -2.0]]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+formula4_derivatives	yes	native	-	-	-		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
