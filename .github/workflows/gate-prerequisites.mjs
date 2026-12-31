@@ -136,6 +136,18 @@ test('Given no minimum Rust toolchain, when preflight runs, then it fails', t =>
   rejected(runGate(t, { missingToolchain: true }), 'Rust toolchain');
 });
 
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given no ${tool}, when the standalone ${language} gate runs, then it fails`, t => {
+    const root = sandbox(t);
+    const bin = join(root, 'bin');
+    symlinkSync('/bin/dirname', join(bin, 'dirname'));
+    const result = spawnSync('/bin/bash', [fileURLToPath(new URL(`../../${language}/gate.sh`, import.meta.url))], {
+      env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
+    });
+    rejected(result, tool);
+  });
+}
+
 test('Given no Ruff, when the standalone lint checker runs, then it fails with a tool diagnostic', t => {
   const root = sandbox(t);
   const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' });

@@ -10,3 +10,5 @@ Full preflight mocks pass; Ada test harness needed the new diagnostic helper. Co
 Focused Rust runner selected zero tests, so retried with --full. Ruff caught the new diagnostic’s exception-literal style; corrected it without adding an exception.
 Scoped-gate and lint-script Rust tests pass (7 tests). Added Ruff-missing coverage and corrected minimum-toolchain lookup for scoped shell execution.
 Final audit: aggregate preflight covers invoked Go formatting and cleanup programs; all changed shell scripts pass syntax checks. No fixture, dependency, workflow pin or lint exception changed.
+Lint-standard self-tests and Ruff now pass. Corrected the negative Ruff test to resolve Python before replacing PATH, so it tests missing Ruff rather than missing Python.
+Added direct missing-tool probes for the standalone Kotlin, PHP, Swift and Visual Basic scripts. Checking workflow-program Rust regressions that also inspect gate steps.
