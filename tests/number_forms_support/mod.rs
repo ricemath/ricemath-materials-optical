@@ -7,7 +7,7 @@ pub(crate) fn generated_form(name: &str) -> bool {
     generated_in(&folder, name)
 }
 
-fn generated_in(folder: &Path, name: &str) -> bool {
+pub(crate) fn generated_in(folder: &Path, name: &str) -> bool {
     if !name.ends_with("_f32") && !name.ends_with("_ratio") {
         return false;
     }
