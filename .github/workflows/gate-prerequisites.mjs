@@ -8,15 +8,7 @@ import test from 'node:test';
 
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const source = readFileSync(gate, 'utf8');
-const tools = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'perl',
-  'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc',
-  'maturin', 'gnatcheck', 'gnatformat', 'gnatprove', 'gprbuild', 'gprls', 'R', 'Rscript',
-  'mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave', 'eslint', 'prettier', 'pyright',
-  'java', 'javac', 'javadoc', 'jar', 'gfortran', 'fpm', 'cobc', 'kotlinc', 'php', 'swift',
-  'wine', 'x86_64-w64-mingw32-gcc',
-];
+const tools = source.match(/^require_tools ([\s\S]*?)\ncd /m)[1].replaceAll('\\\n', ' ').trim().split(/\s+/);
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
 function sandbox(t) {
@@ -26,12 +18,12 @@ function sandbox(t) {
   return root;
 }
 
-function runGate(t, { missingTool, missingTools = [], missingTarget, rustupFails = false, missingModule, missingComponent } = {}) {
+function runGate(t, { missingTool, missingTools = [], missingTarget, rustupFails = false, missingModule, missingComponent, missingToolchain = false, programOnlyMaturin = false } = {}) {
   const root = sandbox(t);
   const bin = join(root, 'bin');
-  symlinkSync('/bin/dirname', join(bin, 'dirname'));
   for (const tool of tools) {
     if (tool === missingTool || missingTools.includes(tool)) continue;
+    if (tool === 'dirname') { symlinkSync('/bin/dirname', join(bin, tool)); continue; }
     let body = 'exit 0';
     if (tool === 'cargo') {
       body = missingComponent ? `if [[ "$2" == --version && ( "$1" == fmt || "$1" == clippy ) ]]; then
@@ -41,9 +33,10 @@ fi
 echo 'unexpected cargo invocation' >&2
 exit 73` : '[[ "$2" == --version ]] || { echo "unexpected cargo invocation" >&2; exit 73; }';
     } else if (tool === 'rustup') {
-      body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter(target => target !== missingTarget).map(target => `'${target}'`).join(' ')}`;
-    } else if (tool === 'perl' || tool === 'python3' || tool === 'Rscript') {
-      body = `[[ "$*" != *'${missingModule ?? 'no-missing-module'}'* ]]`;
+      body = rustupFails ? 'exit 9' : `if [[ \"$1\" == run ]]; then ${missingToolchain ? 'exit 1' : 'exit 0'}; fi\nprintf '%s\\n' ${targets.filter(target => target !== missingTarget).map(target => `'${target}'`).join(' ')}`;
+    } else if (tool === 'perl' || tool === 'python3' || tool === 'Rscript' || tool === 'node') {
+      body = `[[ \"$*\" != *'${missingModule ?? 'no-missing-module'}'* ]]`;
+      if (tool === 'python3') body = `if [[ \"$1\" == -I ]]; then echo PREFLIGHT-PASSED; exit 71; fi\n${body}\n${programOnlyMaturin ? `[[ \"$*\" != *maturin* ]]` : ''}`;
     }
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   }
@@ -114,6 +107,24 @@ for (const [name, contents, status] of [
     if (status !== 0) assert.match(result.stderr, /gate: ERROR:.*full commit hash/);
   });
 }
+
+for (const programOnlyMaturin of [false, true]) {
+  test(`Given installed prerequisites and program-only maturin=${programOnlyMaturin}, when checked, then builds may start`, t => {
+    const result = runGate(t, { programOnlyMaturin });
+    assert.ifError(result.error);
+    assert.equal(result.status, 71, result.stdout + result.stderr);
+    assert.match(result.stdout, /PREFLIGHT-PASSED/);
+    assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+  });
+}
+for (const module of ['@types/node/package.json', 'typescript-eslint', 'codetools']) {
+  test(`Given missing ${module}, when preflight runs, then it fails`, t => {
+    rejected(runGate(t, { missingModule: module }), module);
+  });
+}
+test('Given no minimum Rust toolchain, when preflight runs, then it fails', t => {
+  rejected(runGate(t, { missingToolchain: true }), 'Rust toolchain');
+});
 
 test('Given several missing tools, when the gate starts, then it names all of them', t => {
   const result = runGate(t, { missingTools: ['cargo', 'maturin', 'gnatcheck'] });

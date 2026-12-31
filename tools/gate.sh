@@ -16,7 +16,7 @@ require_tool() {
 }
 # Check every prerequisite before any generator, scoped gate or build starts.
 require_tools() {
-  local tool target installed missing=0
+  local tool target installed line version missing=0
   for tool in "$@"; do
     if ! command -v "$tool" >/dev/null 2>&1; then
       printf 'MISSING TOOL: %s\n' "$tool" >&2
@@ -24,6 +24,16 @@ require_tools() {
     fi
   done
   if command -v rustup >/dev/null 2>&1; then
+    while IFS= read -r line; do
+      if [[ "$line" == 'rust-version = '* ]]; then
+        version=${line#*\"}; version=${version%%\"*}
+        [[ "$version" == *.*.* ]] || version="$version.0"
+        rustup run "$version" rustc --version >/dev/null 2>&1 || {
+          printf 'MISSING TOOL: Rust toolchain %s\n' "$version" >&2; missing=1;
+        }
+        break
+      fi
+    done < "${BASH_SOURCE[0]%/*}/../Cargo.toml"
     if installed=$(rustup target list --installed); then
       for target in thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu x86_64-pc-windows-gnu; do
         if [[ $'\n'"$installed"$'\n' != *$'\n'"$target"$'\n'* ]]; then
