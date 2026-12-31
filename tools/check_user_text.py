@@ -137,8 +137,8 @@ def self_test() -> int:
         ([(1, "the plan is clear")], False),
         ([(1, "Install RiceMath.MaterialsOptical with NuGet.")], False),
     ]
-    bad = [
-        lines
+    bad: list[str] = [
+        str(lines)
         for lines, expect_fail in cases
         if bool(check_lines("self-test", lines)) != expect_fail
     ]
