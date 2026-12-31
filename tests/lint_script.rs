@@ -166,8 +166,11 @@ fn missing_tool_fails() {
 fn packaged_oracle_does_not_require_lint_script() {
     let dir = std::env::temp_dir().join(format!("lint_script_package_{}", std::process::id()));
     fs::create_dir_all(dir.join("tools/oracle")).expect("oracle folder");
-    fs::write(dir.join("tools/oracle/gen_plain_api.rs"), "// package helper\n")
-        .expect("oracle helper");
+    fs::write(
+        dir.join("tools/oracle/gen_plain_api.rs"),
+        "// package helper\n",
+    )
+    .expect("oracle helper");
     assert!(script_at(&dir).is_none());
     fs::remove_dir_all(dir).expect("remove package sandbox");
 }
