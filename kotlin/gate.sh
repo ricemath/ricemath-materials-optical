@@ -6,7 +6,7 @@ command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1
 fail() { echo "Kotlin gate: $1" >&2; exit 1; }
 command -v javac >/dev/null 2>&1 || { echo "MISSING TOOL: javac" >&2; exit 1; }
 command -v java >/dev/null 2>&1 || { echo "MISSING TOOL: java" >&2; exit 1; }
-kotlin_lib="$(dirname "$(readlink -f "$(command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
+kotlin_lib="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib"
 stdlib="$kotlin_lib/kotlin-stdlib.jar"
 [ -f "$stdlib" ] || fail "kotlin-stdlib.jar is not in $kotlin_lib"
 

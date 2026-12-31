@@ -355,6 +355,7 @@ pkg_log="$pkg_tmp/test.log"
 pkg_status=0
 (
   cd "${pkg_dirs[0]}" || exit 1
+  unset RICEMATH_REPO_TESTS
   PATH="$pkg_tmp/bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$repo_root/target/package-test" \
     cargo test --offline --config "patch.crates-io.ricemath-core.path=\"$repo_root/vendor/generated/num-core\"" >"$pkg_log" 2>&1
 ) || pkg_status=$?

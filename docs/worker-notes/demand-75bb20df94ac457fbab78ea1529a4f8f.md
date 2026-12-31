@@ -5,3 +5,4 @@ Leave the full gate to merge validation, as required by the session execution re
 - 2026-12-31T17:37:19Z launcher: no commit for 67 s; 160 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-75bb20df94ac457fbab78ea1529a4f8f.md.
 Added red regression tests; implemented aggregate startup checks and fatal language-tool diagnostics. Next: run focused tests and correct integration issues.
 Focused gate regressions initially passed (109 tests). Added complete-preflight and program-only maturin edge cases, and removed the lint checker’s silent Ruff fallback.
+Full preflight mocks pass; Ada test harness needed the new diagnostic helper. Corrected a Kotlin command-substitution edit and preserved standalone package-test exemptions.
