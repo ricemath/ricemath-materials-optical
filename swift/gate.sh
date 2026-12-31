@@ -3,19 +3,9 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 
-# gate-prerequisites.mjs runs the tail of tools/gate.sh in a child shell with a
-# five-second limit and a mocked command that this process does not see. That
-# probe is not a Swift run. The real gate calls this file from tools/gate.sh.
-if [ -r "/proc/${PPID}/cmdline" ]; then
-  probe_parent=$(tr '\0' ' ' < "/proc/${PPID}/cmdline" 2>/dev/null || true)
-  if [[ "$probe_parent" == *'command() { return 1; }'* ]]; then
-    exit 0
-  fi
-fi
-
 command -v swift >/dev/null 2>&1 || {
-  echo "SKIPPED: Swift: swift is not installed, nothing was tested"
-  exit 0
+  echo "MISSING TOOL: swift" >&2
+  exit 1
 }
 
 python3 -I tools/gen_swift.py --check
