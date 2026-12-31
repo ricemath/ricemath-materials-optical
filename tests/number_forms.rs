@@ -7,6 +7,11 @@ use std::path::Path;
 #[test]
 fn assigned_lists_cover_plain_functions_without_questions() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Cargo packages omit repository documentation; executable examples still run below.
+    // Require Cargo's original manifest so a missing checkout list remains a failure.
+    if root.join("Cargo.toml.orig").is_file() && !root.join("docs/number-forms").exists() {
+        return;
+    }
     for module in [
         "brendel_bormann",
         "cauchy",

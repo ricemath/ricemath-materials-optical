@@ -38,7 +38,7 @@ COLUMNS = [
 ]
 HEAD = "\t".join(COLUMNS) + "\n"
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
-FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<[^(]*>)?\(", re.MULTILINE)
+FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^(]|\([^()]*\))*?>)?\(", re.MULTILINE)
 WHOLE = {
     "u8",
     "u16",
@@ -100,7 +100,7 @@ def closing(text: str, start: int) -> int:
     """Implement closing."""
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{ ") - (text[start] in ")]}")
+        depth += (text[start] in "([{") - (text[start] in ")]}")
         start += 1
     return start
 
