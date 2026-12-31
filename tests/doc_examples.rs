@@ -228,6 +228,65 @@ fn guide_brendel_bormann_example() -> Result<(), Error> {
     main()
 }
 
+fn check_worked_example(heading: &str, output: &str) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        println!("worked examples page folder is not in this crate archive");
+        return;
+    }
+    let page = std::fs::read_to_string(folder.join("examples.md"))
+        .expect("worked examples page exists when docs/pages exists");
+    let section = page
+        .split_once(heading)
+        .map(|(_, tail)| tail.split("\n## ").next().unwrap_or_default())
+        .expect("worked example heading exists");
+    assert!(section.contains("```rust\n"), "{heading}: Rust block");
+    assert!(section.contains("```python\n"), "{heading}: Python block");
+    let expected = section
+        .split_once("```text\n")
+        .map(|(_, tail)| tail.split("```").next().unwrap_or_default().trim_end())
+        .expect("worked example output block");
+    assert_eq!(output, expected, "{heading}: printed output");
+}
+
+// Given a glass and wavelength, when its index is calculated, then page output matches.
+#[test]
+fn worked_example_fused_silica() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, find, refractive_index};
+    let glass = find("fused_silica").expect("built-in record");
+    let n = refractive_index(glass, 1.55_f64)?;
+    check_worked_example(
+        "## Check a glass at a laser wavelength",
+        &format!("fused silica at 1.55 um: n = {n:.6}"),
+    );
+    Ok(())
+}
+
+// Given k and wavelength, when absorption is calculated, then page output matches.
+#[test]
+fn worked_example_absorption() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, absorption_coefficient};
+    let alpha = absorption_coefficient(0.00001_f64, 0.55)?;
+    check_worked_example(
+        "## Convert an extinction value to absorption",
+        &format!("absorption at 0.55 um: alpha = {alpha:.6} 1/um"),
+    );
+    Ok(())
+}
+
+// Given an index slope, when group index is calculated, then page output matches.
+#[test]
+fn worked_example_group_index() -> Result<(), Error> {
+    use ricemath_materials_optical::{Error, group_index};
+    let ng = group_index(1.55_f64, 1.5, -0.02)?;
+    check_worked_example(
+        "## Estimate pulse travel from dispersion",
+        &format!("group index at 1.55 um: ng = {ng:.6}"),
+    );
+    Ok(())
+}
+
 // Given README task groups, when the index is read, then each guide has a question mapping.
 #[test]
 fn guide_index_covers_task_groups_and_questions() {
