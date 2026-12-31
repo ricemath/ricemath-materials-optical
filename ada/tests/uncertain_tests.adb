@@ -389,7 +389,7 @@ package body Uncertain_Tests is
    end Limit_More;
 
    --  Given Drude limits and invalid inputs, when the overloads run, then
-   --  nominal errors, correlation errors, exact inputs and notes are preserved.
+   --  nominal errors, correlation errors, exact inputs and notes agree.
    procedure Drude_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Drude_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);

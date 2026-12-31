@@ -11,6 +11,18 @@ It is a native Ada 2022 library. It has no dependency. It is not a binding to th
 
 Every function checks its inputs and returns a result record. It never raises an exception for bad input.
 
+## Drude permittivity
+
+`Oscillator.Drude (Omega, Eps_Inf, Omega_P, Gamma)` returns `Complex_Result`
+for real inputs. Frequencies share one unit; omega is positive, omega_p and gamma
+are nonnegative, and eps_inf is finite.
+
+With four `Measured` inputs, the same name returns `Pair_4_Result`: real and
+imaginary components with nominal values, standard deviations, four gradients
+in argument order, and boundary notes. The optional `Corr : Correlation_4`
+argument gives correlated propagation; its default is `Identity_4`.
+This overload provides the C functions `drude_u` and `drude_propagate`.
+
 ## Install
 
 With Alire, in your own crate, use a copy of this repository. The crate is not in the Alire index

@@ -35,6 +35,7 @@ Enum numbers: the `formula` argument of `MATOPTICAL.EVALUATE` is a whole number 
 
 | Excel name | Arguments | C function |
 | --- | --- | --- |
+| `MATOPTICAL.VERSION` | No arguments; returns the loaded library version as text. | `rm_materialsoptical_version` |
 | `MATOPTICAL.BRENDEL_BORMANN` | `omega`: Frequency, finite and greater than zero; all frequencies use one unit.; `omega_p`: Plasma frequency in that unit, finite and nonnegative.; `f0`: Dimensionless Drude strength, finite and nonnegative.; `gamma0`: Damping frequency in that unit, finite and nonnegative.; `oscillators`: Rows [f, wj, g, s]: finite strength; nonnegative resonance and damping; positive broadening, in the same unit. | `rm_materialsoptical_brendel_bormann` |
 | `MATOPTICAL.CAUCHY` | `lambda`: Wavelength in the coefficient unit, finite and greater than zero.; `a`: Dimensionless constant coefficient, finite.; `terms`: Rows [coefficient, exponent], both finite; coefficient units match lambda. | `rm_materialsoptical_cauchy` |
 | `MATOPTICAL.CONRADY` | `lambda`: Wavelength in micrometres, finite and greater than zero.; `a`: Dimensionless constant coefficient, finite.; `b`: Coefficient in wavelength units, finite.; `c`: Coefficient in wavelength units to power 3.5, finite. | `rm_materialsoptical_conrady` |
