@@ -12,8 +12,12 @@ const tools = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'perl',
   'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'maturin', 'gnatcheck', 'gnatformat', 'gnatprove', 'gprbuild', 'gprls', 'R', 'Rscript',
+  'mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave', 'eslint', 'prettier', 'pyright',
+  'java', 'javac', 'javadoc', 'jar', 'gfortran', 'fpm', 'cobc', 'kotlinc', 'php', 'swift',
+  'wine', 'x86_64-w64-mingw32-gcc',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
@@ -22,12 +26,12 @@ function sandbox(t) {
   return root;
 }
 
-function runGate(t, { missingTool, missingTarget, rustupFails = false, missingModule, missingComponent } = {}) {
+function runGate(t, { missingTool, missingTools = [], missingTarget, rustupFails = false, missingModule, missingComponent } = {}) {
   const root = sandbox(t);
   const bin = join(root, 'bin');
   symlinkSync('/bin/dirname', join(bin, 'dirname'));
   for (const tool of tools) {
-    if (tool === missingTool) continue;
+    if (tool === missingTool || missingTools.includes(tool)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
       body = missingComponent ? `if [[ "$2" == --version && ( "$1" == fmt || "$1" == clippy ) ]]; then
@@ -35,10 +39,10 @@ function runGate(t, { missingTool, missingTarget, rustupFails = false, missingMo
   exit $?
 fi
 echo 'unexpected cargo invocation' >&2
-exit 73` : "echo 'unexpected cargo invocation' >&2\nexit 73";
+exit 73` : '[[ "$2" == --version ]] || { echo "unexpected cargo invocation" >&2; exit 73; }';
     } else if (tool === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter(target => target !== missingTarget).map(target => `'${target}'`).join(' ')}`;
-    } else if (tool === 'perl' || tool === 'python3') {
+    } else if (tool === 'perl' || tool === 'python3' || tool === 'Rscript') {
       body = `[[ "$*" != *'${missingModule ?? 'no-missing-module'}'* ]]`;
     }
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
@@ -51,33 +55,33 @@ exit 73` : "echo 'unexpected cargo invocation' >&2\nexit 73";
 function rejected(result, message) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`Given missing ${tool}, when the gate starts, then it fails before builds`, t => {
-    rejected(runGate(t, { missingTool: tool }), `required tool ${tool} is not installed`);
+    rejected(runGate(t, { missingTool: tool }), tool);
   });
 }
 for (const target of targets) {
   test(`Given missing ${target}, when the gate starts, then it fails before builds`, t => {
     rejected(runGate(t, { missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      target);
   });
 }
 test('Given failing rustup, when targets are checked, then the gate explains the failure', t => {
-  rejected(runGate(t, { rustupFails: true }), 'cannot list installed Rust targets');
+  rejected(runGate(t, { rustupFails: true }), 'rustup target list --installed');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'testthat']) {
   test(`Given missing ${module}, when modules are checked, then the gate fails`, t => {
     rejected(runGate(t, { missingModule: module }),
-      `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
+      module);
   });
 }
 for (const [component, command] of [['rustfmt', 'fmt'], ['clippy', 'clippy']]) {
   test(`Given missing ${component}, when components are checked, then the gate fails`, t => {
-    rejected(runGate(t, { missingComponent: command }), `required Rust component ${component} is not installed`);
+    rejected(runGate(t, { missingComponent: command }), component);
   });
 }
 
@@ -111,44 +115,17 @@ for (const [name, contents, status] of [
   });
 }
 
-test('Given the gate source, then only file guards skip outside Excel', () => {
-  const excelAt = source.indexOf('step "Excel:');
-  assert.ok(excelAt > 0, 'gate must contain the Excel steps');
-  const before = source.slice(0, excelAt);
-  const skips = before.split('\n').filter(line => line.includes('SKIPPED'));
-  assert.equal(skips.length, 2);
-  // The pyo3 wheel step never skips: only the C and JavaScript file guards may skip here.
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: no (C|JavaScript) files/);
-  }
-  const xllAt = source.indexOf('XLL_CC=');
-  const excelSkips = source.slice(excelAt, xllAt).split('\n').filter(line => line.includes('SKIPPED'));
-  assert.ok(excelSkips.length > 0);
-  for (const line of excelSkips) {
-    assert.match(line, /SKIPPED:.*(tsc|eslint|prettier|node|@types\/node)/);
-  }
-  assert.doesNotMatch(source, /\bhave(?:_go)?\b/);
-  assert.match(source, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+test('Given several missing tools, when the gate starts, then it names all of them', t => {
+  const result = runGate(t, { missingTools: ['cargo', 'maturin', 'gnatcheck'] });
+  for (const tool of ['cargo', 'maturin', 'gnatcheck']) rejected(result, tool);
 });
 
-test('Given missing Excel tools, when the Excel section runs, then it skips and ends green', () => {
-  const marker = 'JS_TOOLS="${RICEMATH_JS_TOOLS:';
-  const at = source.indexOf(marker);
-  assert.ok(at > 0, 'gate must contain the Excel tool prefix');
-  const end = source.indexOf('\nXLL_CC=', at);
-  assert.ok(end > at, 'gate must end the Excel section before XLL');
-  const green = source.slice(source.lastIndexOf("printf '\\nGATE GREEN"));
-  assert.ok(green.startsWith("printf '\\nGATE GREEN"), 'gate must contain its green marker');
-  // Exercise Excel only: later language builds and gate parts need their own prerequisites.
-  const result = spawnSync('/bin/bash', ['-c', `set -eu\nstep() { :; }\ncommand() { return 1; }\n${source.slice(at, end)}\n${green}`], {
-    encoding: 'utf8', timeout: 5000,
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  for (const tool of ['tsc', 'eslint', 'prettier', 'node']) {
-    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
+test('Given the scripts of the gate, when searched for SKIPPED, then no missing tool is skipped', () => {
+  for (const path of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /(?:echo|printf).*SKIPPED/, path);
   }
-  assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
+  assert.match(source, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
 });
 
 const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"\n';
