@@ -3,11 +3,89 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/opt/gnatcheck/gate-bin:${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/.bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
+J="-j 2"
+step() { printf '\n== %s\n' "$*"; }
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || missing_tool "$1"
+}
+# Check every prerequisite before any generator, scoped gate or build starts.
+require_tools() {
+  local tool target installed line version missing=0
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$tool" >&2
+      missing=1
+    fi
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    while IFS= read -r line; do
+      if [[ "$line" == 'rust-version = '* ]]; then
+        version=${line#*\"}; version=${version%%\"*}
+        [[ "$version" == *.*.* ]] || version="$version.0"
+        rustup run "$version" rustc --version >/dev/null 2>&1 || {
+          printf 'MISSING TOOL: Rust toolchain %s\n' "$version" >&2; missing=1;
+        }
+        break
+      fi
+    done < "${0%/*}/../Cargo.toml"
+    if installed=$(rustup target list --installed); then
+      for target in thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu x86_64-pc-windows-gnu; do
+        if [[ $'\n'"$installed"$'\n' != *$'\n'"$target"$'\n'* ]]; then
+          printf 'MISSING TOOL: %s\n' "$target" >&2
+          missing=1
+        fi
+      done
+    else
+      printf 'MISSING TOOL: rustup target list --installed\n' >&2
+      missing=1
+    fi
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    cargo fmt --version >/dev/null 2>&1 || { printf 'MISSING TOOL: rustfmt\n' >&2; missing=1; }
+    cargo clippy --version >/dev/null 2>&1 || { printf 'MISSING TOOL: clippy\n' >&2; missing=1; }
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for tool in FFI::Platypus Test2::V0; do
+      perl -M"$tool" -e1 2>/dev/null || { printf 'MISSING TOOL: %s\n' "$tool" >&2; missing=1; }
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for tool in pytest pip venv; do
+      python3 -c "import $tool" 2>/dev/null || { printf 'MISSING TOOL: %s\n' "$tool" >&2; missing=1; }
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for tool in testthat codetools; do
+      Rscript -e "if (!requireNamespace('$tool', quietly = TRUE)) quit(status = 1)" >/dev/null 2>&1 || {
+        printf 'MISSING TOOL: %s\n' "$tool" >&2; missing=1;
+      }
+    done
+  fi
+  if command -v node >/dev/null 2>&1; then
+    for tool in @types/node/package.json typescript-eslint; do
+      node -e 'require("node:fs").accessSync(process.argv[1])' "${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/$tool" >/dev/null 2>&1 || {
+        printf 'MISSING TOOL: %s\n' "$tool" >&2; missing=1;
+      }
+    done
+  fi
+  [ "$missing" -eq 0 ]
+}
+export -f missing_tool require_tool
+require_tools aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go \
+  gofmt gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 \
+  qemu-aarch64 ruff rustup rustc staticcheck tsc maturin pyright R Rscript \
+  gnatcheck gnatformat gnatprove gprbuild gprls mh_style mh_lint mh_metric mkoctfile octave \
+  eslint prettier javac java javadoc jar gfortran fpm cobc kotlinc php swift wine x86_64-w64-mingw32-gcc \
+  ar as awk bash basename cat chmod cmp cp cut date diff dirname env find git grep \
+  ld ln ls mkdir mktemp mv nice readlink rm sed sh sort tail tar tee timeout touch tr uname
 cd "$(dirname "$0")/.."
-# A review names the base commit of the change: the steps of the languages that the change does not
-# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+# A review may select language steps only after the prerequisites pass.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   mkdir -p target
   if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
@@ -17,35 +95,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-export CARGO_NET_OFFLINE=true
-J="-j 2"
-
-step() { printf '\n== %s\n' "$*"; }
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r target; do
-    if [ "$target" = "$1" ]; then return 0; fi
-  done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
-
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-require_target thumbv7em-none-eabihf
-require_target wasm32-unknown-unknown
-require_target aarch64-unknown-linux-gnu
-perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -306,6 +355,7 @@ pkg_log="$pkg_tmp/test.log"
 pkg_status=0
 (
   cd "${pkg_dirs[0]}" || exit 1
+  unset RICEMATH_REPO_TESTS
   PATH="$pkg_tmp/bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$repo_root/target/package-test" \
     cargo test --offline --config "patch.crates-io.ricemath-core.path=\"$repo_root/vendor/generated/num-core\"" >"$pkg_log" 2>&1
 ) || pkg_status=$?
@@ -375,7 +425,7 @@ step "every public function has Usage, Examples, See also (and Errors) rustdoc s
 python3 -I tools/lint/check_fn_docs.py
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -387,7 +437,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "No JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
@@ -406,10 +456,8 @@ if [[ "$MSRV" != *.*.* ]]; then MSRV_TOOLCHAIN="${MSRV}.0"; else MSRV_TOOLCHAIN=
 if rustup run "$MSRV_TOOLCHAIN" rustc --version >/dev/null 2>&1; then
   RUSTUP_TOOLCHAIN="$MSRV_TOOLCHAIN" CARGO_TARGET_DIR=target/msrv \
     cargo check --offline --locked --release --workspace --lib
-elif [ "${CI:-}" = true ]; then
-  fail "minimum Rust toolchain $MSRV_TOOLCHAIN is not installed"
 else
-  printf 'NOT RUN: minimum Rust toolchain %s is not installed, the step was not run\n' "$MSRV_TOOLCHAIN"
+  missing_tool "Rust toolchain $MSRV_TOOLCHAIN"
 fi
 
 step "cargo test"
@@ -597,7 +645,7 @@ require_tool pyright
 PYTHONPATH=python pyright --verifytypes pyrmathmaterialsoptical --ignoreexternal
 step "Python: wheel build, install and replay"
 # maturin builds the wheel (python/pyproject.toml): the pyo3 module and the ctypes layer with its C library.
-# A box without maturin or pip builds the same wheel layout with tools/wheel.py from the pyo3 module built above.
+# The wheel layout can also be built without the optional maturin Python module.
 bash tools/python/stage_licences.sh
 mkdir -p python/pyrmathmaterialsoptical/_lib
 cp target/release/libricemath_materials_optical_capi.so python/pyrmathmaterialsoptical/_lib/
@@ -608,7 +656,7 @@ if python3 -c 'import maturin, pip' 2>/dev/null; then
   echo "wheel builder: maturin"
   CARGO_TARGET_DIR="$PWD/target/pyo3" python3 -m pip wheel --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
 else
-  echo "wheel builder: tools/wheel.py (no maturin or pip on this box)"
+  echo "wheel builder: tools/wheel.py (program-only maturin installation)"
   python3 -I tools/wheel.py build python target/pyo3/module/_native_pyo3.abi3.so "$wheel_dir"
 fi
 wheels=("$wheel_dir"/*.whl)
@@ -639,11 +687,11 @@ python3 -I tools/gen_keep.py --check
 step "Python: free-threaded feature of python/pyo3 compiles with the normal Python"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 step "Python: source package holds the Rust sources and no built library; install without _lib/ and replay"
-if command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' 2>/dev/null; then
-  sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
-  mkdir -p "$sdist_dir"
-  bash tools/python/build_sdist.sh "$sdist_dir"
-  python3 -I - "$sdist_dir" <<'PY'
+require_tool maturin
+sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
+mkdir -p "$sdist_dir"
+bash tools/python/build_sdist.sh "$sdist_dir"
+python3 -I - "$sdist_dir" <<'PY'
 import sys
 import tarfile
 from pathlib import Path
@@ -665,10 +713,7 @@ if any(n.startswith("pyrmathmaterialsoptical/_lib") for n in names):
     sys.exit("gate: ERROR: the source package holds _lib/")
 print(f"source package {archives[0].name}: {len(names)} files, no built library")
 PY
-  bash tools/python/sdist_install_check.sh "$sdist_dir" target/python/fixture_results.tsv
-else
-  echo "no maturin on this box: source package check skipped (the sdist job of wheels.yml runs it)"
-fi
+bash tools/python/sdist_install_check.sh "$sdist_dir" target/python/fixture_results.tsv
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"
@@ -698,7 +743,7 @@ done
 step "R: install r/ into a temporary library, run testthat (r/tests)"
 require_tool Rscript
 require_tool R
-Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is missing"
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || missing_tool testthat
 cargo build --offline --locked $J --release -p ricemath-materials-optical-capi
 mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/r/fixture_results.tsv
@@ -736,10 +781,10 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
 step "Excel: functions.json matches the JSDoc"
-if command -v node >/dev/null 2>&1 && [ -f excel/tools/addin.mjs ]; then
+if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: node or excel/tools/addin.mjs missing"
+  fail "excel/tools/addin.mjs missing"
 fi
 
 step "Excel: tsc --strict --noEmit"
@@ -748,10 +793,10 @@ if command -v tsc >/dev/null 2>&1; then
   if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/src/*.ts excel/tests/*.ts
   else
-    echo "SKIPPED: @types/node missing (Excel test types)"
+    missing_tool @types/node
   fi
 else
-  echo "SKIPPED: tsc missing"
+  missing_tool tsc
 fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -771,84 +816,83 @@ EXCEL_LINT
 if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 else
-  echo "SKIPPED: eslint or typescript-eslint missing"
+  missing_tool "eslint or typescript-eslint"
 fi
 if command -v prettier >/dev/null 2>&1; then
   prettier --config excel/package.json --check excel
 else
-  echo "SKIPPED: prettier missing"
+  missing_tool prettier
 fi
 
 step "Excel: manifest check"
 if command -v node >/dev/null 2>&1 && [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"
+  fail "Excel manifest or add-in script missing"
 fi
 
 step "Excel: custom functions under Node over the wasm module"
 if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_materials_optical_wasm.wasm ]; then
   RICEMATH_MATERIALS_OPTICAL_WASM="$PWD/target/wasm/ricemath_materials_optical_wasm.wasm" RICEMATH_MATERIALS_OPTICAL_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 else
-  echo "SKIPPED: node or WebAssembly target missing"
+  fail "Excel WebAssembly artifact missing"
 fi
 
 step "Excel: add-in build"
 if command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1 && [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"
+  fail "Excel add-in build prerequisites missing"
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_skip() {
-  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC missing"; return 0; }
-  ls "$(rustc --print target-libdir --target "$XLL_TARGET" 2>/dev/null)"/libcore-*.rlib >/dev/null 2>&1 || { echo "SKIPPED: Rust target $XLL_TARGET missing"; return 0; }
-  return 1
-}
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_materials_optical_capi.a"
 step "XLL: capi static library (windows-gnu)"
-if xll_skip; then :; else
+require_tool "$XLL_CC"
+{
   cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-materials-optical-capi
-fi
+}
 step "XLL: cross build with -Werror"
-if xll_skip; then :; else
+require_tool "$XLL_CC"
+{
   mkdir -p target/xll
   NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-materials-optical-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^.*native-static-libs: //p' | tail -n 1)
   [ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
   # shellcheck disable=SC2086
   $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_materialsoptical.xll && $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c excel-xll/tests/uref.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
+}
 step "XLL: clang-tidy and cppcheck"
-if xll_skip; then :; else
+require_tool "$XLL_CC"
+{
   MINGW_INC="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"
   if command -v clang-tidy >/dev/null 2>&1; then
     for f in excel-xll/src/xll.c excel-xll/tests/*.c; do clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src; done
-  else echo "SKIPPED: clang-tidy missing"; fi
+  else missing_tool clang-tidy; fi
   if command -v cppcheck >/dev/null 2>&1; then
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -D_Thread_local= -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/*.c
-  else echo "SKIPPED: cppcheck missing"; fi
-fi
+  else missing_tool cppcheck; fi
+}
 step "XLL: UDF harness under wine"
-if xll_skip; then :; elif ! command -v wine >/dev/null 2>&1; then echo "SKIPPED: wine missing"; else
+require_tool wine
+{
   cargo run --offline --locked $J --quiet -p ricemath-materials-optical-wasm --example fixture_results > target/xll/fixture_results.tsv
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_materialsoptical.xll target/xll/fixture_results.tsv tests/fixtures
-fi
+}
 step "Kotlin package tests"
 if [ ! -f kotlin/gate.sh ]; then echo "Kotlin: no kotlin/gate.sh, the package is in preparation"
-elif ! command -v kotlinc >/dev/null 2>&1; then echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"
+elif ! command -v kotlinc >/dev/null 2>&1; then missing_tool kotlinc
 else bash kotlin/gate.sh; fi
 step "PHP package tests"
 if [ ! -f php/gate.sh ]; then echo "PHP: no php/gate.sh, the package is in preparation"
-elif ! command -v php >/dev/null 2>&1; then echo "SKIPPED: PHP: php is not installed, nothing was tested"
+elif ! command -v php >/dev/null 2>&1; then missing_tool php
 else bash php/gate.sh; fi
 step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
 if [ ! -f vb/gate.sh ]; then echo "Visual Basic: no vb/gate.sh, the package is in preparation"
-elif ! command -v dotnet >/dev/null 2>&1; then echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"
+elif ! command -v dotnet >/dev/null 2>&1; then missing_tool dotnet
 else bash vb/gate.sh; fi
 
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.

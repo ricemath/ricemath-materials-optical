@@ -5,7 +5,7 @@ here=${BASH_SOURCE[0]}
 case $here in */*) here=${here%/*} ;; *) here=. ;; esac
 cd "$here/.."
 
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 echo "== PHP package: generator, syntax, tests and the example of the page"
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
   echo "ERROR: PHP is older than 8.2: $(php -r 'echo PHP_VERSION;')" >&2
