@@ -66,10 +66,13 @@ class Function(NamedTuple):
     docs: str
 
     def reals(self) -> list[Param]:
+        """Implement reals."""
+        """Return real-valued parameters."""
         return [p for p in self.params if p.kind in ("real", "list")]
 
 
 def split_top(text: str) -> list[str]:
+    """Implement split top."""
     parts, depth = [""], 0
     for ch in text.replace("->", "\0"):
         depth += (ch in "<[({") - (ch in ">])}")
@@ -81,6 +84,7 @@ def split_top(text: str) -> list[str]:
 
 
 def closing(text: str, start: int) -> int:
+    """Implement closing."""
     depth = 1
     while depth and start < len(text):
         depth += (text[start] in "([{ ") - (text[start] in ")]}")
@@ -89,6 +93,7 @@ def closing(text: str, start: int) -> int:
 
 
 def kind_of(type_: str) -> str:
+    """Implement kind of."""
     if type_ == "f64":
         return "real"
     if type_ == "&[f64]":
@@ -102,12 +107,14 @@ def kind_of(type_: str) -> str:
 
 @cache
 def names_of(root: Path) -> set[str]:
+    """Return names of."""
     files = [p for p in root.rglob("*.rs") if p.parent.name != "generated"]
     code = "\n".join(re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files)
     return set(re.findall(r"\w+", code)) | set(re.findall(r"\bfn \w+", code))
 
 
 def read_module(module: str) -> list[Function]:
+    """Return module."""
     names = names_of(ROOT / "src")
     text = (ROOT / f"src/{module}.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
     found = []
@@ -132,7 +139,9 @@ def read_module(module: str) -> list[Function]:
 
 
 def number(text: str) -> Fraction | None:
+    """Implement number."""
     def value(node: ast.expr) -> Fraction:
+        """Implement value."""
         if isinstance(node, ast.BinOp) and type(node.op) in EXACT:
             return EXACT[type(node.op)](value(node.left), value(node.right))
         return Fraction(ast.get_source_segment(plain, node) or "")
@@ -145,6 +154,7 @@ def number(text: str) -> Fraction | None:
 
 
 def items_of(text: str) -> list[str]:
+    """Return items of."""
     inner = text.strip("&[] ")
     if ";" in inner:
         item, count = inner.split(";")
@@ -153,6 +163,7 @@ def items_of(text: str) -> list[str]:
 
 
 def example_of(f: Function, text: str) -> list[str] | None:
+    """Implement example of."""
     args = [] if text == "()" else split_top(text)
     if len(args) != len(f.params) or not text:
         return None
@@ -172,6 +183,7 @@ def example_of(f: Function, text: str) -> list[str] | None:
 
 
 def example_from_docs(f: Function) -> str:
+    """Implement example from docs."""
     if not f.params:
         return "()"
     docs = re.sub(r"^\s*///", "", f.docs, flags=re.MULTILINE)
@@ -184,6 +196,7 @@ def example_from_docs(f: Function) -> str:
 
 
 def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
+    """Implement reason of."""
     if not real:
         return "no real number"
     if blocked:
@@ -195,6 +208,7 @@ def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
 
 
 def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
+    """Implement row of."""
     old = {k: v for k, v in old.items() if v != "?"}
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
@@ -220,15 +234,20 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
 
 
 class Formula:
+    """Represent formula operations."""
+
     def __init__(self, f: Function) -> None:
+        """Store parameter kinds for formula rendering."""
         self.kinds = {p.name: p.kind for p in f.params}
         self.lines: list[str] = []
 
     def step(self, text: str) -> str:
+        """Append one checked calculation step."""
         self.lines.append(f"        let t{len(self.lines)} = {text}?;")
         return f"t{len(self.lines) - 1}"
 
     def value(self, node: ast.expr) -> str:
+        """Implement value."""
         if isinstance(node, ast.Constant) and isinstance(node.value, int):
             return self.step(f"number::whole({node.value:_}_i64)")
         if isinstance(node, ast.Name) and self.kinds.get(node.id) == "whole":
@@ -247,11 +266,13 @@ class Formula:
         raise SystemExit(f"gen_number_forms: formula has invalid operation: {ast.unparse(node)}")
 
     def text(self, formula: str) -> list[str]:
+        """Implement text."""
         last = self.value(ast.parse(formula, mode="eval").body)
         return ["    let value = || {", *self.lines, f"        Some({last})", "    };"]
 
 
 def signature(f: Function, form: str, params: list[str], result: str) -> str:
+    """Implement signature."""
     head = "" if result.startswith("Result") else "#[must_use]\n"
     limit = ROOT / "tools/lint/clippy.toml"
     found = (
@@ -275,6 +296,7 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
 
 
 def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
+    """Implement single result."""
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     checked = fallible or inner != f.result
     if inner == "f64":
@@ -296,6 +318,7 @@ def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
 
 
 def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
+    """Implement body of."""
     params, lines, args = [], [], []
     single = form == "f32"
     lists = [p for p in f.params if p.kind == "list" or (p.kind == "out" and single)]
@@ -322,6 +345,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
 
 
 def f32_form(f: Function) -> str:
+    """Implement f32 form."""
     params, lines, args = body_of(f, "f32")
     lists = any(lines)
     result, end = single_result(f, fallible=lists)
@@ -333,7 +357,10 @@ def f32_form(f: Function) -> str:
     lines += [f"    number::narrow({p.name}_f64, {p.name})?;" for p in f.params if p.kind == "out"]
     lines.append("    Ok(())" if "<(), " in result else f"    {end}")
     docs = [
-        f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. It calculates in `f64` and rounds the result one time."
+        (
+            f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. It calculates in `f64` "
+            "and rounds the result one time."
+        )
     ]
     if "f32" not in result and re.search(r"\b(?!Result|Option|Error)[A-Z]\w+", result):
         docs.append("/// The numbers in the result stay `f64`.")
@@ -351,6 +378,7 @@ def f32_form(f: Function) -> str:
 
 
 def ratio_form(f: Function, formula: str) -> str:
+    """Implement ratio form."""
     params, lines, args = body_of(f, "ratio")
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     mark = "?" if inner != f.result else ""
@@ -388,6 +416,7 @@ def ratio_form(f: Function, formula: str) -> str:
 
 
 def literal(value: Fraction) -> str:
+    """Implement literal."""
     text, _, power = repr(float(value)).partition("e")
     head, _, tail = text.partition(".")
     sign, head = ("-", head[1:]) if head.startswith("-") else ("", head)
@@ -396,14 +425,17 @@ def literal(value: Fraction) -> str:
 
 
 def exact_literal(value: Fraction, *, pair: bool = False) -> str:
+    """Implement exact literal."""
     if max(abs(value.numerator), value.denominator) >= LIMIT:
-        raise SystemExit(f"gen_number_forms: use an example with fewer digits than {value}")
+        message = f"gen_number_forms: use an example with fewer digits than {value}"
+        raise SystemExit(message)
     if value.denominator == 1 and not pair:
         return f"{value.numerator:_}_i64"
     return f"({value.numerator:_}, {value.denominator:_})"
 
 
 def call_args(f: Function, args: list[str], form: str, big: str) -> str:
+    """Implement call args."""
     out = []
     for p, arg in zip(f.params, args, strict=True):
         values = (
@@ -434,6 +466,7 @@ def call_args(f: Function, args: list[str], form: str, big: str) -> str:
 
 
 def f32_test(f: Function, args: list[str]) -> list[str]:
+    """Implement f32 test."""
     plain = f"super::super::{f.name}({call_args(f, args, 'wide', '')})"
     lines = [f"        let single = {f.name}_f32({call_args(f, args, 'f32', '')});"]
     result, _ = single_result(f, fallible=any(p.kind in ("list", "out") for p in f.params))
@@ -461,6 +494,7 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
 
 
 def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
+    """Implement ratio test."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     checked = f.result.startswith("Result")
@@ -480,9 +514,11 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
 
 
 def tests_of(f: Function, row: dict[str, str]) -> str:
+    """Implement tests of."""
     args = example_of(f, row["example"])
     if args is None:
-        raise SystemExit(f"gen_number_forms: {f.name}: bad example: {row['example']}")
+        message = f"gen_number_forms: {f.name}: bad example: {row['example']}"
+        raise SystemExit(message)
     lines = []
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
@@ -499,6 +535,7 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
 def render(
     module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]
 ) -> str:
+    """Implement render."""
     forms, tests = [], []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
@@ -522,7 +559,10 @@ def render(
         for n in re.findall(r"\b[A-Z]\w+", types)
         if n not in KNOWN and re.search(rf"\b{n}\b", code)
     }
-    head = f"// @generated by tools/gen_number_forms.py. Do not edit. Change docs/number-forms/{module}.tsv.\n//! The `_f32` and `_ratio` forms of the module `{module}`.\n\n"
+    head = (
+        f"// @generated by tools/gen_number_forms.py. Do not edit. Change docs/number-forms/{module}.tsv.\n"
+        f"//! The `_f32` and `_ratio` forms of the module `{module}`.\n\n"
+    )
     for lint in (note.partition("expect:")[2].strip() for note in notes):
         head += f'#![expect({lint}, reason = "the names are those of the plain forms")]\n'
     if here:
@@ -533,6 +573,7 @@ def render(
 
 
 def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
+    """Return list."""
     path = LISTS / f"{module}.tsv"
     lines = path.read_text(encoding="utf-8").splitlines()[1:] if path.is_file() else []
     cells = [line.split("\t") for line in lines if not line.startswith("#")]
@@ -541,6 +582,7 @@ def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
 
 
 def files_of(module: str) -> dict[Path, str]:
+    """Return files of."""
     functions = read_module(module)
     notes, old = read_list(module)
     rows = [row_of(f, old.get(f.name, {})) for f in functions]
@@ -562,6 +604,7 @@ def files_of(module: str) -> dict[Path, str]:
 
 
 def modules() -> list[str]:
+    """Return modules."""
     found = [
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
         for p in sorted((ROOT / "src").rglob("*.rs"))
@@ -571,6 +614,7 @@ def modules() -> list[str]:
 
 
 def joined(listed: list[str]) -> str:
+    """Return joined."""
     out = "module\t" + HEAD
     for m in listed:
         lines = (LISTS / f"{m}.tsv").read_text(encoding="utf-8").splitlines()[1:]
@@ -579,6 +623,7 @@ def joined(listed: list[str]) -> str:
 
 
 def check(*, complete: bool) -> None:
+    """Implement check."""
     listed = (
         sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
         if LISTS.is_dir()
@@ -607,6 +652,7 @@ def check(*, complete: bool) -> None:
 
 
 def main() -> None:
+    """Implement main."""
     args = sys.argv[1:]
     if args[:1] == ["--write"] and args[1:]:
         for m in args[1:]:
