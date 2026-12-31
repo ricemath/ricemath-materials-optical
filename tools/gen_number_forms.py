@@ -4,6 +4,7 @@ usage, always with `python3 -I tools/gen_number_forms.py`:
   --write MODULE...     write the files of these modules (`sizes` is src/sizes.rs)
   --check [--complete]  compare the files with the code (complete: each module has a list)
   --join                write docs/number-forms.tsv from the lists of the modules
+  --self-test           check the bracket matching of closing() on a known case
 
 A person edits only docs/number-forms/MODULE.tsv, and there only these columns:
   formula  exact formula, when function has only + - * / and whole powers.
@@ -100,7 +101,7 @@ def closing(text: str, start: int) -> int:
     """Implement closing."""
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{ ") - (text[start] in ")]}")
+        depth += (text[start] in "([{") - (text[start] in ")]}")
         start += 1
     return start
 
@@ -761,6 +762,12 @@ def main() -> None:
                     path.write_text(text, encoding="utf-8")
                 elif path.is_file():
                     path.unlink()
+    elif args == ["--self-test"]:
+        text = "pub fn f(a: f64, b: &[f64]) -> Result<f64, Error> { body }"
+        got = closing(text, 9)
+        if got != 27:
+            sys.exit(f"closing: expected 27, got {got}")
+        print("number forms self-test: OK")
     elif args == ["--join"]:
         JOINED.write_text(
             joined([m for m in modules() if (LISTS / f"{m}.tsv").is_file()]),
