@@ -8,3 +8,5 @@ Focused gate regressions initially passed (109 tests). Added complete-preflight 
 Full preflight mocks pass; Ada test harness needed the new diagnostic helper. Corrected a Kotlin command-substitution edit and preserved standalone package-test exemptions.
 159 Node regressions pass, including the aggregate missing-tool cases and Ada checks. Running scoped-gate and lint-script Rust tests; the full gate remains reserved for merge tests.
 Focused Rust runner selected zero tests, so retried with --full. Ruff caught the new diagnostic’s exception-literal style; corrected it without adding an exception.
+Scoped-gate and lint-script Rust tests pass (7 tests). Added Ruff-missing coverage and corrected minimum-toolchain lookup for scoped shell execution.
+Final audit: aggregate preflight covers invoked Go formatting and cleanup programs; all changed shell scripts pass syntax checks. No fixture, dependency, workflow pin or lint exception changed.

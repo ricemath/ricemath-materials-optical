@@ -138,7 +138,10 @@ test('Given no minimum Rust toolchain, when preflight runs, then it fails', t =>
 
 test('Given no Ruff, when the standalone lint checker runs, then it fails with a tool diagnostic', t => {
   const root = sandbox(t);
-  const result = spawnSync('python3', ['-I', fileURLToPath(new URL('../../tools/lint/check_lints.py', import.meta.url))], {
+  const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' });
+  assert.ifError(python.error);
+  assert.equal(python.status, 0, python.stderr);
+  const result = spawnSync(python.stdout.trim(), ['-I', fileURLToPath(new URL('../../tools/lint/check_lints.py', import.meta.url))], {
     env: { ...process.env, PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 5000,
   });
   rejected(result, 'ruff');

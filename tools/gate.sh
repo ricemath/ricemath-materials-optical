@@ -78,12 +78,12 @@ require_tools() {
 }
 export -f missing_tool require_tool
 require_tools aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go \
-  gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 \
+  gofmt gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 \
   qemu-aarch64 ruff rustup rustc staticcheck tsc maturin pyright R Rscript \
   gnatcheck gnatformat gnatprove gprbuild gprls mh_style mh_lint mh_metric mkoctfile octave \
   eslint prettier javac java javadoc jar gfortran fpm cobc kotlinc php swift wine x86_64-w64-mingw32-gcc \
   ar as awk bash basename cat chmod cmp cp cut date diff dirname env find git grep \
-  ld ln ls mkdir mktemp mv nice readlink sed sh sort tail tar tee timeout touch tr uname
+  ld ln ls mkdir mktemp mv nice readlink rm sed sh sort tail tar tee timeout touch tr uname
 cd "$(dirname "$0")/.."
 # A review may select language steps only after the prerequisites pass.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
