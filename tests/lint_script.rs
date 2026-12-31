@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 /// The root of a work folder, or None when the folder `tools/` is not in this tree.
-fn script() -> Option<PathBuf> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint.sh");
-    if Path::new(env!("CARGO_MANIFEST_DIR")).join("tools").is_dir() {
+fn script_at(root: &Path) -> Option<PathBuf> {
+    let path = root.join("tools/lint.sh");
+    if root.join("tools").is_dir() {
         assert!(path.is_file(), "tools/lint.sh is absent");
         Some(path)
     } else {
@@ -39,7 +39,7 @@ fn git(dir: &Path, args: &[&str]) {
 
 /// A temporary repository with the script, the folders `matlab` and `perl`, and a remote branch at HEAD.
 fn repo(name: &str, tools: &[&str]) -> Option<(PathBuf, PathBuf)> {
-    let script = script()?;
+    let script = script_at(Path::new(env!("CARGO_MANIFEST_DIR")))?;
     if Command::new("git").arg("--version").output().is_err() {
         eprintln!("no git: test skipped");
         return None;
@@ -159,4 +159,15 @@ fn missing_tool_fails() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert_eq!(out.status.code(), Some(1), "{text}");
     assert!(text.contains("lint: matlab has findings"), "{text}");
+}
+
+// Given a package with only the shipped oracle, when locating the script, then repository tests skip.
+#[test]
+fn packaged_oracle_does_not_require_lint_script() {
+    let dir = std::env::temp_dir().join(format!("lint_script_package_{}", std::process::id()));
+    fs::create_dir_all(dir.join("tools/oracle")).expect("oracle folder");
+    fs::write(dir.join("tools/oracle/gen_plain_api.rs"), "// package helper\n")
+        .expect("oracle helper");
+    assert!(script_at(&dir).is_none());
+    fs::remove_dir_all(dir).expect("remove package sandbox");
 }
