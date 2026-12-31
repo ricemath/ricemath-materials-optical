@@ -105,6 +105,7 @@ from pathlib import Path
 
 checker = runpy.run_path('tools/lint/check_fn_docs.py')
 pages = runpy.run_path('tools/check_pages.py')
+kotlin = runpy.run_path('tools/gen_kotlin.py')['crate_names']
 main = checker['main']
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
@@ -116,6 +117,8 @@ with tempfile.TemporaryDirectory() as folder:
     handwritten.write_text('pub fn beta_ratio() {}\n')
     (root / 'src/lib.rs').write_text('pub use forms::{alpha_ratio};\npub use handwritten::{beta_ratio};\n')
     assert pages['crate_functions'](root) == ['beta_ratio']
+    kotlin.__globals__['ROOT'] = root
+    assert kotlin() == ['beta_ratio']
     previous = Path.cwd()
     os.chdir(root)
     assert main() == 1
