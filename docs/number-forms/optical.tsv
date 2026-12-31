@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-nk_from_permittivity	yes	native	yes	-	-		crate::Complex::new(4.0, 0.0)	uncertain: to do
+nk_from_permittivity	yes	native	yes	-	-		crate::Complex::new(4.0, 0.0)	ratio, integer: the input is a complex number rather than a scalar real number
 permittivity_from_nk	yes	native	yes	rounded	yes		2.0, 0.25	
 absorption_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	
 photon_energy_ev	yes	native	yes	rounded	yes		2.0	

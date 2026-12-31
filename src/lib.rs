@@ -95,6 +95,21 @@ pub use polynomial::{formula4, polynomial};
 pub use sellmeier::{sellmeier, sellmeier_derivatives, sellmeier2};
 pub use tabulated::interpolate_nk;
 
+pub use brendel_bormann::brendel_bormann_ratio;
+pub use cauchy::{cauchy_ratio, conrady_ratio, herzberger_ratio};
+pub use derived::{abbe_number_ratio, dispersion_parameter_ratio, group_velocity_dispersion_ratio};
+pub use forms::{exotic_ratio, gas_ratio, retro_ratio};
+pub use formula::evaluate_ratio;
+pub use materials::refractive_index_ratio;
+pub use optical::{
+    absorption_coefficient_ratio, permittivity_from_nk_ratio, photon_energy_ev_ratio,
+    wavelength_um_ratio,
+};
+pub use oscillator::{drude_lorentz_ratio, drude_ratio, lorentz_ratio};
+pub use polynomial::{formula4_ratio, polynomial_ratio};
+pub use sellmeier::{sellmeier_derivatives_ratio, sellmeier_ratio, sellmeier2_ratio};
+pub use tabulated::interpolate_nk_ratio;
+
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
