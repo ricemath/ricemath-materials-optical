@@ -24,8 +24,8 @@ Generated tests compare ratio examples with plain calls and check unrepresentabl
 integer inputs. `tests/number_forms.rs` checks list coverage in the repository and
 runs every example in each native precision. Cargo packages omit the repository's
 TSV lists; only the list-reading assertion is skipped when both the list directory
-and the repository's generator are absent. The
-executable examples and generated ratio tests still run in the package.
+and the repository's generator are absent. The executable examples and generated
+ratio tests still run in the package.
 
 Documentation and bibliography checks exclude `src/generated/` because these forms
 inherit their plain functions' documentation and citations. Regression tests keep
