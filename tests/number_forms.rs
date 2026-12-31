@@ -276,6 +276,11 @@ fn optical_examples_return_values() {
     assert!(ricemath_materials_optical::optical::wavelength_um::<f32>(2.0).is_ok());
     assert!(ricemath_materials_optical::optical::extinction_coefficient::<f64>(0.1, 2.0).is_ok());
     assert!(ricemath_materials_optical::optical::extinction_coefficient::<f32>(0.1, 2.0).is_ok());
+}
+
+// Given conversion examples, when called in each native precision, then they return values.
+#[test]
+fn optical_unit_examples_return_values() {
     assert!(ricemath_materials_optical::optical::wavenumber_per_cm::<f64>(2.0).is_ok());
     assert!(ricemath_materials_optical::optical::wavenumber_per_cm::<f32>(2.0).is_ok());
     assert!(
