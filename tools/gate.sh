@@ -508,6 +508,7 @@ step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_materials_optical_capi.so | awk '$3 ~ /^rm_materials_?optical_/ {print $3}' | sort > target/capi/exported.txt
 sed -n 's/^[^/]*\(rm_materials_\{0,1\}optical_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_materialsoptical.h capi/include/ricemath_materials_optical_uncertain.h | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_materials_optical_capi.so
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_materialsoptical.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
