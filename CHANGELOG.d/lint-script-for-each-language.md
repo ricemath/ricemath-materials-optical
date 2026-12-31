@@ -4,3 +4,4 @@
 
 - Recognize the unpacked crate by the absence of `tools/lint/`, even when its packaged oracle helper creates `tools/`; keep a missing lint script in a checkout as an error. Add regression tests for both layouts.
 - Limit the missing-Excel-tools regression to the Excel section and the gate completion marker, so later language builds cannot cause its timeout.
+- Register the lint-script regression tests in the independent-test inventory so release verification covers every test file.
