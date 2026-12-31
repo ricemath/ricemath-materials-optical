@@ -11,7 +11,9 @@ $page = file_get_contents(repo_root() . '/php/README.md');
 check($page !== false, 'cannot read php/README.md');
 check(!str_contains($page, '<!-- package: in preparation -->'), 'the page still says in preparation');
 check(str_contains($page, '## Release notes'), 'the page has no Release notes section');
-check(str_contains($page, 'composer require ricemath/materials-optical:0.1.2'), 'the page has no Packagist install command');
+$install = strpos($page, 'composer require ricemath/materials-optical:0.1.2');
+$source = strpos($page, 'If the registry does not have this version, build it from the source:');
+check($install !== false && $source !== false && $install < $source, 'the Packagist install command must precede source build steps');
 foreach (['Maven Central', 'Packagist', 'NuGet'] as $word) {
     $position = strpos($page, $word);
     if ($position !== false) {
