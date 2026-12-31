@@ -6,3 +6,4 @@
 - Limit the missing-Excel-tools regression to the Excel section and the gate completion marker, so later language builds cannot cause its timeout.
 - Register the lint-script regression tests in the independent-test inventory so release verification covers every test file.
 - Make the standalone lint script executable and set its Perl module path to match the gate, so the installed perlcritic can load its modules.
+- Bound the Excel dispatch test to the Excel gate section as well, retaining missing-tool and completion assertions without executing subsequent language builds or gate parts.
