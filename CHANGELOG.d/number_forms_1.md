@@ -3,3 +3,4 @@
 - Correct number-form signature parsing, generate supported ratio wrappers and exact conversions, and export the new forms alongside the baseline root functions.
 - Keep repository-only list coverage out of unpacked Cargo packages while preserving executable number-form tests.
 - Apply inherited number-form documentation to C example coverage, with the same declaration-based checks used for Rust user documentation.
+- Keep generated number forms out of Kotlin's plain-function documentation scan while retaining coverage for handwritten forms.
