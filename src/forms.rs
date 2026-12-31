@@ -379,6 +379,10 @@ pub fn exotic_derivatives<T: Float>(lambda: T, c: &[T; 6]) -> Result<[T; 3], Err
     Ok([n, finite(dn)?, finite(d2n)?])
 }
 
+#[expect(
+    clippy::module_inception,
+    reason = "the generator names its wrapper module forms in every parent module"
+)]
 #[rustfmt::skip]
 #[path = "generated/forms.rs"]
 mod forms;

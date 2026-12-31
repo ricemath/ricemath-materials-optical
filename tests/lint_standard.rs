@@ -98,6 +98,7 @@ fn generated_forms_inherit_docs_but_handwritten_forms_need_sections() {
     python(&[
         "-c",
         r#"
+import os
 import runpy
 import tempfile
 from pathlib import Path
@@ -112,9 +113,12 @@ with tempfile.TemporaryDirectory() as folder:
     (generated / 'forms.rs').write_text('pub fn alpha_ratio() {}\n')
     handwritten = root / 'src/handwritten.rs'
     handwritten.write_text('pub fn beta_ratio() {}\n')
+    previous = Path.cwd()
+    os.chdir(root)
     assert main() == 1
     handwritten.write_text('/// # Usage\n/// # Examples\n/// # See also\npub fn beta_ratio() {}\n')
     assert main() == 0
+    os.chdir(previous)
 "#,
     ]);
 }
