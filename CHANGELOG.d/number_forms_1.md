@@ -4,3 +4,4 @@
 - Keep repository-only list coverage out of unpacked Cargo packages while preserving executable number-form tests.
 - Apply inherited number-form documentation to C example coverage, with the same declaration-based checks used for Rust user documentation.
 - Keep generated number forms out of Kotlin's plain-function documentation scan while retaining coverage for handwritten forms.
+- Refresh PHP's generated documentation and omission table, and print the list-check skip when Cargo package documentation is absent.
