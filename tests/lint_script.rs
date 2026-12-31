@@ -1,18 +1,18 @@
 //! Tests of tools/lint.sh with a temporary git repository and false linters.
-//! The unpacked crate has no tools/ folder: then each test prints a message and passes.
+//! The unpacked crate ships only tools/oracle/: repository lint tests print a message and pass.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-/// The root of a work folder, or None when the folder `tools/` is not in this tree.
+/// Find the script only when the repository lint configuration folder is present.
 fn script_at(root: &Path) -> Option<PathBuf> {
     let path = root.join("tools/lint.sh");
-    if root.join("tools").is_dir() {
+    if root.join("tools/lint").is_dir() {
         assert!(path.is_file(), "tools/lint.sh is absent");
         Some(path)
     } else {
-        eprintln!("no tools/ folder: test skipped");
+        eprintln!("no tools/lint/ folder: repository lint test skipped");
         None
     }
 }
@@ -170,4 +170,17 @@ fn packaged_oracle_does_not_require_lint_script() {
         .expect("oracle helper");
     assert!(script_at(&dir).is_none());
     fs::remove_dir_all(dir).expect("remove package sandbox");
+}
+
+// Given repository lint configuration without its script, when locating it, then the test fails.
+#[test]
+#[should_panic(expected = "tools/lint.sh is absent")]
+fn checkout_missing_lint_script_fails() {
+    let dir = std::env::temp_dir().join(format!("lint_script_absent_{}", std::process::id()));
+    fs::create_dir_all(dir.join("tools/lint")).expect("lint configuration folder");
+    let result = std::panic::catch_unwind(|| script_at(&dir));
+    fs::remove_dir_all(dir).expect("remove checkout sandbox");
+    if let Err(error) = result {
+        std::panic::resume_unwind(error);
+    }
 }
