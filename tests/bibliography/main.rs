@@ -303,7 +303,7 @@ fn handwritten_forms_still_need_citations() {
                 d,
                 "src/a.rs",
                 &format!("{SOURCE}\npub fn alpha_ratio() {{}}\n"),
-            )
+            );
         },
         "alpha_ratio: public function has no entry",
     );

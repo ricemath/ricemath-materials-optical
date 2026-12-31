@@ -1,0 +1,2 @@
+- Complete number-form lists and native-precision examples for twelve optical modules; record unavailable ratio signatures without changing the generator or plain API.
+- Let generated number forms inherit plain-function citations, with regression coverage that keeps handwritten forms checked.
