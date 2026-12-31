@@ -142,6 +142,9 @@ def self_test() -> int:
         for lines, expect_fail in cases
         if bool(check_lines("self-test", lines)) != expect_fail
     ]
+    named = check_lines("csharp/README.md", [(1, "The package is not on NuGet yet.")])
+    if not named or not named[0].startswith("csharp/README.md:1:"):
+        bad.append("registry failure does not name the user page")
     if bad:
         print(f"self-test FAILED: {bad}")
         return 1
