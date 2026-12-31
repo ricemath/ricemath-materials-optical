@@ -11,7 +11,8 @@ $page = file_get_contents(repo_root() . '/php/README.md');
 check($page !== false, 'cannot read php/README.md');
 check(!str_contains($page, '<!-- package: in preparation -->'), 'the page still says in preparation');
 check(str_contains($page, '## Release notes'), 'the page has no Release notes section');
-foreach (['Maven Central', 'Packagist', 'NuGet', 'composer require ricemath/'] as $word) {
+check(str_contains($page, 'composer require ricemath/materials-optical:0.1.2'), 'the page has no Packagist install command');
+foreach (['Maven Central', 'Packagist', 'NuGet'] as $word) {
     $position = strpos($page, $word);
     if ($position !== false) {
         $line = substr($page, (int) strrpos(substr($page, 0, $position), "\n"), 200);
