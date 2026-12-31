@@ -86,7 +86,13 @@ await test("Given wrapper errors, when mapped, then kinds and factories are pres
 });
 
 const gateSource = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelSteps = gateSource.slice(gateSource.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const excelStart = gateSource.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:');
+const excelEnd = gateSource.indexOf("\nXLL_CC=", excelStart);
+const greenMarker = gateSource.slice(gateSource.lastIndexOf("printf '\\nGATE GREEN"));
+assert.ok(excelStart > 0, "gate must contain the Excel tool prefix");
+assert.ok(excelEnd > excelStart, "gate must end the Excel section before XLL");
+assert.ok(greenMarker.startsWith("printf '\\nGATE GREEN"), "gate must contain its green marker");
+const excelSteps = gateSource.slice(excelStart, excelEnd);
 
 await test("Given no Excel tools, when Excel steps run, then they skip and finish green", (): void => {
   const result = spawnSync(
@@ -96,11 +102,13 @@ await test("Given no Excel tools, when Excel steps run, then they skip and finis
       `set -eu
 step() { :; }
 command() { return 1; }
-${excelSteps}`,
+${excelSteps}
+${greenMarker}`,
     ],
     { encoding: "utf8", timeout: 5000 },
   );
-  assert.equal(result.status, 0, result.stderr);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
   for (const tool of ["tsc", "eslint", "prettier", "node"]) {
     assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
   }
