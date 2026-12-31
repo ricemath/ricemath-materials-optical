@@ -50,10 +50,11 @@ lint_go() {
     (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./...)
 }
 
-lint_ada() {
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+lint_ada() { # the library project with all its units; tests.gpr needs the AUnit library
+    gnatcheck -o "$OUT/gnatcheck.out" -P ada/ricemath_materials_optical.gpr -U -rules -from="$PWD/ada/gnatcheck.rules" >"$OUT/gnatcheck.msg" 2>&1 || {
+        if [ -s "$OUT/gnatcheck.out" ]; then cat "$OUT/gnatcheck.out"; else cat "$OUT/gnatcheck.msg"; fi
+        return 1
+    }
 }
 
 lint_r() {
