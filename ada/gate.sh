@@ -2,7 +2,7 @@
 # Sourced by tools/gate.sh after the Go steps.
 # Ada gate begin.
 # Keep all generated files outside ada/.
-# Ada tools are optional; the required-tool installer need not provide them.
+# Missing Ada tools fail the gate.
 # The gnatcheck tool is in a folder that is not on the default PATH.
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
@@ -14,14 +14,14 @@ node --test ada/tests/gate.mjs
 export ADA_BUILD_ROOT="$PWD/target/ada"
 ada_before=$(find ada -type f | sort)
 step "Ada: build with warnings as errors"
-ada_tool_available gprbuild || fail "Ada build needs gprbuild, which is not installed"
+ada_tool_available gprbuild || missing_tool gprbuild
 nice -n 10 gprbuild -p -j2 -P ada/ricemath_materials_optical.gpr
 step "Ada: gnatformat --check"
 if ada_tool_available gprbuild && ada_tool_available gnatformat; then
   mapfile -t ada_sources < <(find ada -type f \( -name '*.ads' -o -name '*.adb' \) | sort)
   nice -n 10 gnatformat --no-project --check "${ada_sources[@]}"
 else
-  echo "SKIPPED: gnatformat"
+  missing_tool gnatformat
 fi
 step "Ada: gnatcheck"
 if ada_tool_available gprbuild && ada_tool_available gnatcheck; then
@@ -32,18 +32,18 @@ if ada_tool_available gprbuild && ada_tool_available gnatcheck; then
     fail "gnatcheck found coding rule violations or failed"
   fi
 else
-  echo "SKIPPED: gnatcheck"
+  missing_tool gnatcheck
 fi
 step "Ada: gnatprove level 2 silver on SPARK units"
 if ada_tool_available gprbuild && ada_tool_available gnatprove; then
   nice -n 10 gnatprove -P ada/ricemath_materials_optical.gpr -j2 --level=2 --mode=silver --checks-as-errors=on --warnings=error
 else
-  echo "SKIPPED: gnatprove"
+  missing_tool gnatprove
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 # AUnit and gprbuild are required here: a missing tool fails the gate.
-ada_tool_available gprbuild || fail "Ada AUnit tests need gprbuild, which is not installed"
-ada_tool_available gprls || fail "Ada AUnit tests need gprls, which is not installed"
+ada_tool_available gprbuild || missing_tool gprbuild
+ada_tool_available gprls || missing_tool "gprls (AUnit)"
 ada_aunit_on_path() {
   local dir
   local IFS=:

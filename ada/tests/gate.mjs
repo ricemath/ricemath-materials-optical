@@ -10,6 +10,7 @@ test('Given no gprbuild when Ada gate runs then the step fails and names gprbuil
   const script = `set -euo pipefail
 step() { :; }
 fail() { echo "gate: ERROR: $*"; exit 1; }
+missing_tool() { echo "MISSING TOOL: $*"; exit 1; }
 command() { return 1; }
 node() { :; }
 ${gate}
@@ -25,6 +26,7 @@ test('Given gprbuild but no AUnit project when Ada gate runs then the step fails
   const script = `set -euo pipefail
 step() { :; }
 fail() { echo "gate: ERROR: $*"; exit 1; }
+missing_tool() { echo "MISSING TOOL: $*"; exit 1; }
 command() { [ "$2" = gprls ] && return 1; return 0; }
 nice() { return 0; }
 node() { :; }

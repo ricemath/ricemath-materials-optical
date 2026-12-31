@@ -94,13 +94,14 @@ assert.ok(excelEnd > excelStart, "gate must end the Excel section before XLL");
 assert.ok(greenMarker.startsWith("printf '\\nGATE GREEN"), "gate must contain its green marker");
 const excelSteps = gateSource.slice(excelStart, excelEnd);
 
-await test("Given no Excel tools, when Excel steps run, then they skip and finish green", (): void => {
+await test("Given no Excel tools, when Excel steps run, then they stop and name the missing tool", (): void => {
   const result = spawnSync(
     "/bin/bash",
     [
       "-c",
       `set -eu
 step() { :; }
+missing_tool() { printf 'MISSING TOOL: %s\\n' "$*" >&2; exit 1; }
 command() { return 1; }
 ${excelSteps}
 ${greenMarker}`,
@@ -108,11 +109,9 @@ ${greenMarker}`,
     { encoding: "utf8", timeout: 5000 },
   );
   assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
-  }
-  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /MISSING TOOL: tsc/);
+  assert.ok(!result.stdout.includes("GATE GREEN"));
 });
 
 await test("Given lint suppressions, when checked, then malformed comments name file and line", (): void => {
