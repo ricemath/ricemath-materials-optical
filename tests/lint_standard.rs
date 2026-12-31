@@ -104,6 +104,7 @@ import tempfile
 from pathlib import Path
 
 checker = runpy.run_path('tools/lint/check_fn_docs.py')
+pages = runpy.run_path('tools/check_pages.py')
 main = checker['main']
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
@@ -113,6 +114,8 @@ with tempfile.TemporaryDirectory() as folder:
     (generated / 'forms.rs').write_text('pub fn alpha_ratio() {}\n')
     handwritten = root / 'src/handwritten.rs'
     handwritten.write_text('pub fn beta_ratio() {}\n')
+    (root / 'src/lib.rs').write_text('pub use forms::{alpha_ratio};\npub use handwritten::{beta_ratio};\n')
+    assert pages['crate_functions'](root) == ['beta_ratio']
     previous = Path.cwd()
     os.chdir(root)
     assert main() == 1
