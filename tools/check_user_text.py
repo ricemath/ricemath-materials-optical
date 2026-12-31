@@ -35,6 +35,14 @@ PATTERNS: list[tuple[re.Pattern[str], str]] = [
         re.compile(r"\b(?:Row|row|Task|task) `?MATOPT-[A-Z0-9-]+"),
         "task name of the work list after Row or task",
     ),
+    (
+        re.compile(
+            r"\bnot\s+(?:yet\s+)?(?:on|in|published\s+(?:to|on|in))\s+"
+            r"(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+            re.IGNORECASE,
+        ),
+        "registry availability claim must use the install and source-build instructions",
+    ),
 ]
 
 CITATION = re.compile(r"^\s*-?\s*(?:source|via|read|locator|note):\s*(.*)$")
