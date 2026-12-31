@@ -1,5 +1,8 @@
 //! Checks that README.md, the crate page on crates.io, is written for users of the crate.
 
+#[path = "number_forms_support/mod.rs"]
+mod number_forms_support;
+
 const README: &str = include_str!("../README.md");
 
 /// The byte offset of a heading line that is exactly `heading`, or `None`.
@@ -119,7 +122,7 @@ fn each_function_has_a_full_section() {
             continue;
         };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
-            if !name.starts_with(char::is_lowercase) {
+            if !name.starts_with(char::is_lowercase) || number_forms_support::generated_form(name) {
                 continue;
             }
             count += 1;
