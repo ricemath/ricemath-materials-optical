@@ -43,7 +43,7 @@ fn package_resource_equals_documentation() {
     }
     let output = Command::new("python3")
         .current_dir(root).env("PYTHONPATH", "python")
-        .args(["-c", "from importlib.resources import files; from pathlib import Path; assert files(pyrmathmaterialsoptical).joinpath(assistant.json).read_bytes() == Path(docs/assistant/functions.json).read_bytes()"])
+        .args(["tools/python/check_assistant_resource.py"])
         .output().expect("resource check starts");
     assert!(
         output.status.success(),
