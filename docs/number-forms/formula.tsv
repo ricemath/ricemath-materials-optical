@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-evaluate	yes	native	-	-	-		5, &[1.5, 0.1, -2.0], 2.0	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+evaluate	yes	native	-	-	-		5, &[1.5, 0.1, -2.0], 2.0	

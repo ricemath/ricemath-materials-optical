@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gas	yes	native	-	-	-		2.0, 0.1, &[[0.2, 3.0]]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-retro	yes	native	-	-	-		2.0, &[0.1, 0.05, 0.25, 0.001]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-exotic	yes	native	-	-	-		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-gas_derivatives	yes	native	-	-	-		2.0, 0.1, &[[0.2, 3.0]]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-retro_derivatives	yes	native	-	-	-		2.0, &[0.1, 0.05, 0.25, 0.001]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
-exotic_derivatives	yes	native	-	-	-		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	ratio, integer: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+gas	yes	native	-	-	-		2.0, 0.1, &[[0.2, 3.0]]	
+retro	yes	native	-	-	-		2.0, &[0.1, 0.05, 0.25, 0.001]	
+exotic	yes	native	-	-	-		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	
+gas_derivatives	yes	native	-	-	-		2.0, 0.1, &[[0.2, 3.0]]	
+retro_derivatives	yes	native	-	-	-		2.0, &[0.1, 0.05, 0.25, 0.001]	
+exotic_derivatives	yes	native	-	-	-		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	

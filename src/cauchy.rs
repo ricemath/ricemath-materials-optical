@@ -573,6 +573,11 @@ fn coefficient_power(c: f64, x: f64, p: f64) -> f64 {
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/cauchy.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::positive_index;
