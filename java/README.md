@@ -6,25 +6,8 @@ This library calculates the refractive index and permittivity of glass, crystal,
 Use Java 22 or later. It calls the C library through Java's Foreign Function and Memory API.
 It needs no JNI or third-party Java package. Use a 64-bit operating system.
 
-## Install from the sources
+## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. See the section "Build from the sources" below. In short, from a
-copy of the repository:
-
-```sh
-cargo build --release -p ricemath-materials-optical-capi
-mkdir -p target/java
-javac --release 22 -d target/java java/src/main/java/com/ricemath/materialsoptical/*.java
-jar --create --file target/materials-optical.jar -C target/java com/ricemath/materialsoptical
-```
-
-Then start Java with `--enable-native-access=ALL-UNNAMED` and the system property
-`-Dricemath.materials-optical.lib=<path of the C library>`.
-
-## Install from Maven Central
-
-When the package is on Maven Central, this command installs it. The jar then holds the C library
-for each platform, so you install no C library.
 Maven:
 
 ```xml
@@ -40,6 +23,20 @@ Gradle:
 ```kotlin
 implementation("com.ricemath:ricemath-materials-optical:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source:
+
+From a copy of the repository:
+
+```sh
+cargo build --release -p ricemath-materials-optical-capi
+mkdir -p target/java
+javac --release 22 -d target/java java/src/main/java/com/ricemath/materialsoptical/*.java
+jar --create --file target/materials-optical.jar -C target/java com/ricemath/materialsoptical
+```
+
+Then start Java with `--enable-native-access=ALL-UNNAMED` and the system property
+`-Dricemath.materials-optical.lib=<path of the C library>`.
 
 The jar holds `native/<os>-<arch>/<file>` for these platforms:
 

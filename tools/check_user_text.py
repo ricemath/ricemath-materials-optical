@@ -38,7 +38,7 @@ PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (
         re.compile(
             r"\bnot\s+(?:yet\s+)?(?:on|in|published\s+(?:to|on|in))\s+"
-            r"(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+            r"(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io|packagist)\b",
             re.IGNORECASE,
         ),
         "registry availability claim must use the install and source-build instructions",
@@ -128,9 +128,11 @@ def self_test() -> int:
         ([(1, "MATOPT-KRAMERS-KRONIG-EPS1-FROM-TABLE")], True),
         ([(1, "the task Row `MATOPT-SIMD-1`")], True),
         ([(1, "Row MATOPT-SIMD-1-BATCH")], True),
+        ([(1, "The package is not on NuGet yet.")], True),
         ([(1, "COBOL name RM-ABC-DEF-OK is real")], False),
         ([(1, "the MATOPT-SVERIF text")], False),
         ([(1, "the plan is clear")], False),
+        ([(1, "Install RiceMath.MaterialsOptical with NuGet.")], False),
     ]
     bad = [
         lines
