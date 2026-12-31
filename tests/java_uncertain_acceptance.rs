@@ -5,8 +5,14 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 /// Compile every Java source once per test process and run `class` with `extra` arguments.
 fn run_java(class: &str, extra: &[&str]) -> Option<String> {
+    if !tool_present("javac", "-version") {
+        return None;
+    }
     let library = ["release", "debug"]
         .iter()
         .map(|p| format!("target/{p}/libricemath_materials_optical_capi.so"))

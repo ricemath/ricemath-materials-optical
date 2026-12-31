@@ -22,6 +22,12 @@ jobs:
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-materials-optical-capi
 
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
+
       - name: Install Perl modules for the tests
         run: cpanm --notest FFI::Platypus Test2::V0
 
@@ -64,11 +70,12 @@ jobs:
         run: |
           set -euo pipefail
           tag_ver="${TAG_REF#perl-}"
-          tag_ver="${tag_ver#v}"
+          tag_ver="v${tag_ver#v}"
           files=(Math-RiceMath-MaterialsOptical-*.tar.gz)
-          tarball="${files[0]}"
+          tarball="$(basename "${files[0]}")"
           tar_ver="${tarball#Math-RiceMath-MaterialsOptical-}"
           tar_ver="${tar_ver%.tar.gz}"
+          tar_ver="v${tar_ver#v}"
           if [ "$tag_ver" != "$tar_ver" ]; then
             echo "tag version $tag_ver differs from tarball version $tar_ver" >&2
             exit 1
@@ -84,6 +91,13 @@ jobs:
             echo "MetaCPAN already has Math-RiceMath-MaterialsOptical-${VERSION}; nothing to upload."
             echo "SKIP_UPLOAD=1" >> "$GITHUB_ENV"
           fi
+
+      - name: Install cpanm
+        if: env.SKIP_UPLOAD != '1'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
 
       - name: Install CPAN::Uploader
         if: env.SKIP_UPLOAD != '1'

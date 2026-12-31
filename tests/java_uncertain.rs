@@ -5,6 +5,9 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn camel(name: &str) -> String {
     let mut words = name.split('_');
     let mut out = words.next().unwrap_or_default().to_string();
@@ -48,6 +51,9 @@ fn every_c_propagate_function_has_both_java_forms() {
 
 #[test]
 fn java_measured_and_propagation_scenarios_pass() {
+    if !tool_present("javac", "-version") {
+        return;
+    }
     let library = ["release", "debug"]
         .iter()
         .map(|p| format!("target/{p}/libricemath_materials_optical_capi.so"))
