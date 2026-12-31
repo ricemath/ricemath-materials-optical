@@ -106,6 +106,8 @@ from pathlib import Path
 checker = runpy.run_path('tools/lint/check_fn_docs.py')
 pages = runpy.run_path('tools/check_pages.py')
 kotlin = runpy.run_path('tools/gen_kotlin.py')['crate_names']
+swift = runpy.run_path('tools/gen_swift.py')['crate_names']
+php = runpy.run_path('tools/gen_php.py')['crate_names']
 main = checker['main']
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
@@ -119,6 +121,11 @@ with tempfile.TemporaryDirectory() as folder:
     assert pages['crate_functions'](root) == ['beta_ratio']
     kotlin.__globals__['ROOT'] = root
     assert kotlin() == ['beta_ratio']
+    swift.__globals__['ROOT'] = root
+    assert swift((root / 'src/lib.rs').read_text()) == ['beta_ratio']
+    php.__globals__['ROOT'] = root
+    php.__globals__['LIB_RS'] = root / 'src/lib.rs'
+    assert php() == ['beta_ratio']
     previous = Path.cwd()
     os.chdir(root)
     assert main() == 1
