@@ -22,7 +22,7 @@ The Kotlin API is a wrapper over the Java package. Install that package with Mav
 
 Or with Gradle:
 
-```kotlin
+```gradle
 implementation("com.ricemath:ricemath-materials-optical:0.1.2")
 ```
 
