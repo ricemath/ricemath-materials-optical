@@ -34,11 +34,14 @@ PASS_CASES = (
     'b"0.1"; c"0.2"; br##"0.3"##; cr#"0.4"#; r###"0.5"###',
     r"'a'; '0'; '\\'; '\''; '\x31'; '\u{31}'; b'0'; b'\x31';",
     "fn f<'a, 'b>(x: &'a f64, y: &'b f64) {}",
-    '// cited-begin: source\n0.1;\n// exact-ok-begin: formula pi\n0.2;\n'
-    '// cited-end\n0.3;\n// exact-ok-end\n0.5;',
+    (
+        "// cited-begin: source\n0.1;\n// exact-ok-begin: formula pi\n0.2;\n"
+        "// cited-end\n0.3;\n// exact-ok-end\n0.5;"
+    ),
     '/*\n#[cfg(test)]\n*/ 0.5; "\n#[cfg(test)]\n"; r#"\n#[cfg(test)]\n"#;',
     '"escaped \\" 0.1"; "backslash \\\\"; 0.5;',
-    "0.0009765625 + 0.000_000_000_000_000_000_867_361_737_988_403_547_205_962_240_695_953_369_140_625",
+    "0.0009765625",
+    "0.000_000_000_000_000_000_867_361_737_988_403_547_205_962_240_695_953_369_140_625",
     "0e-7 + 1. + 2.0E+1_f64 + 1_0e+2 + 0.5_f32; 1..=2; 1.max(2);",
     "// exact-ok: stop limit\n#[cfg(test)]\n// cited:",
 )
@@ -64,8 +67,8 @@ FAIL_CASES = (
     "// exact-ok-begin: formula pi\n0.3\n// exact-ok-end\n0.1",
     '"// cited: spoof"; 0.1',
     'r#"// cited-begin: spoof"#; 0.1',
-    '/* // cited-begin: spoof */ 0.1',
-    '/*\n#[cfg(test)]\n*/ 0.1',
+    "/* // cited-begin: spoof */ 0.1",
+    "/*\n#[cfg(test)]\n*/ 0.1",
     '"\n#[cfg(test)]\n"; 0.1',
     'r#"\n#[cfg(test)]\n"#; 0.1',
     "1..0.1",
@@ -253,6 +256,15 @@ def self_test() -> None:
         assert check_text(source, "case.rs"), source
     assert check_text("\n0.3333333333333333", "case.rs") == [
         "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
+    ]
+    assert check_text("// cited-begin: source\n0.1\n// cited-end\n0.1", "case.rs") == [
+        "case.rs:4: literal 0.1 is not exact; use a fraction or mark"
+    ]
+    assert check_text('/*\n0.1\n*/\nr#"0.3"#;\n0.1f32', "case.rs") == [
+        "case.rs:5: literal 0.1f32 is not exact; use a fraction or mark"
+    ]
+    assert check_text("0.5; // cited:", "case.rs") == [
+        "case.rs:1: mark cited: requires text after the colon"
     ]
     print("check_exact_numbers self-test: ok")
 
