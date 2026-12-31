@@ -5,7 +5,12 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
+from collections.abc import Iterator
+from dataclasses import dataclass
+from fractions import Fraction
+from itertools import groupby
 from pathlib import Path
 
 PASS_CASES = (
@@ -39,9 +44,169 @@ FAIL_CASES = (
 )
 
 
+# Rust decimal dots cannot precede a range or a method/field identifier.
+NUMBER = re.compile(
+    r"0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)(?:[iu]\w*)?"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*|\.(?![.\w]))?"
+    r"(?:[eE][+-]?[0-9_]+)?(?:[a-zA-Z_]\w*)?"
+)
+INTEGER = re.compile(r"[0-9][0-9_]*")
+ATOM = re.compile(r"(?P<space>\s+)|(?P<identifier>[^\W\d]\w*)|(?P<symbol>\.\.=|\.\.|.)", re.DOTALL)
+RAW = re.compile(r'(?:br|cr|r)(#*)"')
+CHAR = re.compile(r"(?:b)?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])'")
+MARK = re.compile(r"^(cited(?:-begin)?|exact-ok(?:-begin)?):\s*(.*)$")
+
+
+@dataclass(frozen=True)
+class Token:
+    """A relevant Rust token and its original source line."""
+
+    kind: str
+    text: str
+    line: int
+
+
+def block_end(text: str, start: int) -> int:
+    """Skip a Rust block comment, including nested block comments."""
+    depth = 1
+    pos = start + 2
+    while pos < len(text) and depth:
+        pair = text[pos : pos + 2]
+        if pair == "/*":
+            depth += 1
+        elif pair == "*/":
+            depth -= 1
+        else:
+            pos += 1
+            continue
+        pos += 2
+    return pos
+
+
+def quoted_end(text: str, start: int) -> int:
+    """Skip a cooked string, accounting for escaped quotes and backslashes."""
+    pos = start + 1
+    while pos < len(text):
+        if text[pos] == '"':
+            return pos + 1
+        pos += 2 if text[pos] == "\\" else 1
+    return len(text)
+
+
+def opaque_end(text: str, start: int) -> int | None:
+    """Find the end of a comment, string or character; leave lifetimes as code."""
+    if text.startswith("/*", start):
+        return block_end(text, start)
+    raw = RAW.match(text, start)
+    if raw:
+        closing = '"' + raw[1]
+        end = text.find(closing, raw.end())
+        return len(text) if end < 0 else end + len(closing)
+    if text[start] == '"':
+        return quoted_end(text, start)
+    if text.startswith(('b"', 'c"'), start):
+        return quoted_end(text, start + 1)
+    char = CHAR.match(text, start)
+    return char.end() if char else None
+
+
+def test_boundary(text: str, pos: int) -> bool:
+    """Recognize a standalone test attribute only when the lexer is in code."""
+    if text[pos] != "#":
+        return False
+    start = text.rfind("\n", 0, pos) + 1
+    end = text.find("\n", pos)
+    return text[start : len(text) if end < 0 else end].strip() == "#[cfg(test)]"
+
+
+def next_token(text: str, pos: int, previous: str) -> tuple[str, int]:
+    """Consume one code token; tuple indices consume only their integer part."""
+    if text[pos].isascii() and text[pos].isdigit():
+        pattern = INTEGER if previous == "." else NUMBER
+        number = pattern.match(text, pos)
+        assert number is not None
+        return ("tuple" if previous == "." else "number"), number.end()
+    atom = ATOM.match(text, pos)
+    assert atom is not None
+    assert atom.lastgroup is not None
+    return atom.lastgroup, atom.end()
+
+
+def tokens(text: str) -> Iterator[Token]:
+    """Lex comments and numbers, preserving line numbers and ignoring opaque text."""
+    pos, line = 0, 1
+    previous = ""
+    while pos < len(text):
+        end = opaque_end(text, pos)
+        if end is not None:
+            previous = "opaque"
+        elif test_boundary(text, pos):
+            return
+        elif text.startswith("//", pos):
+            end = text.find("\n", pos)
+            end = len(text) if end < 0 else end
+            yield Token("comment", text[pos + 2 : end].strip(), line)
+        else:
+            kind, end = next_token(text, pos, previous)
+            if kind == "number":
+                yield Token(kind, text[pos:end], line)
+            if kind != "space":
+                previous = text[pos:end]
+        line += text.count("\n", pos, end)
+        pos = end
+
+
+def decimal_value(literal: str) -> Fraction | None:
+    """Return an exact decimal value, or None for nondecimal and integer tokens."""
+    if literal.startswith(("0x", "0o", "0b")):
+        return None
+    value = literal.replace("_", "")
+    floating = value.endswith(("f32", "f64"))
+    if floating:
+        value = value[:-3]
+    if not floating and not any(char in value for char in ".eE"):
+        return None
+    return Fraction(value)
+
+
+def read_marks(comments: list[Token], active: set[str], path: str) -> tuple[bool, list[str]]:
+    """Apply comment marks, requiring a reason or source after every colon."""
+    inline = False
+    errors = []
+    for token in comments:
+        if token.text in {"cited-end", "exact-ok-end"}:
+            active.discard(token.text.removesuffix("-end"))
+            continue
+        mark = MARK.fullmatch(token.text)
+        if not mark:
+            continue
+        name, reason = mark.groups()
+        if not reason.strip():
+            errors.append(f"{path}:{token.line}: mark {name}: requires text after the colon")
+        elif name.endswith("-begin"):
+            active.add(name.removesuffix("-begin"))
+        else:
+            inline = True
+    return inline or bool(active), errors
+
+
 def check_text(text: str, path: str) -> list[str]:
     """Return diagnostics for Rust source text."""
-    return []
+    active: set[str] = set()
+    errors = []
+    for _, group in groupby(tokens(text), key=lambda token: token.line):
+        row = list(group)
+        allowed, faults = read_marks([t for t in row if t.kind == "comment"], active, path)
+        errors.extend(faults)
+        if allowed:
+            continue
+        for token in row:
+            value = decimal_value(token.text) if token.kind == "number" else None
+            if value is not None and value.denominator & (value.denominator - 1):
+                errors.append(
+                    f"{path}:{token.line}: literal {token.text} is not exact; use a fraction or mark"
+                )
+    return errors
 
 
 def self_test() -> None:
