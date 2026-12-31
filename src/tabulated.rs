@@ -220,3 +220,8 @@ fn kk_node<T: Float>(energy: T, x: T, loss: T, slope: T) -> T {
     };
     log_term(minus, x - energy) + log_term(plus, x + energy)
 }
+
+#[rustfmt::skip]
+#[path = "generated/tabulated.rs"]
+mod forms;
+pub use forms::*;

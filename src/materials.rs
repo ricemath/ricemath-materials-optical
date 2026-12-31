@@ -514,3 +514,8 @@ fn material_slope(m: &Material, x: f64, n: f64) -> Result<f64, Error> {
         _ => crate::forms::exotic_derivatives(x, &[c[0], c[1], c[2], c[3], c[4], c[5]])?[1],
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/materials.rs"]
+mod forms;
+pub use forms::*;

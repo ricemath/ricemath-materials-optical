@@ -1,5 +1,8 @@
 //! Executable documentation examples and checks of guide coverage, links and package metadata.
 
+#[path = "number_forms_support/mod.rs"]
+mod number_forms_support;
+
 use ricemath_materials_optical::Error;
 
 mod tool_present;
@@ -27,7 +30,9 @@ fn readme_indexes_root_functions_and_sections() {
         let statement = export.split(';').next().unwrap_or_default();
         if let Some((_, names)) = statement.split_once("::{") {
             for name in names.trim_end_matches('}').split(',').map(str::trim) {
-                if name.starts_with(char::is_lowercase) {
+                if name.starts_with(char::is_lowercase)
+                    && !number_forms_support::generated_form(env!("CARGO_MANIFEST_DIR"), name)
+                {
                     assert!(
                         readme.contains(&format!("| [`{name}`](#{name}) |")),
                         "{name}"

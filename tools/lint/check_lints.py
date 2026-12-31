@@ -156,7 +156,8 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Collect unsuppressed Python diagnostics, using only the standard config."""
     executable = shutil.which("ruff")
     if executable is None:
-        return set()
+        message = "MISSING TOOL: ruff"
+        raise SystemExit(message)
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
     environment = os.environ | {"PATH": str(Path(executable).parent)}
     result = subprocess.run(
@@ -353,7 +354,7 @@ def check_python(root: Path) -> list[str]:
         for path, codes in baseline.get("lint", {}).get("extend-per-file-ignores", {}).items()
         for code in codes
     }
-    if shutil.which("ruff") and pairs != ruff_pairs(root):
+    if pairs != ruff_pairs(root):
         faults.append(f"check_lints: {name}: Python (file, code) pairs differ from ruff")
     return faults
 

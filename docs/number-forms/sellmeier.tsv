@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sellmeier	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
+sellmeier2	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
+sellmeier_derivatives	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do

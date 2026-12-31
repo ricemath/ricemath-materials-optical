@@ -187,6 +187,11 @@ fn faddeeva<T: Float>(z: Complex<T>) -> Complex<T> {
     Complex::new(-sum.im, sum.re).scale(step / T::PI)
 }
 
+#[rustfmt::skip]
+#[path = "generated/brendel_bormann.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::faddeeva;
