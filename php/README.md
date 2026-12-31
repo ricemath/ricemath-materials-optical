@@ -12,7 +12,9 @@ and no other PHP package. Use a 64-bit operating system.
 composer require ricemath/materials-optical:0.1.2
 ```
 
-If the registry does not have this version, build it from the source in these three steps.
+If the registry does not have this version, build it from the source:
+
+From a copy of the repository, follow these three steps:
 
 1. Copy the `php/` folder of the repository into your project.
 2. Build the C library with cargo, from a copy of the repository:
