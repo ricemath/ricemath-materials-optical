@@ -1,0 +1,3 @@
+# Lint script for each language
+
+- New `tools/lint.sh`: one script lints the languages other than Rust and Python (C library, WebAssembly, Go, Ada, R, Java, C#, Fortran, COBOL, Perl, MATLAB, Excel). With no argument it takes only the languages that the branch changed; the gate runs `sh tools/lint.sh --all`. A missing tool is an error. Test: `tests/lint_script.rs`.
