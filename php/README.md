@@ -196,31 +196,6 @@ frequencies in THz.
 | `absorption_coefficient_batch` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
 | `batch_kernel` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
 | `photon_energy_ev_batch` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `brendel_bormann_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `cauchy_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `conrady_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `herzberger_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `abbe_number_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `dispersion_parameter_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `group_velocity_dispersion_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `exotic_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `gas_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `retro_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `evaluate_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `refractive_index_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `absorption_coefficient_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `permittivity_from_nk_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `photon_energy_ev_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `wavelength_um_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `drude_lorentz_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `drude_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `lorentz_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `formula4_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `polynomial_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `sellmeier_derivatives_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `sellmeier_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `sellmeier2_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
-| `interpolate_nk_ratio` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
 
 ### brendel_bormann
 **In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.
@@ -377,7 +352,7 @@ PHP: `MaterialsOptical::sellmeier2`; the `F32` form uses `float`.
 
 PHP: `MaterialsOptical::interpolateNk`; the `F32` form uses `float`.
 
-Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch, brendel_bormann_ratio, cauchy_ratio, conrady_ratio, herzberger_ratio, abbe_number_ratio, dispersion_parameter_ratio, group_velocity_dispersion_ratio, exotic_ratio, gas_ratio, retro_ratio, evaluate_ratio, refractive_index_ratio, absorption_coefficient_ratio, permittivity_from_nk_ratio, photon_energy_ev_ratio, wavelength_um_ratio, drude_lorentz_ratio, drude_ratio, lorentz_ratio, formula4_ratio, polynomial_ratio, sellmeier_derivatives_ratio, sellmeier_ratio, sellmeier2_ratio, interpolate_nk_ratio.
+Not in this language: absorption_coefficient_batch, batch_kernel, photon_energy_ev_batch.
 <!-- END generated: functions -->
 
 ## Release notes
