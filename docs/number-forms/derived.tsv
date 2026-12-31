@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-group_index	yes	native	yes	rounded	yes		?	
-group_velocity_dispersion	yes	native	yes	rounded	yes		?	
-dispersion_parameter	yes	native	yes	rounded	yes		?	
-abbe_number	yes	native	yes	rounded	yes		?	
+group_index	yes	native	yes	-	-		2.0, 1.5, -0.25	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+group_velocity_dispersion	yes	native	yes	-	-		2.0, 0.01	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+dispersion_parameter	yes	native	yes	-	-		2.0, 0.01	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+abbe_number	yes	native	yes	-	-		2.0, 1.5, 1.0	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust

@@ -552,8 +552,3 @@ fn abbe_number_uncertain<T: Float>(
 
 use crate::uncertain::near;
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish, inputs, limits};
-
-#[rustfmt::skip]
-#[path = "generated/derived.rs"]
-mod forms;
-pub use forms::*;

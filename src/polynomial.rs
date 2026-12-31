@@ -378,8 +378,3 @@ pub fn formula4_derivatives<T: Float>(lambda: T, c: &[T; 17]) -> Result<[T; 3], 
     }
     from_sums(sums)
 }
-
-#[rustfmt::skip]
-#[path = "generated/polynomial.rs"]
-mod forms;
-pub use forms::*;

@@ -617,8 +617,3 @@ fn tauc_gradient(
     };
     (re, im)
 }
-
-#[rustfmt::skip]
-#[path = "generated/oscillator.rs"]
-mod forms;
-pub use forms::*;

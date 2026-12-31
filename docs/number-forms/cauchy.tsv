@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-cauchy	yes	native	-	rounded	yes		?	?
-conrady	yes	native	yes	rounded	yes		?	
-herzberger	yes	native	-	rounded	yes		?	?
-cauchy_derivatives	yes	native	-	rounded	yes		?	?
-conrady_derivatives	yes	native	yes	rounded	yes		?	
-herzberger_derivatives	yes	native	-	rounded	yes		?	?
+cauchy	yes	native	-	-	-		2.0, 1.5, &[[0.1, -2.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+conrady	yes	native	yes	-	-		2.0, 1.5, 0.1, 0.01	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+herzberger	yes	native	-	-	-		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+cauchy_derivatives	yes	native	-	-	-		2.0, 1.5, &[[0.1, -2.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+conrady_derivatives	yes	native	yes	-	-		2.0, 1.5, 0.1, 0.01	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust
+herzberger_derivatives	yes	native	-	-	-		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do

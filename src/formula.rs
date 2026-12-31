@@ -140,8 +140,3 @@ pub fn evaluate<T: Float>(formula: u8, coefficients: &[T], lambda: T) -> Result<
         }
     }
 }
-
-#[rustfmt::skip]
-#[path = "generated/formula.rs"]
-mod forms;
-pub use forms::*;

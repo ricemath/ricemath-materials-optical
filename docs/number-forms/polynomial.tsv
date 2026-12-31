@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-polynomial	yes	native	-	rounded	yes		?	?
-formula4	yes	native	-	rounded	yes		?	?
-polynomial_derivatives	yes	native	-	rounded	yes		?	?
-formula4_derivatives	yes	native	-	rounded	yes		1.0, &c).unwrap(); assert_eq!(n.to_bits(), formula4(1.0, &c).unwrap().to_bits()); assert!(dn > 0.0); ``` # How it fits Call [`formula4`] when you need the index alone. The derivatives feed [`group_index`](crate::derived::group_index) and [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion). # See also - [`formula4`]: the index alone. - [`polynomial_derivatives`]: derivatives of formula 3. # References - Method: `docs/methods/polynomial.md#formula4_derivatives`. - Sources: `riidocs` (2014), formula, locator Formulas 3 and 4, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.	?
+polynomial	yes	native	-	-	-		2.0, 2.0, &[[0.1, -2.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+formula4	yes	native	-	-	-		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+polynomial_derivatives	yes	native	-	-	-		2.0, 2.0, &[[0.1, -2.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+formula4_derivatives	yes	native	-	-	-		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do

@@ -1132,8 +1132,3 @@ fn nk_from_permittivity_uncertain<T: Float>(
     }
     Ok(result)
 }
-
-#[rustfmt::skip]
-#[path = "generated/optical.rs"]
-mod forms;
-pub use forms::*;

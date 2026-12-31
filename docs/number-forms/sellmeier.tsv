@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-sellmeier	yes	native	-	rounded	yes		?	?
-sellmeier2	yes	native	-	rounded	yes		?	?
-sellmeier_derivatives	yes	native	-	rounded	yes		?	?
+sellmeier	yes	native	-	-	-		2.0, 0.0, &[[1.25, 1.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+sellmeier2	yes	native	-	-	-		2.0, 0.0, &[[1.25, 1.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
+sellmeier_derivatives	yes	native	-	-	-		2.0, 0.0, &[[1.25, 1.0]]	ratio: disabled because the generator consumes the function body as signature text and emits invalid Rust; uncertain: to do
