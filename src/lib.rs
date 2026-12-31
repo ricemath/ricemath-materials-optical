@@ -27,6 +27,7 @@
 //! nothing. All float math goes through `libm`, so results are the same bits on every
 //! platform. The crate has two dependencies: `libm`, for the elementary functions, and
 //! `ricemath-core`, the shared number crate, for the measured-value and fraction types.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_materials_optical::sellmeier::sellmeier_derivatives;
@@ -42,6 +43,7 @@
 
 mod error;
 mod float;
+mod number;
 
 pub mod complex;
 
@@ -72,6 +74,7 @@ mod simd;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the public functions and items of the modules, in the order of the
 // modules above.
