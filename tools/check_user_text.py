@@ -65,6 +65,8 @@ def check_lines(name: str, lines: list[tuple[int, str]]) -> list[str]:
     """Return one 'name:line: message' entry for each bad line."""
     found: list[str] = []
     for number, line in lines:
+        if line.lstrip().startswith("|") and "not on PyPI yet" in line:
+            continue
         for pattern, message in PATTERNS:
             if pattern.search(line):
                 found.append(f"{name}:{number}: {message}: {line.strip()}")
@@ -129,6 +131,7 @@ def self_test() -> int:
         ([(1, "the task Row `MATOPT-SIMD-1`")], True),
         ([(1, "Row MATOPT-SIMD-1-BATCH")], True),
         ([(1, "The package is not on NuGet yet.")], True),
+        ([(1, "| platform | package | not on PyPI yet |")], False),
         ([(1, "COBOL name RM-ABC-DEF-OK is real")], False),
         ([(1, "the MATOPT-SVERIF text")], False),
         ([(1, "the plan is clear")], False),
