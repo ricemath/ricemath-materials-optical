@@ -82,8 +82,8 @@ require_tools aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck dotnet g++ 
   qemu-aarch64 ruff rustup rustc staticcheck tsc maturin pyright R Rscript \
   gnatcheck gnatformat gnatprove gprbuild gprls mh_style mh_lint mh_metric mkoctfile octave \
   eslint prettier javac java javadoc jar gfortran fpm cobc kotlinc php swift wine x86_64-w64-mingw32-gcc \
-  ar as awk bash basename cat chmod cmp cp cut date diff dirname env find git grep gzip \
-  head ld ln ls mkdir mktemp mv nice readlink sed sh sort tail tar tee timeout touch tr uname wc
+  ar as awk bash basename cat chmod cmp cp cut date diff dirname env find git grep \
+  ld ln ls mkdir mktemp mv nice readlink sed sh sort tail tar tee timeout touch tr uname
 cd "$(dirname "$0")/.."
 # A review may select language steps only after the prerequisites pass.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -688,10 +688,10 @@ step "Python: free-threaded feature of python/pyo3 compiles with the normal Pyth
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 step "Python: source package holds the Rust sources and no built library; install without _lib/ and replay"
 require_tool maturin
-  sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
-  mkdir -p "$sdist_dir"
-  bash tools/python/build_sdist.sh "$sdist_dir"
-  python3 -I - "$sdist_dir" <<'PY'
+sdist_dir="target/sdist/$(date +%Y%m%dT%H%M%S)-$$"
+mkdir -p "$sdist_dir"
+bash tools/python/build_sdist.sh "$sdist_dir"
+python3 -I - "$sdist_dir" <<'PY'
 import sys
 import tarfile
 from pathlib import Path
@@ -713,7 +713,7 @@ if any(n.startswith("pyrmathmaterialsoptical/_lib") for n in names):
     sys.exit("gate: ERROR: the source package holds _lib/")
 print(f"source package {archives[0].name}: {len(names)} files, no built library")
 PY
-  bash tools/python/sdist_install_check.sh "$sdist_dir" target/python/fixture_results.tsv
+bash tools/python/sdist_install_check.sh "$sdist_dir" target/python/fixture_results.tsv
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"

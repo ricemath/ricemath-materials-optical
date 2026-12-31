@@ -156,7 +156,8 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Collect unsuppressed Python diagnostics, using only the standard config."""
     executable = shutil.which("ruff")
     if executable is None:
-        raise SystemExit("MISSING TOOL: ruff")
+        message = "MISSING TOOL: ruff"
+        raise SystemExit(message)
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
     environment = os.environ | {"PATH": str(Path(executable).parent)}
     result = subprocess.run(

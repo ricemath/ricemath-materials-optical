@@ -6,3 +6,4 @@ Leave the full gate to merge validation, as required by the session execution re
 Added red regression tests; implemented aggregate startup checks and fatal language-tool diagnostics. Next: run focused tests and correct integration issues.
 Focused gate regressions initially passed (109 tests). Added complete-preflight and program-only maturin edge cases, and removed the lint checker’s silent Ruff fallback.
 Full preflight mocks pass; Ada test harness needed the new diagnostic helper. Corrected a Kotlin command-substitution edit and preserved standalone package-test exemptions.
+159 Node regressions pass, including the aggregate missing-tool cases and Ada checks. Running scoped-gate and lint-script Rust tests; the full gate remains reserved for merge tests.

@@ -18,7 +18,7 @@ function sandbox(t) {
   return root;
 }
 
-function runGate(t, { missingTool, missingTools = [], missingTarget, rustupFails = false, missingModule, missingComponent, missingToolchain = false, programOnlyMaturin = false } = {}) {
+function runGate(t, { missingTool, missingTools = [], missingTarget, rustupFails = false, missingModule, missingComponent, missingToolchain = false, programOnlyMaturin = false, relocatedTool } = {}) {
   const root = sandbox(t);
   const bin = join(root, 'bin');
   for (const tool of tools) {
@@ -38,7 +38,9 @@ exit 73` : '[[ "$2" == --version ]] || { echo "unexpected cargo invocation" >&2;
       body = `[[ \"$*\" != *'${missingModule ?? 'no-missing-module'}'* ]]`;
       if (tool === 'python3') body = `if [[ \"$1\" == -I ]]; then echo PREFLIGHT-PASSED; exit 71; fi\n${body}\n${programOnlyMaturin ? `[[ \"$*\" != *maturin* ]]` : ''}`;
     }
-    writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    const folder = tool === relocatedTool ? join(root, tool === 'gnatcheck' ? '.local/opt/gnatcheck/gate-bin' : '.local/share/ricemath-js-tools/node_modules/.bin') : bin;
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   }
   return spawnSync('/bin/bash', [gate], {
     env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
@@ -108,6 +110,14 @@ for (const [name, contents, status] of [
   });
 }
 
+for (const tool of ['gnatcheck', 'eslint']) {
+  test(`Given ${tool} in its configured tool folder, when preflight runs, then it finds it`, t => {
+    const result = runGate(t, { relocatedTool: tool });
+    assert.ifError(result.error);
+    assert.equal(result.status, 71, result.stdout + result.stderr);
+  });
+}
+
 for (const programOnlyMaturin of [false, true]) {
   test(`Given installed prerequisites and program-only maturin=${programOnlyMaturin}, when checked, then builds may start`, t => {
     const result = runGate(t, { programOnlyMaturin });
@@ -132,7 +142,7 @@ test('Given several missing tools, when the gate starts, then it names all of th
 });
 
 test('Given the scripts of the gate, when searched for SKIPPED, then no missing tool is skipped', () => {
-  for (const path of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+  for (const path of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'tools/gate.d/12-number-forms.sh', 'tools/gate.d/50-language-functions.sh', 'tools/gate.d/60-lint-script.sh']) {
     const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /(?:echo|printf).*SKIPPED/, path);
   }
