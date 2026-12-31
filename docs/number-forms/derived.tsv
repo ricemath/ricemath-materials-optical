@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+group_index	yes	native	yes	rounded	yes		?	
+group_velocity_dispersion	yes	native	yes	rounded	yes		?	
+dispersion_parameter	yes	native	yes	rounded	yes		?	
+abbe_number	yes	native	yes	rounded	yes		?	

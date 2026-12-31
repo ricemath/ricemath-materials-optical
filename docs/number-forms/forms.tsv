@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gas	yes	native	-	rounded	yes		?	?
+retro	yes	native	-	rounded	yes		?	?
+exotic	yes	native	-	rounded	yes		?	?
+gas_derivatives	yes	native	-	rounded	yes		?	?
+retro_derivatives	yes	native	-	rounded	yes		?	?
+exotic_derivatives	yes	native	-	rounded	yes		1.0_f64, &[2.25, 0.0, 0.0, 0.0, 0.0, 1.0]).unwrap(); assert_eq!(y, [1.5, 0.0, 0.0]); ``` # How it fits Call [`exotic`] when you need the index alone. The derivatives feed [`group_index`](crate::derived::group_index) and [`group_velocity_dispersion`](crate::derived::group_velocity_dispersion). # See also [`exotic`], [`gas_derivatives`], [`retro_derivatives`]. # References - Method: `docs/methods/forms.md#exotic_derivatives`. - Sources: `riidocs` (2014), formula, locator Formulas 8 and 9, page 1, read via; `riidocs` (2014), see-also, locator missing, not read.	?

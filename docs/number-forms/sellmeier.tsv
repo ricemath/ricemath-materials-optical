@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sellmeier	yes	native	-	rounded	yes		?	?
+sellmeier2	yes	native	-	rounded	yes		?	?
+sellmeier_derivatives	yes	native	-	rounded	yes		?	?

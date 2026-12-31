@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cauchy	yes	native	-	rounded	yes		?	?
+conrady	yes	native	yes	rounded	yes		?	
+herzberger	yes	native	-	rounded	yes		?	?
+cauchy_derivatives	yes	native	-	rounded	yes		?	?
+conrady_derivatives	yes	native	yes	rounded	yes		?	
+herzberger_derivatives	yes	native	-	rounded	yes		?	?

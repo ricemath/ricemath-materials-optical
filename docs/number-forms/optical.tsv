@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+nk_from_permittivity	yes	native	yes	-	-			?
+permittivity_from_nk	yes	native	yes	rounded	yes		?	
+absorption_coefficient	yes	native	yes	rounded	yes		?	
+photon_energy_ev	yes	native	yes	-	-			?
+wavelength_um	yes	native	yes	-	-			?
+extinction_coefficient	yes	native	yes	rounded	yes		?	
+wavenumber_per_cm	yes	native	yes	-	-			?
+wavelength_from_wavenumber_um	yes	native	yes	-	-			?
+frequency_thz	yes	native	yes	-	-			?
+wavelength_from_frequency_um	yes	native	yes	-	-			?
