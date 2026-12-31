@@ -229,8 +229,14 @@ package body Uncertain_Tests is
                   G3 : Lib.Uncertain_Output_4;
                begin
                   Run_Three
-                    (Base, A, S, Prop, Natural'Value (Row (5)),
-                     G3, Plain, Found);
+                    (Base,
+                     A,
+                     S,
+                     Prop,
+                     Natural'Value (Row (5)),
+                     G3,
+                     Plain,
+                     Found);
                   if Found then
                      Seen := Seen + 1;
                      Assert (G3.Value = Plain, Fn & " nominal bits");
@@ -388,30 +394,43 @@ package body Uncertain_Tests is
    procedure Drude_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       function Run (C : Lib.Correlation_4) return Osc.Pair_4_Result
-      is (Osc.Drude (Measure (1.0, 0.01), Lib.Exact (1.5),
-                     Lib.Exact (2.0), Measure (1.0, 0.01), C));
-      Exact : constant Osc.Pair_4_Result :=
-        Osc.Drude (Lib.Exact (2.0), Lib.Exact (1.5),
-                   Lib.Exact (2.0), Lib.Exact (0.0));
+      is (Osc.Drude
+            (Measure (1.0, 0.01),
+             Lib.Exact (1.5),
+             Lib.Exact (2.0),
+             Measure (1.0, 0.01),
+             C));
+      Exact  : constant Osc.Pair_4_Result :=
+        Osc.Drude
+          (Lib.Exact (2.0), Lib.Exact (1.5), Lib.Exact (2.0), Lib.Exact (0.0));
       Corner : constant Osc.Pair_4_Result := Run (Lib.Identity_4);
-      C : Lib.Correlation_4 := Lib.Identity_4;
+      C      : Lib.Correlation_4 := Lib.Identity_4;
       procedure Named (R : Osc.Pair_4_Result; Name : String);
       procedure Named (R : Osc.Pair_4_Result; Name : String) is
       begin
-         Assert (not R.Is_Ok and then R.Kind = Lib.Invalid_Input
-                 and then R.Failure.Name = Name, "Drude names " & Name);
+         Assert
+           (not R.Is_Ok
+            and then R.Kind = Lib.Invalid_Input
+            and then R.Failure.Name = Name,
+            "Drude names " & Name);
       end Named;
    begin
-      Assert (Exact.Is_Ok and then Exact.Value (1).Std_Dev = 0.0
-              and then Exact.Value (2).Std_Dev = 0.0, "Drude exact inputs");
-      Assert (Corner.Is_Ok and then
-              Lib.Image (Corner.Value (1).Note) = "near_limit: omega - gamma",
-              "Drude corner warning");
+      Assert
+        (Exact.Is_Ok
+         and then Exact.Value (1).Std_Dev = 0.0
+         and then Exact.Value (2).Std_Dev = 0.0,
+         "Drude exact inputs");
+      Assert
+        (Corner.Is_Ok
+         and then Lib.Image (Corner.Value (1).Note)
+                  = "near_limit: omega - gamma",
+         "Drude corner warning");
       C (1, 4) := 1.0;
       C (4, 1) := 1.0;
       Assert (Run (C).Is_Ok, "singular correlation accepted");
-      Assert (Lib.Image (Run (C).Value (1).Note) = "",
-              "correlated difference has zero uncertainty");
+      Assert
+        (Lib.Image (Run (C).Value (1).Note) = "",
+         "correlated difference has zero uncertainty");
       C (1, 4) := 0.5;
       Named (Run (C), "corr");
       C := [others => [others => -0.9]];
@@ -419,21 +438,36 @@ package body Uncertain_Tests is
          C (I, I) := 1.0;
       end loop;
       Named (Run (C), "corr");
-      Named (Osc.Drude (Measure (1.0, -0.1), Lib.Exact (1.0),
-                        Lib.Exact (2.0), Lib.Exact (1.0)), "std_dev");
-      Named (Osc.Drude (Lib.Exact (0.0), Lib.Exact (1.0),
-                        Lib.Exact (2.0), Lib.Exact (1.0)), "omega");
+      Named
+        (Osc.Drude
+           (Measure (1.0, -0.1),
+            Lib.Exact (1.0),
+            Lib.Exact (2.0),
+            Lib.Exact (1.0)),
+         "std_dev");
+      Named
+        (Osc.Drude
+           (Lib.Exact (0.0),
+            Lib.Exact (1.0),
+            Lib.Exact (2.0),
+            Lib.Exact (1.0)),
+         "omega");
       declare
          R : constant Osc.Pair_4_Result :=
-           Osc.Drude (Measure (1.0, 1.0), Lib.Exact (1.0),
-                      Lib.Exact (2.0), Lib.Exact (0.0));
+           Osc.Drude
+             (Measure (1.0, 1.0),
+              Lib.Exact (1.0),
+              Lib.Exact (2.0),
+              Lib.Exact (0.0));
          P : constant Lib.Complex_Result := Osc.Drude (1.0, 1.0, -2.0, -1.0);
       begin
-         Assert (R.Is_Ok and then
-                 Lib.Image (R.Value (1).Note) = "near_limit: omega",
-                 "Drude domain warning");
-         Assert (not P.Is_Ok and then P.Failure.Name = "omega_p",
-                 "Drude first bad nominal input");
+         Assert
+           (R.Is_Ok
+            and then Lib.Image (R.Value (1).Note) = "near_limit: omega",
+            "Drude domain warning");
+         Assert
+           (not P.Is_Ok and then P.Failure.Name = "omega_p",
+            "Drude first bad nominal input");
       end;
    end Drude_Edges;
 

@@ -22,12 +22,11 @@ dispersion_parameter_f32: ada cobol excel excel-xll go matlab r wasm
 dispersion_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 dispersion_parameter_propagate: ada excel excel-xll matlab perl r
 dispersion_parameter_u: ada cobol csharp java matlab perl r wasm
-drude: ada
 drude_f32: ada cobol excel excel-xll go matlab r wasm
 drude_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 drude_lorentz_f32: ada cobol excel excel-xll go matlab r wasm
-drude_propagate: ada excel excel-xll matlab perl r
-drude_u: ada cobol csharp java matlab perl r wasm
+drude_propagate: excel excel-xll matlab perl r
+drude_u: cobol csharp java matlab perl r wasm
 evaluate_f32: ada cobol excel excel-xll go matlab r wasm
 exotic_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
 exotic_f32: ada cobol excel excel-xll go matlab r wasm
@@ -87,7 +86,6 @@ tauc_lorentz_f32: ada cobol excel excel-xll go matlab r wasm
 tauc_lorentz_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 tauc_lorentz_propagate: ada excel excel-xll matlab perl r
 tauc_lorentz_u: ada cobol csharp java matlab perl r wasm
-version: excel-xll
 wavelength_from_frequency_um_f32: ada cobol excel excel-xll go matlab r wasm
 wavelength_from_frequency_um_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavelength_from_frequency_um_propagate: ada excel excel-xll matlab perl r

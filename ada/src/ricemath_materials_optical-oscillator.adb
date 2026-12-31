@@ -25,12 +25,13 @@ is
       D := Q.Re * R + Q.Im;
       return ((P.Re * R + P.Im) / D, (P.Im * R - P.Re) / D);
    end Divide;
-   function Drude (Omega, Eps_Inf, Omega_P, Gamma : Real)
-      return Complex_Result
+   function Drude (Omega, Eps_Inf, Omega_P, Gamma : Real) return Complex_Result
    is
       R1 : constant Real_Result := Check.Validate ("omega", Omega, Check.P);
-      R2 : constant Real_Result := Check.Validate ("eps_inf", Eps_Inf, Check.F);
-      R3 : constant Real_Result := Check.Validate ("omega_p", Omega_P, Check.N);
+      R2 : constant Real_Result :=
+        Check.Validate ("eps_inf", Eps_Inf, Check.F);
+      R3 : constant Real_Result :=
+        Check.Validate ("omega_p", Omega_P, Check.N);
       R4 : constant Real_Result := Check.Validate ("gamma", Gamma, Check.N);
    begin
       if not R1.Is_Ok then
@@ -42,23 +43,23 @@ is
       elsif not R4.Is_Ok then
          return Bad (R4);
       end if;
-      return Check.Finish
-        ((Eps_Inf, 0.0)
-         - Divide (((Omega_P / Omega) * Omega_P, 0.0), (Omega, Gamma)));
+      return
+        Check.Finish
+          ((Eps_Inf, 0.0)
+           - Divide (((Omega_P / Omega) * Omega_P, 0.0), (Omega, Gamma)));
    exception
       when Constraint_Error =>
          return Check.Complex_Errors.Fail;
    end Drude;
 
-   package Pair_Errors is new Check.Errors
-     (Pair_4_Results);
+   package Pair_Errors is new Check.Errors (Pair_4_Results);
 
    --  Cholesky with zero pivots also accepts singular positive semidefinite
    --  correlations. A bounded entry alone does not establish validity.
    function Valid_Correlation (Corr : Correlation_4) return Boolean;
    function Valid_Correlation (Corr : Correlation_4) return Boolean is
-      L : Correlation_4 := [others => [others => 0.0]];
-      V : Real;
+      L   : Correlation_4 := [others => [others => 0.0]];
+      V   : Real;
       Tol : constant Real := 64.0 * Epsilon;
    begin
       for I in 1 .. 4 loop
@@ -95,17 +96,19 @@ is
 
    function Drude
      (Omega, Eps_Inf, Omega_P, Gamma : Measured;
-      Corr : Correlation_4 := Identity_4) return Pair_4_Result
+      Corr                           : Correlation_4 := Identity_4)
+      return Pair_4_Result
    is
-      X : constant Measured_4 := [Omega, Eps_Inf, Omega_P, Gamma];
-      Plain : constant Complex_Result :=
+      X                              : constant Measured_4 :=
+        [Omega, Eps_Inf, Omega_P, Gamma];
+      Plain                          : constant Complex_Result :=
         Drude (Omega.Value, Eps_Inf.Value, Omega_P.Value, Gamma.Value);
-      W : constant Real := Omega.Value;
-      P : constant Real := Omega_P.Value;
-      G : constant Real := Gamma.Value;
+      W                              : constant Real := Omega.Value;
+      P                              : constant Real := Omega_P.Value;
+      G                              : constant Real := Gamma.Value;
       Den, Inv, Ratio, Var, Distance : Real;
-      Outputs : Output_Pair_4;
-      Note : Ricemath_Materials_Optical.Note;
+      Outputs                        : Output_Pair_4;
+      Note                           : Ricemath_Materials_Optical.Note;
       procedure Set_Note (Text : String);
       procedure Set_Note (Text : String) is
       begin
@@ -116,15 +119,20 @@ is
    begin
       for V of X loop
          if not Math.Is_Finite (V.Std_Dev) or else V.Std_Dev < 0.0 then
-            return Pair_Errors.Invalid
-              ("std_dev", "must be finite and not negative");
+            return
+              Pair_Errors.Invalid
+                ("std_dev", "must be finite and not negative");
          end if;
       end loop;
       if not Valid_Correlation (Corr) then
          return Pair_Errors.Invalid ("corr", "must be a valid correlation");
       elsif not Plain.Is_Ok then
-         return (False, Plain.Kind, Plain.Name_Length,
-                 Plain.Reason_Length, Plain.Failure);
+         return
+           (False,
+            Plain.Kind,
+            Plain.Name_Length,
+            Plain.Reason_Length,
+            Plain.Failure);
       end if;
       Den := W * W + G * G;
       Inv := One / Den;
@@ -132,11 +140,11 @@ is
       Outputs (1).Value := Plain.Value.Re;
       Outputs (2).Value := Plain.Value.Im;
       Outputs (1).Gradient :=
-        [Two * Ratio * Ratio * W, One, -Two * Ratio,
-         Two * Ratio * Ratio * G];
+        [Two * Ratio * Ratio * W, One, -Two * Ratio, Two * Ratio * Ratio * G];
       Outputs (2).Gradient :=
         [-P * Ratio * G / (W * W) - Two * P * Ratio * G * Inv,
-         0.0, Two * Ratio * G / W,
+         0.0,
+         Two * Ratio * G / W,
          P * Ratio / W * ((W - G) * (W + G) * Inv)];
       if Omega.Std_Dev > 0.0 and then W <= Two * Omega.Std_Dev then
          Set_Note ("near_limit: omega");
@@ -145,9 +153,14 @@ is
       elsif Gamma.Std_Dev > 0.0 and then G <= Two * Gamma.Std_Dev then
          Set_Note ("near_limit: gamma");
       else
-         Distance := Math.Sqrt
-           (Real'Max (0.0, Omega.Std_Dev**2 + Gamma.Std_Dev**2
-            - Two * Corr (1, 4) * Omega.Std_Dev * Gamma.Std_Dev));
+         Distance :=
+           Math.Sqrt
+             (Real'Max
+                (0.0,
+                 Omega.Std_Dev
+                 **2
+                 + Gamma.Std_Dev**2
+                 - Two * Corr (1, 4) * Omega.Std_Dev * Gamma.Std_Dev));
          if Distance > 0.0 and then abs (W - G) <= Two * Distance then
             Set_Note ("near_limit: omega - gamma");
          end if;
@@ -159,8 +172,11 @@ is
                return Pair_Errors.Fail ("a slope is not finite");
             end if;
             for J in 1 .. 4 loop
-               Var := Var + (O.Gradient (I) * X (I).Std_Dev)
-                 * Corr (I, J) * (O.Gradient (J) * X (J).Std_Dev);
+               Var :=
+                 Var
+                 + (O.Gradient (I) * X (I).Std_Dev)
+                   * Corr (I, J)
+                   * (O.Gradient (J) * X (J).Std_Dev);
             end loop;
          end loop;
          if not Math.Is_Finite (Var) then
