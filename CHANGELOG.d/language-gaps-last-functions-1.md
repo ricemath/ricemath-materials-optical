@@ -1,0 +1,2 @@
+- Add Ada Drude plain and measured overloads with covariance propagation and reference replay; document their C names.
+- Add the Excel XLL MATOPTICAL.VERSION worksheet function and its C harness checks.

@@ -1,5 +1,4 @@
 with Ricemath_Materials_Optical.Checks;
-with Ricemath_Materials_Optical_Errors;
 
 package body Ricemath_Materials_Optical.Oscillator
   with SPARK_Mode => Off --  Models use floating arithmetic and logarithms.
@@ -51,7 +50,7 @@ is
          return Check.Complex_Errors.Fail;
    end Drude;
 
-   package Pair_Errors is new Ricemath_Materials_Optical_Errors.Build
+   package Pair_Errors is new Check.Errors
      (Pair_4_Results);
 
    --  Cholesky with zero pivots also accepts singular positive semidefinite

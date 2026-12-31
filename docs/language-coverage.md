@@ -8,3 +8,5 @@ header, the C library and each language folder.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | drude_propagate | the name is Oscillator.Drude (Measured inputs, with Corr for correlation and gradients in the result) |
+| ada | drude_u | the name is Oscillator.Drude (Measured inputs, independent by default) |
