@@ -292,7 +292,7 @@ package body Uncertain_Tests is
       Large_Zero : constant Lib.Output_4_Result :=
         D.Group_Index
           (Measure (1.0, 0.0), Measure (1.5, 1.0),
-           Measure (1.0E200, 1.0), Lib.Identity_4);
+           Measure (1.0E200, 0.0), Lib.Identity_4);
       G1   : constant Long_Float := Both.Value.Gradient (1);
       G2   : constant Long_Float := Both.Value.Gradient (2);
    begin
