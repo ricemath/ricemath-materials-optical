@@ -49,7 +49,13 @@ def parse_header() -> list:
         ret = "nint" if m.group(0).startswith("const char") else "int"
         args = [] if m.group(2) == "void" else [a.strip() for a in m.group(2).split(",")]
         funcs.append((m.group(1)[len(PREFIX):], ret, args))
-    return funcs
+    names = {name for name, _, _ in funcs}
+    exceptions = (ROOT / "docs/language-coverage.md").read_text(encoding="utf-8")
+    return [f for f in funcs if not any(
+        f[0].endswith(ending) and f[0][:-len(ending)] in names
+        and f"| csharp | *{ending} | the forms of this language come with its own task |" in exceptions
+        for ending in ("_ratio", "_i64")
+    )]
 
 
 def parse_arg(a: str) -> dict:
