@@ -1212,6 +1212,8 @@ code = rm_materialsoptical_abbe_number(n_d, n_f, n_c, out, detail)
 
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel.
 
+C exports ending in `_ratio` or `_i64` are listed in [language coverage](../docs/language-coverage.md): the forms of this language come with its own task.
+
 ## Uncertain inputs
 
 The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, correlated inputs and the limits of the method.
