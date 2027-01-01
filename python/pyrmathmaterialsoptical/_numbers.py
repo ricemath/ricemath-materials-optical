@@ -4,15 +4,19 @@
 import ctypes as ct
 import inspect
 import sys
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterator
 from fractions import Fraction
 from functools import wraps
-from typing import Protocol, cast
+from itertools import starmap
+from typing import TYPE_CHECKING, Protocol, cast
 
 from . import _functions, _native, _uncertain
 from ._errors import check
 from ._native import _KIND_NAMES
 from ._number_forms import FORMS
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 
 class _ComplexParts(Protocol):
@@ -135,7 +139,7 @@ def _wrap(name: str, plain: Callable, single: Callable, codes: str, ratio: str) 
                 raise TypeError(message)
             return _ratio_call(name, values, exact=ratio == "exact")
         if any(isinstance(v, (int, Fraction)) for v in leaves):
-            values = [_convert(v, k) for v, k in zip(values, kinds, strict=True)]
+            values = list(starmap(_convert, zip(values, kinds, strict=True)))
             return plain(*values)
         return plain(*args, **kwargs)
 

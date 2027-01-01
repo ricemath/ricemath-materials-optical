@@ -10,10 +10,12 @@ import os
 from collections.abc import Callable
 from functools import wraps
 from importlib import import_module
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from . import _errors, _functions, _native, _numbers, _uncertain
-from ._numbers import _ComplexParts
+
+if TYPE_CHECKING:
+    from ._numbers import _ComplexParts
 
 _FOLDER = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
 if _FOLDER and _FOLDER not in __path__:
