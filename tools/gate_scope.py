@@ -55,6 +55,10 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text files that no language step reads; the checks that read them still run.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# Files named by language: tools/gate.d/NN-<language>.sh and the like.
+BY_NAME = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -64,6 +68,18 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    lang = by_folder(name)
+    if lang:
+        return lang
+    if name.startswith("tests/"):
+        return "rust"
+    if name.startswith(BY_NAME):
+        return named(name.rsplit("/", 1)[1])
+    return "" if name in PAGES or name.startswith("docs/") else None
+
+
+def by_folder(name: str) -> str | None:
+    """Return the language whose folder or own file pattern holds the file, else None."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,10 +90,20 @@ def owner(name: str) -> str | None:
     return None
 
 
+def named(base: str) -> str | None:
+    """Return the language whose longest stem is a whole word of a file name, else None."""
+    best, size = None, 0
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            if len(stem) > size and re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", base):
+                best, size = lang, len(stem)
+    return best
+
+
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not owners or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -207,7 +233,17 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["README.md", "AGENTS.md", "docs/design.md"], set()),
+            (["tests/optical.rs"], {"rust"}),
+            (["tests/optical.rs", "php/test.php"], {"rust", "php"}),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["tools/gate.d/60-shared.sh"], None),
+            (["tools/gate.d/60-php.sh"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.ini"], {"php"}),
+            (["tools/gate.d/60-excel-xll.sh"], {"xll", "excel", "wasm"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
