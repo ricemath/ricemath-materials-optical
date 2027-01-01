@@ -640,3 +640,62 @@ pub fn herzberger_u<T: Float>(
     }
     Ok(crate::uncertain::Uncertain { value, std_dev, warning })
 }
+
+/// Propagate independent measured inputs through [`cauchy`].
+/// # Usage
+/// Units follow [`cauchy`]. `work` must have at least `terms.len()` rows;
+/// its prefix receives the nominal coefficients. No allocation is performed.
+/// # Precision
+/// The value is the plain result bit for bit. Analytic partial derivatives use
+/// f64 arithmetic and independent first-order propagation.
+/// # Errors
+/// Plain errors, invalid standard deviations, a short work buffer, or an
+/// unavailable finite slope or output deviation.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{cauchy::cauchy_u, uncertain::Measured};
+/// let result = cauchy_u(Measured::exact(2.0_f64), Measured::exact(1.5), &[], &mut []).unwrap();
+/// assert_eq!(result.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`cauchy`], [`crate::uncertain::Measured`].
+/// # References
+/// Same model as [`cauchy`]; independent first-order propagation.
+pub fn cauchy_u<T: Float>(
+    lambda: crate::uncertain::Measured<T>,
+    a: crate::uncertain::Measured<T>,
+    terms: &[[crate::uncertain::Measured<T>; 2]],
+    work: &mut [[T; 2]],
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    let work = work.get_mut(..terms.len()).ok_or_else(||
+        crate::error::invalid("work", "fewer rows than terms"))?;
+    for (row, measured) in work.iter_mut().zip(terms) { *row = measured.map(|m| m.value); }
+    let value = cauchy(lambda.value, a.value, work)?;
+    let l = lambda.value.to_f64();
+    let u = [lambda.std_dev.to_f64(), a.std_dev.to_f64()];
+    crate::uncertain::inputs(u, ["lambda", "a"], None)?;
+    let mut sd = u[1];
+    let mut warning = crate::uncertain::limits([l, a.value.to_f64()], u, ["lambda", "a"], [true, false]);
+    if u[0] > 0.0 {
+        let derivative = cauchy_derivatives(lambda.value, a.value, work)?[1].to_f64();
+        sd = libm::hypot(sd, derivative * u[0]);
+    }
+    for row in terms {
+        let [b, p] = row.map(|m| m.value.to_f64());
+        let deviations = row.map(|m| m.std_dev.to_f64());
+        crate::uncertain::inputs(deviations, ["terms", "terms"], None)?;
+        let power = l.powf(p);
+        let gradients = [power, b * power * l.ln()];
+        for (g, u) in gradients.into_iter().zip(deviations) {
+            if u > 0.0 { sd = libm::hypot(sd, g * u); }
+        }
+    }
+    // A nominal sample two deviations away is a warning, not a rejection.
+    if u[0] > 0.0 && (cauchy(T::from_f64(l - 2.0*u[0]), a.value, work).is_err()
+        || cauchy(T::from_f64(l + 2.0*u[0]), a.value, work).is_err()) {
+        warning = Some(crate::uncertain::near("lambda"));
+    }
+    let std_dev = T::from_f64(sd);
+    if !std_dev.is_finite() { return Err(crate::uncertain::unavailable("output std_dev overflow").into()); }
+    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+}
