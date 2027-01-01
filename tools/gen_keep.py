@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = sorted((ROOT / "capi/include").glob("*.h"))
-SOURCES = {"": "lib.rs", "measured::": "measured.rs", "propagate::": "propagate.rs"}
+SOURCES = {"": "lib.rs", "measured::": "measured.rs", "propagate::": "propagate.rs",
+           "number_forms::": "number_forms.rs"}
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_materials_optical_capi"
 

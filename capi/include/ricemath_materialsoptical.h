@@ -45,6 +45,7 @@ typedef struct { uint8_t formula; double range_um[2]; double coefficients[17]; s
 typedef struct { uint8_t formula; float range_um[2]; float coefficients[17]; size_t count; const uint8_t *references; size_t references_len; } RmMaterialsopticalFormulaEntry_f32;
 typedef struct { const uint8_t *name; size_t name_len; uint8_t formula; const double *coefficients; size_t coefficients_len; double range_um[2]; const uint8_t *references; size_t references_len; } RmMaterialsopticalMaterial;
 typedef struct { RmMaterialsopticalMaterial value; int32_t present; } RmMaterialsopticalOptionalMaterial;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 /* Brendel-Bormann permittivity; all frequencies use one common unit. */
 int32_t rm_materialsoptical_brendel_bormann(double omega, double omega_p, double f0, double gamma0, const double (*oscillators)[4], size_t oscillators_len, RmMaterialsopticalComplex *out, RmMaterialsopticalErrorDetail *detail);
 int32_t rm_materialsoptical_brendel_bormann_f32(float omega, float omega_p, float f0, float gamma0, const float (*oscillators)[4], size_t oscillators_len, RmMaterialsopticalComplex_f32 *out, RmMaterialsopticalErrorDetail *detail);
@@ -189,6 +190,54 @@ int32_t rm_materialsoptical_error_kind(int32_t code);
 const char *rm_materialsoptical_error_kind_name(int32_t code);
 /* Static nul-terminated crate version. */
 const char *rm_materialsoptical_version(void);
+/* Conrady index, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_conrady_ratio(rm_ratio lambda, rm_ratio a, rm_ratio b, rm_ratio c, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Conrady index, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_conrady_i64(int64_t lambda, int64_t a, int64_t b, int64_t c, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Group velocity dispersion, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_group_velocity_dispersion_ratio(rm_ratio lambda, rm_ratio d2n_dlambda2, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Group velocity dispersion, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_group_velocity_dispersion_i64(int64_t lambda, int64_t d2n_dlambda2, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Dispersion parameter, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_dispersion_parameter_ratio(rm_ratio lambda, rm_ratio d2n_dlambda2, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Dispersion parameter, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_dispersion_parameter_i64(int64_t lambda, int64_t d2n_dlambda2, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Abbe number, with ratios as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_abbe_number_ratio(rm_ratio n_d, rm_ratio n_f, rm_ratio n_c, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Abbe number, with `int64_t` integers as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_abbe_number_i64(int64_t n_d, int64_t n_f, int64_t n_c, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Absorption coefficient in inverse wavelength units, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_absorption_coefficient_ratio(rm_ratio k, rm_ratio lambda, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Absorption coefficient in inverse wavelength units, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_absorption_coefficient_i64(int64_t k, int64_t lambda, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Photon energy in eV from wavelength in um, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_photon_energy_ev_ratio(rm_ratio lambda_um, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Photon energy in eV from wavelength in um, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_photon_energy_ev_i64(int64_t lambda_um, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavelength in um from photon energy in eV, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_wavelength_um_ratio(rm_ratio energy_ev, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavelength in um from photon energy in eV, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_wavelength_um_i64(int64_t energy_ev, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Extinction coefficient from absorption and wavelength, with ratios as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_extinction_coefficient_ratio(rm_ratio alpha, rm_ratio lambda, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Extinction coefficient from absorption and wavelength, with `int64_t` integers as input and the rounded result of the plain function. */
+int32_t rm_materialsoptical_extinction_coefficient_i64(int64_t alpha, int64_t lambda, double *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavenumber per cm from wavelength in um, with ratios as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_wavenumber_per_cm_ratio(rm_ratio lambda_um, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavenumber per cm from wavelength in um, with `int64_t` integers as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_wavenumber_per_cm_i64(int64_t lambda_um, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavelength in um from wavenumber per cm, with ratios as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_wavelength_from_wavenumber_um_ratio(rm_ratio wavenumber_per_cm, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavelength in um from wavenumber per cm, with `int64_t` integers as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_wavelength_from_wavenumber_um_i64(int64_t wavenumber_per_cm, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Frequency in THz from wavelength in um, with ratios as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_frequency_thz_ratio(rm_ratio lambda_um, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Frequency in THz from wavelength in um, with `int64_t` integers as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_frequency_thz_i64(int64_t lambda_um, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavelength in um from frequency in THz, with ratios as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_wavelength_from_frequency_um_ratio(rm_ratio frequency_thz, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
+/* Wavelength in um from frequency in THz, with `int64_t` integers as input and the exact result; an error when it does not fit in `rm_ratio`. */
+int32_t rm_materialsoptical_wavelength_from_frequency_um_i64(int64_t frequency_thz, rm_ratio *out, RmMaterialsopticalErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif

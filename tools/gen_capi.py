@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_materialsoptical.h")
+CNAMES = {"RmRatio": "rm_ratio"}
 SCALARS = dict(zip(
     ("f64", "f32", "i32", "u32", "i64", "u64", "u8", "usize", "c_char"),
     ("double", "float", "int32_t", "uint32_t", "int64_t", "uint64_t", "uint8_t",
@@ -49,7 +50,7 @@ def declaration(ty: str, name: str, float_type: str, structs: dict[str, bool]) -
     base = ty.removesuffix("<T>")
     if base in structs and structs[base] == ty.endswith("<T>"):
         suffix = "_f32" if structs[base] and float_type == "f32" else ""
-        return f"{base}{suffix} {name}".rstrip()
+        return f"{CNAMES.get(base, base)}{suffix} {name}".rstrip()
     msg = f"unknown type: {ty} ({name})"
     raise SystemExit(msg)
 
@@ -69,7 +70,7 @@ def structures(source: str, seen: set[str]) -> tuple[dict[str, bool], list[str]]
         fields = [require(r"pub (\w+): (.+),", field).groups()
                   for field in body.splitlines()]
         for float_type in (("f64", "f32") if generic else ("f64",)):
-            cname = unique(name + ("_f32" if float_type == "f32" else ""), seen)
+            cname = unique(CNAMES.get(name, name) + ("_f32" if float_type == "f32" else ""), seen)
             field_names: set[str] = set()
             members = [declaration(ty, unique(key, field_names), float_type, structs) + ";"
                        for key, ty in fields]
@@ -113,17 +114,20 @@ def functions(source: str, structs: dict[str, bool], seen: set[str]) -> list[str
         for param in params.split(",") if params.strip() else []:
             key, ty = require(r"(\w+):\s*(.+)", param).groups()
             args.append(declaration(ty, unique(key, param_names), "f64", structs))
-        doc = source.split(f"#[unsafe(no_mangle)]\n{signature}", 1)[0].splitlines()[-1]
-        sentence = require(r"/// (.+)", doc).group(1)
+        before = source.split(f"#[unsafe(no_mangle)]\n{signature}", 1)[0].splitlines()
+        first = len(before)
+        while first > 0 and before[first - 1].startswith("///"):
+            first -= 1
+        sentence = require(r"/// (.+)", before[first]).group(1)
         lines.extend((f"/* {sentence} */", declaration(
             result, f"{unique(name, seen)}({', '.join(args) or 'void'})", "f64", structs,
         ) + ";"))
     return lines
 
 
-def generate(source: str) -> str:
+def generate(source: str, forms: str) -> str:
     """Render the header only after all source items have been validated."""
-    source = source.split("#[cfg(test)]", 1)[0]
+    source = source.split("#[cfg(test)]", 1)[0] + "\n" + forms
     # The note text function belongs to the optional uncertainty header only.
     source = re.sub(
         r"/// Static text for an uncertainty note[^\n]*\n#\[unsafe\(no_mangle\)\]\n"
@@ -161,7 +165,10 @@ def main() -> None:
     if sys.argv[1:] not in ([], ["--check"]):
         print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
         raise SystemExit(2)
-    expected = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
+    expected = generate(
+        (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"),
+        (ROOT / "capi/src/number_forms.rs").read_text(encoding="utf-8"),
+    )
     target = ROOT / HEADER
     if sys.argv[1:]:
         if not target.exists() or target.read_bytes() != expected.encode("utf-8"):
