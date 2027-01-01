@@ -2,6 +2,22 @@ generic
 package Ricemath_Materials_Optical.Oscillator with
     SPARK_Mode => Off --  Models use floating arithmetic and logarithms.
 is
+   --  Drude relative permittivity, eps_inf - wp**2/(omega*(omega+i*gamma)).
+   --  omega is positive, eps_inf finite, omega_p and gamma nonnegative.
+   --  Frequencies share one unit. Nonfinite results give No_Value.
+   function Drude
+     (Omega, Eps_Inf, Omega_P, Gamma : Real) return Complex_Result;
+   type Output_Pair_4 is array (1 .. 2) of Uncertain_Output_4;
+   package Pair_4_Results is new Results (Output_Pair_4);
+   subtype Pair_4_Result is Pair_4_Results.Result;
+   --  Measured overload: independent inputs by default; Corr supplies full
+   --  correlation for propagation. Results are [real, imaginary], with
+   --  gradients in plain argument order. Invalid deviations name std_dev;
+   --  invalid correlation names corr. Near boundaries a note names the input.
+   function Drude
+     (Omega, Eps_Inf, Omega_P, Gamma : Measured;
+      Corr                           : Correlation_4 := Identity_4)
+      return Pair_4_Result;
    type Oscillator is array (1 .. 3) of Real;
    --  One oscillator: strength f, resonance w, damping g.
    type Oscillator_Array is array (Positive range <>) of Oscillator;

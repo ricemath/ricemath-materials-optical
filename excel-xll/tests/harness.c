@@ -91,6 +91,19 @@ static void check_registration(void) {
     check(expect[i][0], seen == 1);
   }
 }
+/* Given the C version, when the UDF runs twice, then both text results match. */
+static void check_version(HMODULE dll) {
+  XLOPER12 *(*version)(void) = NULL;
+  char got[256];
+  const Reg *reg = find_reg("xll_version");
+  load_fn(dll, "xll_version", (void *)&version);
+  check("version registration", reg != NULL && strcmp(reg->name, "MATOPTICAL.VERSION") == 0 && strcmp(reg->types, "Q$") == 0);
+  if (version == NULL) { return; }
+  for (size_t i = 0U; i < 2U; i++) {
+    decode(version(), got, sizeof got);
+    check("version text equals C version", strcmp(got, rm_materialsoptical_version()) == 0);
+  }
+}
 static void check_udfs(HMODULE dll) {
   FnOsc osc = NULL; FnTerms terms = NULL; FnC4 c4 = NULL; FnC6 c6 = NULL;
   XLOPER12 m; XLOPER12 cells[8]; XLOPER12 *r;
@@ -150,7 +163,7 @@ int main(int argc, char **argv) {
   if (dll == NULL) { return 1; }
   load_fn(dll, "xlAutoOpen", (void *)&open_fn);
   if (open_fn != NULL) {
-    check("xlAutoOpen returns 1", open_fn() == 1); check_registration(); check_udfs(dll);
+    check("xlAutoOpen returns 1", open_fn() == 1); check_registration(); check_udfs(dll); check_version(dll);
     check_exports(argc > 3 ? argv[3] : "tests/fixtures");
     doc_check(dll);
     uref_check(dll, argc > 3 ? argv[3] : "tests/fixtures");

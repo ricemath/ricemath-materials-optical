@@ -6,6 +6,7 @@ with Ricemath_Materials_Optical;
 with Ricemath_Materials_Optical.Cauchy;
 with Ricemath_Materials_Optical.Derived;
 with Ricemath_Materials_Optical.Optical;
+with Ricemath_Materials_Optical.Oscillator;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
@@ -13,6 +14,7 @@ package body Uncertain_Tests is
    package Lib is new Ricemath_Materials_Optical (Long_Float);
    package O is new Lib.Optical;
    package D is new Lib.Derived;
+   package Osc is new Lib.Oscillator;
    package Cy is new Lib.Cauchy;
    use type Lib.Error_Kind;
    type Test is new AUnit.Test_Cases.Test_Case with null record;
@@ -112,6 +114,7 @@ package body Uncertain_Tests is
      (Base  : String;
       A, S  : Field_Vectors.Vector;
       Prop  : Boolean;
+      Comp  : Natural;
       Got   : out Lib.Uncertain_Output_4;
       Plain : out Long_Float;
       Found : out Boolean);
@@ -119,6 +122,7 @@ package body Uncertain_Tests is
      (Base  : String;
       A, S  : Field_Vectors.Vector;
       Prop  : Boolean;
+      Comp  : Natural;
       Got   : out Lib.Uncertain_Output_4;
       Plain : out Long_Float;
       Found : out Boolean)
@@ -130,7 +134,8 @@ package body Uncertain_Tests is
       Found :=
         Base = "group_index"
         or else Base = "abbe_number"
-        or else Base = "conrady";
+        or else Base = "conrady"
+        or else Base = "drude";
       Got := (0.0, 0.0, [others => 0.0], (others => <>));
       Plain := 0.0;
       if not Found then
@@ -147,6 +152,19 @@ package body Uncertain_Tests is
                end if;
             end loop;
          end loop;
+      end if;
+      if Base = "drude" then
+         declare
+            R : constant Osc.Pair_4_Result :=
+              Osc.Drude (X (1), X (2), X (3), X (4), C);
+            P : constant Lib.Complex_Result :=
+              Osc.Drude (X (1).Value, X (2).Value, X (3).Value, X (4).Value);
+         begin
+            Assert (R.Is_Ok and then P.Is_Ok, "drude fails");
+            Got := R.Value (Comp + 1);
+            Plain := (if Comp = 0 then P.Value.Re else P.Value.Im);
+         end;
+         return;
       end if;
       declare
          G  : constant Boolean := Base = "group_index";
@@ -210,7 +228,15 @@ package body Uncertain_Tests is
                declare
                   G3 : Lib.Uncertain_Output_4;
                begin
-                  Run_Three (Base, A, S, Prop, G3, Plain, Found);
+                  Run_Three
+                    (Base,
+                     A,
+                     S,
+                     Prop,
+                     Natural'Value (Row (5)),
+                     G3,
+                     Plain,
+                     Found);
                   if Found then
                      Seen := Seen + 1;
                      Assert (G3.Value = Plain, Fn & " nominal bits");
@@ -246,7 +272,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 38, "reference rows seen:" & Natural'Image (Seen));
+      Assert (Seen = 54, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    --  Given independent, correlated and exact inputs, when propagated, then
@@ -362,10 +388,94 @@ package body Uncertain_Tests is
          "nk_from_permittivity far");
    end Limit_More;
 
+   --  Given Drude limits and invalid inputs, when the overloads run, then
+   --  nominal errors, correlation errors, exact inputs and notes agree.
+   procedure Drude_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Drude_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      function Run (C : Lib.Correlation_4) return Osc.Pair_4_Result
+      is (Osc.Drude
+            (Measure (1.0, 0.01),
+             Lib.Exact (1.5),
+             Lib.Exact (2.0),
+             Measure (1.0, 0.01),
+             C));
+      Exact  : constant Osc.Pair_4_Result :=
+        Osc.Drude
+          (Lib.Exact (2.0), Lib.Exact (1.5), Lib.Exact (2.0), Lib.Exact (0.0));
+      Corner : constant Osc.Pair_4_Result := Run (Lib.Identity_4);
+      C      : Lib.Correlation_4 := Lib.Identity_4;
+      procedure Named (R : Osc.Pair_4_Result; Name : String);
+      procedure Named (R : Osc.Pair_4_Result; Name : String) is
+      begin
+         Assert
+           (not R.Is_Ok
+            and then R.Kind = Lib.Invalid_Input
+            and then R.Failure.Name = Name,
+            "Drude names " & Name);
+      end Named;
+   begin
+      Assert
+        (Exact.Is_Ok
+         and then Exact.Value (1).Std_Dev = 0.0
+         and then Exact.Value (2).Std_Dev = 0.0,
+         "Drude exact inputs");
+      Assert
+        (Corner.Is_Ok
+         and then Lib.Image (Corner.Value (1).Note)
+                  = "near_limit: omega - gamma",
+         "Drude corner warning");
+      C (1, 4) := 1.0;
+      C (4, 1) := 1.0;
+      Assert (Run (C).Is_Ok, "singular correlation accepted");
+      Assert
+        (Lib.Image (Run (C).Value (1).Note) = "",
+         "correlated difference has zero uncertainty");
+      C (1, 4) := 0.5;
+      Named (Run (C), "corr");
+      C := [others => [others => -0.9]];
+      for I in 1 .. 4 loop
+         C (I, I) := 1.0;
+      end loop;
+      Named (Run (C), "corr");
+      Named
+        (Osc.Drude
+           (Measure (1.0, -0.1),
+            Lib.Exact (1.0),
+            Lib.Exact (2.0),
+            Lib.Exact (1.0)),
+         "std_dev");
+      Named
+        (Osc.Drude
+           (Lib.Exact (0.0),
+            Lib.Exact (1.0),
+            Lib.Exact (2.0),
+            Lib.Exact (1.0)),
+         "omega");
+      declare
+         R : constant Osc.Pair_4_Result :=
+           Osc.Drude
+             (Measure (1.0, 1.0),
+              Lib.Exact (1.0),
+              Lib.Exact (2.0),
+              Lib.Exact (0.0));
+         P : constant Lib.Complex_Result := Osc.Drude (1.0, 1.0, -2.0, -1.0);
+      begin
+         Assert
+           (R.Is_Ok
+            and then Lib.Image (R.Value (1).Note) = "near_limit: omega",
+            "Drude domain warning");
+         Assert
+           (not P.Is_Ok and then P.Failure.Name = "omega_p",
+            "Drude first bad nominal input");
+      end;
+   end Drude_Edges;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Drude_Edges'Access, "Ada Drude edge cases");
       Register_Routine (T, Reference'Access, "Ada reference agreement");
       Register_Routine
         (T, Exact_Inputs'Access, "Ada covariance and exact inputs");

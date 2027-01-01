@@ -31,10 +31,13 @@ static Excel12Fn g_excel12;
 static _Thread_local XLOPER12 g_out;
 static _Thread_local XLOPER12 g_cells[MAX_CELLS];
 static _Thread_local Text g_info;
+static void set_cstr(XLOPER12 *oper, Text *text, const char *s);
 /* Shapes: the parameter list and the body of each UDF; the body calls the C export F directly. */
 #define XLL_RUN(F, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; const int32_t rc = F(__VA_ARGS__, OUT, NULL); return finish(0, rc, o.v, N);
 #define XLL_SLICE(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; const int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = (const double(*)[W])cells.v; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, cells.n / (W), OUT, NULL) : 0; return finish(err, rc, o.v, N);
 #define XLL_FIXED(F, W, N, OUT, ...) Out o = {{0.0, 0.0, 0.0}}; Cells cells = {{0.0}, 0U}; int32_t err = load_cells(q, &cells, W); const double(*rows)[W] = (const double(*)[W])cells.v; err = err == 0 && cells.n != (W) ? xlerrNum : err; const int32_t rc = err == 0 ? F(__VA_ARGS__, rows, OUT, NULL) : 0; return finish(err, rc, o.v, N);
+#define XLL_PARAMS_VERSION void
+#define XLL_BODY_VERSION(F) set_cstr(&g_out, &g_info, F()); return &g_out;
 #define XLL_PARAMS_D1 double a
 #define XLL_BODY_D1(F) XLL_RUN(F, 1U, o.v, a)
 #define XLL_PARAMS_D2 double a, double b
