@@ -232,6 +232,9 @@ def parse_header(path: Path) -> list[Func]:
     text = path.read_text(encoding="utf-8")
     found: list[Func] = []
     for match in FUNC_RE.finditer(text):
+        # The forms of this language come with its own task.
+        if match.group(2).endswith(("_ratio", "_i64")):
+            continue
         raw = match.group(3).strip()
         if raw in {"void", ""}:
             args: tuple[Arg, ...] = ()
