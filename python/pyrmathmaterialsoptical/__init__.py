@@ -10,8 +10,10 @@ import os
 from collections.abc import Callable
 from functools import wraps
 from importlib import import_module
+from typing import cast
 
 from . import _errors, _functions, _native, _numbers, _uncertain
+from ._numbers import _ComplexParts
 
 _FOLDER = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
 if _FOLDER and _FOLDER not in __path__:
@@ -40,7 +42,6 @@ def _with_uncertainty(
     plain: Callable[..., object], fallback: Callable[..., object]
 ) -> Callable[..., object]:
     """Keep public result/error classes and hand measured inputs to their existing binding."""
-
     module = _pyo3
     assert module is not None
 
@@ -63,7 +64,8 @@ def _with_uncertainty(
                 return fallback(*args, **kwargs)
             raise
         if isinstance(result, module.Complex):
-            return _functions.Complex(getattr(result, "re"), getattr(result, "im"))
+            parts = cast("_ComplexParts", result)
+            return _functions.Complex(parts.re, parts.im)
         return result
 
     return call
