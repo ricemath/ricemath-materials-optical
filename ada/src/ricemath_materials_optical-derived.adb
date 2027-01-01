@@ -67,6 +67,55 @@ is
          return Check.Fail;
    end Abbe_Number;
    package Output_Errors is new Check.Errors (Output_Results);
+   type Std_Dev_Result is record
+      Is_Ok : Boolean;
+      Value : Real;
+   end record;
+   function Stable_Std_Dev
+     (G : Pair; U : Pair; Corr : Correlation) return Std_Dev_Result;
+   function Stable_Std_Dev
+     (G : Pair; U : Pair; Corr : Correlation) return Std_Dev_Result
+   is
+      Var : Real := 0.0;
+      M   : Real := 0.0;
+      Sum : Real := 0.0;
+      A   : Real;
+      B   : Real;
+   begin
+      for I in 1 .. 2 loop
+         for J in 1 .. 2 loop
+            if U (I) > 0.0 and then U (J) > 0.0
+              and then Corr (I, J) /= 0.0
+            then
+               Var := Var + G (I) * G (J) * U (I) * U (J) * Corr (I, J);
+            end if;
+         end loop;
+         M := Real'Max (M, abs (G (I) * U (I)));
+      end loop;
+      if Check.Math.Is_Finite (Var) then
+         return (True, Check.Math.Sqrt (if Var > 0.0 then Var else 0.0));
+      elsif not Check.Math.Is_Finite (M) then
+         return (False, 0.0);
+      elsif M = 0.0 then
+         return (True, 0.0);
+      end if;
+      for I in 1 .. 2 loop
+         A := G (I) * U (I) / M;
+         for J in 1 .. 2 loop
+            if U (I) > 0.0 and then U (J) > 0.0
+              and then Corr (I, J) /= 0.0
+            then
+               B := G (J) * U (J) / M;
+               Sum := Sum + A * B * Corr (I, J);
+            end if;
+         end loop;
+      end loop;
+      if not Check.Math.Is_Finite (Sum) or else Sum < -64.0 * Check.Math.Epsilon then
+         return (False, 0.0);
+      end if;
+      A := M * Check.Math.Sqrt (if Sum > 0.0 then Sum else 0.0);
+      return (Check.Math.Is_Finite (A), A);
+   end Stable_Std_Dev;
    function Propagate
      (Plain : Real_Result; L, D : Measured; Corr : Correlation; G : Pair)
       return Output_Result;
@@ -76,8 +125,8 @@ is
    is
       function Ok (X : Measured) return Boolean
       is (Check.Math.Is_Finite (X.Std_Dev) and then X.Std_Dev >= 0.0);
-      Var  : Real;
       Sd   : Real;
+      Sdr  : Std_Dev_Result;
       Note : Ricemath_Materials_Optical.Note;
    begin
       if not Ok (L) or else not Ok (D) then
@@ -99,17 +148,11 @@ is
             Plain.Reason_Length,
             Plain.Failure);
       end if;
-      Var :=
-        G (1)
-        * G (1)
-        * L.Std_Dev
-        * L.Std_Dev
-        + G (2) * G (2) * D.Std_Dev * D.Std_Dev
-        + Two * G (1) * G (2) * Corr (1, 2) * L.Std_Dev * D.Std_Dev;
-      Sd := Check.Math.Sqrt (if Var > 0.0 then Var else 0.0);
-      if not Check.Math.Is_Finite (Sd) then
+      Sdr := Stable_Std_Dev (G, [L.Std_Dev, D.Std_Dev], Corr);
+      if not Sdr.Is_Ok then
          return Output_Errors.Fail;
       end if;
+      Sd := Sdr.Value;
       if L.Value - Two * L.Std_Dev <= 0.0 then
          declare
             Text : constant String := "near_limit: lambda";
@@ -245,8 +288,8 @@ is
       G     : Gradient_4;
       Open  : Boolean_Mask) return Output_4_Result
    is
-      Var  : Real := 0.0;
       Sd   : Real;
+      Sdr  : Std_Dev_Result;
       Note : Ricemath_Materials_Optical.Note;
    begin
       if not Std_Devs_Valid (X, Count) then
@@ -266,17 +309,12 @@ is
             Plain.Reason_Length,
             Plain.Failure);
       end if;
-      for I in 1 .. Count loop
-         for J in 1 .. Count loop
-            Var :=
-              Var
-              + G (I) * G (J) * Corr (I, J) * X (I).Std_Dev * X (J).Std_Dev;
-         end loop;
-      end loop;
-      Sd := Check.Math.Sqrt (if Var > 0.0 then Var else 0.0);
-      if not Check.Math.Is_Finite (Sd) then
+      Sdr := Stable_Std_Dev
+        (G, [for I in 1 .. 2 => X (I).Std_Dev], Corr);
+      if not Sdr.Is_Ok then
          return Output_4_Errors.Fail;
       end if;
+      Sd := Sdr.Value;
       Set_Near_Limit_Note (X, Count, Names, Open, Note);
       return (True, No_Value, 0, 0, (Plain.Value, Sd, G, Note));
    exception
