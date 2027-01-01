@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
@@ -330,7 +331,9 @@ package body Uncertain_Tests is
          "scaled covariance preserves a large correlated uncertainty");
       Assert
         (Overflowed_Variance.Is_Ok
-         and then Close (Overflowed_Variance.Value.Std_Dev, 4.0 * Ada.Numerics.Pi * 1.0E100),
+         and then Close
+           (Overflowed_Variance.Value.Std_Dev,
+            4.0 * Ada.Numerics.Pi * 1.0E100),
          "overflowed optical variance is scaled instead of becoming zero");
    end Exact_Inputs;
 

@@ -193,14 +193,16 @@ package body Ricemath_Materials_Optical.Optical is
         + G (2) * G (2) * B.Std_Dev * B.Std_Dev
         + Two * G (1) * G (2) * C (1, 2) * A.Std_Dev * B.Std_Dev;
       Sd  : Real;
-      Stable : Real_Result;
    begin
       if not Math.Is_Finite (Var) then
-         Stable := Stable_Std_Dev (G, A, B, C);
-         if not Stable.Is_Ok then
-            return Output_Errors.Fail;
-         end if;
-         Sd := Stable.Value;
+         declare
+            Stable : constant Real_Result := Stable_Std_Dev (G, A, B, C);
+         begin
+            if not Stable.Is_Ok then
+               return Output_Errors.Fail;
+            end if;
+            Sd := Stable.Value;
+         end;
       else
          Sd := Math.Sqrt (if Var > 0.0 then Var else 0.0);
       end if;
