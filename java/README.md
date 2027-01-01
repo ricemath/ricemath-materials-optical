@@ -165,7 +165,10 @@ coefficients, minimum and maximum wavelength in um, and references.
 
 ### C function exceptions
 
-None. Every exported C function has a Java method. The header declares no callback function.
+The C `_ratio` and `_i64` forms are listed in
+[language coverage](../docs/language-coverage.md): the forms of this language come with its own task.
+The other exported C functions have Java methods, including the `float` overloads.
+The header declares no callback function.
 
 ### sellmeier
 **In plain words:** Tells you the refractive index of a glass or crystal at one wavelength, when you have its Sellmeier numbers. Use it for materials that publish Sellmeier fits.
@@ -623,10 +626,6 @@ None. Every exported C function has a Java method. The header declares no callba
 **In plain words:** Tells you which implementation runs the batch functions.
 
 ## Complete C to Java reference
-
-The C `_ratio` and `_i64` forms are listed in
-[language coverage](../docs/language-coverage.md): the forms of this language come with its own task.
-The table below covers the Java methods, including the existing `float` overloads.
 
 Inputs below use Java types. Results are returned directly. No status number is returned.
 Wavelengths use um for built-in data; other fitted models use their coefficient unit.
