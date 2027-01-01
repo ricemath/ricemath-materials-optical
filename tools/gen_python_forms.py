@@ -37,9 +37,13 @@ def render() -> str:
         c_names = (name + "_ratio", name + "_i64") if ratio != "-" else ()
         lines.append("    (")
         lines.extend(f"        {json.dumps(field)}," for field in (name, params, codes))
-        lines.append(f"        {row['f32'] != '-'},")
-        lines.append(f"        {json.dumps(ratio)},")
-        lines.append("        (" if c_names else "        (),")
+        lines.extend(
+            (
+                f"        {row['f32'] != '-'},",
+                f"        {json.dumps(ratio)},",
+                "        (" if c_names else "        (),",
+            )
+        )
         lines.extend(f"            {json.dumps(n)}," for n in c_names)
         if c_names:
             lines.append("        ),")
