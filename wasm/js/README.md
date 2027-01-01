@@ -5,7 +5,7 @@
 This library calculates how light moves through glass, crystal, gas and metal. It answers one question: how much does a material bend, slow down and absorb light of a given colour? An optical engineer needs this answer to design a lens, a coating or a fibre. A materials scientist needs it to compare a new material with a known one. You give the library a wavelength, which is the colour of the light, and the data of a material. The library gives back the refractive index, the number that tells how much the material bends light. For example, you can ask for the index of a built-in glass at 0.55 micrometres, which is green light. The library has 13 built-in materials, and it reads data files from the open refractiveindex.info database.
 
 This package is the JavaScript and TypeScript form of the library. It runs in Node and in a browser. It has type declarations for TypeScript.
-Every number comes from a packaged `.wasm` file (WebAssembly, a small program that Node and browsers run). The JavaScript code computes nothing.
+Every number comes from a packaged `.wasm` file (WebAssembly, a small program that Node and browsers run). Floating calculations run in WebAssembly; exact ratio forms use BigInt arithmetic.
 
 ## Install
 
@@ -1470,6 +1470,41 @@ console.log(m.f32.conrady(0.55, 1.5, 0.004, 0.0001));
 ```text
 1.5080832242965698
 ```
+
+The endings `F32`, `I64` and `Ratio` are available on both precision objects.
+`F32` rounds each real input with `Math.fround` and runs the native single precision calculation.
+Its numeric outputs are single precision numbers, including fields of result objects.
+`I64` takes signed 64-bit `bigint` integers. `Ratio` also takes `{ num, den }` records
+with signed 64-bit `bigint` parts; integers and ratios may be mixed, including in rows.
+A zero denominator or an out-of-range integer throws `MaterialsOpticalError`.
+Rounded forms reject an integer that cannot be represented exactly as a JavaScript number,
+including `9007199254740993n` (2^53 + 1). Other ratios are rounded to floating point.
+Exact forms return a reduced, frozen `{ num, den }` record with a positive denominator.
+Their intermediate and output integers have arbitrary precision.
+An index or formula number stays a JavaScript number.
+`RatioInput`, `Ratio`, `RatioRows` and `IntegerRows` describe these inputs in TypeScript.
+
+```js
+console.log(m.f64.photonEnergyEvF32(2));
+console.log(m.f64.wavenumberPerCmI64(2n));
+console.log(m.f64.wavenumberPerCmRatio({ num: 3n, den: 2n }));
+```
+
+```text
+0.6199209690093994
+{ num: 5000n, den: 1n }
+{ num: 20000n, den: 3n }
+```
+
+Forms follow the shared number-form list. `groupIndexRatio`, `groupIndexI64`,
+`nkFromPermittivityRatio` and `nkFromPermittivityI64` are absent because that list marks
+them unavailable. Text parsing has only plain and F32 forms; lookup by name or index
+has no real-number forms. No array form needs allocation by the core library:
+the wrapper copies numbers to its existing caller-owned WebAssembly buffer.
+`absorptionCoefficientBatchF32`, `absorptionCoefficientBatchRatio`,
+`absorptionCoefficientBatchI64`, `photonEnergyEvBatchF32`, `photonEnergyEvBatchRatio`
+and `photonEnergyEvBatchI64` are unavailable because this binding has no batch output
+slice or nested batch-error transport. Use the scalar functions for each value.
 
 ## Accuracy
 

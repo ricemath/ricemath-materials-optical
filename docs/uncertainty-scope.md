@@ -52,6 +52,12 @@ scalar input. Rounding boundaries of IEEE arithmetic are not formula seams.
 | `cauchy::conrady_derivatives_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:465](../src/cauchy.rs#L465) |
 | `cauchy::conrady_derivatives_u` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:440](../src/cauchy.rs#L440) |
 | `cauchy::conrady_propagate` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:387](../src/cauchy.rs#L387) |
+| `cauchy::cauchy_u` | Out: uncertainty API (does not add a plain function) | — | — | [Source](../src/cauchy.rs) |
+| `cauchy::herzberger_u` | Out: uncertainty API (does not add a plain function) | — | — | [Source](../src/cauchy.rs) |
+| `forms::gas_u` | Out: uncertainty API (does not add a plain function) | — | — | [Source](../src/forms.rs) |
+| `forms::retro_u` | Out: uncertainty API (does not add a plain function) | — | — | [Source](../src/forms.rs) |
+| `forms::exotic_u` | Out: uncertainty API (does not add a plain function) | — | — | [Source](../src/forms.rs) |
+| `polynomial::formula4_u` | Out: uncertainty API (does not add a plain function) | — | — | [Source](../src/polynomial.rs) |
 | `cauchy::conrady_u` | Out: uncertainty API (does not add a plain function) | — | — | [cauchy.rs:367](../src/cauchy.rs#L367) |
 | `cauchy::herzberger` | Out: array or slice input | — | — | [cauchy.rs:192](../src/cauchy.rs#L192) |
 | `cauchy::herzberger_derivatives` | Out: array or slice input | — | — | [cauchy.rs:335](../src/cauchy.rs#L335) |

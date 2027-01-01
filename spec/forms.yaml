@@ -3,8 +3,11 @@ name: forms
 module: forms
 status: implemented
 row: GAS-RETRO-EXOTIC
-functions: [gas, retro, exotic]
+functions: [gas, retro, exotic, gas_u, retro_u, exotic_u]
 signatures: |
+  pub fn exotic_u<T: Float>( lambda: crate::uncertain::Measured<T>, c: &[crate::uncertain::Measured<T>; 6], ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn retro_u<T: Float>( lambda: crate::uncertain::Measured<T>, c: &[crate::uncertain::Measured<T>; 4], ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn gas_u<T: Float>( lambda: crate::uncertain::Measured<T>, a: crate::uncertain::Measured<T>, terms: &[[crate::uncertain::Measured<T>; 2]], work: &mut [[T; 2]], ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
   pub fn gas<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
   pub fn retro<T: Float>(lambda: T, c: &[T; 4]) -> Result<T, Error>
   pub fn exotic<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>

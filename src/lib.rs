@@ -123,3 +123,5 @@ mod tests {
 
 /// Measured values and covariance propagation.
 pub mod uncertain;
+
+mod numeric_slope;

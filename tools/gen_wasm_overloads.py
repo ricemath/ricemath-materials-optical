@@ -54,7 +54,7 @@ export interface MeasuredDerivatives {{
 
 def main() -> None:
     """Rewrite the declaration file."""
-    path = ROOT / "wasm/js/materials-optical.d.ts"
+    path = ROOT / "tools/wasm/materials-optical.d.ts.in"
     text = path.read_text()
     text = text.split(MARK)[0].rstrip("\n") + "\n"
     lines = []

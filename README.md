@@ -1339,6 +1339,12 @@ Each `_u` function takes one measured number (value, standard deviation) for eac
 
 | Access path | What it does | Specification |
 |---|---|---|
+| `cauchy::cauchy_u` | Independent measured inputs; units follow `cauchy` | [Method](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/methods/cauchy.md) |
+| `cauchy::herzberger_u` | Independent measured inputs; units follow `herzberger` | [Method](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/methods/cauchy.md) |
+| `forms::gas_u` | Independent measured inputs; units follow `gas` | [Method](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/methods/forms.md) |
+| `forms::retro_u` | Independent measured inputs; units follow `retro` | [Method](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/methods/forms.md) |
+| `forms::exotic_u` | Independent measured inputs; units follow `exotic` | [Method](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/methods/forms.md) |
+| `polynomial::formula4_u` | Independent measured inputs; units follow `formula4` | [Method](https://github.com/ricemath/ricemath-materials-optical/blob/main/docs/methods/polynomial.md) |
 | `cauchy::conrady_u` | Value with its standard deviation from measured inputs; same value bits as `conrady` | [Uncertain cauchy](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/cauchy_uncertain.yaml) |
 | `cauchy::conrady_propagate` | Value, standard deviation and gradient from arrays and an optional correlation matrix; same value bits as `conrady` | [Uncertain cauchy](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/cauchy_uncertain.yaml) |
 | `cauchy::conrady_derivatives_u` | Value with its standard deviation from measured inputs; same value bits as `conrady_derivatives` | [Uncertain cauchy](https://github.com/ricemath/ricemath-materials-optical/blob/main/spec/cauchy_uncertain.yaml) |

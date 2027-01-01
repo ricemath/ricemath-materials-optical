@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
@@ -280,17 +281,36 @@ package body Uncertain_Tests is
    procedure Exact_Inputs (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Exact_Inputs (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      K    : constant Lib.Measured := Measure (0.1, 0.01);
-      L    : constant Lib.Measured := Measure (0.8, 0.02);
-      Both : constant Lib.Output_Result := O.Absorption_Coefficient (K, L);
-      Ex   : constant Lib.Output_Result :=
+      K                   : constant Lib.Measured := Measure (0.1, 0.01);
+      L                   : constant Lib.Measured := Measure (0.8, 0.02);
+      Both                : constant Lib.Output_Result :=
+        O.Absorption_Coefficient (K, L);
+      Ex                  : constant Lib.Output_Result :=
         O.Absorption_Coefficient (Lib.Exact (0.1), Lib.Exact (0.8));
-      Part : constant Lib.Output_Result :=
+      Part                : constant Lib.Output_Result :=
         O.Absorption_Coefficient (Lib.Exact (0.1), L);
-      Cor  : constant Lib.Output_Result :=
+      Cor                 : constant Lib.Output_Result :=
         O.Absorption_Coefficient (K, L, [[1.0, 1.0], [1.0, 1.0]]);
-      G1   : constant Long_Float := Both.Value.Gradient (1);
-      G2   : constant Long_Float := Both.Value.Gradient (2);
+      Large_Zero          : constant Lib.Output_4_Result :=
+        D.Group_Index
+          (Measure (1.0, 0.0),
+           Measure (1.5, 1.0),
+           Measure (1.0E200, 0.0),
+           Lib.Identity_4);
+      Large_Corr          : constant Lib.Output_4_Result :=
+        D.Group_Index
+          (Measure (1.0, 1.0),
+           Measure (1.5, 1.0),
+           Measure (1.0E200, 0.0),
+           [[1.0, -0.5, 0.0, 0.0],
+            [-0.5, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0]]);
+      Overflowed_Variance : constant Lib.Output_Result :=
+        O.Absorption_Coefficient
+          (Measure (1.0, 0.0), Measure (1.0E-100, 1.0E-100));
+      G1                  : constant Long_Float := Both.Value.Gradient (1);
+      G2                  : constant Long_Float := Both.Value.Gradient (2);
    begin
       Assert (Ex.Value.Std_Dev = 0.0, "wholly exact gives zero");
       Assert
@@ -302,6 +322,19 @@ package body Uncertain_Tests is
       Assert
         (Close (Cor.Value.Std_Dev, abs (G1 * 0.01 + G2 * 0.02)),
          "full covariance sum");
+      Assert
+        (Large_Zero.Is_Ok and then Large_Zero.Value.Std_Dev = 1.0,
+         "zero deviation suppresses an overflowing slope product");
+      Assert
+        (Large_Corr.Is_Ok
+         and then abs (Large_Corr.Value.Std_Dev / 1.0E200 - 1.0) < 1.0E-15,
+         "scaled covariance preserves a large correlated uncertainty");
+      Assert
+        (Overflowed_Variance.Is_Ok
+         and then Close
+                    (Overflowed_Variance.Value.Std_Dev,
+                     4.0 * Ada.Numerics.Pi * 1.0E100),
+         "overflowed optical variance is scaled instead of becoming zero");
    end Exact_Inputs;
 
    --  Given bad Std_Dev or nominal inputs, when run, then the error names it.

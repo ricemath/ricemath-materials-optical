@@ -1803,6 +1803,17 @@ The Go code follows the steps of the Rust crate. Go `math` functions differ from
 
 The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+## Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `cauchy_u` | The measured coefficient form is not exported by the Go package; use the Rust API. |
+| `herzberger_u` | The measured coefficient form is not exported by the Go package; use the Rust API. |
+| `gas_u` | The measured coefficient form is not exported by the Go package; use the Rust API. |
+| `retro_u` | The measured coefficient form is not exported by the Go package; use the Rust API. |
+| `exotic_u` | The measured coefficient form is not exported by the Go package; use the Rust API. |
+| `formula4_u` | The measured coefficient form is not exported by the Go package; use the Rust API. |
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

@@ -182,6 +182,7 @@ is
          if not Math.Is_Finite (Var) then
             return Pair_Errors.Fail ("the variance is not finite");
          end if;
+         --  The finite check rejects NaN before Real'Max can mask it.
          O.Std_Dev := Math.Sqrt (Real'Max (Var, 0.0));
          O.Note := Note;
       end loop;

@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-polynomial	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: to do
-formula4	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
-polynomial_derivatives	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: to do
-formula4_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+polynomial	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: list input, use Monte Carlo of the caller
+formula4	yes	native	yes	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	all listed forms available
+polynomial_derivatives	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: derivative form is part of the propagation
+formula4_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: derivative form is part of the propagation

@@ -1393,6 +1393,16 @@ To verify the files, download `SHA256SUMS.txt` to the same folder. Then run `sha
 
 The batch functions are in the Rust library only.
 Not in this language: absorption_coefficient_batch, photon_energy_ev_batch, batch_kernel
+
+### Measured coefficient forms
+
+- `cauchy_u`: not exported, the C form comes with its own task.
+- `herzberger_u`: not exported, the C form comes with its own task.
+- `gas_u`: not exported, the C form comes with its own task.
+- `retro_u`: not exported, the C form comes with its own task.
+- `exotic_u`: not exported, the C form comes with its own task.
+- `formula4_u`: not exported, the C form comes with its own task.
+
 ## Release notes
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-materials-optical/blob/main/CHANGELOG.md).

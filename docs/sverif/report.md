@@ -184,7 +184,7 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 | Source | Files | Crate as oracle |
 |---|---|---|
 | fixture | tests/batch.rs, tests/brendel_bormann.rs, tests/cauchy.rs, tests/cauchy_derivatives.rs, tests/derived.rs, tests/forms.rs, tests/forms_derivatives.rs, tests/formula.rs, tests/kk_table.rs, tests/loader.rs, tests/materials.rs, tests/optical.rs, tests/oscillator.rs, tests/polynomial.rs, tests/polynomial_derivatives.rs, tests/sellmeier.rs, tests/tabulated.rs | none from the crate |
-| literal | tests/citation_values.rs, tests/optical_units.rs, tests/shared_measured.rs, tests/tauc_lorentz.rs, tests/uncertain.rs | none from the crate |
+| literal | tests/citation_values.rs, tests/optical_units.rs, tests/shared_measured.rs, tests/tauc_lorentz.rs, tests/uncertain.rs, tests/uncertain_rest.rs | none from the crate |
 | property | tests/edge_inputs.rs, tests/mutants_1_tabulated_brendel_bormann.rs, tests/mutants_2_oscillator_sellmeier.rs, tests/mutants_3_oscillator_polynomial.rs, tests/mutants_4_oscillator_polynomial.rs, tests/mutants_7_oscillator_polynomial.rs, tests/properties.rs | none from the crate |
 | harness | tests/api_names.rs, tests/assistant.rs, tests/benchmarks_doc.rs, tests/cobol_uncertain.rs, tests/doc_examples.rs, tests/fixtures.rs, tests/fortran_uncertain.rs, tests/gate_scope_self_test.rs, tests/go_optical_uncertainty.rs, tests/guide_uncertainty.rs, tests/java_uncertain.rs, tests/java_uncertain_acceptance.rs, tests/java_uncertain_overloads.rs, tests/lint_script.rs, tests/lint_standard.rs, tests/matlab_uncertain.rs, tests/number_forms.rs, tests/parts.rs, tests/r_uncertain.rs, tests/readme_for_users.rs, tests/replay_guard.rs, tests/sdist_licences.rs, tests/sverif.rs, tests/uncertainty_docs.rs, tests/validation_report_coverage.rs | none from the crate |
 
@@ -230,4 +230,15 @@ No source was fetched and no mutation-testing tool was run. Upstream data and
 task-service status remain unavailable under this packet. The factory must run
 the full gate; focused checks here do not establish a new full-gate result.
 
-SVERIF: B 2026-12-07 7fd971e
+## Recheck 4 (2027-01-01, base e44a301)
+
+- Tests: `cargo test --offline --locked -j 2 --test sverif` gives 34 passed, 0 failed, 0 ignored in 2.43 s. tests/sverif.rs has no `#[ignore]`.
+- Bindings: after `cargo build --release -p ricemath-materials-optical-capi` and the wasm32 build copied to target/wasm, `SVERIF_BINDINGS=1 PYTHONPATH=python RICEMATH_MATERIALS_OPTICAL_LIB=$PWD/target/release/libricemath_materials_optical_capi.so cargo test --offline --locked -j 2 --test sverif given_fresh_binding` gives 5 passed, 0 failed. The fresh-point Go replay passes only with its limited known-ulp contract, so D4.19 and D5.9 stay no: the repair row did not make Go bit-identical to Rust.
+- Closed with evidence (the test passes on this base): D4.20 (`given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20`), D6.3 and D6.6 (`given_repaired_documentation_and_limits_when_audited_then_no_gaps`), D6.7 (`given_report_when_read_then_each_statement_has_a_verdict`). The table rows were not taken on the word "repaired": each test was run above.
+- Open: D4.19 and D5.9 (Go bits, B); D5.10 (no Go numerical fixture replay; a Brendel-Bormann f64 fixture differs by 10 ulps); D5.12 (wasm gives BAD_CALL, not InvalidInput, and C and Go cannot represent a wrong flat length).
+- Limits, not closable without a source that the repository may not hold: D1.8 (task-service merge status), D1.12 and D2.23 (upstream database files and papers). They keep SKIPPED and their grade.
+- Oracle: `python3 -I -c 'import mpmath'` succeeds on this machine, so the fallback interpreter was not needed; fresh_points.tsv was not regenerated or changed in this row.
+- Code: no line of src/, capi/, wasm/, go/, python/, spec/ or tests changed in this row. The full gate was not run here; the factory runs it.
+- Grade: the lowest grade of the open findings (D4.19, D5.9, D5.10, D5.12) is B. Follow-ups: docs/sverif/followups.md.
+
+SVERIF: B 2027-01-01 e44a301
