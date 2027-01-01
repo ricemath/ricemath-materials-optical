@@ -3,7 +3,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-
 use ricemath_materials_optical::{ExactNumber, Fraction};
 
 // Given each assigned module, when its list is read, then every plain function has
@@ -17,6 +16,7 @@ fn assigned_lists_cover_plain_functions_without_questions() {
         return;
     }
     for module in [
+        "batch",
         "brendel_bormann",
         "cauchy",
         "derived",
@@ -478,7 +478,6 @@ fn tabulated_examples_return_values() {
     );
 }
 
-
 #[test]
 fn an_integer_that_f64_cannot_hold_is_refused() {
     let limit = 9_007_199_254_740_992_i64; // 2^53
@@ -487,7 +486,10 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
     assert_eq!(7_u32.to_f64(), Some(7.0));
-    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(|value| value.to_float::<f64>()));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(|value| value.to_float::<f64>())
+    );
     assert_eq!((1, 0).to_f64(), None);
 }
 
@@ -526,7 +528,8 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     let script = "tools/gen_number_forms.py";
     fs::copy(here.join(script), root.join(script)).unwrap();
     let source = root.join("src/a.rs");
-    let one = "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    let one =
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
     fs::write(&source, one).unwrap();
     assert!(tool(&root, &["--write", "a"]).0);
     assert_eq!(
