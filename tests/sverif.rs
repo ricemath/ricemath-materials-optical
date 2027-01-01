@@ -447,14 +447,7 @@ fn binding_process(program: &str, args: &[&str], input: &str, success: bool) {
     );
 }
 
-#[test]
-fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match() {
-    if std::env::var_os("SVERIF_BINDINGS").is_none() {
-        return; // The gate enables this after building the C and wasm artifacts.
-    }
-    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
-    assert_ne!(rows, "");
-    let node = r"
+const NUMERIC_NODE: &str = r"
 const fs = await import('node:fs');
 const assert = await import('node:assert/strict');
 const { load, MaterialsOpticalError } = await import('./wasm/js/materials-optical.js');
@@ -477,7 +470,7 @@ for (const line of fs.readFileSync(0,'utf8').trim().split('\n')) {
 }
 assert.ok(count>500);
 ";
-    let python = r"
+const NUMERIC_PYTHON: &str = r"
 import concurrent.futures, importlib.util, struct, sys
 import pyrmathmaterialsoptical as api
 spec=importlib.util.spec_from_file_location('replay','python/tests/test_replay.py')
@@ -500,14 +493,22 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     list(pool.map(compare,rows))
 assert len(rows)>500
 ";
+
+#[test]
+fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the C and wasm artifacts.
+    }
+    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
+    assert_ne!(rows, "");
     let (first, rest) = rows.split_once('\n').unwrap();
     let mut fields: Vec<_> = first.split('\t').collect();
     assert_eq!(fields[4], "0");
     fields[3] = "7ff8000000000000";
     let mutated = fields.join("\t") + "\n" + rest;
     for (data, success) in [(&rows, true), (&mutated, false)] {
-        binding_process("node", &["--input-type=module", "-e", node], data, success);
-        binding_process("python3", &["-c", python], data, success);
+        binding_process("node", &["--input-type=module", "-e", NUMERIC_NODE], data, success);
+        binding_process("python3", &["-c", NUMERIC_PYTHON], data, success);
     }
 }
 
@@ -1764,4 +1765,62 @@ fn given_repaired_documentation_and_limits_when_audited_then_no_gaps() {
     assert_eq!(number_type_rule_gaps(), Vec::<String>::new());
     assert_eq!(citation_gaps(), Vec::<String>::new());
     assert_eq!(wide_tolerances(), Vec::<String>::new());
+}
+
+// Independent fixture expectations are checked before the native bits are used
+// as the binding transport reference. A corrupted transport expectation must
+// fail inside each binding replay, including the Go tolerance guard.
+fn fixture_binding_rows<T: Float>(precision: &str) -> String {
+    let mut data = String::new();
+    for row in common::rows::<T>().into_iter().filter(|r| r.error.is_none()) {
+        let args: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
+        let values = fresh_call(&row.function, &args, &row.text).unwrap();
+        for (i, value) in values.iter().enumerate() {
+            let bound = row.k * (T::EPSILON.to_f64() * row.scale[i] + T::MIN_POSITIVE.to_f64());
+            assert!((value.to_f64() - row.o[i]).abs() <= bound, "{}", row.text);
+        }
+        let args = common::hex(&args.iter().map(|x| x.to_f64()).collect::<Vec<_>>());
+        let values = common::hex(&values.iter().map(|x| x.to_f64()).collect::<Vec<_>>());
+        writeln!(data, "{}\t{precision}\t{args}\t{values}\t0\t-", row.function).unwrap();
+    }
+    data
+}
+
+#[test]
+fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_replays_fail() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        println!("SKIPPED: binding artifacts are enabled by SVERIF_BINDINGS");
+        return;
+    }
+    for rows in [fixture_binding_rows::<f64>("f64"), fixture_binding_rows::<f32>("f32")] {
+        let (first, rest) = rows.split_once('\n').unwrap();
+        let mut fields: Vec<_> = first.split('\t').collect();
+        fields[3] = "7ff8000000000000";
+        let mutated = fields.join("\t") + "\n" + rest;
+        for (data, success) in [(&rows, true), (&mutated, false)] {
+            let node = NUMERIC_NODE.replace("count>500", "count>0");
+            let python = NUMERIC_PYTHON.replace("len(rows)>500", "len(rows)>0");
+            binding_process("node", &["--input-type=module", "-e", &node], data, success);
+            binding_process("python3", &["-c", &python], data, success);
+            go_replay(data, success);
+        }
+    }
+    let mut rows = String::new();
+    for row in common::exact_rows().into_iter().filter(|r| r.error.is_none()) {
+        let value = match row.function.as_str() {
+            "material" => row.value.split('|').next().unwrap().to_owned(),
+            "find" if row.value != "none" => MATERIALS[row.value.parse::<usize>().unwrap()].name.to_owned(),
+            _ => row.value,
+        };
+        writeln!(rows, "{}\texact\t{}\t{value}", row.function, row.text).unwrap();
+    }
+    let (first, rest) = rows.split_once('\n').unwrap();
+    let mutated = format!("{first}x\n{rest}");
+    for (data, success) in [(&rows, true), (&mutated, false)] {
+        for script in [EXACT_C, EXACT_PYTHON] {
+            binding_process("python3", &["-c", &format!("{PY_COMMON}{script}")], data, success);
+        }
+        binding_process("node", &["--input-type=module", "-e", EXACT_NODE], data, success);
+        go_replay(data, success);
+    }
 }
