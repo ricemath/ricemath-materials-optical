@@ -289,6 +289,10 @@ package body Uncertain_Tests is
         O.Absorption_Coefficient (Lib.Exact (0.1), L);
       Cor  : constant Lib.Output_Result :=
         O.Absorption_Coefficient (K, L, [[1.0, 1.0], [1.0, 1.0]]);
+      Large_Zero : constant Lib.Output_4_Result :=
+        D.Group_Index
+          (Measure (1.0, 0.0), Measure (1.5, 1.0),
+           Measure (1.0E200, 1.0), Lib.Identity_4);
       G1   : constant Long_Float := Both.Value.Gradient (1);
       G2   : constant Long_Float := Both.Value.Gradient (2);
    begin
@@ -302,6 +306,9 @@ package body Uncertain_Tests is
       Assert
         (Close (Cor.Value.Std_Dev, abs (G1 * 0.01 + G2 * 0.02)),
          "full covariance sum");
+      Assert
+        (Large_Zero.Is_Ok and then Large_Zero.Value.Std_Dev = 1.0,
+         "zero deviation suppresses an overflowing slope product");
    end Exact_Inputs;
 
    --  Given bad Std_Dev or nominal inputs, when run, then the error names it.
