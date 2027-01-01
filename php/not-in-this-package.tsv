@@ -1,3 +1,27 @@
 absorption_coefficient_batch	The C library has no export for this function. It is not in this package.
 batch_kernel	The C library has no export for this function. It is not in this package.
 photon_energy_ev_batch	The C library has no export for this function. It is not in this package.
+rm_materialsoptical_conrady_ratio	The forms of this language come with its own task.
+rm_materialsoptical_conrady_i64	The forms of this language come with its own task.
+rm_materialsoptical_group_velocity_dispersion_ratio	The forms of this language come with its own task.
+rm_materialsoptical_group_velocity_dispersion_i64	The forms of this language come with its own task.
+rm_materialsoptical_dispersion_parameter_ratio	The forms of this language come with its own task.
+rm_materialsoptical_dispersion_parameter_i64	The forms of this language come with its own task.
+rm_materialsoptical_abbe_number_ratio	The forms of this language come with its own task.
+rm_materialsoptical_abbe_number_i64	The forms of this language come with its own task.
+rm_materialsoptical_absorption_coefficient_ratio	The forms of this language come with its own task.
+rm_materialsoptical_absorption_coefficient_i64	The forms of this language come with its own task.
+rm_materialsoptical_photon_energy_ev_ratio	The forms of this language come with its own task.
+rm_materialsoptical_photon_energy_ev_i64	The forms of this language come with its own task.
+rm_materialsoptical_wavelength_um_ratio	The forms of this language come with its own task.
+rm_materialsoptical_wavelength_um_i64	The forms of this language come with its own task.
+rm_materialsoptical_extinction_coefficient_ratio	The forms of this language come with its own task.
+rm_materialsoptical_extinction_coefficient_i64	The forms of this language come with its own task.
+rm_materialsoptical_wavenumber_per_cm_ratio	The forms of this language come with its own task.
+rm_materialsoptical_wavenumber_per_cm_i64	The forms of this language come with its own task.
+rm_materialsoptical_wavelength_from_wavenumber_um_ratio	The forms of this language come with its own task.
+rm_materialsoptical_wavelength_from_wavenumber_um_i64	The forms of this language come with its own task.
+rm_materialsoptical_frequency_thz_ratio	The forms of this language come with its own task.
+rm_materialsoptical_frequency_thz_i64	The forms of this language come with its own task.
+rm_materialsoptical_wavelength_from_frequency_um_ratio	The forms of this language come with its own task.
+rm_materialsoptical_wavelength_from_frequency_um_i64	The forms of this language come with its own task.

@@ -6,6 +6,7 @@ typedef struct { uint8_t formula; double range_um[2]; double coefficients[17]; s
 typedef struct { uint8_t formula; float range_um[2]; float coefficients[17]; size_t count; const uint8_t *references; size_t references_len; } RmMaterialsopticalFormulaEntry_f32;
 typedef struct { const uint8_t *name; size_t name_len; uint8_t formula; const double *coefficients; size_t coefficients_len; double range_um[2]; const uint8_t *references; size_t references_len; } RmMaterialsopticalMaterial;
 typedef struct { RmMaterialsopticalMaterial value; int32_t present; } RmMaterialsopticalOptionalMaterial;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 typedef struct { double value; double std_dev; } RmMeasured;
 typedef struct { double value; double std_dev; int32_t note; } RmMeasuredOut;
 typedef struct { float value; float std_dev; } RmMeasured_f32;
