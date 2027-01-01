@@ -624,6 +624,10 @@ None. Every exported C function has a Java method. The header declares no callba
 
 ## Complete C to Java reference
 
+The C `_ratio` and `_i64` forms are listed in
+[language coverage](../docs/language-coverage.md): the forms of this language come with its own task.
+The table below covers the Java methods, including the existing `float` overloads.
+
 Inputs below use Java types. Results are returned directly. No status number is returned.
 Wavelengths use um for built-in data; other fitted models use their coefficient unit.
 Frequencies of one oscillator call use one common unit. Permittivity and index have no unit.
