@@ -1,0 +1,46 @@
+How much do three refractive indices tell me about glass colour spreading?	abbe_number
+How fast does light fade per distance when I know its extinction?	absorption_coefficient
+What is the response of metal with wide smooth absorption bands?	brendel_bormann
+What is the glass index from wavelength powers?	cauchy
+What are index slope and curvature from wavelength powers?	cauchy_derivatives
+What is the glass index from three fitted numbers?	conrady
+What are index slope and curvature from three fitted numbers?	conrady_derivatives
+What is the fibre D parameter in picoseconds per nanometre kilometre?	dispersion_parameter
+What is the response of free electrons in a metal?	drude
+What is the combined response of free and bound electrons?	drude_lorentz
+What is the index from a numbered database formula?	evaluate
+What is the index from shifted and squared wavelength resonances?	exotic
+What are index slope and curvature from shifted resonances?	exotic_derivatives
+What is extinction from absorption per distance and wavelength?	extinction_coefficient
+Which built in record has this exact name?	find
+What is the index from two resonances and four power terms?	formula4
+What are index slope and curvature from seventeen coefficients?	formula4_derivatives
+What is the light oscillation rate in terahertz for this wavelength?	frequency_thz
+What is the index of air from inverse wavelength resonances?	gas
+What are index slope and curvature from gas resonances?	gas_derivatives
+What index determines pulse travel speed?	group_index
+How much will a pulse spread from index curvature?	group_velocity_dispersion
+What is the glass index from six fitted numbers?	herzberger
+What are index slope and curvature from six glass coefficients?	herzberger_derivatives
+What are optical constants between measured table points?	interpolate_nk
+What is the dielectric real part from a loss spectrum?	kk_eps1
+What is the response of bound electrons with absorption bands?	lorentz
+Which built in record is at this numbered position?	material
+What are optical constants from epsilon?	nk_from_permittivity
+How do I read formula YAML coefficients and wavelength range?	parse_formula
+How do I load measured wavelength index extinction rows from YAML?	parse_tabulated
+What is epsilon from n and k?	permittivity_from_nk
+How much energy in electron volts does a photon of this wavelength have?	photon_energy_ev
+What is the index from a squared index power series?	polynomial
+What are index slope and curvature from a squared index power series?	polynomial_derivatives
+What is the glass index at a wavelength for a material record?	refractive_index
+What is the index from a Lorentz Lorenz relation?	retro
+What are index slope and curvature from a Lorentz Lorenz fit?	retro_derivatives
+What is the index of glass from resonance wavelengths?	sellmeier
+What is the index from squared resonance wavelengths?	sellmeier2
+What are index slope and curvature from resonance wavelengths?	sellmeier_derivatives
+What is the dielectric response of an amorphous semiconductor with a band gap?	tauc_lorentz
+What is the wavelength in micrometres for a frequency in terahertz?	wavelength_from_frequency_um
+What is the wavelength in micrometres from inverse centimetres?	wavelength_from_wavenumber_um
+What is the wavelength in micrometres from photon energy?	wavelength_um
+What is the spectroscopic wavenumber from vacuum wavelength?	wavenumber_per_cm

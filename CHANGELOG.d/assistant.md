@@ -1,0 +1,2 @@
+- Add assistant descriptions, units, executable examples and search aliases for every plain Python function, with question checks and an installed-wheel catalog resource.
+- Register the assistant integration tests in the release verification report so the independent-test inventory remains complete.
