@@ -3,8 +3,9 @@
 
 import ctypes as ct
 import inspect
-from collections.abc import Callable
+from collections import abc
 from dataclasses import dataclass, make_dataclass
+from typing import cast
 
 from . import _uncertain
 from ._errors import check
@@ -134,7 +135,21 @@ def _unpack(kind: str, result: object) -> object:
     return simple.get(kind, lambda r: r.value)(result)
 
 
-def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
+def _check_rows(kind: str, value: object, argument: str, position: int) -> None:
+    """Reject incomplete rows before ctypes can silently pad them with zeros."""
+    if not kind.startswith("rows"):
+        return
+    width = int(kind[-1])
+    for row in cast("abc.Iterable[abc.Sized]", value):
+        if len(row) != width:
+            detail = ErrorDetail()
+            detail.field = argument.encode()
+            detail.reason = b"each row must have the declared width"
+            detail.set, detail.expected, detail.found = 3, width, len(row)
+            check(1 + 256 * position, detail)
+
+
+def _factory(name: str, parameters: str, codes: str, suffix: str) -> abc.Callable:
     input_kinds = _input_kinds(codes)
     parameter = inspect.Parameter
     signature = inspect.Signature(
@@ -152,7 +167,10 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
         converted, keep = [], []
         buffer = None
         try:
-            for kind, value in zip(input_kinds, bound.arguments.values(), strict=True):
+            for position, (argument, kind, value) in enumerate(
+                zip(bound.arguments, input_kinds, bound.arguments.values(), strict=True), 1
+            ):
+                _check_rows(kind, value, argument, position)
                 if kind == "buffer":
                     buffer = ((real * 3) * len(value))()
                     converted.extend((buffer, len(value)))

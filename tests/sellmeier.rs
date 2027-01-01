@@ -75,7 +75,11 @@ fn models_agree() {
         let h = 1e-5 * lam;
         let up = sellmeier(lam + h, 0.0, &SILICA).unwrap();
         let down = sellmeier(lam - h, 0.0, &SILICA).unwrap();
-        assert!(rel(dn, (up - down) / (2.0 * h)) <= 1e-6, "{lam}");
+        // Central differences have O(h²) truncation and O(eps/h) rounding.
+        // All sampled wavelengths are away from either pole; 64 times these
+        // dimensionless scales covers their derivative conditioning.
+        let bound = 64.0 * ((h / lam).powi(2) + f64::EPSILON * lam / h);
+        assert!(rel(dn, (up - down) / (2.0 * h)) <= bound, "{lam}");
     }
 }
 

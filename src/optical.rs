@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: defining (read: none; locator: missing).
 //! Conversions: n and k from the permittivity and back, the absorption coefficient, photon energy
 //! and wavelength.
 //!
@@ -218,6 +219,9 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 /// The photon energy in eV, `E = HC / lambda_um`, where `HC` is `h c / e` in eV um.
 ///
 /// Rule: `lambda_um` must be finite and greater than zero.
+///
+/// The caller chooses the number type, `f32` or `f64`. The defining conversion
+/// constant is rounded to that type, and the division uses that type.
 ///
 /// # Errors
 ///
@@ -1137,3 +1141,5 @@ fn nk_from_permittivity_uncertain<T: Float>(
 #[path = "generated/optical.rs"]
 mod forms;
 pub use forms::*;
+
+// Exact SI defining speed of light is the unread citation key of spec/optical_units.yaml.

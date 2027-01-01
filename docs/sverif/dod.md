@@ -136,7 +136,7 @@ Gate command for C checks: `mkdir -p target/sverif-tmp target/sverif-cache && TM
 | D4.17 | `tauc_lorentz` eps2 is 0 below the gap eg and positive above it; eps1 tends to eps_inf at large energy | spec/tauc_lorentz.yaml | P |
 | D4.18 | `kk_eps1` with zero loss gives eps_inf; it is linear in the loss values | spec/kk_table.yaml | P |
 | D4.19 | Bit identity: the same input gives the same bits on two runs and in f64 through every binding (G1: `libm`, no platform math) | PLAN.md G1 | P: compare bits of Rust, C, Go and Python results for the same fresh inputs |
-| D4.20 | Air n at 0.5876 um lies between 1.00027 and 1.00029 and every glass or crystal n of the 13 records lies in its known range (1.3 to 4.0) inside its band; SKIPPED where the reference is not on disk | PLAN.md 65-76 | X: published index values only from the database file or paper when present |
+| D4.20 | Air n at 0.5876 um lies between 1.00027 and 1.00029 and every glass or crystal n computed from the 13 embedded records lies between 1.0 and 4.0 over its full band. This is a model sanity bound: the former 1.3 floor excludes infrared band edges. Agreement with published values remains D2.23, SKIPPED where the reference is not on disk | PLAN.md 65-76 | X: published index values only from the database file or paper when present |
 
 ### D5 Bindings agree
 
