@@ -70,7 +70,7 @@ def _map(value: object, convert: Callable) -> object:
         return convert(value)
     if isinstance(value, (tuple, list)):
         return [_map(v, convert) for v in value]
-    if hasattr(value, "re") and hasattr(value, "im"):
+    if isinstance(value, api.Complex):
         return api.Complex(convert(value.re), convert(value.im))
     return value
 
@@ -89,7 +89,9 @@ def _exact(formula: str, parameters: str, values: list) -> Fraction:
         if isinstance(node, ast.Name):
             return Fraction(variables[node.id])
         if isinstance(node, ast.Constant):
+            assert isinstance(node.value, (int, float))
             return Fraction(node.value)
+        assert isinstance(node, ast.BinOp)
         return operations[type(node.op)](visit(node.left), visit(node.right))
 
     return visit(ast.parse(formula, mode="eval").body)
@@ -141,9 +143,9 @@ def test_generated_coverage_matches_table_and_header() -> None:
         assert (ratio != "-") == available
         if available:
             assert c_names == (name + "_ratio", name + "_i64")
-        assert name in api.__all__
-        assert name + "_ratio" not in api.__all__
-        assert name + "_i64" not in api.__all__
+        assert name in vars(api)["__all__"]
+        assert name + "_ratio" not in vars(api)["__all__"]
+        assert name + "_i64" not in vars(api)["__all__"]
 
 
 def test_no_numpy_import() -> None:

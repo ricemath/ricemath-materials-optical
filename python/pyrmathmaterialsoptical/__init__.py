@@ -41,11 +41,14 @@ def _with_uncertainty(
 ) -> Callable[..., object]:
     """Keep public result/error classes and hand measured inputs to their existing binding."""
 
+    module = _pyo3
+    assert module is not None
+
     @wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         try:
             result = plain(*args, **kwargs)
-        except _pyo3.MaterialsOpticalError as error:
+        except module.MaterialsOpticalError as error:
             detail = _native.ErrorDetail()
             detail.field, detail.reason = error.name.encode(), error.reason.encode()
             fields = ("expected", "found", "index", "expected_value", "found_value")
@@ -59,8 +62,8 @@ def _with_uncertainty(
             if _uncertain.contains_measured([*args, *kwargs.values()]):
                 return fallback(*args, **kwargs)
             raise
-        if isinstance(result, _pyo3.Complex):
-            return _functions.Complex(result.re, result.im)
+        if isinstance(result, module.Complex):
+            return _functions.Complex(getattr(result, "re"), getattr(result, "im"))
         return result
 
     return call

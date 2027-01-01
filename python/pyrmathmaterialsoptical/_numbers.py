@@ -4,14 +4,29 @@
 import ctypes as ct
 import inspect
 import sys
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from fractions import Fraction
 from functools import wraps
+from typing import Protocol, cast
 
 from . import _functions, _native, _uncertain
 from ._errors import check
 from ._native import _KIND_NAMES
 from ._number_forms import FORMS
+
+
+class _ComplexParts(Protocol):
+    """Real and imaginary inputs selected by the complex ABI parameter kind."""
+
+    @property
+    def re(self) -> object:
+        """Real component."""
+        ...
+
+    @property
+    def im(self) -> object:
+        """Imaginary component."""
+        ...
 
 
 class _Ratio(ct.Structure):
@@ -29,12 +44,13 @@ def _leaves(value: object, kind: str) -> Iterator[object]:
     if kind == "real":
         yield value
     elif kind == "value_complex":
-        yield value.re
-        yield value.im
+        parts = cast("_ComplexParts", value)
+        yield parts.re
+        yield parts.im
     elif kind.startswith(("rows", "arr")) or kind == "values":
-        for item in value:
+        for item in cast("Iterable[object]", value):
             if kind.startswith("rows"):
-                yield from item
+                yield from cast("Iterable[object]", item)
             else:
                 yield item
 
@@ -55,11 +71,14 @@ def _convert(value: object, kind: str) -> object:
     if kind == "real":
         return _checked_float(value)
     if kind == "value_complex":
-        return _functions.Complex(_checked_float(value.re), _checked_float(value.im))
+        parts = cast("_ComplexParts", value)
+        return _functions.Complex(_checked_float(parts.re), _checked_float(parts.im))
     if kind.startswith("rows"):
-        return [[_checked_float(v) for v in row] for row in value]
+        return [
+            [_checked_float(v) for v in row] for row in cast("Iterable[Iterable[object]]", value)
+        ]
     if kind.startswith("arr") or kind == "values":
-        return [_checked_float(v) for v in value]
+        return [_checked_float(v) for v in cast("Iterable[object]", value)]
     return value
 
 
@@ -84,7 +103,7 @@ def _ratio_call(name: str, values: list, *, exact: bool) -> object:
     ]
     function.restype = ct.c_int32
     check(function(*ratios, ct.byref(result), ct.byref(detail)), detail)
-    return Fraction(result.num, result.den) if exact else result.value
+    return Fraction(result.num, result.den) if isinstance(result, _Ratio) else result.value
 
 
 def _wrap(name: str, plain: Callable, single: Callable, codes: str, ratio: str) -> Callable:
@@ -120,7 +139,7 @@ def _wrap(name: str, plain: Callable, single: Callable, codes: str, ratio: str) 
             return plain(*values)
         return plain(*args, **kwargs)
 
-    call.__signature__ = signature
+    call.__dict__["__signature__"] = signature
     return call
 
 

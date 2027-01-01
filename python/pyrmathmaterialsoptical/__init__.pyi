@@ -22,7 +22,7 @@ class _Measured(Protocol):
 
 Measured: TypeAlias = Real | _Measured
 # The result of an uncertain call is built from the caller's own arithmetic.
-Uncertain: TypeAlias = _Measured | float | Complex | Triple
+Uncertain: TypeAlias = _Measured | float | Fraction | Complex | Triple
 
 # A complex value whose parts are measured numbers.
 class MeasuredComplex(Protocol):
