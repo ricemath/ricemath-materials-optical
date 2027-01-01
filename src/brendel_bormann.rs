@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: Rakic (read: none; locator: missing).
 //! The Brendel-Bormann permittivity model, with a private Faddeeva function.
 //!
 //! The specification is in `spec/brendel_bormann.yaml` and the tests are in `tests/brendel_bormann.rs`.

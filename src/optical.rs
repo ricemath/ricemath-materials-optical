@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: defining (read: none; locator: missing).
 //! Conversions: n and k from the permittivity and back, the absorption coefficient, photon energy
 //! and wavelength.
 //!
@@ -10,7 +11,9 @@
 //! pub fn nk_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error>
 //! pub fn permittivity_from_nk<T: Float>(n: T, k: T) -> Result<Complex<T>, Error>
 //! pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error>
-//! pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error>
+//! ///
+/// The caller chooses `f32` or `f64`; the defining conversion constant is rounded to that type.
+pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error>
 //! pub fn wavelength_um<T: Float>(energy_ev: T) -> Result<T, Error>
 //! ```
 //!

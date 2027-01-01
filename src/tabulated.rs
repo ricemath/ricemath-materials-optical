@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: Linear (read: none; locator: missing).
 //! Linear interpolation of a table of n and k over the wavelength, and the Kramers-Kronig sum over a table.
 //!
 //! The specification is in `spec/tabulated.yaml` and the tests are in `tests/tabulated.rs`.
@@ -5,7 +6,9 @@
 //! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
+//! ///
+/// The caller chooses `f32` or `f64`; table values and interpolation arithmetic use that type.
+pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
 //! ```
 //!
 //! Input rules and method (design point G4):

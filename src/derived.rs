@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: definitions (read: none; locator: missing).
 //! The group index, the group velocity dispersion, the dispersion parameter and the Abbe number.
 //!
 //! The specification is in `spec/derived.yaml` and the tests are in `tests/derived.rs`.

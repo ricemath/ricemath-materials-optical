@@ -58,14 +58,15 @@ fn given_existing_independent_oracles_when_replayed_then_energy_matches_both_typ
 
 #[test]
 fn given_report_when_read_then_each_statement_has_a_verdict() {
-    let report = include_str!("../docs/sverif/report.md");
+    if !repository_audit_available() { return; }
+    let report = repo_text("docs/sverif/report.md");
     let row = |id: &str| {
         report
             .lines()
             .filter(|s| s.starts_with(&format!("| {id} |")))
             .count()
     };
-    for line in include_str!("../docs/sverif/dod.md")
+    for line in repo_text("docs/sverif/dod.md")
         .lines()
         .filter(|s| s.starts_with("| D"))
     {
@@ -90,7 +91,7 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
     }
     assert_eq!(audits.count(), 0, "every F3 audit has a report row");
     // D4.1, D4.6, D4.10, D4.15 and D4.20 have a verdict and name an existing fresh test.
-    let source = include_str!("sverif.rs");
+    let source = repo_text("tests/sverif.rs");
     for id in ["D4.1", "D4.6", "D4.10", "D4.15", "D4.20"] {
         let line = report
             .lines()
@@ -1038,18 +1039,24 @@ fn given_fresh_binding_calls_of_exact_text_when_replayed_then_all_bindings_match
 include!("sverif/boundary_cases.rs");
 
 // F3 audit: documentation claims (D6) and test expectations (D7), read from the repository files.
+fn repository_audit_available() -> bool {
+    if std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif").is_dir() {
+        true
+    } else {
+        println!("SKIPPED: docs/sverif folder absent from packaged crate");
+        false
+    }
+}
+
 fn repo_text(path: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let (stem, ext) = path.rsplit_once('.').unwrap_or((path, ""));
     if root.join(format!("{stem}.d/_frame.{ext}")).is_file() {
-        // A joined file is not in git: its text comes from the parts.
-        let out = std::process::Command::new("python3")
-            .args(["-I", "tools/parts.py", "--show", path])
-            .current_dir(root)
-            .output()
-            .unwrap_or_else(|e| panic!("{path}: {e}"));
-        assert!(out.status.success(), "{path}: parts.py failed");
-        return String::from_utf8_lossy(&out.stdout).into_owned();
+        let mut paths = repo_files(&format!("{stem}.d"), &format!(".{ext}"));
+        let frame = format!("{stem}.d/_frame.{ext}");
+        paths.retain(|p| p != &frame);
+        paths.insert(0, frame);
+        return paths.iter().map(|p| repo_text(p)).collect::<Vec<_>>().join("\n");
     }
     std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
@@ -1732,10 +1739,11 @@ fn given_subnormal_in_an_allowed_slot_when_evaluated_then_accepted_d3_5() {
 
 #[test]
 fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
-    let report = include_str!("../docs/sverif/report.md");
+    if !repository_audit_available() { return; }
+    let report = repo_text("docs/sverif/report.md");
     let source = [
-        include_str!("sverif.rs"),
-        include_str!("sverif/boundary_cases.rs"),
+        repo_text("tests/sverif.rs"),
+        repo_text("tests/sverif/boundary_cases.rs"),
     ]
     .concat();
     for line in report.lines().filter(|s| s.starts_with("| D3.")) {
