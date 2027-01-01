@@ -3,3 +3,4 @@ I will preserve plain functions and fixtures and update the number-form document
 I will run focused Rust and documentation checks; the factory runs the full gate.
 - 2027-01-01T07:48:34Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-ffe11bf6db474035a897c9577d1befc0.md, tests/uncertain_rest.rs.
 The new regression test failed as expected on all six missing forms. Added four fixed-array central-difference forms and two analytic sum forms; focused compilation is running. Other list and derivative functions have permitted reasons in their module lists.
+The spec and bibliography checks pass with six new public forms. Added nominal fixture aliases rather than changing fixtures, and registered README access paths, C export reasons, and Go pending names. Resolving strict qualification lints in the focused tests next.

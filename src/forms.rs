@@ -396,7 +396,8 @@ pub use forms::*;
 /// Nominal bits come from the plain call. Slopes use agreeing central differences
 /// in f64; standard deviations use first-order propagation.
 /// # Errors
-/// Plain errors, invalid deviations, unavailable finite slopes or deviation overflow.
+/// Returns the errors of [`retro`], including `Error::InvalidInput` and `Error::NoValue`,
+/// invalid deviations, unavailable finite slopes or deviation overflow.
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{forms::retro_u, uncertain::Measured};
@@ -406,8 +407,10 @@ pub use forms::*;
 /// ```
 /// # See also
 /// [`retro`], [`crate::uncertain::Measured`].
+///
 /// # References
-/// Same model as [`retro`]; independent first-order propagation.
+///
+/// - Sources: Same method as `retro`.
 pub fn retro_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     c: &[crate::uncertain::Measured<T>; 4],
@@ -445,7 +448,8 @@ pub fn retro_u<T: Float>(
 /// Nominal bits come from the plain call. Slopes use agreeing central differences
 /// in f64; standard deviations use first-order propagation.
 /// # Errors
-/// Plain errors, invalid deviations, unavailable finite slopes or deviation overflow.
+/// Returns the errors of [`retro`], including `Error::InvalidInput` and `Error::NoValue`,
+/// invalid deviations, unavailable finite slopes or deviation overflow.
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{forms::exotic_u, uncertain::Measured};
@@ -455,8 +459,10 @@ pub fn retro_u<T: Float>(
 /// ```
 /// # See also
 /// [`exotic`], [`crate::uncertain::Measured`].
+///
 /// # References
-/// Same model as [`exotic`]; independent first-order propagation.
+///
+/// - Sources: Same method as `exotic`.
 pub fn exotic_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     c: &[crate::uncertain::Measured<T>; 6],
@@ -494,7 +500,8 @@ pub fn exotic_u<T: Float>(
 /// The value is the plain result bit for bit. Analytic partial derivatives use
 /// f64 arithmetic and independent first-order propagation.
 /// # Errors
-/// Plain errors, invalid standard deviations, a short work buffer, or an
+/// Returns `Error::InvalidInput` or `Error::NoValue` as the plain call does,
+/// invalid standard deviations, a short work buffer, or an
 /// unavailable finite slope or output deviation.
 /// # Examples
 /// ```
@@ -504,8 +511,10 @@ pub fn exotic_u<T: Float>(
 /// ```
 /// # See also
 /// [`gas`], [`crate::uncertain::Measured`].
+///
 /// # References
-/// Same model as [`gas`]; independent first-order propagation.
+///
+/// - Sources: Same method as `gas`.
 pub fn gas_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,

@@ -600,7 +600,8 @@ mod tests {
 /// Nominal bits come from the plain call. Slopes use agreeing central differences
 /// in f64; standard deviations use first-order propagation.
 /// # Errors
-/// Plain errors, invalid deviations, unavailable finite slopes or deviation overflow.
+/// Returns the errors of [`herzberger`], including `Error::InvalidInput` and `Error::NoValue`,
+/// invalid deviations, unavailable finite slopes or deviation overflow.
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{cauchy::herzberger_u, uncertain::Measured};
@@ -610,8 +611,10 @@ mod tests {
 /// ```
 /// # See also
 /// [`herzberger`], [`Measured`].
+///
 /// # References
-/// Same model as [`herzberger`]; independent first-order propagation.
+///
+/// - Sources: Same method as `herzberger`.
 pub fn herzberger_u<T: Float>(
     lambda: Measured<T>,
     c: &[Measured<T>; 6],
@@ -649,7 +652,8 @@ pub fn herzberger_u<T: Float>(
 /// The value is the plain result bit for bit. Analytic partial derivatives use
 /// f64 arithmetic and independent first-order propagation.
 /// # Errors
-/// Plain errors, invalid standard deviations, a short work buffer, or an
+/// Returns `Error::InvalidInput` or `Error::NoValue` as the plain call does,
+/// invalid standard deviations, a short work buffer, or an
 /// unavailable finite slope or output deviation.
 /// # Examples
 /// ```
@@ -659,8 +663,10 @@ pub fn herzberger_u<T: Float>(
 /// ```
 /// # See also
 /// [`cauchy`], [`Measured`].
+///
 /// # References
-/// Same model as [`cauchy`]; independent first-order propagation.
+///
+/// - Sources: Same method as `cauchy`.
 pub fn cauchy_u<T: Float>(
     lambda: Measured<T>,
     a: Measured<T>,

@@ -392,7 +392,8 @@ pub use forms::*;
 /// Nominal bits come from the plain call. Slopes use agreeing central differences
 /// in f64; standard deviations use first-order propagation.
 /// # Errors
-/// Plain errors, invalid deviations, unavailable finite slopes or deviation overflow.
+/// Returns the errors of [`formula4`], including `Error::InvalidInput` and `Error::NoValue`,
+/// invalid deviations, unavailable finite slopes or deviation overflow.
 /// # Examples
 /// ```
 /// use ricemath_materials_optical::{polynomial::formula4_u, uncertain::Measured};
@@ -402,8 +403,10 @@ pub use forms::*;
 /// ```
 /// # See also
 /// [`formula4`], [`crate::uncertain::Measured`].
+///
 /// # References
-/// Same model as [`formula4`]; independent first-order propagation.
+///
+/// - Sources: Same method as `formula4`.
 pub fn formula4_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     c: &[crate::uncertain::Measured<T>; 17],
