@@ -1,0 +1,1 @@
+- JavaScript: generate F32, I64 and Ratio forms from the shared catalogue, with exact BigInt ratios, declarations and boundary tests.

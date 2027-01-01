@@ -1,104 +1,104 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-abbe_number_f32: ada cobol excel excel-xll go matlab r wasm
+abbe_number_f32: ada cobol excel excel-xll go matlab r
 abbe_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 abbe_number_propagate: ada excel excel-xll matlab perl r
 abbe_number_u: ada cobol csharp java matlab perl r wasm
-absorption_coefficient_f32: ada cobol excel excel-xll go matlab r wasm
+absorption_coefficient_f32: ada cobol excel excel-xll go matlab r
 absorption_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 absorption_coefficient_propagate: ada excel excel-xll matlab perl r
 absorption_coefficient_u: ada cobol csharp java matlab perl r wasm
-brendel_bormann_f32: ada cobol excel excel-xll go matlab r wasm
-cauchy_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-cauchy_f32: ada cobol excel excel-xll go matlab r wasm
-conrady_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
+brendel_bormann_f32: ada cobol excel excel-xll go matlab r
+cauchy_derivatives_f32: ada cobol excel excel-xll go matlab r
+cauchy_f32: ada cobol excel excel-xll go matlab r
+conrady_derivatives_f32: ada cobol excel excel-xll go matlab r
 conrady_derivatives_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 conrady_derivatives_propagate: ada excel excel-xll matlab perl r
 conrady_derivatives_u: ada cobol csharp java matlab perl r wasm
-conrady_f32: ada cobol excel excel-xll go matlab r wasm
+conrady_f32: ada cobol excel excel-xll go matlab r
 conrady_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 conrady_propagate: ada excel excel-xll matlab perl r
 conrady_u: ada cobol csharp java matlab perl r wasm
-dispersion_parameter_f32: ada cobol excel excel-xll go matlab r wasm
+dispersion_parameter_f32: ada cobol excel excel-xll go matlab r
 dispersion_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 dispersion_parameter_propagate: ada excel excel-xll matlab perl r
 dispersion_parameter_u: ada cobol csharp java matlab perl r wasm
-drude_f32: ada cobol excel excel-xll go matlab r wasm
+drude_f32: ada cobol excel excel-xll go matlab r
 drude_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-drude_lorentz_f32: ada cobol excel excel-xll go matlab r wasm
+drude_lorentz_f32: ada cobol excel excel-xll go matlab r
 drude_propagate: excel excel-xll matlab perl r
 drude_u: cobol csharp java matlab perl r wasm
-evaluate_f32: ada cobol excel excel-xll go matlab r wasm
-exotic_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-exotic_f32: ada cobol excel excel-xll go matlab r wasm
-extinction_coefficient_f32: ada cobol excel excel-xll go matlab r wasm
+evaluate_f32: ada cobol excel excel-xll go matlab r
+exotic_derivatives_f32: ada cobol excel excel-xll go matlab r
+exotic_f32: ada cobol excel excel-xll go matlab r
+extinction_coefficient_f32: ada cobol excel excel-xll go matlab r
 extinction_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 extinction_coefficient_propagate: ada excel excel-xll matlab perl r
 extinction_coefficient_u: ada cobol csharp java matlab perl r wasm
 find_f32: ada cobol excel excel-xll go matlab r wasm
-formula4_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-formula4_f32: ada cobol excel excel-xll go matlab r wasm
-frequency_thz_f32: ada cobol excel excel-xll go matlab r wasm
+formula4_derivatives_f32: ada cobol excel excel-xll go matlab r
+formula4_f32: ada cobol excel excel-xll go matlab r
+frequency_thz_f32: ada cobol excel excel-xll go matlab r
 frequency_thz_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 frequency_thz_propagate: ada excel excel-xll matlab perl r
 frequency_thz_u: ada cobol csharp java matlab perl r wasm
-gas_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-gas_f32: ada cobol excel excel-xll go matlab r wasm
-group_index_f32: ada cobol excel excel-xll go matlab r wasm
+gas_derivatives_f32: ada cobol excel excel-xll go matlab r
+gas_f32: ada cobol excel excel-xll go matlab r
+group_index_f32: ada cobol excel excel-xll go matlab r
 group_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 group_index_propagate: ada excel excel-xll matlab perl r
 group_index_u: ada cobol csharp java matlab perl r wasm
-group_velocity_dispersion_f32: ada cobol excel excel-xll go matlab r wasm
+group_velocity_dispersion_f32: ada cobol excel excel-xll go matlab r
 group_velocity_dispersion_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 group_velocity_dispersion_propagate: ada excel excel-xll matlab perl r
 group_velocity_dispersion_u: ada cobol csharp java matlab perl r wasm
-herzberger_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-herzberger_f32: ada cobol excel excel-xll go matlab r wasm
-interpolate_nk_f32: ada cobol excel excel-xll go matlab r wasm
-kk_eps1_f32: ada cobol excel excel-xll go matlab r wasm
-lorentz_f32: ada cobol excel excel-xll go matlab r wasm
+herzberger_derivatives_f32: ada cobol excel excel-xll go matlab r
+herzberger_f32: ada cobol excel excel-xll go matlab r
+interpolate_nk_f32: ada cobol excel excel-xll go matlab r
+kk_eps1_f32: ada cobol excel excel-xll go matlab r
+lorentz_f32: ada cobol excel excel-xll go matlab r
 material_f32: ada cobol excel excel-xll go matlab r wasm
-nk_from_permittivity_f32: ada cobol excel excel-xll go matlab r wasm
+nk_from_permittivity_f32: ada cobol excel excel-xll go matlab r
 nk_from_permittivity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 nk_from_permittivity_propagate: ada excel excel-xll matlab perl r wasm
 nk_from_permittivity_u: ada cobol csharp excel excel-xll java matlab perl r wasm
-parse_formula_f32: ada cobol excel excel-xll go matlab r wasm
-parse_tabulated_f32: ada cobol excel excel-xll go matlab r wasm
-permittivity_from_nk_f32: ada cobol excel excel-xll go matlab r wasm
+parse_formula_f32: ada cobol excel excel-xll go matlab r
+parse_tabulated_f32: ada cobol excel excel-xll go matlab r
+permittivity_from_nk_f32: ada cobol excel excel-xll go matlab r
 permittivity_from_nk_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 permittivity_from_nk_propagate: ada excel excel-xll matlab perl r
 permittivity_from_nk_u: ada cobol csharp java matlab perl r wasm
-photon_energy_ev_f32: ada cobol excel excel-xll go matlab r wasm
+photon_energy_ev_f32: ada cobol excel excel-xll go matlab r
 photon_energy_ev_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 photon_energy_ev_propagate: ada excel excel-xll matlab perl r
 photon_energy_ev_u: ada cobol csharp java matlab perl r wasm
-polynomial_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-polynomial_f32: ada cobol excel excel-xll go matlab r wasm
-refractive_index_f32: ada cobol excel excel-xll go matlab r wasm
+polynomial_derivatives_f32: ada cobol excel excel-xll go matlab r
+polynomial_f32: ada cobol excel excel-xll go matlab r
+refractive_index_f32: ada cobol excel excel-xll go matlab r
 refractive_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 refractive_index_propagate: ada excel matlab perl
 refractive_index_u: ada cobol csharp java matlab perl r wasm
-retro_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-retro_f32: ada cobol excel excel-xll go matlab r wasm
-sellmeier2_f32: ada cobol excel excel-xll go matlab r wasm
-sellmeier_derivatives_f32: ada cobol excel excel-xll go matlab r wasm
-sellmeier_f32: ada cobol excel excel-xll go matlab r wasm
-tauc_lorentz_f32: ada cobol excel excel-xll go matlab r wasm
+retro_derivatives_f32: ada cobol excel excel-xll go matlab r
+retro_f32: ada cobol excel excel-xll go matlab r
+sellmeier2_f32: ada cobol excel excel-xll go matlab r
+sellmeier_derivatives_f32: ada cobol excel excel-xll go matlab r
+sellmeier_f32: ada cobol excel excel-xll go matlab r
+tauc_lorentz_f32: ada cobol excel excel-xll go matlab r
 tauc_lorentz_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 tauc_lorentz_propagate: ada excel excel-xll matlab perl r
 tauc_lorentz_u: ada cobol csharp java matlab perl r wasm
-wavelength_from_frequency_um_f32: ada cobol excel excel-xll go matlab r wasm
+wavelength_from_frequency_um_f32: ada cobol excel excel-xll go matlab r
 wavelength_from_frequency_um_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavelength_from_frequency_um_propagate: ada excel excel-xll matlab perl r
 wavelength_from_frequency_um_u: ada cobol csharp java matlab perl r wasm
-wavelength_from_wavenumber_um_f32: ada cobol excel excel-xll go matlab r wasm
+wavelength_from_wavenumber_um_f32: ada cobol excel excel-xll go matlab r
 wavelength_from_wavenumber_um_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavelength_from_wavenumber_um_propagate: ada excel excel-xll matlab perl r
 wavelength_from_wavenumber_um_u: ada cobol csharp java matlab perl r wasm
-wavelength_um_f32: ada cobol excel excel-xll go matlab r wasm
+wavelength_um_f32: ada cobol excel excel-xll go matlab r
 wavelength_um_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavelength_um_propagate: ada excel excel-xll matlab perl r
 wavelength_um_u: ada cobol csharp java matlab perl r wasm
-wavenumber_per_cm_f32: ada cobol excel excel-xll go matlab r wasm
+wavenumber_per_cm_f32: ada cobol excel excel-xll go matlab r
 wavenumber_per_cm_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavenumber_per_cm_propagate: ada excel excel-xll matlab perl r
 wavenumber_per_cm_u: ada cobol csharp java matlab perl r wasm
