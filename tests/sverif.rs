@@ -58,7 +58,9 @@ fn given_existing_independent_oracles_when_replayed_then_energy_matches_both_typ
 
 #[test]
 fn given_report_when_read_then_each_statement_has_a_verdict() {
-    if !repository_audit_available() { return; }
+    if !repository_audit_available() {
+        return;
+    }
     let report = repo_text("docs/sverif/report.md");
     let row = |id: &str| {
         report
@@ -507,7 +509,12 @@ fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_
     fields[3] = "7ff8000000000000";
     let mutated = fields.join("\t") + "\n" + rest;
     for (data, success) in [(&rows, true), (&mutated, false)] {
-        binding_process("node", &["--input-type=module", "-e", NUMERIC_NODE], data, success);
+        binding_process(
+            "node",
+            &["--input-type=module", "-e", NUMERIC_NODE],
+            data,
+            success,
+        );
         binding_process("python3", &["-c", NUMERIC_PYTHON], data, success);
     }
 }
@@ -1041,7 +1048,10 @@ include!("sverif/boundary_cases.rs");
 
 // F3 audit: documentation claims (D6) and test expectations (D7), read from the repository files.
 fn repository_audit_available() -> bool {
-    if std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif").is_dir() {
+    if std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs/sverif")
+        .is_dir()
+    {
         true
     } else {
         println!("SKIPPED: docs/sverif folder absent from packaged crate");
@@ -1057,7 +1067,11 @@ fn repo_text(path: &str) -> String {
         let frame = format!("{stem}.d/_frame.{ext}");
         paths.retain(|p| p != &frame);
         paths.insert(0, frame);
-        return paths.iter().map(|p| repo_text(p)).collect::<Vec<_>>().join("\n");
+        return paths
+            .iter()
+            .map(|p| repo_text(p))
+            .collect::<Vec<_>>()
+            .join("\n");
     }
     std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
@@ -1685,10 +1699,18 @@ fn given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d
             assert!((1.0..=4.0).contains(&n), "{} at {l}: {n}", record.name);
             // Round inward so that the caller's f32 wavelength stays in band.
             let mut l32 = <f32 as Float>::from_f64(l);
-            if f64::from(l32) < record.range_um[0] { l32 = l32.next_up(); }
-            if f64::from(l32) > record.range_um[1] { l32 = l32.next_down(); }
+            if f64::from(l32) < record.range_um[0] {
+                l32 = f32::from_bits(l32.to_bits() + 1);
+            }
+            if f64::from(l32) > record.range_um[1] {
+                l32 = f32::from_bits(l32.to_bits() - 1);
+            }
             let n32 = refractive_index(record, l32).unwrap();
-            assert!((1.0..=4.0).contains(&n32), "{} at {l32}: {n32}", record.name);
+            assert!(
+                (1.0..=4.0).contains(&n32),
+                "{} at {l32}: {n32}",
+                record.name
+            );
         }
     }
 }
@@ -1732,7 +1754,9 @@ fn given_subnormal_in_an_allowed_slot_when_evaluated_then_accepted_d3_5() {
 
 #[test]
 fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
-    if !repository_audit_available() { return; }
+    if !repository_audit_available() {
+        return;
+    }
     let report = repo_text("docs/sverif/report.md");
     let source = [
         repo_text("tests/sverif.rs"),
@@ -1758,7 +1782,10 @@ fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
 
 #[test]
 fn given_repaired_documentation_and_limits_when_audited_then_no_gaps() {
-    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif").is_dir() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs/sverif")
+        .is_dir()
+    {
         println!("SKIPPED: docs/sverif folder absent from packaged crate");
         return;
     }
@@ -1772,7 +1799,10 @@ fn given_repaired_documentation_and_limits_when_audited_then_no_gaps() {
 // fail inside each binding replay, including the Go tolerance guard.
 fn fixture_binding_rows<T: Float>(precision: &str) -> String {
     let mut data = String::new();
-    for row in common::rows::<T>().into_iter().filter(|r| r.error.is_none()) {
+    for row in common::rows::<T>()
+        .into_iter()
+        .filter(|r| r.error.is_none())
+    {
         let args: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
         let values = fresh_call(&row.function, &args, &row.text).unwrap();
         for (i, value) in values.iter().enumerate() {
@@ -1781,7 +1811,12 @@ fn fixture_binding_rows<T: Float>(precision: &str) -> String {
         }
         let args = common::hex(&args.iter().map(|x| x.to_f64()).collect::<Vec<_>>());
         let values = common::hex(&values.iter().map(|x| x.to_f64()).collect::<Vec<_>>());
-        writeln!(data, "{}\t{precision}\t{args}\t{values}\t0\t-", row.function).unwrap();
+        writeln!(
+            data,
+            "{}\t{precision}\t{args}\t{values}\t0\t-",
+            row.function
+        )
+        .unwrap();
     }
     data
 }
@@ -1792,7 +1827,10 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
         println!("SKIPPED: binding artifacts are enabled by SVERIF_BINDINGS");
         return;
     }
-    for rows in [fixture_binding_rows::<f64>("f64"), fixture_binding_rows::<f32>("f32")] {
+    for rows in [
+        fixture_binding_rows::<f64>("f64"),
+        fixture_binding_rows::<f32>("f32"),
+    ] {
         let (first, rest) = rows.split_once('\n').unwrap();
         let mut fields: Vec<_> = first.split('\t').collect();
         fields[3] = "7ff8000000000000";
@@ -1806,10 +1844,15 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
         }
     }
     let mut rows = String::new();
-    for row in common::exact_rows().into_iter().filter(|r| r.error.is_none()) {
+    for row in common::exact_rows()
+        .into_iter()
+        .filter(|r| r.error.is_none())
+    {
         let value = match row.function.as_str() {
             "material" => row.value.split('|').next().unwrap().to_owned(),
-            "find" if row.value != "none" => MATERIALS[row.value.parse::<usize>().unwrap()].name.to_owned(),
+            "find" if row.value != "none" => MATERIALS[row.value.parse::<usize>().unwrap()]
+                .name
+                .to_owned(),
             _ => row.value,
         };
         writeln!(rows, "{}\texact\t{}\t{value}", row.function, row.text).unwrap();
@@ -1818,9 +1861,19 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
     let mutated = format!("{first}x\n{rest}");
     for (data, success) in [(&rows, true), (&mutated, false)] {
         for script in [EXACT_C, EXACT_PYTHON] {
-            binding_process("python3", &["-c", &format!("{PY_COMMON}{script}")], data, success);
+            binding_process(
+                "python3",
+                &["-c", &format!("{PY_COMMON}{script}")],
+                data,
+                success,
+            );
         }
-        binding_process("node", &["--input-type=module", "-e", EXACT_NODE], data, success);
+        binding_process(
+            "node",
+            &["--input-type=module", "-e", EXACT_NODE],
+            data,
+            success,
+        );
         go_replay(data, success);
     }
 }

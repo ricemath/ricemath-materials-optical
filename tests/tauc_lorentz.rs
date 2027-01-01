@@ -58,19 +58,32 @@ fn oracle_replays() {
 // limit. The triangle inequality adds that correction to the oracle roundoff
 // budget; there is no arbitrary continuity or high-energy tolerance.
 fn limit_checks<T: Float>(text: &str) {
-    let rows: Vec<Vec<&str>> = text.lines().filter(|l| !l.starts_with('#'))
-        .skip(1).map(|l| l.split('\t').collect()).collect();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
     let edge = rows.iter().find(|f| f[1].starts_with("1.0,")).unwrap();
     let edge_value = numbers(edge[3])[0];
     let edge_bound = edge[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * numbers(edge[4])[0];
-    let at = tauc_lorentz(T::ONE, T::from_f64(1.5), T::from_f64(2.0),
-        T::from_f64(3.0), T::from_f64(0.5), T::ONE).unwrap();
+    let at = tauc_lorentz(
+        T::ONE,
+        T::from_f64(1.5),
+        T::from_f64(2.0),
+        T::from_f64(3.0),
+        T::from_f64(0.5),
+        T::ONE,
+    )
+    .unwrap();
     let mut checked = 0;
     for f in &rows {
         let a = numbers(f[1]);
         let near = (a[0] - 1.0).abs() <= 2_f64.powi(-19);
         let high = a[0] == 1000.0;
-        if f[2] != "-" || a[1..] != [1.5, 2.0, 3.0, 0.5, 1.0] || !(near || high) { continue; }
+        if f[2] != "-" || a[1..] != [1.5, 2.0, 3.0, 0.5, 1.0] || !(near || high) {
+            continue;
+        }
         let oracle = numbers(f[3])[0];
         let bound = f[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * numbers(f[4])[0];
         let a: Vec<T> = a.into_iter().map(T::from_f64).collect();
@@ -79,7 +92,11 @@ fn limit_checks<T: Float>(text: &str) {
         let (limit, actual, rounding) = if high {
             (1.5, z.re.to_f64() - 1.5, bound)
         } else {
-            (edge_value, z.re.to_f64() - at.re.to_f64(), bound + edge_bound)
+            (
+                edge_value,
+                z.re.to_f64() - at.re.to_f64(),
+                bound + edge_bound,
+            )
         };
         let correction = (oracle - limit).abs();
         // One extra rounding for subtracting the reference values.
