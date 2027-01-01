@@ -51,9 +51,10 @@ def parse_header() -> list:
         funcs.append((m.group(1)[len(PREFIX):], ret, args))
     names = {name for name, _, _ in funcs}
     exceptions = (ROOT / "docs/language-coverage.md").read_text(encoding="utf-8")
+    reason = "the forms of this language come with its own task"
     return [f for f in funcs if not any(
         f[0].endswith(ending) and f[0][:-len(ending)] in names
-        and f"| csharp | *{ending} | the forms of this language come with its own task |" in exceptions
+        and f"| csharp | *{ending} | {reason} |" in exceptions
         for ending in ("_ratio", "_i64")
     )]
 

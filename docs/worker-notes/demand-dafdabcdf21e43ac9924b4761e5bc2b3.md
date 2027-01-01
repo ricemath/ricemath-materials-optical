@@ -4,3 +4,4 @@ Use existing generated C forms and test cases as evidence for the unchanged acce
 Run focused language, generator and lint checks; the factory runs the full gate.
 C# still has an empty exception dictionary, while docs/language-coverage.md already defers ratio and integer forms. Java has a guarded exception check; use the same contract in C# and test missing-base and missing-reason cases.
 Reproduced conrady_ratio coverage failure on the original C# tests. All 10 C number-form tests and 4 C-boundary fixture/thread tests pass; C# now requires both a plain export and its own documented shared-table reason before deferring a form.
+Java binding coverage and all Java fixture replays pass (95 existing exports, 24 documented deferred forms). C# generation now skips only documented forms with a plain export; shared language coverage, fixture manifest and Rust formatting checks pass.
