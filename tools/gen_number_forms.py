@@ -569,7 +569,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Implement ratio test."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
-    checked = f.result.startswith("Result")
+    checked = f.result.endswith(", Error>")
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
@@ -693,9 +693,11 @@ def modules() -> list[str]:
         for p in sorted((ROOT / "src").rglob("*.rs"))
     ]
     skip = {"lib", "number"}
-    return [
+    return sorted(
+        [
         m for m in found if m not in skip and "generated/" not in m and read_module(m)
-    ]
+        ]
+    )
 
 
 def joined(listed: list[str]) -> str:

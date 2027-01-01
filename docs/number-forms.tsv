@@ -1,0 +1,52 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	absorption_coefficient_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &mut [Ok(0.0_f64)]	output slice and nested batch error
+batch	photon_energy_ev_batch	yes	native	-	rounded	yes		&[1.0, -1.0], &mut [Ok(0.0_f64); 2]	output slice and nested batch error
+batch/dispatch	batch_kernel	-	-	-	-	-			no real number
+batch/dispatch	batch_kernel	-	-	-	-	-			no real number
+batch/dispatch	batch_force_scalar	-	-	-	-	-			no real number
+brendel_bormann	brendel_bormann	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1, 0.2]]	uncertain: to do
+cauchy	cauchy	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
+cauchy	conrady	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available
+cauchy	herzberger	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+cauchy	cauchy_derivatives	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
+cauchy	conrady_derivatives	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available
+cauchy	herzberger_derivatives	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+derived	group_index	yes	native	yes	-	-		2.0, 1.5, -0.25	ratio, integer: exact formula cannot be parsed because lambda is a Python keyword
+derived	group_velocity_dispersion	yes	native	yes	rounded	yes		2.0, 0.01	all listed forms available
+derived	dispersion_parameter	yes	native	yes	rounded	yes		2.0, 0.01	all listed forms available
+derived	abbe_number	yes	native	yes	exact	yes	(n_d - 1) / (n_f - n_c)	2.0, 1.5, 1.0	all listed forms available
+forms	gas	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: to do
+forms	retro	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: to do
+forms	exotic	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: to do
+forms	gas_derivatives	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: to do
+forms	retro_derivatives	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: to do
+forms	exotic_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: to do
+formula	evaluate	yes	native	-	rounded	yes		5, &[1.5, 0.1, -2.0], 2.0	uncertain: to do
+loader	parse_formula	yes	native	-	-	-		"DATA:\n  - type: formula 5\n    wavelength_range: 0.5 2.0\n    coefficients: 1.5 0.1 -2.0\n"	ratio, integer: text parsing has no real input; use the native Float type for output precision; uncertain: no measured input for text or index lookup
+loader	parse_tabulated	yes	native	-	-	-		"DATA:\n  - type: tabulated nk\n    data: |\n      1.0 1.5 0.0\n      2.0 1.6 0.1\n", &mut [[0.0; 3]; 2]	ratio, integer: text parsing has no real input; use the native Float type for output precision; uncertain: no measured input for text or index lookup
+materials	material	-	-	-	-	-		0	f32, ratio, integer: lookup by index or text has no real input; uncertain: no measured input for text or index lookup
+materials	find	-	-	-	-	-		"fused_silica"	f32, ratio, integer: lookup by index or text has no real input; uncertain: no measured input for text or index lookup
+materials	refractive_index	yes	native	yes	rounded	yes		&crate::materials::MATERIALS[0], 1.0	all listed forms available
+optical	nk_from_permittivity	yes	native	yes	-	-		crate::Complex::new(4.0, 0.0)	ratio, integer: the input is a complex number rather than a scalar real number
+optical	permittivity_from_nk	yes	native	yes	rounded	yes		2.0, 0.25	all listed forms available
+optical	absorption_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	all listed forms available
+optical	photon_energy_ev	yes	native	yes	rounded	yes		2.0	all listed forms available
+optical	wavelength_um	yes	native	yes	rounded	yes		2.0	all listed forms available
+optical	extinction_coefficient	yes	native	yes	rounded	yes		0.1, 2.0	all listed forms available
+optical	wavenumber_per_cm	yes	native	yes	exact	yes	10000 / lambda_um	2.0	all listed forms available
+optical	wavelength_from_wavenumber_um	yes	native	yes	exact	yes	10000 / wavenumber_per_cm	5000.0	all listed forms available
+optical	frequency_thz	yes	native	yes	exact	yes	299792458 / 1000000 / lambda_um	2.0	all listed forms available
+optical	wavelength_from_frequency_um	yes	native	yes	exact	yes	299792458 / 1000000 / frequency_thz	150.0	all listed forms available
+oscillator	drude	yes	native	yes	rounded	yes		2.0, 1.0, 1.0, 0.1	all listed forms available
+oscillator	lorentz	yes	native	-	rounded	yes		2.0, 1.0, &[[0.5, 3.0, 0.1]]	uncertain: to do
+oscillator	drude_lorentz	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1]]	uncertain: to do
+oscillator	tauc_lorentz	yes	native	yes	rounded	yes		2.0, 1.0, 0.5, 3.0, 0.1, 1.0	all listed forms available
+polynomial	polynomial	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: to do
+polynomial	formula4	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+polynomial	polynomial_derivatives	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: to do
+polynomial	formula4_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+sellmeier	sellmeier	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
+sellmeier	sellmeier2	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
+sellmeier	sellmeier_derivatives	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
+tabulated	interpolate_nk	yes	native	-	rounded	yes		1.5, &[[1.0, 1.5, 0.0], [2.0, 1.6, 0.1]]	uncertain: to do
+tabulated	kk_eps1	yes	native	-	rounded	yes		1.5, 1.0, &[[1.0, 0.0], [2.0, 0.0]]	uncertain: to do
