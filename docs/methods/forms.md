@@ -65,3 +65,11 @@ Steps the code does: n from `exotic`, then the equations; both results must be f
 Range and errors: as `exotic`.
 
 Source: the formula is published in Dispersion formulas, Formulas 8 and 9, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
+
+### Measured coefficient forms
+
+The `_u` forms preserve the plain nominal bits. Independent inputs use the
+first-order rule `variance = sum (partial * std_dev)^2`. Fixed arrays use
+agreeing central differences; Cauchy and gas sums use analytic term partials
+and the wavelength derivative. Zero deviations do not require a slope.

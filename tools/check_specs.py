@@ -43,8 +43,16 @@ KEYS = [
     "validation",
     "types",
 ]
-# Only these batch functions reuse scalar oracle rows. Unknown names must still fail.
+# These forms reuse nominal scalar oracle rows; uncertain deviations have analytic tests.
+# Unknown names must still fail.
 BATCH_SCALAR_FIXTURES = {
+    "cauchy_u": "cauchy",
+    "herzberger_u": "herzberger",
+    "gas_u": "gas",
+    "retro_u": "retro",
+    "exotic_u": "exotic",
+    "formula4_u": "formula4",
+
     "absorption_coefficient_batch": "absorption_coefficient",
     "photon_energy_ev_batch": "photon_energy_ev",
 }

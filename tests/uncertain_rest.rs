@@ -25,9 +25,9 @@ fn fixed_forms_preserve_bits_and_coefficient_slopes() {
 #[test]
 fn sum_forms_preserve_bits_and_match_analytic_slopes() {
     let terms = [[Measured::new(0.1, 0.01).unwrap(), Measured::exact(-2.0)]];
-    let mut work = [[0.0; 2]];
+    let mut work = [[0.0_f64; 2]];
     let result = cauchy::cauchy_u(Measured::new(2.0, 0.02).unwrap(), Measured::new(1.5, 0.03).unwrap(), &terms, &mut work).unwrap();
-    assert_eq!(result.value.to_bits(), cauchy::cauchy(2.0, 1.5, &work).unwrap().to_bits());
+    assert_eq!(result.value.to_bits(), ricemath_materials_optical::cauchy(2.0, 1.5, &work).unwrap().to_bits());
     let expected = 0.03_f64.hypot(0.25 * 0.01).hypot(-0.025 * 0.02);
     assert!((result.std_dev - expected).abs() < 1e-12);
     let terms = [[Measured::new(0.2, 0.01).unwrap(), Measured::new(3.0, 0.02).unwrap()]];

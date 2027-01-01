@@ -43,3 +43,11 @@ Steps the code does: the checks of `formula4`; sums the terms; applies the two l
 Range and errors: as `formula4`.
 
 Source: the formula is published in Dispersion formulas, Formulas 3 and 4, page 1. The formula and place were supplied by the planner on 2026-12-26 (`read = "via"`); this author compared that supplied expression with the code. Wavelengths are in micrometres for these database formulas; fitted coefficients specify a validity interval, which these scalar routines do not enforce.
+
+
+### Measured coefficient forms
+
+The `_u` forms preserve the plain nominal bits. Independent inputs use the
+first-order rule `variance = sum (partial * std_dev)^2`. Fixed arrays use
+agreeing central differences; Cauchy and gas sums use analytic term partials
+and the wavelength derivative. Zero deviations do not require a slope.

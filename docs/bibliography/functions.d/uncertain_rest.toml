@@ -1,0 +1,23 @@
+["cauchy_u"]
+kind = "same-as"
+of = "cauchy"
+
+["herzberger_u"]
+kind = "same-as"
+of = "herzberger"
+
+["gas_u"]
+kind = "same-as"
+of = "gas"
+
+["retro_u"]
+kind = "same-as"
+of = "retro"
+
+["exotic_u"]
+kind = "same-as"
+of = "exotic"
+
+["formula4_u"]
+kind = "same-as"
+of = "formula4"

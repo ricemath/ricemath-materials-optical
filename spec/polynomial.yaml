@@ -3,8 +3,9 @@ name: polynomial
 module: polynomial
 status: implemented
 row: POLYNOMIAL-AND-FORMULA-4
-functions: [polynomial, formula4]
+functions: [polynomial, formula4, formula4_u]
 signatures: |
+  pub fn formula4_u<T: Float>( lambda: crate::uncertain::Measured<T>, c: &[crate::uncertain::Measured<T>; 17], ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
   pub fn polynomial<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
   pub fn formula4<T: Float>(lambda: T, c: &[T; 17]) -> Result<T, Error>
 summary: "the polynomial model n^2 = a + sum c lambda^p (formula 3) and the general model of formula 4"
