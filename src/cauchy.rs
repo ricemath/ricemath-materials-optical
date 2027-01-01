@@ -686,8 +686,8 @@ pub fn cauchy_u<T: Float>(
         let [b, p] = row.map(|m| m.value().to_f64());
         let deviations = row.map(|m| m.std_dev().to_f64());
         inputs(deviations, ["terms", "terms"], None)?;
-        let power = l.powf(p);
-        let gradients = [power, b * power * l.ln()];
+        let power = libm::pow(l, p);
+        let gradients = [power, b * power * libm::log(l)];
         for (g, u) in gradients.into_iter().zip(deviations) {
             if u > 0.0 {
                 sd = libm::hypot(sd, g * u);

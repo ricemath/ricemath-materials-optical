@@ -112,7 +112,9 @@ class Specs:
             self.errors += [
                 f"{where}: {f} has no rows in {parts[0]}"
                 for f in listed
-                if UNCERTAIN_NOMINAL_FIXTURES.get((where.stem, f), BATCH_SCALAR_FIXTURES.get(f, f)) not in ks
+                if UNCERTAIN_NOMINAL_FIXTURES.get(
+                    (where.stem, f), BATCH_SCALAR_FIXTURES.get(f, f)
+                ) not in ks
             ]
 
     def status(

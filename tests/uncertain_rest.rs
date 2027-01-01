@@ -13,7 +13,7 @@ fn fixed_forms_preserve_bits_and_coefficient_slopes() {
             let value = $module::$plain(2.0, &c).unwrap();
             assert_eq!(result.value.to_bits(), value.to_bits());
             let expected: f64 = $slope(value) * 0.01;
-            assert!((result.std_dev - expected).abs() <= 1e-6 * expected.abs());
+            assert!((result.std_dev - expected).abs() <= 1e-7 * expected.abs());
         }};
     }
     check!(
