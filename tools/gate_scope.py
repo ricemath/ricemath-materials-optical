@@ -68,6 +68,18 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    lang = by_folder(name)
+    if lang:
+        return lang
+    if name.startswith("tests/"):
+        return "rust"
+    if name.startswith(BY_NAME):
+        return named(name.rsplit("/", 1)[1])
+    return "" if name in PAGES or name.startswith("docs/") else None
+
+
+def by_folder(name: str) -> str | None:
+    """Return the language whose folder or own file pattern holds the file, else None."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -75,12 +87,6 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    if name.startswith("tests/"):
-        return "rust"
-    if name.startswith(BY_NAME):
-        return named(name.rsplit("/", 1)[1])
-    if name in PAGES or name.startswith("docs/"):
-        return ""
     return None
 
 
