@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-absorption_coefficient_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &mut [Ok(0.0_f64)]	?
-photon_energy_ev_batch	yes	native	-	rounded	yes		&[1.0, -1.0], &mut [Ok(0.0_f32); 2]	?
+absorption_coefficient_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &mut [Ok(0.0_f64)]	output slice and nested batch error
+photon_energy_ev_batch	yes	native	-	rounded	yes		&[1.0, -1.0], &mut [Ok(0.0_f32); 2]	output slice and nested batch error
