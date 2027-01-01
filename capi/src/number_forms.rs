@@ -6,7 +6,7 @@ use ricemath_materials_optical as optical;
 
 /// An exact ratio `num / den`; `den` is not 0 for a value that the library gives.
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RmRatio {
     /// Numerator.
     pub num: i64,
@@ -32,8 +32,28 @@ fn narrow(value: Fraction) -> Result<RmRatio, Error> {
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_conrady_ratio(lambda: RmRatio, a: RmRatio, b: RmRatio, c: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda", false), ("a", false), ("b", false), ("c", false), ("out", out.is_null())], &[&["lambda"], &["a"], &["b"], &["c"], &["out"]], || optical::cauchy::conrady_ratio(lambda.pair(), a.pair(), b.pair(), c.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_conrady_ratio(
+    lambda: RmRatio,
+    a: RmRatio,
+    b: RmRatio,
+    c: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("lambda", false),
+            ("a", false),
+            ("b", false),
+            ("c", false),
+            ("out", out.is_null()),
+        ],
+        &[&["lambda"], &["a"], &["b"], &["c"], &["out"]],
+        || {
+            optical::cauchy::conrady_ratio(lambda.pair(), a.pair(), b.pair(), c.pair())
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -45,8 +65,25 @@ pub unsafe extern "C" fn rm_materialsoptical_conrady_ratio(lambda: RmRatio, a: R
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_conrady_i64(lambda: i64, a: i64, b: i64, c: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda", false), ("a", false), ("b", false), ("c", false), ("out", out.is_null())], &[&["lambda"], &["a"], &["b"], &["c"], &["out"]], || optical::cauchy::conrady_ratio(lambda, a, b, c).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_conrady_i64(
+    lambda: i64,
+    a: i64,
+    b: i64,
+    c: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("lambda", false),
+            ("a", false),
+            ("b", false),
+            ("c", false),
+            ("out", out.is_null()),
+        ],
+        &[&["lambda"], &["a"], &["b"], &["c"], &["out"]],
+        || optical::cauchy::conrady_ratio(lambda, a, b, c).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -58,8 +95,24 @@ pub unsafe extern "C" fn rm_materialsoptical_conrady_i64(lambda: i64, a: i64, b:
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_group_velocity_dispersion_ratio(lambda: RmRatio, d2n_dlambda2: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda", false), ("d2n_dlambda2", false), ("out", out.is_null())], &[&["lambda"], &["d2n_dlambda2"], &["out"]], || optical::derived::group_velocity_dispersion_ratio(lambda.pair(), d2n_dlambda2.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_group_velocity_dispersion_ratio(
+    lambda: RmRatio,
+    d2n_dlambda2: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("lambda", false),
+            ("d2n_dlambda2", false),
+            ("out", out.is_null()),
+        ],
+        &[&["lambda"], &["d2n_dlambda2"], &["out"]],
+        || {
+            optical::derived::group_velocity_dispersion_ratio(lambda.pair(), d2n_dlambda2.pair())
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -71,8 +124,24 @@ pub unsafe extern "C" fn rm_materialsoptical_group_velocity_dispersion_ratio(lam
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_group_velocity_dispersion_i64(lambda: i64, d2n_dlambda2: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda", false), ("d2n_dlambda2", false), ("out", out.is_null())], &[&["lambda"], &["d2n_dlambda2"], &["out"]], || optical::derived::group_velocity_dispersion_ratio(lambda, d2n_dlambda2).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_group_velocity_dispersion_i64(
+    lambda: i64,
+    d2n_dlambda2: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("lambda", false),
+            ("d2n_dlambda2", false),
+            ("out", out.is_null()),
+        ],
+        &[&["lambda"], &["d2n_dlambda2"], &["out"]],
+        || {
+            optical::derived::group_velocity_dispersion_ratio(lambda, d2n_dlambda2)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -84,8 +153,24 @@ pub unsafe extern "C" fn rm_materialsoptical_group_velocity_dispersion_i64(lambd
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_dispersion_parameter_ratio(lambda: RmRatio, d2n_dlambda2: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda", false), ("d2n_dlambda2", false), ("out", out.is_null())], &[&["lambda"], &["d2n_dlambda2"], &["out"]], || optical::derived::dispersion_parameter_ratio(lambda.pair(), d2n_dlambda2.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_dispersion_parameter_ratio(
+    lambda: RmRatio,
+    d2n_dlambda2: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("lambda", false),
+            ("d2n_dlambda2", false),
+            ("out", out.is_null()),
+        ],
+        &[&["lambda"], &["d2n_dlambda2"], &["out"]],
+        || {
+            optical::derived::dispersion_parameter_ratio(lambda.pair(), d2n_dlambda2.pair())
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -97,8 +182,21 @@ pub unsafe extern "C" fn rm_materialsoptical_dispersion_parameter_ratio(lambda: 
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_dispersion_parameter_i64(lambda: i64, d2n_dlambda2: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda", false), ("d2n_dlambda2", false), ("out", out.is_null())], &[&["lambda"], &["d2n_dlambda2"], &["out"]], || optical::derived::dispersion_parameter_ratio(lambda, d2n_dlambda2).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_dispersion_parameter_i64(
+    lambda: i64,
+    d2n_dlambda2: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("lambda", false),
+            ("d2n_dlambda2", false),
+            ("out", out.is_null()),
+        ],
+        &[&["lambda"], &["d2n_dlambda2"], &["out"]],
+        || optical::derived::dispersion_parameter_ratio(lambda, d2n_dlambda2).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -110,8 +208,27 @@ pub unsafe extern "C" fn rm_materialsoptical_dispersion_parameter_i64(lambda: i6
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_abbe_number_ratio(n_d: RmRatio, n_f: RmRatio, n_c: RmRatio, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("n_d", false), ("n_f", false), ("n_c", false), ("out", out.is_null())], &[&["n_d"], &["n_f"], &["n_c"], &["out"]], || optical::derived::abbe_number_ratio(n_d.pair(), n_f.pair(), n_c.pair()).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_abbe_number_ratio(
+    n_d: RmRatio,
+    n_f: RmRatio,
+    n_c: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("n_d", false),
+            ("n_f", false),
+            ("n_c", false),
+            ("out", out.is_null()),
+        ],
+        &[&["n_d"], &["n_f"], &["n_c"], &["out"]],
+        || {
+            optical::derived::abbe_number_ratio(n_d.pair(), n_f.pair(), n_c.pair())
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -123,8 +240,27 @@ pub unsafe extern "C" fn rm_materialsoptical_abbe_number_ratio(n_d: RmRatio, n_f
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_abbe_number_i64(n_d: i64, n_f: i64, n_c: i64, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("n_d", false), ("n_f", false), ("n_c", false), ("out", out.is_null())], &[&["n_d"], &["n_f"], &["n_c"], &["out"]], || optical::derived::abbe_number_ratio(n_d, n_f, n_c).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_abbe_number_i64(
+    n_d: i64,
+    n_f: i64,
+    n_c: i64,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            ("n_d", false),
+            ("n_f", false),
+            ("n_c", false),
+            ("out", out.is_null()),
+        ],
+        &[&["n_d"], &["n_f"], &["n_c"], &["out"]],
+        || {
+            optical::derived::abbe_number_ratio(n_d, n_f, n_c)
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -136,8 +272,20 @@ pub unsafe extern "C" fn rm_materialsoptical_abbe_number_i64(n_d: i64, n_f: i64,
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_absorption_coefficient_ratio(k: RmRatio, lambda: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("k", false), ("lambda", false), ("out", out.is_null())], &[&["k"], &["lambda"], &["out"]], || optical::optical::absorption_coefficient_ratio(k.pair(), lambda.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_absorption_coefficient_ratio(
+    k: RmRatio,
+    lambda: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("k", false), ("lambda", false), ("out", out.is_null())],
+        &[&["k"], &["lambda"], &["out"]],
+        || {
+            optical::optical::absorption_coefficient_ratio(k.pair(), lambda.pair())
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -149,8 +297,17 @@ pub unsafe extern "C" fn rm_materialsoptical_absorption_coefficient_ratio(k: RmR
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_absorption_coefficient_i64(k: i64, lambda: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("k", false), ("lambda", false), ("out", out.is_null())], &[&["k"], &["lambda"], &["out"]], || optical::optical::absorption_coefficient_ratio(k, lambda).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_absorption_coefficient_i64(
+    k: i64,
+    lambda: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("k", false), ("lambda", false), ("out", out.is_null())],
+        &[&["k"], &["lambda"], &["out"]],
+        || optical::optical::absorption_coefficient_ratio(k, lambda).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -162,8 +319,16 @@ pub unsafe extern "C" fn rm_materialsoptical_absorption_coefficient_i64(k: i64, 
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_photon_energy_ev_ratio(lambda_um: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda_um", false), ("out", out.is_null())], &[&["lambda_um"], &["out"]], || optical::optical::photon_energy_ev_ratio(lambda_um.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_photon_energy_ev_ratio(
+    lambda_um: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("lambda_um", false), ("out", out.is_null())],
+        &[&["lambda_um"], &["out"]],
+        || optical::optical::photon_energy_ev_ratio(lambda_um.pair()).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -175,8 +340,16 @@ pub unsafe extern "C" fn rm_materialsoptical_photon_energy_ev_ratio(lambda_um: R
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_photon_energy_ev_i64(lambda_um: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda_um", false), ("out", out.is_null())], &[&["lambda_um"], &["out"]], || optical::optical::photon_energy_ev_ratio(lambda_um).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_photon_energy_ev_i64(
+    lambda_um: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("lambda_um", false), ("out", out.is_null())],
+        &[&["lambda_um"], &["out"]],
+        || optical::optical::photon_energy_ev_ratio(lambda_um).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -188,8 +361,16 @@ pub unsafe extern "C" fn rm_materialsoptical_photon_energy_ev_i64(lambda_um: i64
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavelength_um_ratio(energy_ev: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("energy_ev", false), ("out", out.is_null())], &[&["energy_ev"], &["out"]], || optical::optical::wavelength_um_ratio(energy_ev.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavelength_um_ratio(
+    energy_ev: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("energy_ev", false), ("out", out.is_null())],
+        &[&["energy_ev"], &["out"]],
+        || optical::optical::wavelength_um_ratio(energy_ev.pair()).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -201,8 +382,16 @@ pub unsafe extern "C" fn rm_materialsoptical_wavelength_um_ratio(energy_ev: RmRa
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavelength_um_i64(energy_ev: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("energy_ev", false), ("out", out.is_null())], &[&["energy_ev"], &["out"]], || optical::optical::wavelength_um_ratio(energy_ev).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavelength_um_i64(
+    energy_ev: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("energy_ev", false), ("out", out.is_null())],
+        &[&["energy_ev"], &["out"]],
+        || optical::optical::wavelength_um_ratio(energy_ev).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -214,8 +403,20 @@ pub unsafe extern "C" fn rm_materialsoptical_wavelength_um_i64(energy_ev: i64, o
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_extinction_coefficient_ratio(alpha: RmRatio, lambda: RmRatio, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("alpha", false), ("lambda", false), ("out", out.is_null())], &[&["alpha"], &["lambda"], &["out"]], || optical::optical::extinction_coefficient_ratio(alpha.pair(), lambda.pair()).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_extinction_coefficient_ratio(
+    alpha: RmRatio,
+    lambda: RmRatio,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("alpha", false), ("lambda", false), ("out", out.is_null())],
+        &[&["alpha"], &["lambda"], &["out"]],
+        || {
+            optical::optical::extinction_coefficient_ratio(alpha.pair(), lambda.pair())
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -227,8 +428,17 @@ pub unsafe extern "C" fn rm_materialsoptical_extinction_coefficient_ratio(alpha:
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_extinction_coefficient_i64(alpha: i64, lambda: i64, out: *mut f64, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("alpha", false), ("lambda", false), ("out", out.is_null())], &[&["alpha"], &["lambda"], &["out"]], || optical::optical::extinction_coefficient_ratio(alpha, lambda).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_extinction_coefficient_i64(
+    alpha: i64,
+    lambda: i64,
+    out: *mut f64,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("alpha", false), ("lambda", false), ("out", out.is_null())],
+        &[&["alpha"], &["lambda"], &["out"]],
+        || optical::optical::extinction_coefficient_ratio(alpha, lambda).map(|v| (out, v)),
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -240,8 +450,20 @@ pub unsafe extern "C" fn rm_materialsoptical_extinction_coefficient_i64(alpha: i
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavenumber_per_cm_ratio(lambda_um: RmRatio, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda_um", false), ("out", out.is_null())], &[&["lambda_um"], &["out"]], || optical::optical::wavenumber_per_cm_ratio(lambda_um.pair()).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavenumber_per_cm_ratio(
+    lambda_um: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("lambda_um", false), ("out", out.is_null())],
+        &[&["lambda_um"], &["out"]],
+        || {
+            optical::optical::wavenumber_per_cm_ratio(lambda_um.pair())
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -253,8 +475,20 @@ pub unsafe extern "C" fn rm_materialsoptical_wavenumber_per_cm_ratio(lambda_um: 
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavenumber_per_cm_i64(lambda_um: i64, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda_um", false), ("out", out.is_null())], &[&["lambda_um"], &["out"]], || optical::optical::wavenumber_per_cm_ratio(lambda_um).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavenumber_per_cm_i64(
+    lambda_um: i64,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("lambda_um", false), ("out", out.is_null())],
+        &[&["lambda_um"], &["out"]],
+        || {
+            optical::optical::wavenumber_per_cm_ratio(lambda_um)
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -266,8 +500,20 @@ pub unsafe extern "C" fn rm_materialsoptical_wavenumber_per_cm_i64(lambda_um: i6
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_wavenumber_um_ratio(wavenumber_per_cm: RmRatio, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("wavenumber_per_cm", false), ("out", out.is_null())], &[&["wavenumber_per_cm"], &["out"]], || optical::optical::wavelength_from_wavenumber_um_ratio(wavenumber_per_cm.pair()).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_wavenumber_um_ratio(
+    wavenumber_per_cm: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("wavenumber_per_cm", false), ("out", out.is_null())],
+        &[&["wavenumber_per_cm"], &["out"]],
+        || {
+            optical::optical::wavelength_from_wavenumber_um_ratio(wavenumber_per_cm.pair())
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -279,8 +525,20 @@ pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_wavenumber_um_ratio
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_wavenumber_um_i64(wavenumber_per_cm: i64, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("wavenumber_per_cm", false), ("out", out.is_null())], &[&["wavenumber_per_cm"], &["out"]], || optical::optical::wavelength_from_wavenumber_um_ratio(wavenumber_per_cm).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_wavenumber_um_i64(
+    wavenumber_per_cm: i64,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("wavenumber_per_cm", false), ("out", out.is_null())],
+        &[&["wavenumber_per_cm"], &["out"]],
+        || {
+            optical::optical::wavelength_from_wavenumber_um_ratio(wavenumber_per_cm)
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -292,8 +550,20 @@ pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_wavenumber_um_i64(w
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_frequency_thz_ratio(lambda_um: RmRatio, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda_um", false), ("out", out.is_null())], &[&["lambda_um"], &["out"]], || optical::optical::frequency_thz_ratio(lambda_um.pair()).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_frequency_thz_ratio(
+    lambda_um: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("lambda_um", false), ("out", out.is_null())],
+        &[&["lambda_um"], &["out"]],
+        || {
+            optical::optical::frequency_thz_ratio(lambda_um.pair())
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -305,8 +575,20 @@ pub unsafe extern "C" fn rm_materialsoptical_frequency_thz_ratio(lambda_um: RmRa
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_frequency_thz_i64(lambda_um: i64, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("lambda_um", false), ("out", out.is_null())], &[&["lambda_um"], &["out"]], || optical::optical::frequency_thz_ratio(lambda_um).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_frequency_thz_i64(
+    lambda_um: i64,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("lambda_um", false), ("out", out.is_null())],
+        &[&["lambda_um"], &["out"]],
+        || {
+            optical::optical::frequency_thz_ratio(lambda_um)
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -318,8 +600,20 @@ pub unsafe extern "C" fn rm_materialsoptical_frequency_thz_i64(lambda_um: i64, o
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_frequency_um_ratio(frequency_thz: RmRatio, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("frequency_thz", false), ("out", out.is_null())], &[&["frequency_thz"], &["out"]], || optical::optical::wavelength_from_frequency_um_ratio(frequency_thz.pair()).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_frequency_um_ratio(
+    frequency_thz: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("frequency_thz", false), ("out", out.is_null())],
+        &[&["frequency_thz"], &["out"]],
+        || {
+            optical::optical::wavelength_from_frequency_um_ratio(frequency_thz.pair())
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.
@@ -331,8 +625,20 @@ pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_frequency_um_ratio(
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_frequency_um_i64(frequency_thz: i64, out: *mut RmRatio, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {
-    let result = run(&[("frequency_thz", false), ("out", out.is_null())], &[&["frequency_thz"], &["out"]], || optical::optical::wavelength_from_frequency_um_ratio(frequency_thz).and_then(narrow).map(|v| (out, v)));
+pub unsafe extern "C" fn rm_materialsoptical_wavelength_from_frequency_um_i64(
+    frequency_thz: i64,
+    out: *mut RmRatio,
+    detail: *mut RmMaterialsopticalErrorDetail,
+) -> i32 {
+    let result = run(
+        &[("frequency_thz", false), ("out", out.is_null())],
+        &[&["frequency_thz"], &["out"]],
+        || {
+            optical::optical::wavelength_from_frequency_um_ratio(frequency_thz)
+                .and_then(narrow)
+                .map(|v| (out, v))
+        },
+    );
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe { put(result) };
     // SAFETY: the caller guarantees `detail` storage when it is not null.

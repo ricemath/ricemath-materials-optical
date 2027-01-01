@@ -29,7 +29,7 @@ use ricemath_materials_optical as optical;
 
 /// An exact ratio `num / den`; `den` is not 0 for a value that the library gives.
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RmRatio {
     /// Numerator.
     pub num: i64,

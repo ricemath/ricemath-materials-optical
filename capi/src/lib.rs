@@ -1610,7 +1610,7 @@ mod tests {
 
 /// Measured (`_u`) exports.
 pub mod measured;
-/// Correlated uncertainty propagation exports.
-pub mod propagate;
 /// Generated `_ratio` and `_i64` exports.
 pub mod number_forms;
+/// Correlated uncertainty propagation exports.
+pub mod propagate;
