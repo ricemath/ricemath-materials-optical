@@ -9,6 +9,7 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 use crate::float::Float;
 
 /// A complex number `re + i im`.
+/// Arithmetic uses the caller's number type, `f32` or `f64`.
 ///
 /// Sign rule (design point G2): the time factor is `exp(-i omega t)`, so an absorbing medium
 /// has `im > 0` both in the permittivity `eps = eps1 + i eps2` and in the refractive index

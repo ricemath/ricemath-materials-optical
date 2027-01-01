@@ -83,7 +83,8 @@ fn factors<T: Float>(lambda: T, c: T) -> Result<(T, T), Error> {
 /// refractiveindex.info). `a` and each `b` are finite, dimensionless coefficients;
 /// each `c` is finite and nonnegative. Do not mix nanometres with micrometres
 /// or evaluate at a resonance, even for a zero-strength term.
-/// Both `f32` and `f64` are supported; prefer `f64` near resonances.
+/// Coefficients and arithmetic use the caller's number type, `f32` or `f64`;
+/// prefer `f64` near resonances.
 ///
 /// # Errors
 ///
