@@ -115,3 +115,8 @@ pub fn photon_energy_ev_batch<T: Float>(
     kernel::run(lambda_um.iter().map(|&l| photon_energy_ev(l)), out);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
