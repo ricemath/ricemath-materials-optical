@@ -591,3 +591,52 @@ mod tests {
         }
     }
 }
+
+/// Propagate independent measured wavelength and coefficients through [`herzberger`].
+///
+/// # Usage
+/// Arguments and units follow [`herzberger`]; coefficients are independent.
+/// # Precision
+/// Nominal bits come from the plain call. Slopes use agreeing central differences
+/// in f64; standard deviations use first-order propagation.
+/// # Errors
+/// Plain errors, invalid deviations, unavailable finite slopes or deviation overflow.
+/// # Examples
+/// ```
+/// use ricemath_materials_optical::{cauchy::herzberger_u, uncertain::Measured};
+/// let c = [1.5, 0.01, 0.0, 0.0, 0.0, 0.0].map(Measured::exact);
+/// let result = herzberger_u(Measured::exact(2.0_f64), &c).unwrap();
+/// assert_eq!(result.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`herzberger`], [`crate::uncertain::Measured`].
+/// # References
+/// Same model as [`herzberger`]; independent first-order propagation.
+pub fn herzberger_u<T: Float>(
+    lambda: crate::uncertain::Measured<T>,
+    c: &[crate::uncertain::Measured<T>; 6],
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    let coefficients = c.map(|m| m.value);
+    let value = herzberger(lambda.value, &coefficients)?;
+    let mut x = [0.0; 7];
+    let mut u = [0.0; 7];
+    x[0] = lambda.value.to_f64();
+    u[0] = lambda.std_dev.to_f64();
+    for ((xi, ui), m) in x.iter_mut().zip(&mut u).skip(1).zip(c) {
+        *xi = m.value.to_f64();
+        *ui = m.std_dev.to_f64();
+    }
+    let names = core::array::from_fn(|i| if i == 0 { "lambda" } else { "c" });
+    crate::uncertain::inputs(u, names, None)?;
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |x: &[f64; 7]| {
+            let coefficients = core::array::from_fn(|i| x[i + 1]);
+            herzberger(x[0], &coefficients).ok().map(|v| [v])
+        }, &names, &x, &u,
+    )?;
+    let std_dev = T::from_f64(sd[0]);
+    if !std_dev.is_finite() {
+        return Err(crate::uncertain::unavailable("output std_dev overflow").into());
+    }
+    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+}
