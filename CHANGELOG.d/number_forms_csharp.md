@@ -1,1 +1,2 @@
 - C# header coverage and generation honor the documented deferred C ratio and integer forms only when their plain C export exists; regression checks keep other exports covered.
+- Fortran generation, Swift's generated exception list and XLL header coverage account for deferred C number forms while retaining checks for unknown exports.
