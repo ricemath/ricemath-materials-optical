@@ -3,8 +3,9 @@
 
 import ctypes as ct
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Sized
 from dataclasses import dataclass, make_dataclass
+from typing import cast
 
 from . import _uncertain
 from ._errors import check
@@ -139,7 +140,7 @@ def _check_rows(kind: str, value: object, argument: str, position: int) -> None:
     if not kind.startswith("rows"):
         return
     width = int(kind[-1])
-    for row in value:
+    for row in cast("Iterable[Sized]", value):
         if len(row) != width:
             detail = ErrorDetail()
             detail.field = argument.encode()
