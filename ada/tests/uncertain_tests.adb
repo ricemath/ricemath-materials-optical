@@ -293,6 +293,12 @@ package body Uncertain_Tests is
         D.Group_Index
           (Measure (1.0, 0.0), Measure (1.5, 1.0),
            Measure (1.0E200, 0.0), Lib.Identity_4);
+      Large_Corr : constant Lib.Output_4_Result :=
+        D.Group_Index
+          (Measure (1.0, 1.0), Measure (1.5, 1.0),
+           Measure (1.0E200, 0.0),
+           [[1.0, -0.5, 0.0, 0.0], [-0.5, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]);
       G1   : constant Long_Float := Both.Value.Gradient (1);
       G2   : constant Long_Float := Both.Value.Gradient (2);
    begin
@@ -309,6 +315,10 @@ package body Uncertain_Tests is
       Assert
         (Large_Zero.Is_Ok and then Large_Zero.Value.Std_Dev = 1.0,
          "zero deviation suppresses an overflowing slope product");
+      Assert
+        (Large_Corr.Is_Ok
+         and then abs (Large_Corr.Value.Std_Dev / 1.0E200 - 1.0) < 1.0E-15,
+         "scaled covariance preserves a large correlated uncertainty");
    end Exact_Inputs;
 
    --  Given bad Std_Dev or nominal inputs, when run, then the error names it.
