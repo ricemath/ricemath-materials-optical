@@ -36,8 +36,7 @@ def render() -> str:
         ratio = row["ratio"] if f"rm_materialsoptical_{name}_ratio(" in header else "-"
         c_names = (name + "_ratio", name + "_i64") if ratio != "-" else ()
         lines.append("    (")
-        for field in (name, params, codes):
-            lines.append(f"        {json.dumps(field)},")
+        lines.extend(f"        {json.dumps(field)}," for field in (name, params, codes))
         lines.append(f"        {row['f32'] != '-'},")
         lines.append(f"        {json.dumps(ratio)},")
         lines.append("        (" if c_names else "        (),")

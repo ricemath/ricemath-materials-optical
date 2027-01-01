@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
-from typing import Protocol, TypeAlias, overload
 from fractions import Fraction
+from typing import Protocol, TypeAlias, overload
 
 from . import _errors, _functions, _native, _uncertain
 

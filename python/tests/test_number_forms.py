@@ -59,9 +59,7 @@ def _example(name: str, codes: str) -> tuple:
         return (api.Complex(*ast.literal_eval(text.split("::new", 1)[1])),)
     if name == "find":
         return (text,)
-    if codes == "lM":
-        return (int(text),)
-    return ast.literal_eval("(" + text.replace("&", "") + ",)")
+        return ast.literal_eval("(" + text.replace("&", "") + ",)")
 
 
 def _map(value: object, convert: Callable) -> object:
@@ -78,8 +76,12 @@ def _map(value: object, convert: Callable) -> object:
 def _exact(formula: str, parameters: str, values: list) -> Fraction:
     """Evaluate the exact arithmetic expression from the table with Fraction operations."""
     variables = dict(zip(parameters.split(","), values, strict=True))
-    operations = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-                  ast.Div: operator.truediv}
+    operations = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+    }
 
     def visit(node: ast.expr) -> Fraction:
         if isinstance(node, ast.Name):
@@ -139,9 +141,18 @@ def test_generated_coverage_matches_table_and_header() -> None:
 def test_no_numpy_import() -> None:
     """Given a fresh interpreter, when the package runs, then numpy stays unloaded."""
     result = subprocess.run(
-        [sys.executable, "-c", "import sys; import pyrmathmaterialsoptical as p; "
-         "assert p.wavenumber_per_cm(2.0) == 5000.0; assert 'numpy' not in sys.modules"],
-        check=False, capture_output=True, text=True, timeout=10,
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys; import pyrmathmaterialsoptical as p; "
+                "assert p.wavenumber_per_cm(2.0) == 5000.0; assert 'numpy' not in sys.modules"
+            ),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
     )
     assert result.returncode == 0, result.stderr
 

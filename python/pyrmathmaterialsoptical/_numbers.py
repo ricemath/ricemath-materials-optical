@@ -10,8 +10,8 @@ from functools import wraps
 
 from . import _functions, _native, _uncertain
 from ._errors import check
-from ._number_forms import FORMS
 from ._native import _KIND_NAMES
+from ._number_forms import FORMS
 
 
 class _Ratio(ct.Structure):
