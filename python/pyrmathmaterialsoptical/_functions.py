@@ -134,6 +134,20 @@ def _unpack(kind: str, result: object) -> object:
     return simple.get(kind, lambda r: r.value)(result)
 
 
+def _check_rows(kind: str, value: object, argument: str, position: int) -> None:
+    """Reject incomplete rows before ctypes can silently pad them with zeros."""
+    if not kind.startswith("rows"):
+        return
+    width = int(kind[-1])
+    for row in value:
+        if len(row) != width:
+            detail = ErrorDetail()
+            detail.field = argument.encode()
+            detail.reason = b"each row must have the declared width"
+            detail.set, detail.expected, detail.found = 3, width, len(row)
+            check(1 + 256 * position, detail)
+
+
 def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
     input_kinds = _input_kinds(codes)
     parameter = inspect.Parameter
@@ -155,15 +169,7 @@ def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
             for position, (argument, kind, value) in enumerate(
                 zip(bound.arguments, input_kinds, bound.arguments.values(), strict=True), 1
             ):
-                if kind.startswith("rows"):
-                    width = int(kind[-1])
-                    for row in value:
-                        if len(row) != width:
-                            detail = ErrorDetail()
-                            detail.field = argument.encode()
-                            detail.reason = b"each row must have the declared width"
-                            detail.set, detail.expected, detail.found = 3, width, len(row)
-                            check(1 + 256 * position, detail)
+                _check_rows(kind, value, argument, position)
                 if kind == "buffer":
                     buffer = ((real * 3) * len(value))()
                     converted.extend((buffer, len(value)))
