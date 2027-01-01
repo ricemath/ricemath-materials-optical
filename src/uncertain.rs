@@ -297,7 +297,7 @@ mod tests {
             false,
         )
         .unwrap();
-        assert!((propagated.output.std_dev / 1.0e200 - 1.0).abs() < 1.0e-15);
+        assert!((propagated.output.std_dev / 1.0e200_f64 - 1.0_f64).abs() < 1.0e-15);
 
         let ordinary = finish(1.0, [2.0, 3.0], [0.1, 0.2], &independent, None, false).unwrap();
         assert!((ordinary.output.std_dev - libm::sqrt(0.4)).abs() < 1.0e-15);
