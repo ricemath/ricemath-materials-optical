@@ -141,7 +141,7 @@ fn fortran_generics_are_generated_and_current() -> TestResult {
 
 #[test]
 fn fortran_number_form_exceptions_require_a_plain_export_and_reason() -> TestResult {
-    let script = r#"
+    let script = r"
 import runpy
 from unittest.mock import patch
 module = runpy.run_path('fortran/tools/gen_binding.py')
@@ -169,7 +169,7 @@ for ending in ('_ratio', '_i64'):
         with patch.dict(read.__globals__, HEADER=Text(header)):
             with patch('pathlib.Path.read_text', return_value=reason):
                 assert read() == header
-"#;
+";
     let result = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root())

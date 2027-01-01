@@ -136,8 +136,8 @@ static int deferred_form(const char *name, size_t len, const char *header, const
   char plain[160]; char reason[160]; char line[1024];
   size_t suffix; int found = 0;
   FILE *fp;
-  if (len > 6U && strncmp(name + len - 6U, "_ratio", 6U) == 0) { ending = "_ratio"; }
-  if (len > 4U && strncmp(name + len - 4U, "_i64", 4U) == 0) { ending = "_i64"; }
+  if (len > 6U && strncmp(name + (len - 6U), "_ratio", 6U) == 0) { ending = "_ratio"; }
+  if (len > 4U && strncmp(name + (len - 4U), "_i64", 4U) == 0) { ending = "_i64"; }
   if (ending == NULL || len > 80U) { return 0; }
   suffix = strlen(ending);
   (void)snprintf(plain, sizeof plain, "int32_t rm_materialsoptical_%.*s(", (int)(len - suffix), name);
@@ -166,7 +166,7 @@ static void export_row(const char *line, const char *header, const char *coverag
   size_t len;
   if (strncmp(line, prefix, sizeof prefix - 1U) != 0 || end == NULL) { return; }
   len = (size_t)(end - name);
-  if ((len > 4U && strncmp(name + len - 4U, "_f32", 4U) == 0) || strncmp(name, "error_kind", 10U) == 0 || len > 80U) { return; }
+  if ((len > 4U && strncmp(name + (len - 4U), "_f32", 4U) == 0) || strncmp(name, "error_kind", 10U) == 0 || len > 80U) { return; }
   if (deferred_form(name, len, header, coverage) != 0) { return; }
   (void)strncat(proc, name, len);
   check(proc, find_reg(proc) != NULL);
