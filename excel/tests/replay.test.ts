@@ -110,8 +110,10 @@ await test("Given loader capacities and complex ranges, when malformed, then Exc
   assert.equal(bits(numbers("8000000000000000")[0] ?? 0), bits(-0));
 });
 
+// Number forms are documented together in wasm; Excel has no BigInt cell transport
+// and its custom functions retain their existing double precision signatures.
 function requireBindings(exports: Record<string, unknown>, source: string): void {
-  for (const member of Object.keys(loaded.f64).filter((name) => name !== "call")) {
+  for (const member of Object.keys(loaded.f64).filter((name) => name !== "call" && !/(F32|Ratio|I64)$/u.test(name))) {
     const name = member.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof exports[name], "function", `${member} must have custom function ${name}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);
@@ -120,7 +122,7 @@ function requireBindings(exports: Record<string, unknown>, source: string): void
 await test("Given wrapper members, when a binding is missing, then its member is named", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   requireBindings(functions, source);
-  for (const member of Object.keys(loaded.f64).filter((name) => name !== "call")) {
+  for (const member of Object.keys(loaded.f64).filter((name) => name !== "call" && !/(F32|Ratio|I64)$/u.test(name))) {
     const name = member.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
     assert.throws(
       (): void => {

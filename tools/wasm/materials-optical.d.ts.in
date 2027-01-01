@@ -24,6 +24,7 @@ export class MaterialsOpticalError extends Error {
 /** An exact ratio; input parts must fit signed 64-bit integers. */
 export interface Ratio { readonly num: bigint; readonly den: bigint }
 export type RatioInput = bigint | Ratio;
+export type IntegerRows = ReadonlyArray<bigint | readonly bigint[]>;
 export type RatioRows = ReadonlyArray<RatioInput | readonly RatioInput[]>;
 
 export interface Functions {

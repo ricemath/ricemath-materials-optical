@@ -33,17 +33,15 @@ def generate() -> dict[Path, str]:
     js = (folder / "materials-optical.js.in").read_text()
     types = (folder / "materials-optical.d.ts.in").read_text()
     bindings = re.findall(r"\['(\w+)', '(\w+)', '([^']+)', '([^']+)'\]", js)
-    signatures = dict(re.findall(r"^  (\w+)(\([^\n]+);$", types, re.MULTILINE))
-    # Keep the first (plain) signature when measured overloads share its name.
-    for name, sig in reversed(re.findall(r"^  (\w+)(\([^\n]+);$", types, re.MULTILINE)):
-        signatures[name] = sig
+    # Reversed order keeps the plain overload for each member.
+    signatures = dict(reversed(re.findall(r"^  (\w+)(\([^\n]+);$", types, re.MULTILINE)))
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
     metadata, declarations = [], []
     for member, name, spec, _shape in bindings:
         row = rows[name]
         sig = signatures[member]
-        lead = int(name in {"evaluate", "refractive_index"})
+        lead = int(name in {"evaluate", "refractive_index", "parse_tabulated"})
         if row["f32"] != "-":
             declarations.append(f"  {member}F32{sig};")
         if row["ratio"] != "-":
@@ -54,6 +52,10 @@ def generate() -> dict[Path, str]:
             if row["ratio"] == "exact":
                 result = "Ratio"
             declarations.append(f"  {member}Ratio{params}): {result};")
+            integer_params = params.replace("RatioInput", "bigint").replace(
+                "RatioRows", "IntegerRows"
+            )
+            declarations.append(f"  {member}I64{integer_params}): {result};")
         exact = "null"
         if row["ratio"] == "exact":
             params = spec.split()

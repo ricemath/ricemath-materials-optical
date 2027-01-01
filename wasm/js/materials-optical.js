@@ -426,7 +426,7 @@ const NUMBER_FORMS = [
   ["retroDerivatives", "retro_derivatives", true, true, 0, null],
   ["exoticDerivatives", "exotic_derivatives", true, true, 0, null],
   ["parseFormula", "parse_formula", true, false, 0, null],
-  ["parseTabulated", "parse_tabulated", true, false, 0, null],
+  ["parseTabulated", "parse_tabulated", true, false, 1, null],
   ["nkFromPermittivity", "nk_from_permittivity", true, false, 0, null],
   ["permittivityFromNk", "permittivity_from_nk", true, true, 0, null],
   ["absorptionCoefficient", "absorption_coefficient", true, true, 0, null],
@@ -520,14 +520,23 @@ function numberForms(plain, single) {
         if (typeof v !== 'number') return numberFault('F32 inputs must be numbers');
         return Math.fround(v);
       })));
-    if (ratio) out[`${member}Ratio`] = (...args) => {
+    if (ratio) {
+      out[`${member}Ratio`] = (...args) => {
       const converted = args.map((a, i) => i < lead ? a : mapNumbers(a, inputRatio));
       const numbers = converted.map((a, i) => i < lead ? a : mapNumbers(a,
         exact ? r => Number(r.num) / Number(r.den) : roundedRatio));
       // The original call enforces the same input domain and pole rules.
       const result = plain[member](...numbers);
       return exact ? exact(converted) : result;
-    };
+      };
+      out[`${member}I64`] = (...args) => {
+        for (const a of args.slice(lead)) mapNumbers(a, v => {
+          if (typeof v !== 'bigint') return numberFault('I64 inputs must be bigint integers');
+          return v;
+        });
+        return out[`${member}Ratio`](...args);
+      };
+    }
   }
   return Object.freeze(out);
 }

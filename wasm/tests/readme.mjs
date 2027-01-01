@@ -66,7 +66,7 @@ test('no line names the old repository name', () => {
 test('every function of the package has its own section with all parts', async () => {
   assert.ok(wasm, 'no built .wasm file: run the WebAssembly build step first');
   const m = await load(await WebAssembly.compile(readFileSync(wasm)));
-  const names = Object.keys(m.f64).filter(name => name !== 'call');
+  const names = Object.keys(m.f64).filter(name => name !== 'call' && !/(F32|Ratio|I64)$/.test(name));
   assert.ok(names.length >= 45, `only ${names.length} members`);
   for (const name of names) {
     const start = readme.indexOf(`\n### \`${name}\`\n`);
