@@ -180,7 +180,7 @@ fn fixed_array_forms_match_fixed_seed_monte_carlo() {
             &c.map(|v| Measured::new(v, sigma).unwrap()),
         );
         let nominal = plain(2.0, &c);
-        let mut state = 739391_u32;
+        let mut state = 739_391_u32;
         let mut draw = || {
             state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             (2.0 * f64::from(state) / f64::from(u32::MAX) - 1.0) * 3.0_f64.sqrt() * sigma
@@ -201,7 +201,7 @@ fn fixed_array_forms_match_fixed_seed_monte_carlo() {
         );
     }
     compare(
-        [1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000001],
+        [1.5, 0.01, 0.001, 0.0001, 0.00001, 0.000_001],
         |l, c| cauchy::herzberger(l, c).unwrap(),
         |l, c| cauchy::herzberger_u(l, c).unwrap().std_dev,
     );

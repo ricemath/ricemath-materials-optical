@@ -578,20 +578,6 @@ fn coefficient_power(c: f64, x: f64, p: f64) -> f64 {
 mod forms;
 pub use forms::*;
 
-#[cfg(test)]
-mod tests {
-    use super::positive_index;
-    use crate::Error;
-
-    #[test]
-    fn only_a_finite_positive_value_is_an_index() {
-        assert_eq!(positive_index(1.5_f64), Ok(1.5));
-        for v in [0.0_f32, -1.0, f32::INFINITY, f32::NAN] {
-            assert!(matches!(positive_index(v), Err(Error::NoValue { .. })));
-        }
-    }
-}
-
 /// Propagate independent measured wavelength and coefficients through [`herzberger`].
 ///
 /// # Usage
@@ -724,4 +710,18 @@ pub fn cauchy_u<T: Float>(
         std_dev,
         warning,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::positive_index;
+    use crate::Error;
+
+    #[test]
+    fn only_a_finite_positive_value_is_an_index() {
+        assert_eq!(positive_index(1.5_f64), Ok(1.5));
+        for v in [0.0_f32, -1.0, f32::INFINITY, f32::NAN] {
+            assert!(matches!(positive_index(v), Err(Error::NoValue { .. })));
+        }
+    }
 }
