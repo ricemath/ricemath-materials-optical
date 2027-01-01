@@ -1887,7 +1887,20 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
             data,
             success,
         );
-        go_replay(data, success);
+        // Go's exact lookup transport marks a present record explicitly.
+        let go_data = data
+            .lines()
+            .map(|line| {
+                let mut f: Vec<String> = line.split('\t').map(str::to_owned).collect();
+                if matches!(f[0].as_str(), "material" | "find") && f[3] != "none" {
+                    f[3] = format!("present {}", f[3]);
+                }
+                f.join("\t")
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n";
+        go_replay(&go_data, success);
     }
 }
 
