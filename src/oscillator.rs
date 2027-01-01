@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: Drude (read: none; locator: missing).
 //! The Drude, Lorentz and Drude-Lorentz permittivity models.
 //!
 //! The specification is in `spec/oscillator.yaml` and the tests are in `tests/oscillator.rs`.

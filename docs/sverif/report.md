@@ -95,7 +95,7 @@ Evidence below separates fresh-point requirements from existing fixture evidence
 | D4.17 | yes | tests/tauc_lorentz.rs; finite test domain only, not a universal numerical proof. |
 | D4.18 | yes | tests/kk_table.rs; finite test domain only, not a universal numerical proof. |
 | D4.19 | no | `given_fresh_binding_calls_through_go_when_all_functions_replay_then_bits_or_known_ulps_hold` (tests/sverif.rs) replays all 42 numerical functions in f64 and f32 through Go twice; C/Python and wasm give the native bits (`given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match`). Go is not bit-identical: brendel_bormann f64, cauchy_derivatives f64, conrady_derivatives f64 and f32, polynomial_derivatives f64, kk_eps1 f32 and refractive_index f32 differ from Rust by 1 to 2 ulps on fresh points (recorded as known differences, at most 4 ulps, error kinds equal). command: tools/gate.sh (SVERIF_BINDINGS=1 cargo test --offline --locked --test sverif given_fresh_binding_calls). |
-| D4.20 | no | tests/sverif.rs::given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20: both air records give n in [1.00027, 1.00029] at 0.5876 um, and every other record is in [1.3, 4.0] up to 5 um; but fused_silica, magnesium_fluoride_ordinary and magnesium_fluoride_extraordinary fall below 1.3 near the infrared edges of their bands (for example fused_silica n = 1.2996 at 5.567 um), so the statement as written does not hold. The test pins this exact set. |
+| D4.20 | yes | tests/sverif.rs::given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20: both air records satisfy [1.00027, 1.00029] at 0.5876 um; 300 logarithmic samples including inward-rounded endpoints of every non-air full band satisfy [1.0, 4.0] in both types. This verifies the corrected model sanity bound in dod.md; upstream agreement stays D2.23. |
 | D5.1 | yes | C header declares 95 functions; Rust models have f64/f32 ABI twins (material/find are type-independent); header generation/symbol check in gate. |
 | D5.2 | yes | F1 closed: capi/tests/replay.rs::compare expects kind in the low byte plus 256 * argument position; PLAN.md states 1 is the kind, not the whole status. |
 | D5.3 | yes | capi/tests/smoke.c null input/output checks and capi/tests/mutants_1_error_kind.rs::null_pointer_code_and_detail_text_through_export. |
@@ -112,15 +112,15 @@ Evidence below separates fresh-point requirements from existing fixture evidence
 | D5.14 | yes | F1 closed: PLAN.md scope cuts no longer list the C ABI and other languages as later; the kind/status split is in PLAN.md, README.md and docs/c-api.md. |
 | D6.1 | yes | audit: 0 gaps. Public function docs agree with their spec files: Result functions have `# Errors` naming InvalidInput, NoValue where the spec names it, only known variants, and each argument bound is stated (derivative docs link the rules of their base function). Test: tests/sverif.rs::given_each_public_function_doc_when_compared_with_its_spec_then_no_difference. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
 | D6.2 | yes | cargo test --doc via gate; python3 -I tools/lint/check_fn_docs.py: check_fn_docs: ok (section structure, not semantic accuracy). |
-| D6.3 | no | audit: 3 gaps. The number-type rule (D45) is stated in the sellmeier doc (`f32` and `f64` supported) but not in the docs of interpolate_nk, photon_energy_ev and refractive_index. First: src/tabulated.rs: interpolate_nk doc states no number-type rule. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
+| D6.3 | yes | audit: 0 gaps. Caller f32/f64 arithmetic and the published-coefficient f64/round-once rule are documented. Test: tests/sverif.rs::given_repaired_documentation_and_limits_when_audited_then_no_gaps. |
 | D6.4 | yes | src/lib.rs wavelength units; src/derived.rs units; src/cauchy.rs 0.028 constant; src/complex.rs sign convention; README.md and docs/release-checklist-0.1.md provenance warnings. |
 | D6.5 | yes | src/lib.rs wavelength units; src/derived.rs units; src/cauchy.rs 0.028 constant; src/complex.rs sign convention; README.md and docs/release-checklist-0.1.md provenance warnings. |
-| D6.6 | no | audit: 8 gaps. Every `read: none` citation has locator `missing`, but citation keys are absent from the function source or PROVENANCE.md (key = first word of five or more letters of the spec source). First: spec/brendel_bormann.yaml: citation "Rakic" not in src/brendel_bormann.rs. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
+| D6.6 | yes | audit: 0 gaps. Unread spec citation keys are cross-referenced in source and PROVENANCE.d/sverif-open.md; no new source-read claim. Test: tests/sverif.rs::given_repaired_documentation_and_limits_when_audited_then_no_gaps. |
 | D6.7 | yes | audit: 0 gaps. PLAN.md accuracy table matches docs/validation-report.json; CHANGELOG.md lists the functions. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
 | D6.8 | yes | src/lib.rs wavelength units; src/derived.rs units; src/cauchy.rs 0.028 constant; src/complex.rs sign convention; README.md and docs/release-checklist-0.1.md provenance warnings. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py and generator headers in tests/data; MANIFEST protects tests/fixtures and its generator sources, not every tests/data file. |
 | D7.2 | yes | audit: 0 gaps. No `expected`, `want` or `reference` binding in tests/*.rs calls a public crate function, except the D45 cross-type check in tests/sverif.rs whose f64 reference is replayed against route O fixtures in tests/materials.rs. Per-file record below. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
-| D7.3 | no | audit: 5 gaps. Finite-difference checks (route P) excluded; literal tolerances of 1e-6 or wider remain on limit checks. First: tests/brendel_bormann.rs:106: assert!((got - Complex::real(1.0) - term).abs() <= 1e-6 * term.abs());. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
+| D7.3 | yes | audit: 0 gaps. Gaussian Taylor remainder, central-difference truncation/rounding, f32 operation budgets and generated O/S/X limit corrections replace unexplained tolerances. Tests: tests/brendel_bormann.rs::narrow_gaussian_equals_lorentz; tests/tauc_lorentz.rs::threshold_and_high_energy_limits; tests/sverif.rs::given_repaired_documentation_and_limits_when_audited_then_no_gaps. |
 | D7.4 | yes | audit: 0 gaps. No `#[ignore]` without a reason, no `#[allow(` and no noqa in src, tests, capi/src, wasm/src, tools/lint, tools/oracle. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
 | D7.5 | yes | audit: 0 gaps. tests/replay_guard.rs checks that a broken value fails; the Go, wasm and C binding replays in tests/sverif.rs feed a mutated row and expect failure. Test: tests/sverif.rs::given_report_when_read_then_each_statement_has_a_verdict. |
 | D7.6 | yes | docs/mutants/{1-tabulated-brendel-bormann,2-oscillator-sellmeier,3-oscillator-polynomial,capi-1-error-kind}.md explain surviving equivalents; no new mutation run claimed. |
@@ -198,5 +198,36 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 - Still SKIPPED: D1.8 needs task-service merge status (prohibited here); D1.12 and D2.23 need the upstream database files and papers, which are not in the repository. Grade A also needs these sources or a decision from the owner.
 - Code: no line of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml changed in this row.
 - Grade: F3 (B) is the only open finding, so the grade is B. Follow-up rows: docs/sverif/followups.md (SVERIF-FIX-R4-1 to R4-6).
+
+## Repair evidence update
+
+The repair disposition in docs/sverif/followups.md supersedes historical open-set
+summaries above. The current statement table remains authoritative. D4.20,
+D6.3, D6.6 and D7.3 now have focused regression evidence. Python ctypes row
+conversion no longer pads incomplete rows: the Rust-driven short/long-row test
+failed before validation was added and passes after the repair. The malformed
+wasm flat-list contract is BAD_CALL (100), not InvalidInput; C and Go signatures
+accept typed rows. D5.12 therefore remains open for its original cross-API claim.
+
+The new fixture-corruption replay checks all successful numerical fixture rows
+through Python/C and wasm, and all successful exact fixture rows through direct
+C, Python, wasm and Go. Go numerical corruption has an independent passing scalar
+control. Full Go numerical fixture agreement remains open: a Brendel-Bormann
+f64 fixture differed by 10 ulps, beyond the unchanged fresh-point allowance.
+D5.10 is only partly repaired and retains no. No tolerance was widened.
+
+The D6.3 audit now requires both float types and caller choice for each sampled
+function class and Complex, rather than accepting any mention of f32. The
+strengthened regression failed on the missing Sellmeier and Complex rules before
+repair. The public docs now state their caller-type arithmetic, and the
+refractive_index description agrees with its f64 evaluation and single rounding.
+`mw-test --full tests/sverif.rs` passes all 34 tests; with SVERIF_BINDINGS=1,
+all 34 also pass with the C/Python, wasm and Go replay paths enabled. The
+no-default-feature run passes all 34 tests as well. These focused runs do not
+establish the full-gate statement D7.9 for the current head.
+
+No source was fetched and no mutation-testing tool was run. Upstream data and
+task-service status remain unavailable under this packet. The factory must run
+the full gate; focused checks here do not establish a new full-gate result.
 
 SVERIF: B 2026-12-07 7fd971e

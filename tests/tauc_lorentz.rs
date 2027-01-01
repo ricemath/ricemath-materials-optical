@@ -54,16 +54,63 @@ fn oracle_replays() {
     replay::<f64>(include_str!("data/tauc_lorentz.tsv"));
     replay::<f32>(include_str!("data/tauc_lorentz_f32.tsv"));
 }
-/// Given the gap and its neighbors, when evaluated, then eps1 has a finite continuous limit.
+// Use generated O/S/X values to quantify the finite-energy correction to a
+// limit. The triangle inequality adds that correction to the oracle roundoff
+// budget; there is no arbitrary continuity or high-energy tolerance.
+fn limit_checks<T: Float>(text: &str) {
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let edge = rows.iter().find(|f| f[1].starts_with("1.0,")).unwrap();
+    let edge_value = numbers(edge[3])[0];
+    let edge_bound = edge[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * numbers(edge[4])[0];
+    let at = tauc_lorentz(
+        T::ONE,
+        T::from_f64(1.5),
+        T::from_f64(2.0),
+        T::from_f64(3.0),
+        T::from_f64(0.5),
+        T::ONE,
+    )
+    .unwrap();
+    let mut checked = 0;
+    for f in &rows {
+        let a = numbers(f[1]);
+        let near = (a[0] - 1.0).abs() <= 2_f64.powi(-19);
+        let high = a[0].to_bits() == 1000_f64.to_bits();
+        if f[2] != "-" || a[1..] != [1.5, 2.0, 3.0, 0.5, 1.0] || !(near || high) {
+            continue;
+        }
+        let oracle = numbers(f[3])[0];
+        let bound = f[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * numbers(f[4])[0];
+        let a: Vec<T> = a.into_iter().map(T::from_f64).collect();
+        let z = tauc_lorentz(a[0], a[1], a[2], a[3], a[4], a[5]).unwrap();
+        assert!((z.re.to_f64() - oracle).abs() <= bound);
+        let (limit, actual, rounding) = if high {
+            (1.5, z.re.to_f64() - 1.5, bound)
+        } else {
+            (
+                edge_value,
+                z.re.to_f64() - at.re.to_f64(),
+                bound + edge_bound,
+            )
+        };
+        let correction = (oracle - limit).abs();
+        // One extra rounding for subtracting the reference values.
+        let subtraction = f64::EPSILON * (oracle.abs() + limit.abs());
+        assert!(actual.abs() <= correction + rounding + subtraction);
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
+
+/// Given generated neighbors of the gap and a high energy, when evaluated,
+/// then the limit correction plus the O/S/X roundoff budget bounds the result.
 #[test]
 fn threshold_and_high_energy_limits() {
-    for e in [1.0 - 1e-6, 1.0, 1.0 + 1e-6] {
-        let z = tauc_lorentz(e, 1.0, 2.0, 3.0, 0.5, 1.0).unwrap();
-        let at = tauc_lorentz(1.0, 1.0, 2.0, 3.0, 0.5, 1.0).unwrap();
-        assert!((z.re - at.re).abs() < 1e-5);
-    }
-    let high = tauc_lorentz(1e4_f32, 1.0, 2.0, 3.0, 0.5, 1.0).unwrap();
-    assert!((high.re - 1.0).abs() < 1e-5);
-    let high = tauc_lorentz(1e4_f64, 1.0, 2.0, 3.0, 0.5, 1.0).unwrap();
-    assert!((high.re - 1.0).abs() < 1e-5);
+    limit_checks::<f64>(include_str!("data/tauc_lorentz.tsv"));
+    limit_checks::<f32>(include_str!("data/tauc_lorentz_f32.tsv"));
 }

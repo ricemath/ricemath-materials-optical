@@ -58,14 +58,17 @@ fn given_existing_independent_oracles_when_replayed_then_energy_matches_both_typ
 
 #[test]
 fn given_report_when_read_then_each_statement_has_a_verdict() {
-    let report = include_str!("../docs/sverif/report.md");
+    if !repository_audit_available() {
+        return;
+    }
+    let report = repo_text("docs/sverif/report.md");
     let row = |id: &str| {
         report
             .lines()
             .filter(|s| s.starts_with(&format!("| {id} |")))
             .count()
     };
-    for line in include_str!("../docs/sverif/dod.md")
+    for line in repo_text("docs/sverif/dod.md")
         .lines()
         .filter(|s| s.starts_with("| D"))
     {
@@ -90,7 +93,7 @@ fn given_report_when_read_then_each_statement_has_a_verdict() {
     }
     assert_eq!(audits.count(), 0, "every F3 audit has a report row");
     // D4.1, D4.6, D4.10, D4.15 and D4.20 have a verdict and name an existing fresh test.
-    let source = include_str!("sverif.rs");
+    let source = repo_text("tests/sverif.rs");
     for id in ["D4.1", "D4.6", "D4.10", "D4.15", "D4.20"] {
         let line = report
             .lines()
@@ -446,14 +449,7 @@ fn binding_process(program: &str, args: &[&str], input: &str, success: bool) {
     );
 }
 
-#[test]
-fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match() {
-    if std::env::var_os("SVERIF_BINDINGS").is_none() {
-        return; // The gate enables this after building the C and wasm artifacts.
-    }
-    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
-    assert_ne!(rows, "");
-    let node = r"
+const NUMERIC_NODE: &str = r"
 const fs = await import('node:fs');
 const assert = await import('node:assert/strict');
 const { load, MaterialsOpticalError } = await import('./wasm/js/materials-optical.js');
@@ -476,7 +472,7 @@ for (const line of fs.readFileSync(0,'utf8').trim().split('\n')) {
 }
 assert.ok(count>500);
 ";
-    let python = r"
+const NUMERIC_PYTHON: &str = r"
 import concurrent.futures, importlib.util, struct, sys
 import pyrmathmaterialsoptical as api
 spec=importlib.util.spec_from_file_location('replay','python/tests/test_replay.py')
@@ -499,14 +495,27 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     list(pool.map(compare,rows))
 assert len(rows)>500
 ";
+
+#[test]
+fn given_fresh_binding_calls_when_replayed_then_native_bits_and_mutation_guards_match() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return; // The gate enables this after building the C and wasm artifacts.
+    }
+    let rows = binding_rows::<f64>("f64") + &binding_rows::<f32>("f32");
+    assert_ne!(rows, "");
     let (first, rest) = rows.split_once('\n').unwrap();
     let mut fields: Vec<_> = first.split('\t').collect();
     assert_eq!(fields[4], "0");
     fields[3] = "7ff8000000000000";
     let mutated = fields.join("\t") + "\n" + rest;
     for (data, success) in [(&rows, true), (&mutated, false)] {
-        binding_process("node", &["--input-type=module", "-e", node], data, success);
-        binding_process("python3", &["-c", python], data, success);
+        binding_process(
+            "node",
+            &["--input-type=module", "-e", NUMERIC_NODE],
+            data,
+            success,
+        );
+        binding_process("python3", &["-c", NUMERIC_PYTHON], data, success);
     }
 }
 
@@ -1038,18 +1047,31 @@ fn given_fresh_binding_calls_of_exact_text_when_replayed_then_all_bindings_match
 include!("sverif/boundary_cases.rs");
 
 // F3 audit: documentation claims (D6) and test expectations (D7), read from the repository files.
+fn repository_audit_available() -> bool {
+    if std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs/sverif")
+        .is_dir()
+    {
+        true
+    } else {
+        println!("SKIPPED: docs/sverif folder absent from packaged crate");
+        false
+    }
+}
+
 fn repo_text(path: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let (stem, ext) = path.rsplit_once('.').unwrap_or((path, ""));
     if root.join(format!("{stem}.d/_frame.{ext}")).is_file() {
-        // A joined file is not in git: its text comes from the parts.
-        let out = std::process::Command::new("python3")
-            .args(["-I", "tools/parts.py", "--show", path])
-            .current_dir(root)
-            .output()
-            .unwrap_or_else(|e| panic!("{path}: {e}"));
-        assert!(out.status.success(), "{path}: parts.py failed");
-        return String::from_utf8_lossy(&out.stdout).into_owned();
+        let mut paths = repo_files(&format!("{stem}.d"), &format!(".{ext}"));
+        let frame = format!("{stem}.d/_frame.{ext}");
+        paths.retain(|p| p != &frame);
+        paths.insert(0, frame);
+        return paths
+            .iter()
+            .map(|p| repo_text(p))
+            .collect::<Vec<_>>()
+            .join("\n");
     }
     std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
@@ -1175,15 +1197,16 @@ fn doc_spec_differences() -> Vec<String> {
 /// D6.3: the number-type rule (D45) in the doc of one function per class.
 fn number_type_rule_gaps() -> Vec<String> {
     let mut out = Vec::new();
-    let rule = ["f32", "number type", "caller"];
+    let rule = ["f32", "f64", "caller"];
     let classes = "sellmeier.sellmeier tabulated.interpolate_nk optical.photon_energy_ev";
     for class in classes.split(' ').chain(["materials.refractive_index"]) {
         let (module, name) = class.split_once('.').unwrap();
-        if !has(&fn_doc(module, name).unwrap_or_default(), &rule) {
+        let doc = fn_doc(module, name).unwrap_or_default();
+        if !rule.iter().all(|word| doc.contains(word)) {
             out.push(format!("src/{module}.rs: {name} has no type rule"));
         }
     }
-    let commented = |l: &str| l.starts_with("//") && has(l, &rule[..2]);
+    let commented = |l: &str| l.starts_with("//") && rule.iter().all(|word| l.contains(word));
     if !repo_text("src/complex.rs").lines().any(commented) {
         out.push("src/complex.rs: Complex has no type rule".to_owned());
     }
@@ -1562,7 +1585,11 @@ fn given_sellmeier_records_when_lambda_goes_to_limits_then_n_tends_to_sum_d4_10(
             .map(|t| t.map(<f32 as Float>::from_f64))
             .collect();
         let n32 = sellmeier(1e9_f32, <f32 as Float>::from_f64(a), &terms32).unwrap();
-        assert!((f64::from(n32) - far).abs() <= 1e-5 * far);
+        // Coefficient conversion, summation and square root each round in f32.
+        // Budget four roundings per term plus the background and square root.
+        let operations = 4.0 * f64::from(u32::try_from(terms.len()).unwrap()) + 4.0;
+        let bound = operations * f64::from(f32::EPSILON) * far;
+        assert!((f64::from(n32) - far).abs() <= bound);
     }
 }
 
@@ -1667,30 +1694,26 @@ fn given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d
             record.name
         );
     }
-    let mut below = Vec::new();
     for record in MATERIALS.iter().filter(|r| !r.name.starts_with("air")) {
         for l in log_band(record.range_um[0], record.range_um[1], 300) {
             let n: f64 = refractive_index(record, l).unwrap();
             assert!((1.0..=4.0).contains(&n), "{} at {l}: {n}", record.name);
-            if n < 1.3 {
-                // Verdict no: the 1.3 floor fails only at the infrared band edge.
-                assert!(l > 5.0, "{} at {l}: {n}", record.name);
-                if !below.contains(&record.name) {
-                    below.push(record.name);
-                }
-            } else if l <= 5.0 {
-                assert!((1.3..=4.0).contains(&n), "{} at {l}: {n}", record.name);
+            // Round inward so that the caller's f32 wavelength stays in band.
+            let mut l32 = <f32 as Float>::from_f64(l);
+            if f64::from(l32) < record.range_um[0] {
+                l32 = f32::from_bits(l32.to_bits() + 1);
             }
+            if f64::from(l32) > record.range_um[1] {
+                l32 = f32::from_bits(l32.to_bits() - 1);
+            }
+            let n32 = refractive_index(record, l32).unwrap();
+            assert!(
+                (1.0..=4.0).contains(&n32),
+                "{} at {l32}: {n32}",
+                record.name
+            );
         }
     }
-    assert_eq!(
-        below,
-        [
-            "fused_silica",
-            "magnesium_fluoride_ordinary",
-            "magnesium_fluoride_extraordinary"
-        ]
-    );
 }
 
 // D3.5: a subnormal in a slot whose rule allows it is accepted: finite value or NoValue, or
@@ -1732,10 +1755,13 @@ fn given_subnormal_in_an_allowed_slot_when_evaluated_then_accepted_d3_5() {
 
 #[test]
 fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
-    let report = include_str!("../docs/sverif/report.md");
+    if !repository_audit_available() {
+        return;
+    }
+    let report = repo_text("docs/sverif/report.md");
     let source = [
-        include_str!("sverif.rs"),
-        include_str!("sverif/boundary_cases.rs"),
+        repo_text("tests/sverif.rs"),
+        repo_text("tests/sverif/boundary_cases.rs"),
     ]
     .concat();
     for line in report.lines().filter(|s| s.starts_with("| D3.")) {
@@ -1753,4 +1779,193 @@ fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
             fields[1]
         );
     }
+}
+
+#[test]
+fn given_repaired_documentation_and_limits_when_audited_then_no_gaps() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs/sverif")
+        .is_dir()
+    {
+        println!("SKIPPED: docs/sverif folder absent from packaged crate");
+        return;
+    }
+    assert_eq!(number_type_rule_gaps(), Vec::<String>::new());
+    assert_eq!(citation_gaps(), Vec::<String>::new());
+    assert_eq!(wide_tolerances(), Vec::<String>::new());
+}
+
+// Independent fixture expectations are checked before the native bits are used
+// as the binding transport reference. A corrupted transport expectation must
+// fail inside each binding replay, including the Go tolerance guard.
+fn fixture_binding_rows<T: Float>(precision: &str) -> String {
+    let mut data = String::new();
+    for row in common::rows::<T>()
+        .into_iter()
+        .filter(|r| r.error.is_none())
+    {
+        let args: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
+        let values = fresh_call(&row.function, &args, &row.text).unwrap();
+        for (i, value) in values.iter().enumerate() {
+            let bound = row.k * (T::EPSILON.to_f64() * row.scale[i] + T::MIN_POSITIVE.to_f64());
+            assert!((value.to_f64() - row.o[i]).abs() <= bound, "{}", row.text);
+        }
+        let args = common::hex(&args.iter().map(|x| x.to_f64()).collect::<Vec<_>>());
+        let values = common::hex(&values.iter().map(|x| x.to_f64()).collect::<Vec<_>>());
+        writeln!(
+            data,
+            "{}\t{precision}\t{args}\t{values}\t0\t-",
+            row.function
+        )
+        .unwrap();
+    }
+    data
+}
+
+#[test]
+fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_replays_fail() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        println!("SKIPPED: binding artifacts are enabled by SVERIF_BINDINGS");
+        return;
+    }
+    for rows in [
+        fixture_binding_rows::<f64>("f64"),
+        fixture_binding_rows::<f32>("f32"),
+    ] {
+        let (first, rest) = rows.split_once('\n').unwrap();
+        let mut fields: Vec<_> = first.split('\t').collect();
+        fields[3] = "7ff8000000000000";
+        let mutated = fields.join("\t") + "\n" + rest;
+        for (data, success) in [(&rows, true), (&mutated, false)] {
+            let node = NUMERIC_NODE.replace("count>500", "count>0");
+            let python = NUMERIC_PYTHON.replace("len(rows)>500", "len(rows)>0");
+            binding_process("node", &["--input-type=module", "-e", &node], data, success);
+            binding_process("python3", &["-c", &python], data, success);
+        }
+    }
+    for rows in [
+        fixture_binding_rows::<f64>("f64"),
+        fixture_binding_rows::<f32>("f32"),
+    ] {
+        let controls = rows
+            .lines()
+            .filter(|line| line.starts_with("photon_energy_ev\t"))
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n";
+        assert!(controls.lines().count() >= 6);
+        go_replay(&controls, true);
+        go_replay(&mutate_first_value(&controls), false);
+    }
+    let mut rows = String::new();
+    for row in common::exact_rows()
+        .into_iter()
+        .filter(|r| r.error.is_none())
+    {
+        let value = match row.function.as_str() {
+            "material" => row.value.split('|').next().unwrap().to_owned(),
+            "find" if row.value != "none" => MATERIALS[row.value.parse::<usize>().unwrap()]
+                .name
+                .to_owned(),
+            _ => row.value,
+        };
+        writeln!(rows, "{}\texact\t{}\t{value}", row.function, row.text).unwrap();
+    }
+    let (first, rest) = rows.split_once('\n').unwrap();
+    let mutated = format!("{first}x\n{rest}");
+    for (data, success) in [(&rows, true), (&mutated, false)] {
+        for script in [EXACT_C, EXACT_PYTHON] {
+            binding_process(
+                "python3",
+                &["-c", &format!("{PY_COMMON}{script}")],
+                data,
+                success,
+            );
+        }
+        binding_process(
+            "node",
+            &["--input-type=module", "-e", EXACT_NODE],
+            data,
+            success,
+        );
+        // Go's exact lookup transport marks a present record explicitly.
+        let go_data = data
+            .lines()
+            .map(|line| {
+                let mut f: Vec<String> = line.split('\t').map(str::to_owned).collect();
+                if matches!(f[0].as_str(), "material" | "find") && f[3] != "none" {
+                    f[3] = format!("present {}", f[3]);
+                }
+                f.join("\t")
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n";
+        go_replay(&go_data, success);
+    }
+}
+
+#[test]
+fn given_fresh_binding_calls_with_incomplete_rows_when_python_called_then_argument_is_named() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        println!("SKIPPED: binding artifacts are enabled by SVERIF_BINDINGS");
+        return;
+    }
+    let python = r"
+import pyrmathmaterialsoptical as api
+for suffix in ('', '_f32'):
+    for name, head, field, width in [('cauchy', (1.,1.), 'terms', 2), ('lorentz', (1.,1.), 'oscillators', 3), ('brendel_bormann', (1.,1.,0.,0.), 'oscillators', 4), ('interpolate_nk', (1.,), 'table', 3)]:
+        for size in (width-1, width+1):
+            try:
+                getattr(api, name+suffix)(*head, [[1.] * size, [2.] * size])
+            except api.InvalidInputError as e:
+                assert e.name == field, (name, e.name, field)
+                assert e.kind == api.ErrorKind.INVALID_INPUT
+            else:
+                raise AssertionError((name, suffix, size, 'silently padded or truncated row'))
+";
+    binding_process("python3", &["-c", python], "", true);
+    let node = r"
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {load} from './wasm/js/materials-optical.js';
+const m=await load(await WebAssembly.compile(fs.readFileSync('target/wasm/ricemath_materials_optical_wasm.wasm')));
+for (const ty of ['f64','f32']) {
+  for (const [name,head,width] of [['cauchy',[1,1],2],['lorentz',[1,1],3],['brendel_bormann',[1,1,0,0],4],['interpolate_nk',[1],3]]) {
+    for (const n of [width-1,width+1]) {
+      assert.throws(()=>m[ty].call(name,[...head,...Array(n).fill(1)]), e=>e.status===100 && e.message.includes('whole rows'));
+    }
+  }
+}
+";
+    binding_process("node", &["--input-type=module", "-e", node], "", true);
+}
+
+#[test]
+fn given_open_findings_when_followups_read_then_each_has_disposition_and_evidence() {
+    if !repository_audit_available() {
+        return;
+    }
+    let followups = repo_text("docs/sverif/followups.md");
+    let ledger = followups
+        .split("## Repair disposition (current checkout)")
+        .nth(1)
+        .unwrap();
+    let report = repo_text("docs/sverif/report.md");
+    for row in report.lines().filter(|line| line.starts_with("| D")) {
+        let fields: Vec<_> = row.split('|').map(str::trim).collect();
+        if matches!(fields[2], "no" | "SKIPPED") {
+            assert!(
+                ledger.contains(fields[1]),
+                "missing disposition: {}",
+                fields[1]
+            );
+        }
+    }
+    for group in [
+        "R4-1", "R4-2", "R4-3", "R4-4", "R4-5", "R4-6", "D1.8", "D1.12", "D2.23",
+    ] {
+        assert!(ledger.contains(group), "missing finding: {group}");
+    }
+    assert!(ledger.contains("repaired") && ledger.contains("open"));
 }

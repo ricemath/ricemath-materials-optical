@@ -1,3 +1,4 @@
+//! Citation key from the unread specification: Linear (read: none; locator: missing).
 //! Linear interpolation of a table of n and k over the wavelength, and the Kramers-Kronig sum over a table.
 //!
 //! The specification is in `spec/tabulated.yaml` and the tests are in `tests/tabulated.rs`.
@@ -57,6 +58,8 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 /// let z = interpolate_nk(1.5, &table).unwrap();
 /// assert_eq!((z.re, z.im), (2.0, 0.5));
 /// ```
+///
+/// Table values and interpolation arithmetic use the caller's number type, `f32` or `f64`.
 ///
 /// # Errors
 ///
