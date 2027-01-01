@@ -20,8 +20,8 @@ test('Given an f32 call, an input outside its range fails', () => {
 
 test('Given the catalogue, all forms exist or the page explains their absence', () => {
   const page = readFileSync('wasm/js/README.md', 'utf8');
-  for (const [, name, , f32, , ratio] of catalogue) {
-    for (const [kind, present] of [['F32', f32], ['Ratio', ratio]]) {
+  for (const [, name, , f32, , ratio, integer] of catalogue) {
+    for (const [kind, present] of [['F32', f32], ['Ratio', ratio], ['I64', integer]]) {
       if (present === '-') continue;
       const key = member(name) + kind;
       assert.ok(typeof m.f64[key] === 'function' || page.includes(`\`${key}\``), key);
@@ -95,6 +95,10 @@ test('Given exact ratio operations, results retain every integer bit and normali
   const big = 9007199254740993n;
   assert.deepEqual(m.f64.wavenumberPerCmRatio(big), { num: 10000n, den: big });
   assert.deepEqual(m.f64.abbeNumberRatio(big, 2n, 1n), { num: big - 1n, den: 1n });
+  assert.deepEqual(m.f64.abbeNumberRatio(2n, big + 1n, big), { num: 1n, den: 1n });
+  assert.deepEqual(m.f64.wavenumberPerCmRatio((1n << 63n) - 1n), { num: 10000n, den: (1n << 63n) - 1n });
+  assert.throws(() => m.f64.abbeNumberRatio(0n, 2n, 1n), MaterialsOpticalError);
+  assert.throws(() => m.f64.abbeNumberRatio(2n), MaterialsOpticalError);
   assert.deepEqual(m.f64.wavenumberPerCmRatio({ num: -6n, den: -4n }), { num: 20000n, den: 3n });
   assert.deepEqual(m.f64.frequencyThzRatio(2n), { num: 149896229n, den: 1000000n });
   assert.throws(() => m.f64.abbeNumberRatio(2n, 1n, 1n), MaterialsOpticalError);

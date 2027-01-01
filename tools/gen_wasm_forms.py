@@ -48,7 +48,8 @@ def generate() -> dict[Path, str]:
             ratio_sig = sig.replace("number", "RatioInput").replace("Rows", "RatioRows")
             if lead:
                 ratio_sig = ratio_sig.replace(": RatioInput", ": number", 1)
-            params, result = ratio_sig.rsplit("): ", 1)
+            params, _ratio_result = ratio_sig.rsplit("): ", 1)
+            result = sig.rsplit("): ", 1)[1]
             if row["ratio"] == "exact":
                 result = "Ratio"
             declarations.append(f"  {member}Ratio{params}): {result};")
@@ -59,7 +60,21 @@ def generate() -> dict[Path, str]:
         exact = "null"
         if row["ratio"] == "exact":
             params = spec.split()
-            exact = f"(r) => {expression(ast.parse(row['formula'], mode='eval').body, params)}"
+            body = (
+                (ROOT / f"src/{row['module']}.rs")
+                .read_text()
+                .split(f"pub fn {name}<", 1)[1]
+                .split("\n}", 1)[0]
+            )
+            positive = len(re.findall(r"check\([^\n]+Rule::Positive", body))
+            if positive != len(params):
+                msg = f"exact form domain needs an explicit rule: {name}"
+                raise ValueError(msg)
+            formula = expression(ast.parse(row["formula"], mode="eval").body, params)
+            exact = (
+                f"(r) => {{ if (r.length !== {len(params)} || r.some(v => v.num <= 0n)) "
+                f"return numberFault('exact inputs must be positive'); return {formula}; }}"
+            )
         metadata.append(
             f"  [{json.dumps(member)}, {json.dumps(name)}, "
             f"{str(row['f32'] != '-').lower()}, "
