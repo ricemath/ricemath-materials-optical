@@ -418,7 +418,7 @@ const NUMBER_FORMS = [
   ["groupIndex", "group_index", true, false, 0, null],
   ["groupVelocityDispersion", "group_velocity_dispersion", true, true, 0, null],
   ["dispersionParameter", "dispersion_parameter", true, true, 0, null],
-  ["abbeNumber", "abbe_number", true, true, 0, (r) => ratioOp('/', ratioOp('-', r[0], ({ num: 1n, den: 1n })), ratioOp('-', r[1], r[2]))],
+  ["abbeNumber", "abbe_number", true, true, 0, (r) => { if (r.length !== 3 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('-', r[0], ({ num: 1n, den: 1n })), ratioOp('-', r[1], r[2])); }],
   ["gas", "gas", true, true, 0, null],
   ["retro", "retro", true, true, 0, null],
   ["exotic", "exotic", true, true, 0, null],
@@ -433,10 +433,10 @@ const NUMBER_FORMS = [
   ["photonEnergyEv", "photon_energy_ev", true, true, 0, null],
   ["wavelengthUm", "wavelength_um", true, true, 0, null],
   ["extinctionCoefficient", "extinction_coefficient", true, true, 0, null],
-  ["wavenumberPerCm", "wavenumber_per_cm", true, true, 0, (r) => ratioOp('/', ({ num: 10000n, den: 1n }), r[0])],
-  ["wavelengthFromWavenumberUm", "wavelength_from_wavenumber_um", true, true, 0, (r) => ratioOp('/', ({ num: 10000n, den: 1n }), r[0])],
-  ["frequencyThz", "frequency_thz", true, true, 0, (r) => ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0])],
-  ["wavelengthFromFrequencyUm", "wavelength_from_frequency_um", true, true, 0, (r) => ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0])],
+  ["wavenumberPerCm", "wavenumber_per_cm", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ({ num: 10000n, den: 1n }), r[0]); }],
+  ["wavelengthFromWavenumberUm", "wavelength_from_wavenumber_um", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ({ num: 10000n, den: 1n }), r[0]); }],
+  ["frequencyThz", "frequency_thz", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0]); }],
+  ["wavelengthFromFrequencyUm", "wavelength_from_frequency_um", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0]); }],
   ["drude", "drude", true, true, 0, null],
   ["taucLorentz", "tauc_lorentz", true, true, 0, null],
   ["lorentz", "lorentz", true, true, 0, null],
@@ -523,11 +523,9 @@ function numberForms(plain, single) {
     if (ratio) {
       out[`${member}Ratio`] = (...args) => {
       const converted = args.map((a, i) => i < lead ? a : mapNumbers(a, inputRatio));
-      const numbers = converted.map((a, i) => i < lead ? a : mapNumbers(a,
-        exact ? r => Number(r.num) / Number(r.den) : roundedRatio));
-      // The original call enforces the same input domain and pole rules.
-      const result = plain[member](...numbers);
-      return exact ? exact(converted) : result;
+      if (exact) return exact(converted);
+      const numbers = converted.map((a, i) => i < lead ? a : mapNumbers(a, roundedRatio));
+      return plain[member](...numbers);
       };
       out[`${member}I64`] = (...args) => {
         for (const a of args.slice(lead)) mapNumbers(a, v => {

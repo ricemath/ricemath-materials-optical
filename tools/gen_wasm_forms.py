@@ -60,12 +60,14 @@ def generate() -> dict[Path, str]:
         exact = "null"
         if row["ratio"] == "exact":
             params = spec.split()
-            body = (
-                (ROOT / f"src/{row['module']}.rs")
-                .read_text()
-                .split(f"pub fn {name}<", 1)[1]
-                .split("\n}", 1)[0]
+            source = (ROOT / f"src/{row['module']}.rs").read_text()
+            found = re.search(
+                rf"^pub fn {name}<[^\n]*\{{(.*?)^\}}", source, re.MULTILINE | re.DOTALL
             )
+            if found is None:
+                msg = f"exact form source not found: {name}"
+                raise ValueError(msg)
+            body = found[1]
             positive = len(re.findall(r"check\([^\n]+Rule::Positive", body))
             if positive != len(params):
                 msg = f"exact form domain needs an explicit rule: {name}"

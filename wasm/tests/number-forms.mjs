@@ -95,7 +95,7 @@ test('Given exact ratio operations, results retain every integer bit and normali
   const big = 9007199254740993n;
   assert.deepEqual(m.f64.wavenumberPerCmRatio(big), { num: 10000n, den: big });
   assert.deepEqual(m.f64.abbeNumberRatio(big, 2n, 1n), { num: big - 1n, den: 1n });
-  assert.deepEqual(m.f64.abbeNumberRatio(2n, big + 1n, big), { num: 1n, den: 1n });
+  assert.deepEqual(m.f64.abbeNumberRatio(2n, (1n << 54n) + 1n, 1n << 54n), { num: 1n, den: 1n });
   assert.deepEqual(m.f64.wavenumberPerCmRatio((1n << 63n) - 1n), { num: 10000n, den: (1n << 63n) - 1n });
   assert.throws(() => m.f64.abbeNumberRatio(0n, 2n, 1n), MaterialsOpticalError);
   assert.throws(() => m.f64.abbeNumberRatio(2n), MaterialsOpticalError);
