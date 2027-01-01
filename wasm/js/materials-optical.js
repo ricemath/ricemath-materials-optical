@@ -406,54 +406,54 @@ export async function load(source) {
 }
 
 /** @typedef {{num: bigint, den: bigint}} Ratio */
-/** @type {Array<[string, string, boolean, boolean, number, ((r: Ratio[]) => Ratio) | null]>} */
+/** @type {Array<[string, string, boolean, boolean, boolean, number, ((r: Ratio[]) => Ratio) | null]>} */
 const NUMBER_FORMS = [
-  ["brendelBormann", "brendel_bormann", true, true, 0, null],
-  ["cauchy", "cauchy", true, true, 0, null],
-  ["conrady", "conrady", true, true, 0, null],
-  ["herzberger", "herzberger", true, true, 0, null],
-  ["cauchyDerivatives", "cauchy_derivatives", true, true, 0, null],
-  ["conradyDerivatives", "conrady_derivatives", true, true, 0, null],
-  ["herzbergerDerivatives", "herzberger_derivatives", true, true, 0, null],
-  ["groupIndex", "group_index", true, false, 0, null],
-  ["groupVelocityDispersion", "group_velocity_dispersion", true, true, 0, null],
-  ["dispersionParameter", "dispersion_parameter", true, true, 0, null],
-  ["abbeNumber", "abbe_number", true, true, 0, (r) => { if (r.length !== 3 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('-', r[0], ({ num: 1n, den: 1n })), ratioOp('-', r[1], r[2])); }],
-  ["gas", "gas", true, true, 0, null],
-  ["retro", "retro", true, true, 0, null],
-  ["exotic", "exotic", true, true, 0, null],
-  ["gasDerivatives", "gas_derivatives", true, true, 0, null],
-  ["retroDerivatives", "retro_derivatives", true, true, 0, null],
-  ["exoticDerivatives", "exotic_derivatives", true, true, 0, null],
-  ["parseFormula", "parse_formula", true, false, 0, null],
-  ["parseTabulated", "parse_tabulated", true, false, 1, null],
-  ["nkFromPermittivity", "nk_from_permittivity", true, false, 0, null],
-  ["permittivityFromNk", "permittivity_from_nk", true, true, 0, null],
-  ["absorptionCoefficient", "absorption_coefficient", true, true, 0, null],
-  ["photonEnergyEv", "photon_energy_ev", true, true, 0, null],
-  ["wavelengthUm", "wavelength_um", true, true, 0, null],
-  ["extinctionCoefficient", "extinction_coefficient", true, true, 0, null],
-  ["wavenumberPerCm", "wavenumber_per_cm", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ({ num: 10000n, den: 1n }), r[0]); }],
-  ["wavelengthFromWavenumberUm", "wavelength_from_wavenumber_um", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ({ num: 10000n, den: 1n }), r[0]); }],
-  ["frequencyThz", "frequency_thz", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0]); }],
-  ["wavelengthFromFrequencyUm", "wavelength_from_frequency_um", true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0]); }],
-  ["drude", "drude", true, true, 0, null],
-  ["taucLorentz", "tauc_lorentz", true, true, 0, null],
-  ["lorentz", "lorentz", true, true, 0, null],
-  ["drudeLorentz", "drude_lorentz", true, true, 0, null],
-  ["polynomial", "polynomial", true, true, 0, null],
-  ["polynomialDerivatives", "polynomial_derivatives", true, true, 0, null],
-  ["sellmeier", "sellmeier", true, true, 0, null],
-  ["sellmeier2", "sellmeier2", true, true, 0, null],
-  ["sellmeierDerivatives", "sellmeier_derivatives", true, true, 0, null],
-  ["formula4", "formula4", true, true, 0, null],
-  ["formula4Derivatives", "formula4_derivatives", true, true, 0, null],
-  ["evaluate", "evaluate", true, true, 1, null],
-  ["material", "material", false, false, 0, null],
-  ["find", "find", false, false, 0, null],
-  ["refractiveIndex", "refractive_index", true, true, 1, null],
-  ["interpolateNk", "interpolate_nk", true, true, 0, null],
-  ["kkEps1", "kk_eps1", true, true, 0, null],
+  ["brendelBormann", "brendel_bormann", true, true, true, 0, null],
+  ["cauchy", "cauchy", true, true, true, 0, null],
+  ["conrady", "conrady", true, true, true, 0, null],
+  ["herzberger", "herzberger", true, true, true, 0, null],
+  ["cauchyDerivatives", "cauchy_derivatives", true, true, true, 0, null],
+  ["conradyDerivatives", "conrady_derivatives", true, true, true, 0, null],
+  ["herzbergerDerivatives", "herzberger_derivatives", true, true, true, 0, null],
+  ["groupIndex", "group_index", true, false, false, 0, null],
+  ["groupVelocityDispersion", "group_velocity_dispersion", true, true, true, 0, null],
+  ["dispersionParameter", "dispersion_parameter", true, true, true, 0, null],
+  ["abbeNumber", "abbe_number", true, true, true, 0, (r) => { if (r.length !== 3 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('-', r[0], ({ num: 1n, den: 1n })), ratioOp('-', r[1], r[2])); }],
+  ["gas", "gas", true, true, true, 0, null],
+  ["retro", "retro", true, true, true, 0, null],
+  ["exotic", "exotic", true, true, true, 0, null],
+  ["gasDerivatives", "gas_derivatives", true, true, true, 0, null],
+  ["retroDerivatives", "retro_derivatives", true, true, true, 0, null],
+  ["exoticDerivatives", "exotic_derivatives", true, true, true, 0, null],
+  ["parseFormula", "parse_formula", true, false, false, 0, null],
+  ["parseTabulated", "parse_tabulated", true, false, false, 1, null],
+  ["nkFromPermittivity", "nk_from_permittivity", true, false, false, 0, null],
+  ["permittivityFromNk", "permittivity_from_nk", true, true, true, 0, null],
+  ["absorptionCoefficient", "absorption_coefficient", true, true, true, 0, null],
+  ["photonEnergyEv", "photon_energy_ev", true, true, true, 0, null],
+  ["wavelengthUm", "wavelength_um", true, true, true, 0, null],
+  ["extinctionCoefficient", "extinction_coefficient", true, true, true, 0, null],
+  ["wavenumberPerCm", "wavenumber_per_cm", true, true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ({ num: 10000n, den: 1n }), r[0]); }],
+  ["wavelengthFromWavenumberUm", "wavelength_from_wavenumber_um", true, true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ({ num: 10000n, den: 1n }), r[0]); }],
+  ["frequencyThz", "frequency_thz", true, true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0]); }],
+  ["wavelengthFromFrequencyUm", "wavelength_from_frequency_um", true, true, true, 0, (r) => { if (r.length !== 1 || r.some(v => v.num <= 0n)) return numberFault('exact inputs must be positive'); return ratioOp('/', ratioOp('/', ({ num: 299792458n, den: 1n }), ({ num: 1000000n, den: 1n })), r[0]); }],
+  ["drude", "drude", true, true, true, 0, null],
+  ["taucLorentz", "tauc_lorentz", true, true, true, 0, null],
+  ["lorentz", "lorentz", true, true, true, 0, null],
+  ["drudeLorentz", "drude_lorentz", true, true, true, 0, null],
+  ["polynomial", "polynomial", true, true, true, 0, null],
+  ["polynomialDerivatives", "polynomial_derivatives", true, true, true, 0, null],
+  ["sellmeier", "sellmeier", true, true, true, 0, null],
+  ["sellmeier2", "sellmeier2", true, true, true, 0, null],
+  ["sellmeierDerivatives", "sellmeier_derivatives", true, true, true, 0, null],
+  ["formula4", "formula4", true, true, true, 0, null],
+  ["formula4Derivatives", "formula4_derivatives", true, true, true, 0, null],
+  ["evaluate", "evaluate", true, true, true, 1, null],
+  ["material", "material", false, false, false, 0, null],
+  ["find", "find", false, false, false, 0, null],
+  ["refractiveIndex", "refractive_index", true, true, true, 1, null],
+  ["interpolateNk", "interpolate_nk", true, true, true, 0, null],
+  ["kkEps1", "kk_eps1", true, true, true, 0, null],
 ];
 
 /** @param {string} reason @returns {never} */
@@ -514,7 +514,7 @@ function mapNumbers(value, convert) {
  */
 function numberForms(plain, single) {
   const out = { ...plain };
-  for (const [member, , f32, ratio, lead, exact] of NUMBER_FORMS) {
+  for (const [member, , f32, ratio, integer, lead, exact] of NUMBER_FORMS) {
     if (f32) out[`${member}F32`] = (...args) => single[member](...args.map((a, i) =>
       i < lead || typeof a === 'string' ? a : mapNumbers(a, v => {
         if (typeof v !== 'number') return numberFault('F32 inputs must be numbers');
@@ -527,7 +527,7 @@ function numberForms(plain, single) {
       const numbers = converted.map((a, i) => i < lead ? a : mapNumbers(a, roundedRatio));
       return plain[member](...numbers);
       };
-      out[`${member}I64`] = (...args) => {
+      if (integer) out[`${member}I64`] = (...args) => {
         for (const a of args.slice(lead)) mapNumbers(a, v => {
           if (typeof v !== 'bigint') return numberFault('I64 inputs must be bigint integers');
           return v;

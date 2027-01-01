@@ -56,7 +56,8 @@ def generate() -> dict[Path, str]:
             integer_params = params.replace("RatioInput", "bigint").replace(
                 "RatioRows", "IntegerRows"
             )
-            declarations.append(f"  {member}I64{integer_params}): {result};")
+            if row["integer"] != "-":
+                declarations.append(f"  {member}I64{integer_params}): {result};")
         exact = "null"
         if row["ratio"] == "exact":
             params = spec.split()
@@ -80,7 +81,8 @@ def generate() -> dict[Path, str]:
         metadata.append(
             f"  [{json.dumps(member)}, {json.dumps(name)}, "
             f"{str(row['f32'] != '-').lower()}, "
-            f"{str(row['ratio'] != '-').lower()}, {lead}, {exact}],"
+            f"{str(row['ratio'] != '-').lower()}, "
+            f"{str(row['integer'] != '-').lower()}, {lead}, {exact}],"
         )
     js = js.replace("// @number-forms-table", "\n".join(metadata))
     types = types.replace("// @number-forms-declarations", "\n".join(declarations))

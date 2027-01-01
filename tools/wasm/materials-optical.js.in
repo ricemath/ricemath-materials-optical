@@ -405,7 +405,7 @@ export async function load(source) {
 }
 
 /** @typedef {{num: bigint, den: bigint}} Ratio */
-/** @type {Array<[string, string, boolean, boolean, number, ((r: Ratio[]) => Ratio) | null]>} */
+/** @type {Array<[string, string, boolean, boolean, boolean, number, ((r: Ratio[]) => Ratio) | null]>} */
 const NUMBER_FORMS = [
 // @number-forms-table
 ];
@@ -468,7 +468,7 @@ function mapNumbers(value, convert) {
  */
 function numberForms(plain, single) {
   const out = { ...plain };
-  for (const [member, , f32, ratio, lead, exact] of NUMBER_FORMS) {
+  for (const [member, , f32, ratio, integer, lead, exact] of NUMBER_FORMS) {
     if (f32) out[`${member}F32`] = (...args) => single[member](...args.map((a, i) =>
       i < lead || typeof a === 'string' ? a : mapNumbers(a, v => {
         if (typeof v !== 'number') return numberFault('F32 inputs must be numbers');
@@ -481,7 +481,7 @@ function numberForms(plain, single) {
       const numbers = converted.map((a, i) => i < lead ? a : mapNumbers(a, roundedRatio));
       return plain[member](...numbers);
       };
-      out[`${member}I64`] = (...args) => {
+      if (integer) out[`${member}I64`] = (...args) => {
         for (const a of args.slice(lead)) mapNumbers(a, v => {
           if (typeof v !== 'bigint') return numberFault('I64 inputs must be bigint integers');
           return v;
