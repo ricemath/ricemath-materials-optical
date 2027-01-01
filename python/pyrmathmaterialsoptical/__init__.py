@@ -11,7 +11,7 @@ from collections.abc import Callable
 from functools import wraps
 from importlib import import_module
 
-from . import _errors, _functions, _native, _uncertain
+from . import _errors, _functions, _native, _numbers, _uncertain
 
 _FOLDER = os.environ.get("RICEMATH_MATERIALS_OPTICAL_PYO3")
 if _FOLDER and _FOLDER not in __path__:
@@ -24,11 +24,11 @@ except ImportError:
 _EXPORTS = [*_functions.exports, "NearLimitWarning", "UnavailableError"]
 _FORMS = [n + s for n, _p, _c in _native.PROTOTYPES for s in ("", "_f32")]
 if _pyo3 is not None and all(hasattr(_pyo3, n) for n in _FORMS):
-    _LAYERS = [_pyo3, _errors, _functions, _native, _uncertain]
+    _LAYERS = [_pyo3, _errors, _functions, _native, _numbers, _uncertain]
     BACKEND = "pyo3"
     __version__ = _pyo3.__version__
 else:
-    _LAYERS = [_errors, _functions, _native, _uncertain]
+    _LAYERS = [_errors, _functions, _native, _numbers, _uncertain]
     BACKEND = "ctypes"
     __version__ = getattr(_native.LIB, _native.PREFIX + "version")().decode()
 
@@ -57,3 +57,6 @@ def _with_uncertainty(
 if BACKEND == "pyo3":
     for _name in _FORMS:
         globals()[_name] = _with_uncertainty(globals()[_name], getattr(_functions, _name))
+
+
+_numbers.install(globals())

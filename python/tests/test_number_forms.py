@@ -25,4 +25,4 @@ def test_rounded_integer_rejects_loss() -> None:
 def test_bool_is_refused() -> None:
     """Given bool in a real argument, when called, then it is refused."""
     with pytest.raises(TypeError):
-        api.photon_energy_ev(True)
+        api.photon_energy_ev(lambda_um=True)
