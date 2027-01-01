@@ -1,0 +1,1 @@
+- C# header coverage and generation honor the documented deferred C ratio and integer forms only when their plain C export exists; regression checks keep other exports covered.
