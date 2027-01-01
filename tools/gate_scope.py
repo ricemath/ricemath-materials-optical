@@ -55,6 +55,10 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text files that no language step reads; the checks that read them still run.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# Files named by language: tools/gate.d/NN-<language>.sh and the like.
+BY_NAME = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -71,13 +75,29 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith("tests/"):
+        return "rust"
+    if name.startswith(BY_NAME):
+        return named(name.rsplit("/", 1)[1])
+    if name in PAGES or name.startswith("docs/"):
+        return ""
     return None
+
+
+def named(base: str) -> str | None:
+    """Return the language whose longest stem is a whole word of a file name, else None."""
+    best, size = None, 0
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            if len(stem) > size and re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", base):
+                best, size = lang, len(stem)
+    return best
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not owners or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
