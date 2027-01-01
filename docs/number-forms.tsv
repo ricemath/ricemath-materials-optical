@@ -1,9 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	absorption_coefficient_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &mut [Ok(0.0_f64)]	output slice and nested batch error
+batch	photon_energy_ev_batch	yes	native	-	rounded	yes		&[1.0, -1.0], &mut [Ok(0.0_f32); 2]	output slice and nested batch error
 batch/dispatch	batch_kernel	-	-	-	-	-			no real number
 batch/dispatch	batch_kernel	-	-	-	-	-			no real number
 batch/dispatch	batch_force_scalar	-	-	-	-	-			no real number
-batch	absorption_coefficient_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &mut [Ok(0.0_f64)]	output slice and nested batch error
-batch	photon_energy_ev_batch	yes	native	-	rounded	yes		&[1.0, -1.0], &mut [Ok(0.0_f32); 2]	output slice and nested batch error
 brendel_bormann	brendel_bormann	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1, 0.2]]	uncertain: to do
 cauchy	cauchy	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
 cauchy	conrady	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available

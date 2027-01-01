@@ -693,9 +693,11 @@ def modules() -> list[str]:
         for p in sorted((ROOT / "src").rglob("*.rs"))
     ]
     skip = {"lib", "number"}
-    return [
+    return sorted(
+        [
         m for m in found if m not in skip and "generated/" not in m and read_module(m)
-    ]
+        ]
+    )
 
 
 def joined(listed: list[str]) -> str:
