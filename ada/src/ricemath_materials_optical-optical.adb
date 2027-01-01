@@ -138,12 +138,12 @@ package body Ricemath_Materials_Optical.Optical is
    is (if Strict
        then X.Value - Two * X.Std_Dev <= 0.0
        else X.Value - Two * X.Std_Dev < 0.0);
-   function Stable_Std_Dev (G : Pair; A, B : Measured; C : Correlation)
-      return Real_Result;
-   function Stable_Std_Dev (G : Pair; A, B : Measured; C : Correlation)
-      return Real_Result
+   function Stable_Std_Dev
+     (G : Pair; A, B : Measured; C : Correlation) return Real_Result;
+   function Stable_Std_Dev
+     (G : Pair; A, B : Measured; C : Correlation) return Real_Result
    is
-      M : Real := 0.0;
+      M               : Real := 0.0;
       WA, WB, Var, Sd : Real;
    begin
       if A.Std_Dev > 0.0 then
