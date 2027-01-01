@@ -220,6 +220,9 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 ///
 /// Rule: `lambda_um` must be finite and greater than zero.
 ///
+/// The caller chooses the number type, `f32` or `f64`. The defining conversion
+/// constant is rounded to that type, and the division uses that type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] if `lambda_um` breaks its rule;
@@ -253,8 +256,6 @@ pub fn absorption_coefficient<T: Float>(k: T, lambda: T) -> Result<T, Error> {
 ///
 /// - Method: `docs/methods/optical.md#photon_energy_ev`.
 /// - Sources: derived in this library, see the method section.
-///
-/// The caller chooses `f32` or `f64`; the defining conversion constant is rounded to that type.
 pub fn photon_energy_ev<T: Float>(lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Positive)?;
     finite(T::from_f64(HC) / lambda_um)

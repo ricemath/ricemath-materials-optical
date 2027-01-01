@@ -337,6 +337,10 @@ pub fn find(name: &str) -> Option<&'static Material> {
 /// f64 coefficients and the wavelength widened to f64. The result is rounded once
 /// to the caller's number type. No extrapolation is performed.
 ///
+/// The caller chooses the number type, `f32` or `f64`. Published coefficients
+/// stay in `f64`; the caller wavelength is widened to `f64`, and the result
+/// is rounded once to the caller type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `lambda_um` for a nonfinite or out-of-range
@@ -376,8 +380,6 @@ pub fn find(name: &str) -> Option<&'static Material> {
 ///
 /// - Method: `docs/methods/materials.md#refractive_index`.
 /// - Sources: `polyanskiy2024` (2024), constants, locator missing, not read. Not complete: the source was not read (read: none, locator: missing).
-///
-/// The caller chooses `f32` or `f64`. Published coefficients stay in `f64`; the caller wavelength is widened to `f64`, and the result is rounded once to the caller type.
 pub fn refractive_index<T: Float>(material: &Material, lambda_um: T) -> Result<T, Error> {
     let lambda_um = check("lambda_um", lambda_um, Rule::Finite)?;
     let [lo, hi] = material.range_um;

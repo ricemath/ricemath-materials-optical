@@ -59,6 +59,8 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 /// assert_eq!((z.re, z.im), (2.0, 0.5));
 /// ```
 ///
+/// Table values and interpolation arithmetic use the caller's number type, `f32` or `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `lambda` when `lambda` breaks its rule or is outside
@@ -97,8 +99,6 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 ///
 /// - Method: `docs/methods/tabulated.md#interpolate_nk`.
 /// - Sources: definition in this library, see the method section.
-///
-/// The caller chooses `f32` or `f64`; table values and interpolation arithmetic use that type.
 pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows(
