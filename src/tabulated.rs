@@ -6,9 +6,7 @@
 //! Items (the spec file holds the formulas, the input rules, the citations and the routes):
 //!
 //! ```text
-//! ///
-/// The caller chooses `f32` or `f64`; table values and interpolation arithmetic use that type.
-pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
+//! pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error>
 //! ```
 //!
 //! Input rules and method (design point G4):
@@ -99,6 +97,8 @@ const OUTSIDE: &str = "must be inside the wavelength range of the table";
 ///
 /// - Method: `docs/methods/tabulated.md#interpolate_nk`.
 /// - Sources: definition in this library, see the method section.
+///
+/// The caller chooses `f32` or `f64`; table values and interpolation arithmetic use that type.
 pub fn interpolate_nk<T: Float>(lambda: T, table: &[[T; 3]]) -> Result<Complex<T>, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     check_rows(
