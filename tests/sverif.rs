@@ -1197,15 +1197,16 @@ fn doc_spec_differences() -> Vec<String> {
 /// D6.3: the number-type rule (D45) in the doc of one function per class.
 fn number_type_rule_gaps() -> Vec<String> {
     let mut out = Vec::new();
-    let rule = ["f32", "number type", "caller"];
+    let rule = ["f32", "f64", "caller"];
     let classes = "sellmeier.sellmeier tabulated.interpolate_nk optical.photon_energy_ev";
     for class in classes.split(' ').chain(["materials.refractive_index"]) {
         let (module, name) = class.split_once('.').unwrap();
-        if !has(&fn_doc(module, name).unwrap_or_default(), &rule) {
+        let doc = fn_doc(module, name).unwrap_or_default();
+        if !rule.iter().all(|word| doc.contains(word)) {
             out.push(format!("src/{module}.rs: {name} has no type rule"));
         }
     }
-    let commented = |l: &str| l.starts_with("//") && has(l, &rule[..2]);
+    let commented = |l: &str| l.starts_with("//") && rule.iter().all(|word| l.contains(word));
     if !repo_text("src/complex.rs").lines().any(commented) {
         out.push("src/complex.rs: Complex has no type rule".to_owned());
     }
