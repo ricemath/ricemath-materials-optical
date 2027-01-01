@@ -488,7 +488,7 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(7_u32.to_f64(), Some(7.0));
     assert_eq!(
         (1, 3).to_f64(),
-        Fraction::new(1, 3).and_then(|value| value.to_float::<f64>())
+        Fraction::new(1, 3).and_then(Fraction::to_float::<f64>)
     );
     assert_eq!((1, 0).to_f64(), None);
 }

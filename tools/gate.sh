@@ -419,7 +419,7 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 step "Number forms: f64, f32, uncertain, ratio and integer"
-python3 -I tools/gen_number_forms.py --check
+python3 -I tools/gen_number_forms.py --check --complete
 python3 -I tools/lint/check_lints.py --self-test
 step "every public function has Usage, Examples, See also (and Errors) rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
