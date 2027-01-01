@@ -1754,3 +1754,14 @@ fn given_report_when_d3_rows_read_then_each_names_a_passing_test() {
         );
     }
 }
+
+#[test]
+fn given_repaired_documentation_and_limits_when_audited_then_no_gaps() {
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif").is_dir() {
+        println!("SKIPPED: docs/sverif folder absent from packaged crate");
+        return;
+    }
+    assert_eq!(number_type_rule_gaps(), Vec::<String>::new());
+    assert_eq!(citation_gaps(), Vec::<String>::new());
+    assert_eq!(wide_tolerances(), Vec::<String>::new());
+}
