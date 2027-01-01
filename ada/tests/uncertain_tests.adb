@@ -305,6 +305,9 @@ package body Uncertain_Tests is
             [-0.5, 1.0, 0.0, 0.0],
             [0.0, 0.0, 1.0, 0.0],
             [0.0, 0.0, 0.0, 1.0]]);
+      Overflowed_Variance : constant Lib.Output_Result :=
+        O.Absorption_Coefficient
+          (Measure (1.0, 0.0), Measure (1.0E-100, 1.0E-100));
       G1         : constant Long_Float := Both.Value.Gradient (1);
       G2         : constant Long_Float := Both.Value.Gradient (2);
    begin
@@ -325,6 +328,10 @@ package body Uncertain_Tests is
         (Large_Corr.Is_Ok
          and then abs (Large_Corr.Value.Std_Dev / 1.0E200 - 1.0) < 1.0E-15,
          "scaled covariance preserves a large correlated uncertainty");
+      Assert
+        (Overflowed_Variance.Is_Ok
+         and then Close (Overflowed_Variance.Value.Std_Dev, 4.0 * Ada.Numerics.Pi * 1.0E100),
+         "overflowed optical variance is scaled instead of becoming zero");
    end Exact_Inputs;
 
    --  Given bad Std_Dev or nominal inputs, when run, then the error names it.
