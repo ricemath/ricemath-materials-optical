@@ -9,7 +9,13 @@ Use a 64-bit operating system. F# and Visual Basic call the same assembly.
 
 ## Install
 
-Build it from the source. These steps work today. From a copy of the repository:
+```sh
+dotnet add package RiceMath.MaterialsOptical --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+From a copy of the repository:
 
 ```sh
 cargo build --release -p ricemath-materials-optical-capi
@@ -19,12 +25,6 @@ dotnet add reference <path of the copy>/csharp/src/RiceMath.MaterialsOptical.csp
 
 Set the environment variable `RICEMATH_MATERIALS_OPTICAL_LIB` to the path of the C library that
 `cargo build` made in `target/release/`. Use the manual steps below for the file names.
-
-When the package is on NuGet, this command installs it (the package is built and tested here; the upload is done by another repository):
-
-```sh
-dotnet add package RiceMath.MaterialsOptical
-```
 
 The package has the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and
 win-x64. It has no library for win-arm64, because the release workflows do not build that platform. On

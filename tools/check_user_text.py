@@ -1,6 +1,6 @@
 """Gate check of the text that a user reads: python3 -I tools/check_user_text.py.
 
-The check reads README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
+The check reads README.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
 docs/validation/, the citation fields (source, via, read, locator, note) of spec/*.yaml and the
 doc comments (lines that start with //! or ///) of src/. It fails, with file and line, on:
 
@@ -35,6 +35,14 @@ PATTERNS: list[tuple[re.Pattern[str], str]] = [
         re.compile(r"\b(?:Row|row|Task|task) `?MATOPT-[A-Z0-9-]+"),
         "task name of the work list after Row or task",
     ),
+    (
+        re.compile(
+            r"\bnot\s+(?:yet\s+)?(?:on|in|published\s+(?:to|on|in))\s+"
+            r"(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io|packagist)\b",
+            re.IGNORECASE,
+        ),
+        "registry availability claim must use the install and source-build instructions",
+    ),
 ]
 
 CITATION = re.compile(r"^\s*-?\s*(?:source|via|read|locator|note):\s*(.*)$")
@@ -57,6 +65,8 @@ def check_lines(name: str, lines: list[tuple[int, str]]) -> list[str]:
     """Return one 'name:line: message' entry for each bad line."""
     found: list[str] = []
     for number, line in lines:
+        if line.lstrip().startswith("|") and "not on PyPI yet" in line:
+            continue
         for pattern, message in PATTERNS:
             if pattern.search(line):
                 found.append(f"{name}:{number}: {message}: {line.strip()}")
@@ -65,7 +75,8 @@ def check_lines(name: str, lines: list[tuple[int, str]]) -> list[str]:
 
 def markdown_files(root: pathlib.Path) -> list[pathlib.Path]:
     """Return the Markdown files that a user reads, minus WORK_NOTES."""
-    files = [root / "README.md", root / "CHANGELOG.md"]
+    # Release notes describe historical states; they are not current install guidance.
+    files = [root / "README.md"]
     files += sorted(root.glob("*/README.md"))
     files += sorted(root.glob("docs/*.md"))
     for folder in FOLDERS:
@@ -120,15 +131,24 @@ def self_test() -> int:
         ([(1, "MATOPT-KRAMERS-KRONIG-EPS1-FROM-TABLE")], True),
         ([(1, "the task Row `MATOPT-SIMD-1`")], True),
         ([(1, "Row MATOPT-SIMD-1-BATCH")], True),
+        ([(1, "The package is not on NuGet yet.")], True),
+        ([(1, "| platform | package | not on PyPI yet |")], False),
         ([(1, "COBOL name RM-ABC-DEF-OK is real")], False),
         ([(1, "the MATOPT-SVERIF text")], False),
         ([(1, "the plan is clear")], False),
+        ([(1, "Install RiceMath.MaterialsOptical with NuGet.")], False),
     ]
-    bad = [
-        lines
+    bad: list[str] = [
+        str(lines)
         for lines, expect_fail in cases
         if bool(check_lines("self-test", lines)) != expect_fail
     ]
+    named = check_lines("csharp/README.md", [(1, "The package is not on NuGet yet.")])
+    if not named or not named[0].startswith("csharp/README.md:1:"):
+        bad.append("registry failure does not name the user page")
+    root = pathlib.Path(__file__).resolve().parent.parent
+    if root / "CHANGELOG.md" in markdown_files(root):
+        bad.append("historical CHANGELOG.md must not be checked as current user guidance")
     if bad:
         print(f"self-test FAILED: {bad}")
         return 1

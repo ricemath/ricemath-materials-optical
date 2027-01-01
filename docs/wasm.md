@@ -2,16 +2,22 @@
 
 The workspace member `wasm/` builds a WebAssembly module with a plain C ABI: no import, no
 wasm-bindgen. It has no formula of its own. It calls the Rust core, and it uses the error codes and
-the detail record of the C library `capi/`. The crate is not published.
+the detail record of the C library `capi/`.
 
 ## Install from npm
 
 ```sh
-npm install @ricemath/materials-optical
+npm install @ricemath/materials-optical@0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release -p ricemath-materials-optical-wasm --target wasm32-unknown-unknown
 ```
 
 The package needs Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/materials-optical.
-To build from source instead, see "Build" below.
 
 ## Status
 
@@ -199,7 +205,6 @@ call throws `MaterialsOpticalError`.
 - `f32` calls round each float argument to `f32`; results are widened to `f64`.
 - A list is limited to 16777216 values; above it the status is 100 (`bad_call`).
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `MaterialsOpticalError`.
-- The package `@ricemath/materials-optical` is private and is not published.
 
 ## Tests and proof of equal bits
 

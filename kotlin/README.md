@@ -8,9 +8,26 @@ It adds named arguments, default arguments and results with field names. It does
 Use it on a desktop or a server JVM with Java 22 or later. It does not run on Android.
 Use a 64-bit operating system.
 
-## Install from the sources
+## Install
 
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`.
+The Kotlin API is a wrapper over the Java package. Install that package with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-materials-optical</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```gradle
+implementation("com.ricemath:ricemath-materials-optical:0.1.2")
+```
+
+If the registry does not have this version, build it from the source:
+
 From a copy of the repository:
 
 ```sh

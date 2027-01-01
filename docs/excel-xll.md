@@ -4,7 +4,7 @@ An Excel add-in for optical material calculations.
 
 ## Install
 
-The XLL is an Excel add-in for 64-bit Excel for Windows only. It is not signed and it is not published. It has no 32-bit build, no Mac build and no web build.
+The XLL is an Excel add-in for 64-bit Excel for Windows only. It is not signed. It has no 32-bit build, no Mac build and no web build.
 
 ### Build
 

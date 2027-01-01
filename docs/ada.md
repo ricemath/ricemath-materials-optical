@@ -686,7 +686,7 @@ A formula evaluator is a generic argument of `Catalog`.
 
 - 0.1.1: The Ada library has the Cauchy, Conrady, Herzberger, gas, retro, exotic, polynomial and
   formula 4 models, the Brendel-Bormann model, the derived values, the 13 materials, the data
-  loaders, table interpolation and the unit conversions. It is not published yet.
+  loaders, table interpolation and the unit conversions.
 
 ## Licence
 
