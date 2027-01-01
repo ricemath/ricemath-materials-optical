@@ -70,6 +70,10 @@ fn rounded_forms_equal_the_plain_function() {
             2
         ),
     );
+}
+
+#[test]
+fn rounded_forms_of_the_absorption_equal_the_plain_function() {
     same(
         call!(c::rm_materialsoptical_absorption_coefficient, f64, 0.1, 2.0),
         call!(
@@ -106,6 +110,10 @@ fn rounded_forms_equal_the_plain_function() {
             2
         ),
     );
+}
+
+#[test]
+fn rounded_forms_of_the_models_equal_the_plain_function() {
     same(
         call!(c::rm_materialsoptical_conrady, f64, 2.0, 1.5, 0.1, 0.01),
         call!(
@@ -128,6 +136,10 @@ fn rounded_forms_equal_the_plain_function() {
             1
         ),
     );
+}
+
+#[test]
+fn rounded_forms_of_the_dispersion_equal_the_plain_function() {
     same(
         call!(
             c::rm_materialsoptical_group_velocity_dispersion,
