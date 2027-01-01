@@ -2,8 +2,8 @@
 use crate::{Error, Float};
 use core::fmt;
 
-pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Failure of an uncertain call; plain errors retain their original text.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -264,33 +264,6 @@ impl<const N: usize> Jet<N> {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{finish, inputs};
-
-    #[test]
-    fn propagation_keeps_zero_deviation_and_large_correlated_uncertainty() {
-        let independent = inputs([0.0_f64, 1.0], ["a", "b"], None).unwrap();
-        let propagated =
-            finish(1.0, [1.0e200, 1.0], [0.0, 1.0], &independent, None, false).unwrap();
-        assert_eq!(propagated.output.std_dev, 1.0);
-
-        let correlated = inputs([1.0, 1.0], ["a", "b"], Some([[1.0, -0.5], [-0.5, 1.0]])).unwrap();
-        let propagated = finish(
-            1.0,
-            [1.0e200, 1.0e200],
-            [1.0, 1.0],
-            &correlated,
-            None,
-            false,
-        )
-        .unwrap();
-        assert!((propagated.output.std_dev / 1.0e200_f64 - 1.0_f64).abs() < 1.0e-15);
-
-        let ordinary = finish(1.0, [2.0, 3.0], [0.1, 0.2], &independent, None, false).unwrap();
-        assert!((ordinary.output.std_dev - libm::sqrt(0.4)).abs() < 1.0e-15);
-    }
-}
 fn product_rule(a: f64, b: f64, c: f64, d: f64) -> f64 {
     a * b + c * d
 }
@@ -351,3 +324,31 @@ macro_rules! measured {
     };
 }
 pub(crate) use measured;
+
+#[cfg(test)]
+mod tests {
+    use super::{finish, inputs};
+
+    #[test]
+    fn propagation_keeps_zero_deviation_and_large_correlated_uncertainty() {
+        let independent = inputs([0.0_f64, 1.0], ["a", "b"], None).unwrap();
+        let propagated =
+            finish(1.0, [1.0e200, 1.0], [0.0, 1.0], &independent, None, false).unwrap();
+        assert_eq!(propagated.output.std_dev, 1.0);
+
+        let correlated = inputs([1.0, 1.0], ["a", "b"], Some([[1.0, -0.5], [-0.5, 1.0]])).unwrap();
+        let propagated = finish(
+            1.0,
+            [1.0e200, 1.0e200],
+            [1.0, 1.0],
+            &correlated,
+            None,
+            false,
+        )
+        .unwrap();
+        assert!((propagated.output.std_dev / 1.0e200_f64 - 1.0_f64).abs() < 1.0e-15);
+
+        let ordinary = finish(1.0, [2.0, 3.0], [0.1, 0.2], &independent, None, false).unwrap();
+        assert!((ordinary.output.std_dev - libm::sqrt(0.4)).abs() < 1.0e-15);
+    }
+}
