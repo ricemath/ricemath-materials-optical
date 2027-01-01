@@ -38,6 +38,8 @@ def test_bool_is_refused() -> None:
     """Given bool in a real argument, when called, then it is refused."""
     with pytest.raises(TypeError):
         api.photon_energy_ev(lambda_um=True)
+    with pytest.raises(TypeError):
+        api.photon_energy_ev_f32(lambda_um=True)
 
 
 def _rows() -> dict:

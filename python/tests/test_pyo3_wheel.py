@@ -55,6 +55,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
         assert origin.resolve().parent == package, origin
         assert (package / "_lib").is_dir()
         assert api.BACKEND == "pyo3"
+        assert inspect.unwrap(api.photon_energy_ev) is module.photon_energy_ev
         assert struct.pack("d", api.photon_energy_ev(2.0)) == struct.pack(
             "d", module.photon_energy_ev(2.0)
         )

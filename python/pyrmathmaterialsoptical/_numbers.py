@@ -87,7 +87,9 @@ def _ratio_call(name: str, values: list, *, exact: bool) -> object:
     return Fraction(result.num, result.den) if exact else result.value
 
 
-def _wrap(name: str, plain: Callable, single: Callable, codes: str, ratio: str) -> Callable:
+def _wrap(
+    name: str, plain: Callable, single: Callable, codes: str, ratio: str, *, fixed: bool = False
+) -> Callable:
     """Create one dispatcher, preserving its public name and signature."""
     signature = inspect.signature(getattr(_functions, name))
     kinds = [
@@ -106,7 +108,7 @@ def _wrap(name: str, plain: Callable, single: Callable, codes: str, ratio: str) 
         if any(isinstance(v, bool) for v in leaves):
             message = "bool is not a real-number argument"
             raise TypeError(message)
-        if not leaves or _uncertain.contains_measured(values):
+        if fixed or not leaves or _uncertain.contains_measured(values):
             return plain(*args, **kwargs)
         if all(_is_float32(v) for v in leaves):
             return single(*args, **kwargs)
@@ -128,4 +130,6 @@ def install(namespace: dict) -> None:
     """Install generated forms after backend selection, keeping existing explicit f32 names."""
     for name, _parameters, codes, f32, ratio, _c_names in FORMS:
         if f32:
-            namespace[name] = _wrap(name, namespace[name], namespace[name + "_f32"], codes, ratio)
+            single = namespace[name + "_f32"]
+            namespace[name] = _wrap(name, namespace[name], single, codes, ratio)
+            namespace[name + "_f32"] = _wrap(name, single, single, codes, ratio, fixed=True)

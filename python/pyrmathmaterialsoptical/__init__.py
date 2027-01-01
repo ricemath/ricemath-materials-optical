@@ -2,8 +2,8 @@
 """Optical material functions: the pyo3 module when present, else the C library through ctypes.
 
 RICEMATH_MATERIALS_OPTICAL_PYO3 may name a folder that holds a built ``_native_pyo3`` module.
-The pyo3 module serves the package only when it has every function of the ctypes layer, so the
-package never mixes the result and error classes of two layers.
+Available compiled functions serve plain calls; ctypes provides the remaining functions.
+Results and failures keep the public classes of the ctypes layer for both backends.
 """
 
 import os
@@ -23,12 +23,11 @@ except ImportError:
 
 _EXPORTS = [*_functions.exports, "NearLimitWarning", "UnavailableError"]
 _FORMS = [n + s for n, _p, _c in _native.PROTOTYPES for s in ("", "_f32")]
-if _pyo3 is not None and all(hasattr(_pyo3, n) for n in _FORMS):
-    _LAYERS = [_pyo3, _errors, _functions, _native, _numbers, _uncertain]
+_LAYERS = [_errors, _functions, _native, _uncertain]
+if _pyo3 is not None:
     BACKEND = "pyo3"
     __version__ = _pyo3.__version__
 else:
-    _LAYERS = [_errors, _functions, _native, _numbers, _uncertain]
     BACKEND = "ctypes"
     __version__ = getattr(_native.LIB, _native.PREFIX + "version")().decode()
 
@@ -40,12 +39,25 @@ globals()["__all__"] = _EXPORTS
 def _with_uncertainty(
     plain: Callable[..., object], fallback: Callable[..., object]
 ) -> Callable[..., object]:
-    """Wrap a pyo3 function: only after it rejects an argument, hand measured values to ctypes."""
+    """Keep public result/error classes and hand measured inputs to their existing binding."""
 
     @wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         try:
-            return plain(*args, **kwargs)
+            result = plain(*args, **kwargs)
+            if isinstance(result, _pyo3.Complex):
+                return _functions.Complex(result.re, result.im)
+            return result
+        except _pyo3.MaterialsOpticalError as error:
+            detail = _native.ErrorDetail()
+            detail.field, detail.reason = error.name.encode(), error.reason.encode()
+            fields = ("expected", "found", "index", "expected_value", "found_value")
+            for bit, field in enumerate(fields):
+                if hasattr(error, field):
+                    detail.set |= 1 << bit
+                    setattr(detail, field, getattr(error, field))
+            _errors.check(error.status, detail)
+            raise
         except TypeError:
             if _uncertain.contains_measured([*args, *kwargs.values()]):
                 return fallback(*args, **kwargs)
@@ -56,7 +68,8 @@ def _with_uncertainty(
 
 if BACKEND == "pyo3":
     for _name in _FORMS:
-        globals()[_name] = _with_uncertainty(globals()[_name], getattr(_functions, _name))
+        if hasattr(_pyo3, _name):
+            globals()[_name] = _with_uncertainty(getattr(_pyo3, _name), getattr(_functions, _name))
 
 
 _numbers.install(globals())
