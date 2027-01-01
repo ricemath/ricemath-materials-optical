@@ -59,6 +59,24 @@ func TestUncertainCorrelated(t *testing.T) {
 	}
 }
 
+func TestUncertainOverflowNeverBecomesZero(t *testing.T) {
+	independent, err := materialsoptical.Propagate(1, []float64{1e200, 1}, []float64{0, 1}, names3[:2], nil, nil)
+	if err != nil || independent.Output.StdDev != 1 {
+		t.Fatal(independent, err)
+	}
+
+	corr := [][]float64{{1, -0.5}, {-0.5, 1}}
+	correlated, err := materialsoptical.Propagate(1, []float64{1e200, 1e200}, []float64{1, 1}, names3[:2], corr, nil)
+	if err != nil || !nearly(correlated.Output.StdDev, 1e200) {
+		t.Fatal(correlated, err)
+	}
+
+	ordinary, err := materialsoptical.Propagate(1, []float64{2, 3}, []float64{0.1, 0.2}, names3[:2], nil, nil)
+	if err != nil || !nearly(ordinary.Output.StdDev, math.Sqrt(0.4)) {
+		t.Fatal(ordinary, err)
+	}
+}
+
 // Scenario: Exact inputs.
 func TestUncertainExact(t *testing.T) {
 	m := materialsoptical.Exact(3)

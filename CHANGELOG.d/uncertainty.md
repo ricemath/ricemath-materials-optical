@@ -1,0 +1,1 @@
+- Uncertainty propagation now preserves large finite standard deviations across covariance overflow and rejects invalid variance results instead of reporting zero.
