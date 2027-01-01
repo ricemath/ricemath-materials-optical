@@ -1840,8 +1840,20 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
             let python = NUMERIC_PYTHON.replace("len(rows)>500", "len(rows)>0");
             binding_process("node", &["--input-type=module", "-e", &node], data, success);
             binding_process("python3", &["-c", &python], data, success);
-            go_replay(data, success);
         }
+    }
+    for rows in [
+        fixture_binding_rows::<f64>("f64"),
+        fixture_binding_rows::<f32>("f32"),
+    ] {
+        let row = rows
+            .lines()
+            .find(|line| line.starts_with("photon_energy_ev\t"))
+            .unwrap();
+        let mut fields: Vec<_> = row.split('\t').collect();
+        go_replay(&(row.to_owned() + "\n"), true);
+        fields[3] = "7ff8000000000000";
+        go_replay(&(fields.join("\t") + "\n"), false);
     }
     let mut rows = String::new();
     for row in common::exact_rows()
@@ -1876,4 +1888,40 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
         );
         go_replay(data, success);
     }
+}
+
+#[test]
+fn given_fresh_binding_calls_with_incomplete_rows_when_python_called_then_argument_is_named() {
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        println!("SKIPPED: binding artifacts are enabled by SVERIF_BINDINGS");
+        return;
+    }
+    let python = r"
+import pyrmathmaterialsoptical as api
+for suffix in ('', '_f32'):
+    for name, head, field, width in [('cauchy', (1.,1.), 'terms', 2), ('lorentz', (1.,1.), 'oscillators', 3), ('brendel_bormann', (1.,1.,0.,0.), 'oscillators', 4), ('interpolate_nk', (1.,), 'table', 3)]:
+        for size in (width-1, width+1):
+            try:
+                getattr(api, name+suffix)(*head, [[1.] * size, [2.] * size])
+            except api.InvalidInputError as e:
+                assert e.name == field, (name, e.name, field)
+                assert e.kind == api.ErrorKind.INVALID_INPUT
+            else:
+                raise AssertionError((name, suffix, size, 'silently padded or truncated row'))
+";
+    binding_process("python3", &["-c", python], "", true);
+    let node = r"
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {load} from './wasm/js/materials-optical.js';
+const m=await load(await WebAssembly.compile(fs.readFileSync('target/wasm/ricemath_materials_optical_wasm.wasm')));
+for (const ty of ['f64','f32']) {
+  for (const [name,head,width] of [['cauchy',[1,1],2],['lorentz',[1,1],3],['brendel_bormann',[1,1,0,0],4],['interpolate_nk',[1],3]]) {
+    for (const n of [width-1,width+1]) {
+      assert.throws(()=>m[ty].call(name,[...head,...Array(n).fill(1)]), e=>e.status===100 && e.message.includes('whole rows'));
+    }
+  }
+}
+";
+    binding_process("node", &["--input-type=module", "-e", node], "", true);
 }
