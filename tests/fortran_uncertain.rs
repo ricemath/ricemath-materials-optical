@@ -138,3 +138,46 @@ fn fortran_generics_are_generated_and_current() -> TestResult {
     assert!(page.contains("Plain calls do not change"));
     Ok(())
 }
+
+#[test]
+fn fortran_number_form_exceptions_require_a_plain_export_and_reason() -> TestResult {
+    let script = r#"
+import runpy
+from unittest.mock import patch
+module = runpy.run_path('fortran/tools/gen_binding.py')
+read = module['plain_header']
+class Text:
+    def __init__(self, text):
+        self.text = text
+    def read_text(self, **kwargs):
+        return self.text
+for ending in ('_ratio', '_i64'):
+    plain = 'int32_t rm_materialsoptical_conrady(double x);\n'
+    form = f'int32_t rm_materialsoptical_conrady{ending}(rm_ratio x);\n'
+    reason = f'| fortran | *{ending} | the forms of this language come with its own task |'
+    for header, table, expected in (
+        (plain + form, reason, plain),
+        (form, reason, form),
+        (plain + form, '', plain + form),
+        (plain + form, reason.replace('fortran', 'java'), plain + form),
+    ):
+        with patch.dict(read.__globals__, HEADER=Text(header)):
+            with patch('pathlib.Path.read_text', return_value=table):
+                assert read() == expected
+    for suffix in ('', '_f32', '_u', '_propagate'):
+        header = f'int32_t rm_materialsoptical_conrady{suffix}(double x);\n'
+        with patch.dict(read.__globals__, HEADER=Text(header)):
+            with patch('pathlib.Path.read_text', return_value=reason):
+                assert read() == header
+"#;
+    let result = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root())
+        .output()?;
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    Ok(())
+}
