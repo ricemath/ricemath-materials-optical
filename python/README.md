@@ -1965,11 +1965,58 @@ Read more in the [Python document](https://github.com/ricemath/ricemath-material
 
 ## Number types
 
-- Functions without a suffix calculate in f64 and return Python `float` values.
-- Functions with `_f32` round the numeric inputs to f32. They return Python floats that hold the f32 results exactly.
-- Coefficient rows (`terms`, `oscillators`, `table`) are Python sequences of rows.
-- Text arguments are Python `str` values.
-- Results are `float`, `tuple[float, float, float]`, or the frozen classes `Complex`, `FormulaEntry` and `MaterialRecord`.
+Keep the same function name and choose the numbers that you pass:
+
+- Python `float` inputs use the existing 64-bit calculation and return the same bits.
+- All real inputs of type `numpy.float32` use the 32-bit calculation. The package does not
+  import NumPy. The existing `_f32` names also accept Python floats and return Python floats
+  that hold the 32-bit result exactly.
+- Python `int` and `fractions.Fraction` inputs use the ratio form where the C binding has it.
+  Exact results are `Fraction` values; other results are floats.
+- A float beside an integer or fraction selects the plain calculation. Each integer must fit
+  exactly in a float. For a rounded ratio calculation, both numerator and denominator must
+  fit exactly in a float. A ratio sent to C must fit signed 64-bit integers.
+- `bool` is refused in real arguments. `Fraction(1, 0)` raises `ZeroDivisionError` before a call.
+  A value outside the range of 32-bit floats raises an input or result error in a 32-bit call.
+- Coefficient rows are sequences of rows; text arguments are strings.
+
+```python
+import pyrmathmaterialsoptical as optical
+from fractions import Fraction
+
+print(optical.wavenumber_per_cm(2.0))
+print(optical.wavenumber_per_cm_f32(2.0))
+print(optical.wavenumber_per_cm(2))
+print(optical.wavenumber_per_cm(Fraction(2, 3)))
+```
+
+Output:
+
+```text
+5000.0
+5000.0
+5000
+15000
+```
+
+If NumPy is already in your program, `optical.wavenumber_per_cm(numpy.float32(2))`
+returns `5000.0` through the same 32-bit calculation.
+
+The ratio and integer forms are absent for `group_index` and `nk_from_permittivity`
+because the number-form table provides no scalar ratio form. Text parsing (`parse_formula`,
+`parse_tabulated`) and lookup (`material`, `find`) have no real inputs to dispatch.
+Their existing explicit precision names remain available.
+
+The following bindings have no ratio or integer form: `brendel_bormann`, `cauchy`,
+`herzberger`, `cauchy_derivatives`, `conrady_derivatives`, `herzberger_derivatives`,
+`gas`, `retro`, `exotic`, `gas_derivatives`, `retro_derivatives`, `exotic_derivatives`,
+`evaluate`, `refractive_index`, `permittivity_from_nk`, `drude`, `lorentz`, `drude_lorentz`,
+`tauc_lorentz`, `polynomial`, `formula4`, `polynomial_derivatives`, `formula4_derivatives`,
+`sellmeier`, `sellmeier2`, `sellmeier_derivatives`, `interpolate_nk`, `kk_eps1`.
+These take or return lists, structures or arrays. Their present C binding has no ratio storage
+for these values; converting them in the core library would need allocation.
+They retain plain and 32-bit forms. Functions outside the Python API, including batch operations,
+are not added by number-type dispatch.
 
 ## Accuracy
 

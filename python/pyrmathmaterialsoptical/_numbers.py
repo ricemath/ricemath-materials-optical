@@ -11,6 +11,7 @@ from functools import wraps
 from . import _functions, _native, _uncertain
 from ._errors import check
 from ._number_forms import FORMS
+from ._native import _KIND_NAMES
 
 
 class _Ratio(ct.Structure):
@@ -67,6 +68,9 @@ def _ratio_call(name: str, values: list, *, exact: bool) -> object:
     ratios = []
     for value in values:
         fraction = Fraction(value)
+        if not exact:
+            _checked_float(fraction.numerator)
+            _checked_float(fraction.denominator)
         if not all(-(2**63) <= n < 2**63 for n in (fraction.numerator, fraction.denominator)):
             message = "ratio numerator and denominator must fit signed 64 bits"
             raise OverflowError(message)
@@ -87,7 +91,7 @@ def _wrap(name: str, plain: Callable, single: Callable, codes: str, ratio: str) 
     """Create one dispatcher, preserving its public name and signature."""
     signature = inspect.signature(getattr(_functions, name))
     kinds = [
-        getattr(_native, "_KIND_NAMES")[c]
+        _KIND_NAMES[c]
         for i, c in enumerate(codes)
         if c not in "oDcfwM" and not (c == "l" and i and codes[i - 1] in "234tvb3")
     ]
