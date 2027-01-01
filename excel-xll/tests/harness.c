@@ -130,8 +130,35 @@ static void check_udfs(HMODULE dll) {
   check("herzberger valid", is_num_bits(c6(0.55, multi(&m, cells, rows6[0], 6U, 3)), want));
   check("herzberger invalid", is_err(c6(-1.0, &m), xlerrNum));
 }
+/* A deferred form needs both its plain C export and the language's documented reason. */
+static int deferred_form(const char *name, size_t len, const char *header, const char *coverage) {
+  const char *ending = NULL;
+  char plain[160]; char reason[160]; char line[1024];
+  size_t suffix; int found = 0;
+  FILE *fp;
+  if (len > 6U && strncmp(name + len - 6U, "_ratio", 6U) == 0) { ending = "_ratio"; }
+  if (len > 4U && strncmp(name + len - 4U, "_i64", 4U) == 0) { ending = "_i64"; }
+  if (ending == NULL || len > 80U) { return 0; }
+  suffix = strlen(ending);
+  (void)snprintf(plain, sizeof plain, "int32_t rm_materialsoptical_%.*s(", (int)(len - suffix), name);
+  fp = fopen(header, "r");
+  while (fp != NULL && fgets(line, sizeof line, fp) != NULL) {
+    if (strncmp(line, plain, strlen(plain)) == 0) { found = 1; }
+  }
+  if (fp != NULL) { (void)fclose(fp); }
+  if (found == 0) { return 0; }
+  found = 0;
+  (void)snprintf(reason, sizeof reason,
+      "| excel-xll | *%s | the forms of this language come with its own task |", ending);
+  fp = fopen(coverage, "r");
+  while (fp != NULL && fgets(line, sizeof line, fp) != NULL) {
+    if (strncmp(line, reason, strlen(reason)) == 0) { found = 1; }
+  }
+  if (fp != NULL) { (void)fclose(fp); }
+  return found;
+}
 /* A C export of the header (no f32 variant, no error helper) without a UDF row fails and is named. */
-static void export_row(const char *line) {
+static void export_row(const char *line, const char *header, const char *coverage) {
   static const char prefix[] = "int32_t rm_materialsoptical_";
   const char *end = strchr(line, '(');
   const char *name = line + sizeof prefix - 1U;
@@ -140,16 +167,24 @@ static void export_row(const char *line) {
   if (strncmp(line, prefix, sizeof prefix - 1U) != 0 || end == NULL) { return; }
   len = (size_t)(end - name);
   if ((len > 4U && strncmp(name + len - 4U, "_f32", 4U) == 0) || strncmp(name, "error_kind", 10U) == 0 || len > 80U) { return; }
+  if (deferred_form(name, len, header, coverage) != 0) { return; }
   (void)strncat(proc, name, len);
   check(proc, find_reg(proc) != NULL);
 }
 static void check_exports(const char *fixtures) {
-  char path[MAX_PATH]; char line[1024];
+  char path[MAX_PATH]; char coverage[MAX_PATH]; char line[1024];
   FILE *fp;
   (void)snprintf(path, sizeof path, "%s/../../capi/include/ricemath_materialsoptical.h", fixtures);
+  (void)snprintf(coverage, sizeof coverage, "%s/../../docs/language-coverage.md", fixtures);
+  check("documented ratio form", deferred_form("conrady_ratio", 13U, path, coverage) != 0);
+  check("documented integer form", deferred_form("conrady_i64", 11U, path, coverage) != 0);
+  check("form needs plain export", deferred_form("unknown_ratio", 13U, path, coverage) == 0);
+  check("form needs reason", deferred_form("conrady_ratio", 13U, path, path) == 0);
+  check("plain function needs UDF", deferred_form("conrady", 7U, path, coverage) == 0);
+  check("f32 needs existing rule", deferred_form("conrady_f32", 11U, path, coverage) == 0);
   fp = fopen(path, "r");
   check("header opens", fp != NULL);
-  while (fp != NULL && fgets(line, sizeof line, fp) != NULL) { export_row(line); }
+  while (fp != NULL && fgets(line, sizeof line, fp) != NULL) { export_row(line, path, coverage); }
   if (fp != NULL) { (void)fclose(fp); }
 }
 int main(int argc, char **argv) {
