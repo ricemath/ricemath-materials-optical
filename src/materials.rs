@@ -333,13 +333,11 @@ pub fn find(name: &str) -> Option<&'static Material> {
 /// Evaluate the record's refractiveindex.info formula at `lambda_um` in micrometres.
 ///
 /// Checks that the wavelength is finite and inside the inclusive `range_um` using
-/// its exact f64 value, then calls [`crate::formula::evaluate`] with the published
-/// f64 coefficients and the wavelength widened to f64. The result is rounded once
-/// to the caller's number type. No extrapolation is performed.
+/// its exact f64 value. No extrapolation is performed.
 ///
 /// The caller chooses the number type, `f32` or `f64`. Published coefficients
-/// stay in `f64`; the caller wavelength is widened to `f64`, and the result
-/// is rounded once to the caller type.
+/// stay in `f64`; the caller wavelength is widened to `f64` before calling
+/// [`crate::formula::evaluate`], and the result is rounded once to the caller type.
 ///
 /// # Errors
 ///
