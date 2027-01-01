@@ -3,7 +3,7 @@
 
 import ctypes as ct
 import inspect
-from collections.abc import Callable, Iterable, Sized
+from collections import abc
 from dataclasses import dataclass, make_dataclass
 from typing import cast
 
@@ -140,7 +140,7 @@ def _check_rows(kind: str, value: object, argument: str, position: int) -> None:
     if not kind.startswith("rows"):
         return
     width = int(kind[-1])
-    for row in cast("Iterable[Sized]", value):
+    for row in cast("abc.Iterable[abc.Sized]", value):
         if len(row) != width:
             detail = ErrorDetail()
             detail.field = argument.encode()
@@ -149,7 +149,7 @@ def _check_rows(kind: str, value: object, argument: str, position: int) -> None:
             check(1 + 256 * position, detail)
 
 
-def _factory(name: str, parameters: str, codes: str, suffix: str) -> Callable:
+def _factory(name: str, parameters: str, codes: str, suffix: str) -> abc.Callable:
     input_kinds = _input_kinds(codes)
     parameter = inspect.Parameter
     signature = inspect.Signature(
