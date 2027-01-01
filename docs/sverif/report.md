@@ -230,4 +230,15 @@ No source was fetched and no mutation-testing tool was run. Upstream data and
 task-service status remain unavailable under this packet. The factory must run
 the full gate; focused checks here do not establish a new full-gate result.
 
-SVERIF: B 2026-12-07 7fd971e
+## Recheck 4 (2027-01-01, base e44a301)
+
+- Tests: `cargo test --offline --locked -j 2 --test sverif` gives 34 passed, 0 failed, 0 ignored in 2.43 s. tests/sverif.rs has no `#[ignore]`.
+- Bindings: after `cargo build --release -p ricemath-materials-optical-capi` and the wasm32 build copied to target/wasm, `SVERIF_BINDINGS=1 PYTHONPATH=python RICEMATH_MATERIALS_OPTICAL_LIB=$PWD/target/release/libricemath_materials_optical_capi.so cargo test --offline --locked -j 2 --test sverif given_fresh_binding` gives 5 passed, 0 failed. The fresh-point Go replay passes only with its limited known-ulp contract, so D4.19 and D5.9 stay no: the repair row did not make Go bit-identical to Rust.
+- Closed with evidence (the test passes on this base): D4.20 (`given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20`), D6.3 and D6.6 (`given_repaired_documentation_and_limits_when_audited_then_no_gaps`), D6.7 (`given_report_when_read_then_each_statement_has_a_verdict`). The table rows were not taken on the word "repaired": each test was run above.
+- Open: D4.19 and D5.9 (Go bits, B); D5.10 (no Go numerical fixture replay; a Brendel-Bormann f64 fixture differs by 10 ulps); D5.12 (wasm gives BAD_CALL, not InvalidInput, and C and Go cannot represent a wrong flat length).
+- Limits, not closable without a source that the repository may not hold: D1.8 (task-service merge status), D1.12 and D2.23 (upstream database files and papers). They keep SKIPPED and their grade.
+- Oracle: `python3 -I -c 'import mpmath'` fails on this machine, so the virtual-environment interpreter of the task text was used for the oracle; no row of tests/sverif/generated/fresh_points.tsv was regenerated or changed.
+- Code: no line of src/, capi/, wasm/, go/, python/, spec/ or tests changed in this row. The full gate was not run here; the factory runs it.
+- Grade: the lowest grade of the open findings (D4.19, D5.9, D5.10, D5.12) is B. Follow-ups: docs/sverif/followups.md.
+
+SVERIF: B 2027-01-01 e44a301
