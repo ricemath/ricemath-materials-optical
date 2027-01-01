@@ -216,6 +216,16 @@ control. Full Go numerical fixture agreement remains open: a Brendel-Bormann
 f64 fixture differed by 10 ulps, beyond the unchanged fresh-point allowance.
 D5.10 is only partly repaired and retains no. No tolerance was widened.
 
+The D6.3 audit now requires both float types and caller choice for each sampled
+function class and Complex, rather than accepting any mention of f32. The
+strengthened regression failed on the missing Sellmeier and Complex rules before
+repair. The public docs now state their caller-type arithmetic, and the
+refractive_index description agrees with its f64 evaluation and single rounding.
+`mw-test --full tests/sverif.rs` passes all 34 tests; with SVERIF_BINDINGS=1,
+all 34 also pass with the C/Python, wasm and Go replay paths enabled. The
+no-default-feature run passes all 34 tests as well. These focused runs do not
+establish the full-gate statement D7.9 for the current head.
+
 No source was fetched and no mutation-testing tool was run. Upstream data and
 task-service status remain unavailable under this packet. The factory must run
 the full gate; focused checks here do not establish a new full-gate result.
