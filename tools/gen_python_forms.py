@@ -5,7 +5,7 @@ Usage: python3 -I tools/gen_python_forms.py [--check]
 
 import ast
 import csv
-import re
+import json
 import sys
 from pathlib import Path
 
@@ -35,16 +35,18 @@ def render() -> str:
         row = rows[name]
         ratio = row["ratio"] if f"rm_materialsoptical_{name}_ratio(" in header else "-"
         c_names = (name + "_ratio", name + "_i64") if ratio != "-" else ()
-        record = (name, params, codes, row["f32"] != "-", ratio, c_names)
-        lines.append(f"    {record!r},")
+        lines.append("    (")
+        for field in (name, params, codes):
+            lines.append(f"        {json.dumps(field)},")
+        lines.append(f"        {row['f32'] != '-'},")
+        lines.append(f"        {json.dumps(ratio)},")
+        lines.append("        (" if c_names else "        (),")
+        lines.extend(f"            {json.dumps(n)}," for n in c_names)
+        if c_names:
+            lines.append("        ),")
+        lines.append("    ),")
     lines.append(")\n")
-    # Keep formatting independent of a formatter subprocess at generation time.
-    text = "\n".join(lines).replace("'", '"')
-    return re.sub(
-        r"\(([^\n]{89,})\),",
-        lambda m: "(\n        " + m[1].replace(", ", ",\n        ") + ",\n    ),",
-        text,
-    )
+    return "\n".join(lines)
 
 
 def main() -> None:
