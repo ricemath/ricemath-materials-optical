@@ -73,7 +73,7 @@ def exports() -> dict[str, tuple[str, list[tuple[str, str]]]]:
 def one(row: dict[str, str], found: dict) -> str | tuple[str, list[str], bool]:
     """Give the reason why the function has no form, or (doc, parameters, exact)."""
     name = PREFIX + row["function"]
-    if row["ratio"] == "-" or row["integer"] == "-":
+    if "-" in (row["ratio"], row["integer"]):
         return "no ratio form in docs/number-forms.tsv"
     if name not in found:
         return "no C export"
