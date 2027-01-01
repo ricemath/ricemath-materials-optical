@@ -237,7 +237,7 @@ the full gate; focused checks here do not establish a new full-gate result.
 - Closed with evidence (the test passes on this base): D4.20 (`given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d4_20`), D6.3 and D6.6 (`given_repaired_documentation_and_limits_when_audited_then_no_gaps`), D6.7 (`given_report_when_read_then_each_statement_has_a_verdict`). The table rows were not taken on the word "repaired": each test was run above.
 - Open: D4.19 and D5.9 (Go bits, B); D5.10 (no Go numerical fixture replay; a Brendel-Bormann f64 fixture differs by 10 ulps); D5.12 (wasm gives BAD_CALL, not InvalidInput, and C and Go cannot represent a wrong flat length).
 - Limits, not closable without a source that the repository may not hold: D1.8 (task-service merge status), D1.12 and D2.23 (upstream database files and papers). They keep SKIPPED and their grade.
-- Oracle: `python3 -I -c 'import mpmath'` fails on this machine, so the virtual-environment interpreter of the task text was used for the oracle; no row of tests/sverif/generated/fresh_points.tsv was regenerated or changed.
+- Oracle: `python3 -I -c 'import mpmath'` succeeds on this machine, so the fallback interpreter was not needed; fresh_points.tsv was not regenerated or changed in this row.
 - Code: no line of src/, capi/, wasm/, go/, python/, spec/ or tests changed in this row. The full gate was not run here; the factory runs it.
 - Grade: the lowest grade of the open findings (D4.19, D5.9, D5.10, D5.12) is B. Follow-ups: docs/sverif/followups.md.
 
