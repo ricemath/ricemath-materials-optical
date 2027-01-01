@@ -379,3 +379,9 @@ This release calls the C library from Swift 6 on Linux. The parts for iPhone and
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Deferred C number forms
+
+The C exports ending in `_ratio` or `_i64` are named in
+[not-in-this-package.tsv](not-in-this-package.tsv): the forms of this language come with its own task.
+The existing `Double` and `Float` overloads remain available.

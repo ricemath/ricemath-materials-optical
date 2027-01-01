@@ -333,6 +333,8 @@ def tsv_text(covered: set[str]) -> str:
             continue
         if name.endswith("_f32_u"):
             why = "The Java package has no single precision form of the call with a deviation."
+        elif name.endswith(("_ratio", "_i64")):
+            why = "The forms of this language come with its own task."
         else:
             why = "The Java package has no method for this C function."
         lines.append(f"{name}\t{why}")

@@ -4,7 +4,7 @@ using System.Reflection;
 using RiceMath.MaterialsOptical;
 using RiceMath.MaterialsOptical.Tests;
 
-// The functions of the header that have no C# method, each with the reason. It is empty: every function has a method.
+// Individual C exports without a C# method; deferred number forms use the shared coverage table.
 var noMethod = new Dictionary<string, string>();
 
 if (args.Length > 0 && args[0] == "--example")
@@ -35,6 +35,7 @@ void Run(string name, Action test)
     }
 }
 
+Run("number form exceptions require a plain export and a C# reason", Coverage.NumberFormExceptions);
 Run("header functions have a method or a reason", () => Coverage.Verify(noMethod));
 Run("replay of tests/fixtures/values.tsv", () => Replay.Floats(false));
 Run("replay of tests/fixtures/values_f32.tsv", () => Replay.Floats(true));
@@ -80,9 +81,16 @@ internal static class Coverage
     internal static void Verify(Dictionary<string, string> noMethod)
     {
         var methods = typeof(Optical).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
+        var exports = HeaderFunctions().ToHashSet();
+        string exceptions = File.ReadAllText("docs/language-coverage.md");
         int seen = 0;
-        foreach (string name in HeaderFunctions())
+        foreach (string name in exports)
         {
+            if (DeferredNumberForm(name, exports, exceptions))
+            {
+                continue;
+            }
+
             seen++;
             string baseName = name.EndsWith("_f32", StringComparison.Ordinal) ? name[..^4] : name;
             string pascal = Pascal(baseName);
@@ -95,6 +103,42 @@ internal static class Coverage
         foreach (string name in noMethod.Keys)
         {
             Check_(File.ReadAllText("csharp/README.md").Contains(name, StringComparison.Ordinal), $"README does not name {name}");
+        }
+    }
+
+    internal static bool DeferredNumberForm(string name, HashSet<string> exports, string exceptions)
+    {
+        foreach (string ending in new[] { "_ratio", "_i64" })
+        {
+            if (name.EndsWith(ending, StringComparison.Ordinal))
+            {
+                string baseName = name[..^ending.Length];
+                return exports.Contains(baseName) && exceptions.Contains(
+                    $"| csharp | *{ending} | the forms of this language come with its own task |",
+                    StringComparison.Ordinal);
+            }
+        }
+
+        return false;
+    }
+
+    internal static void NumberFormExceptions()
+    {
+        var exports = new HashSet<string> { "conrady" };
+        const string exceptions = "| csharp | *_ratio | the forms of this language come with its own task |\n"
+            + "| csharp | *_i64 | the forms of this language come with its own task |";
+        foreach (string ending in new[] { "_ratio", "_i64" })
+        {
+            Check_(DeferredNumberForm("conrady" + ending, exports, exceptions), "documented number form: " + ending);
+            Check_(!DeferredNumberForm("unknown" + ending, exports, exceptions), "number form needs a plain C export");
+            Check_(!DeferredNumberForm("conrady" + ending, exports, ""), "number form needs a documented reason");
+            Check_(!DeferredNumberForm("conrady" + ending, exports, exceptions.Replace("csharp", "java", StringComparison.Ordinal)),
+                "number form needs a C# exception");
+        }
+
+        foreach (string name in new[] { "conrady", "conrady_f32", "conrady_u", "conrady_propagate" })
+        {
+            Check_(!DeferredNumberForm(name, exports, exceptions), name + " still needs coverage");
         }
     }
 

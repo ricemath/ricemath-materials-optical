@@ -1610,5 +1610,8 @@ mod tests {
 
 /// Measured (`_u`) exports.
 pub mod measured;
+/// Generated `_ratio` and `_i64` exports.
+#[rustfmt::skip]
+pub mod number_forms;
 /// Correlated uncertainty propagation exports.
 pub mod propagate;

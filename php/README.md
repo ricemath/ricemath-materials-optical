@@ -202,6 +202,30 @@ frequencies in THz.
 | `absorption_coefficient_batch` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
 | `batch_kernel` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
 | `photon_energy_ev_batch` | not in this package | see functions.md | The C library has no export for this function. It is not in this package. |
+| `rm_materialsoptical_conrady_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_conrady_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_group_velocity_dispersion_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_group_velocity_dispersion_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_dispersion_parameter_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_dispersion_parameter_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_abbe_number_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_abbe_number_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_absorption_coefficient_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_absorption_coefficient_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_photon_energy_ev_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_photon_energy_ev_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavelength_um_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavelength_um_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_extinction_coefficient_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_extinction_coefficient_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavenumber_per_cm_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavenumber_per_cm_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavelength_from_wavenumber_um_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavelength_from_wavenumber_um_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_frequency_thz_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_frequency_thz_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavelength_from_frequency_um_ratio` | not in this package | see the C number forms | The forms of this language come with its own task. |
+| `rm_materialsoptical_wavelength_from_frequency_um_i64` | not in this package | see the C number forms | The forms of this language come with its own task. |
 
 ### brendel_bormann
 **In plain words:** Tells you how a metal answers light of one frequency, when its absorption bands are wide and smooth. Use it when narrow Lorentz bands fit badly.

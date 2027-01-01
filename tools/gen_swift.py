@@ -232,6 +232,11 @@ def parse_header(path: Path) -> list[Func]:
     text = path.read_text(encoding="utf-8")
     found: list[Func] = []
     for match in FUNC_RE.finditer(text):
+        # The forms of this language come with its own task.
+        if any(match.group(2).endswith(ending)
+               and re.search(rf"\b{re.escape(match.group(2)[:-len(ending)])}\(", text)
+               for ending in ("_ratio", "_i64")):
+            continue
         raw = match.group(3).strip()
         if raw in {"void", ""}:
             args: tuple[Arg, ...] = ()
@@ -1185,6 +1190,14 @@ def outputs(funcs: list[Func]) -> dict[Path, str]:
         SWIFT / "Support.swift": support_text(),
         SWIFT / "Functions.swift": render_functions(funcs),
         README: splice(page, block),
+        ROOT / "swift/not-in-this-package.tsv": "".join(
+            f"{match[2]}\tthe forms of this language come with its own task\n"
+            for match in FUNC_RE.finditer(PLAIN.read_text(encoding="utf-8"))
+            if any(match[2].endswith(ending)
+                   and re.search(rf"\b{re.escape(match[2][:-len(ending)])}\(",
+                                 PLAIN.read_text(encoding="utf-8"))
+                   for ending in ("_ratio", "_i64"))
+        ),
     }
 
 

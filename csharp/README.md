@@ -1028,3 +1028,10 @@ The C# code is at https://github.com/ricemath/ricemath-materials-optical/tree/ma
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-materials-optical/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Deferred C number forms
+
+The C exports ending in `_ratio` or `_i64` are listed in
+[language coverage](../docs/language-coverage.md): the forms of this language come with its own task.
+This exception applies only when the plain C function exists. The existing `double` and `float`
+overloads remain covered by the header check.

@@ -44,15 +44,49 @@ public final class BindingTest {
         throw new AssertionError("No Java method: " + name + " single=" + single);
     }
 
+    private static boolean deferredNumberForm(String name, String header, String exceptions) {
+        for (String ending : List.of("_ratio", "_i64")) {
+            if (name.endsWith(ending)) {
+                String base = name.substring(0, name.length() - ending.length());
+                return header.contains("rm_materialsoptical_" + base + "(")
+                        && exceptions.contains("| java | *" + ending
+                                + " | the forms of this language come with its own task |");
+            }
+        }
+        return false;
+    }
+
+    private static void numberFormExceptions() {
+        String header = "rm_materialsoptical_conrady(";
+        String exceptions = "| java | *_ratio | the forms of this language come with its own task |\n"
+                + "| java | *_i64 | the forms of this language come with its own task |";
+        for (String ending : List.of("_ratio", "_i64")) {
+            check(deferredNumberForm("conrady" + ending, header, exceptions), "Documented number form: " + ending);
+            check(!deferredNumberForm("unknown" + ending, header, exceptions), "Number form needs a plain C export");
+            check(!deferredNumberForm("conrady" + ending, header, ""), "Number form needs a documented reason");
+            check(!deferredNumberForm("conrady" + ending, header, exceptions.replace("java", "go")),
+                    "Number form needs a Java exception");
+        }
+        check(!deferredNumberForm("conrady", header, exceptions), "Plain functions still need coverage");
+        check(!deferredNumberForm("conrady_f32", header, exceptions), "Float functions still need coverage");
+        check(!deferredNumberForm("conrady_u", header, exceptions), "Measured functions still need coverage");
+    }
+
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_materialsoptical.h"));
         String page = Files.readString(Path.of("java/README.md"));
+        String exceptions = Files.readString(Path.of("docs/language-coverage.md"));
         check(page.contains("## Example") && page.contains("```java") && page.contains("```text")
                 && page.contains("catch (OpticalException error)"), "Complete page example");
         var matcher = Pattern.compile("rm_materialsoptical_([a-z0-9_]+)\\(").matcher(header);
         int count = 0;
+        int deferred = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
+            if (deferredNumberForm(name, header, exceptions)) {
+                deferred++;
+                continue;
+            }
             check(page.contains("`rm_materialsoptical_" + name + "`"), "Undocumented C export: " + name);
             if (List.of("error_kind", "error_kind_name", "version").contains(name)) {
                 check(Arrays.stream(MaterialsOptical.class.getMethods()).anyMatch(m -> m.getName().equals(camel(name))), name);
@@ -62,7 +96,7 @@ public final class BindingTest {
             count++;
         }
         check(count > 90, "Header coverage unexpectedly small");
-        System.out.println("Java coverage: " + count + " C functions");
+        System.out.println("Java coverage: " + count + " C functions; " + deferred + " documented number forms deferred");
     }
 
     private static double[] numbers(String text) {
@@ -308,6 +342,7 @@ public final class BindingTest {
      * @param args unused
      * @throws Exception on a failed check */
     public static void main(String[] args) throws Exception {
+        numberFormExceptions();
         coverage();
         replay(false);
         replay(true);

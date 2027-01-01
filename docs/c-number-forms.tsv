@@ -1,0 +1,49 @@
+function	ratio	i64	reason
+absorption_coefficient_batch	-	-	no C export
+photon_energy_ev_batch	-	-	no C export
+brendel_bormann	-	-	a list, a structure or an array in the binding; it needs an allocation
+cauchy	-	-	a list, a structure or an array in the binding; it needs an allocation
+conrady	rounded	yes	all inputs are real numbers
+herzberger	-	-	a list, a structure or an array in the binding; it needs an allocation
+cauchy_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+conrady_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+herzberger_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+group_index	-	-	no ratio form in docs/number-forms.tsv
+group_velocity_dispersion	rounded	yes	all inputs are real numbers
+dispersion_parameter	rounded	yes	all inputs are real numbers
+abbe_number	exact	yes	all inputs are real numbers
+gas	-	-	a list, a structure or an array in the binding; it needs an allocation
+retro	-	-	a list, a structure or an array in the binding; it needs an allocation
+exotic	-	-	a list, a structure or an array in the binding; it needs an allocation
+gas_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+retro_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+exotic_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+evaluate	-	-	a list, a structure or an array in the binding; it needs an allocation
+parse_formula	-	-	no ratio form in docs/number-forms.tsv
+parse_tabulated	-	-	no ratio form in docs/number-forms.tsv
+material	-	-	no ratio form in docs/number-forms.tsv
+find	-	-	no ratio form in docs/number-forms.tsv
+refractive_index	-	-	a list, a structure or an array in the binding; it needs an allocation
+nk_from_permittivity	-	-	no ratio form in docs/number-forms.tsv
+permittivity_from_nk	-	-	a list, a structure or an array in the binding; it needs an allocation
+absorption_coefficient	rounded	yes	all inputs are real numbers
+photon_energy_ev	rounded	yes	all inputs are real numbers
+wavelength_um	rounded	yes	all inputs are real numbers
+extinction_coefficient	rounded	yes	all inputs are real numbers
+wavenumber_per_cm	exact	yes	all inputs are real numbers
+wavelength_from_wavenumber_um	exact	yes	all inputs are real numbers
+frequency_thz	exact	yes	all inputs are real numbers
+wavelength_from_frequency_um	exact	yes	all inputs are real numbers
+drude	-	-	a list, a structure or an array in the binding; it needs an allocation
+lorentz	-	-	a list, a structure or an array in the binding; it needs an allocation
+drude_lorentz	-	-	a list, a structure or an array in the binding; it needs an allocation
+tauc_lorentz	-	-	a list, a structure or an array in the binding; it needs an allocation
+polynomial	-	-	a list, a structure or an array in the binding; it needs an allocation
+formula4	-	-	a list, a structure or an array in the binding; it needs an allocation
+polynomial_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+formula4_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+sellmeier	-	-	a list, a structure or an array in the binding; it needs an allocation
+sellmeier2	-	-	a list, a structure or an array in the binding; it needs an allocation
+sellmeier_derivatives	-	-	a list, a structure or an array in the binding; it needs an allocation
+interpolate_nk	-	-	a list, a structure or an array in the binding; it needs an allocation
+kk_eps1	-	-	a list, a structure or an array in the binding; it needs an allocation

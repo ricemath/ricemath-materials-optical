@@ -69,6 +69,10 @@ def split_param(text: str) -> tuple[str, str]:
     return plain.group(1).strip(), plain.group(2)
 
 
+LATER = "The forms of this language come with its own task."
+LATER_NAME = re.compile(r"\w+_(ratio|i64)$")
+
+
 def parse_header(text: str) -> list[Func]:
     """List the functions of one header with the comment line before each."""
     found = []
@@ -79,6 +83,8 @@ def parse_header(text: str) -> list[Func]:
             comment = single.group(1)
             continue
         m = re.fullmatch(r"(int32_t|const char \*) ?(\w+)\((.*)\);", line)
+        if m and LATER_NAME.fullmatch(m.group(2)):
+            continue
         if m:
             raw = [] if m.group(3) == "void" else m.group(3).split(", ")
             params = [split_param(p) for p in raw]
@@ -102,7 +108,9 @@ def declarations_text() -> str:
         for line in header.read_text(encoding="utf-8").splitlines():
             if line.startswith("typedef") and line not in seen:
                 seen.append(line)
-            elif re.match(r"(int32_t|const char \*) ?\w+\(", line):
+            elif re.match(r"(int32_t|const char \*) ?\w+\(", line) and not LATER_NAME.match(
+                re.sub(r"^[^(]*?(\w+)\(.*$", r"\1", line)
+            ):
                 functions.append(line)
     head = "/* Made by tools/gen_php.py from the C headers. DO NOT EDIT. */\n"
     return head + "\n".join(seen) + "\n" + "\n".join(functions) + "\n"
@@ -359,6 +367,10 @@ def table_rows(functions: list[Func], md: str) -> list[str]:
         rows.append(f"| `{camel(base)}` | {' '.join(methods)} | {cell(inputs)} | {cell(result)} |")
     missing = [n for n in crate_names() if n not in groups]
     rows += [f"| `{n}` | not in this package | see functions.md | {NOT_IN_C} |" for n in missing]
+    rows += [
+        f"| `{name}` | not in this package | see the C number forms | {LATER} |"
+        for name in deferred_names()
+    ]
     return rows
 
 
@@ -394,10 +406,21 @@ def not_in_package(functions: list[Func]) -> list[str]:
     return [n for n in crate_names() if n not in bases]
 
 
+def deferred_names() -> list[str]:
+    """List the C number forms deferred to the PHP number-form task."""
+    later = re.compile(r"(?m)^int32_t (\w+_(?:ratio|i64))\(")
+    return [
+        name
+        for header in HEADERS
+        for name in later.findall(header.read_text(encoding="utf-8"))
+    ]
+
+
 def outputs(functions: list[Func]) -> dict[Path, str]:
     """Return each generated file with its text."""
     result = {DECLARATIONS: declarations_text(), WRAPPER: wrapper_text(functions)}
     lines = [f"{name}\t{NOT_IN_C}\n" for name in not_in_package(functions)]
+    lines.extend(f"{name}\t{LATER}\n" for name in deferred_names())
     result[NOT_IN_THIS_PACKAGE] = "".join(lines)
     if README.exists() and BEGIN in README.read_text(encoding="utf-8"):
         result[README] = readme_text(functions)
