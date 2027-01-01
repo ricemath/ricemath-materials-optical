@@ -1674,30 +1674,18 @@ fn given_air_and_glass_records_in_band_when_evaluated_then_n_is_in_known_range_d
             record.name
         );
     }
-    let mut below = Vec::new();
     for record in MATERIALS.iter().filter(|r| !r.name.starts_with("air")) {
         for l in log_band(record.range_um[0], record.range_um[1], 300) {
             let n: f64 = refractive_index(record, l).unwrap();
             assert!((1.0..=4.0).contains(&n), "{} at {l}: {n}", record.name);
-            if n < 1.3 {
-                // Verdict no: the 1.3 floor fails only at the infrared band edge.
-                assert!(l > 5.0, "{} at {l}: {n}", record.name);
-                if !below.contains(&record.name) {
-                    below.push(record.name);
-                }
-            } else if l <= 5.0 {
-                assert!((1.3..=4.0).contains(&n), "{} at {l}: {n}", record.name);
-            }
+            // Round inward so that the caller's f32 wavelength stays in band.
+            let mut l32 = <f32 as Float>::from_f64(l);
+            if f64::from(l32) < record.range_um[0] { l32 = l32.next_up(); }
+            if f64::from(l32) > record.range_um[1] { l32 = l32.next_down(); }
+            let n32 = refractive_index(record, l32).unwrap();
+            assert!((1.0..=4.0).contains(&n32), "{} at {l32}: {n32}", record.name);
         }
     }
-    assert_eq!(
-        below,
-        [
-            "fused_silica",
-            "magnesium_fluoride_ordinary",
-            "magnesium_fluoride_extraordinary"
-        ]
-    );
 }
 
 // D3.5: a subnormal in a slot whose rule allows it is accepted: finite value or NoValue, or

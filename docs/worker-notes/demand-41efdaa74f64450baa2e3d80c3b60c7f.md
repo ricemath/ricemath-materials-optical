@@ -3,3 +3,4 @@ I will add focused regression tests before changing incorrect behavior and prese
 I will run focused gate steps and tests only; the full gate is reserved for the factory by this packet.
 Read the current report and all six follow-up groups; three provenance/service checks cannot run offline. Starting failing audit regressions and packaged-test portability repairs.
 The new zero-gap regression fails on unread citation keys, as expected. The mw-test wrapper selects no Rust tests here; direct focused cargo commands work. Replacing wide limit constants with independent oracle corrections and roundoff budgets next.
+Added D45 documentation and honest unread-citation cross-references. Replaced Gaussian and central-difference tolerances with error budgets, and Tauc limit checks with generated O/S/X corrections. Full-band range now distinguishes model sanity from absent upstream validation.
