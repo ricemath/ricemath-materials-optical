@@ -48,11 +48,12 @@ def _leaves(value: object, kind: str) -> Iterator[object]:
     if kind == "real":
         yield value
     elif kind == "value_complex":
-        parts = cast("_ComplexParts", value)
+        parts: _ComplexParts = cast("_ComplexParts", value)
         yield parts.re
         yield parts.im
     elif kind.startswith(("rows", "arr")) or kind == "values":
-        for item in cast("Iterable[object]", value):
+        items: Iterable[object] = cast("Iterable[object]", value)
+        for item in items:
             if kind.startswith("rows"):
                 yield from cast("Iterable[object]", item)
             else:
@@ -75,14 +76,14 @@ def _convert(value: object, kind: str) -> object:
     if kind == "real":
         return _checked_float(value)
     if kind == "value_complex":
-        parts = cast("_ComplexParts", value)
+        parts: _ComplexParts = cast("_ComplexParts", value)
         return _functions.Complex(_checked_float(parts.re), _checked_float(parts.im))
     if kind.startswith("rows"):
-        return [
-            [_checked_float(v) for v in row] for row in cast("Iterable[Iterable[object]]", value)
-        ]
+        rows: Iterable[Iterable[object]] = cast("Iterable[Iterable[object]]", value)
+        return [[_checked_float(v) for v in row] for row in rows]
     if kind.startswith("arr") or kind == "values":
-        return [_checked_float(v) for v in cast("Iterable[object]", value)]
+        items: Iterable[object] = cast("Iterable[object]", value)
+        return [_checked_float(v) for v in items]
     return value
 
 
