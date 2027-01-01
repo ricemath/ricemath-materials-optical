@@ -199,4 +199,25 @@ Source of the expected values of each test file. `fixture`: route O/X rows throu
 - Code: no line of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml changed in this row.
 - Grade: F3 (B) is the only open finding, so the grade is B. Follow-up rows: docs/sverif/followups.md (SVERIF-FIX-R4-1 to R4-6).
 
+## Repair evidence update
+
+The repair disposition in docs/sverif/followups.md supersedes historical open-set
+summaries above. The current statement table remains authoritative. D4.20,
+D6.3, D6.6 and D7.3 now have focused regression evidence. Python ctypes row
+conversion no longer pads incomplete rows: the Rust-driven short/long-row test
+failed before validation was added and passes after the repair. The malformed
+wasm flat-list contract is BAD_CALL (100), not InvalidInput; C and Go signatures
+accept typed rows. D5.12 therefore remains open for its original cross-API claim.
+
+The new fixture-corruption replay checks all successful numerical fixture rows
+through Python/C and wasm, and all successful exact fixture rows through direct
+C, Python, wasm and Go. Go numerical corruption has an independent passing scalar
+control. Full Go numerical fixture agreement remains open: a Brendel-Bormann
+f64 fixture differed by 10 ulps, beyond the unchanged fresh-point allowance.
+D5.10 is only partly repaired and retains no. No tolerance was widened.
+
+No source was fetched and no mutation-testing tool was run. Upstream data and
+task-service status remain unavailable under this packet. The factory must run
+the full gate; focused checks here do not establish a new full-gate result.
+
 SVERIF: B 2026-12-07 7fd971e

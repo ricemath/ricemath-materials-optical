@@ -1846,14 +1846,15 @@ fn given_fresh_binding_calls_from_fixture_files_when_expectation_changes_then_re
         fixture_binding_rows::<f64>("f64"),
         fixture_binding_rows::<f32>("f32"),
     ] {
-        let row = rows
+        let controls = rows
             .lines()
-            .find(|line| line.starts_with("photon_energy_ev\t"))
-            .unwrap();
-        let mut fields: Vec<_> = row.split('\t').collect();
-        go_replay(&(row.to_owned() + "\n"), true);
-        fields[3] = "7ff8000000000000";
-        go_replay(&(fields.join("\t") + "\n"), false);
+            .filter(|line| line.starts_with("photon_energy_ev\t"))
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n";
+        assert!(controls.lines().count() >= 6);
+        go_replay(&controls, true);
+        go_replay(&mutate_first_value(&controls), false);
     }
     let mut rows = String::new();
     for row in common::exact_rows()
@@ -1924,4 +1925,33 @@ for (const ty of ['f64','f32']) {
 }
 ";
     binding_process("node", &["--input-type=module", "-e", node], "", true);
+}
+
+#[test]
+fn given_open_findings_when_followups_read_then_each_has_disposition_and_evidence() {
+    if !repository_audit_available() {
+        return;
+    }
+    let followups = repo_text("docs/sverif/followups.md");
+    let ledger = followups
+        .split("## Repair disposition (current checkout)")
+        .nth(1)
+        .unwrap();
+    let report = repo_text("docs/sverif/report.md");
+    for row in report.lines().filter(|line| line.starts_with("| D")) {
+        let fields: Vec<_> = row.split('|').map(str::trim).collect();
+        if matches!(fields[2], "no" | "SKIPPED") {
+            assert!(
+                ledger.contains(fields[1]),
+                "missing disposition: {}",
+                fields[1]
+            );
+        }
+    }
+    for group in [
+        "R4-1", "R4-2", "R4-3", "R4-4", "R4-5", "R4-6", "D1.8", "D1.12", "D2.23",
+    ] {
+        assert!(ledger.contains(group), "missing finding: {group}");
+    }
+    assert!(ledger.contains("repaired") && ledger.contains("open"));
 }
