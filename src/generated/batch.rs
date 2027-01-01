@@ -40,15 +40,15 @@ mod tests {
 
     #[test]
     fn absorption_coefficient_batch_forms() {
-        assert_eq!(absorption_coefficient_batch_ratio(&[0_i64], &[1_i64], &mut [Ok(0.0_f64)], &mut [0.0; 64]), super::super::absorption_coefficient_batch(&[0.0], &[1.0], &mut [Ok(0.0_f64)]));
+        assert_eq!(absorption_coefficient_batch_ratio(&[0_i64], &[1_i64], &mut [Ok(0.0_f64)], &mut [0.0; 64]), Ok(super::super::absorption_coefficient_batch(&[0.0], &[1.0], &mut [Ok(0.0_f64)])));
         let big = absorption_coefficient_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &mut [Ok(0.0_f64)], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("k")));
     }
 
     #[test]
     fn photon_energy_ev_batch_forms() {
-        assert_eq!(photon_energy_ev_batch_ratio(&[1_i64, -1_i64], &mut [Ok(0.0_f32); 2], &mut [0.0; 64]), super::super::photon_energy_ev_batch(&[1.0, -1.0], &mut [Ok(0.0_f32); 2]));
-        let big = photon_energy_ev_batch_ratio(&[9_007_199_254_740_993_i64, -1_i64], &mut [Ok(0.0_f32); 2], &mut [0.0; 64]);
+        assert_eq!(photon_energy_ev_batch_ratio(&[1_i64, -1_i64], &mut [Ok(0.0_f64); 2], &mut [0.0; 64]), Ok(super::super::photon_energy_ev_batch(&[1.0, -1.0], &mut [Ok(0.0_f64); 2])));
+        let big = photon_energy_ev_batch_ratio(&[9_007_199_254_740_993_i64, -1_i64], &mut [Ok(0.0_f64); 2], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("lambda_um")));
     }
 }
