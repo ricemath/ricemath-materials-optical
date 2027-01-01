@@ -80,7 +80,7 @@ fn limit_checks<T: Float>(text: &str) {
     for f in &rows {
         let a = numbers(f[1]);
         let near = (a[0] - 1.0).abs() <= 2_f64.powi(-19);
-        let high = a[0] == 1000.0;
+        let high = a[0].to_bits() == 1000_f64.to_bits();
         if f[2] != "-" || a[1..] != [1.5, 2.0, 3.0, 0.5, 1.0] || !(near || high) {
             continue;
         }
