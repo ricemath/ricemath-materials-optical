@@ -11,9 +11,11 @@ import importlib.machinery
 import inspect
 import os
 import re
+import struct
 import tomllib
 from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 
 import pyrmathmaterialsoptical as api
 import pytest
@@ -32,7 +34,7 @@ PYO3_PENDING = {
 }
 
 
-def native() -> object:
+def native() -> ModuleType:
     """Return the compiled module; skip only when neither the wheel nor a folder is given."""
     try:
         return import_module("pyrmathmaterialsoptical._native_pyo3")
@@ -45,14 +47,19 @@ def native() -> object:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the package, when imported, then _native_pyo3 is a compiled extension module."""
     module = native()
-    origin = Path(inspect.getfile(module))  # type: ignore[arg-type]
+    origin = Path(inspect.getfile(module))
     assert any(origin.name.endswith(s) for s in importlib.machinery.EXTENSION_SUFFIXES), origin
-    assert module.__name__ == "pyrmathmaterialsoptical._native_pyo3"  # type: ignore[attr-defined]
+    assert module.__name__ == "pyrmathmaterialsoptical._native_pyo3"
     if os.environ.get(WHEEL):
         package = Path(api.__file__).resolve().parent
         assert "site-packages" in package.parts, package
         assert origin.resolve().parent == package, origin
         assert (package / "_lib").is_dir()
+        assert api.BACKEND == "pyo3"
+        assert inspect.unwrap(api.photon_energy_ev) is module.photon_energy_ev
+        assert struct.pack("d", api.photon_energy_ev(2.0)) == struct.pack(
+            "d", module.photon_energy_ev(2.0)
+        )
 
 
 def test_installed_wheel_parity() -> None:

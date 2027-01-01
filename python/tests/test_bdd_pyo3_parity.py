@@ -144,10 +144,9 @@ def test_errors_match_per_function(native: ModuleType) -> None:
 
 
 def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Scenario 'import fallback': pyo3 serves only when it has every ctypes function."""
+    """Scenario 'import fallback': present compiled functions serve calls with stable classes."""
     folder = os.environ["RICEMATH_MATERIALS_OPTICAL_PYO3"]
-    complete = all(hasattr(native, n + s) for n, _p, _c in PROTOTYPES for s in ("", "_f32"))
-    expected = ("pyo3", native.__name__) if complete else ("ctypes", _functions.__name__)
+    expected = ("pyo3", native.__name__)
     for value, backend, module in (
         (folder, *expected),
         (None, "ctypes", _functions.__name__),
@@ -161,6 +160,11 @@ def test_import_fallback(native: ModuleType, monkeypatch: pytest.MonkeyPatch) ->
                 patch.setenv("RICEMATH_MATERIALS_OPTICAL_PYO3", value)
             package = importlib.import_module("pyrmathmaterialsoptical")
             assert (package.BACKEND, package.cauchy.__module__) == (backend, module)
+            if value is not None:
+                compiled = importlib.import_module("pyrmathmaterialsoptical._native_pyo3")
+                assert inspect.unwrap(package.cauchy) is compiled.cauchy
+                assert package.Complex is sys.modules[package.__name__ + "._functions"].Complex
+                assert package.find("fused_silica").name == "fused_silica"
 
 
 def test_no_unsafe_and_no_numpy() -> None:
