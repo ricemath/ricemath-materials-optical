@@ -103,7 +103,16 @@ fn narrow_gaussian_equals_lorentz() {
         let term = Complex::real(0.7 * 2.5 * 2.5)
             / Complex::new((2.0 - omega) * (2.0 + omega), -omega * 0.1);
         let got = brendel_bormann(omega, 2.5, 0.0, 0.0, &[[0.7, 2.0, 0.1, 1e-6]]).unwrap();
-        assert!((got - Complex::real(1.0) - term).abs() <= 1e-6 * term.abs());
+        // For h(r)=1/(r²-a²), |h''| <= 10/d²+8|a²|/d³,
+        // d=omega*gamma. A Gaussian of variance sigma² has zero first moment,
+        // so Taylor's integral remainder is at most sigma² sup|h''|/2.
+        let d = omega * 0.1;
+        let a2 = Complex::new(omega * omega, omega * 0.1).abs();
+        let truncation = 0.7 * 2.5 * 2.5 * (1e-6_f64).powi(2)
+            * (5.0 / d.powi(2) + 4.0 * a2 / d.powi(3));
+        // Add the spec's norm-wise Faddeeva roundoff floor, unchanged.
+        let roundoff = 2_f64.powi(20) * f64::EPSILON * (1.0 + term.abs());
+        assert!((got - Complex::real(1.0) - term).abs() <= truncation + roundoff);
     }
 }
 

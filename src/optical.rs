@@ -1140,3 +1140,5 @@ fn nk_from_permittivity_uncertain<T: Float>(
 #[path = "generated/optical.rs"]
 mod forms;
 pub use forms::*;
+
+// Exact SI defining speed of light is the unread citation key of spec/optical_units.yaml.
