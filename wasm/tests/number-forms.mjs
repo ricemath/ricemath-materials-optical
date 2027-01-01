@@ -77,17 +77,29 @@ for (const [, name, , f32, , ratio, integer, , source] of catalogue) {
       // Mix bigint and records, including inside numeric rows.
       return r.den === 1n && index++ % 2 === 0 ? r.num : r;
     }));
-    const actual = m.f64[`${key}Ratio`](...ratios);
-    if (ratio === 'exact') {
-      assert.equal(typeof actual.num, 'bigint');
-      assert.ok(actual.den > 0n);
-      const expected = m.f64[key](...args);
-      assert.ok(Math.abs(Number(actual.num) / Number(actual.den) - expected) <= 1e-12 * Math.abs(expected));
-    } else assert.deepEqual(actual, m.f64[key](...args));
+    const exactExamples = {
+      abbe_number: [2n, 1n],
+      wavenumber_per_cm: [10000n, 2n],
+      wavelength_from_wavenumber_um: [10000n, 5000n],
+      frequency_thz: [299792458n, 1000000n * 2n],
+      wavelength_from_frequency_um: [299792458n, 1000000n * 150n],
+    };
+    for (const namespace of [m.f64, m.f32]) {
+      const actual = namespace[`${key}Ratio`](...ratios);
+      if (ratio === 'exact') {
+        const [num, den] = exactExamples[name];
+        assert.equal(typeof actual.num, 'bigint');
+        assert.ok(actual.den > 0n);
+        assert.equal(actual.num * den, num * actual.den, key);
+        assert.ok(Object.isFrozen(actual));
+      } else assert.deepEqual(actual, namespace[key](...args));
+    }
   });
   if (integer !== '-' && ratio !== '-') test(`Given integer ${name} inputs, I64 agrees with Ratio`, () => {
     const integers = args.map((a, i) => i < lead ? a : map(a, v => BigInt(Math.round(v))));
-    compare(() => m.f64[`${key}I64`](...integers), () => m.f64[`${key}Ratio`](...integers), key);
+    for (const namespace of [m.f64, m.f32]) {
+      compare(() => namespace[`${key}I64`](...integers), () => namespace[`${key}Ratio`](...integers), key);
+    }
   });
 }
 
