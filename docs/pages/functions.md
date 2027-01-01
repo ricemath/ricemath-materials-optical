@@ -95,6 +95,8 @@ The last drawing shows how `n` and `k` relate to the permittivity, which [nk_fro
 
 ![The complex index n plus i k as an arrow in the complex plane, and its square, the permittivity, with real part n squared minus k squared and imaginary part 2 n k. Illustration, not to scale.](../images/nk-permittivity.svg)
 
+Each numeric function `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers or exact ratios. A ratio result is exact for forms marked `exact` in `docs/number-forms.tsv`; other ratio forms round each ratio input once to `f64` and follow the plain function. An integer that `f64` cannot hold is an error. For example, `photon_energy_ev(0.55_f64)` gives about `2.254258`, `photon_energy_ev_f32(0.55_f32)` gives about `2.254258`, `photon_energy_ev_u(Measured::new(0.55_f64, 0.001).unwrap())` gives `2.254258` with uncertainty `0.004099`, and `wavenumber_per_cm_ratio(2_i32)` gives the exact result `5000`. The complete list is in `docs/number-forms.tsv`.
+
 ## Refractive index from a dispersion formula
 
 A refractive index tells you how much a material slows down light. It changes with the colour (wavelength) of the light. These functions give that index from a set of fitted numbers.

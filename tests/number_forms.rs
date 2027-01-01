@@ -3,7 +3,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-mod tool_present;
 
 use ricemath_materials_optical::{ExactNumber, Fraction};
 
@@ -488,7 +487,7 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
     assert_eq!(7_u32.to_f64(), Some(7.0));
-    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float::<f64>));
+    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(|value| value.to_float::<f64>()));
     assert_eq!((1, 0).to_f64(), None);
 }
 
@@ -507,7 +506,16 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !here.join("tools").is_dir() || !tool_present::tool_present("python3", "--version") {
+    if !here.join("tools").is_dir() {
+        println!("SKIPPED: number-form tool is absent from this package");
+        return;
+    }
+    if !Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success())
+    {
+        println!("SKIPPED: python3 is not installed");
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
