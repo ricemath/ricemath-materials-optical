@@ -2,8 +2,8 @@
 use crate::{Error, Float};
 use core::fmt;
 
-pub use num_core::Fraction;
 pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
+pub use num_core::Fraction;
 
 /// Failure of an uncertain call; plain errors retain their original text.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -271,23 +271,11 @@ mod tests {
     #[test]
     fn propagation_keeps_zero_deviation_and_large_correlated_uncertainty() {
         let independent = inputs([0.0_f64, 1.0], ["a", "b"], None).unwrap();
-        let propagated = finish(
-            1.0,
-            [1.0e200, 1.0],
-            [0.0, 1.0],
-            &independent,
-            None,
-            false,
-        )
-        .unwrap();
+        let propagated =
+            finish(1.0, [1.0e200, 1.0], [0.0, 1.0], &independent, None, false).unwrap();
         assert_eq!(propagated.output.std_dev, 1.0);
 
-        let correlated = inputs(
-            [1.0, 1.0],
-            ["a", "b"],
-            Some([[1.0, -0.5], [-0.5, 1.0]]),
-        )
-        .unwrap();
+        let correlated = inputs([1.0, 1.0], ["a", "b"], Some([[1.0, -0.5], [-0.5, 1.0]])).unwrap();
         let propagated = finish(
             1.0,
             [1.0e200, 1.0e200],
