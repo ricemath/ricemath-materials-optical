@@ -108,9 +108,10 @@ def declarations_text() -> str:
         for line in header.read_text(encoding="utf-8").splitlines():
             if line.startswith("typedef") and line not in seen:
                 seen.append(line)
-            elif re.match(r"(int32_t|const char \*) ?\w+\(", line):
-                if not LATER_NAME.match(re.sub(r"^[^(]*?(\w+)\(.*$", r"\1", line) + ""):
-                    functions.append(line)
+            elif re.match(r"(int32_t|const char \*) ?\w+\(", line) and not LATER_NAME.match(
+                re.sub(r"^[^(]*?(\w+)\(.*$", r"\1", line)
+            ):
+                functions.append(line)
     head = "/* Made by tools/gen_php.py from the C headers. DO NOT EDIT. */\n"
     return head + "\n".join(seen) + "\n" + "\n".join(functions) + "\n"
 
@@ -405,9 +406,10 @@ def outputs(functions: list[Func]) -> dict[Path, str]:
     """Return each generated file with its text."""
     result = {DECLARATIONS: declarations_text(), WRAPPER: wrapper_text(functions)}
     lines = [f"{name}\t{NOT_IN_C}\n" for name in not_in_package(functions)]
+    later = re.compile(r"(?m)^int32_t (\w+_(?:ratio|i64))\(")
     for header in HEADERS:
-        for name in re.findall(r"(?m)^int32_t (\w+_(?:ratio|i64))\(", header.read_text(encoding="utf-8")):
-            lines.append(f"{name}\t{LATER}\n")
+        names = later.findall(header.read_text(encoding="utf-8"))
+        lines.extend(f"{name}\t{LATER}\n" for name in names)
     result[NOT_IN_THIS_PACKAGE] = "".join(lines)
     if README.exists() and BEGIN in README.read_text(encoding="utf-8"):
         result[README] = readme_text(functions)

@@ -18,6 +18,7 @@ LIST = ROOT / "docs/number-forms.tsv"
 LIB = ROOT / "capi/src/lib.rs"
 OUT = ROOT / "capi/src/number_forms.rs"
 REPORT = ROOT / "docs/c-number-forms.tsv"
+DETAIL = "RmMaterialsopticalErrorDetail"
 PREFIX = "rm_materialsoptical_"
 EXPORT = re.compile(r'(?m)^export!\("([^"\n]*)",\s*(\w+),\s*\w+,\s*\n\(([^)]*)\),')
 
@@ -78,11 +79,11 @@ def one(row: dict[str, str], found: dict) -> str | tuple[str, list[str], bool]:
         return "no C export"
     doc, params = found[name]
     if [kind for _, kind in params[:-1]] != ["real"] * (len(params) - 1) or params[-1][1] != "out":
-        return "input or output is a list, a structure or an array; it would need an allocation"
+        return "a list, a structure or an array in the binding; it needs an allocation"
     return doc, [key for key, _ in params[:-1]], row["ratio"] == "exact"
 
 
-def function(row: dict[str, str], doc: str, keys: list[str], exact: bool, form: str) -> str:
+def function(row: dict[str, str], doc: str, keys: list[str], *, exact: bool, form: str) -> str:
     """Render one exported function as full text."""
     name = f"{PREFIX}{row['function']}_{form}"
     kind = "RmRatio" if form == "ratio" else "i64"
@@ -101,7 +102,7 @@ def function(row: dict[str, str], doc: str, keys: list[str], exact: bool, form: 
 /// # Safety
 /// `out` is writable and aligned; `detail` is null or writable; both are disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn {name}({args}, out: *mut {result}, detail: *mut RmMaterialsopticalErrorDetail) -> i32 {{
+pub unsafe extern "C" fn {name}({args}, out: *mut {result}, detail: *mut {DETAIL}) -> i32 {{
     let result = run(&[{checks}], &[{names}], || {mapped}.map(|v| (out, v)));
     // SAFETY: run checked `out`; the caller guarantees the rest.
     let result = unsafe {{ put(result) }};
@@ -125,9 +126,9 @@ def render() -> tuple[str, str]:
             report.append(f"{base}\t-\t-\t{result}")
             continue
         doc, keys, exact = result
-        for form in ("ratio", "i64"):
-            parts.append(function(row, doc, keys, exact, form))
-        report.append(f"{base}\t{'exact' if exact else 'rounded'}\tyes\tall inputs are real numbers")
+        parts.extend(function(row, doc, keys, exact=exact, form=form) for form in ("ratio", "i64"))
+        kind = "exact" if exact else "rounded"
+        report.append(f"{base}\t{kind}\tyes\tall inputs are real numbers")
     return "\n".join(parts), "\n".join(report) + "\n"
 
 
