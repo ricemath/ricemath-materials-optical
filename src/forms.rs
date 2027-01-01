@@ -431,13 +431,20 @@ pub fn retro_u<T: Float>(
         |x: &[f64; 5]| {
             let coefficients = core::array::from_fn(|i| x[i + 1]);
             retro(x[0], &coefficients).ok().map(|v| [v])
-        }, &names, &x, &u,
+        },
+        &names,
+        &x,
+        &u,
     )?;
     let std_dev = T::from_f64(sd[0]);
     if !std_dev.is_finite() {
         return Err(crate::uncertain::unavailable("output std_dev overflow").into());
     }
-    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Propagate independent measured wavelength and coefficients through [`exotic`].
@@ -483,13 +490,20 @@ pub fn exotic_u<T: Float>(
         |x: &[f64; 7]| {
             let coefficients = core::array::from_fn(|i| x[i + 1]);
             exotic(x[0], &coefficients).ok().map(|v| [v])
-        }, &names, &x, &u,
+        },
+        &names,
+        &x,
+        &u,
     )?;
     let std_dev = T::from_f64(sd[0]);
     if !std_dev.is_finite() {
         return Err(crate::uncertain::unavailable("output std_dev overflow").into());
     }
-    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Propagate independent measured inputs through [`gas`].
@@ -521,15 +535,19 @@ pub fn gas_u<T: Float>(
     terms: &[[crate::uncertain::Measured<T>; 2]],
     work: &mut [[T; 2]],
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
-    let work = work.get_mut(..terms.len()).ok_or_else(||
-        crate::error::invalid("work", "fewer rows than terms"))?;
-    for (row, measured) in work.iter_mut().zip(terms) { *row = measured.map(|m| m.value()); }
+    let work = work
+        .get_mut(..terms.len())
+        .ok_or_else(|| crate::error::invalid("work", "fewer rows than terms"))?;
+    for (row, measured) in work.iter_mut().zip(terms) {
+        *row = measured.map(|m| m.value());
+    }
     let value = gas(lambda.value(), a.value(), work)?;
     let l = lambda.value().to_f64();
     let u = [lambda.std_dev().to_f64(), a.std_dev().to_f64()];
     crate::uncertain::inputs(u, ["lambda", "a"], None)?;
     let mut sd = u[1];
-    let mut warning = crate::uncertain::limits([l, a.value().to_f64()], u, ["lambda", "a"], [true, false]);
+    let mut warning =
+        crate::uncertain::limits([l, a.value().to_f64()], u, ["lambda", "a"], [true, false]);
     if u[0] > 0.0 {
         let derivative = gas_derivatives(lambda.value(), a.value(), work)?[1].to_f64();
         sd = libm::hypot(sd, derivative * u[0]);
@@ -541,15 +559,25 @@ pub fn gas_u<T: Float>(
         let d = p - 1.0 / (l * l);
         let gradients = [1.0 / d, -b / (d * d)];
         for (g, u) in gradients.into_iter().zip(deviations) {
-            if u > 0.0 { sd = libm::hypot(sd, g * u); }
+            if u > 0.0 {
+                sd = libm::hypot(sd, g * u);
+            }
         }
     }
     // A nominal sample two deviations away is a warning, not a rejection.
-    if u[0] > 0.0 && (gas(T::from_f64(l - 2.0*u[0]), a.value(), work).is_err()
-        || gas(T::from_f64(l + 2.0*u[0]), a.value(), work).is_err()) {
+    if u[0] > 0.0
+        && (gas(T::from_f64(l - 2.0 * u[0]), a.value(), work).is_err()
+            || gas(T::from_f64(l + 2.0 * u[0]), a.value(), work).is_err())
+    {
         warning = Some(crate::uncertain::near("lambda"));
     }
     let std_dev = T::from_f64(sd);
-    if !std_dev.is_finite() { return Err(crate::uncertain::unavailable("output std_dev overflow").into()); }
-    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+    if !std_dev.is_finite() {
+        return Err(crate::uncertain::unavailable("output std_dev overflow").into());
+    }
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }

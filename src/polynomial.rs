@@ -427,11 +427,18 @@ pub fn formula4_u<T: Float>(
         |x: &[f64; 18]| {
             let coefficients = core::array::from_fn(|i| x[i + 1]);
             formula4(x[0], &coefficients).ok().map(|v| [v])
-        }, &names, &x, &u,
+        },
+        &names,
+        &x,
+        &u,
     )?;
     let std_dev = T::from_f64(sd[0]);
     if !std_dev.is_finite() {
         return Err(crate::uncertain::unavailable("output std_dev overflow").into());
     }
-    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
