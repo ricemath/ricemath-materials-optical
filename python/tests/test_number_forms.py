@@ -130,6 +130,11 @@ def test_generated_coverage_matches_table_and_header() -> None:
     table = _rows()
     header = (ROOT / "capi/include/ricemath_materialsoptical.h").read_text()
     assert {r[0] for r in FORMS} == {r[0] for r in _native.PROTOTYPES}
+    bound = {r[0] for r in FORMS}
+    for name, row in table.items():
+        if name not in bound and any(row[k] != "-" for k in ("f64", "f32", "ratio", "integer")):
+            assert row["module"] == "batch"
+            assert "batch operations" in PAGE
     for name, _parameters, _codes, single, ratio, c_names in FORMS:
         assert single == (table[name]["f32"] != "-")
         available = f"rm_materialsoptical_{name}_ratio(" in header
@@ -166,6 +171,13 @@ def test_denominator_zero_and_float32_overflow() -> None:
         api.wavenumber_per_cm(Fraction(1, 0))
     with pytest.raises((api.InvalidInputError, api.NoValueError)):
         api.photon_energy_ev_f32(2**128)
+    numpy = pytest.importorskip("numpy")
+    with pytest.raises((api.InvalidInputError, api.NoValueError)):
+        api.photon_energy_ev(numpy.float32(float("inf")))
+    with pytest.raises(api.InvalidInputError):
+        api.photon_energy_ev(0)
+    with pytest.raises(api.NoValueError):
+        api.abbe_number(2, 1, 1)
 
 
 def test_mixed_and_nested_inputs() -> None:
