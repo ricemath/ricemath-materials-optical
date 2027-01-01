@@ -138,6 +138,47 @@ package body Ricemath_Materials_Optical.Optical is
    is (if Strict
        then X.Value - Two * X.Std_Dev <= 0.0
        else X.Value - Two * X.Std_Dev < 0.0);
+   function Stable_Std_Dev (G : Pair; A, B : Measured; C : Correlation)
+      return Real_Result;
+   function Stable_Std_Dev (G : Pair; A, B : Measured; C : Correlation)
+      return Real_Result
+   is
+      M : Real := 0.0;
+      WA, WB, Var, Sd : Real;
+   begin
+      if A.Std_Dev > 0.0 then
+         WA := G (1) * A.Std_Dev;
+         if not Math.Is_Finite (WA) then
+            return Check.Fail;
+         end if;
+         M := Real'Max (M, abs WA);
+      else
+         WA := 0.0;
+      end if;
+      if B.Std_Dev > 0.0 then
+         WB := G (2) * B.Std_Dev;
+         if not Math.Is_Finite (WB) then
+            return Check.Fail;
+         end if;
+         M := Real'Max (M, abs WB);
+      else
+         WB := 0.0;
+      end if;
+      if M = 0.0 then
+         return Check.Finish (0.0);
+      end if;
+      WA := WA / M;
+      WB := WB / M;
+      Var := WA * WA + WB * WB + Two * WA * WB * C (1, 2);
+      if not Math.Is_Finite (Var) then
+         return Check.Fail;
+      end if;
+      Sd := M * Math.Sqrt (if Var > 0.0 then Var else 0.0);
+      return Check.Finish (Sd);
+   exception
+      when Constraint_Error =>
+         return Check.Fail;
+   end Stable_Std_Dev;
    --  Shared propagation. Gradient G (1 .. 2) belongs to inputs A and B;
    --  Count is the number of inputs. Strict means the range is open at 0.
    function Output_Of
@@ -151,8 +192,18 @@ package body Ricemath_Materials_Optical.Optical is
         * A.Std_Dev
         + G (2) * G (2) * B.Std_Dev * B.Std_Dev
         + Two * G (1) * G (2) * C (1, 2) * A.Std_Dev * B.Std_Dev;
-      Sd  : constant Real := Math.Sqrt (if Var > 0.0 then Var else 0.0);
+      Sd  : Real;
+      Stable : Real_Result;
    begin
+      if not Math.Is_Finite (Var) then
+         Stable := Stable_Std_Dev (G, A, B, C);
+         if not Stable.Is_Ok then
+            return Output_Errors.Fail;
+         end if;
+         Sd := Stable.Value;
+      else
+         Sd := Math.Sqrt (if Var > 0.0 then Var else 0.0);
+      end if;
       if not (Math.Is_Finite (Sd)
               and then Math.Is_Finite (G (1))
               and then Math.Is_Finite (G (2)))
