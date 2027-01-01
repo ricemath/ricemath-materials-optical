@@ -412,15 +412,15 @@ pub fn retro_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     c: &[crate::uncertain::Measured<T>; 4],
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
-    let coefficients = c.map(|m| m.value);
-    let value = retro(lambda.value, &coefficients)?;
+    let coefficients = c.map(|m| m.value());
+    let value = retro(lambda.value(), &coefficients)?;
     let mut x = [0.0; 5];
     let mut u = [0.0; 5];
-    x[0] = lambda.value.to_f64();
-    u[0] = lambda.std_dev.to_f64();
+    x[0] = lambda.value().to_f64();
+    u[0] = lambda.std_dev().to_f64();
     for ((xi, ui), m) in x.iter_mut().zip(&mut u).skip(1).zip(c) {
-        *xi = m.value.to_f64();
-        *ui = m.std_dev.to_f64();
+        *xi = m.value().to_f64();
+        *ui = m.std_dev().to_f64();
     }
     let names = core::array::from_fn(|i| if i == 0 { "lambda" } else { "c" });
     crate::uncertain::inputs(u, names, None)?;
@@ -461,15 +461,15 @@ pub fn exotic_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     c: &[crate::uncertain::Measured<T>; 6],
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
-    let coefficients = c.map(|m| m.value);
-    let value = exotic(lambda.value, &coefficients)?;
+    let coefficients = c.map(|m| m.value());
+    let value = exotic(lambda.value(), &coefficients)?;
     let mut x = [0.0; 7];
     let mut u = [0.0; 7];
-    x[0] = lambda.value.to_f64();
-    u[0] = lambda.std_dev.to_f64();
+    x[0] = lambda.value().to_f64();
+    u[0] = lambda.std_dev().to_f64();
     for ((xi, ui), m) in x.iter_mut().zip(&mut u).skip(1).zip(c) {
-        *xi = m.value.to_f64();
-        *ui = m.std_dev.to_f64();
+        *xi = m.value().to_f64();
+        *ui = m.std_dev().to_f64();
     }
     let names = core::array::from_fn(|i| if i == 0 { "lambda" } else { "c" });
     crate::uncertain::inputs(u, names, None)?;
@@ -514,20 +514,20 @@ pub fn gas_u<T: Float>(
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
     let work = work.get_mut(..terms.len()).ok_or_else(||
         crate::error::invalid("work", "fewer rows than terms"))?;
-    for (row, measured) in work.iter_mut().zip(terms) { *row = measured.map(|m| m.value); }
-    let value = gas(lambda.value, a.value, work)?;
-    let l = lambda.value.to_f64();
-    let u = [lambda.std_dev.to_f64(), a.std_dev.to_f64()];
+    for (row, measured) in work.iter_mut().zip(terms) { *row = measured.map(|m| m.value()); }
+    let value = gas(lambda.value(), a.value(), work)?;
+    let l = lambda.value().to_f64();
+    let u = [lambda.std_dev().to_f64(), a.std_dev().to_f64()];
     crate::uncertain::inputs(u, ["lambda", "a"], None)?;
     let mut sd = u[1];
-    let mut warning = crate::uncertain::limits([l, a.value.to_f64()], u, ["lambda", "a"], [true, false]);
+    let mut warning = crate::uncertain::limits([l, a.value().to_f64()], u, ["lambda", "a"], [true, false]);
     if u[0] > 0.0 {
-        let derivative = gas_derivatives(lambda.value, a.value, work)?[1].to_f64();
+        let derivative = gas_derivatives(lambda.value(), a.value(), work)?[1].to_f64();
         sd = libm::hypot(sd, derivative * u[0]);
     }
     for row in terms {
-        let [b, p] = row.map(|m| m.value.to_f64());
-        let deviations = row.map(|m| m.std_dev.to_f64());
+        let [b, p] = row.map(|m| m.value().to_f64());
+        let deviations = row.map(|m| m.std_dev().to_f64());
         crate::uncertain::inputs(deviations, ["terms", "terms"], None)?;
         let d = p - 1.0 / (l * l);
         let gradients = [1.0 / d, -b / (d * d)];
@@ -536,8 +536,8 @@ pub fn gas_u<T: Float>(
         }
     }
     // A nominal sample two deviations away is a warning, not a rejection.
-    if u[0] > 0.0 && (gas(T::from_f64(l - 2.0*u[0]), a.value, work).is_err()
-        || gas(T::from_f64(l + 2.0*u[0]), a.value, work).is_err()) {
+    if u[0] > 0.0 && (gas(T::from_f64(l - 2.0*u[0]), a.value(), work).is_err()
+        || gas(T::from_f64(l + 2.0*u[0]), a.value(), work).is_err()) {
         warning = Some(crate::uncertain::near("lambda"));
     }
     let std_dev = T::from_f64(sd);

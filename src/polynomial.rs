@@ -408,15 +408,15 @@ pub fn formula4_u<T: Float>(
     lambda: crate::uncertain::Measured<T>,
     c: &[crate::uncertain::Measured<T>; 17],
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
-    let coefficients = c.map(|m| m.value);
-    let value = formula4(lambda.value, &coefficients)?;
+    let coefficients = c.map(|m| m.value());
+    let value = formula4(lambda.value(), &coefficients)?;
     let mut x = [0.0; 18];
     let mut u = [0.0; 18];
-    x[0] = lambda.value.to_f64();
-    u[0] = lambda.std_dev.to_f64();
+    x[0] = lambda.value().to_f64();
+    u[0] = lambda.std_dev().to_f64();
     for ((xi, ui), m) in x.iter_mut().zip(&mut u).skip(1).zip(c) {
-        *xi = m.value.to_f64();
-        *ui = m.std_dev.to_f64();
+        *xi = m.value().to_f64();
+        *ui = m.std_dev().to_f64();
     }
     let names = core::array::from_fn(|i| if i == 0 { "lambda" } else { "c" });
     crate::uncertain::inputs(u, names, None)?;
