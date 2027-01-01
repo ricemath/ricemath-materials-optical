@@ -107,7 +107,9 @@ is
             end loop;
          end if;
       end loop;
-      if not Check.Math.Is_Finite (Sum) or else Sum < -64.0 * Check.Math.Epsilon then
+      if not Check.Math.Is_Finite (Sum)
+        or else Sum < -64.0 * Epsilon
+      then
          return (False, 0.0);
       end if;
       Sd := M * Check.Math.Sqrt (if Sum > 0.0 then Sum else 0.0);
