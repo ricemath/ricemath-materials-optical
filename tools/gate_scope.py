@@ -207,7 +207,17 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["README.md", "AGENTS.md", "docs/design.md"], set()),
+            (["tests/optical.rs"], {"rust"}),
+            (["tests/optical.rs", "php/test.php"], {"rust", "php"}),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["tools/gate.d/60-shared.sh"], None),
+            (["tools/gate.d/60-php.sh"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.ini"], {"php"}),
+            (["tools/gate.d/60-excel-xll.sh"], {"xll", "excel", "wasm"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
