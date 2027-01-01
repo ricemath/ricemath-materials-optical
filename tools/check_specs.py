@@ -43,10 +43,20 @@ KEYS = [
     "validation",
     "types",
 ]
-# Only these batch functions reuse scalar oracle rows. Unknown names must still fail.
+# These forms reuse nominal scalar oracle rows; uncertain deviations have analytic tests.
+# Unknown names must still fail.
 BATCH_SCALAR_FIXTURES = {
+
     "absorption_coefficient_batch": "absorption_coefficient",
     "photon_energy_ev_batch": "photon_energy_ev",
+}
+UNCERTAIN_NOMINAL_FIXTURES = {
+    ("cauchy", "cauchy_u"): "cauchy",
+    ("cauchy", "herzberger_u"): "herzberger",
+    ("forms", "gas_u"): "gas",
+    ("forms", "retro_u"): "retro",
+    ("forms", "exotic_u"): "exotic",
+    ("polynomial", "formula4_u"): "formula4",
 }
 READ = {"direct", "via", "none"}
 ROUTES = ["O", "P", "X"]
@@ -102,7 +112,9 @@ class Specs:
             self.errors += [
                 f"{where}: {f} has no rows in {parts[0]}"
                 for f in listed
-                if BATCH_SCALAR_FIXTURES.get(f, f) not in ks
+                if UNCERTAIN_NOMINAL_FIXTURES.get(
+                    (where.stem, f), BATCH_SCALAR_FIXTURES.get(f, f)
+                ) not in ks
             ]
 
     def status(

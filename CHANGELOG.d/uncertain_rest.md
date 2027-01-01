@@ -1,0 +1,1 @@
+- Add independent measured forms `cauchy_u`, `herzberger_u`, `gas_u`, `retro_u`, `exotic_u` and `formula4_u`; document list-input and propagation-derivative exceptions for the remaining dispersion functions.

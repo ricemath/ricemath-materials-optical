@@ -3,8 +3,10 @@ name: cauchy
 module: cauchy
 status: implemented
 row: CAUCHY-CONRADY-HERZBERGER
-functions: [cauchy, conrady, herzberger]
+functions: [cauchy, conrady, herzberger, cauchy_u, herzberger_u]
 signatures: |
+  pub fn herzberger_u<T: Float>( lambda: Measured<T>, c: &[Measured<T>; 6], ) -> Result<Uncertain<T>, UncertainError>
+  pub fn cauchy_u<T: Float>( lambda: Measured<T>, a: Measured<T>, terms: &[[Measured<T>; 2]], work: &mut [[T; 2]], ) -> Result<Uncertain<T>, UncertainError>
   pub fn cauchy<T: Float>(lambda: T, a: T, terms: &[[T; 2]]) -> Result<T, Error>
   pub fn conrady<T: Float>(lambda: T, a: T, b: T, c: T) -> Result<T, Error>
   pub fn herzberger<T: Float>(lambda: T, c: &[T; 6]) -> Result<T, Error>

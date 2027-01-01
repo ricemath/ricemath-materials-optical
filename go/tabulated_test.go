@@ -90,6 +90,13 @@ func nkProperties[T Float](t *testing.T) {
 
 // The Go row for uncertain numbers empties pendingGo.
 var pendingGo = map[string]bool{
+	"cauchy_u":     true,
+	"herzberger_u": true,
+	"gas_u":        true,
+	"retro_u":      true,
+	"exotic_u":     true,
+	"formula4_u":   true,
+
 	"abbe_number_propagate":                   true,
 	"abbe_number_u":                           true,
 	"absorption_coefficient_propagate":        true,

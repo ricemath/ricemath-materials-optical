@@ -30,6 +30,7 @@ include = [
     "!/tests/r_uncertain.rs",
     "!/tests/sverif.rs",
     "!/tests/uncertainty_docs.rs",
+    "!/tests/uncertain_rest.rs",
     "!/tests/validation_report_coverage.rs",
     "!/tests/test_fortran_readme_links.py", "!/tests/bibliography/**", "!/tests/c-archives/**",
     "!/tests/plain_api/**", "!/tests/r/**", "!/tests/sverif/**", "!/tests/tool_present/**",

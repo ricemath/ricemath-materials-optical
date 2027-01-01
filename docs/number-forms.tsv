@@ -4,24 +4,24 @@ batch	photon_energy_ev_batch	yes	native	-	rounded	yes		&[1.0, -1.0], &mut [Ok(0.
 batch/dispatch	batch_kernel	-	-	-	-	-			no real number
 batch/dispatch	batch_kernel	-	-	-	-	-			no real number
 batch/dispatch	batch_force_scalar	-	-	-	-	-			no real number
-brendel_bormann	brendel_bormann	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1, 0.2]]	uncertain: to do
-cauchy	cauchy	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
+brendel_bormann	brendel_bormann	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1, 0.2]]	uncertain: list input, use Monte Carlo of the caller
+cauchy	cauchy	yes	native	yes	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	all listed forms available
 cauchy	conrady	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available
-cauchy	herzberger	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
-cauchy	cauchy_derivatives	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: to do
+cauchy	herzberger	yes	native	yes	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	all listed forms available
+cauchy	cauchy_derivatives	yes	native	-	rounded	yes		2.0, 1.5, &[[0.1, -2.0]]	uncertain: derivative form is part of the propagation
 cauchy	conrady_derivatives	yes	native	yes	rounded	yes		2.0, 1.5, 0.1, 0.01	all listed forms available
-cauchy	herzberger_derivatives	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+cauchy	herzberger_derivatives	yes	native	-	rounded	yes		2.0, &[1.5, 0.01, 0.0, 0.0, 0.0, 0.0]	uncertain: derivative form is part of the propagation
 derived	group_index	yes	native	yes	-	-		2.0, 1.5, -0.25	ratio, integer: exact formula cannot be parsed because lambda is a Python keyword
 derived	group_velocity_dispersion	yes	native	yes	rounded	yes		2.0, 0.01	all listed forms available
 derived	dispersion_parameter	yes	native	yes	rounded	yes		2.0, 0.01	all listed forms available
 derived	abbe_number	yes	native	yes	exact	yes	(n_d - 1) / (n_f - n_c)	2.0, 1.5, 1.0	all listed forms available
-forms	gas	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: to do
-forms	retro	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: to do
-forms	exotic	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: to do
-forms	gas_derivatives	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: to do
-forms	retro_derivatives	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: to do
-forms	exotic_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: to do
-formula	evaluate	yes	native	-	rounded	yes		5, &[1.5, 0.1, -2.0], 2.0	uncertain: to do
+forms	gas	yes	native	yes	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	all listed forms available
+forms	retro	yes	native	yes	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	all listed forms available
+forms	exotic	yes	native	yes	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	all listed forms available
+forms	gas_derivatives	yes	native	-	rounded	yes		2.0, 0.1, &[[0.2, 3.0]]	uncertain: derivative form is part of the propagation
+forms	retro_derivatives	yes	native	-	rounded	yes		2.0, &[0.1, 0.05, 0.25, 0.001]	uncertain: derivative form is part of the propagation
+forms	exotic_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.3, 0.25, 0.2, 0.4, 0.5]	uncertain: derivative form is part of the propagation
+formula	evaluate	yes	native	-	rounded	yes		5, &[1.5, 0.1, -2.0], 2.0	uncertain: list input, use Monte Carlo of the caller
 loader	parse_formula	yes	native	-	-	-		"DATA:\n  - type: formula 5\n    wavelength_range: 0.5 2.0\n    coefficients: 1.5 0.1 -2.0\n"	ratio, integer: text parsing has no real input; use the native Float type for output precision; uncertain: no measured input for text or index lookup
 loader	parse_tabulated	yes	native	-	-	-		"DATA:\n  - type: tabulated nk\n    data: |\n      1.0 1.5 0.0\n      2.0 1.6 0.1\n", &mut [[0.0; 3]; 2]	ratio, integer: text parsing has no real input; use the native Float type for output precision; uncertain: no measured input for text or index lookup
 materials	material	-	-	-	-	-		0	f32, ratio, integer: lookup by index or text has no real input; uncertain: no measured input for text or index lookup
@@ -38,15 +38,15 @@ optical	wavelength_from_wavenumber_um	yes	native	yes	exact	yes	10000 / wavenumbe
 optical	frequency_thz	yes	native	yes	exact	yes	299792458 / 1000000 / lambda_um	2.0	all listed forms available
 optical	wavelength_from_frequency_um	yes	native	yes	exact	yes	299792458 / 1000000 / frequency_thz	150.0	all listed forms available
 oscillator	drude	yes	native	yes	rounded	yes		2.0, 1.0, 1.0, 0.1	all listed forms available
-oscillator	lorentz	yes	native	-	rounded	yes		2.0, 1.0, &[[0.5, 3.0, 0.1]]	uncertain: to do
-oscillator	drude_lorentz	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1]]	uncertain: to do
+oscillator	lorentz	yes	native	-	rounded	yes		2.0, 1.0, &[[0.5, 3.0, 0.1]]	uncertain: list input, use Monte Carlo of the caller
+oscillator	drude_lorentz	yes	native	-	rounded	yes		2.0, 1.0, 0.25, 0.1, &[[0.5, 3.0, 0.1]]	uncertain: list input, use Monte Carlo of the caller
 oscillator	tauc_lorentz	yes	native	yes	rounded	yes		2.0, 1.0, 0.5, 3.0, 0.1, 1.0	all listed forms available
-polynomial	polynomial	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: to do
-polynomial	formula4	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
-polynomial	polynomial_derivatives	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: to do
-polynomial	formula4_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
-sellmeier	sellmeier	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
-sellmeier	sellmeier2	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
-sellmeier	sellmeier_derivatives	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: to do
-tabulated	interpolate_nk	yes	native	-	rounded	yes		1.5, &[[1.0, 1.5, 0.0], [2.0, 1.6, 0.1]]	uncertain: to do
-tabulated	kk_eps1	yes	native	-	rounded	yes		1.5, 1.0, &[[1.0, 0.0], [2.0, 0.0]]	uncertain: to do
+polynomial	polynomial	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: list input, use Monte Carlo of the caller
+polynomial	formula4	yes	native	yes	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	all listed forms available
+polynomial	polynomial_derivatives	yes	native	-	rounded	yes		2.0, 2.0, &[[0.1, -2.0]]	uncertain: derivative form is part of the propagation
+polynomial	formula4_derivatives	yes	native	-	rounded	yes		2.0, &[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: derivative form is part of the propagation
+sellmeier	sellmeier	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: list input, use Monte Carlo of the caller
+sellmeier	sellmeier2	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: list input, use Monte Carlo of the caller
+sellmeier	sellmeier_derivatives	yes	native	-	rounded	yes		2.0, 0.0, &[[1.25, 1.0]]	uncertain: derivative form is part of the propagation
+tabulated	interpolate_nk	yes	native	-	rounded	yes		1.5, &[[1.0, 1.5, 0.0], [2.0, 1.6, 0.1]]	uncertain: list input, use Monte Carlo of the caller
+tabulated	kk_eps1	yes	native	-	rounded	yes		1.5, 1.0, &[[1.0, 0.0], [2.0, 0.0]]	uncertain: list input, use Monte Carlo of the caller
