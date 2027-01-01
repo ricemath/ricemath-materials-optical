@@ -1569,7 +1569,11 @@ fn given_sellmeier_records_when_lambda_goes_to_limits_then_n_tends_to_sum_d4_10(
             .map(|t| t.map(<f32 as Float>::from_f64))
             .collect();
         let n32 = sellmeier(1e9_f32, <f32 as Float>::from_f64(a), &terms32).unwrap();
-        assert!((f64::from(n32) - far).abs() <= 1e-5 * far);
+        // Coefficient conversion, summation and square root each round in f32.
+        // Budget four roundings per term plus the background and square root.
+        let operations = 4.0 * f64::from(u32::try_from(terms.len()).unwrap()) + 4.0;
+        let bound = operations * f64::from(f32::EPSILON) * far;
+        assert!((f64::from(n32) - far).abs() <= bound);
     }
 }
 

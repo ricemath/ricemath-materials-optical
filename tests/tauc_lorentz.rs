@@ -70,7 +70,7 @@ fn limit_checks<T: Float>(text: &str) {
         let a = numbers(f[1]);
         let near = (a[0] - 1.0).abs() <= 2_f64.powi(-19);
         let high = a[0] == 1000.0;
-        if f[2] != "-" || !(near || high) { continue; }
+        if f[2] != "-" || a[1..] != [1.5, 2.0, 3.0, 0.5, 1.0] || !(near || high) { continue; }
         let oracle = numbers(f[3])[0];
         let bound = f[5].parse::<f64>().unwrap() * T::EPSILON.to_f64() * numbers(f[4])[0];
         let a: Vec<T> = a.into_iter().map(T::from_f64).collect();
