@@ -1,2 +1,3 @@
 - Reject incomplete or oversized Python ctypes term, oscillator and table rows with `InvalidInputError` naming the argument; previously short rows were silently zero-padded and could return a plausible result. Cover widths 2, 3 and 4 in f64 and f32 with a Rust-driven binding regression.
 - State number-type and unread-citation rules, correct the verification model-range claim, and replace unexplained limit tolerances with truncation, oracle-correction and rounding budgets.
+- Use a shared collections.abc import in the Python row validator so static dead-code checks recognize its type references without changing row validation.
