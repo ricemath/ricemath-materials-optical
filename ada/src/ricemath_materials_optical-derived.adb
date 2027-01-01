@@ -107,9 +107,7 @@ is
             end loop;
          end if;
       end loop;
-      if not Check.Math.Is_Finite (Sum)
-        or else Sum < -64.0 * Epsilon
-      then
+      if not Check.Math.Is_Finite (Sum) or else Sum < -64.0 * Epsilon then
          return (False, 0.0);
       end if;
       Sd := M * Check.Math.Sqrt (if Sum > 0.0 then Sum else 0.0);
@@ -124,10 +122,10 @@ is
    is
       function Ok (X : Measured) return Boolean
       is (Check.Math.Is_Finite (X.Std_Dev) and then X.Std_Dev >= 0.0);
-      Sd   : Real;
-      Var  : Real;
+      Sd     : Real;
+      Var    : Real;
       Scaled : Std_Dev_Result;
-      Note : Ricemath_Materials_Optical.Note;
+      Note   : Ricemath_Materials_Optical.Note;
    begin
       if not Ok (L) or else not Ok (D) then
          return
@@ -148,19 +146,29 @@ is
             Plain.Reason_Length,
             Plain.Failure);
       end if;
-      Var :=
-        G (1) * G (1) * L.Std_Dev * L.Std_Dev
-        + G (2) * G (2) * D.Std_Dev * D.Std_Dev
-        + Two * G (1) * G (2) * Corr (1, 2) * L.Std_Dev * D.Std_Dev;
+      Var := 0.0;
+      if L.Std_Dev > 0.0 then
+         Var := Var + G (1) * G (1) * L.Std_Dev * L.Std_Dev;
+      end if;
+      if D.Std_Dev > 0.0 then
+         Var := Var + G (2) * G (2) * D.Std_Dev * D.Std_Dev;
+      end if;
+      if L.Std_Dev > 0.0 and then D.Std_Dev > 0.0 and then Corr (1, 2) /= 0.0
+      then
+         Var :=
+           Var + Two * G (1) * G (2) * Corr (1, 2) * L.Std_Dev * D.Std_Dev;
+      end if;
       --  Reject NaN before the conditional square root can turn it into zero.
       if not Check.Math.Is_Finite (Var) then
-         Scaled := Scaled_Std_Dev
-           ([G (1), G (2), 0.0, 0.0],
-            [L.Std_Dev, D.Std_Dev, 0.0, 0.0],
-            [[1.0, Corr (1, 2), 0.0, 0.0],
-             [Corr (2, 1), 1.0, 0.0, 0.0],
-             [0.0, 0.0, 1.0, 0.0],
-             [0.0, 0.0, 0.0, 1.0]], 2);
+         Scaled :=
+           Scaled_Std_Dev
+             ([G (1), G (2), 0.0, 0.0],
+              [L.Std_Dev, D.Std_Dev, 0.0, 0.0],
+              [[1.0, Corr (1, 2), 0.0, 0.0],
+               [Corr (2, 1), 1.0, 0.0, 0.0],
+               [0.0, 0.0, 1.0, 0.0],
+               [0.0, 0.0, 0.0, 1.0]],
+              2);
          if not Scaled.Is_Ok then
             return Output_Errors.Fail;
          end if;
@@ -303,10 +311,10 @@ is
       G     : Gradient_4;
       Open  : Boolean_Mask) return Output_4_Result
    is
-      Sd   : Real;
-      Var  : Real := 0.0;
+      Sd     : Real;
+      Var    : Real := 0.0;
       Scaled : Std_Dev_Result;
-      Note : Ricemath_Materials_Optical.Note;
+      Note   : Ricemath_Materials_Optical.Note;
    begin
       if not Std_Devs_Valid (X, Count) then
          return
@@ -327,20 +335,20 @@ is
       end if;
       for I in 1 .. Count loop
          for J in 1 .. Count loop
-            if X (I).Std_Dev > 0.0 and then X (J).Std_Dev > 0.0
+            if X (I).Std_Dev > 0.0
+              and then X (J).Std_Dev > 0.0
               and then Corr (I, J) /= 0.0
             then
                Var :=
                  Var
-                 + G (I) * G (J) * Corr (I, J) * X (I).Std_Dev
-                   * X (J).Std_Dev;
+                 + G (I) * G (J) * Corr (I, J) * X (I).Std_Dev * X (J).Std_Dev;
             end if;
          end loop;
       end loop;
       --  Reject NaN before the conditional square root can turn it into zero.
       if not Check.Math.Is_Finite (Var) then
-         Scaled := Scaled_Std_Dev
-           (G, [for I in 1 .. 4 => X (I).Std_Dev], Corr, Count);
+         Scaled :=
+           Scaled_Std_Dev (G, [for I in 1 .. 4 => X (I).Std_Dev], Corr, Count);
          if not Scaled.Is_Ok then
             return Output_4_Errors.Fail;
          end if;
