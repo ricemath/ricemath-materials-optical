@@ -425,7 +425,7 @@ pub fn formula4_u<T: Float>(
     crate::uncertain::inputs(u, names, None)?;
     let (sd, warning) = crate::numeric_slope::std_devs(
         |x: &[f64; 18]| {
-            let coefficients = core::array::from_fn(|i| x[i + 1]);
+            let coefficients = core::array::from_fn(|i| x.get(i + 1).copied().unwrap_or(0.0));
             formula4(x[0], &coefficients).ok().map(|v| [v])
         },
         &names,

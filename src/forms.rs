@@ -429,7 +429,7 @@ pub fn retro_u<T: Float>(
     crate::uncertain::inputs(u, names, None)?;
     let (sd, warning) = crate::numeric_slope::std_devs(
         |x: &[f64; 5]| {
-            let coefficients = core::array::from_fn(|i| x[i + 1]);
+            let coefficients = core::array::from_fn(|i| x.get(i + 1).copied().unwrap_or(0.0));
             retro(x[0], &coefficients).ok().map(|v| [v])
         },
         &names,
@@ -488,7 +488,7 @@ pub fn exotic_u<T: Float>(
     crate::uncertain::inputs(u, names, None)?;
     let (sd, warning) = crate::numeric_slope::std_devs(
         |x: &[f64; 7]| {
-            let coefficients = core::array::from_fn(|i| x[i + 1]);
+            let coefficients = core::array::from_fn(|i| x.get(i + 1).copied().unwrap_or(0.0));
             exotic(x[0], &coefficients).ok().map(|v| [v])
         },
         &names,

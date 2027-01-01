@@ -633,7 +633,7 @@ pub fn herzberger_u<T: Float>(
     inputs(u, names, None)?;
     let (sd, warning) = crate::numeric_slope::std_devs(
         |x: &[f64; 7]| {
-            let coefficients = core::array::from_fn(|i| x[i + 1]);
+            let coefficients = core::array::from_fn(|i| x.get(i + 1).copied().unwrap_or(0.0));
             herzberger(x[0], &coefficients).ok().map(|v| [v])
         },
         &names,
