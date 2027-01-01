@@ -135,3 +135,28 @@ with tempfile.TemporaryDirectory() as folder:
 ",
     ]);
 }
+
+#[test]
+fn php_page_lists_deferred_c_forms_with_reasons() {
+    // Given deferred C forms, when generating the PHP page, then each has its reason.
+    python(&[
+        "-c",
+        r"
+import runpy
+
+generator = runpy.run_path('tools/gen_php.py')
+functions = generator['all_functions']()
+page = generator['readme_text'](functions)
+outputs = generator['outputs'](functions)
+exceptions = outputs[generator['NOT_IN_THIS_PACKAGE']]
+rows = page.splitlines()
+assert any('_ratio\t' in line for line in exceptions.splitlines())
+assert any('_i64\t' in line for line in exceptions.splitlines())
+for line in exceptions.splitlines():
+    name, reason = line.split('\t')
+    matches = [row for row in rows if row.startswith('| `' + name + '` |')]
+    assert len(matches) == 1, (name, matches)
+    assert reason in matches[0], (name, reason, matches[0])
+",
+    ]);
+}
