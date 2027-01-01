@@ -367,6 +367,10 @@ def table_rows(functions: list[Func], md: str) -> list[str]:
         rows.append(f"| `{camel(base)}` | {' '.join(methods)} | {cell(inputs)} | {cell(result)} |")
     missing = [n for n in crate_names() if n not in groups]
     rows += [f"| `{n}` | not in this package | see functions.md | {NOT_IN_C} |" for n in missing]
+    rows += [
+        f"| `{name}` | not in this package | see the C number forms | {LATER} |"
+        for name in deferred_names()
+    ]
     return rows
 
 
@@ -402,14 +406,21 @@ def not_in_package(functions: list[Func]) -> list[str]:
     return [n for n in crate_names() if n not in bases]
 
 
+def deferred_names() -> list[str]:
+    """List the C number forms deferred to the PHP number-form task."""
+    later = re.compile(r"(?m)^int32_t (\w+_(?:ratio|i64))\(")
+    return [
+        name
+        for header in HEADERS
+        for name in later.findall(header.read_text(encoding="utf-8"))
+    ]
+
+
 def outputs(functions: list[Func]) -> dict[Path, str]:
     """Return each generated file with its text."""
     result = {DECLARATIONS: declarations_text(), WRAPPER: wrapper_text(functions)}
     lines = [f"{name}\t{NOT_IN_C}\n" for name in not_in_package(functions)]
-    later = re.compile(r"(?m)^int32_t (\w+_(?:ratio|i64))\(")
-    for header in HEADERS:
-        names = later.findall(header.read_text(encoding="utf-8"))
-        lines.extend(f"{name}\t{LATER}\n" for name in names)
+    lines.extend(f"{name}\t{LATER}\n" for name in deferred_names())
     result[NOT_IN_THIS_PACKAGE] = "".join(lines)
     if README.exists() and BEGIN in README.read_text(encoding="utf-8"):
         result[README] = readme_text(functions)

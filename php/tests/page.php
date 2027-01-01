@@ -41,15 +41,22 @@ function method_of(string $name): string
     return lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $base)))) . $tail;
 }
 
+$excluded = [];
+foreach (file(repo_root() . '/php/not-in-this-package.tsv', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+    $parts = explode("\t", $line);
+    check(count($parts) === 2 && trim($parts[1]) !== '', 'bad exception: ' . $line);
+    $excluded[$parts[0]] = $parts[1];
+}
 $missing = [];
 foreach (header_names(repo_root() . '/capi/include') as $name) {
-    if (!str_contains($table, '`' . method_of($name) . '`')) {
+    if (!isset($excluded[$name]) && !str_contains($table, '`' . method_of($name) . '`')) {
         $missing[] = $name;
     }
 }
 check($missing === [], 'the table of the page has no line for: ' . implode(', ', $missing));
-foreach (file(repo_root() . '/php/not-in-this-package.tsv', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-    check(str_contains($table, '`' . explode("\t", $line)[0] . '`'), 'the table has no line for ' . $line);
+foreach ($excluded as $name => $reason) {
+    check(preg_match('/^\| `' . preg_quote($name, '/') . '` \|.*' . preg_quote($reason, '/') . '/m', $table) === 1,
+        'the table has no line and reason for ' . $name);
 }
 check(preg_match('/```php\n.*?\n```/s', $page) === 1, 'the page has no PHP example');
 check(preg_match('/Output:\n\n```text\n.*?\n```/s', $page) === 1, 'the page has no output of the example');
