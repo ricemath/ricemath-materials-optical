@@ -46,7 +46,7 @@ def _rows() -> dict:
         return {row["function"]: row for row in csv.DictReader(source, delimiter="\t")}
 
 
-def _example(name: str, codes: str) -> tuple:
+def _example(name: str) -> tuple:
     """Translate the table's Rust example syntax into the existing Python input layout."""
     text = _rows()[name]["example"]
     if name == "parse_formula":
@@ -59,7 +59,7 @@ def _example(name: str, codes: str) -> tuple:
         return (api.Complex(*ast.literal_eval(text.split("::new", 1)[1])),)
     if name == "find":
         return (text,)
-        return ast.literal_eval("(" + text.replace("&", "") + ",)")
+    return ast.literal_eval("(" + text.replace("&", "") + ",)")
 
 
 def _map(value: object, convert: Callable) -> object:
@@ -99,7 +99,7 @@ def test_table_coverage_and_examples(
 ) -> None:
     """Given each bound table example, when its forms run, then none is absent or changed."""
     row = _rows()[name]
-    args = _example(name, codes)
+    args = _example(name)
     function = getattr(api, name)
     assert function(*args) == getattr(_functions, name)(*args)
     if single:
@@ -113,6 +113,7 @@ def test_table_coverage_and_examples(
         assert name in PAGE or row["ratio"] == "-"
         return
     assert row["ratio"] == ratio
+    assert codes == "r" * len(args) + "o"
     for values in ([Fraction(str(v)) for v in args], [Fraction(str(v)).numerator for v in args]):
         result = function(*values)
         if ratio == "exact":

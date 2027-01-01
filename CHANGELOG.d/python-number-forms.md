@@ -1,0 +1,1 @@
+- Python plain names now select the existing f32 backend for numpy.float32 inputs and the C ratio ABI for scalar integers and fractions; exact results remain Fraction values. Generated declarations and coverage tests follow docs/number-forms.tsv.

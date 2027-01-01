@@ -11,6 +11,7 @@ import importlib.machinery
 import inspect
 import os
 import re
+import struct
 import tomllib
 from importlib import import_module
 from pathlib import Path
@@ -53,6 +54,10 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
         assert "site-packages" in package.parts, package
         assert origin.resolve().parent == package, origin
         assert (package / "_lib").is_dir()
+        assert api.BACKEND == "pyo3"
+        assert struct.pack("d", api.photon_energy_ev(2.0)) == struct.pack(
+            "d", module.photon_energy_ev(2.0)
+        )
 
 
 def test_installed_wheel_parity() -> None:
