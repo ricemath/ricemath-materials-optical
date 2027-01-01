@@ -45,9 +45,6 @@ def _with_uncertainty(
     def call(*args: object, **kwargs: object) -> object:
         try:
             result = plain(*args, **kwargs)
-            if isinstance(result, _pyo3.Complex):
-                return _functions.Complex(result.re, result.im)
-            return result
         except _pyo3.MaterialsOpticalError as error:
             detail = _native.ErrorDetail()
             detail.field, detail.reason = error.name.encode(), error.reason.encode()
@@ -62,6 +59,9 @@ def _with_uncertainty(
             if _uncertain.contains_measured([*args, *kwargs.values()]):
                 return fallback(*args, **kwargs)
             raise
+        if isinstance(result, _pyo3.Complex):
+            return _functions.Complex(result.re, result.im)
+        return result
 
     return call
 
